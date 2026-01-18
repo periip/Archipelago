@@ -1,0 +1,7 @@
+BasedOnStyle: Google
+AllowShortFunctionsOnASingleLine: false
+ColumnLimit: 80
+IndentWidth: 4
+InsertBraces: true
+TabWidth: 4
+UseTab: Never
