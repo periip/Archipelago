@@ -71,3 +71,6 @@ Testing/
 
 # vscode
 .vscode
+
+# project path
+ext/project_path.hpp
