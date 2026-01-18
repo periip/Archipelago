@@ -1,0 +1,27 @@
+name: Compilation Test
+
+on:
+  push:
+  
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+    
+    - name: Create Build Directory (with CMake)
+      run: cmake -E make_directory ${{github.workspace}}/build
+
+    # For now we don't have build type, let's forget for now
+    # - name: Configure CMake Project
+    #   working-directory: ${{github.workspace}}/build
+    #   run: cmake $GITHUB_WORKSPACE -DCMAKE_BUILD_TYPE=$BUILD_TYPE
+
+    - name: Build Project
+      working-directory: ${{github.workspace}}/build
+      run: cmake --build .
+
+    - name: Test Compilation
+      working-directory: ${{github.workspace}}/build
+      run: make
