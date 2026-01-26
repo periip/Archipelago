@@ -74,3 +74,7 @@ Testing/
 
 # project path
 ext/project_path.hpp
+
+# upload dlls in ext
+!ext/**/*.dll
+!ext/**/*.lib
