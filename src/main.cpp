@@ -69,6 +69,10 @@ GLFWwindow* create_window() {
 }
 
 int main() {
+	std::ifstream f(PROJECT_SOURCE_DIR + std::string("configs/core.json"));
+	json data = json::parse(f);
+	std::cout << "Version: " << data["version"] << std::endl;
+
     auto window = create_window();
     glfwMakeContextCurrent(window);
     const int is_fine = gl3w_init();

@@ -17,6 +17,8 @@
 #include <glm/vec3.hpp>             // vec3
 #include <glm/mat3x3.hpp>           // mat3
 #include <entt/entity/registry.hpp>
+#include <nlohmann/json.hpp>
+using json = nlohmann::json;
 using namespace glm;
 
 // Simple utility functions to avoid mistyping directory name

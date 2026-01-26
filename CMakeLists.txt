@@ -165,5 +165,11 @@ FetchContent_MakeAvailable(entt)
 
 set(ENTT_INSTALL ON CACHE BOOL "Install EnTT alongside project")
 
+FetchContent_Declare(
+  json
+  URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+)
 
-target_link_libraries(Archipelago PRIVATE EnTT::EnTT)
+FetchContent_MakeAvailable(json)
+
+target_link_libraries(Archipelago PRIVATE EnTT::EnTT nlohmann_json::nlohmann_json)
