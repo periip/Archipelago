@@ -1,11 +1,9 @@
-#define GL3W_IMPLEMENTATION
-#include <GLFW/glfw3.h>
-#include <gl3w.h>
-
+#include <chrono>
 #include <iostream>
 
-#include "common.hpp"
+#include "core/common.hpp"
 #include "core/logger.hpp"
+#include "systems/systems.hpp"
 
 struct Position {
     float x;
@@ -130,6 +128,11 @@ int main() {
     glBindVertexArray(vao);
     gl_has_errors();
 
+    WorldSystem::get_instance()->initialize(0.0f, 1.0f);
+    HelloSystem::get_instance()->initialize(1, 1000.f);
+	Logger logger("Main");
+
+    auto pt = std::chrono::high_resolution_clock::now();
     while (!glfwWindowShouldClose(window)) {
         // --- Rendering commands go here (e.g., glClearColor, glClear,
         // glBegin/glEnd) ---
@@ -140,6 +143,14 @@ int main() {
         // Poll for and process events (keyboard/mouse input, window resizing,
         // etc.)
         glfwPollEvents();
+
+		auto nt = std::chrono::high_resolution_clock::now();
+        float elapsed_ms =
+            (float)(std::chrono::duration_cast<std::chrono::milliseconds>(nt - pt))
+                .count();
+		WorldSystem::get_instance()->step(elapsed_ms);
+        pt = nt;
+
     }
     glfwDestroyWindow(window);
     glfwTerminate();
