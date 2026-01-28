@@ -1,5 +1,7 @@
 #pragma once
 
+#include "gl3w.hpp"
+
 // stlib
 #include <fstream>  // stdout, stderr..
 #include <string>
@@ -9,7 +11,6 @@
 // glfw (OpenGL)
 #define NOMINMAX
 #include <GLFW/glfw3.h>
-#include <gl3w.h>
 
 // The glm library provides vector and matrix operations as in GLSL
 #include <entt/entity/registry.hpp>
