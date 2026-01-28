@@ -1,7 +1,6 @@
 #include "logger.hpp"
 
-#include <assert.h>
-
+#include <cassert>
 #include <chrono>
 #include <iostream>
 #include <string>

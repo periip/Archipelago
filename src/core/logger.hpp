@@ -1,7 +1,6 @@
 #pragma once
 
-#include <assert.h>
-
+#include <cassert>
 #include <string>
 
 #include "singleton.hpp"
@@ -22,6 +21,8 @@ class Logger {
     void log(const std::string& msg, LoggerLevel message_log_level);
 
 public:
+    Logger() : logging_level(LoggerLevel::Debug), logger_name("default") {}
+
     Logger(const std::string& logger_name,
            LoggerLevel logger_level = LoggerLevel::Debug)
         : logging_level(logger_level), logger_name(logger_name) {}
