@@ -28,7 +28,7 @@ std::string Logger::logger_level_to_string(LoggerLevel logger_level) {
     return "UNKNOWN";  // Shouldn't reach here
 }
 
-void Logger::log(const std::string& msg,
+inline void Logger::log(const std::string& msg,
                  LoggerLevel message_log_level = LoggerLevel::Info) {
     if (message_log_level < logging_level) {
         return;
