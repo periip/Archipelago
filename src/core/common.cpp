@@ -1,3 +1,5 @@
+#define GL3W_IMPLEMENTATION
+
 #include "common.hpp"
 
 // Note, we could also use the functions from GLM but we write the

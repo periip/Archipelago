@@ -8,15 +8,15 @@
 
 // glfw (OpenGL)
 #define NOMINMAX
-#include <GLFW/glfw3.h>
 #include <gl3w.h>
+#include <GLFW/glfw3.h>
 
 // The glm library provides vector and matrix operations as in GLSL
-#include <entt/entity/registry.hpp>
 #include <glm/ext/vector_int2.hpp>  // ivec2
 #include <glm/mat3x3.hpp>           // mat3
 #include <glm/vec2.hpp>             // vec2
 #include <glm/vec3.hpp>             // vec3
+#include <entt/entity/registry.hpp>
 #include <nlohmann/json.hpp>
 using json = nlohmann::json;
 using namespace glm;
