@@ -5,6 +5,7 @@
 #include <GLFW/glfw3.h>
 
 #include "common.hpp"
+#include "core/logger.hpp"
 
 struct Position {
     float x;
@@ -72,6 +73,9 @@ int main() {
 	std::ifstream f(PROJECT_SOURCE_DIR + std::string("configs/core.json"));
 	json data = json::parse(f);
 	std::cout << "Version: " << data["version"] << std::endl;
+
+	Logger main_logger("main");
+	main_logger.info("Logger initialized");
 
     auto window = create_window();
     glfwMakeContextCurrent(window);
