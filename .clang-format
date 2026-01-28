@@ -1,6 +1,6 @@
 BasedOnStyle: Google
 AccessModifierOffset: -4
-AllowShortFunctionsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: Empty
 ColumnLimit: 80
 IndentWidth: 4
 InsertBraces: true

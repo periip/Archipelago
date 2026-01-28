@@ -4,7 +4,8 @@
  * @brief A Singleton pattern class for systems and utilities.
  * Reference from https://refactoring.guru/design-patterns/singleton/cpp/example
  * and https://en.wikipedia.org/wiki/Singleton_pattern
- * and https://laristra.github.io/flecsi/src/developer-guide/patterns/meyers_singleton.html
+ * and
+ * https://laristra.github.io/flecsi/src/developer-guide/patterns/meyers_singleton.html
  */
 template <typename T>
 class Singleton {
