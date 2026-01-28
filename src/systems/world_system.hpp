@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "core/base_system.hpp"
+#include "core/logger.hpp"
 #include "core/singleton.hpp"
 
 /**
@@ -12,6 +13,7 @@
 class WorldSystem : public Singleton<WorldSystem> {
     static float physical_time;
     static float time_scale;
+    static Logger logger;
     static std::vector<BaseSystem*> systems;
 public:
     static void initialize(float physical_time, float time_scale);

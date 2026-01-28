@@ -1,9 +1,13 @@
-#include "world_system.hpp"
+#include "systems/world_system.hpp"
+
+#include "core/logger.hpp"
 
 #include <algorithm>
+#include <string>
 
 float WorldSystem::physical_time = 0.0f;
 float WorldSystem::time_scale = 1.0f;
+Logger WorldSystem::logger("WorldSystem");
 std::vector<BaseSystem*> WorldSystem::systems = {};
 
 void WorldSystem::initialize(float a_physical_time, float a_scale) {
@@ -17,6 +21,9 @@ void WorldSystem::step(float dt) {
     // Update the clock system with the time delta dt
     physical_time += dt * time_scale;
     for (auto system : systems) {
+        logger.debug("Stepping system " + system->get_system_name() +
+                     " with priority " +
+                     std::to_string(system->get_priority()));
         system->step(dt);
     }
 }
