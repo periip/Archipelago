@@ -3,7 +3,7 @@
 
 /**
  * @brief A system for saying hello periodically to the console.
- * For demonstrating how the GameSystem class is used.
+ * Demonstrates how the GameSystem class is used.
  */
 class HelloSystem : public GameSystem<HelloSystem> {
     int priority;
@@ -11,6 +11,19 @@ class HelloSystem : public GameSystem<HelloSystem> {
     float interval;
 
 public:
+    /**
+     * @brief Initialize the Hello System
+     *
+     * @param a_priority The priority of the system. The higher the priority the
+     * sooner it gets executed first.
+     * @param a_interval The interval in milliseconds between each hello
+     * message.
+     */
     void initialize(int a_priority, float a_interval);
+    /**
+     * @brief Says hello every interval milliseconds
+     *
+     * @param dt
+     */
     void step(float dt) override;
 };

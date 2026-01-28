@@ -24,14 +24,6 @@ void WorldSystem::step(float dt) {
     }
 }
 
-/**
- * @brief Register a system to be updated by the WorldSystem.
- * Higher the priority the earlier it is updated
- * Use O(n) insertion to keep the systems sorted by priority (intentional due to
- * limited amount of systems)
- *
- * @param system
- */
 void WorldSystem::register_system(BaseSystem* system) {
     if (std::find(systems.begin(), systems.end(), system) != systems.end()) {
         logger.warn("System " + system->get_system_name() +
@@ -39,6 +31,8 @@ void WorldSystem::register_system(BaseSystem* system) {
         return;
     }
 
+    // Use O(n) insertion to keep the systems sorted by priority (intentional
+    // due to limited amount of systems)
     auto insert_position =
         std::upper_bound(systems.begin(), systems.end(), system,
                          [](const BaseSystem* a, const BaseSystem* b) {

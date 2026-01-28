@@ -13,17 +13,17 @@ struct Position {
 };
 
 int main() {
-    std::ifstream f(PROJECT_SOURCE_DIR + std::string("configs/core.json"));
-    json data = json::parse(f);
-    std::cout << "Version: " << data["version"] << std::endl;
-
     Logger logger("Main");
     logger.info("Logger initialized");
     logger.trace("Trace shouldn't be printed with default logging level");
 
+    std::ifstream f(PROJECT_SOURCE_DIR + std::string("configs/core.json"));
+    json data = json::parse(f);
+    logger.info("Version: " + data["version"].get<std::string>());
+
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
     HelloSystem::get_instance()->initialize(1, 1000.f);
-	RenderSystem::get_instance()->initialize(-1);
+    RenderSystem::get_instance()->initialize(-1);
 
     auto pt = std::chrono::high_resolution_clock::now();
     while (!glfwWindowShouldClose(RenderSystem::get_instance()->get_window())) {
@@ -31,16 +31,18 @@ int main() {
         // etc.)
         glfwPollEvents();
 
-		auto nt = std::chrono::high_resolution_clock::now();
+        auto nt = std::chrono::high_resolution_clock::now();
         float elapsed_ms =
-            (float)(std::chrono::duration_cast<std::chrono::microseconds>(nt - pt))
-                .count() / 1000.f;
+            (float)(std::chrono::duration_cast<std::chrono::microseconds>(nt -
+                                                                          pt))
+                .count() /
+            1000.f;
         // logger.info("Elapsed time: " + std::to_string(elapsed_ms));
-		WorldSystem::get_instance()->step(elapsed_ms);
+        WorldSystem::get_instance()->step(elapsed_ms);
         pt = nt;
     }
 
-	// Very minimal demonstration of what EnTT does
+    // Very minimal demonstration of what EnTT does
     entt::registry registry;
     for (auto i = 0; i < 5; i++) {
         const auto entity = registry.create();

@@ -11,7 +11,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // In order to allow get instance function in Singleton class to access
     // the instance, we need to be friends with it
     friend class Singleton<RenderSystem>;
-    
+
     int priority;
     float timer;
     float interval;
@@ -22,6 +22,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
     void gl_initialize();
 
 public:
+    /**
+     * @brief Initialize the Render System with a given priority.
+     */
     void initialize(int a_priority);
     void step(float dt) override;
     GLFWwindow* get_window();

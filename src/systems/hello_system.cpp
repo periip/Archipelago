@@ -5,10 +5,16 @@
 #include "systems/world_system.hpp"
 
 void HelloSystem::initialize(int a_priority, float a_interval) {
+    // Initialize member variables
     interval = a_interval;
     timer = 0.0f;
+
+    // Don't forget to initialize a logger for the system. The name of the
+    // logger helps you identify which system is logging messages.
     logger = Logger("HelloSystem");
-    // use the GameSystem template helper to register the concrete singleton
+
+    // !!!IMPORTANT!!!: remember to call base class initialization to finish off
+    // the initialization process!
     GameSystem::initialize(a_priority);
 }
 
