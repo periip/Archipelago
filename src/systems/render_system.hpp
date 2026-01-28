@@ -7,9 +7,11 @@
 /**
  * @brief Rendering system to handle all draw requests.
  */
-class RenderSystem : public GameSystem, public Singleton<RenderSystem> {
+class RenderSystem : public GameSystem<RenderSystem> {
+    // In order to allow get instance function in Singleton class to access
+    // the instance, we need to be friends with it
     friend class Singleton<RenderSystem>;
-
+    
     int priority;
     float timer;
     float interval;

@@ -134,7 +134,7 @@ RenderSystem::~RenderSystem() {
 void RenderSystem::initialize(int a_priority) {
     logger = Logger("RenderSystem");
     gl_initialize();
-    GameSystem::initialize<RenderSystem>(a_priority);
+    GameSystem::initialize(a_priority);
 }
 
 void RenderSystem::step(float dt) {}

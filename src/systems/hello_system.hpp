@@ -5,7 +5,7 @@
  * @brief A system for saying hello periodically to the console.
  * For demonstrating how the GameSystem class is used.
  */
-class HelloSystem : public GameSystem, public Singleton<HelloSystem> {
+class HelloSystem : public GameSystem<HelloSystem> {
     int priority;
     float timer;
     float interval;

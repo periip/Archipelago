@@ -13,12 +13,13 @@
  * Automatically registers itself to the WorldSystem upon initialization.
  *
  */
-class GameSystem : public BaseSystem {
+template <class T>
+class GameSystem : public BaseSystem, public Singleton<T> {
 protected:
     Logger logger;
+    virtual ~GameSystem() override = default;
 
 public:
-    template <class T>
     void initialize(int a_priority) {
         BaseSystem* instance =
             static_cast<BaseSystem*>(Singleton<T>::get_instance());
