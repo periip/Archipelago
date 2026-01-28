@@ -20,7 +20,9 @@ void WorldSystem::step(float dt) {
     // Update the clock system with the time delta dt
     physical_time += dt * time_scale;
     for (auto system : systems) {
-        system->step(dt);
+        if (system->is_enabled()) {
+            system->step(dt);
+        }
     }
 }
 
