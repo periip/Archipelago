@@ -1,5 +1,3 @@
-#pragma once
-
 #include "core/logger.hpp"
 #include "systems/game_system.hpp"
 
@@ -13,19 +11,6 @@ class HelloSystem : public GameSystem, public Singleton<HelloSystem> {
     float interval;
 
 public:
-    void initialize(int a_priority, float a_interval) {
-        interval = a_interval;
-        timer = 0.0f;
-        logger = Logger("HelloSystem");
-        GameSystem::initialize<HelloSystem>(a_priority);
-    }
-
-    void step(float dt) override {
-        timer += dt;
-
-        if (timer >= interval) {
-            logger.info("Hello, World!");
-            timer = 0.0f;
-        }
-    };
+    void initialize(int a_priority, float a_interval);
+    void step(float dt) override;
 };

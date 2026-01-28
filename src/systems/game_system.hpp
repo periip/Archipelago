@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cassert>
+#include <typeinfo>
 
 #include "core/base_system.hpp"
 #include "core/logger.hpp"
@@ -27,5 +28,9 @@ public:
 
     virtual void step(float dt) override {
         assert(false && "GameSystem is an abstract class and cannot step");
+    }
+
+    std::string get_system_name() override {
+        return typeid(*this).name();
     }
 };

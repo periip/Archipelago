@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cassert>
+#include <string>
 
 /**
  * @brief Abstract base class for generic systems.
@@ -13,19 +14,19 @@ protected:
     int priority = 0;
 
 public:
-    virtual bool is_enabled() {
+    bool is_enabled() {
         return enabled;
     }
 
-    virtual void enable() {
+    void enable() {
         enabled = true;
     }
 
-    virtual void disable() {
+    void disable() {
         enabled = false;
     }
 
-    virtual int get_priority() const {
+    int get_priority() const {
         return priority;
     }
 
@@ -33,7 +34,6 @@ public:
         priority = a_priority;
     }
 
-    virtual void step(float dt) {
-        assert(false && "BaseSystem is an abstract class and cannot step");
-    }
+    virtual void step(float dt) = 0;
+    virtual std::string get_system_name() = 0;
 };

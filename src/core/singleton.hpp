@@ -12,7 +12,7 @@ template <typename T>
 class Singleton {
 protected:
     Singleton() = default;
-    ~Singleton() = default;
+    virtual ~Singleton() = default;
 
 public:
     Singleton(Singleton& other) = delete;
