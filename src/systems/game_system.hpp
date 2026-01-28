@@ -11,7 +11,6 @@
 /**
  * @brief Game system class for all systems in the engine.
  * Automatically registers itself to the WorldSystem upon initialization.
- *
  */
 template <class T>
 class GameSystem : public BaseSystem, public Singleton<T> {
@@ -20,17 +19,29 @@ protected:
     virtual ~GameSystem() override = default;
 
 public:
+    /**
+     * @brief Initialize the Game System and register it to the World System.
+     *
+     * @param a_priority The priority of the system. The higher the priority the
+     * sooner it gets executed first.
+     */
     void initialize(int a_priority) {
+        // Call initialize first to initialize the priority
+        BaseSystem::initialize(a_priority);
         BaseSystem* instance =
             static_cast<BaseSystem*>(Singleton<T>::get_instance());
         WorldSystem::get_instance()->register_system(instance);
-        BaseSystem::initialize(a_priority);
     }
 
     virtual void step(float dt) override {
         assert(false && "GameSystem is an abstract class and cannot step");
     }
 
+    /**
+     * @brief Get the system name object
+     *
+     * @return std::string
+     */
     std::string get_system_name() override {
         return typeid(*this).name();
     }
