@@ -6,7 +6,6 @@
 #include <iostream>
 #include <string>
 
-
 LoggerLevel Logger::get_logger_level() {
     return logging_level;
 }
@@ -32,6 +31,10 @@ std::string Logger::logger_level_to_string(LoggerLevel logger_level) {
 
 void Logger::log(const std::string& msg,
                  LoggerLevel message_log_level = LoggerLevel::Info) {
+    if (message_log_level < logging_level) {
+        return;
+    }
+
     auto now = std::chrono::system_clock::now();
     auto t = std::chrono::system_clock::to_time_t(now);
     auto tm = *std::localtime(&t);
@@ -39,7 +42,7 @@ void Logger::log(const std::string& msg,
     std::strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", &tm);
 
     std::cerr << buffer << " [" << logger_level_to_string(message_log_level)
-              << "] " << logger_name << ": " <<msg << std::endl;
+              << "] " << logger_name << ": " << msg << std::endl;
 }
 
 void Logger::trace(const std::string& msg) {

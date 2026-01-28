@@ -2,8 +2,6 @@
 
 #include <assert.h>
 
-#include <chrono>
-#include <iostream>
 #include <string>
 
 #include "singleton.hpp"
@@ -26,8 +24,7 @@ class Logger {
 public:
     Logger(const std::string& logger_name,
            LoggerLevel logger_level = LoggerLevel::Debug)
-        : logging_level(logger_level), logger_name(logger_name) {
-    }
+        : logging_level(logger_level), logger_name(logger_name) {}
 
     static std::string logger_level_to_string(LoggerLevel logger_level);
     LoggerLevel get_logger_level();
