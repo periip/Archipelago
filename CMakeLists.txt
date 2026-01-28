@@ -55,8 +55,15 @@ if(OPENGL_FOUND)
     target_link_libraries(${PROJECT_NAME} PUBLIC ${OPENGL_gl_LIBRARY})
 endif()
 
-set(glm_DIR ${CMAKE_CURRENT_SOURCE_DIR}/ext/glm/cmake/glm) # if necessary
-find_package(glm REQUIRED)
+include(FetchContent)
+
+FetchContent_Declare(
+    glm
+    GIT_REPOSITORY https://github.com/g-truc/glm.git
+    GIT_TAG 1.0.3
+)
+
+FetchContent_MakeAvailable(glm)
 
 # glfw, sdl could be precompiled (on windows) or installed by a package manager (on OSX and Linux)
 if(IS_OS_LINUX OR IS_OS_MAC)
@@ -153,9 +160,6 @@ set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT A
 
 add_compile_options(-Wfatal-errors)
 
-# include EnTT
-include(FetchContent)
-
 FetchContent_Declare(
     entt
     GIT_REPOSITORY https://github.com/skypjack/entt.git
@@ -173,4 +177,4 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(json)
 
-target_link_libraries(Archipelago PRIVATE EnTT::EnTT nlohmann_json::nlohmann_json)
+target_link_libraries(Archipelago PRIVATE glm::glm EnTT::EnTT nlohmann_json::nlohmann_json)
