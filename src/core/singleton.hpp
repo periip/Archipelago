@@ -2,6 +2,7 @@
 
 /**
  * @brief A Singleton pattern class for systems and utilities.
+ * Should treat it as an interface.
  * Reference from https://refactoring.guru/design-patterns/singleton/cpp/example
  * and https://en.wikipedia.org/wiki/Singleton_pattern
  * and
@@ -16,11 +17,11 @@ protected:
 public:
     Singleton(Singleton& other) = delete;
     void operator=(const Singleton&) = delete;
-    static T& get_instance();
+    static T* get_instance();
 };
 
 template <typename T>
-T& Singleton<T>::get_instance() {
+T* Singleton<T>::get_instance() {
     static T instance;
-    return instance;
+    return &instance;
 }
