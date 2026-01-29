@@ -2,6 +2,7 @@
 #include <iostream>
 
 #include "core/common.hpp"
+#include "core/image.hpp"
 #include "core/logger.hpp"
 #include "systems/systems.hpp"
 
@@ -20,6 +21,10 @@ int main() {
     std::ifstream f(PROJECT_SOURCE_DIR + std::string("configs/core.json"));
     json data = json::parse(f);
     logger.info("Version: " + data["version"].get<std::string>());
+
+    Image error("assets/error.png");
+    logger.info("Checking pixel value at (20, 20): " +
+                std::string(error.get_pixel(20, 20)));
 
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
     HelloSystem::get_instance()->initialize(1, 1000.f);
