@@ -1,4 +1,3 @@
-
 # Prerequisites
 *.d
 
@@ -23,7 +22,6 @@
 *.dylib
 *.dll
 *.so.*
-
 
 # Fortran module files
 *.mod
@@ -52,6 +50,7 @@ cmake_install.cmake
 Makefile
 install_manifest.txt 
 compile_commands.json
+cmake-build-debug
 
 # Temporary files
 *.tmp 
@@ -78,3 +77,6 @@ ext/project_path.hpp
 # upload dlls in ext
 !ext/**/*.dll
 !ext/**/*.lib
+
+# clion
+.idea
