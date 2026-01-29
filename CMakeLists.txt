@@ -158,8 +158,6 @@ endif()
 # fix visual studio startup project and structure
 set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT Archipelago)
 
-add_compile_options(-Wfatal-errors)
-
 FetchContent_Declare(
     entt
     GIT_REPOSITORY https://github.com/skypjack/entt.git
@@ -178,3 +176,5 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(json)
 
 target_link_libraries(Archipelago PRIVATE glm::glm EnTT::EnTT nlohmann_json::nlohmann_json)
+
+add_compile_options(-Wfatal-errors -Wshadow)
