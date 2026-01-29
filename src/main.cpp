@@ -2,16 +2,12 @@
 #include <iostream>
 
 #include "core/common.hpp"
+#include "core/ecs/components.hpp"
+#include "core/ecs/entity.hpp"
+#include "core/ecs/registry.hpp"
 #include "core/image.hpp"
 #include "core/logger.hpp"
 #include "systems/systems.hpp"
-
-struct Position {
-    float x;
-    float y;
-
-    Position(float x = 0, float y = 0) : x(x), y(y) {}
-};
 
 int main() {
     Logger logger("Main");
@@ -30,6 +26,8 @@ int main() {
     HelloSystem::get_instance()->initialize(1, 1000.f);
     RenderSystem::get_instance()->initialize(-1);
 
+    logger.info("All systems initialized, entering main loop");
+
     auto pt = std::chrono::high_resolution_clock::now();
     while (!glfwWindowShouldClose(RenderSystem::get_instance()->get_window())) {
         // Poll for and process events (keyboard/mouse input, window resizing,
@@ -47,17 +45,13 @@ int main() {
         pt = nt;
     }
 
-    // Very minimal demonstration of what EnTT does
-    entt::registry registry;
-    for (auto i = 0; i < 5; i++) {
-        const auto entity = registry.create();
-        registry.emplace<Position>(entity, i + 1, (i + 1) * (i + 1));
-    }
-
-    auto view = registry.view<Position>();
-    for (auto entity : view) {
-        auto [position] = view.get(entity);
-        std::cout << position.x << ' ' << position.y << std::endl;
+    auto registry = Registry::get_instance();
+    for (int i = 0; i < 10; i++) {
+        auto entity = Entity();
+        registry->insert<Position>(entity, Position());
+        if (i & 1) {
+            registry->insert<Inflatable>(entity, {});
+        }
     }
 
     return 0;
