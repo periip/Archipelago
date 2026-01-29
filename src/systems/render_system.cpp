@@ -1,6 +1,7 @@
 #include "systems/render_system.hpp"
 
 #include "core/common.hpp"
+#include "core/format.hpp"
 #include "systems/world_system.hpp"
 
 // Debugging
@@ -11,6 +12,41 @@ void glfw_err_cb(int error, const char* desc) {
     logger.error(error + ": " + std::string(desc));
 }
 }  // namespace
+
+bool RenderSystem::gl_has_errors() {
+    GLenum error = glGetError();
+
+    if (error == GL_NO_ERROR) {
+        return false;
+    }
+
+    while (error != GL_NO_ERROR) {
+        const char* error_str = "";
+        switch (error) {
+            case GL_INVALID_OPERATION:
+                error_str = "INVALID_OPERATION";
+                break;
+            case GL_INVALID_ENUM:
+                error_str = "INVALID_ENUM";
+                break;
+            case GL_INVALID_VALUE:
+                error_str = "INVALID_VALUE";
+                break;
+            case GL_OUT_OF_MEMORY:
+                error_str = "OUT_OF_MEMORY";
+                break;
+            case GL_INVALID_FRAMEBUFFER_OPERATION:
+                error_str = "INVALID_FRAMEBUFFER_OPERATION";
+                break;
+        }
+
+        logger.fatal(format("OpenGL: %s", error_str));
+        error = glGetError();
+        assert(false);
+    }
+
+    return true;
+}
 
 // Template code from A1
 GLFWwindow* RenderSystem::create_window() {
@@ -66,22 +102,32 @@ GLFWwindow* RenderSystem::create_window() {
     // glfwSetKeyCallback(window, key_redirect);
     // glfwSetCursorPosCallback(window, cursor_pos_redirect);
     // glfwSetMouseButtonCallback(window, mouse_button_pressed_redirect);
-
+    logger.info("Created OpenGL window");
     return window;
 }
 
 // Template code from A1
 void RenderSystem::gl_initialize() {
+    logger.info("Initializing OpenGL window...");
     window = create_window();
+    logger.info("Initialized OpenGL window");
+
+    logger.info("Making OpenGL window context...");
     glfwMakeContextCurrent(window);
+    logger.info("Made OpenGL window context");
+
+    logger.info("Initializing gl3w...");
     const int is_fine = gl3w_init();
     assert(is_fine == 0);
+    logger.info("Initialized gl3w");
 
+    logger.info("Creating frame buffer...");
     // Create a frame buffer
     GLuint frame_buffer = 0;
     glGenFramebuffers(1, &frame_buffer);
     glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
     gl_has_errors();
+    logger.info("Created frame buffer");
 
     // For some high DPI displays (ex. Retina Display on Macbooks)
     // https://stackoverflow.com/questions/36672935/why-retina-screen-coordinate-value-is-twice-the-value-of-pixel-value
@@ -124,6 +170,7 @@ void RenderSystem::gl_initialize() {
     // initializeGlTextures();
     // initializeGlEffects();
     // initializeGlGeometryBuffers();
+    logger.info("OpenGL initialization complete");
 }
 
 RenderSystem::~RenderSystem() {
@@ -135,6 +182,8 @@ void RenderSystem::initialize(int a_priority) {
     logger = Logger("RenderSystem");
     gl_initialize();
     GameSystem::initialize(a_priority);
+
+    logger.info("Successfully initialized RenderSystem");
 }
 
 void RenderSystem::step(float dt) {}

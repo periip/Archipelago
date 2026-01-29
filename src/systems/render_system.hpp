@@ -20,6 +20,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     ~RenderSystem() override;
     GLFWwindow* create_window();
     void gl_initialize();
+    bool gl_has_errors();
 
 public:
     /**

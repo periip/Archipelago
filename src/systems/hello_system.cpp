@@ -16,6 +16,8 @@ void HelloSystem::initialize(int a_priority, float a_interval) {
     // !!!IMPORTANT!!!: remember to call base class initialization to finish off
     // the initialization process!
     GameSystem::initialize(a_priority);
+
+    logger.info("Successfully initialized HelloSystem");
 }
 
 void HelloSystem::step(float dt) {

@@ -14,6 +14,8 @@ void WorldSystem::initialize(float a_physical_time, float a_scale) {
     // Initialize the physical time and time scale
     physical_time = a_physical_time;
     time_scale = a_scale;
+
+    logger.info("Successfully initialized WorldSystem");
 }
 
 void WorldSystem::step(float dt) {

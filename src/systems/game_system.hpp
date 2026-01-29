@@ -14,6 +14,8 @@
  */
 template <class T>
 class GameSystem : public BaseSystem, public Singleton<T> {
+    friend class Singleton<T>;
+
 protected:
     Logger logger;
     virtual ~GameSystem() override = default;
@@ -28,8 +30,7 @@ public:
     void initialize(int a_priority) {
         // Call initialize first to initialize the priority
         BaseSystem::initialize(a_priority);
-        BaseSystem* instance =
-            static_cast<BaseSystem*>(Singleton<T>::get_instance());
+        auto instance = static_cast<BaseSystem*>(GameSystem<T>::get_instance());
         WorldSystem::get_instance()->register_system(instance);
     }
 
