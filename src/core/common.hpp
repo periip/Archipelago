@@ -9,8 +9,9 @@
 #include <vector>
 
 // glfw (OpenGL)
+#ifndef NOMINMAX
 #define NOMINMAX
-#include <GLFW/glfw3.h>
+#endif
 
 // The glm library provides vector and matrix operations as in GLSL
 #include <entt/entity/registry.hpp>
