@@ -19,8 +19,6 @@
 #include <glm/mat3x3.hpp>           // mat3
 #include <glm/vec2.hpp>             // vec2
 #include <glm/vec3.hpp>             // vec3
-#include <nlohmann/json.hpp>
-using json = nlohmann::json;
 using namespace glm;
 
 // Simple utility functions to avoid mistyping directory name
@@ -28,28 +26,8 @@ using namespace glm;
 // Get defintion of PROJECT_SOURCE_DIR from:
 #include "../ext/project_path.hpp"
 
-inline std::string data_path() {
-    return std::string(PROJECT_SOURCE_DIR) + "data";
-};
-
-inline std::string shader_path(const std::string& name) {
-    return std::string(PROJECT_SOURCE_DIR) + "/shaders/" + name;
-};
-
-inline std::string textures_path(const std::string& name) {
-    return data_path() + "/textures/" + std::string(name);
-};
-
-inline std::string audio_path(const std::string& name) {
-    return data_path() + "/audio/" + std::string(name);
-};
-
-inline std::string mesh_path(const std::string& name) {
-    return data_path() + "/meshes/" + std::string(name);
-};
-
 inline std::string config_path(const std::string& name) {
-    return data_path() + "/configs/" + std::string(name);
+    return std::string(PROJECT_SOURCE_DIR) + "/configs/" + name;
 };
 
 //

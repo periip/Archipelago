@@ -1,3 +1,12 @@
 {
-    "version": "v0.0.1"
+    "version": "v0.0.1",
+    "test": {
+        "value1": 123,
+        "value2": "hello",
+        "value3": [
+            1,
+            2,
+            3
+        ]
+    }
 }

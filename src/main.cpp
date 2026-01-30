@@ -2,6 +2,7 @@
 #include <iostream>
 
 #include "core/common.hpp"
+#include "core/config.hpp"
 #include "core/ecs/ecs.hpp"
 #include "core/image.hpp"
 #include "core/logger.hpp"
@@ -12,9 +13,10 @@ int main() {
     logger.info("Logger initialized");
     logger.trace("Trace shouldn't be printed with default logging level");
 
-    std::ifstream f(PROJECT_SOURCE_DIR + std::string("configs/core.json"));
-    json data = json::parse(f);
-    logger.info("Version: " + data["version"].get<std::string>());
+    Config config(config_path("core.json"));
+    logger.info("Version: " + config.get<std::string>("version"));
+    logger.info(config.get("test").dump(4));
+    logger.info("No key: " + config.get<std::string>("nokey", "default"));
 
     Image error("assets/error.png");
     logger.info("Checking pixel value at (20, 20): " +
