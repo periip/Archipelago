@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/common.hpp"
+#include "core/config.hpp"
 #include "core/logger.hpp"
 #include "systems/game_system.hpp"
 
@@ -16,6 +17,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     float timer;
     float interval;
     GLFWwindow* window;
+    Config config;
 
     ~RenderSystem() override;
     GLFWwindow* create_window();

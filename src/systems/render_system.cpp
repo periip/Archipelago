@@ -77,7 +77,8 @@ GLFWwindow* RenderSystem::create_window() {
     glfwWindowHint(GLFW_SCALE_TO_MONITOR, GL_FALSE);  // GLFW 3.3+
 
     // Create the main window (for rendering, keyboard, and mouse input)
-    auto window = glfwCreateWindow(WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX,
+    auto window = glfwCreateWindow(config.get<int>("resolution", "width"),
+                                   config.get<int>("resolution", "height"),
                                    "Archipelago", nullptr, nullptr);
     if (window == nullptr) {
         logger.fatal("Failed to create GLFW window");
@@ -139,19 +140,18 @@ void RenderSystem::gl_initialize() {
         window, &frame_buffer_width_px,
         &frame_buffer_height_px);  // Note, this will be 2x the resolution given
                                    // to glfwCreateWindow on retina displays
-    if (frame_buffer_width_px != WINDOW_WIDTH_PX) {
+    if (frame_buffer_width_px != config.get<int>("resolution", "width")) {
         logger.warn(
             "WARNING: retina display! "
             "https://stackoverflow.com/questions/36672935/"
             "why-retina-screen-coordinate-value-is-twice-the-value-of-pixel-"
             "value");
 
-        logger.warn("glfwGetFramebufferSize = " +
-                    std::to_string(frame_buffer_width_px) + "," +
-                    std::to_string(frame_buffer_height_px));
-        logger.warn("requested window width,height = " +
-                    std::to_string(WINDOW_WIDTH_PX) + "," +
-                    std::to_string(WINDOW_HEIGHT_PX));
+        logger.warn(format("glfwGetFramebufferSize = %d,%d",
+                           frame_buffer_width_px, frame_buffer_height_px));
+        logger.warn(format("requested window width,height = %d,%d",
+                           config.get<int>("resolution", "width"),
+                           config.get<int>("resolution", "height")));
     }
 
     // Hint: Ask your TA for how to setup pretty OpenGL error callbacks.
@@ -183,6 +183,7 @@ RenderSystem::~RenderSystem() {
 
 void RenderSystem::initialize(int a_priority) {
     logger = Logger("RenderSystem");
+    config = Config(config_path("render.json"));
     gl_initialize();
     GameSystem::initialize(a_priority);
 

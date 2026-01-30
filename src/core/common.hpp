@@ -30,12 +30,6 @@ inline std::string config_path(const std::string& name) {
     return std::string(PROJECT_SOURCE_DIR) + "/configs/" + name;
 };
 
-//
-// game constants
-//
-const int WINDOW_WIDTH_PX = 840;
-const int WINDOW_HEIGHT_PX = 600;
-
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f
 #endif
