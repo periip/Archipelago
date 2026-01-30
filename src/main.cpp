@@ -2,9 +2,7 @@
 #include <iostream>
 
 #include "core/common.hpp"
-#include "core/ecs/components.hpp"
-#include "core/ecs/entity.hpp"
-#include "core/ecs/registry.hpp"
+#include "core/ecs/ecs.hpp"
 #include "core/image.hpp"
 #include "core/logger.hpp"
 #include "systems/systems.hpp"
