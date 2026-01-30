@@ -4,6 +4,7 @@
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/ecs/ecs.hpp"
+#include "core/format.hpp"
 #include "core/image.hpp"
 #include "core/logger.hpp"
 #include "systems/systems.hpp"
@@ -14,9 +15,12 @@ int main() {
     logger.trace("Trace shouldn't be printed with default logging level");
 
     Config config(config_path("core.json"));
-    logger.info("Version: " + config.get<std::string>("version"));
-    logger.info(config.get("test").dump(4));
-    logger.info("No key: " + config.get<std::string>("nokey", "default"));
+    logger.info(config.to_json().dump(4));
+    logger.info("Version: " + config.get<std::string>("version").value());
+    logger.info(
+        format("test.value1: %d", config.get<int>("test", "value1").value()));
+    logger.info("No key: " +
+                config.get<std::string>("nokey").value_or("default"));
 
     Image error("assets/error.png");
     logger.info("Checking pixel value at (20, 20): " +

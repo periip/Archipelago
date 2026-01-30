@@ -1,10 +1,12 @@
 #pragma once
+
 #include <cassert>
 #include <fstream>
 #include <nlohmann/json.hpp>
 #include <string>
 
 #include "common.hpp"
+#include "format.hpp"
 #include "logger.hpp"
 
 using json = nlohmann::json;
@@ -16,10 +18,38 @@ using json = nlohmann::json;
  */
 class Config {
     static Logger logger;
+    std::string filename;
     json data;
 
+    // https://www.reddit.com/r/cpp_questions/comments/rlptyj/comment/hppt4jp/
+    template <class T, typename... Args>
+    std::optional<T> get_internal(const json& ref, std::string& node,
+                                  const std::string& key, const Args&... args) {
+        if (!ref.contains(key)) {
+            logger.warn(
+                format("File %s config key %s not found, returning null",
+                       filename.c_str(), node.c_str()));
+            return std::optional<T>();
+        }
+        const json& nxt = ref.value(key, json{});
+        node += "." + key;
+        return get_internal<T>(nxt, node, args...);
+    }
+
+    template <class T>
+    std::optional<T> get_internal(const json& ref, std::string& node,
+                                  const std::string& key) {
+        if (!ref.contains(key)) {
+            logger.warn(
+                format("File %s config key %s not found, returning null",
+                       filename.c_str(), node.c_str()));
+            return std::optional<T>();
+        }
+        return ref[key].get<T>();
+    }
+
 public:
-    Config(const std::string& filename) {
+    Config(const std::string& filename) : filename(filename) {
         std::ifstream file(filename);
         if (!file.is_open()) {
             logger.fatal("Could not open config file: " + filename);
@@ -31,25 +61,13 @@ public:
         file.close();
     }
 
-    /**
-     * @brief Get a config value by key.
-     *
-     * @tparam T The type of the config value. Defaults to json.
-     * @param key The config key.
-     * @return T The config value.
-     */
-    template <class T = json>
-    T get(std::string key) {
-        auto val = data[key];
-        if (val.is_null()) {
-            logger.fatal("Config key not found: " + key);
-            assert(false);
-        }
-        return val.get<T>();
+    template <class T, typename... Args>
+    std::optional<T> get(const std::string& key, const Args&... args) {
+        std::string placeholder(key);
+        return get_internal<T>(data, placeholder, key, args...);
     }
 
-    template <class T = json>
-    T get(std::string key, T default_value) {
-        return data.value<T>(key, default_value);
+    json to_json() {
+        return data;
     }
 };
