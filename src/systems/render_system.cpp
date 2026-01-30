@@ -125,7 +125,7 @@ void RenderSystem::gl_initialize() {
 
     logger.info("Creating frame buffer...");
     // Create a frame buffer
-    GLuint frame_buffer = 0;
+    frame_buffer = 0;
     glGenFramebuffers(1, &frame_buffer);
     glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
     gl_has_errors();
@@ -181,13 +181,15 @@ RenderSystem::~RenderSystem() {
     glfwTerminate();
 }
 
-void RenderSystem::initialize(int a_priority) {
+void RenderSystem::initialize(Config a_config) {
     logger = Logger("RenderSystem");
-    config = Config(config_path("render.json"));
+    config = std::move(a_config);
     gl_initialize();
+    int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
 
-    logger.info("Successfully initialized RenderSystem");
+    logger.info(format("Successfully initialized RenderSystem with priority %d",
+                       a_priority));
 }
 
 void RenderSystem::step(float dt) {

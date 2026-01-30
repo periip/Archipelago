@@ -13,11 +13,13 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // the instance, we need to be friends with it
     friend class Singleton<RenderSystem>;
 
-    int priority;
     float timer;
     float interval;
-    GLFWwindow* window;
     Config config;
+
+    // OpenGL variables
+    GLFWwindow* window;
+    GLuint frame_buffer;
 
     ~RenderSystem() override;
     GLFWwindow* create_window();
@@ -26,9 +28,10 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
 public:
     /**
-     * @brief Initialize the Render System with a given priority.
+     * @brief Initialize the Render System with a config (default loads
+     * configs/render.json).
      */
-    void initialize(int a_priority);
+    void initialize(Config a_config = Config(config_path("render.json")));
     void step(float dt) override;
     GLFWwindow* get_window();
 };
