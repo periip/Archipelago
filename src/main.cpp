@@ -16,11 +16,10 @@ int main() {
 
     Config config(config_path("core.json"));
     logger.info(config.to_json().dump(4));
-    logger.info("Version: " + config.get<std::string>("version").value());
-    logger.info(
-        format("test.value1: %d", config.get<int>("test", "value1").value()));
+    logger.info("Version: " + config.get<std::string>("version"));
+    logger.info(format("test.value1: %d", config.get<int>("test", "value1")));
     logger.info("No key: " +
-                config.get<std::string>("nokey").value_or("default"));
+                config.get_optional<std::string>("nokey").value_or("default"));
 
     Image error("assets/error.png");
     logger.info("Checking pixel value at (20, 20): " +
