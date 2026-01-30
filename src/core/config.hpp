@@ -73,6 +73,8 @@ class Config {
     }
 
 public:
+    Config() {}
+
     Config(const std::string& filename) : filename(filename) {
         std::ifstream file(filename);
         if (!file.is_open()) {
