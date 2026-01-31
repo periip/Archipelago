@@ -4,7 +4,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 # set the project name
-project(Archipelago LANGUAGES CXX)
+project(Archipelago LANGUAGES C CXX)
 
 # generate the folder path location in a header file
 configure_file("${CMAKE_CURRENT_SOURCE_DIR}/ext/project_path.hpp.in" "${CMAKE_CURRENT_SOURCE_DIR}/ext/project_path.hpp")
@@ -45,7 +45,10 @@ set_target_properties(${PROJECT_NAME} PROPERTIES ENABLE_EXPORTS 0)
 
 # External header-only libraries in the ext/
 target_include_directories(${PROJECT_NAME} PUBLIC ext/stb_image/)
-target_include_directories(${PROJECT_NAME} PUBLIC ext/gl3w)
+
+# Glad
+target_include_directories(${PROJECT_NAME} PUBLIC ext/glad/include)
+target_sources(${PROJECT_NAME} PRIVATE ext/glad/src/glad.c)
 
 # Find OpenGL
 find_package(OpenGL REQUIRED)

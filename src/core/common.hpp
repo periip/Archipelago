@@ -1,6 +1,6 @@
 #pragma once
 
-#include "gl3w.hpp"
+#include "glad.hpp"
 
 // stlib
 #include <fstream>  // stdout, stderr..

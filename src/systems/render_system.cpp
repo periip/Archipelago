@@ -116,10 +116,10 @@ void RenderSystem::gl_initialize() {
     glfwMakeContextCurrent(window);
     logger.info("Made OpenGL window context");
 
-    logger.info("Initializing gl3w...");
-    const int is_fine = gl3w_init();
-    assert(is_fine == 0);
-    logger.info("Initialized gl3w");
+    logger.info("Initializing glad...");
+    const int is_fine = gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
+    assert(is_fine != 0);
+    logger.info("Initialized glad");
 
     logger.info("Creating frame buffer...");
     // Create a frame buffer
@@ -127,6 +127,8 @@ void RenderSystem::gl_initialize() {
     glGenFramebuffers(1, &frame_buffer);
     glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
     gl_has_errors();
+    // No attachments are configured yet; keep default framebuffer for now.
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
     logger.info("Created frame buffer");
 
     // For some high DPI displays (ex. Retina Display on Macbooks)
@@ -186,7 +188,17 @@ void RenderSystem::initialize(int a_priority) {
     logger.info("Successfully initialized RenderSystem");
 }
 
-void RenderSystem::step(float dt) {}
+void RenderSystem::step(float dt) {
+    (void)dt;
+    if (!window) {
+        return;
+    }
+
+    glClearColor(0.f, 0.f, 0.f, 1.f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glfwSwapBuffers(window);
+    gl_has_errors();
+}
 
 GLFWwindow* RenderSystem::get_window() {
     return window;
