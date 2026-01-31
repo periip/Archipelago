@@ -80,3 +80,6 @@ ext/project_path.hpp
 
 # clion
 .idea
+
+# macOS finder
+.DS_Store
