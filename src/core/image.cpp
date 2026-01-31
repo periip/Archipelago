@@ -13,15 +13,14 @@ int Image::get_offset(int r, int c) {
 }
 
 Image::Image(std::string a_file_path) : file_path(a_file_path) {
-    data = stbi_load((PROJECT_SOURCE_DIR + file_path).c_str(), &rows, &columns,
-                     &channels, 0);
+    data = stbi_load(file_path.c_str(), &rows, &columns, &channels, 0);
 
     if (data == NULL) {
         logger.fatal("Cannot load image from path " + file_path);
         assert(false);
     }
 
-    logger.debug("Load image from path " + file_path + " (height: " +
+    logger.debug("Loaded image from path " + file_path + " (height: " +
                  std::to_string(rows) + ", width: " + std::to_string(columns) +
                  ", channels: " + std::to_string(channels) + ")");
 }
@@ -46,4 +45,12 @@ Pixel Image::get_pixel(int r, int c) {
 
 stbi_uc* Image::get_raw_data() {
     return data;
+}
+
+int Image::get_width() {
+    return columns;
+}
+
+int Image::get_height() {
+    return rows;
 }
