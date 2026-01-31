@@ -30,6 +30,10 @@ inline std::string config_path(const std::string& name) {
     return std::string(PROJECT_SOURCE_DIR) + "/configs/" + name;
 };
 
+inline std::string shader_path(const std::string& name) {
+    return std::string(PROJECT_SOURCE_DIR) + "/shaders/" + name;
+}
+
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f
 #endif

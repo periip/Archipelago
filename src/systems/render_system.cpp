@@ -14,11 +14,11 @@ void glfw_err_cb(int error, const char* desc) {
 }
 }  // namespace
 
-bool RenderSystem::gl_has_errors() {
+void RenderSystem::gl_has_errors() {
     GLenum error = glGetError();
 
     if (error == GL_NO_ERROR) {
-        return false;
+        return;
     }
 
     while (error != GL_NO_ERROR) {
@@ -45,8 +45,6 @@ bool RenderSystem::gl_has_errors() {
         error = glGetError();
         assert(false);
     }
-
-    return true;
 }
 
 // Template code from A1
@@ -123,15 +121,9 @@ void RenderSystem::gl_initialize() {
     assert(is_fine != 0);
     logger.info("Initialized glad");
 
-    logger.info("Creating frame buffer...");
-    // Create a frame buffer
-    frame_buffer = 0;
-    glGenFramebuffers(1, &frame_buffer);
-    glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
-    gl_has_errors();
-    // No attachments are configured yet; keep default framebuffer for now.
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    logger.info("Created frame buffer");
+    int width = config.get<int>("resolution", "width");
+    int height = config.get<int>("resolution", "height");
+    glViewport(0, 0, width, height);
 
     // For some high DPI displays (ex. Retina Display on Macbooks)
     // https://stackoverflow.com/questions/36672935/why-retina-screen-coordinate-value-is-twice-the-value-of-pixel-value
@@ -140,7 +132,7 @@ void RenderSystem::gl_initialize() {
         window, &frame_buffer_width_px,
         &frame_buffer_height_px);  // Note, this will be 2x the resolution given
                                    // to glfwCreateWindow on retina displays
-    if (frame_buffer_width_px != config.get<int>("resolution", "width")) {
+    if (frame_buffer_width_px != width) {
         logger.warn(
             "WARNING: retina display! "
             "https://stackoverflow.com/questions/36672935/"
@@ -149,9 +141,8 @@ void RenderSystem::gl_initialize() {
 
         logger.warn(format("glfwGetFramebufferSize = %d,%d",
                            frame_buffer_width_px, frame_buffer_height_px));
-        logger.warn(format("requested window width,height = %d,%d",
-                           config.get<int>("resolution", "width"),
-                           config.get<int>("resolution", "height")));
+        logger.warn(
+            format("requested window width,height = %d,%d", width, height));
     }
 
     // Hint: Ask your TA for how to setup pretty OpenGL error callbacks.
@@ -172,8 +163,164 @@ void RenderSystem::gl_initialize() {
     // initScreenTexture();
     // initializeGlTextures();
     // initializeGlEffects();
-    // initializeGlGeometryBuffers();
+    gl_load_all_shaders();
+    // gl_create_geometry_buffers();
     logger.info("OpenGL initialization complete");
+}
+
+void RenderSystem::gl_compile_shader(const std::string& key, GLuint type,
+                                     GLuint shader) {
+    glCompileShader(shader);
+    gl_has_errors();
+    GLint success = GL_FALSE;
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
+    if (success == GL_FALSE) {
+        GLint log_len;
+        glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &log_len);
+        std::vector<char> log(log_len);
+        glGetShaderInfoLog(shader, log_len, &log_len, log.data());
+        glDeleteShader(shader);
+
+        gl_has_errors();
+        logger.fatal(format("Cannot compile %s.%s.glsl\nLog data:\n%s",
+                            key.c_str(), type == GL_VERTEX_SHADER ? "vs" : "fs",
+                            log.data()));
+        assert(false);
+    }
+}
+
+inline void RenderSystem::gl_load_shader(const std::string& key,
+                                         const std::string& vs,
+                                         const std::string& fs) {
+    auto vs_c_str = vs.c_str();
+    auto fs_c_str = fs.c_str();
+    int vs_len = vs.size();
+    int fs_len = fs.size();
+    GLuint vertex = glCreateShader(GL_VERTEX_SHADER);
+    glShaderSource(vertex, 1, &vs_c_str, &vs_len);
+    GLuint fragment = glCreateShader(GL_FRAGMENT_SHADER);
+    glShaderSource(fragment, 1, &fs_c_str, &fs_len);
+    gl_has_errors();
+
+    // Linking
+    GLuint out_program = glCreateProgram();
+    glAttachShader(out_program, vertex);
+    glAttachShader(out_program, fragment);
+    glLinkProgram(out_program);
+    gl_has_errors();
+
+    gl_compile_shader(key, GL_VERTEX_SHADER, vertex);
+    gl_compile_shader(key, GL_FRAGMENT_SHADER, fragment);
+
+    GLint is_linked = GL_FALSE;
+    glGetProgramiv(out_program, GL_LINK_STATUS, &is_linked);
+    if (is_linked == GL_FALSE) {
+        GLint log_len;
+        glGetProgramiv(out_program, GL_INFO_LOG_LENGTH, &log_len);
+        std::vector<char> log(log_len);
+        glGetProgramInfoLog(out_program, log_len, &log_len, log.data());
+        gl_has_errors();
+
+        logger.fatal(
+            format("Cannot bind %s.vs.glsl and %s.fs.glsl\nLog data:\n%s)",
+                   key.c_str(), key.c_str(), log.data()));
+        assert(false);
+    }
+
+    glDetachShader(out_program, vertex);
+    glDetachShader(out_program, fragment);
+    glDeleteShader(vertex);
+    glDeleteShader(fragment);
+    gl_has_errors();
+
+    // Index the shader with the key
+    shaders[key] = out_program;
+}
+
+void RenderSystem::gl_load_all_shaders() {
+    auto shader_root_path = shader_path(".");
+    std::filesystem::path shader_directory = shader_root_path;
+    logger.info(format("Loading shaders from %s", shader_root_path.c_str()));
+    std::unordered_map<std::string, std::string> vs_programs;
+    std::unordered_map<std::string, std::string> fs_programs;
+
+    for (const auto& entry :
+         std::filesystem::recursive_directory_iterator(shader_directory)) {
+        if (std::filesystem::is_regular_file(entry)) {
+            // Prevent loading any non-glsl files
+            if (entry.path().extension() != ".glsl") {
+                logger.warn(format(
+                    "Non shader file %s appears in shader directory, skipping",
+                    entry.path().c_str()));
+                continue;
+            }
+
+            // Prevent loading any non vertex / fragment shaders
+            auto shader_key = entry.path().stem().stem().string();
+            auto shader_type = entry.path().stem().extension();
+            GLuint gl_shader_type;
+            if (!(shader_type == ".vs" || shader_type == ".fs")) {
+                logger.warn(format("Unknown shader type for file %s, skipping",
+                                   entry.path().c_str()));
+                continue;
+            }
+
+            // load to appropriate directory
+            std::ifstream fs(entry.path());
+            std::stringstream ss;
+            ss << fs.rdbuf();
+
+            if (shader_type == ".vs") {
+                vs_programs[shader_key] = ss.str();
+            } else {
+                fs_programs[shader_key] = ss.str();
+            }
+
+            fs.close();
+        }
+    }
+
+    for (const auto& [key, program] : vs_programs) {
+        if (fs_programs.find(key) == fs_programs.end()) {
+            logger.warn(
+                format("%s.vs.glsl cannot find corresponding fragment shader, "
+                       "skipping",
+                       key.c_str()));
+            continue;
+        }
+        // Linkable
+        gl_load_shader(key, program, fs_programs[key]);
+        logger.info(format("Successfully loaded shader %s", key.c_str()));
+        fs_programs.erase(key);
+    }
+
+    for (const auto& [key, _] : fs_programs) {
+        logger.warn(
+            format("%s.fs.glsl cannot find corresponding vertex shader, "
+                   "skipping",
+                   key.c_str()));
+    }
+
+    logger.info(format("Loadded %d shaders from %s", shaders.size(),
+                       shader_root_path.c_str()));
+}
+
+void RenderSystem::gl_create_geometry_buffers() {
+    logger.info("Creating frame buffer...");
+    // Create a frame buffer
+    glGenFramebuffers(1, &fbo);
+    // "By binding to the GL_FRAMEBUFFER target all the next read and write
+    // framebuffer operations will affect the currently bound framebuffer."
+    // (Quote from OpenGL)
+    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+    gl_has_errors();
+    logger.info("Created frame buffer");
+
+    logger.info("Creating render buffer...");
+    glGenRenderbuffers(1, &rbo);
+    glBindRenderbuffer(GL_RENDERBUFFER, rbo);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,
+                              GL_RENDERBUFFER, rbo);
 }
 
 RenderSystem::~RenderSystem() {
@@ -192,16 +339,49 @@ void RenderSystem::initialize(Config a_config) {
                        a_priority));
 }
 
-void RenderSystem::step(float dt) {
-    (void)dt;
-    if (!window) {
-        return;
-    }
-
-    glClearColor(0.f, 0.f, 0.f, 1.f);
+void RenderSystem::render() {
+    glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
-    glfwSwapBuffers(window);
+
+    float vertices[] = {-0.5f, -0.5f, 0.0f, 0.5f, -0.5f,
+                        0.0f,  0.0f,  0.5f, 0.0f};
+    unsigned int VBO;
+    glGenBuffers(1, &VBO);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+}
+
+void RenderSystem::draw() {
+    // int w, h;
+    // glfwGetFramebufferSize(window, &w,
+    //                        &h);  // Note, this will be 2x the resolution
+    //                        given
+    //                              // to glfwCreateWindow on retina displays
+    // glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    // glBindBuffer(GL_ARRAY_BUFFER,
+    //              vertex_buffers[(GLuint)GEOMETRY_BUFFER_ID::SCREEN_TRIANGLE]);
+    // glBindBuffer(
+    //     GL_ELEMENT_ARRAY_BUFFER,
+    //     index_buffers[(GLuint)GEOMETRY_BUFFER_ID::
+    //                       SCREEN_TRIANGLE]);  // Note,
+    //                                           // GL_ELEMENT_ARRAY_BUFFER
+    //                                           // associates
+
+    // // Draw
+    // glDrawElements(
+    //     GL_TRIANGLES, 3, GL_UNSIGNED_SHORT,
+    //     nullptr);  // one triangle = 3 vertices; nullptr indicates that there
+    //     is
+    //                // no offset from the bound index buffer
+    //                // // indices to the bound GL_ARRAY_BUFFER
     gl_has_errors();
+}
+
+void RenderSystem::step(float dt) {
+    render();
+    draw();
+    glfwSwapBuffers(window);
 }
 
 GLFWwindow* RenderSystem::get_window() {

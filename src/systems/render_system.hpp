@@ -19,12 +19,40 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     // OpenGL variables
     GLFWwindow* window;
-    GLuint frame_buffer;
+    // Frame buffer
+    GLuint fbo;
+    // Render buffer
+    GLuint rbo;
+    // Shaders
+    std::unordered_map<std::string, GLuint> shaders;
 
     ~RenderSystem() override;
     GLFWwindow* create_window();
     void gl_initialize();
-    bool gl_has_errors();
+    /**
+     * @brief Compile shader (copy from A1)
+     *
+     * @param shader
+     */
+    void gl_compile_shader(const std::string& key, GLuint type, GLuint shader);
+    /**
+     * @brief Load and link vertex and fragment shaders (mostly copy from A1)
+     *
+     * @param key
+     * @param vs
+     * @param fs
+     */
+    void gl_load_shader(const std::string& key, const std::string& vs,
+                        const std::string& fs);
+    void gl_load_all_shaders();
+    /**
+     * @brief Create geometry buffers for rendering. Implementation referenced
+     * from A1 and https://learnopengl.com/Advanced-OpenGL/Framebuffers
+     */
+    void gl_create_geometry_buffers();
+    void gl_has_errors();
+    void render();
+    void draw();
 
 public:
     /**
