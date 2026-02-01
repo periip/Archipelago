@@ -21,16 +21,16 @@ class Image {
     static Logger logger;
 
     // if we load images of normal size it shouldn't overflow
-    int rows, columns, channels;
+    int width, height, channels;
     std::string file_path;
     stbi_uc* data;
 
-    int get_offset(int x, int y);
+    int get_offset(int w, int h);
 
 public:
     Image(std::string a_file_path);
     ~Image();
-    Pixel get_pixel(int r, int c);
+    Pixel get_pixel(int w, int h);
     stbi_uc* get_raw_data();
     int get_width();
     int get_height();

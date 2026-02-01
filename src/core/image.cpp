@@ -5,23 +5,24 @@
 #include <string>
 
 #include "core/common.hpp"
+#include "core/format.hpp"
 
 Logger Image::logger("ImageLoader");
 
-int Image::get_offset(int r, int c) {
-    return (rows * r + c) * channels;
+int Image::get_offset(int w, int h) {
+    return (width * h + w) * channels;
 }
 
 Image::Image(std::string a_file_path) : file_path(a_file_path) {
-    data = stbi_load(file_path.c_str(), &rows, &columns, &channels, 0);
+    data = stbi_load(file_path.c_str(), &width, &height, &channels, 4);
 
     if (data == NULL) {
         logger.fatal("Cannot load image from path " + file_path);
         assert(false);
     }
 
-    logger.debug("Loaded image from path " + file_path + " (height: " +
-                 std::to_string(rows) + ", width: " + std::to_string(columns) +
+    logger.debug("Loaded image from path " + file_path + " (width: " +
+                 std::to_string(width) + ", height: " + std::to_string(height) +
                  ", channels: " + std::to_string(channels) + ")");
 }
 
@@ -29,16 +30,15 @@ Image::~Image() {
     stbi_image_free(data);
 }
 
-Pixel Image::get_pixel(int r, int c) {
-    if (!(0 <= r && r < rows && 0 <= c && c <= columns)) {
-        logger.fatal("Pixel location out of bound (expect under (" +
-                     std::to_string(rows) + ", " + std::to_string(columns) +
-                     "), got (" + std::to_string(r) + ", " + std::to_string(c) +
-                     ")");
+Pixel Image::get_pixel(int w, int h) {
+    if (!(0 <= w && w < width && 0 <= h && h <= height)) {
+        logger.fatal(format(
+            "Pixel location out of bound (expect under (%d, %d), got (%d %d)",
+            width, height, w, h));
         assert(false);
     }
 
-    stbi_uc* pixel_uc = data + get_offset(r, c);
+    stbi_uc* pixel_uc = data + get_offset(w, h);
     return Pixel(pixel_uc[0], pixel_uc[1], pixel_uc[2],
                  channels == 4 ? pixel_uc[3] : 255);
 }
@@ -48,9 +48,9 @@ stbi_uc* Image::get_raw_data() {
 }
 
 int Image::get_width() {
-    return columns;
+    return width;
 }
 
 int Image::get_height() {
-    return rows;
+    return height;
 }
