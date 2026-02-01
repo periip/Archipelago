@@ -1,8 +1,8 @@
 #pragma once
 
+#include <algorithm>
 #include <functional>
 #include <vector>
-#include <algorithm>
 
 template <class... Args>
 class Event {
@@ -16,9 +16,9 @@ public:
     }
 
     void remove(const int id) {
-        listeners.erase(
-            std::remove_if(listeners.begin(), listeners.end(),
-                [id](auto& p) { return p.first == id; }), listeners.end());
+        listeners.erase(std::remove_if(listeners.begin(), listeners.end(),
+                                       [id](auto& p) { return p.first == id; }),
+                        listeners.end());
     }
 
     template <class... CallArgs>
