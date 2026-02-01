@@ -3,6 +3,7 @@
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/logger.hpp"
+#include "render/vertices.hpp"
 #include "systems/game_system.hpp"
 
 /**
@@ -19,12 +20,28 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     // OpenGL variables
     GLFWwindow* window;
+
     // Frame buffer
     GLuint fbo;
+
     // Render buffer
     GLuint rbo;
+
     // Shaders
     std::unordered_map<std::string, GLuint> shaders;
+    std::unordered_map<std::string, GLuint> textures;
+
+    // Sprite VBO and IBO
+    std::vector<SpriteVertex> sprite_vbo;
+    std::vector<uint16_t> sprite_ibo;
+    GLuint sprite_vbo_id;
+    GLuint sprite_ibo_id;
+
+    // Screen VBO and IBO
+    std::vector<ScreenVertex> screen_vbo;
+    std::vector<uint16_t> screen_ibo;
+    GLuint screen_vbo_id;
+    GLuint screen_ibo_id;
 
     ~RenderSystem() override;
     GLFWwindow* create_window();
@@ -44,10 +61,50 @@ class RenderSystem : public GameSystem<RenderSystem> {
      */
     void gl_load_shader(const std::string& key, const std::string& vs,
                         const std::string& fs);
+    /**
+     * @brief Loads all shaders to OpenGL.
+     *
+     */
     void gl_load_all_shaders();
     /**
-     * @brief Create geometry buffers for rendering. Implementation referenced
-     * from A1 and https://learnopengl.com/Advanced-OpenGL/Framebuffers
+     * @brief Loads all textures to OpenGL.
+     *
+     */
+    void gl_load_all_textures();
+    /**
+     * @brief Helper function for gl_initialize_all_vertices
+     *
+     * @tparam T
+     * @param type
+     * @param vbo
+     * @param ibo
+     * @param vbo_id
+     * @param ibo_id
+     */
+    template <class T>
+    void gl_initialize_vertices(const std::string& type, std::vector<T>& vbo,
+                                std::vector<uint16_t>& ibo, GLuint* vbo_id,
+                                GLuint* ibo_id);
+    /**
+     * @brief Initialize the quads and triangles for rendering sprites and
+     * screens.
+     *
+     */
+    void gl_initialize_all_vertices();
+    /**
+     * @brief Bind buffers to OpenGL. Implementation referenced from A1.
+     *
+     * @tparam T
+     * @param buffer
+     * @param buffer_id
+     */
+    template <class T>
+    void gl_bind_buffer(GLuint buffer_type, const std::vector<T>& buffer,
+                        GLuint* buffer_id);
+    /**
+     * @brief Create geometry buffers for rendering. Implementation
+     * referenced from A1 and
+     * https://learnopengl.com/Advanced-OpenGL/Framebuffers
      */
     void gl_create_geometry_buffers();
     void gl_has_errors();

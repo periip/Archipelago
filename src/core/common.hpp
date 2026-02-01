@@ -34,6 +34,10 @@ inline std::string shader_path(const std::string& name) {
     return std::string(PROJECT_SOURCE_DIR) + "/shaders/" + name;
 }
 
+inline std::string texture_path(const std::string& name) {
+    return std::string(PROJECT_SOURCE_DIR) + "/assets/textures/" + name;
+}
+
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f
 #endif

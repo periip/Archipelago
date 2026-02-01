@@ -3,6 +3,7 @@
 #include "core/common.hpp"
 #include "core/event.hpp"
 #include "core/format.hpp"
+#include "core/image.hpp"
 #include "systems/world_system.hpp"
 
 // Debugging
@@ -161,15 +162,15 @@ void RenderSystem::gl_initialize() {
     // TODO: Implement (i.e: copy from A1) these functions
     // However, do understand the purpose of these functions
     // initScreenTexture();
-    // initializeGlTextures();
-    // initializeGlEffects();
+    gl_initialize_all_vertices();
+    gl_load_all_textures();
     gl_load_all_shaders();
     // gl_create_geometry_buffers();
     logger.info("OpenGL initialization complete");
 }
 
-void RenderSystem::gl_compile_shader(const std::string& key, GLuint type,
-                                     GLuint shader) {
+inline void RenderSystem::gl_compile_shader(const std::string& key, GLuint type,
+                                            GLuint shader) {
     glCompileShader(shader);
     gl_has_errors();
     GLint success = GL_FALSE;
@@ -290,7 +291,9 @@ void RenderSystem::gl_load_all_shaders() {
         }
         // Linkable
         gl_load_shader(key, program, fs_programs[key]);
-        logger.info(format("Successfully loaded shader %s", key.c_str()));
+        logger.debug(
+            format("Successfully loaded shaders %s.vs.glsl, %s.fs.glsl",
+                   key.c_str(), key.c_str()));
         fs_programs.erase(key);
     }
 
@@ -301,8 +304,81 @@ void RenderSystem::gl_load_all_shaders() {
                    key.c_str()));
     }
 
-    logger.info(format("Loadded %d shaders from %s", shaders.size(),
+    logger.info(format("Loaded %d shader(s) from %s", shaders.size(),
                        shader_root_path.c_str()));
+}
+
+void RenderSystem::gl_load_all_textures() {
+    // For now we assume that all textures are in separate files
+    // Later we have to handle spritesheets
+    auto texture_root_path = texture_path(".");
+    std::filesystem::path texture_directory = texture_root_path;
+    logger.info(format("Loading textures from %s", texture_root_path.c_str()));
+
+    for (const auto& entry :
+         std::filesystem::recursive_directory_iterator(texture_directory)) {
+        if (std::filesystem::is_regular_file(entry)) {
+            // Prevent loading any non-png files
+            // Let's assume all the assets are in .png format for now
+            if (entry.path().extension() != ".png") {
+                logger.warn(format(
+                    "Non PNG file %s appears in texture directory, skipping",
+                    entry.path().c_str()));
+                continue;
+            }
+
+            // Prevent loading any non vertex / fragment shaders
+            auto texture_key = entry.path().stem().stem().string();
+            auto image = Image(entry.path().string());
+
+            GLuint texture;
+            glGenTextures(1, &texture);
+            glBindTexture(GL_TEXTURE_2D, texture);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, image.get_width(),
+                         image.get_height(), 0, GL_RGBA, GL_UNSIGNED_BYTE,
+                         image.get_raw_data());
+            glGenerateMipmap(GL_TEXTURE_2D);
+            gl_has_errors();
+
+            textures[texture_key] = texture;
+            logger.debug("Successfully loaded texture " +
+                         entry.path().string());
+        }
+    }
+
+    logger.info(format("Loaded %d texture(s) from %s", textures.size(),
+                       texture_root_path.c_str()));
+}
+
+template <class T>
+void RenderSystem::gl_bind_buffer(GLuint buffer_type,
+                                  const std::vector<T>& buffer,
+                                  GLuint* buffer_id) {
+    glGenBuffers(1, buffer_id);
+    glBindBuffer(buffer_type, *buffer_id);
+    glBufferData(buffer_type, sizeof(T) * buffer.size(), buffer.data(),
+                 GL_STATIC_DRAW);
+    gl_has_errors();
+}
+
+template <class T>
+void RenderSystem::gl_initialize_vertices(const std::string& type,
+                                          std::vector<T>& vbo,
+                                          std::vector<uint16_t>& ibo,
+                                          GLuint* vbo_id, GLuint* ibo_id) {
+    vbo = config.get<std::vector<T>>("opengl", type, "vbo");
+    ibo = config.get<std::vector<uint16_t>>("opengl", type, "ibo");
+    gl_bind_buffer(GL_ARRAY_BUFFER, sprite_vbo, vbo_id);
+    gl_bind_buffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo, ibo_id);
+    gl_has_errors();
+    logger.info(format("Successfully binded %s VBO and IBO", type.c_str()));
+}
+
+void RenderSystem::gl_initialize_all_vertices() {
+    gl_initialize_vertices("sprite", sprite_vbo, sprite_ibo, &sprite_vbo_id,
+                           &sprite_ibo_id);
+    gl_initialize_vertices("screen", screen_vbo, screen_ibo, &screen_vbo_id,
+                           &screen_ibo_id);
 }
 
 void RenderSystem::gl_create_geometry_buffers() {
@@ -343,12 +419,25 @@ void RenderSystem::render() {
     glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    float vertices[] = {-0.5f, -0.5f, 0.0f, 0.5f, -0.5f,
-                        0.0f,  0.0f,  0.5f, 0.0f};
-    unsigned int VBO;
-    glGenBuffers(1, &VBO);
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+    // 1. Bind buffer
+    glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo_id);
+
+    // 2. Choose shader
+    auto program = shaders.at("sprite");
+    glUseProgram(program);
+
+    // 3. Enable position input
+    GLuint position_loc = glGetAttribLocation(program, "in_position");
+    assert(position_loc >= 0);
+    glEnableVertexAttribArray(position_loc);
+    glVertexAttribPointer(position_loc, 3, GL_FLOAT, GL_FALSE,
+                          sizeof(SpriteVertex), (void*)0);
+    gl_has_errors();
+
+    // 4. Draw
+    glDrawElements(GL_TRIANGLES, sprite_ibo.size(), GL_UNSIGNED_SHORT, nullptr);
+    gl_has_errors();
 }
 
 void RenderSystem::draw() {
