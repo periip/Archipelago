@@ -309,6 +309,7 @@ void RenderSystem::gl_load_all_shaders() {
 }
 
 void RenderSystem::gl_load_all_textures() {
+    stbi_set_flip_vertically_on_load(true);
     // For now we assume that all textures are in separate files
     // Later we have to handle spritesheets
     auto texture_root_path = texture_path(".");
@@ -328,15 +329,18 @@ void RenderSystem::gl_load_all_textures() {
             }
 
             // Prevent loading any non vertex / fragment shaders
-            auto texture_key = entry.path().stem().stem().string();
+            auto texture_key = entry.path().filename().string();
             auto image = Image(entry.path().string());
 
             GLuint texture;
             glGenTextures(1, &texture);
             glBindTexture(GL_TEXTURE_2D, texture);
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, image.get_width(),
+            glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, image.get_width(),
                          image.get_height(), 0, GL_RGBA, GL_UNSIGNED_BYTE,
                          image.get_raw_data());
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
             glGenerateMipmap(GL_TEXTURE_2D);
             gl_has_errors();
 
@@ -348,6 +352,7 @@ void RenderSystem::gl_load_all_textures() {
 
     logger.info(format("Loaded %d texture(s) from %s", textures.size(),
                        texture_root_path.c_str()));
+    stbi_set_flip_vertically_on_load(false);
 }
 
 template <class T>
@@ -356,7 +361,7 @@ void RenderSystem::gl_bind_buffer(GLuint buffer_type,
                                   GLuint* buffer_id) {
     glGenBuffers(1, buffer_id);
     glBindBuffer(buffer_type, *buffer_id);
-    glBufferData(buffer_type, sizeof(T) * buffer.size(), buffer.data(),
+    glBufferData(buffer_type, sizeof(buffer[0]) * buffer.size(), buffer.data(),
                  GL_STATIC_DRAW);
     gl_has_errors();
 }
@@ -427,15 +432,27 @@ void RenderSystem::render() {
     auto program = shaders.at("sprite");
     glUseProgram(program);
 
-    // 3. Enable position input
-    GLuint position_loc = glGetAttribLocation(program, "in_position");
+    // 3. Enable position and texCoord input
+    GLuint position_loc = glGetAttribLocation(program, "inPosition");
     assert(position_loc >= 0);
     glEnableVertexAttribArray(position_loc);
     glVertexAttribPointer(position_loc, 3, GL_FLOAT, GL_FALSE,
                           sizeof(SpriteVertex), (void*)0);
     gl_has_errors();
+    GLuint texcoord_loc = glGetAttribLocation(program, "inTexCoord");
+    assert(texcoord_loc >= 0);
+    glEnableVertexAttribArray(texcoord_loc);
+    glVertexAttribPointer(texcoord_loc, 2, GL_FLOAT, GL_FALSE,
+                          sizeof(SpriteVertex),
+                          (void*)(offsetof(SpriteVertex, tex_coord)));
+    gl_has_errors();
 
-    // 4. Draw
+    // 4. Bind texture to shader
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, textures.at("error.png"));
+    gl_has_errors();
+
+    // 5. Draw
     glDrawElements(GL_TRIANGLES, sprite_ibo.size(), GL_UNSIGNED_SHORT, nullptr);
     gl_has_errors();
 }

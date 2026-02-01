@@ -24,6 +24,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // Frame buffer
     GLuint fbo;
 
+    // Vertex Array Object
+    GLuint vao;
+
     // Render buffer
     GLuint rbo;
 
