@@ -48,14 +48,5 @@ int main() {
         pt = nt;
     }
 
-    auto registry = Registry::get_instance();
-    for (int i = 0; i < 10; i++) {
-        auto entity = Entity();
-        registry->insert<Position>(entity, Position());
-        if (i & 1) {
-            registry->insert<Inflatable>(entity, {});
-        }
-    }
-
     return 0;
 }
