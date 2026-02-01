@@ -19,6 +19,13 @@ public:
 	ComponentContainer<Deadly> deadlys;
     ComponentContainer<Interactive> interactives;
 	ComponentContainer<vec3> colors;
+    ComponentContainer<Motion> motions;
+    ComponentContainer<Collision> collisions;
+    ComponentContainer<DebugComponent> debugComponents;
+    ComponentContainer<Projectile> projectiles;
+    ComponentContainer<Item> items;
+    ComponentContainer<Collectable> collectables;
+    ComponentContainer<Eatable> eatables;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -32,6 +39,13 @@ public:
 		registry_list.push_back(&deadlys);
         registry_list.push_back(&interactives);
 		registry_list.push_back(&colors);
+		registry_list.push_back(&motions);
+        registry_list.push_back(&collisions);
+        registry_list.push_back(&debugComponents);
+        registry_list.push_back(&projectiles);
+        registry_list.push_back(&items);
+        registry_list.push_back(&collectables);
+        registry_list.push_back(&eatables);
 		
 	}
 

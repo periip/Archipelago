@@ -5,6 +5,7 @@
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <string>
+#include "entity.hpp"
 using glm::vec2;
 using glm::vec3;
 
@@ -24,11 +25,13 @@ struct Tree {
 struct Creature {
     int Type;
     vec2 position = {0, 0};
+	int health;
 };
 
 
 struct Player {
     vec2 position = {0, 0};
+	int health;
 };
 
 // used for Entities that cause damage
@@ -40,6 +43,60 @@ struct Deadly
 struct Interactive {
     bool isPlaceable;
     bool isInteractiable;
+};
+
+// Stucture to store collision information
+struct Collision
+{
+    // Note, the first object is stored in the ECS container.entities
+    Entity other; // the second object involved in the collision
+    Collision(Entity& other) { this->other = other; };
+};
+
+// for foods
+struct Eatable {
+
+};
+
+// for raw materials like woods, stones, Cannot directly be used
+struct Collectable {
+    int Type;
+
+};
+
+// tools player can directly use, or place down
+struct Item {
+    bool isCraftable;
+    bool isPlaceable; // e.g. campfire, bed, etc.
+    int quantity;
+    std::vector<Collectable> Recipe; // list of Collectable Types needed to craft this item
+};
+
+// All data relevant to the shape and motion of entities
+struct Motion {
+    vec2  position = { 0, 0 };
+    float angle    = 0;
+    vec2  velocity = { 0, 0 };
+    vec2  scale    = { 10, 10 };
+};
+
+// Projectile from Player to Creatures, or Creatures to Player (mainly)
+struct Projectile {
+    int damage;
+};
+
+
+// Data structure for toggling debug mode
+struct Debug {
+    bool in_debug_mode = 0;
+    bool in_freeze_mode = 0;
+};
+extern Debug debugging;
+
+// A struct to refer to debugging graphics in the ECS
+struct DebugComponent
+{
+    // Note, an empty struct has size 1
 };
 
 
@@ -84,5 +141,12 @@ enum class Creature_Types {
 	BAT = 3,
 	SLIME = 4,
 	BUTTERFLY = 5
+};
+
+enum class Collectable_Types {
+	WOOD = 0,
+	STONE = 1,
+	IRON = 2,
+	BERRY = 3
 };
 
