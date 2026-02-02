@@ -3,7 +3,7 @@
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/logger.hpp"
-#include "render/vertices.hpp"
+#include "render/common.hpp"
 #include "systems/game_system.hpp"
 
 /**
@@ -18,8 +18,10 @@ class RenderSystem : public GameSystem<RenderSystem> {
     float interval;
     Config config;
 
-    // OpenGL variables
+    // OpenGL window
     GLFWwindow* window;
+    float width;
+    float height;
 
     // Frame buffer
     GLuint fbo;
@@ -32,7 +34,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     // Shaders
     std::unordered_map<std::string, GLuint> shaders;
-    std::unordered_map<std::string, GLuint> textures;
+    std::unordered_map<std::string, Texture> textures;
 
     // Sprite VBO and IBO
     std::vector<SpriteVertex> sprite_vbo;
@@ -45,6 +47,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
     std::vector<uint16_t> screen_ibo;
     GLuint screen_vbo_id;
     GLuint screen_ibo_id;
+
+    // Scenes
+    std::unordered_map<std::string, Config> scenes;
 
     ~RenderSystem() override;
     GLFWwindow* create_window();
@@ -95,6 +100,11 @@ class RenderSystem : public GameSystem<RenderSystem> {
      */
     void gl_initialize_all_vertices();
     /**
+     * @brief Load all scenes from config/scenes folder.
+     *
+     */
+    void load_all_scenes();
+    /**
      * @brief Bind buffers to OpenGL. Implementation referenced from A1.
      *
      * @tparam T
@@ -111,6 +121,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
      */
     void gl_create_geometry_buffers();
     void gl_has_errors();
+    mat4 to_model_matrix(const Texture& texture, const Transform& transform);
+    void render_sprite(const Texture& texture, const Transform& transform);
     void render();
     void draw();
 
