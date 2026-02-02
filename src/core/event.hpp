@@ -26,6 +26,20 @@ public:
     }
 
     /**
+     * Add a method as a listener to this event.
+     * @tparam T The Class the method belongs to.
+     * @param obj The instance of the class to invoke upon.
+     * @param method The method to invoke when this event dispatches.
+     * @return The id of the listener (for use in remove)
+     */
+    template <class T>
+    int listen(T* obj, void (T::*method)(Args...)) {
+        return listen([obj, method](Args... args) {
+            (obj->*method)(std::forward<Args>(args)...);
+        });
+    }
+
+    /**
      * Removes a listener from this event.
      * @param id The id of the listener. Has no action if this does not exist.
      */
