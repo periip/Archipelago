@@ -1,39 +1,77 @@
 #pragma once
-#include <unordered_set>
+#include <vector>
 
+#include "ecs.hpp"
 #include "components.hpp"
-#include "container.hpp"
-#include "core/logger.hpp"
-#include "core/singleton.hpp"
-#include "entity.hpp"
 
-class Registry : public Singleton<Registry> {
-    friend class Singleton<Registry>;
-    std::unordered_set<ContainerInterface*> registry_list;
-
-    static Logger logger;
-
-    void try_register_component_type(ContainerInterface* container);
+class ECSRegistry
+{
+	// callbacks to remove a particular or all entities in the system
+	std::vector<ContainerInterface*> registry_list;
 
 public:
-    template <class T>
-    T& get(Entity e);
-    template <class T>
-    void insert(Entity e, T c);
-    void clear_all_components();
-    void list_all_components();
-    void list_all_components_of(Entity e);
-    void remove_all_components_of(Entity e);
+	// created list of all components this game has
+    ComponentContainer<Tile> tiles;
+    ComponentContainer<Tree> trees;
+    ComponentContainer<Creature> creatures;
+	ComponentContainer<Player> players;
+	ComponentContainer<Mesh*> meshPtrs;
+	ComponentContainer<Deadly> deadlys;
+    ComponentContainer<Interactive> interactives;
+	ComponentContainer<vec3> colors;
+    ComponentContainer<Motion> motions;
+    ComponentContainer<Collision> collisions;
+    ComponentContainer<DebugComponent> debugComponents;
+    ComponentContainer<Projectile> projectiles;
+    ComponentContainer<Item> items;
+    ComponentContainer<Collectable> collectables;
+    ComponentContainer<Eatable> eatables;
+
+	// constructor that adds all containers for looping over them
+	ECSRegistry()
+	{
+		
+		registry_list.push_back(&tiles);
+        registry_list.push_back(&trees);
+        registry_list.push_back(&creatures);
+		registry_list.push_back(&players);
+		registry_list.push_back(&meshPtrs);
+		registry_list.push_back(&deadlys);
+        registry_list.push_back(&interactives);
+		registry_list.push_back(&colors);
+		registry_list.push_back(&motions);
+        registry_list.push_back(&collisions);
+        registry_list.push_back(&debugComponents);
+        registry_list.push_back(&projectiles);
+        registry_list.push_back(&items);
+        registry_list.push_back(&collectables);
+        registry_list.push_back(&eatables);
+		
+	}
+
+	void clear_all_components() {
+		for (ContainerInterface* reg : registry_list)
+			reg->clear();
+	}
+
+	void list_all_components() {
+		printf("Debug info on all registry entries:\n");
+		for (ContainerInterface* reg : registry_list)
+			if (reg->size() > 0)
+				printf("%4d components of type %s\n", (int)reg->size(), typeid(*reg).name());
+	}
+
+	void list_all_components_of(Entity e) {
+		printf("Debug info on components of entity %u:\n", (unsigned int)e);
+		for (ContainerInterface* reg : registry_list)
+			if (reg->has(e))
+				printf("type %s\n", typeid(*reg).name());
+	}
+
+	void remove_all_components_of(Entity e) {
+		for (ContainerInterface* reg : registry_list)
+			reg->remove(e);
+	}
 };
 
-template <class T>
-T& Registry::get(Entity e) {
-    auto container = ComponentContainer<T>::get_instance();
-    try_register_component_type(static_cast<ContainerInterface*>(container));
-    return container->get(e);
-}
-
-template <class T>
-void Registry::insert(Entity e, T c) {
-    ComponentContainer<T>::get_instance()->insert(e, c);
-}
+extern ECSRegistry registry;

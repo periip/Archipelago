@@ -1,4 +1,5 @@
 #include "core/logger.hpp"
+#include "core/ecs/components.hpp"
 #include "systems/game_system.hpp"
 
 /**
@@ -26,4 +27,6 @@ public:
      * @param dt
      */
     void step(float dt) override;
+
+    void createPlayer();
 };
