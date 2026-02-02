@@ -4,16 +4,11 @@
 #include "core/event.hpp"
 #include "core/format.hpp"
 #include "core/image.hpp"
+#include "core/utilities.hpp"
+#include "json/common.hpp"
 #include "systems/world_system.hpp"
 
 // Debugging
-namespace {
-Logger logger("GLFW");
-
-void glfw_err_cb(int error, const char* desc) {
-    logger.error(error + ": " + std::string(desc));
-}
-}  // namespace
 
 void RenderSystem::gl_has_errors() {
     GLenum error = glGetError();
@@ -420,10 +415,30 @@ void RenderSystem::initialize(Config a_config) {
                        a_priority));
 }
 
-void RenderSystem::render() {
-    glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
+mat4 RenderSystem::to_model_matrix(const Texture& texture,
+                                   const Transform& transform) {
+    const mat4 translate = {{1.f, 0.f, 0.f, 0.f},
+                            {0.f, 1.f, 0.f, 0.f},
+                            {0.f, 0.f, 1.f, 0.f},
+                            {2.f * (transform.position.x / width - 0.5f),
+                             2.f * (transform.position.y / height - 0.5f),
+                             transform.position.z, 1.f}};
+    // just handle z rotation for now
+    auto rad = transform.rotation.z / 180.f * M_PI;
+    const mat4 rotation = {{cosf(rad), sinf(rad), 0.f, 0.f},
+                           {-sinf(rad), cosf(rad), 0.f, 0.f},
+                           {0.f, 0.f, 1.f, 0.f},
+                           {0.f, 0.f, 0.f, 1.f}};
+    const mat4 scale = {
+        {transform.scale.x * texture.get_width() / width, 0.f, 0.f, 0.f},
+        {0.f, transform.scale.y * texture.get_height() / height, 0.f, 0.f},
+        {0.f, 0.f, 1.f, 0.f},
+        {0.f, 0.f, 0.f, 1.f}};
+    return translate * rotation * scale;
+};
 
+void RenderSystem::render_sprite(const Texture& texture,
+                                 const Transform& transform) {
     // 1. Bind buffer
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo_id);
@@ -449,12 +464,25 @@ void RenderSystem::render() {
 
     // 4. Bind texture to shader
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, textures.at("error.png"));
+    glBindTexture(GL_TEXTURE_2D, texture.get_id());
     gl_has_errors();
 
-    // 5. Draw
+    // 5. Bind uniforms (specifically modelMatrix) to shader
+    mat4 model_matrix = to_model_matrix(texture, transform);
+    GLuint model_matrix_loc = glGetUniformLocation(program, "modelMatrix");
+    glUniformMatrix4fv(model_matrix_loc, 1, GL_FALSE, (float*)&model_matrix);
+
+    // 6. Draw
     glDrawElements(GL_TRIANGLES, sprite_ibo.size(), GL_UNSIGNED_SHORT, nullptr);
     gl_has_errors();
+}
+
+void RenderSystem::render() {
+    glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    auto scene_object =
+        scenes.at("test_scene").get<std::vector<SceneObject>>("layers").at(0);
+    render_sprite(textures.at(scene_object.sprite), scene_object.transform);
 }
 
 void RenderSystem::draw() {
