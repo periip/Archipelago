@@ -1,5 +1,7 @@
 #include "systems/render_system.hpp"
 
+#include <glm/gtc/matrix_transform.hpp>
+
 #include "core/common.hpp"
 #include "core/event.hpp"
 #include "core/format.hpp"
@@ -417,24 +419,17 @@ void RenderSystem::initialize(Config a_config) {
 
 mat4 RenderSystem::to_model_matrix(const Texture& texture,
                                    const Transform& transform) {
-    const mat4 translate = {{1.f, 0.f, 0.f, 0.f},
-                            {0.f, 1.f, 0.f, 0.f},
-                            {0.f, 0.f, 1.f, 0.f},
-                            {2.f * (transform.position.x / width - 0.5f),
-                             2.f * (transform.position.y / height - 0.5f),
-                             transform.position.z, 1.f}};
-    // just handle z rotation for now
-    auto rad = transform.rotation.z / 180.f * M_PI;
-    const mat4 rotation = {{cosf(rad), sinf(rad), 0.f, 0.f},
-                           {-sinf(rad), cosf(rad), 0.f, 0.f},
-                           {0.f, 0.f, 1.f, 0.f},
-                           {0.f, 0.f, 0.f, 1.f}};
-    const mat4 scale = {
-        {transform.scale.x * texture.get_width() / width, 0.f, 0.f, 0.f},
-        {0.f, transform.scale.y * texture.get_height() / height, 0.f, 0.f},
-        {0.f, 0.f, 1.f, 0.f},
-        {0.f, 0.f, 0.f, 1.f}};
-    return translate * rotation * scale;
+    mat4 model = mat4(1.f);
+    model = translate(model, vec3(2.f * (transform.position.x / width - 0.5f),
+                                  2.f * (transform.position.y / height - 0.5f),
+                                  transform.position.z));
+    model = rotate(model, radians(transform.rotation.z), vec3(0.f, 0.f, 1.f));
+
+    model = scale(model,
+                  vec3(transform.scale.x * texture.get_width() / width,
+                       transform.scale.y * texture.get_height() / height, 1.f));
+
+    return model;
 };
 
 void RenderSystem::render_sprite(const Texture& texture,
@@ -480,9 +475,11 @@ void RenderSystem::render_sprite(const Texture& texture,
 void RenderSystem::render() {
     glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
-    auto scene_object =
-        scenes.at("test_scene").get<std::vector<SceneObject>>("layers").at(0);
-    render_sprite(textures.at(scene_object.sprite), scene_object.transform);
+    auto scene_objects =
+        scenes.at("test_scene").get<std::vector<SceneObject>>("layers");
+    for (const auto& scene_object : scene_objects) {
+        render_sprite(textures.at(scene_object.sprite), scene_object.transform);
+    }
 }
 
 void RenderSystem::draw() {
