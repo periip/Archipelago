@@ -29,11 +29,11 @@ public:
         return glid;
     }
 
-    int get_width() const {
+    float get_width() const {
         return size.x;
     }
 
-    int get_height() const {
+    float get_height() const {
         return size.y;
     }
 };
