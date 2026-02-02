@@ -36,4 +36,8 @@ public:
     float get_height() const {
         return size.y;
     }
+
+    vec2 get_size() const {
+        return size;
+    }
 };
