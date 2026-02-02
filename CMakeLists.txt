@@ -39,8 +39,8 @@ endif ()
 # add the executable
 add_executable(${PROJECT_NAME} ${SOURCE_FILES}
         src/core/event.hpp
-        src/core/player_control_system.cpp
-        src/core/player_control_system.hpp)
+        src/systems/player_control_system.cpp
+        src/systems/player_control_system.hpp)
 target_include_directories(${PROJECT_NAME} PUBLIC src/)
 
 # Added this so policy CMP0065 doesn't scream

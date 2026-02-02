@@ -27,6 +27,7 @@ int main() {
 
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
     HelloSystem::get_instance()->initialize(1, 1000.f);
+    PlayerControlSystem::get_instance()->initialize(0);
     RenderSystem::get_instance()->initialize(-1);
 
     logger.info("All systems initialized, entering main loop");

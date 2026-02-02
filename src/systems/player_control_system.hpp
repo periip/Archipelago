@@ -1,17 +1,22 @@
 #pragma once
 
-#include "base_system.hpp"
+#include "game_system.hpp"
 
 /**
  * System responsible for handling inputs that control the player.
  */
-class PlayerControlSystem : public BaseSystem {
+class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
+    friend class Singleton;
+
     int key_listener_id = -1;
     int mouse_button_listener_id = -1;
 
+protected:
+    Logger logger;
+    ~PlayerControlSystem() override;
+
 public:
-    PlayerControlSystem();
-    ~PlayerControlSystem();
+    void initialize(int a_priority) override;
 
     void step(float dt) override;
     std::string get_system_name() override;

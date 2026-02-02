@@ -1,21 +1,27 @@
-#include "player_control_system.hpp"
+#include "../systems/player_control_system.hpp"
 
-#include <GLFW/glfw3.h>
+#include <../../ext/glfw/include/GLFW/glfw3.h>
 
-#include "event.hpp"
+#include "../core/event.hpp"
 
-PlayerControlSystem::PlayerControlSystem() {
+void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::move);
     mouse_button_listener_id =
         on_mouse_button.listen(this, &PlayerControlSystem::attack);
+
+    GameSystem::initialize(a_priority);
+
+    logger.info("Successfully initialized PlayerControlSystem");
 }
 
 PlayerControlSystem::~PlayerControlSystem() {
     if (key_listener_id != -1) {
         on_key_pressed.remove(key_listener_id);
+        key_listener_id = -1;
     }
     if (mouse_button_listener_id != -1) {
         on_mouse_button.remove(mouse_button_listener_id);
+        mouse_button_listener_id = -1;
     }
 }
 
