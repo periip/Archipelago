@@ -7,3 +7,4 @@ InsertBraces: true
 SeparateDefinitionBlocks: Always
 TabWidth: 4
 UseTab: Never
+InsertNewlineAtEOF: true
