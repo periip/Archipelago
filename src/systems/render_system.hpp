@@ -121,7 +121,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      */
     void gl_create_geometry_buffers();
     void gl_has_errors();
-    mat4 to_model_matrix(const Texture& texture, const Transform& transform);
+    mat4 to_model_matrix(const Transform& transform);
     void render_sprite(const Texture& texture, const Transform& transform);
     void render();
     void draw();

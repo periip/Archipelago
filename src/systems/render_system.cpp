@@ -417,18 +417,11 @@ void RenderSystem::initialize(Config a_config) {
                        a_priority));
 }
 
-mat4 RenderSystem::to_model_matrix(const Texture& texture,
-                                   const Transform& transform) {
+mat4 RenderSystem::to_model_matrix(const Transform& transform) {
     mat4 model = mat4(1.f);
-    model = translate(model, vec3(2.f * (transform.position.x / width - 0.5f),
-                                  2.f * (transform.position.y / height - 0.5f),
-                                  transform.position.z));
+    model = translate(model, transform.position);
     model = rotate(model, radians(transform.rotation.z), vec3(0.f, 0.f, 1.f));
-
-    model = scale(model,
-                  vec3(transform.scale.x * texture.get_width() / width,
-                       transform.scale.y * texture.get_height() / height, 1.f));
-
+    model = scale(model, vec3(transform.scale, 1.f));
     return model;
 };
 
@@ -463,9 +456,24 @@ void RenderSystem::render_sprite(const Texture& texture,
     gl_has_errors();
 
     // 5. Bind uniforms (specifically modelMatrix) to shader
-    mat4 model_matrix = to_model_matrix(texture, transform);
+    mat4 model_matrix = to_model_matrix(transform);
     GLuint model_matrix_loc = glGetUniformLocation(program, "modelMatrix");
     glUniformMatrix4fv(model_matrix_loc, 1, GL_FALSE, (float*)&model_matrix);
+
+    mat4 view_matrix = mat4(1.f);
+    GLuint view_matrix_loc = glGetUniformLocation(program, "viewMatrix");
+    glUniformMatrix4fv(view_matrix_loc, 1, GL_FALSE, (float*)&view_matrix);
+
+    mat4 projection_matrix = mat4(1.f);
+    projection_matrix = ortho(0.f, width, 0.f, height, -1.f, 1.f);
+    GLuint projection_matrix_loc =
+        glGetUniformLocation(program, "projectionMatrix");
+    glUniformMatrix4fv(projection_matrix_loc, 1, GL_FALSE,
+                       (float*)&projection_matrix);
+
+    GLuint texture_size_loc =
+        glGetUniformLocation(program, "sampleTextureSize");
+    glUniform2f(texture_size_loc, texture.get_width(), texture.get_height());
 
     // 6. Draw
     glDrawElements(GL_TRIANGLES, sprite_ibo.size(), GL_UNSIGNED_SHORT, nullptr);
