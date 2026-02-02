@@ -483,6 +483,8 @@ void RenderSystem::render_sprite(const Texture& texture,
 void RenderSystem::render() {
     glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     auto scene_objects =
         scenes.at("test_scene").get<std::vector<SceneObject>>("layers");
     for (const auto& scene_object : scene_objects) {
