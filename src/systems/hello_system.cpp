@@ -26,4 +26,11 @@ void HelloSystem::step(float dt) {
         logger.info("Hello, World!");
         timer = 0.0f;
     }
+    createPlayer();
+}
+
+void HelloSystem::createPlayer() {
+    Player p = {vec2(0, 0), 10};
+    p.position.x = 5;
+    std::cout << "Player has position " << p.position.x <<std::endl;
 }
