@@ -12,10 +12,10 @@ public:
     Entity entity();
     Motion& motion();
 
-    GlobalPlayer initialize();
+    GlobalPlayer& initialize();
     ~GlobalPlayer() override;
 
     static constexpr float MAX_VELOCITY = 10.f;
 };
 
-GlobalPlayer g_player = GlobalPlayer::get_instance()->initialize();
+extern GlobalPlayer& g_player;

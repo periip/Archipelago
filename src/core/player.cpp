@@ -1,9 +1,10 @@
 #include "player.hpp"
 #include "ecs/registry.hpp"
 
-GlobalPlayer GlobalPlayer::initialize() {
+GlobalPlayer& GlobalPlayer::initialize() {
     _entity = Entity();
     _motion = registry.motions.emplace(_entity);
+    return *this;
 }
 
 GlobalPlayer::~GlobalPlayer() {
@@ -17,3 +18,5 @@ Entity GlobalPlayer::entity() {
 Motion& GlobalPlayer::motion() {
     return _motion;
 }
+
+GlobalPlayer& g_player = GlobalPlayer::get_instance()->initialize();
