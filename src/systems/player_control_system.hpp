@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include "game_system.hpp"
 
 /**
@@ -8,17 +9,25 @@
 class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     friend class Singleton;
 
+    static constexpr float MOTION_STEP_AMOUNT = 2.f;
     int key_listener_id = -1;
     int mouse_button_listener_id = -1;
+    bool forward = false;
+    bool left = false;
+    bool backward = false;
+    bool right = false;
+    bool in_attack = false;
 
 protected:
     Logger logger;
+
     ~PlayerControlSystem() override;
 
 public:
     void initialize(int a_priority) override;
 
     void step(float dt) override;
+
     std::string get_system_name() override;
 
     /**
