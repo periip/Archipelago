@@ -1,3 +1,5 @@
+#include <sstream>
+
 #include "core/common.hpp"
 #include "systems/render_system.hpp"
 
@@ -27,8 +29,8 @@ inline void RenderSystem::gl_load_shader(const std::string& key,
                                          const std::string& fs) {
     auto vs_c_str = vs.c_str();
     auto fs_c_str = fs.c_str();
-    int vs_len = vs.size();
-    int fs_len = fs.size();
+    auto vs_len = (int)vs.size();
+    auto fs_len = (int)fs.size();
     GLuint vertex = glCreateShader(GL_VERTEX_SHADER);
     glShaderSource(vertex, 1, &vs_c_str, &vs_len);
     GLuint fragment = glCreateShader(GL_FRAGMENT_SHADER);
