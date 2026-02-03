@@ -1,6 +1,7 @@
 #include "systems/render_system.hpp"
 
 #include "core/common.hpp"
+#include "core/event.hpp"
 #include "core/format.hpp"
 #include "systems/world_system.hpp"
 
@@ -86,22 +87,22 @@ GLFWwindow* RenderSystem::create_window() {
     // Setting callbacks to member functions (that's why the redirect is needed)
     // Input is handled using GLFW, for more info see
     // http://www.glfw.org/docs/latest/input_guide.html
-    // Note for people who are going to touch controls: as per previous
-    // discussion we want to handle input in event emitting way, let's see how
-    // we can do this later For now I haven't setup the callbacks
-    // glfwSetWindowUserPointer(window, this);
-    // auto key_redirect = [](GLFWwindow* wnd, int _0, int _1, int _2, int _3) {
-    // ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_key(_0, _1, _2, _3); };
-    // auto cursor_pos_redirect = [](GLFWwindow* wnd, double _0, double _1) {
-    // ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_move({ _0, _1 });
-    // }; auto mouse_button_pressed_redirect = [](GLFWwindow* wnd, int _button,
-    // int _action, int _mods) {
-    // ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_button_pressed(_button,
-    // _action, _mods); };
+    glfwSetWindowUserPointer(window, this);
+    auto key_redirect = [](GLFWwindow* wnd, int key, int scancode, int action,
+                           int mods) {
+        on_key_pressed.dispatch(key, scancode, action, mods);
+    };
+    auto cursor_pos_redirect = [](GLFWwindow* wnd, double x, double y) {
+        on_mouse_move.dispatch(x, y);
+    };
+    auto mouse_button_pressed_redirect = [](GLFWwindow* wnd, int button,
+                                            int action, int mods) {
+        on_mouse_button.dispatch(button, action, mods);
+    };
 
-    // glfwSetKeyCallback(window, key_redirect);
-    // glfwSetCursorPosCallback(window, cursor_pos_redirect);
-    // glfwSetMouseButtonCallback(window, mouse_button_pressed_redirect);
+    glfwSetKeyCallback(window, key_redirect);
+    glfwSetCursorPosCallback(window, cursor_pos_redirect);
+    glfwSetMouseButtonCallback(window, mouse_button_pressed_redirect);
     logger.info("Created OpenGL window");
     return window;
 }
