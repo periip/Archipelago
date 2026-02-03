@@ -4,15 +4,23 @@
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/ecs/ecs.hpp"
+#include "core/ecs/registry.hpp"
 #include "core/format.hpp"
 #include "core/image.hpp"
 #include "core/logger.hpp"
+#include "core/player.hpp"
 #include "systems/systems.hpp"
 
 int main() {
     Logger logger("Main");
     logger.info("Logger initialized");
     logger.trace("Trace shouldn't be printed with default logging level");
+
+    // Make sure the registry is initialized before the player
+    registry = ECSRegistry();
+    logger.info("Hello " + std::to_string(registry.items.size()));
+    g_player = GlobalPlayer();
+    g_player.initialize();
 
     Config config(config_path("core.json"));
     logger.info(config.to_json().dump(4));
