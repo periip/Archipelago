@@ -4,6 +4,7 @@
         "width": 1280,
         "height": 720
     },
+    "maxLayers": 3,
     "opengl": {
         "sprite": {
             "vbo": [

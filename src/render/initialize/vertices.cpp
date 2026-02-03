@@ -20,8 +20,8 @@ void RenderSystem::gl_initialize_vertices(const std::string& type,
                                           GLuint* vbo_id, GLuint* ibo_id) {
     vbo = config.get<std::vector<T>>("opengl", type, "vbo");
     ibo = config.get<std::vector<uint16_t>>("opengl", type, "ibo");
-    gl_bind_buffer(GL_ARRAY_BUFFER, sprite_vbo, vbo_id);
-    gl_bind_buffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo, ibo_id);
+    gl_bind_buffer(GL_ARRAY_BUFFER, vbo, vbo_id);
+    gl_bind_buffer(GL_ELEMENT_ARRAY_BUFFER, ibo, ibo_id);
     gl_has_errors();
     logger.info(format("Successfully binded %s VBO and IBO", type.c_str()));
 }

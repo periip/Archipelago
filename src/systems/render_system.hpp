@@ -1,4 +1,5 @@
 #pragma once
+#include <utility>
 
 #include "core/common.hpp"
 #include "core/config.hpp"
@@ -22,9 +23,11 @@ class RenderSystem : public GameSystem<RenderSystem> {
     GLFWwindow* window;
     float width;
     float height;
+    int max_layers;
 
-    // Frame buffer
-    GLuint fbo;
+    // Geometry buffers
+    std::vector<std::pair<GLuint, GLuint>> frame_buffers;
+    std::vector<GLuint> render_buffers;
 
     // Vertex Array Object
     GLuint vao;
@@ -115,11 +118,11 @@ class RenderSystem : public GameSystem<RenderSystem> {
     void gl_bind_buffer(GLuint buffer_type, const std::vector<T>& buffer,
                         GLuint* buffer_id);
     /**
-     * @brief Create geometry buffers for rendering. Implementation
-     * referenced from A1 and
+     * @brief Create frame and render buffers for rendering. Implementation
+     * sort-of referenced from A1 and
      * https://learnopengl.com/Advanced-OpenGL/Framebuffers
      */
-    void gl_create_geometry_buffers();
+    void gl_create_layer_buffers();
     void gl_has_errors();
     mat4 to_model_matrix(const Transform& transform);
     void render_sprite(const Texture& texture, const Transform& transform);

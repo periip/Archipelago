@@ -1,23 +1,65 @@
 {
     "layers": [
-        {
-            "sprite": "error",
-            "transform": {
-                "position": {
-                    "x": 200,
-                    "y": 200,
-                    "z": 0
-                },
-                "scale": {
-                    "x": 1,
-                    "y": 1
-                },
-                "rotation": {
-                    "x": 0,
-                    "y": 0,
-                    "z": 45
+        [
+            {
+                "sprite": "error",
+                "transform": {
+                    "position": {
+                        "x": 200,
+                        "y": 200,
+                        "z": 0
+                    },
+                    "scale": {
+                        "x": 1,
+                        "y": 1
+                    },
+                    "rotation": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 45
+                    }
+                }
+            },
+            {
+                "sprite": "error",
+                "transform": {
+                    "position": {
+                        "x": 500,
+                        "y": 500,
+                        "z": 0
+                    },
+                    "scale": {
+                        "x": 5,
+                        "y": 5
+                    },
+                    "rotation": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 90
+                    }
                 }
             }
-        }
+        ],
+        [
+            {
+                "sprite": "green_dead",
+                "transform": {
+                    "position": {
+                        "x": 200,
+                        "y": 200,
+                        "z": 0
+                    },
+                    "scale": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "rotation": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 90
+                    }
+                }
+            }
+        ]
     ]
 }

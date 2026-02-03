@@ -18,6 +18,7 @@ void RenderSystem::gl_initialize() {
 
     width = config.get<int>("resolution", "width");
     height = config.get<int>("resolution", "height");
+    max_layers = config.get<int>("maxLayers");
     logger.info(format("Initialized window with size (%d, %d)", width, height));
     glViewport(0, 0, width, height);
 
@@ -60,25 +61,54 @@ void RenderSystem::gl_initialize() {
     gl_initialize_all_vertices();
     gl_load_all_textures();
     gl_load_all_shaders();
+    gl_create_layer_buffers();
     load_all_scenes();
-    // gl_create_geometry_buffers();
     logger.info("OpenGL initialization complete");
 }
 
-void RenderSystem::gl_create_geometry_buffers() {
-    logger.info("Creating frame buffer...");
-    // Create a frame buffer
-    glGenFramebuffers(1, &fbo);
-    // "By binding to the GL_FRAMEBUFFER target all the next read and write
-    // framebuffer operations will affect the currently bound framebuffer."
-    // (Quote from OpenGL)
-    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
-    gl_has_errors();
-    logger.info("Created frame buffer");
+void RenderSystem::gl_create_layer_buffers() {
+    logger.info("Creating layer buffers...");
+    // Create geometry buffers
+    for (int i = 0; i < max_layers; i++) {
+        // Frame buffer
+        logger.debug(format("Creating frame buffer %d...", i));
+        GLuint fbo;
+        glGenFramebuffers(1, &fbo);
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+        gl_has_errors();
 
-    logger.info("Creating render buffer...");
-    glGenRenderbuffers(1, &rbo);
-    glBindRenderbuffer(GL_RENDERBUFFER, rbo);
-    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,
-                              GL_RENDERBUFFER, rbo);
+        GLuint fbo_texture;
+        glGenTextures(1, &fbo_texture);
+        glBindTexture(GL_TEXTURE_2D, fbo_texture);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA,
+                     GL_UNSIGNED_BYTE, 0);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, fbo_texture,
+                             0);
+        gl_has_errors();
+
+        frame_buffers.emplace_back(fbo, fbo_texture);
+        logger.debug(format("Created frame buffer %d", i));
+
+        logger.debug(format("Creating render buffer %d...", i));
+        // Render
+        GLuint rbo;
+        glGenRenderbuffers(1, &rbo);
+        gl_has_errors();
+
+        glBindRenderbuffer(GL_RENDERBUFFER, rbo);
+
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT, width,
+                              height);
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
+                                  GL_RENDERBUFFER, rbo);
+        gl_has_errors();
+        assert(glCheckFramebufferStatus(GL_FRAMEBUFFER) ==
+               GL_FRAMEBUFFER_COMPLETE);
+        render_buffers.emplace_back(rbo);
+        logger.debug(format("Created render buffer %d", i));
+    }
+    gl_has_errors();
+    logger.info(format("Created %d layer buffers", max_layers));
 }

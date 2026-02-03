@@ -481,42 +481,58 @@ void RenderSystem::render_sprite(const Texture& texture,
 }
 
 void RenderSystem::render() {
-    glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    auto scene_objects =
-        scenes.at("test_scene").get<std::vector<SceneObject>>("layers");
-    for (const auto& scene_object : scene_objects) {
-        render_sprite(textures.at(scene_object.sprite), scene_object.transform);
+    auto layers = scenes.at("test_scene")
+                      .get<std::vector<std::vector<SceneObject>>>("layers");
+    for (int i = 0; i < layers.size(); i++) {
+        // logger.debug(format("Rendering layer %d...", i));
+        // glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[i].first);
+        glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[i].first);
+        glBindRenderbuffer(GL_RENDERBUFFER, render_buffers[i]);
+        glClearColor(0.f, 0.f, 0.f, 0.f);
+        glClear(GL_COLOR_BUFFER_BIT);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+        auto& scene_objects = layers[i];
+        for (const auto& scene_object : scene_objects) {
+            render_sprite(textures.at(scene_object.sprite),
+                          scene_object.transform);
+        }
+        // logger.debug(format("Rendered layer %d", i));
     }
 }
 
 void RenderSystem::draw() {
-    // int w, h;
-    // glfwGetFramebufferSize(window, &w,
-    //                        &h);  // Note, this will be 2x the resolution
-    //                        given
-    //                              // to glfwCreateWindow on retina displays
-    // glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    auto layers = scenes.at("test_scene")
+                      .get<std::vector<std::vector<SceneObject>>>("layers");
+    // Bind frame buffer to default screen
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, width, height);
+    glClearColor(1.f, 1.f, 1.f, 1.f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glDisable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    // glBindBuffer(GL_ARRAY_BUFFER,
-    //              vertex_buffers[(GLuint)GEOMETRY_BUFFER_ID::SCREEN_TRIANGLE]);
-    // glBindBuffer(
-    //     GL_ELEMENT_ARRAY_BUFFER,
-    //     index_buffers[(GLuint)GEOMETRY_BUFFER_ID::
-    //                       SCREEN_TRIANGLE]);  // Note,
-    //                                           // GL_ELEMENT_ARRAY_BUFFER
-    //                                           // associates
+    glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
+    glActiveTexture(GL_TEXTURE0);
+    auto program = shaders.at("screen");
+    glUseProgram(program);
+    GLint in_position_loc = glGetAttribLocation(program, "inPosition");
+    assert(in_position_loc >= 0);
+    glEnableVertexAttribArray(in_position_loc);
+    glVertexAttribPointer(in_position_loc, 2, GL_FLOAT, GL_FALSE,
+                          sizeof(ScreenVertex), (void*)0);
 
-    // // Draw
-    // glDrawElements(
-    //     GL_TRIANGLES, 3, GL_UNSIGNED_SHORT,
-    //     nullptr);  // one triangle = 3 vertices; nullptr indicates that there
-    //     is
-    //                // no offset from the bound index buffer
-    //                // // indices to the bound GL_ARRAY_BUFFER
     gl_has_errors();
+    for (int i = 0; i < layers.size(); i++) {
+        glBindTexture(GL_TEXTURE_2D, frame_buffers[i].second);
+        gl_has_errors();
+        glDrawElements(GL_TRIANGLES, screen_ibo.size(), GL_UNSIGNED_SHORT,
+                       nullptr);
+        gl_has_errors();
+    }
 }
 
 void RenderSystem::step(float dt) {
