@@ -1,15 +1,19 @@
 #include "../systems/player_control_system.hpp"
+
 #include <../../ext/glfw/include/GLFW/glfw3.h>
-#include "../core/event.hpp"
-#include "../core/player.hpp"
+
+#include "core/event.hpp"
+#include "core/format.hpp"
+#include "core/player.hpp"
 
 void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::move);
     mouse_button_listener_id =
-            on_mouse_button.listen(this, &PlayerControlSystem::attack);
+        on_mouse_button.listen(this, &PlayerControlSystem::attack);
 
     GameSystem::initialize(a_priority);
 
+    logger = Logger("PlayerControlSystem");
     logger.info("Successfully initialized PlayerControlSystem");
 }
 
@@ -29,22 +33,41 @@ std::string PlayerControlSystem::get_system_name() {
 }
 
 void PlayerControlSystem::step(float dt) {
-    vec2 &velocity = g_player.motion().velocity;
+    vec2& velocity = g_player.motion().velocity;
 
-    if (forward) velocity.y = std::min(GlobalPlayer::MAX_VELOCITY, velocity.y + MOTION_STEP_AMOUNT);
-    if (backward) velocity.y = std::max(-GlobalPlayer::MAX_VELOCITY, velocity.y - MOTION_STEP_AMOUNT);
-    if (right) velocity.x = std::min(GlobalPlayer::MAX_VELOCITY, velocity.x + MOTION_STEP_AMOUNT);
-    if (left) velocity.x = std::max(-GlobalPlayer::MAX_VELOCITY, velocity.x - MOTION_STEP_AMOUNT);
+    if (forward) {
+        velocity.y = std::min(GlobalPlayer::MAX_VELOCITY,
+                              velocity.y + MOTION_STEP_AMOUNT);
+    }
+    if (backward) {
+        velocity.y = std::max(-GlobalPlayer::MAX_VELOCITY,
+                              velocity.y - MOTION_STEP_AMOUNT);
+    }
+    if (right) {
+        velocity.x = std::min(GlobalPlayer::MAX_VELOCITY,
+                              velocity.x + MOTION_STEP_AMOUNT);
+    }
+    if (left) {
+        velocity.x = std::max(-GlobalPlayer::MAX_VELOCITY,
+                              velocity.x - MOTION_STEP_AMOUNT);
+    }
 
-    // Return the player to still in the y direction when they are not inputting forward or backwards
+    // Return the player to still in the y direction when they are not inputting
+    // forward or backwards
     if (!forward && !backward) {
-        if (velocity.y > 0.f) velocity.y = std::max(0.f, velocity.y - MOTION_STEP_AMOUNT);
-        else velocity.y = std::min(0.f, velocity.y + MOTION_STEP_AMOUNT);
+        if (velocity.y > 0.f) {
+            velocity.y = std::max(0.f, velocity.y - MOTION_STEP_AMOUNT);
+        } else {
+            velocity.y = std::min(0.f, velocity.y + MOTION_STEP_AMOUNT);
+        }
     }
 
     if (!right && !left) {
-        if (velocity.x > 0.f) velocity.y = std::max(0.f, velocity.x - MOTION_STEP_AMOUNT);
-        else velocity.x = std::min(0.f, velocity.x + MOTION_STEP_AMOUNT);
+        if (velocity.x > 0.f) {
+            velocity.y = std::max(0.f, velocity.x - MOTION_STEP_AMOUNT);
+        } else {
+            velocity.x = std::min(0.f, velocity.x + MOTION_STEP_AMOUNT);
+        }
     }
 
     if (in_attack) {
@@ -53,26 +76,40 @@ void PlayerControlSystem::step(float dt) {
 }
 
 void PlayerControlSystem::move(int key, int, int action, int) {
-    if (action != GLFW_PRESS && action != GLFW_RELEASE) return;
+    if (action != GLFW_PRESS && action != GLFW_RELEASE) {
+        return;
+    }
     bool pressed = action == GLFW_PRESS;
 
     switch (key) {
         case GLFW_KEY_W:
             forward = pressed;
+            logger.info(format("W key %s", pressed ? "pressed" : "released"));
+            break;
         case GLFW_KEY_S:
             backward = pressed;
+            logger.info(format("S key %s", pressed ? "pressed" : "released"));
+            break;
         case GLFW_KEY_A:
             left = pressed;
+            logger.info(format("A key %s", pressed ? "pressed" : "released"));
+            break;
         case GLFW_KEY_D:
             right = pressed;
+            logger.info(format("D key %s", pressed ? "pressed" : "released"));
+            break;
         default:
             return;
     }
 }
 
 void PlayerControlSystem::attack(int button, int action, int) {
-    if (action != GLFW_PRESS && action != GLFW_RELEASE) return;
+    if (action != GLFW_PRESS && action != GLFW_RELEASE) {
+        return;
+    }
     bool pressed = action == GLFW_PRESS;
 
-    if (button == GLFW_MOUSE_BUTTON_LEFT) in_attack = pressed;
+    if (button == GLFW_MOUSE_BUTTON_LEFT) {
+        in_attack = pressed;
+    }
 }
