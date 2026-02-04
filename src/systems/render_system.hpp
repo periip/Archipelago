@@ -21,8 +21,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     // OpenGL window
     GLFWwindow* window;
-    float width;
-    float height;
+    int width;
+    int height;
     int max_layers;
 
     // Geometry buffers
@@ -137,4 +137,5 @@ public:
     void initialize(Config a_config = Config(config_path("render.json")));
     void step(float dt) override;
     GLFWwindow* get_window();
+    Texture& query_texture(const std::string& sprite_name);
 };

@@ -4,6 +4,8 @@
 
 #include "core/ecs/registry.hpp"
 #include "core/format.hpp"
+#include "core/randomizer.hpp"
+#include "systems/render_system.hpp"
 #include "systems/world_system.hpp"
 
 void HelloSystem::initialize(int a_priority, float a_interval) {
@@ -27,6 +29,15 @@ void HelloSystem::step(float dt) {
     if (timer >= interval) {
         logger.info("Hello, World!");
         timer = 0.0f;
+
+        auto test_object = Entity();
+        registry.motions.emplace(test_object,
+                                 vec2(Randomizer::get_random_float(0, 1280),
+                                      Randomizer::get_random_float(0, 720)),
+                                 0, vec2(0.f), vec2(1.f));
+        registry.textures.emplace(
+            test_object,
+            RenderSystem::get_instance()->query_texture("green_dead"));
 
         for (int i = 0; i < registry.motions.size(); i++) {
             auto& e = registry.motions.entities[i];

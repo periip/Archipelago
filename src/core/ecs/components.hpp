@@ -7,6 +7,9 @@
 
 #include "../ext/stb_image/stb_image.h"
 #include "entity.hpp"
+#include "render/layers.hpp"
+#include "render/texture.hpp"
+#include "render/transform.hpp"
 using glm::vec2;
 using glm::vec3;
 
@@ -72,6 +75,10 @@ struct Motion {
     float angle = 0;
     vec2 velocity = {0, 0};
     vec2 scale = {10, 10};
+
+    Motion(vec2 position = vec2(0.f), float angle = 0.f,
+           vec2 velocity = vec2(0.f), vec2 scale = vec2(1.f))
+        : position(position), angle(angle), velocity(velocity), scale(scale) {}
 };
 
 // Projectile from Player to Creatures, or Creatures to Player (mainly)

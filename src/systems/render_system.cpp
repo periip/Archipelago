@@ -3,6 +3,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 #include "core/common.hpp"
+#include "core/ecs/registry.hpp"
 #include "core/format.hpp"
 #include "core/image.hpp"
 #include "core/utilities.hpp"
@@ -31,7 +32,7 @@ mat4 RenderSystem::to_model_matrix(const Transform& transform) {
     model = rotate(model, radians(transform.rotation.z), vec3(0.f, 0.f, 1.f));
     model = scale(model, vec3(transform.scale, 1.f));
     return model;
-};
+}
 
 void RenderSystem::render_sprite(const Texture& texture,
                                  const Transform& transform) {
@@ -64,23 +65,22 @@ void RenderSystem::render_sprite(const Texture& texture,
     gl_has_errors();
 
     // 5. Bind uniforms (specifically modelMatrix) to shader
-    mat4 model_matrix = to_model_matrix(transform);
-    GLuint model_matrix_loc = glGetUniformLocation(program, "modelMatrix");
+    auto model_matrix = to_model_matrix(transform);
+    auto model_matrix_loc = glGetUniformLocation(program, "modelMatrix");
     glUniformMatrix4fv(model_matrix_loc, 1, GL_FALSE, (float*)&model_matrix);
 
-    mat4 view_matrix = mat4(1.f);
-    GLuint view_matrix_loc = glGetUniformLocation(program, "viewMatrix");
+    auto view_matrix = mat4(1.f);
+    auto view_matrix_loc = glGetUniformLocation(program, "viewMatrix");
     glUniformMatrix4fv(view_matrix_loc, 1, GL_FALSE, (float*)&view_matrix);
 
-    mat4 projection_matrix = mat4(1.f);
-    projection_matrix = ortho(0.f, width, 0.f, height, -1.f, 1.f);
-    GLuint projection_matrix_loc =
+    auto projection_matrix = mat4(1.f);
+    projection_matrix = ortho(0.f, (float)width, 0.f, (float)height, -1.f, 1.f);
+    auto projection_matrix_loc =
         glGetUniformLocation(program, "projectionMatrix");
     glUniformMatrix4fv(projection_matrix_loc, 1, GL_FALSE,
                        (float*)&projection_matrix);
 
-    GLuint texture_size_loc =
-        glGetUniformLocation(program, "sampleTextureSize");
+    auto texture_size_loc = glGetUniformLocation(program, "sampleTextureSize");
     glUniform2f(texture_size_loc, texture.get_width(), texture.get_height());
 
     // 6. Draw
@@ -89,8 +89,15 @@ void RenderSystem::render_sprite(const Texture& texture,
 }
 
 void RenderSystem::render() {
+    // Render static objects from scene
     auto layers = scenes.at("test_scene")
                       .get<std::vector<std::vector<SceneObject>>>("layers");
+    if (layers.size() > max_layers) {
+        logger.fatal(
+            "Number of layers is larger than maximum layers, quitting");
+        assert(false);
+    }
+
     for (int i = 0; i < layers.size(); i++) {
         // logger.debug(format("Rendering layer %d...", i));
         // glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[i].first);
@@ -103,10 +110,33 @@ void RenderSystem::render() {
 
         auto& scene_objects = layers[i];
         for (const auto& scene_object : scene_objects) {
-            render_sprite(textures.at(scene_object.sprite),
+            render_sprite(textures.at(scene_object.sprite_name),
                           scene_object.transform);
         }
-        // logger.debug(format("Rendered layer %d", i));
+    }
+
+    // Let's render all things to layer 1 for now
+    glBindFramebuffer(GL_FRAMEBUFFER,
+                      frame_buffers[(int)LayerType::Objects].first);
+    glBindRenderbuffer(GL_RENDERBUFFER,
+                       render_buffers[(int)LayerType::Objects]);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    auto& entities = registry.textures.entities;
+    auto& components = registry.textures.components;
+    for (int i = 0; i < registry.textures.size(); i++) {
+        auto& entity = entities[i];
+        auto& texture = components[i];
+        if (!registry.motions.has(entity)) {
+            logger.error(format(
+                "Entity %d does not have motion data, cannot be rendered"));
+            continue;
+        }
+        auto& motion = registry.motions.get(entity);
+
+        Transform transform(vec3(motion.position, 0.f), motion.scale,
+                            vec3(0.f, 0.f, motion.angle));
+        render_sprite(texture, transform);
     }
 }
 
@@ -151,4 +181,13 @@ void RenderSystem::step(float dt) {
 
 GLFWwindow* RenderSystem::get_window() {
     return window;
+}
+
+Texture& RenderSystem::query_texture(const std::string& sprite_name) {
+    if (textures.find(sprite_name) == textures.end()) {
+        logger.error(
+            format("Texture name '%s' cannot be found", sprite_name.c_str()));
+        return textures.at("error");
+    }
+    return textures.at(sprite_name);
 }
