@@ -2,6 +2,8 @@
 
 #include <iostream>
 
+#include "core/ecs/registry.hpp"
+#include "core/format.hpp"
 #include "systems/world_system.hpp"
 
 void HelloSystem::initialize(int a_priority, float a_interval) {
@@ -25,12 +27,13 @@ void HelloSystem::step(float dt) {
     if (timer >= interval) {
         logger.info("Hello, World!");
         timer = 0.0f;
-    }
-    createPlayer();
-}
 
-void HelloSystem::createPlayer() {
-    Player p = {vec2(0, 0), 10};
-    p.position.x = 5;
-    std::cout << "Player has position " << p.position.x <<std::endl;
+        for (int i = 0; i < registry.motions.size(); i++) {
+            auto& e = registry.motions.entities[i];
+            auto& c = registry.motions.components[i];
+            logger.info(
+                format("Entity %d has motion component (position: %f, %f)",
+                       e.id(), c.position.x, c.position.y));
+        }
+    }
 }
