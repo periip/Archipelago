@@ -38,6 +38,14 @@ void TweenSystem::step(float dt) {
 
         update_state(tween);
     }
+
+    for (auto& [entity, destroy_on_complete] : clear_list) {
+        if (destroy_on_complete) {
+            registry.remove_all_components_of(entity);
+        } else {
+            registry.tweens.remove(entity);
+        }
+    }
 }
 
 void TweenSystem::update_state(Tween& tween) {
