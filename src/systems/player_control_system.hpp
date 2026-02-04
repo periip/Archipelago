@@ -17,7 +17,8 @@ class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     bool left = false;
     bool backward = false;
     bool right = false;
-    bool in_attack = false;
+    bool attack = false;
+    bool interact = false;
 
 protected:
     Logger logger;
@@ -37,7 +38,7 @@ public:
      * @param key The key being pressed.
      * @param action The action of the key being pressed.
      */
-    void move(int key, int, int action, int);
+    void on_key(int key, int, int action, int);
 
     /**
      * Handle the players primary attack on left click.
@@ -45,5 +46,10 @@ public:
      * @param button The key being pressed.
      * @param action The action of the key being pressed.
      */
-    void attack(int button, int action, int);
+    void on_click(int button, int action, int);
+
+private:
+    void handle_movement() const;
+    void handle_attack() const;
+    void handle_interact() const;
 };
