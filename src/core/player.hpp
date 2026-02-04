@@ -1,10 +1,12 @@
 #pragma once
 
-#include "ecs/entity.hpp"
 #include "core/ecs/components.hpp"
+#include "ecs/entity.hpp"
+#include "logger.hpp"
 #include "singleton.hpp"
 
-class GlobalPlayer : public Singleton<GlobalPlayer> {
+class GlobalPlayer {
+    static Logger logger;
     Entity _entity;
     Motion _motion;
 
@@ -12,10 +14,10 @@ public:
     Entity entity();
     Motion& motion();
 
-    GlobalPlayer initialize();
-    ~GlobalPlayer() override;
+    void initialize();
+    ~GlobalPlayer();
 
     static constexpr float MAX_VELOCITY = 10.f;
 };
 
-GlobalPlayer g_player = GlobalPlayer::get_instance()->initialize();
+extern GlobalPlayer g_player;

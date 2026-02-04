@@ -7,7 +7,7 @@
  * System responsible for handling inputs that control the player.
  */
 class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
-    friend class Singleton;
+    friend class Singleton<PlayerControlSystem>;
 
     static constexpr float MOTION_STEP_AMOUNT = 2.f;
     int key_listener_id = -1;
