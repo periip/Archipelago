@@ -37,10 +37,12 @@ struct Player {
 // used for Entities that cause damage
 struct Deadly {};
 
-struct Interactive {
-    bool isPlaceable;
-    bool isInteractiable;
+// Entities that can be interacted with by the player
+struct Interactable {
+    bool nearby;
 };
+
+struct Placeable {};
 
 // Stucture to store collision information
 struct Collision {
@@ -85,6 +87,7 @@ struct Motion {
 struct Projectile {
     int damage;
 };
+
 
 // Data structure for toggling debug mode
 struct Debug {
