@@ -19,7 +19,6 @@ int main() {
     // Make sure the registry is initialized before the player
     registry = ECSRegistry();
     logger.info("Hello " + std::to_string(registry.items.size()));
-    g_player = GlobalPlayer();
     g_player.initialize();
 
     Config config(config_path("core.json"));
