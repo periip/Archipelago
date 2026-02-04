@@ -2,8 +2,9 @@
 
 #include <../../ext/glfw/include/GLFW/glfw3.h>
 
-#include "../core/event.hpp"
-#include "../core/player.hpp"
+#include "core/event.hpp"
+#include "core/format.hpp"
+#include "core/player.hpp"
 
 void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::move);
@@ -12,6 +13,7 @@ void PlayerControlSystem::initialize(const int a_priority) {
 
     GameSystem::initialize(a_priority);
 
+    logger = Logger("PlayerControlSystem");
     logger.info("Successfully initialized PlayerControlSystem");
 }
 
@@ -82,12 +84,20 @@ void PlayerControlSystem::move(int key, int, int action, int) {
     switch (key) {
         case GLFW_KEY_W:
             forward = pressed;
+            logger.info(format("W key %s", pressed ? "pressed" : "released"));
+            break;
         case GLFW_KEY_S:
             backward = pressed;
+            logger.info(format("S key %s", pressed ? "pressed" : "released"));
+            break;
         case GLFW_KEY_A:
             left = pressed;
+            logger.info(format("A key %s", pressed ? "pressed" : "released"));
+            break;
         case GLFW_KEY_D:
             right = pressed;
+            logger.info(format("D key %s", pressed ? "pressed" : "released"));
+            break;
         default:
             return;
     }
