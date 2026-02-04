@@ -1,7 +1,10 @@
 #pragma once
+#include <utility>
 
 #include "core/common.hpp"
+#include "core/config.hpp"
 #include "core/logger.hpp"
+#include "render/common.hpp"
 #include "systems/game_system.hpp"
 
 /**
@@ -12,21 +15,164 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // the instance, we need to be friends with it
     friend class Singleton<RenderSystem>;
 
-    int priority;
     float timer;
     float interval;
+    Config config;
+
+    // OpenGL window
     GLFWwindow* window;
+    int width;
+    int height;
+    int max_layers;
+
+    // Geometry buffers
+    std::vector<std::pair<GLuint, GLuint>> frame_buffers;
+    std::vector<GLuint> render_buffers;
+
+    // Vertex Array Object
+    GLuint vao;
+
+    // Render buffer
+    GLuint rbo;
+
+    // Shaders
+    std::unordered_map<std::string, GLuint> shaders;
+    std::unordered_map<std::string, Texture> textures;
+
+    // Sprite VBO and IBO
+    std::vector<SpriteVertex> sprite_vbo;
+    std::vector<uint16_t> sprite_ibo;
+    GLuint sprite_vbo_id;
+    GLuint sprite_ibo_id;
+
+    // Screen VBO and IBO
+    std::vector<ScreenVertex> screen_vbo;
+    std::vector<uint16_t> screen_ibo;
+    GLuint screen_vbo_id;
+    GLuint screen_ibo_id;
+
+    // Scenes
+    std::unordered_map<std::string, Config> scenes;
 
     ~RenderSystem() override;
     GLFWwindow* create_window();
     void gl_initialize();
-    bool gl_has_errors();
+    /**
+     * @brief Compile shader (copy from A1)
+     *
+     * @param shader
+     */
+    void gl_compile_shader(const std::string& key, GLuint type, GLuint shader);
+    /**
+     * @brief Load and link vertex and fragment shaders (mostly copy from A1)
+     *
+     * @param key
+     * @param vs
+     * @param fs
+     */
+    void gl_load_shader(const std::string& key, const std::string& vs,
+                        const std::string& fs);
+    /**
+     * @brief Loads all shaders to OpenGL.
+     *
+     */
+    void gl_load_all_shaders();
+    /**
+     * @brief Loads all textures to OpenGL.
+     *
+     */
+    void gl_load_all_textures();
+    /**
+     * @brief Helper function for gl_initialize_all_vertices
+     *
+     * @tparam T
+     * @param type
+     * @param vbo
+     * @param ibo
+     * @param vbo_id
+     * @param ibo_id
+     */
+    template <class T>
+    void gl_initialize_vertices(const std::string& type, std::vector<T>& vbo,
+                                std::vector<uint16_t>& ibo, GLuint* vbo_id,
+                                GLuint* ibo_id);
+    /**
+     * @brief Initialize the quads and triangles for rendering sprites and
+     * screens.
+     *
+     */
+    void gl_initialize_all_vertices();
+    /**
+     * @brief Load all scenes from config/scenes folder.
+     *
+     */
+    void load_all_scenes();
+    /**
+     * @brief Bind buffers to OpenGL. Implementation referenced from A1.
+     *
+     * @tparam T
+     * @param buffer
+     * @param buffer_id
+     */
+    template <class T>
+    void gl_bind_buffer(GLuint buffer_type, const std::vector<T>& buffer,
+                        GLuint* buffer_id);
+    /**
+     * @brief Create frame and render buffers for rendering. Implementation
+     * sort-of referenced from A1 and
+     * https://learnopengl.com/Advanced-OpenGL/Framebuffers
+     */
+    void gl_create_layer_buffers();
+    /**
+     * @brief Check if OpenGL returns some errors after OpenGL operations.
+     *
+     */
+    void gl_has_errors();
+    /**
+     * @brief Convert a Transform struct to model matrix
+     *
+     * @param transform
+     * @return mat4
+     */
+    mat4 to_model_matrix(const Transform& transform);
+    /**
+     * @brief Render a texture to the screen based on the transform component
+     * given
+     *
+     * @param texture
+     * @param transform
+     */
+    void render_sprite(const Texture& texture, const Transform& transform);
+    /**
+     * @brief Render all textures to their corresponding layers (frame buffers)
+     *
+     */
+    void render();
+    /**
+     * @brief Draw all the layers in their corresponding orders
+     *
+     */
+    void draw();
 
 public:
     /**
-     * @brief Initialize the Render System with a given priority.
+     * @brief Initialize the Render System with a config (default loads
+     * configs/render.json).
      */
-    void initialize(int a_priority);
+    void initialize(Config a_config = Config(config_path("render.json")));
+    /**
+     * @brief Render all entities with both Texture and Motion
+     * components attached for each step.
+     *
+     * @param dt
+     */
     void step(float dt) override;
     GLFWwindow* get_window();
+    /**
+     * @brief Return a texture based on the name (key)
+     *
+     * @param sprite_name
+     * @return Texture&
+     */
+    Texture& query_texture(const std::string& sprite_name);
 };

@@ -1,206 +1,193 @@
 #include "systems/render_system.hpp"
 
+#include <glm/gtc/matrix_transform.hpp>
+
 #include "core/common.hpp"
-#include "core/event.hpp"
+#include "core/ecs/registry.hpp"
 #include "core/format.hpp"
+#include "core/image.hpp"
+#include "core/utilities.hpp"
+#include "json/common.hpp"
 #include "systems/world_system.hpp"
-
-// Debugging
-namespace {
-Logger logger("GLFW");
-
-void glfw_err_cb(int error, const char* desc) {
-    logger.error(error + ": " + std::string(desc));
-}
-}  // namespace
-
-bool RenderSystem::gl_has_errors() {
-    GLenum error = glGetError();
-
-    if (error == GL_NO_ERROR) {
-        return false;
-    }
-
-    while (error != GL_NO_ERROR) {
-        const char* error_str = "";
-        switch (error) {
-            case GL_INVALID_OPERATION:
-                error_str = "INVALID_OPERATION";
-                break;
-            case GL_INVALID_ENUM:
-                error_str = "INVALID_ENUM";
-                break;
-            case GL_INVALID_VALUE:
-                error_str = "INVALID_VALUE";
-                break;
-            case GL_OUT_OF_MEMORY:
-                error_str = "OUT_OF_MEMORY";
-                break;
-            case GL_INVALID_FRAMEBUFFER_OPERATION:
-                error_str = "INVALID_FRAMEBUFFER_OPERATION";
-                break;
-        }
-
-        logger.fatal(format("OpenGL: %s", error_str));
-        error = glGetError();
-        assert(false);
-    }
-
-    return true;
-}
-
-// Template code from A1
-GLFWwindow* RenderSystem::create_window() {
-    ///////////////////////////////////////
-    // Initialize GLFW
-    glfwSetErrorCallback(glfw_err_cb);
-    if (!glfwInit()) {
-        logger.fatal("Failed to initialize GLFW");
-        return nullptr;
-    }
-
-    //-------------------------------------------------------------------------
-    // If you are on Linux or Windows, you can change these 2 numbers to 4 and 3
-    // and enable the glDebugMessageCallback to have OpenGL catch your mistakes
-    // for you. GLFW / OGL Initialization
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-    glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GL_TRUE);
-#if __APPLE__
-    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
-#endif
-    glfwWindowHint(GLFW_RESIZABLE, GL_FALSE);
-    // CK: setting GLFW_SCALE_TO_MONITOR to true will rescale window but then
-    // you must handle different scalings glfwWindowHint(GLFW_SCALE_TO_MONITOR,
-    // GL_TRUE);		// GLFW 3.3+
-    glfwWindowHint(GLFW_SCALE_TO_MONITOR, GL_FALSE);  // GLFW 3.3+
-
-    // Create the main window (for rendering, keyboard, and mouse input)
-    auto window = glfwCreateWindow(WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX,
-                                   "Archipelago", nullptr, nullptr);
-    if (window == nullptr) {
-        logger.fatal("Failed to create GLFW window");
-        return nullptr;
-    }
-
-    // Setting callbacks to member functions (that's why the redirect is needed)
-    // Input is handled using GLFW, for more info see
-    // http://www.glfw.org/docs/latest/input_guide.html
-    glfwSetWindowUserPointer(window, this);
-    auto key_redirect = [](GLFWwindow* wnd, int key, int scancode, int action,
-                           int mods) {
-        on_key_pressed.dispatch(key, scancode, action, mods);
-    };
-    auto cursor_pos_redirect = [](GLFWwindow* wnd, double x, double y) {
-        on_mouse_move.dispatch(x, y);
-    };
-    auto mouse_button_pressed_redirect = [](GLFWwindow* wnd, int button,
-                                            int action, int mods) {
-        on_mouse_button.dispatch(button, action, mods);
-    };
-
-    glfwSetKeyCallback(window, key_redirect);
-    glfwSetCursorPosCallback(window, cursor_pos_redirect);
-    glfwSetMouseButtonCallback(window, mouse_button_pressed_redirect);
-    logger.info("Created OpenGL window");
-    return window;
-}
-
-// Template code from A1
-void RenderSystem::gl_initialize() {
-    logger.info("Initializing OpenGL window...");
-    window = create_window();
-    logger.info("Initialized OpenGL window");
-
-    logger.info("Making OpenGL window context...");
-    glfwMakeContextCurrent(window);
-    logger.info("Made OpenGL window context");
-
-    logger.info("Initializing glad...");
-    const int is_fine = gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
-    assert(is_fine != 0);
-    logger.info("Initialized glad");
-
-    logger.info("Creating frame buffer...");
-    // Create a frame buffer
-    GLuint frame_buffer = 0;
-    glGenFramebuffers(1, &frame_buffer);
-    glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
-    gl_has_errors();
-    // No attachments are configured yet; keep default framebuffer for now.
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    logger.info("Created frame buffer");
-
-    // For some high DPI displays (ex. Retina Display on Macbooks)
-    // https://stackoverflow.com/questions/36672935/why-retina-screen-coordinate-value-is-twice-the-value-of-pixel-value
-    int frame_buffer_width_px, frame_buffer_height_px;
-    glfwGetFramebufferSize(
-        window, &frame_buffer_width_px,
-        &frame_buffer_height_px);  // Note, this will be 2x the resolution given
-                                   // to glfwCreateWindow on retina displays
-    if (frame_buffer_width_px != WINDOW_WIDTH_PX) {
-        logger.warn(
-            "WARNING: retina display! "
-            "https://stackoverflow.com/questions/36672935/"
-            "why-retina-screen-coordinate-value-is-twice-the-value-of-pixel-"
-            "value");
-
-        logger.warn("glfwGetFramebufferSize = " +
-                    std::to_string(frame_buffer_width_px) + "," +
-                    std::to_string(frame_buffer_height_px));
-        logger.warn("requested window width,height = " +
-                    std::to_string(WINDOW_WIDTH_PX) + "," +
-                    std::to_string(WINDOW_HEIGHT_PX));
-    }
-
-    // Hint: Ask your TA for how to setup pretty OpenGL error callbacks.
-    // This can not be done in mac os, so do not enable
-    // it unless you are on Linux or Windows. You will need to change the window
-    // creation code to use OpenGL 4.3 (not suported on mac) and add additional
-    // .h and .cpp glDebugMessageCallback((GLDEBUGPROC)errorCallback, nullptr);
-
-    // We are not really using VAO's but without at least one bound we will
-    // crash in some systems.
-    GLuint vao;
-    glGenVertexArrays(1, &vao);
-    glBindVertexArray(vao);
-    gl_has_errors();
-
-    // TODO: Implement (i.e: copy from A1) these functions
-    // However, do understand the purpose of these functions
-    // initScreenTexture();
-    // initializeGlTextures();
-    // initializeGlEffects();
-    // initializeGlGeometryBuffers();
-    logger.info("OpenGL initialization complete");
-}
 
 RenderSystem::~RenderSystem() {
     glfwDestroyWindow(window);
     glfwTerminate();
 }
 
-void RenderSystem::initialize(int a_priority) {
+void RenderSystem::initialize(Config a_config) {
     logger = Logger("RenderSystem");
+    config = std::move(a_config);
     gl_initialize();
+    int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
 
-    logger.info("Successfully initialized RenderSystem");
+    logger.info(format("Successfully initialized RenderSystem with priority %d",
+                       a_priority));
+}
+
+mat4 RenderSystem::to_model_matrix(const Transform& transform) {
+    mat4 model = mat4(1.f);
+    model = translate(model, transform.position);
+    model = rotate(model, radians(transform.rotation.z), vec3(0.f, 0.f, 1.f));
+    model = scale(model, vec3(transform.scale, 1.f));
+    return model;
+}
+
+void RenderSystem::render_sprite(const Texture& texture,
+                                 const Transform& transform) {
+    // 1. Bind buffer
+    glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo_id);
+
+    // 2. Choose shader
+    auto program = shaders.at("sprite");
+    glUseProgram(program);
+
+    // 3. Enable position and texCoord input
+    GLuint position_loc = glGetAttribLocation(program, "inPosition");
+    assert(position_loc >= 0);
+    glEnableVertexAttribArray(position_loc);
+    glVertexAttribPointer(position_loc, 3, GL_FLOAT, GL_FALSE,
+                          sizeof(SpriteVertex), (void*)0);
+    gl_has_errors();
+    GLuint texcoord_loc = glGetAttribLocation(program, "inTexCoord");
+    assert(texcoord_loc >= 0);
+    glEnableVertexAttribArray(texcoord_loc);
+    glVertexAttribPointer(texcoord_loc, 2, GL_FLOAT, GL_FALSE,
+                          sizeof(SpriteVertex),
+                          (void*)(offsetof(SpriteVertex, tex_coord)));
+    gl_has_errors();
+
+    // 4. Bind texture to shader
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, texture.get_id());
+    gl_has_errors();
+
+    // 5. Bind uniforms (specifically modelMatrix) to shader
+    auto model_matrix = to_model_matrix(transform);
+    auto model_matrix_loc = glGetUniformLocation(program, "modelMatrix");
+    glUniformMatrix4fv(model_matrix_loc, 1, GL_FALSE, (float*)&model_matrix);
+
+    auto view_matrix = mat4(1.f);
+    auto view_matrix_loc = glGetUniformLocation(program, "viewMatrix");
+    glUniformMatrix4fv(view_matrix_loc, 1, GL_FALSE, (float*)&view_matrix);
+
+    auto projection_matrix = mat4(1.f);
+    projection_matrix = ortho(0.f, (float)width, 0.f, (float)height, -1.f, 1.f);
+    auto projection_matrix_loc =
+        glGetUniformLocation(program, "projectionMatrix");
+    glUniformMatrix4fv(projection_matrix_loc, 1, GL_FALSE,
+                       (float*)&projection_matrix);
+
+    auto texture_size_loc = glGetUniformLocation(program, "sampleTextureSize");
+    glUniform2f(texture_size_loc, texture.get_width(), texture.get_height());
+
+    // 6. Draw
+    glDrawElements(GL_TRIANGLES, sprite_ibo.size(), GL_UNSIGNED_SHORT, nullptr);
+    gl_has_errors();
+}
+
+void RenderSystem::render() {
+    // Render static objects from scene
+    auto layers = scenes.at("test_scene")
+                      .get<std::vector<std::vector<SceneObject>>>("layers");
+    if (layers.size() > max_layers) {
+        logger.fatal(
+            "Number of layers is larger than maximum layers, quitting");
+        assert(false);
+    }
+
+    for (int i = 0; i < layers.size(); i++) {
+        // logger.debug(format("Rendering layer %d...", i));
+        // glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[i].first);
+        glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[i].first);
+        glBindRenderbuffer(GL_RENDERBUFFER, render_buffers[i]);
+        glClearColor(0.f, 0.f, 0.f, 0.f);
+        glClear(GL_COLOR_BUFFER_BIT);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+        auto& scene_objects = layers[i];
+        for (const auto& scene_object : scene_objects) {
+            render_sprite(textures.at(scene_object.sprite_name),
+                          scene_object.transform);
+        }
+    }
+
+    // Let's render all things to layer 1 for now
+    glBindFramebuffer(GL_FRAMEBUFFER,
+                      frame_buffers[(int)LayerType::Objects].first);
+    glBindRenderbuffer(GL_RENDERBUFFER,
+                       render_buffers[(int)LayerType::Objects]);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    auto& entities = registry.textures.entities;
+    auto& components = registry.textures.components;
+    for (int i = 0; i < registry.textures.size(); i++) {
+        auto& entity = entities[i];
+        auto& texture = components[i];
+        if (!registry.motions.has(entity)) {
+            logger.error(format(
+                "Entity %d does not have motion data, cannot be rendered"));
+            continue;
+        }
+        auto& motion = registry.motions.get(entity);
+
+        Transform transform(vec3(motion.position, 0.f), motion.scale,
+                            vec3(0.f, 0.f, motion.angle));
+        render_sprite(texture, transform);
+    }
+}
+
+void RenderSystem::draw() {
+    auto layers = scenes.at("test_scene")
+                      .get<std::vector<std::vector<SceneObject>>>("layers");
+    // Bind frame buffer to default screen
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, width, height);
+    glClearColor(1.f, 1.f, 1.f, 1.f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glDisable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
+    glActiveTexture(GL_TEXTURE0);
+    auto program = shaders.at("screen");
+    glUseProgram(program);
+    GLint in_position_loc = glGetAttribLocation(program, "inPosition");
+    assert(in_position_loc >= 0);
+    glEnableVertexAttribArray(in_position_loc);
+    glVertexAttribPointer(in_position_loc, 2, GL_FLOAT, GL_FALSE,
+                          sizeof(ScreenVertex), (void*)0);
+
+    gl_has_errors();
+    for (int i = 0; i < layers.size(); i++) {
+        glBindTexture(GL_TEXTURE_2D, frame_buffers[i].second);
+        gl_has_errors();
+        glDrawElements(GL_TRIANGLES, screen_ibo.size(), GL_UNSIGNED_SHORT,
+                       nullptr);
+        gl_has_errors();
+    }
 }
 
 void RenderSystem::step(float dt) {
-    (void)dt;
-    if (!window) {
-        return;
-    }
-
-    glClearColor(0.f, 0.f, 0.f, 1.f);
-    glClear(GL_COLOR_BUFFER_BIT);
+    render();
+    draw();
     glfwSwapBuffers(window);
-    gl_has_errors();
 }
 
 GLFWwindow* RenderSystem::get_window() {
     return window;
+}
+
+Texture& RenderSystem::query_texture(const std::string& sprite_name) {
+    if (textures.find(sprite_name) == textures.end()) {
+        logger.error(
+            format("Texture name '%s' cannot be found", sprite_name.c_str()));
+        return textures.at("error");
+    }
+    return textures.at(sprite_name);
 }

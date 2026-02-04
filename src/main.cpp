@@ -28,14 +28,14 @@ int main() {
     logger.info("No key: " +
                 config.get_optional<std::string>("nokey").value_or("default"));
 
-    Image error("assets/error.png");
+    Image error(texture_path("error.png"));
     logger.info("Checking pixel value at (20, 20): " +
                 std::string(error.get_pixel(20, 20)));
 
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
     HelloSystem::get_instance()->initialize(1, 1000.f);
     PlayerControlSystem::get_instance()->initialize(0);
-    RenderSystem::get_instance()->initialize(-1);
+    RenderSystem::get_instance()->initialize();
 
     logger.info("All systems initialized, entering main loop");
 

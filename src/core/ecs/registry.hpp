@@ -26,6 +26,7 @@ public:
     ComponentContainer<Item> items;
     ComponentContainer<Collectable> collectables;
     ComponentContainer<Eatable> eatables;
+    ComponentContainer<Texture> textures;
 
     // constructor that adds all containers for looping over them
     ECSRegistry() {
@@ -44,6 +45,7 @@ public:
         registry_list.push_back(&items);
         registry_list.push_back(&collectables);
         registry_list.push_back(&eatables);
+        registry_list.push_back(&textures);
     }
 
     void clear_all_components() {

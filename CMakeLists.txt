@@ -180,4 +180,4 @@ FetchContent_MakeAvailable(json)
 
 target_link_libraries(Archipelago PRIVATE glm::glm EnTT::EnTT nlohmann_json::nlohmann_json)
 
-add_compile_options(-Wfatal-errors -Wshadow)
+add_compile_options(-Wfatal-errors -Wshadow -Wconversion)
