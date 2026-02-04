@@ -2,7 +2,7 @@
     "layers": [
         [
             {
-                "sprite": "error",
+                "spriteName": "error",
                 "transform": {
                     "position": {
                         "x": 200,
@@ -21,7 +21,7 @@
                 }
             },
             {
-                "sprite": "error",
+                "spriteName": "error",
                 "transform": {
                     "position": {
                         "x": 500,
@@ -42,7 +42,7 @@
         ],
         [
             {
-                "sprite": "green_dead",
+                "spriteName": "green_dead",
                 "transform": {
                     "position": {
                         "x": 200,

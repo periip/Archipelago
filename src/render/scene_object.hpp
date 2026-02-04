@@ -2,6 +2,6 @@
 #include "transform.hpp"
 
 struct SceneObject {
-    std::string sprite;
+    std::string sprite_name;
     Transform transform;
 };
