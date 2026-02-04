@@ -2,6 +2,6 @@
 
 #include <functional>
 
-std::function<float(float)> EasingFunctions::linear = [](float p) -> float {
-    return p;
-};
+namespace EasingFunctions {
+std::function<float(float)> linear = [](float p) -> float { return p; };
+};  // namespace EasingFunctions
