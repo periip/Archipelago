@@ -7,6 +7,7 @@
 #include "core/randomizer.hpp"
 #include "systems/render_system.hpp"
 #include "systems/world_system.hpp"
+#include "tween/easing_functions.hpp"
 
 void HelloSystem::initialize(int a_priority, float a_interval) {
     // Initialize member variables
@@ -38,6 +39,11 @@ void HelloSystem::step(float dt) {
         registry.textures.emplace(
             test_object,
             RenderSystem::get_instance()->query_texture("green_dead"));
+        registry.tweens.emplace(
+            test_object, true,
+            std::vector<Keyframe>{
+                Keyframe(), Keyframe(2000.f, vec3(0.f), vec2(2.f), vec3(0.f),
+                                     vec4(1.f), &EasingFunctions::linear)});
 
         for (int i = 0; i < registry.motions.size(); i++) {
             auto& e = registry.motions.entities[i];
