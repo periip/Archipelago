@@ -1,4 +1,5 @@
 #define STB_IMAGE_IMPLEMENTATION
+
 #include "core/image.hpp"
 
 #include <cassert>
@@ -7,7 +8,7 @@
 #include "core/common.hpp"
 #include "core/format.hpp"
 
-Logger Image::logger("ImageLoader");
+Logger Image::logger("ImageLoader", LoggerCategory::Render);
 
 int Image::get_offset(int w, int h) {
     return (width * h + w) * channels;
@@ -33,17 +34,17 @@ Image::~Image() {
 Pixel Image::get_pixel(int w, int h) {
     if (!(0 <= w && w < width && 0 <= h && h <= height)) {
         logger.fatal(format(
-            "Pixel location out of bound (expect under (%d, %d), got (%d %d)",
-            width, height, w, h));
+                "Pixel location out of bound (expect under (%d, %d), got (%d %d)",
+                width, height, w, h));
         assert(false);
     }
 
-    stbi_uc* pixel_uc = data + get_offset(w, h);
+    stbi_uc *pixel_uc = data + get_offset(w, h);
     return Pixel(pixel_uc[0], pixel_uc[1], pixel_uc[2],
                  channels == 4 ? pixel_uc[3] : 255);
 }
 
-stbi_uc* Image::get_raw_data() {
+stbi_uc *Image::get_raw_data() {
     return data;
 }
 

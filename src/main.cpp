@@ -12,7 +12,10 @@
 #include "systems/systems.hpp"
 
 int main() {
-    Logger logger("Main");
+    // Set the active logger categories
+    Logger::set_active_categories(LoggerCategory::All);
+
+    Logger logger("Main", LoggerCategory::Core);
     logger.info("Logger initialized");
     logger.trace("Trace shouldn't be printed with default logging level");
 
@@ -47,10 +50,10 @@ int main() {
 
         auto nt = std::chrono::high_resolution_clock::now();
         float elapsed_ms =
-            (float)(std::chrono::duration_cast<std::chrono::microseconds>(nt -
-                                                                          pt))
-                .count() /
-            1000.f;
+                (float) (std::chrono::duration_cast<std::chrono::microseconds>(nt -
+                                                                               pt))
+                        .count() /
+                1000.f;
         // logger.info("Elapsed time: " + std::to_string(elapsed_ms));
         WorldSystem::get_instance()->step(elapsed_ms);
         pt = nt;
