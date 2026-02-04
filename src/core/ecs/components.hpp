@@ -88,7 +88,6 @@ struct Projectile {
     int damage;
 };
 
-
 // Data structure for toggling debug mode
 struct Debug {
     bool in_debug_mode = 0;
