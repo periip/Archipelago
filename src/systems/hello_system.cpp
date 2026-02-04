@@ -42,8 +42,9 @@ void HelloSystem::step(float dt) {
         registry.tweens.emplace(
             test_object, true,
             std::vector<Keyframe>{
-                Keyframe(), Keyframe(2000.f, vec3(0.f), vec2(2.f), vec3(0.f),
-                                     vec4(1.f), &EasingFunctions::linear)});
+                Keyframe(),
+                Keyframe(2000.f, vec3(0.f), vec2(2.f), vec3(0.f),
+                         vec4(1.f, 1.f, 1.f, 0.f), &EasingFunctions::linear)});
 
         for (int i = 0; i < registry.motions.size(); i++) {
             auto& e = registry.motions.entities[i];

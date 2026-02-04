@@ -59,7 +59,7 @@ void TweenSystem::update_state(Tween& tween) {
 
     // Calculate the blending function
     auto time = tween.timer;
-    auto p = (*state.func)(time);
+    auto p = (*state.func)(time / next_frame.time);
 
     // Update the attributes
     state.scale = (1.f - p) * prev_frame.scale + p * next_frame.scale;

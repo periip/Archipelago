@@ -1,6 +1,7 @@
 #include "systems/render_system.hpp"
 
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
@@ -9,6 +10,7 @@
 #include "core/utilities.hpp"
 #include "json/common.hpp"
 #include "systems/world_system.hpp"
+#include "tween/keyframe.hpp"
 
 RenderSystem::~RenderSystem() {
     glfwDestroyWindow(window);
@@ -35,7 +37,8 @@ mat4 RenderSystem::to_model_matrix(const Transform& transform) {
 }
 
 void RenderSystem::render_sprite(const Texture& texture,
-                                 const Transform& transform) {
+                                 const Transform& transform,
+                                 const Keyframe& keyframe) {
     // 1. Bind buffer
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo_id);
@@ -82,6 +85,14 @@ void RenderSystem::render_sprite(const Texture& texture,
 
     auto texture_size_loc = glGetUniformLocation(program, "sampleTextureSize");
     glUniform2f(texture_size_loc, texture.get_width(), texture.get_height());
+
+    auto tween_matrix = to_model_matrix(
+        Transform(keyframe.position, keyframe.scale, keyframe.rotation));
+    auto tween_matrix_loc = glGetUniformLocation(program, "tweenMatrix");
+    glUniformMatrix4fv(tween_matrix_loc, 1, GL_FALSE, (float*)&tween_matrix);
+
+    auto sprite_color_loc = glGetUniformLocation(program, "spriteColor");
+    glUniform4fv(sprite_color_loc, 1, value_ptr(keyframe.color));
 
     // 6. Draw
     glDrawElements(GL_TRIANGLES, sprite_ibo.size(), GL_UNSIGNED_SHORT, nullptr);
@@ -136,7 +147,12 @@ void RenderSystem::render() {
 
         Transform transform(vec3(motion.position, 0.f), motion.scale,
                             vec3(0.f, 0.f, motion.angle));
-        render_sprite(texture, transform);
+        if (registry.tweens.has(entity)) {
+            auto& tween = registry.tweens.get(entity);
+            render_sprite(texture, transform, tween.curr_state);
+        } else {
+            render_sprite(texture, transform);
+        }
     }
 }
 

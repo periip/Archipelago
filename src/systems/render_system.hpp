@@ -6,6 +6,7 @@
 #include "core/logger.hpp"
 #include "render/common.hpp"
 #include "systems/game_system.hpp"
+#include "tween/keyframe.hpp"
 
 /**
  * @brief Rendering system to handle all draw requests.
@@ -142,7 +143,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param texture
      * @param transform
      */
-    void render_sprite(const Texture& texture, const Transform& transform);
+    void render_sprite(const Texture& texture, const Transform& transform,
+                       const Keyframe& keyframe = Keyframe());
     /**
      * @brief Render all textures to their corresponding layers (frame buffers)
      *
