@@ -1,9 +1,8 @@
-#include "../systems/player_control_system.hpp"
-
-#include <../../ext/glfw/include/GLFW/glfw3.h>
+#include "player_control_system.hpp"
 
 #include "core/event.hpp"
 #include "core/format.hpp"
+#include "core/glad.hpp"
 #include "core/player.hpp"
 
 void PlayerControlSystem::initialize(const int a_priority) {
