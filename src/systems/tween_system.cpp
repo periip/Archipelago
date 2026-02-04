@@ -39,13 +39,16 @@ void TweenSystem::step(float dt) {
         update_state(tween);
     }
 
-    for (auto& [entity, destroy_on_complete] : clear_list) {
+    for (auto [entity, destroy_on_complete] : clear_list) {
+        logger.info(format("Removing entity %d...", entity.id()));
         if (destroy_on_complete) {
             registry.remove_all_components_of(entity);
         } else {
             registry.tweens.remove(entity);
         }
     }
+
+    clear_list.clear();
 }
 
 void TweenSystem::update_state(Tween& tween) {
@@ -56,7 +59,7 @@ void TweenSystem::update_state(Tween& tween) {
 
     // Calculate the blending function
     auto time = tween.timer;
-    auto p = state.func(time);
+    auto p = (*state.func)(time);
 
     // Update the attributes
     state.scale = (1.f - p) * prev_frame.scale + p * next_frame.scale;

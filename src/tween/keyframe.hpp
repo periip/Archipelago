@@ -17,12 +17,12 @@ struct Keyframe {
     // EXACT color transition (not offset)
     vec4 color;
     // Blending function
-    const std::function<float(float)>& func;
+    std::function<float(float)>* func;
 
     Keyframe(float time = 0.f, vec3 position = vec3(0.f),
              vec2 scale = vec2(1.f), vec3 rotation = vec3(0.f),
              vec4 color = vec4(1.f),
-             const std::function<float(float)>& func = EasingFunctions::linear)
+             std::function<float(float)>* func = &EasingFunctions::linear)
         : time(time),
           position(position),
           scale(scale),
