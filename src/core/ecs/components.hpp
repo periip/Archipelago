@@ -1,10 +1,11 @@
 #pragma once
-#include <vector>
-#include <unordered_map>
-#include "../ext/stb_image/stb_image.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <string>
+#include <unordered_map>
+#include <vector>
+
+#include "../ext/stb_image/stb_image.h"
 #include "entity.hpp"
 using glm::vec2;
 using glm::vec3;
@@ -16,29 +17,22 @@ struct Tile {
     bool isWalkable;
 };
 
-
-struct Tree {
-
-};
+struct Tree {};
 
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
     int Type;
     vec2 position = {0, 0};
-	int health;
+    int health;
 };
-
 
 struct Player {
     vec2 position = {0, 0};
-	int health;
+    int health;
 };
 
 // used for Entities that cause damage
-struct Deadly
-{
-
-};
+struct Deadly {};
 
 struct Interactive {
     bool isPlaceable;
@@ -46,38 +40,38 @@ struct Interactive {
 };
 
 // Stucture to store collision information
-struct Collision
-{
+struct Collision {
     // Note, the first object is stored in the ECS container.entities
-    Entity other; // the second object involved in the collision
-    Collision(Entity& other) { this->other = other; };
+    Entity other;  // the second object involved in the collision
+
+    Collision(Entity& other) {
+        this->other = other;
+    };
 };
 
 // for foods
-struct Eatable {
-
-};
+struct Eatable {};
 
 // for raw materials like woods, stones, Cannot directly be used
 struct Collectable {
     int Type;
-
 };
 
 // tools player can directly use, or place down
 struct Item {
     bool isCraftable;
-    bool isPlaceable; // e.g. campfire, bed, etc.
+    bool isPlaceable;  // e.g. campfire, bed, etc.
     int quantity;
-    std::vector<Collectable> Recipe; // list of Collectable Types needed to craft this item
+    std::vector<Collectable>
+        Recipe;  // list of Collectable Types needed to craft this item
 };
 
 // All data relevant to the shape and motion of entities
 struct Motion {
-    vec2  position = { 0, 0 };
-    float angle    = 0;
-    vec2  velocity = { 0, 0 };
-    vec2  scale    = { 10, 10 };
+    vec2 position = {0, 0};
+    float angle = 0;
+    vec2 velocity = {0, 0};
+    vec2 scale = {10, 10};
 };
 
 // Projectile from Player to Creatures, or Creatures to Player (mainly)
@@ -85,68 +79,60 @@ struct Projectile {
     int damage;
 };
 
-
 // Data structure for toggling debug mode
 struct Debug {
     bool in_debug_mode = 0;
     bool in_freeze_mode = 0;
 };
+
 extern Debug debugging;
 
 // A struct to refer to debugging graphics in the ECS
-struct DebugComponent
-{
+struct DebugComponent {
     // Note, an empty struct has size 1
 };
 
-
-// Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl & chicken.vs.glsl)
-struct ColoredVertex
-{
-	vec3 position;
-	vec3 color;
+// Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl &
+// chicken.vs.glsl)
+struct ColoredVertex {
+    vec3 position;
+    vec3 color;
 };
 
 // Single Vertex Buffer element for textured sprites (textured.vs.glsl)
-struct TexturedVertex
-{
-	vec3 position;
-	vec2 texcoord;
+struct TexturedVertex {
+    vec3 position;
+    vec2 texcoord;
 };
 
 // Mesh datastructure for storing vertex and index buffers
-struct Mesh
-{
-	static bool loadFromOBJFile(std::string obj_path, std::vector<ColoredVertex>& out_vertices, std::vector<uint16_t>& out_vertex_indices, vec2& out_size);
-	vec2 original_size = {1,1};
-	std::vector<ColoredVertex> vertices;
-	std::vector<uint16_t> vertex_indices;
+struct Mesh {
+    static bool loadFromOBJFile(std::string obj_path,
+                                std::vector<ColoredVertex>& out_vertices,
+                                std::vector<uint16_t>& out_vertex_indices,
+                                vec2& out_size);
+    vec2 original_size = {1, 1};
+    std::vector<ColoredVertex> vertices;
+    std::vector<uint16_t> vertex_indices;
 };
 
-
 enum class Tile_Types {
-	WATER = 0,
-	GRASS = 1,
-	SNOW = 2,
-	JUNGLE = 3,
-	SAND = 4,
-	DIRT = 5,
-	WOOD = 6
+    WATER = 0,
+    GRASS = 1,
+    SNOW = 2,
+    JUNGLE = 3,
+    SAND = 4,
+    DIRT = 5,
+    WOOD = 6
 };
 
 enum class Creature_Types {
     BUNNIES = 0,
-	YETI = 1,
-	WOLFS = 2,
-	BAT = 3,
-	SLIME = 4,
-	BUTTERFLY = 5
+    YETI = 1,
+    WOLFS = 2,
+    BAT = 3,
+    SLIME = 4,
+    BUTTERFLY = 5
 };
 
-enum class Collectable_Types {
-	WOOD = 0,
-	STONE = 1,
-	IRON = 2,
-	BERRY = 3
-};
-
+enum class Collectable_Types { WOOD = 0, STONE = 1, IRON = 2, BERRY = 3 };
