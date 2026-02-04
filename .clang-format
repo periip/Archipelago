@@ -5,6 +5,7 @@ ColumnLimit: 80
 IndentWidth: 4
 InsertBraces: true
 SeparateDefinitionBlocks: Always
+SortIncludes: true
 TabWidth: 4
 UseTab: Never
 InsertNewlineAtEOF: true
