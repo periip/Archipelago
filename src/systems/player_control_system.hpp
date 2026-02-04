@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+
 #include "game_system.hpp"
 
 /**

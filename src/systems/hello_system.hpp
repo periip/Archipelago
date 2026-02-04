@@ -1,5 +1,5 @@
-#include "core/logger.hpp"
 #include "core/ecs/components.hpp"
+#include "core/logger.hpp"
 #include "systems/game_system.hpp"
 
 /**
