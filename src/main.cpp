@@ -16,8 +16,6 @@ int main() {
     logger.info("Logger initialized");
     logger.trace("Trace shouldn't be printed with default logging level");
 
-    // Make sure the registry is initialized before the player
-    registry = ECSRegistry();
     logger.info("Hello " + std::to_string(registry.items.size()));
     g_player.initialize();
 
@@ -36,6 +34,7 @@ int main() {
     HelloSystem::get_instance()->initialize(1, 1000.f);
     PlayerControlSystem::get_instance()->initialize(0);
     RenderSystem::get_instance()->initialize();
+    TweenSystem::get_instance()->initialize();
 
     logger.info("All systems initialized, entering main loop");
 
