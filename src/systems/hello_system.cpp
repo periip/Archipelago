@@ -44,7 +44,9 @@ void HelloSystem::step(float dt) {
             std::vector<Keyframe>{
                 Keyframe(),
                 Keyframe(2000.f, vec3(0.f), vec2(2.f), vec3(0.f),
-                         vec4(1.f, 1.f, 1.f, 0.f), &EasingFunctions::linear)});
+                         vec4(1.f, 0.f, 0.f, 1.f), &EasingFunctions::linear),
+                Keyframe(5000.f, vec3(50.f, 0.f, 0.f), vec2(5.f),
+                         vec3(0.f, 0.f, 90.f), vec4(1.f, 0.f, 0.f, 0.f))});
 
         for (int i = 0; i < registry.motions.size(); i++) {
             auto& e = registry.motions.entities[i];

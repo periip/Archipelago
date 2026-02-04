@@ -86,19 +86,19 @@ void RenderSystem::render_sprite(const Texture& texture,
     auto texture_size_loc = glGetUniformLocation(program, "sampleTextureSize");
     glUniform2f(texture_size_loc, texture.get_width(), texture.get_height());
 
-    auto tween_after_matrix = to_model_matrix(
-        Transform(keyframe.position, vec2(1.f), keyframe.rotation));
-    auto tween_after_matrix_loc =
-        glGetUniformLocation(program, "tweenAfterMatrix");
-    glUniformMatrix4fv(tween_after_matrix_loc, 1, GL_FALSE,
-                       (float*)&tween_after_matrix);
+    // auto tween_after_matrix = to_model_matrix(
+    //     Transform(keyframe.position, vec2(1.f), keyframe.rotation));
+    // auto tween_after_matrix_loc =
+    //     glGetUniformLocation(program, "tweenAfterMatrix");
+    // glUniformMatrix4fv(tween_after_matrix_loc, 1, GL_FALSE,
+    //                    (float*)&tween_after_matrix);
 
-    auto tween_before_matrix =
-        to_model_matrix(Transform(vec3(0.f), keyframe.scale, vec3(0.f)));
-    auto tween_before_matrix_loc =
-        glGetUniformLocation(program, "tweenBeforeMatrix");
-    glUniformMatrix4fv(tween_before_matrix_loc, 1, GL_FALSE,
-                       (float*)&tween_before_matrix);
+    // auto tween_before_matrix =
+    //     to_model_matrix(Transform(vec3(0.f), keyframe.scale, vec3(0.f)));
+    // auto tween_before_matrix_loc =
+    //     glGetUniformLocation(program, "tweenBeforeMatrix");
+    // glUniformMatrix4fv(tween_before_matrix_loc, 1, GL_FALSE,
+    //                    (float*)&tween_before_matrix);
 
     auto sprite_color_loc = glGetUniformLocation(program, "spriteColor");
     glUniform4fv(sprite_color_loc, 1, value_ptr(keyframe.color));
@@ -158,6 +158,9 @@ void RenderSystem::render() {
                             vec3(0.f, 0.f, motion.angle));
         if (registry.tweens.has(entity)) {
             auto& tween = registry.tweens.get(entity);
+            transform.position += tween.curr_state.position;
+            transform.scale *= tween.curr_state.scale;
+            transform.rotation += tween.curr_state.rotation;
             render_sprite(texture, transform, tween.curr_state);
         } else {
             render_sprite(texture, transform);
