@@ -123,10 +123,35 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * https://learnopengl.com/Advanced-OpenGL/Framebuffers
      */
     void gl_create_layer_buffers();
+    /**
+     * @brief Check if OpenGL returns some errors after OpenGL operations.
+     *
+     */
     void gl_has_errors();
+    /**
+     * @brief Convert a Transform struct to model matrix
+     *
+     * @param transform
+     * @return mat4
+     */
     mat4 to_model_matrix(const Transform& transform);
+    /**
+     * @brief Render a texture to the screen based on the transform component
+     * given
+     *
+     * @param texture
+     * @param transform
+     */
     void render_sprite(const Texture& texture, const Transform& transform);
+    /**
+     * @brief Render all textures to their corresponding layers (frame buffers)
+     *
+     */
     void render();
+    /**
+     * @brief Draw all the layers in their corresponding orders
+     *
+     */
     void draw();
 
 public:
@@ -135,7 +160,19 @@ public:
      * configs/render.json).
      */
     void initialize(Config a_config = Config(config_path("render.json")));
+    /**
+     * @brief Render all entities with both Texture and Motion
+     * components attached for each step.
+     *
+     * @param dt
+     */
     void step(float dt) override;
     GLFWwindow* get_window();
+    /**
+     * @brief Return a texture based on the name (key)
+     *
+     * @param sprite_name
+     * @return Texture&
+     */
     Texture& query_texture(const std::string& sprite_name);
 };
