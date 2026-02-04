@@ -1,6 +1,8 @@
 #pragma once
+#include <functional>
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -10,8 +12,11 @@
 #include "render/layers.hpp"
 #include "render/texture.hpp"
 #include "render/transform.hpp"
+#include "tween/easing_functions.hpp"
+#include "tween/keyframe.hpp"
 using glm::vec2;
 using glm::vec3;
+using glm::vec4;
 
 // Tile component
 struct Tile {
@@ -97,6 +102,24 @@ extern Debug debugging;
 // A struct to refer to debugging graphics in the ECS
 struct DebugComponent {
     // Note, an empty struct has size 1
+};
+
+// Tween component which all stores keyframes
+// The first keyframe defines the initial state
+struct Tween {
+    bool destroy_on_complete;
+    float timer;
+    int index;
+    Keyframe curr_state;
+    std::vector<Keyframe> keyframes;
+
+    Tween(bool destroy_on_complete = true,
+          const std::vector<Keyframe>& keyframes = {Keyframe()})
+        : destroy_on_complete(destroy_on_complete),
+          timer(0.f),
+          index(1),
+          curr_state(keyframes[0]),
+          keyframes(keyframes) {};
 };
 
 // Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl &
