@@ -34,6 +34,7 @@ int main() {
 
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
     HelloSystem::get_instance()->initialize(1, 1000.f);
+    PhysSystem::get_instance()->initialize(2, 100.0f, vec2(1000.0f, 1100.0f));
     PlayerControlSystem::get_instance()->initialize(0);
     RenderSystem::get_instance()->initialize();
 

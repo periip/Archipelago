@@ -44,7 +44,7 @@ void HelloSystem::step(float dt) {
             auto& c = registry.motions.components[i];
             logger.info(
                 format("Entity %d has motion component (position: %f, %f)",
-                       e.id(), c.position.x, c.position.y));
+                       e.id(), c.transform.position.x, c.transform.position.y));
         }
     }
 }

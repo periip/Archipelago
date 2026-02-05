@@ -28,6 +28,11 @@ public:
     ComponentContainer<Eatable> eatables;
     ComponentContainer<Texture> textures;
 
+    // collision/physics
+    ComponentContainer<CollisionFilter> collision_filters;
+    ComponentContainer<WorldRegion> world_regions;
+    ComponentContainer<BoundingBox> bounding_boxes;
+
     // constructor that adds all containers for looping over them
     ECSRegistry() {
         registry_list.push_back(&tiles);
@@ -46,6 +51,11 @@ public:
         registry_list.push_back(&collectables);
         registry_list.push_back(&eatables);
         registry_list.push_back(&textures);
+
+        // colliion/physics related
+        registry_list.push_back(&collision_filters);
+        registry_list.push_back(&world_regions);
+        registry_list.push_back(&bounding_boxes);
     }
 
     void clear_all_components() {
@@ -75,7 +85,9 @@ public:
 
     void remove_all_components_of(Entity e) {
         for (ContainerInterface* reg : registry_list) {
-            reg->remove(e);
+            if (reg != nullptr) {
+                reg->remove(e);
+            }
         }
     }
 };

@@ -71,14 +71,38 @@ struct Item {
 
 // All data relevant to the shape and motion of entities
 struct Motion {
-    vec2 position = {0, 0};
-    float angle = 0;
-    vec2 velocity = {0, 0};
-    vec2 scale = {10, 10};
+    struct Transform transform;
+    vec2  velocity = { 0, 0 };
+    vec2 angular = {0, 0};
+    Motion* previous;
+};
 
-    Motion(vec2 position = vec2(0.f), float angle = 0.f,
-           vec2 velocity = vec2(0.f), vec2 scale = vec2(1.f))
-        : position(position), angle(angle), velocity(velocity), scale(scale) {}
+// Dictates which objects can collide with what
+struct CollisionFilter {
+    int layer;
+    std::vector<int> collides_with;
+};
+
+// For AABB
+// separate struct allows minimal/no recalculation
+// for objects that aren't moving
+struct BoundingBox {
+    float top;
+    float bottom;
+    float left;
+    float right;
+    std::vector<int> regions; // denotes the regions this box is in
+};
+
+// represents a portion of the world
+struct WorldRegion {
+    int region_id; // id of this region
+    vec2 region_coords = {0, 0}; // location in world_region index
+    float top;
+    float bottom;
+    float left;
+    float right;
+    std::vector<Entity> contained; // every entity spanned by this space
 };
 
 // Projectile from Player to Creatures, or Creatures to Player (mainly)
