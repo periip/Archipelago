@@ -1,10 +1,10 @@
 #include "player_control_system.hpp"
 
+#include "core/ecs/registry.hpp"
 #include "core/event.hpp"
 #include "core/format.hpp"
 #include "core/glad.hpp"
 #include "core/player.hpp"
-#include "core/ecs/registry.hpp"
 
 void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::move);
@@ -67,7 +67,7 @@ void PlayerControlSystem::step(float dt) {
 
     if (!right && !left) {
         if (velocity.x > 0.f) {
-            velocity.y = std::max(0.f, velocity.x - MOTION_STEP_AMOUNT);
+            velocity.x = std::max(0.f, velocity.x - MOTION_STEP_AMOUNT);
         } else {
             velocity.x = std::min(0.f, velocity.x + MOTION_STEP_AMOUNT);
         }

@@ -15,9 +15,9 @@ using glm::vec3;
 
 // Tile component
 struct Tile {
-    int Type;
+    int type;
     // vec2 position = {0, 0};
-    bool isWalkable;
+    bool is_walkable;
     vec3 color;
 };
 
@@ -146,6 +146,6 @@ enum class Creature_Types {
 enum class Collectable_Types { WOOD = 0, STONE = 1, IRON = 2, BERRY = 3 };
 
 const std::vector<Tile> tile_list = {
-    {(int) Tile_Types::WATER, false, {0, 183, 239}},
-    {(int) Tile_Types::GRASS, true, {34, 177, 76}},
+    {(int)Tile_Types::WATER, false, {0, 183, 239}},
+    {(int)Tile_Types::GRASS, true, {34, 177, 76}},
 };
