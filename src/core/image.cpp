@@ -13,7 +13,9 @@ int Image::get_offset(int w, int h) {
     return (width * h + w) * channels;
 }
 
-Image::Image(std::string a_file_path) : file_path(a_file_path) {
+Image::Image(std::string a_file_path, bool flip_vertically)
+    : file_path(a_file_path) {
+    stbi_set_flip_vertically_on_load(flip_vertically);
     data = stbi_load(file_path.c_str(), &width, &height, &channels, 4);
 
     if (data == NULL) {
@@ -21,17 +23,18 @@ Image::Image(std::string a_file_path) : file_path(a_file_path) {
         assert(false);
     }
 
-    // logger.debug("Loaded image from path " + file_path + " (width: " +
-    //              std::to_string(width) + ", height: " + std::to_string(height) +
-    //              ", channels: " + std::to_string(channels) + ")");
+    logger.debug("Loaded image from path " + file_path + " (width: " +
+                 std::to_string(width) + ", height: " + std::to_string(height) +
+                 ", channels: " + std::to_string(channels) + ")");
+    stbi_set_flip_vertically_on_load(false);
 }
 
 Image::~Image() {
     stbi_image_free(data);
 }
 
-Pixel Image::get_pixel(float w, float h) {
-    if (!(0 <= w && w < width && 0 <= h && h <= height)) {
+Pixel Image::get_pixel(int w, int h) {
+    if (!(0 <= w && w < width && 0 <= h && h < height)) {
         logger.fatal(format(
             "Pixel location out of bound (expect under (%d, %d), got (%d %d))",
             width, height, w, h));

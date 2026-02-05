@@ -3,7 +3,6 @@
 #include "systems/render_system.hpp"
 
 void RenderSystem::gl_load_all_textures() {
-    stbi_set_flip_vertically_on_load(true);
     // For now we assume that all textures are in separate files
     // Later we have to handle spritesheets
     auto texture_root_path = texture_path(".");
@@ -29,7 +28,7 @@ void RenderSystem::gl_load_all_textures() {
             auto extension_length = entry.path().extension().string().size();
             texture_key.erase(texture_key.end() - extension_length,
                               texture_key.end());
-            auto image = Image(entry.path().string());
+            auto image = Image(entry.path().string(), true);
             auto texture = Texture(image);
             gl_has_errors();
 
@@ -41,5 +40,4 @@ void RenderSystem::gl_load_all_textures() {
 
     logger.info(format("Loaded %d texture(s) from %s", textures.size(),
                        texture_root_path.c_str()));
-    stbi_set_flip_vertically_on_load(false);
 }
