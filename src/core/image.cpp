@@ -21,19 +21,19 @@ Image::Image(std::string a_file_path) : file_path(a_file_path) {
         assert(false);
     }
 
-    logger.debug("Loaded image from path " + file_path + " (width: " +
-                 std::to_string(width) + ", height: " + std::to_string(height) +
-                 ", channels: " + std::to_string(channels) + ")");
+    // logger.debug("Loaded image from path " + file_path + " (width: " +
+    //              std::to_string(width) + ", height: " + std::to_string(height) +
+    //              ", channels: " + std::to_string(channels) + ")");
 }
 
 Image::~Image() {
     stbi_image_free(data);
 }
 
-Pixel Image::get_pixel(int w, int h) {
+Pixel Image::get_pixel(float w, float h) {
     if (!(0 <= w && w < width && 0 <= h && h <= height)) {
         logger.fatal(format(
-            "Pixel location out of bound (expect under (%d, %d), got (%d %d)",
+            "Pixel location out of bound (expect under (%d, %d), got (%d %d))",
             width, height, w, h));
         assert(false);
     }

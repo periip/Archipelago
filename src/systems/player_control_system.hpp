@@ -46,4 +46,9 @@ public:
      * @param action The action of the key being pressed.
      */
     void attack(int button, int action, int);
+
+    bool is_left();
+    bool is_right();
+    bool is_forward();
+    bool is_backward();
 };

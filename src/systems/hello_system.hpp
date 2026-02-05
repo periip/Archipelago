@@ -27,6 +27,4 @@ public:
      * @param dt
      */
     void step(float dt) override;
-
-    void createPlayer();
 };

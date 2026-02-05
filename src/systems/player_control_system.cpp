@@ -5,9 +5,6 @@
 #include "core/glad.hpp"
 #include "core/player.hpp"
 #include "core/ecs/registry.hpp"
-#include "systems/render_system.hpp"
-#include "core/randomizer.hpp" // testing purposes
-
 
 void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::move);
@@ -121,4 +118,20 @@ void PlayerControlSystem::attack(int button, int action, int) {
     if (button == GLFW_MOUSE_BUTTON_LEFT) {
         in_attack = pressed;
     }
+}
+
+bool PlayerControlSystem::is_left() {
+    return left;
+}
+
+bool PlayerControlSystem::is_right() {
+    return right;
+}
+
+bool PlayerControlSystem::is_backward() {
+    return backward;
+}
+
+bool PlayerControlSystem::is_forward() {
+    return forward;
 }

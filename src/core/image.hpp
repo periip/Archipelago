@@ -17,6 +17,8 @@ struct Pixel {
     }
 };
 
+
+
 class Image {
     static Logger logger;
 
@@ -30,7 +32,7 @@ class Image {
 public:
     Image(std::string a_file_path);
     ~Image();
-    Pixel get_pixel(int w, int h);
+    Pixel get_pixel(float w, float h);
     stbi_uc* get_raw_data();
     int get_width();
     int get_height();

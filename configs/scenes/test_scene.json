@@ -2,7 +2,7 @@
     "layers": [
         [
              {
-                "spriteName": "island",
+                "spriteName": "island_simple",
                 "transform": {
                     "position": {
                         "x": 512,
