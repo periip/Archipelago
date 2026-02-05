@@ -127,7 +127,7 @@ void RenderSystem::render() {
     glBindRenderbuffer(GL_RENDERBUFFER,
                        render_buffers[(int)LayerType::Objects]);
     glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     auto& entities = registry.textures.entities;
     auto& components = registry.textures.components;
     for (int i = 0; i < registry.textures.size(); i++) {
