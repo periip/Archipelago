@@ -4,11 +4,17 @@
 #include "core/format.hpp"
 #include "core/glad.hpp"
 #include "core/player.hpp"
+#include "core/ecs/registry.hpp"
+#include "systems/render_system.hpp"
+#include "core/randomizer.hpp" // testing purposes
+
 
 void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::move);
     mouse_button_listener_id =
         on_mouse_button.listen(this, &PlayerControlSystem::attack);
+
+    g_player.initialize();
 
     GameSystem::initialize(a_priority);
 
@@ -32,7 +38,8 @@ std::string PlayerControlSystem::get_system_name() {
 }
 
 void PlayerControlSystem::step(float dt) {
-    vec2& velocity = g_player.motion().velocity;
+    auto& motion = g_player.motion();
+    vec2& velocity = motion.velocity;
 
     if (forward) {
         velocity.y = std::min(GlobalPlayer::MAX_VELOCITY,
@@ -69,6 +76,9 @@ void PlayerControlSystem::step(float dt) {
         }
     }
 
+    // logger.info(
+    //     format("Player has motion component (position: %f, %f)",
+    //            motion.position.x, motion.position.y));
     if (in_attack) {
         // TODO: Player is requesting an attack
     }

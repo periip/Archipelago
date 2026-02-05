@@ -19,7 +19,6 @@ int main() {
     // Make sure the registry is initialized before the player
     registry = ECSRegistry();
     logger.info("Hello " + std::to_string(registry.items.size()));
-    g_player.initialize();
 
     Config config(config_path("core.json"));
     logger.info(config.to_json().dump(4));
@@ -33,9 +32,10 @@ int main() {
                 std::string(error.get_pixel(20, 20)));
 
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
-    HelloSystem::get_instance()->initialize(1, 1000.f);
-    PlayerControlSystem::get_instance()->initialize(0);
+    // HelloSystem::get_instance()->initialize(1, 1000.f);
+    PhysicsSystem::get_instance()->initialize(0);
     RenderSystem::get_instance()->initialize();
+    PlayerControlSystem::get_instance()->initialize(0);
 
     logger.info("All systems initialized, entering main loop");
 

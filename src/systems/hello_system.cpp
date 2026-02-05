@@ -32,7 +32,7 @@ void HelloSystem::step(float dt) {
 
         auto test_object = Entity();
         registry.motions.emplace(test_object,
-                                 vec2(Randomizer::get_random_float(0, 1280),
+                                 vec2(Randomizer::get_random_float(0, 1024),
                                       Randomizer::get_random_float(0, 720)),
                                  0, vec2(0.f), vec2(1.f));
         registry.textures.emplace(

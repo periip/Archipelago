@@ -17,7 +17,7 @@ public:
     void initialize();
     ~GlobalPlayer();
 
-    static constexpr float MAX_VELOCITY = 10.f;
+    static constexpr float MAX_VELOCITY = 59.f;
 };
 
 extern GlobalPlayer g_player;
