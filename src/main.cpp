@@ -28,7 +28,7 @@ int main() {
 
     Image error(texture_path("error.png"));
     logger.info("Checking pixel value at (20, 20): " +
-                std::string(error.get_pixel(20, 20)));
+                glm::to_string(error.get_pixel(20, 20)));
 
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
     HelloSystem::get_instance()->initialize(1, 1000.f);
