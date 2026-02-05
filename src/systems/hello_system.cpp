@@ -32,10 +32,8 @@ void HelloSystem::step(float dt) {
         timer = 0.0f;
 
         auto test_object = Entity();
-        registry.motions.emplace(test_object,
-                                 vec2(Randomizer::get_random_float(0, 1280),
-                                      Randomizer::get_random_float(0, 720)),
-                                 0, vec2(0.f), vec2(1.f));
+        registry.motions.emplace(test_object, vec2(800.f, 500.f), 0, vec2(0.f),
+                                 vec2(1.f));
         registry.textures.emplace(
             test_object,
             RenderSystem::get_instance()->query_texture("green_dead"));
@@ -43,8 +41,9 @@ void HelloSystem::step(float dt) {
             test_object, true,
             std::vector<Keyframe>{
                 Keyframe(),
-                Keyframe(2000.f, vec3(0.f), vec2(2.f), vec3(0.f),
-                         vec4(1.f, 0.f, 0.f, 1.f), &EasingFunctions::linear),
+                Keyframe(2000.f, vec3(0.f), vec2(3.f), vec3(0.f),
+                         vec4(1.f, 0.f, 0.f, 1.f),
+                         &EasingFunctions::ease_in_quad),
                 Keyframe(5000.f, vec3(50.f, 0.f, 0.f), vec2(5.f),
                          vec3(0.f, 0.f, 90.f), vec4(1.f, 0.f, 0.f, 0.f))});
 
