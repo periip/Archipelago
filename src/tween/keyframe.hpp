@@ -1,6 +1,5 @@
 #pragma once
 
-#include <functional>
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -22,12 +21,12 @@ struct Keyframe {
     // EXACT color transition (not offset)
     vec4 color;
     // Blending function
-    std::function<float(float)>* func;
+    EasingFunction* func;
 
     Keyframe(float time = 0.f, vec3 position = vec3(0.f),
              vec2 scale = vec2(1.f), vec3 rotation = vec3(0.f),
              vec4 color = vec4(1.f, 1.f, 1.f, 1.f),
-             std::function<float(float)>* func = &EasingFunctions::linear)
+             EasingFunction* func = &EasingFunctions::linear)
         : time(time),
           position(position),
           scale(scale),

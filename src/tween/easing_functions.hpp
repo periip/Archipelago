@@ -1,6 +1,8 @@
 #pragma once
 #include <functional>
 
+using EasingFunction = std::function<float(float)>;
+
 namespace EasingFunctions {
-extern std::function<float(float)> linear;
+extern EasingFunction linear;
 };
