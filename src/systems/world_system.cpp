@@ -16,8 +16,6 @@ void WorldSystem::initialize(float a_physical_time, float a_scale) {
     physical_time = a_physical_time;
     time_scale = a_scale;
 
-    g_player.initialize();
-
     logger.info("Successfully initialized WorldSystem");
 }
 
