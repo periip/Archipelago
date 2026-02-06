@@ -17,6 +17,7 @@ void creature_movment_system(float elapsed_ms) {
             case Creature_State::WANDERING: {
                 creature.wanderCooldown -= elapsed_ms;
 
+                
                 if(creature.wanderCooldown <= 0.0f){
 
                     int xPos = WANDER_MIN + (std::rand() % (WANDER_MAX - WANDER_MIN + 1));
