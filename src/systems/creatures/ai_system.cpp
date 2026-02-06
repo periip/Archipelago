@@ -4,12 +4,13 @@ void creature_ai_system() {
     const vec2& player_pos = g_player.motion().position;
 
     for (Entity e : registry.creatures.entities) {
-        Creature &creature = registry.creatures.get(e);
-        Motion &motion = registry.motions.get(e);
+        Creature& creature = registry.creatures.get(e);
+        Motion& motion = registry.motions.get(e);
 
         bool isDeadly = registry.deadlys.has(e);
 
-        float dist = length(player_pos - motion.position);
+        float dist = sqrtf(powf(player_pos.x - motion.position.x, 2) +
+                           powf(player_pos.y - motion.position.y, 2));
 
         if (isDeadly) {
             if (dist < creature.attackRadius) {
