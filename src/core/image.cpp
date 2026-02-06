@@ -1,4 +1,5 @@
 #define STB_IMAGE_IMPLEMENTATION
+
 #include "core/image.hpp"
 
 #include <cassert>
@@ -7,13 +8,15 @@
 #include "core/common.hpp"
 #include "core/format.hpp"
 
-Logger Image::logger("ImageLoader");
+Logger Image::logger("ImageLoader", LoggerCategory::Render);
 
 int Image::get_offset(int w, int h) {
     return (width * h + w) * channels;
 }
 
-Image::Image(std::string a_file_path) : file_path(a_file_path) {
+Image::Image(std::string a_file_path, bool flip_vertically)
+    : file_path(a_file_path) {
+    stbi_set_flip_vertically_on_load(flip_vertically);
     data = stbi_load(file_path.c_str(), &width, &height, &channels, 4);
 
     if (data == NULL) {
@@ -24,6 +27,7 @@ Image::Image(std::string a_file_path) : file_path(a_file_path) {
     logger.debug("Loaded image from path " + file_path + " (width: " +
                  std::to_string(width) + ", height: " + std::to_string(height) +
                  ", channels: " + std::to_string(channels) + ")");
+    stbi_set_flip_vertically_on_load(false);
 }
 
 Image::~Image() {
@@ -31,9 +35,9 @@ Image::~Image() {
 }
 
 Pixel Image::get_pixel(int w, int h) {
-    if (!(0 <= w && w < width && 0 <= h && h <= height)) {
+    if (!(0 <= w && w < width && 0 <= h && h < height)) {
         logger.fatal(format(
-            "Pixel location out of bound (expect under (%d, %d), got (%d %d)",
+            "Pixel location out of bound (expect under (%d, %d), got (%d %d))",
             width, height, w, h));
         assert(false);
     }

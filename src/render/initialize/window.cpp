@@ -4,7 +4,7 @@
 
 // Template code from A1
 namespace {
-Logger logger("GLFW");
+    Logger logger("GLFW", LoggerCategory::Render);
 
 void glfw_err_cb(int error, const char* desc) {
     logger.error(error + ": " + std::string(desc));
