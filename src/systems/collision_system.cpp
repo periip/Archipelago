@@ -6,6 +6,11 @@
 * 
 * TO DISCUSS: is positive y downwards
 */
+
+#include "systems/collision_system.hpp";
+#include "core/ecs/registry.hpp";
+#include "core/common.hpp";
+
 bool collision_AABB(float box_a[], float box_b[]) {
     float top_a = box_a[0];
     float top_b = box_b[0];
@@ -21,4 +26,66 @@ bool collision_AABB(float box_a[], float box_b[]) {
 
     return ((left_a <= right_b && right_a >= left_b) &&
             (top_a >= bot_b && bot_a <= top_b));
+}
+
+void CollisionSystem::initialize(int a_priority) {
+    logger = Logger("Collision System");
+
+    logger.info("Completed Collision System setup");
+
+    GameSystem::initialize(a_priority);
+}
+
+bool CollisionSystem::get_can_collide(Entity& a, Entity& b) {
+    if (registry.collision_filters.has(a) &&
+        registry.collision_filters.has(b)) {
+        CollisionFilter& c_a = registry.collision_filters.get(a);
+        CollisionFilter& c_b = registry.collision_filters.get(b);
+
+        /*bool a_contains = !(std::distance(c_a.collides_with.end(), find(c_a.collides_with.begin(), c) == 0);*/
+        bool a_contains = contains(c_a.collides_with, c_b.layer);
+        bool b_contains = contains(c_b.collides_with, c_a.layer);
+
+        return (a_contains && b_contains);
+    }
+    return false;
+}
+
+void CollisionSystem::region_collisions(WorldRegion& region) {
+    for (Entity& e : region.contained) {
+        BoundingBox& b = registry.bounding_boxes.get(e);
+
+        for (Entity& e_other : region.contained) {
+            if (get_can_collide(e, e_other)) {
+                BoundingBox& b_other = registry.bounding_boxes.get(e_other);
+
+                float box_a[] = {b.top, b.bottom, b.left, b.right};
+                float box_b[] = {b_other.top, b_other.bottom, b_other.left,
+                                 b_other.right};
+
+                if (collision_AABB(box_a, box_b)) {
+                    logger.info(format(
+                        "detected collision between entity %u and entity %u", e.id(), e_other.id()));
+
+                    Collision& c = Collision{};
+                    if (registry.collisions.has(e)) {
+                        c = registry.collisions.get(e);
+                    } else {
+                        c = registry.collisions.emplace(e);
+                    }
+
+                    c.collided_with.push_back(e_other);
+                }
+            }
+        }
+    }
+}
+
+void CollisionSystem::step(float dt) {
+    for (WorldRegion& region : registry.world_regions.components) {
+        if (region.contained.size() > 1) {
+            /*logger.info(format("Calculating collisions for objects within region id=%u", region.region_id));*/
+            region_collisions(region);
+        }
+    }
 }

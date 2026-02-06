@@ -103,19 +103,19 @@ void PhysSystem::update_region(Entity& e, BoundingBox& b) {
     };
 
     for (WorldRegion& w : regions.components) {
-        bool contains = box_contained(b, w);
+        bool contained = box_contained(b, w);
         /*if (contains == true) {
-            logger.info(format("region %u overlap detected", w.region_id));
+            logger.info(format("region %u overlap detected", w.region_id)); 
         }*/
         auto w_loc = find(b.regions.begin(), b.regions.end(), w.region_id);
-        bool included = !(static_cast<int>(std::distance(b.regions.end(), w_loc)) == 0);
+        bool included = contains(b.regions, w.region_id);
 
-        if (contains && !included) {
+        if (contained && !included) {
             w.contained.push_back(e);
             b.regions.push_back(w.region_id);
             logger.info(
                 format("Entity %d entered region %d", e.id(), w.region_id));
-        } else if (!contains && included) {
+        } else if (!contained && included) {
             w.contained.erase(find_if(w.contained.begin(), w.contained.end(), same_entity));
             b.regions.erase(w_loc);
             logger.info(

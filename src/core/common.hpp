@@ -42,6 +42,12 @@ inline std::string shader_path(const std::string& name) {
 
 inline std::string texture_path(const std::string& name) {
     return std::string(PROJECT_SOURCE_DIR) + "assets/textures/" + name;
+} 
+
+// peyton wrote
+template <class T, class Alloc, class U>
+constexpr bool contains(const std::vector<T, Alloc>& v, const U& value) {
+    return std::find(v.begin(), v.end(), value) != v.end();
 }
 
 #ifndef M_PI

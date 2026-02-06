@@ -42,9 +42,9 @@ void HelloSystem::step(float dt) {
         for (int i = 0; i < registry.motions.size(); i++) {
             auto& e = registry.motions.entities[i];
             auto& c = registry.motions.components[i];
-            logger.info(
+            /*logger.info(
                 format("Entity %d has motion component (position: %f, %f)",
-                       e.id(), c.position.x, c.position.y));
+                       e.id(), c.position.x, c.position.y));*/
         }
     }
 }

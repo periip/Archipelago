@@ -47,9 +47,13 @@ struct Collision {
     // Note, the first object is stored in the ECS container.entities
     Entity other;  // the second object involved in the collision
 
-    Collision(Entity& other) {
-        this->other = other;
-    };
+    std::vector<Entity> collided_with;
+    std::vector<Entity> resolved;
+     
+    Collision() {
+        collided_with = {};
+        resolved = {};
+    }
 };
 
 // for foods
@@ -134,6 +138,8 @@ struct Movement {
 struct CollisionFilter {
     int layer;
     std::vector<int> collides_with;
+
+    CollisionFilter(int l = 0, std::vector<int> cw = {}) : layer(l), collides_with(cw) {};
 };
 
 // For AABB
@@ -172,6 +178,14 @@ struct WorldRegion {
         contained = std::vector<Entity>();
     };
 };
+
+// easier way to determine
+// which kind of entity you are working with 
+// unused for now
+//struct EntityTags {
+//    std::vector<std::string> tags;
+//
+//};
 
 // Projectile from Player to Creatures, or Creatures to Player (mainly)
 struct Projectile {

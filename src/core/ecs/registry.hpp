@@ -73,13 +73,13 @@ public:
         for (ContainerInterface* reg : registry_list) {
             if (reg->size() > 0) {
                 printf("%4d components of type %s\n", (int)reg->size(),
-                       typeid(*reg).name());
+                       typeid(*reg).name()); 
             }
         }
     }
 
     void list_all_components_of(Entity e) {
-        printf("Debug info on components of entity %u:\n", (unsigned int)e);
+        printf("Debug info on components of entity %u:\n", (unsigned int)e); 
         for (ContainerInterface* reg : registry_list) {
             if (reg->has(e)) {
                 printf("type %s\n", typeid(*reg).name());
@@ -90,7 +90,7 @@ public:
     void remove_all_components_of(Entity e) {
         for (ContainerInterface* reg : registry_list) {
             if (reg != nullptr) {
-                reg->remove(e);
+                reg->remove(e); 
             }
         }
     }

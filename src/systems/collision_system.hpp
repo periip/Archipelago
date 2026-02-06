@@ -22,4 +22,12 @@ public:
         @param dt unused
     */
     void step(float dt) override;
+
+    private: 
+
+        void region_collisions(WorldRegion& region);
+
+        bool get_can_collide(Entity& a, Entity& b);
+
+        /*bool get_can_collide_mutual(Entity& a, Entity& b);*/
 };
