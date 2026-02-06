@@ -153,6 +153,11 @@ class RenderSystem : public GameSystem<RenderSystem> {
      */
     void render();
     /**
+     * @brief Handles all the post-processing logic
+     *
+     */
+    void post_processing();
+    /**
      * @brief Draw all the layers in their corresponding orders
      *
      */

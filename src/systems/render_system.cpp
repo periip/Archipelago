@@ -1,6 +1,7 @@
 #include "systems/render_system.hpp"
 
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
@@ -143,6 +144,45 @@ void RenderSystem::render() {
     }
 }
 
+void RenderSystem::post_processing() {
+    // Map post processing
+    glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
+    glViewport(0, 0, width, height);
+    glClearColor(1.f, 1.f, 1.f, 1.f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glDisable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
+    auto program = shaders.at("map");
+    glUseProgram(program);
+    GLint in_position_loc = glGetAttribLocation(program, "inPosition");
+    glEnableVertexAttribArray(in_position_loc);
+    glVertexAttribPointer(in_position_loc, 2, GL_FLOAT, GL_FALSE,
+                          sizeof(ScreenVertex), (void*)0);
+    GLint grass_color_loc = glGetUniformLocation(program, "grassTileColor");
+    assert(grass_color_loc >= 0);
+    glUniform3fv(grass_color_loc, 1,
+                 value_ptr(tile_list[(int)Tile_Types::GRASS].color / 255.f));
+    GLint player_position_loc = glGetUniformLocation(program, "playerPosition");
+    glUniform2fv(player_position_loc, 1, value_ptr(g_player.motion().position));
+
+    GLint screen_loc = glGetUniformLocation(program, "screenTexture");
+    GLint grass_block_loc = glGetUniformLocation(program, "grassTexture");
+    glUniform1i(screen_loc, 0);
+    glUniform1i(grass_block_loc, 1);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, frame_buffers[0].second);
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, query_texture("grass_block_top").get_id());
+    gl_has_errors();
+    glDrawElements(GL_TRIANGLES, screen_ibo.size(), GL_UNSIGNED_SHORT, nullptr);
+
+    std::swap(frame_buffers[0], frame_buffers.back());
+}
+
 void RenderSystem::draw() {
     auto layers = scenes.at("test_scene")
                       .get<std::vector<std::vector<SceneObject>>>("layers");
@@ -178,6 +218,7 @@ void RenderSystem::draw() {
 
 void RenderSystem::step(float dt) {
     render();
+    post_processing();
     draw();
     glfwSwapBuffers(window);
 }

@@ -104,7 +104,8 @@ void RenderSystem::gl_initialize() {
 void RenderSystem::gl_create_layer_buffers() {
     logger.info("Creating layer buffers...");
     // Create geometry buffers
-    for (int i = 0; i < max_layers; i++) {
+    // Create additional one layer for post processing
+    for (int i = 0; i < max_layers + 1; i++) {
         // Frame buffer
         logger.debug(format("Creating frame buffer %d...", i));
         GLuint fbo;
@@ -145,5 +146,5 @@ void RenderSystem::gl_create_layer_buffers() {
         logger.debug(format("Created render buffer %d", i));
     }
     gl_has_errors();
-    logger.info(format("Created %d layer buffers", max_layers));
+    logger.info(format("Created %d layer buffers", max_layers + 1));
 }
