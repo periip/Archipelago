@@ -18,7 +18,7 @@ RenderSystem::~RenderSystem() {
 }
 
 void RenderSystem::initialize(Config a_config) {
-    logger = Logger("RenderSystem");
+    logger = Logger("RenderSystem", LoggerCategory::System);
     config = std::move(a_config);
     gl_initialize();
     int a_priority = config.get<int>("priority");
@@ -139,7 +139,6 @@ void RenderSystem::render() {
             continue;
         }
         auto& motion = registry.motions.get(entity);
-
         Transform transform(vec3(motion.position, 0.f), motion.scale,
                             vec3(0.f, 0.f, motion.angle));
         if (registry.tweens.has(entity)) {

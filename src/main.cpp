@@ -8,16 +8,19 @@
 #include "core/format.hpp"
 #include "core/image.hpp"
 #include "core/logger.hpp"
+#include "core/map.hpp"
 #include "core/player.hpp"
 #include "systems/systems.hpp"
 
 int main() {
+    // Set the active logger categories
+    Logger::set_active_categories(LoggerCategory::All);
+
     Logger logger("Main");
     logger.info("Logger initialized");
     logger.trace("Trace shouldn't be printed with default logging level");
 
     logger.info("Hello " + std::to_string(registry.items.size()));
-    g_player.initialize();
 
     Config config(config_path("core.json"));
     logger.info(config.to_json().dump(4));
@@ -26,15 +29,16 @@ int main() {
     logger.info("No key: " +
                 config.get_optional<std::string>("nokey").value_or("default"));
 
-    Image error(texture_path("error.png"));
-    logger.info("Checking pixel value at (20, 20): " +
-                glm::to_string(error.get_pixel(20, 20)));
+    Image error(texture_path("island_simple.png"));
+    logger.info("Checking pixel value at (265, 483): " +
+                glm::to_string(error.get_pixel(265, 483)));
 
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
-    HelloSystem::get_instance()->initialize(1, 1000.f);
-    PlayerControlSystem::get_instance()->initialize(0);
+    PhysicsSystem::get_instance()->initialize(0);
     RenderSystem::get_instance()->initialize();
     TweenSystem::get_instance()->initialize();
+    PlayerControlSystem::get_instance()->initialize(1);
+    Map::get_instance();
 
     logger.info("All systems initialized, entering main loop");
 
