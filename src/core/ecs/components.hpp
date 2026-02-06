@@ -65,9 +65,13 @@ struct Collision {
     // Note, the first object is stored in the ECS container.entities
     Entity other;  // the second object involved in the collision
 
-    Collision(Entity& other) {
-        this->other = other;
-    };
+    std::vector<Entity> collided_with;
+    std::vector<Entity> resolved;
+     
+    Collision() {
+        collided_with = {};
+        resolved = {};
+    }
 };
 
 // for foods
@@ -87,7 +91,19 @@ struct Item {
         Recipe;  // list of Collectable Types needed to craft this item
 };
 
-// All data relevant to the shape and motion of entities
+//// All data relevant to the shape and motion of entities
+//struct Motion {
+//    struct Transform transform;
+//    vec2  velocity = { 0, 0 };
+//    vec2 angular = {0, 0};
+//    Motion* previous = nullptr;
+//};
+
+// i am keeping this as *legacy* code
+// so that it does break every other system that used motion
+// but going forward, please switch from motion
+// as it is deprecated
+// i want to separate position from movement
 struct Motion {
     vec2 position = {0, 0};
     float angle = 0;
@@ -98,6 +114,96 @@ struct Motion {
            vec2 velocity = vec2(0.f), vec2 scale = vec2(1.f))
         : position(position), angle(angle), velocity(velocity), scale(scale) {}
 };
+
+
+// placeholder for future collision resolution
+struct Force {
+
+};
+
+// this describes the
+// size, location and orientation of the object
+// but doesn't include movement information
+struct WorldObject {
+    vec2 position;
+    vec2 size;
+    float angle;
+    WorldObject* previous; // previous frame information
+
+    WorldObject(vec2 pos = vec2(0, 0), vec2 s = vec2(0, 0), float a = 0)
+        : position(pos), size(s), angle(a) {
+        previous = nullptr;
+    };
+};
+
+// this strictly describes the movement of an object
+// but not where it is
+struct Movement {
+    vec2 velocity;
+    float angular_v;
+    vec2 accel_v;
+    float accel_a;
+    Movement* previous; // previous frame information
+
+    Movement(vec2 vel = vec2(0, 0), float ang = 0,
+             vec2 a_v = vec2(0, 0), float a_a = 0)
+        : velocity(vel), angular_v(ang), accel_v(a_v), accel_a(a_a) {
+        previous = nullptr;
+          };
+};
+
+// Dictates which objects can collide with what
+struct CollisionFilter {
+    int layer;
+    std::vector<int> collides_with;
+
+    CollisionFilter(int l = 0, std::vector<int> cw = {}) : layer(l), collides_with(cw) {};
+};
+
+// For AABB
+// separate struct allows minimal/no recalculation
+// for objects that aren't moving
+struct BoundingBox {
+    float top;
+    float bottom;
+    float left;
+    float right;
+    std::vector<unsigned int> regions; // denotes the regions this box is in
+
+    BoundingBox(float t = 0.0f, float b = 0.0f, float l = 0.0f, float r = 0.0f)
+        : top(t), bottom(b), left(l), right(r) {
+        regions = std::vector<unsigned int>();
+    };
+};
+
+// represents a portion of the world
+struct WorldRegion {
+    unsigned int region_id;
+    vec2 region_coords = {0, 0}; // location in world_region index
+    float top;
+    float bottom;
+    float left;
+    float right;
+    std::vector<Entity> contained; // every entity spanned by this space
+    
+    WorldRegion(unsigned int id = 0, vec2 coords = vec2(0, 0), float t = 0.0f, float b = 0.0f, float l = 0.0f, float r = 0.0f)
+        : region_id(id),
+          region_coords(coords),
+          top(t),
+          bottom(b),
+          left(l),
+          right(r) {
+        contained = std::vector<Entity>();
+    };
+};
+
+// easier way to determine
+// which kind of entity you are working with 
+// unused for now
+//struct EntityTags {
+//    std::vector<std::string> tags;
+//
+//};
 
 // Projectile from Player to Creatures, or Creatures to Player (mainly)
 struct Projectile {

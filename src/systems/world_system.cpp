@@ -53,7 +53,7 @@ void WorldSystem::register_system(BaseSystem* system) {
     systems.insert(insert_position, system);
 }
 
-float WorldSystem::get_physical_time() {
+float WorldSystem::get_physical_time() { 
     return physical_time;
 }
 

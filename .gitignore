@@ -83,3 +83,4 @@ ext/project_path.hpp
 
 # macOS finder
 .DS_Store
+/.vs

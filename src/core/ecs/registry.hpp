@@ -28,6 +28,13 @@ public:
     ComponentContainer<Eatable> eatables;
     ComponentContainer<Texture> textures;
 
+    // collision/physics
+    ComponentContainer<CollisionFilter> collision_filters;
+    ComponentContainer<WorldRegion> world_regions;
+    ComponentContainer<BoundingBox> bounding_boxes;
+    ComponentContainer<WorldObject> world_objects;
+    ComponentContainer<Movement> movings;
+
     // constructor that adds all containers for looping over them
     ECSRegistry() {
         registry_list.push_back(&tiles);
@@ -46,6 +53,13 @@ public:
         registry_list.push_back(&collectables);
         registry_list.push_back(&eatables);
         registry_list.push_back(&textures);
+
+        // colliion/physics related
+        registry_list.push_back(&collision_filters);
+        registry_list.push_back(&world_regions);
+        registry_list.push_back(&bounding_boxes);
+        registry_list.push_back(&world_objects);
+        registry_list.push_back(&movings);
     }
 
     void clear_all_components() {
@@ -59,13 +73,13 @@ public:
         for (ContainerInterface* reg : registry_list) {
             if (reg->size() > 0) {
                 printf("%4d components of type %s\n", (int)reg->size(),
-                       typeid(*reg).name());
+                       typeid(*reg).name()); 
             }
         }
     }
 
     void list_all_components_of(Entity e) {
-        printf("Debug info on components of entity %u:\n", (unsigned int)e);
+        printf("Debug info on components of entity %u:\n", (unsigned int)e); 
         for (ContainerInterface* reg : registry_list) {
             if (reg->has(e)) {
                 printf("type %s\n", typeid(*reg).name());
@@ -75,7 +89,9 @@ public:
 
     void remove_all_components_of(Entity e) {
         for (ContainerInterface* reg : registry_list) {
-            reg->remove(e);
+            if (reg != nullptr) {
+                reg->remove(e); 
+            }
         }
     }
 };
