@@ -1,5 +1,6 @@
 #include "player_control_system.hpp"
 
+#include "core/ecs/registry.hpp"
 #include "core/event.hpp"
 #include "core/format.hpp"
 #include "core/glad.hpp"
@@ -9,6 +10,8 @@ void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::move);
     mouse_button_listener_id =
             on_mouse_button.listen(this, &PlayerControlSystem::attack);
+
+    g_player.initialize();
 
     GameSystem::initialize(a_priority);
 
@@ -32,7 +35,8 @@ std::string PlayerControlSystem::get_system_name() {
 }
 
 void PlayerControlSystem::step(float dt) {
-    vec2 &velocity = g_player.motion().velocity;
+    auto& motion = g_player.motion();
+    vec2& velocity = motion.velocity;
 
     if (forward) {
         velocity.y = std::min(GlobalPlayer::MAX_VELOCITY,
@@ -63,7 +67,7 @@ void PlayerControlSystem::step(float dt) {
 
     if (!right && !left) {
         if (velocity.x > 0.f) {
-            velocity.y = std::max(0.f, velocity.x - MOTION_STEP_AMOUNT);
+            velocity.x = std::max(0.f, velocity.x - MOTION_STEP_AMOUNT);
         } else {
             velocity.x = std::min(0.f, velocity.x + MOTION_STEP_AMOUNT);
         }
@@ -111,4 +115,20 @@ void PlayerControlSystem::attack(int button, int action, int) {
     if (button == GLFW_MOUSE_BUTTON_LEFT) {
         in_attack = pressed;
     }
+}
+
+bool PlayerControlSystem::is_left() {
+    return left;
+}
+
+bool PlayerControlSystem::is_right() {
+    return right;
+}
+
+bool PlayerControlSystem::is_backward() {
+    return backward;
+}
+
+bool PlayerControlSystem::is_forward() {
+    return forward;
 }
