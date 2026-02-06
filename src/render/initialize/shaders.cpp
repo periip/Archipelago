@@ -2,6 +2,7 @@
 
 #include "core/common.hpp"
 #include "systems/render_system.hpp"
+#include <sstream>
 
 inline void RenderSystem::gl_compile_shader(const std::string& key, GLuint type,
                                             GLuint shader) {

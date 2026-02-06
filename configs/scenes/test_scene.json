@@ -2,11 +2,11 @@
     "layers": [
         [
             {
-                "spriteName": "error",
+                "spriteName": "island",
                 "transform": {
                     "position": {
-                        "x": 200,
-                        "y": 200,
+                        "x": 512,
+                        "y": 360,
                         "z": 0
                     },
                     "scale": {
@@ -16,50 +16,11 @@
                     "rotation": {
                         "x": 0,
                         "y": 0,
-                        "z": 45
-                    }
-                }
-            },
-            {
-                "spriteName": "error",
-                "transform": {
-                    "position": {
-                        "x": 500,
-                        "y": 500,
                         "z": 0
-                    },
-                    "scale": {
-                        "x": 5,
-                        "y": 5
-                    },
-                    "rotation": {
-                        "x": 0,
-                        "y": 0,
-                        "z": 90
                     }
                 }
             }
         ],
-        [
-            {
-                "spriteName": "green_dead",
-                "transform": {
-                    "position": {
-                        "x": 200,
-                        "y": 200,
-                        "z": 0
-                    },
-                    "scale": {
-                        "x": 0.5,
-                        "y": 0.5
-                    },
-                    "rotation": {
-                        "x": 0,
-                        "y": 0,
-                        "z": 90
-                    }
-                }
-            }
-        ]
+        []
     ]
 }
