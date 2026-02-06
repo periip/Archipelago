@@ -2,8 +2,35 @@
 
 #include "imgui.h"
 
+namespace {
+const ImVec4 resources_header_color = ImVec4(1.0f, 1.0f, 0.0f, 1.0f);
+const ImVec4 tools_header_color = ImVec4(0.5f, 0.8f, 1.0f, 1.0f);
+}  // namespace
+
 void InventoryWindow::initialize() {
     logger = Logger("InventoryWindow");
+
+    // TODO: Fetch from the inventory system backend
+    resources = {
+        {"Wood", 12, ""},
+        {"Stone", 8, ""},
+        {"Iron", 3, ""},
+        {"Berry", 6, ""},
+        {"Fiber", 2, ""},
+        {"Coconut", 1, ""},
+        {"Coal", 4, ""},
+        {"Unobtainium", 0, "(hmmmm...)"},
+        {"Suspicious goo", 88, ""},
+        {"Weird paper", 1, ""},
+        {"Wolve skin", 6, ""},
+        {"Flower", 9, ""},
+    };
+
+    tools = {
+        {"Wooden Axe", "Durability: 45/100"},
+        {"Stone Pickaxe", "Durability: 78/100"},
+        {"Yeti Water bottle", "Durability: 67/100"},
+    };
 }
 
 void InventoryWindow::draw(bool& open) {
@@ -11,96 +38,72 @@ void InventoryWindow::draw(bool& open) {
     ImGui::Text("This is the Inventory window!");
     ImGui::Text("Press 'I' again to close");
     ImGui::Separator();
-    // Raw materials:
-    ImGui::TextColored(ImVec4(1.0f, 1.0f, 0.0f, 1.0f),
-                       "Resources: #");  // yellow
+    draw_resources();
+    ImGui::Spacing();
+    draw_tools();
 
-    // Begin scrollable child window
+    ImGui::End();
+}
+
+void InventoryWindow::draw_resources() {
+    ImGui::TextColored(resources_header_color, "Resources");
+
     ImGui::BeginChild("ResourceList", ImVec2(0, 200),
                       true);  // if content exceeds 200px, scroller shows up
 
-    // List of resources
-    ImGui::BulletText("Wood: 12");
-    ImGui::SameLine(ImGui::GetContentRegionAvail().x -
-                    50);  // positioned from right
-    if (ImGui::SmallButton("Drop##wood")) {
-        logger.info("Drop Wood button clicked!");
-    }
-    ImGui::BulletText("Stone: 8");
-    ImGui::SameLine(ImGui::GetContentRegionAvail().x - 50);
-    if (ImGui::SmallButton("Drop##stone")) {
-        logger.info("Drop Stone button clicked!");
-    }
-    ImGui::BulletText("Iron: 3");
-    ImGui::SameLine(ImGui::GetContentRegionAvail().x - 50);
-    if (ImGui::SmallButton("Drop##iron")) {
-        logger.info("Drop Iron button clicked!");
-    }
-    ImGui::BulletText("Berry: 6");
-    ImGui::SameLine(ImGui::GetContentRegionAvail().x - 50);
-    if (ImGui::SmallButton("Drop##berry")) {
-        logger.info("Drop Berry button clicked!");
-    }
-    ImGui::BulletText("Fiber: 2");
-    ImGui::SameLine(ImGui::GetContentRegionAvail().x - 50);
-    if (ImGui::SmallButton("Drop##fiber")) {
-        logger.info("Drop Fiber button clicked!");
-    }
-    ImGui::BulletText("Coconut: 1");
-    ImGui::SameLine(ImGui::GetContentRegionAvail().x - 50);
-    if (ImGui::SmallButton("Drop##coconut")) {
-        logger.info("Drop Coconut button clicked!");
-    }
-    ImGui::BulletText("Coal: 4");
-    ImGui::SameLine(ImGui::GetContentRegionAvail().x - 50);
-    if (ImGui::SmallButton("Drop##coal")) {
-        logger.info("Drop Coal button clicked!");
-    }
-    ImGui::BulletText("Unobtainium: 0(hmmmm...)");
-    ImGui::SameLine(ImGui::GetContentRegionAvail().x - 50);
-    if (ImGui::SmallButton("Drop##unobtainium")) {
-        logger.info("Drop Unobtainium button clicked!");
-    }
-    ImGui::BulletText("Suspicious goo: 88");
-    ImGui::SameLine(ImGui::GetContentRegionAvail().x - 50);
-    if (ImGui::SmallButton("Drop##suspiciousgoo")) {
-        logger.info("Drop Suspicious goo button clicked!");
-    }
-    ImGui::BulletText("Weird paper: 1");
-    ImGui::SameLine(ImGui::GetContentRegionAvail().x - 50);
-    if (ImGui::SmallButton("Drop##weird paper")) {
-        logger.info("Drop Weird paper button clicked!");
-    }
-    ImGui::BulletText("Wolve skin: 6");
-    ImGui::SameLine(ImGui::GetContentRegionAvail().x - 50);
-    if (ImGui::SmallButton("Drop##wolveskin")) {
-        logger.info("Drop Wolve skin button clicked!");
-    }
-    ImGui::BulletText("Flower: 9");
-    ImGui::SameLine(ImGui::GetContentRegionAvail().x - 50);
-    if (ImGui::SmallButton("Drop##flower")) {
-        logger.info("Drop Flower button clicked!");
-    }
+    if (ImGui::BeginTable(
+            "ResourceTable", 2,
+            ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_RowBg)) {
+        ImGui::TableSetupColumn("Resource", ImGuiTableColumnFlags_WidthStretch);
+        ImGui::TableSetupColumn("Action", ImGuiTableColumnFlags_WidthFixed,
+                                60.0f);
 
-    ImGui::EndChild();  // End scrollable region
+        for (size_t i = 0; i < resources.size(); ++i) {
+            draw_resource_row(resources[i], static_cast<int>(i));
+        }
 
-    ImGui::Spacing();
-
-    // Tools:
-    ImGui::TextColored(ImVec4(0.5f, 0.8f, 1.0f, 1.0f),
-                       "Tools: #");  // light-blue
-    ImGui::BeginChild("ToolList", ImVec2(0, 100), true);
-
-    ImGui::BulletText(
-        "Wooden Axe (Durability(? maybe no Durability?): "
-        "45/100)");
-    ImGui::BulletText("Stone Pickaxe (Durability: 78/100)");
-    ImGui::BulletText("Yeti Waterbottle (Durability: 67/100)");
+        ImGui::EndTable();
+    }
 
     ImGui::EndChild();
+}
 
-    ImGui::Spacing();
-    ImGui::Separator();
+void InventoryWindow::draw_tools() {
+    ImGui::TextColored(tools_header_color, "Tools");
 
-    ImGui::End();
+    ImGui::BeginChild("ToolList", ImVec2(0, 100), true);
+
+    for (const ToolItem& tool : tools) {
+        if (tool.detail.empty()) {
+            ImGui::BulletText("%s", tool.name.c_str());
+        } else {
+            ImGui::BulletText("%s (%s)", tool.name.c_str(),
+                              tool.detail.c_str());
+        }
+    }
+
+    ImGui::EndChild();
+}
+
+void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
+    ImGui::PushID(id);
+
+    ImGui::TableNextRow();
+    ImGui::TableSetColumnIndex(0);
+    ImGui::Bullet();
+    ImGui::SameLine();
+
+    if (item.note.empty()) {
+        ImGui::Text("%s: %d", item.name.c_str(), item.count);
+    } else {
+        ImGui::Text("%s: %d%s", item.name.c_str(), item.count,
+                    item.note.c_str());
+    }
+
+    ImGui::TableSetColumnIndex(1);
+    if (ImGui::SmallButton("Drop")) {
+        logger.info("Drop " + item.name + " button clicked!");
+    }
+
+    ImGui::PopID();
 }
