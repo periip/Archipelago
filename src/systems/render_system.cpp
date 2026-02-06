@@ -4,8 +4,8 @@
 
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
+#include "core/event.hpp"  // Subscribe to key events
 #include "core/format.hpp"
-#include "core/event.hpp" // Subscribe to key events
 #include "core/image.hpp"
 #include "core/utilities.hpp"
 #include "json/common.hpp"
@@ -13,15 +13,6 @@
 
 // Cleans up GLFW when RenderSystem is destroyed
 RenderSystem::~RenderSystem() {
-
-    // Unsubscribe from events when clean up
-    if (key_listener_id != -1) {
-        on_key_pressed.remove(key_listener_id);
-        key_listener_id = -1;
-    }
-    
-    
-    imgui_shutdown(); // shutdown ui before the window (ImGui needs the OpenGL context to still be alive when it cleans up)
     glfwDestroyWindow(window);
     glfwTerminate();
 }
@@ -31,17 +22,8 @@ void RenderSystem::initialize(Config a_config) {
     config = std::move(a_config);
     gl_initialize();
 
-    // Initialize ImGui state
-    show_inventory_window = false;
-    show_crafting_window = false;
-    // show_inventory_window = true; // for testing
-    // show_crafting_window = true; // for testing
-
-    imgui_initialize();
-
-    // Subscribe to keyboard events for UI toggling
-    key_listener_id = on_key_pressed.listen(this, &RenderSystem::imgui_on_key);
-    logger.info(format("Registered key listener with ID: %d", key_listener_id));
+    // Initialize the user interface
+    ui.initialize(window);
 
     int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
@@ -70,7 +52,8 @@ void RenderSystem::render_sprite(const Texture& texture,
     auto program = shaders.at("sprite");
     glUseProgram(program);
 
-    // 3. Enable position and texCoord input (tells OpenGL how to read vertex positions from the buffer)
+    // 3. Enable position and texCoord input (tells OpenGL how to read vertex
+    // positions from the buffer)
     GLuint position_loc = glGetAttribLocation(program, "inPosition");
     assert(position_loc >= 0);
     glEnableVertexAttribArray(position_loc);
@@ -95,18 +78,18 @@ void RenderSystem::render_sprite(const Texture& texture,
     auto model_matrix_loc = glGetUniformLocation(program, "modelMatrix");
     glUniformMatrix4fv(model_matrix_loc, 1, GL_FALSE, (float*)&model_matrix);
 
-    auto view_matrix = mat4(1.f); // Camera transform
+    auto view_matrix = mat4(1.f);  // Camera transform
     auto view_matrix_loc = glGetUniformLocation(program, "viewMatrix");
     glUniformMatrix4fv(view_matrix_loc, 1, GL_FALSE, (float*)&view_matrix);
 
-    auto projection_matrix = mat4(1.f); // Orthographic (2D, no perspective)
+    auto projection_matrix = mat4(1.f);  // Orthographic (2D, no perspective)
     projection_matrix = ortho(0.f, (float)width, 0.f, (float)height, -1.f, 1.f);
     auto projection_matrix_loc =
         glGetUniformLocation(program, "projectionMatrix");
     glUniformMatrix4fv(projection_matrix_loc, 1, GL_FALSE,
                        (float*)&projection_matrix);
 
-    // Passes texture dimensions to shader                   
+    // Passes texture dimensions to shader
     auto texture_size_loc = glGetUniformLocation(program, "sampleTextureSize");
     glUniform2f(texture_size_loc, texture.get_width(), texture.get_height());
 
@@ -114,7 +97,6 @@ void RenderSystem::render_sprite(const Texture& texture,
     glDrawElements(GL_TRIANGLES, sprite_ibo.size(), GL_UNSIGNED_SHORT, nullptr);
     gl_has_errors();
 }
-
 
 // Render all layers
 void RenderSystem::render() {
@@ -133,10 +115,12 @@ void RenderSystem::render() {
         // Binds layer i's framebuffer (render to texture, not screen)
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[i].first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers[i]);
-        glClearColor(0.f, 0.f, 0.f, 0.f); // Clears to transparent black
+        glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
         glClear(GL_COLOR_BUFFER_BIT);
         glEnable(GL_BLEND);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // Alpha blending: Allows transparency
+        glBlendFunc(
+            GL_SRC_ALPHA,
+            GL_ONE_MINUS_SRC_ALPHA);  // Alpha blending: Allows transparency
 
         auto& scene_objects = layers[i];
         // Renders each scene object in this layer
@@ -146,7 +130,8 @@ void RenderSystem::render() {
         }
     }
 
-    // Let's render all things to layer 1 for now (switches to the "Objects" layer)
+    // Let's render all things to layer 1 for now (switches to the "Objects"
+    // layer)
     glBindFramebuffer(GL_FRAMEBUFFER,
                       frame_buffers[(int)LayerType::Objects].first);
     glBindRenderbuffer(GL_RENDERBUFFER,
@@ -155,7 +140,8 @@ void RenderSystem::render() {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     auto& entities = registry.textures.entities;
     auto& components = registry.textures.components;
-    for (int i = 0; i < registry.textures.size(); i++) { // Loop through all entities with Texture components
+    for (int i = 0; i < registry.textures.size();
+         i++) {  // Loop through all entities with Texture components
         auto& entity = entities[i];
         auto& texture = components[i];
         if (!registry.motions.has(entity)) {
@@ -180,7 +166,7 @@ void RenderSystem::draw() {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
     glViewport(0, 0, width, height);
-    glClearColor(1.f, 1.f, 1.f, 1.f); // Clears screen to white
+    glClearColor(1.f, 1.f, 1.f, 1.f);  // Clears screen to white
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glDisable(GL_DEPTH_TEST);
     glEnable(GL_BLEND);
@@ -189,7 +175,8 @@ void RenderSystem::draw() {
     glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
     glActiveTexture(GL_TEXTURE0);
-    auto program = shaders.at("screen"); // Uses "screen" shader and fullscreen quad geometry
+    auto program = shaders.at(
+        "screen");  // Uses "screen" shader and fullscreen quad geometry
     glUseProgram(program);
     GLint in_position_loc = glGetAttribLocation(program, "inPosition");
     assert(in_position_loc >= 0);
@@ -198,7 +185,7 @@ void RenderSystem::draw() {
                           sizeof(ScreenVertex), (void*)0);
 
     gl_has_errors();
-    for (int i = 0; i < layers.size(); i++) { // Background -> Objects -> UI
+    for (int i = 0; i < layers.size(); i++) {  // Background -> Objects -> UI
         // Draws each layer's texture as a fullscreen quad
         glBindTexture(GL_TEXTURE_2D, frame_buffers[i].second);
         gl_has_errors();
@@ -210,10 +197,10 @@ void RenderSystem::draw() {
 
 // Called every frame
 void RenderSystem::step(float dt) {
-    render(); // Render all layers to framebuffers
-    draw(); // Composite layers to screen
-    imgui_render(); // UI on top of everything
-    glfwSwapBuffers(window); // Present the final image to display
+    render();                 // Render all layers to framebuffers
+    draw();                   // Composite layers to screen
+    ui.render();              // UI on top of everything
+    glfwSwapBuffers(window);  // Present the final image to display
 }
 
 GLFWwindow* RenderSystem::get_window() {
