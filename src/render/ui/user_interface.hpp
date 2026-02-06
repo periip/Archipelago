@@ -2,8 +2,14 @@
 
 #include "core/common.hpp"
 #include "core/logger.hpp"
+#include "crafting_window.hpp"
+#include "inventory_window.hpp"
 
 class UserInterface final : Singleton<UserInterface> {
+    // Windows
+    CraftingWindow crafting_window;
+    InventoryWindow inventory_window;
+
     // ImGui state
     bool show_inventory_window =
         false;  // Tracks if the inventory window should be
