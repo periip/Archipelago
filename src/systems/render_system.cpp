@@ -175,8 +175,8 @@ void RenderSystem::draw() {
     glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
     glActiveTexture(GL_TEXTURE0);
-    auto program = shaders.at(
-        "screen");  // Uses "screen" shader and fullscreen quad geometry
+    // Uses "screen" shader and fullscreen triangle geometry
+    auto program = shaders.at("screen");
     glUseProgram(program);
     GLint in_position_loc = glGetAttribLocation(program, "inPosition");
     assert(in_position_loc >= 0);
