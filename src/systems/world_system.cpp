@@ -1,4 +1,5 @@
 #include "systems/world_system.hpp"
+#include "systems/creatures/creatures_system.hpp"
 
 #include <algorithm>
 #include <string>
@@ -9,6 +10,7 @@ float WorldSystem::physical_time = 0.0f;
 float WorldSystem::time_scale = 1.0f;
 Logger WorldSystem::logger("WorldSystem");
 std::vector<BaseSystem*> WorldSystem::systems = {};
+Creature_Systems creatures;
 
 void WorldSystem::initialize(float a_physical_time, float a_scale) {
     // Initialize the physical time and time scale
@@ -26,6 +28,10 @@ void WorldSystem::step(float dt) {
             system->step(dt);
         }
     }
+
+    creatures.creatures_ai_system();
+    creatures.creatures_movement_system(dt);
+    creatures.ceatures_attack_system(dt);
 }
 
 void WorldSystem::register_system(BaseSystem* system) {

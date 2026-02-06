@@ -48,4 +48,11 @@ inline std::string texture_path(const std::string& name) {
 #define M_PI 3.14159265358979323846f
 #endif
 
+inline int WANDER_MIN = -1;
+inline int WANDER_MAX = 1;
+inline float WANDER_COOLDOWN = 100.0f;
+
+// how close to be to a passive creasure for it to wander
+inline float WANDER_DIST = 200.0f;
+
 bool gl_has_errors();
