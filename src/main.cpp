@@ -39,13 +39,14 @@ int main() {
 
     logger.info("All systems initialized, entering main loop");
 
-    auto pt = std::chrono::high_resolution_clock::now();
+    auto pt = std::chrono::high_resolution_clock::now(); // the timestamp from the last frame
+    // Loop continues until the window is closed
     while (!glfwWindowShouldClose(RenderSystem::get_instance()->get_window())) {
         // Poll for and process events (keyboard/mouse input, window resizing,
         // etc.)
         glfwPollEvents();
 
-        auto nt = std::chrono::high_resolution_clock::now();
+        auto nt = std::chrono::high_resolution_clock::now(); // current frame timestamp
         float elapsed_ms =
             (float)(std::chrono::duration_cast<std::chrono::microseconds>(nt -
                                                                           pt))

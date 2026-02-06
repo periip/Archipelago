@@ -10,6 +10,7 @@
 #include "json/common.hpp"
 #include "systems/world_system.hpp"
 
+// Cleans up GLFW when RenderSystem is destroyed
 RenderSystem::~RenderSystem() {
     glfwDestroyWindow(window);
     glfwTerminate();
@@ -26,6 +27,7 @@ void RenderSystem::initialize(Config a_config) {
                        a_priority));
 }
 
+// Used by shaders to transform vertices
 mat4 RenderSystem::to_model_matrix(const Transform& transform) {
     mat4 model = mat4(1.f);
     model = translate(model, transform.position);
@@ -34,6 +36,7 @@ mat4 RenderSystem::to_model_matrix(const Transform& transform) {
     return model;
 }
 
+// Render Single Sprite (Core Drawing Function):
 void RenderSystem::render_sprite(const Texture& texture,
                                  const Transform& transform) {
     // 1. Bind buffer
@@ -44,7 +47,7 @@ void RenderSystem::render_sprite(const Texture& texture,
     auto program = shaders.at("sprite");
     glUseProgram(program);
 
-    // 3. Enable position and texCoord input
+    // 3. Enable position and texCoord input (tells OpenGL how to read vertex positions from the buffer)
     GLuint position_loc = glGetAttribLocation(program, "inPosition");
     assert(position_loc >= 0);
     glEnableVertexAttribArray(position_loc);
@@ -69,17 +72,18 @@ void RenderSystem::render_sprite(const Texture& texture,
     auto model_matrix_loc = glGetUniformLocation(program, "modelMatrix");
     glUniformMatrix4fv(model_matrix_loc, 1, GL_FALSE, (float*)&model_matrix);
 
-    auto view_matrix = mat4(1.f);
+    auto view_matrix = mat4(1.f); // Camera transform
     auto view_matrix_loc = glGetUniformLocation(program, "viewMatrix");
     glUniformMatrix4fv(view_matrix_loc, 1, GL_FALSE, (float*)&view_matrix);
 
-    auto projection_matrix = mat4(1.f);
+    auto projection_matrix = mat4(1.f); // Orthographic (2D, no perspective)
     projection_matrix = ortho(0.f, (float)width, 0.f, (float)height, -1.f, 1.f);
     auto projection_matrix_loc =
         glGetUniformLocation(program, "projectionMatrix");
     glUniformMatrix4fv(projection_matrix_loc, 1, GL_FALSE,
                        (float*)&projection_matrix);
 
+    // Passes texture dimensions to shader                   
     auto texture_size_loc = glGetUniformLocation(program, "sampleTextureSize");
     glUniform2f(texture_size_loc, texture.get_width(), texture.get_height());
 
@@ -88,6 +92,8 @@ void RenderSystem::render_sprite(const Texture& texture,
     gl_has_errors();
 }
 
+
+// Render all layers
 void RenderSystem::render() {
     // Render static objects from scene
     auto layers = scenes.at("test_scene")
@@ -101,21 +107,23 @@ void RenderSystem::render() {
     for (int i = 0; i < layers.size(); i++) {
         // logger.debug(format("Rendering layer %d...", i));
         // glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[i].first);
+        // Binds layer i's framebuffer (render to texture, not screen)
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[i].first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers[i]);
-        glClearColor(0.f, 0.f, 0.f, 0.f);
+        glClearColor(0.f, 0.f, 0.f, 0.f); // Clears to transparent black
         glClear(GL_COLOR_BUFFER_BIT);
         glEnable(GL_BLEND);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // Alpha blending: Allows transparency
 
         auto& scene_objects = layers[i];
+        // Renders each scene object in this layer
         for (const auto& scene_object : scene_objects) {
             render_sprite(textures.at(scene_object.sprite_name),
                           scene_object.transform);
         }
     }
 
-    // Let's render all things to layer 1 for now
+    // Let's render all things to layer 1 for now (switches to the "Objects" layer)
     glBindFramebuffer(GL_FRAMEBUFFER,
                       frame_buffers[(int)LayerType::Objects].first);
     glBindRenderbuffer(GL_RENDERBUFFER,
@@ -124,7 +132,7 @@ void RenderSystem::render() {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     auto& entities = registry.textures.entities;
     auto& components = registry.textures.components;
-    for (int i = 0; i < registry.textures.size(); i++) {
+    for (int i = 0; i < registry.textures.size(); i++) { // Loop through all entities with Texture components
         auto& entity = entities[i];
         auto& texture = components[i];
         if (!registry.motions.has(entity)) {
@@ -132,6 +140,7 @@ void RenderSystem::render() {
                 "Entity %d does not have motion data, cannot be rendered"));
             continue;
         }
+        // Motion -> Transform -> renders sprite
         auto& motion = registry.motions.get(entity);
 
         Transform transform(vec3(motion.position, 0.f), motion.scale,
@@ -140,13 +149,15 @@ void RenderSystem::render() {
     }
 }
 
+// Composite Layers to Screen
 void RenderSystem::draw() {
     auto layers = scenes.at("test_scene")
                       .get<std::vector<std::vector<SceneObject>>>("layers");
     // Bind frame buffer to default screen
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
     glViewport(0, 0, width, height);
-    glClearColor(1.f, 1.f, 1.f, 1.f);
+    glClearColor(1.f, 1.f, 1.f, 1.f); // Clears screen to white
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glDisable(GL_DEPTH_TEST);
     glEnable(GL_BLEND);
@@ -155,7 +166,7 @@ void RenderSystem::draw() {
     glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
     glActiveTexture(GL_TEXTURE0);
-    auto program = shaders.at("screen");
+    auto program = shaders.at("screen"); // Uses "screen" shader and fullscreen quad geometry
     glUseProgram(program);
     GLint in_position_loc = glGetAttribLocation(program, "inPosition");
     assert(in_position_loc >= 0);
@@ -164,7 +175,8 @@ void RenderSystem::draw() {
                           sizeof(ScreenVertex), (void*)0);
 
     gl_has_errors();
-    for (int i = 0; i < layers.size(); i++) {
+    for (int i = 0; i < layers.size(); i++) { // Background -> Objects -> UI
+        // Draws each layer's texture as a fullscreen quad
         glBindTexture(GL_TEXTURE_2D, frame_buffers[i].second);
         gl_has_errors();
         glDrawElements(GL_TRIANGLES, screen_ibo.size(), GL_UNSIGNED_SHORT,
@@ -173,10 +185,11 @@ void RenderSystem::draw() {
     }
 }
 
+// Called every frame
 void RenderSystem::step(float dt) {
-    render();
-    draw();
-    glfwSwapBuffers(window);
+    render(); // Render all layers to framebuffers
+    draw(); // Composite layers to screen
+    glfwSwapBuffers(window); // Present to display
 }
 
 GLFWwindow* RenderSystem::get_window() {

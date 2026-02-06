@@ -38,10 +38,10 @@ GLFWwindow* RenderSystem::create_window() {
     // GL_TRUE);		// GLFW 3.3+
     glfwWindowHint(GLFW_SCALE_TO_MONITOR, GL_FALSE);  // GLFW 3.3+
 
-    // Create the main window (for rendering, keyboard, and mouse input)
+    // Create the main window with title "Archipelago" (for rendering, keyboard, and mouse input)
     auto window = glfwCreateWindow(config.get<int>("resolution", "width"),
                                    config.get<int>("resolution", "height"),
-                                   "Archipelago", nullptr, nullptr);
+                                   "Archipelago", nullptr, nullptr); 
     if (window == nullptr) {
         logger.fatal("Failed to create GLFW window");
         return nullptr;
