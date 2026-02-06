@@ -60,8 +60,7 @@ public:
           logging_category(LoggerCategory::Core),
           logger_name("default") {}
 
-    Logger(const std::string& logger_name,
-           LoggerCategory logger_category = LoggerCategory::Core,
+    Logger(const std::string& logger_name, LoggerCategory logger_category,
            LoggerLevel logger_level = LoggerLevel::Debug)
         : logging_level(logger_level),
           logging_category(logger_category),

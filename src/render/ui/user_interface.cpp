@@ -7,7 +7,7 @@
 #include "core/event.hpp"
 
 void UserInterface::initialize(GLFWwindow* window) {
-    logger = Logger("ImGui");
+    logger = Logger("ImGui", LoggerCategory::Render);
     logger.info("Initializing ImGui...");
 
     // Create windows

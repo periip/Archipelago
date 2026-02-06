@@ -9,7 +9,7 @@ const ImVec4 requirement_missing_color = ImVec4(0.9f, 0.4f, 0.4f, 1.0f);
 }  // namespace
 
 void CraftingWindow::initialize() {
-    logger = Logger("CraftingWindow");
+    logger = Logger("CraftingWindow", LoggerCategory::Render);
 
     // TODO: Fetch from crafting system backend
     recipes = {

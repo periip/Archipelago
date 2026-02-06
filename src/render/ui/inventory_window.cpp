@@ -8,7 +8,7 @@ const ImVec4 tools_header_color = ImVec4(0.5f, 0.8f, 1.0f, 1.0f);
 }  // namespace
 
 void InventoryWindow::initialize() {
-    logger = Logger("InventoryWindow");
+    logger = Logger("InventoryWindow", LoggerCategory::Render);
 
     // TODO: Fetch from the inventory system backend
     resources = {
