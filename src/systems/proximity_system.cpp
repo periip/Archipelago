@@ -4,13 +4,19 @@
 #include "../core/player.hpp"
 #include "core/common.hpp"
 
+void ProximitySystem::initialize(int a_priority) {
+    logger = Logger("ProximitySystem", LoggerCategory::System);
+    GameSystem::initialize(a_priority);
+    logger.info("Successfully initialized Proximity System");
+}
+
 void ProximitySystem::step(float dt) {
     for (int i = 0; i < registry.interactables.components.size(); ++i) {
         const Entity entity = registry.interactables.entities[i];
         auto& [nearby] = registry.interactables.components[i];
 
         assert(registry.motions.has(entity) &&
-               "Interactable entity has no motion.");
+               "Intractable entity has no motion.");
         const Motion& motion = registry.motions.get(entity);
 
         const float distance =
