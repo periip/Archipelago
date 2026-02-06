@@ -15,7 +15,7 @@ void HelloSystem::initialize(int a_priority, float a_interval) {
 
     // Don't forget to initialize a logger for the system. The name of the
     // logger helps you identify which system is logging messages.
-    logger = Logger("HelloSystem");
+    logger = Logger("HelloSystem", LoggerCategory::System);
 
     // !!!IMPORTANT!!!: remember to call base class initialization to finish off
     // the initialization process!
@@ -36,15 +36,15 @@ void HelloSystem::step(float dt) {
                                       Randomizer::get_random_float(0, 720)),
                                  0, vec2(0.f), vec2(1.f));
         registry.textures.emplace(
-            test_object,
-            RenderSystem::get_instance()->query_texture("green_dead"));
+                test_object,
+                RenderSystem::get_instance()->query_texture("green_dead"));
 
         for (int i = 0; i < registry.motions.size(); i++) {
-            auto& e = registry.motions.entities[i];
-            auto& c = registry.motions.components[i];
+            auto &e = registry.motions.entities[i];
+            auto &c = registry.motions.components[i];
             logger.info(
-                format("Entity %d has motion component (position: %f, %f)",
-                       e.id(), c.position.x, c.position.y));
+                    format("Entity %d has motion component (position: %f, %f)",
+                           e.id(), c.position.x, c.position.y));
         }
     }
 }

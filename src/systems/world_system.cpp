@@ -8,9 +8,11 @@
 
 float WorldSystem::physical_time = 0.0f;
 float WorldSystem::time_scale = 1.0f;
+
 Logger WorldSystem::logger("WorldSystem");
 std::vector<BaseSystem*> WorldSystem::systems = {};
 Creature_Systems creatures;
+
 
 void WorldSystem::initialize(float a_physical_time, float a_scale) {
     // Initialize the physical time and time scale
@@ -23,7 +25,7 @@ void WorldSystem::initialize(float a_physical_time, float a_scale) {
 void WorldSystem::step(float dt) {
     // Update the clock system with the time delta dt
     physical_time += dt * time_scale;
-    for (auto system : systems) {
+    for (auto system: systems) {
         if (system->is_enabled()) {
             system->step(dt);
         }
@@ -34,7 +36,7 @@ void WorldSystem::step(float dt) {
     creatures.ceatures_attack_system(dt);
 }
 
-void WorldSystem::register_system(BaseSystem* system) {
+void WorldSystem::register_system(BaseSystem *system) {
     if (std::find(systems.begin(), systems.end(), system) != systems.end()) {
         logger.warn("System " + system->get_system_name() +
                     " is already registered in WorldSystem");
@@ -44,10 +46,10 @@ void WorldSystem::register_system(BaseSystem* system) {
     // Use O(n) insertion to keep the systems sorted by priority (intentional
     // due to limited amount of systems)
     auto insert_position =
-        std::upper_bound(systems.begin(), systems.end(), system,
-                         [](const BaseSystem* a, const BaseSystem* b) {
-                             return a->get_priority() > b->get_priority();
-                         });
+            std::upper_bound(systems.begin(), systems.end(), system,
+                             [](const BaseSystem *a, const BaseSystem *b) {
+                                 return a->get_priority() > b->get_priority();
+                             });
     systems.insert(insert_position, system);
 }
 

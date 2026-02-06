@@ -8,11 +8,11 @@
 void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::move);
     mouse_button_listener_id =
-        on_mouse_button.listen(this, &PlayerControlSystem::attack);
+            on_mouse_button.listen(this, &PlayerControlSystem::attack);
 
     GameSystem::initialize(a_priority);
 
-    logger = Logger("PlayerControlSystem");
+    logger = Logger("PlayerControlSystem", LoggerCategory::System);
     logger.info("Successfully initialized PlayerControlSystem");
 }
 
@@ -32,7 +32,7 @@ std::string PlayerControlSystem::get_system_name() {
 }
 
 void PlayerControlSystem::step(float dt) {
-    vec2& velocity = g_player.motion().velocity;
+    vec2 &velocity = g_player.motion().velocity;
 
     if (forward) {
         velocity.y = std::min(GlobalPlayer::MAX_VELOCITY,
