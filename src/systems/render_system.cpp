@@ -134,8 +134,8 @@ void RenderSystem::render() {
         }
         auto& motion = registry.motions.get(entity);
 
-        Transform transform(vec3(motion.transform.position), motion.transform.scale,
-                            vec3(motion.transform.rotation));
+        Transform transform(vec3(motion.position, 0.0f), motion.scale,
+                            vec3(0.0f, 0.0f, motion.angle));
         render_sprite(texture, transform);
     }
 }

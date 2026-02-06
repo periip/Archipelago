@@ -42,11 +42,11 @@ int main() {
 
     // temporary code to add a moving entity
     Entity e = Entity();
-    Transform transform = {vec3(1.0f, 1.0f, 0.0f), vec2(10.0f, 10.0f),
-                           vec3(0.0f, 0.0f, 0.0f)};
-    Motion m = Motion{transform, vec2(5.0f, 0.0f), vec2(0.0f, 0.0f), nullptr};
-    registry.motions.insert(e, m);
-    PhysSystem::get_instance()->setup_box(e, m);
+    WorldObject wm = {vec2(1.0, 0.0), vec2(5.0f, 5.0f), 0.0f};
+    Movement m = {vec2(100.0f, 0.0f), 0.0f};
+    registry.world_objects.insert(e, wm);
+    registry.movings.insert(e, m);
+    PhysSystem::get_instance()->setup_box(e, wm);
 
     auto pt = std::chrono::high_resolution_clock::now();
     while (!glfwWindowShouldClose(RenderSystem::get_instance()->get_window())) {

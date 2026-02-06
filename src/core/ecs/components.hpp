@@ -69,12 +69,65 @@ struct Item {
         Recipe;  // list of Collectable Types needed to craft this item
 };
 
-// All data relevant to the shape and motion of entities
+//// All data relevant to the shape and motion of entities
+//struct Motion {
+//    struct Transform transform;
+//    vec2  velocity = { 0, 0 };
+//    vec2 angular = {0, 0};
+//    Motion* previous = nullptr;
+//};
+
+// i am keeping this as *legacy* code
+// so that it does break every other system that used motion
+// but going forward, please switch from motion
+// as it is deprecated
+// i want to separate position from movement
 struct Motion {
-    struct Transform transform;
-    vec2  velocity = { 0, 0 };
-    vec2 angular = {0, 0};
-    Motion* previous = nullptr;
+    vec2 position = {0, 0};
+    float angle = 0;
+    vec2 velocity = {0, 0};
+    vec2 scale = {10, 10};
+
+    Motion(vec2 position = vec2(0.f), float angle = 0.f,
+           vec2 velocity = vec2(0.f), vec2 scale = vec2(1.f))
+        : position(position), angle(angle), velocity(velocity), scale(scale) {}
+};
+
+
+// placeholder for future collision resolution
+struct Force {
+
+};
+
+// this describes the
+// size, location and orientation of the object
+// but doesn't include movement information
+struct WorldObject {
+    vec2 position;
+    vec2 size;
+    float angle;
+    WorldObject* previous; // previous frame information
+
+    WorldObject(vec2 pos = vec2(0, 0), vec2 s = vec2(0, 0), float a = 0)
+        : position(pos), size(s), angle(a) {
+        previous = nullptr;
+    };
+};
+
+// this strictly describes the movement of an object
+// but not where it is
+struct Movement {
+    vec2 velocity;
+    float angular_v;
+    vec2 accel_v;
+    float accel_a;
+    Movement* previous; // previous frame information
+
+    Movement(vec2 vel = vec2(0, 0), float ang = 0,
+             vec2 a_v = vec2(0, 0), float a_a = 0)
+        : velocity(vel), angular_v(ang), accel_v(a_v), accel_a(a_a) {
+        previous = nullptr;
+          };
 };
 
 // Dictates which objects can collide with what
@@ -91,18 +144,33 @@ struct BoundingBox {
     float bottom;
     float left;
     float right;
-    std::vector<int> regions; // denotes the regions this box is in
+    std::vector<unsigned int> regions; // denotes the regions this box is in
+
+    BoundingBox(float t = 0.0f, float b = 0.0f, float l = 0.0f, float r = 0.0f)
+        : top(t), bottom(b), left(l), right(r) {
+        regions = std::vector<unsigned int>();
+    };
 };
 
 // represents a portion of the world
 struct WorldRegion {
-    int region_id; // id of this region
+    unsigned int region_id;
     vec2 region_coords = {0, 0}; // location in world_region index
     float top;
     float bottom;
     float left;
     float right;
     std::vector<Entity> contained; // every entity spanned by this space
+    
+    WorldRegion(unsigned int id = 0, vec2 coords = vec2(0, 0), float t = 0.0f, float b = 0.0f, float l = 0.0f, float r = 0.0f)
+        : region_id(id),
+          region_coords(coords),
+          top(t),
+          bottom(b),
+          left(l),
+          right(r) {
+        contained = std::vector<Entity>();
+    };
 };
 
 // Projectile from Player to Creatures, or Creatures to Player (mainly)

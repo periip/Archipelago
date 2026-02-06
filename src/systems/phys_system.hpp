@@ -24,8 +24,8 @@ class PhysSystem : public GameSystem<PhysSystem> {
     */
     void step(float dt) override;
 
-    // sets up a boundingbox for the entity with motion
-    void setup_box(Entity& e, Motion& m);
+    // sets up a boundingbox for a game object
+    void setup_box(Entity& e, WorldObject& wm);
 
     // made public to update boundingbox for things with no motion
     void update_region(Entity& entity, BoundingBox& b);
@@ -37,10 +37,9 @@ class PhysSystem : public GameSystem<PhysSystem> {
         /*
         * @Brief moves entity by velocities
         */
-        void move(Entity& entity, Motion& motion, float dt);
+        void move(WorldObject& wm, Movement& m, float dt);
         
-        void recalculate_bbox(Motion& motion, BoundingBox& b);
-
+        void recalculate_bbox(WorldObject& wm, BoundingBox& b);
 
         // helpers
         bool box_contained(BoundingBox& b, WorldRegion& m);

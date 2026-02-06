@@ -32,6 +32,8 @@ public:
     ComponentContainer<CollisionFilter> collision_filters;
     ComponentContainer<WorldRegion> world_regions;
     ComponentContainer<BoundingBox> bounding_boxes;
+    ComponentContainer<WorldObject> world_objects;
+    ComponentContainer<Movement> movings;
 
     // constructor that adds all containers for looping over them
     ECSRegistry() {
@@ -56,6 +58,8 @@ public:
         registry_list.push_back(&collision_filters);
         registry_list.push_back(&world_regions);
         registry_list.push_back(&bounding_boxes);
+        registry_list.push_back(&world_objects);
+        registry_list.push_back(&movings);
     }
 
     void clear_all_components() {
