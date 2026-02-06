@@ -1,8 +1,12 @@
 #pragma once
 
+#include <glm/mat4x4.hpp>
+
 #include "core/ecs/components.hpp"
 #include "ecs/entity.hpp"
 #include "logger.hpp"
+
+using glm::mat4;
 
 class GlobalPlayer {
     static Logger logger;
@@ -12,6 +16,7 @@ class GlobalPlayer {
 public:
     Entity entity();
     Motion& motion();
+    mat4 get_camera_matrix();
 
     void initialize();
     ~GlobalPlayer();

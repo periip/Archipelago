@@ -1,8 +1,14 @@
 #include "player.hpp"
 
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/mat4x4.hpp>
+
 #include "ecs/registry.hpp"
 #include "logger.hpp"
 #include "systems/render_system.hpp"
+
+using glm::mat4;
+using glm::translate;
 
 void GlobalPlayer::initialize() {
     _entity = Entity();
@@ -22,6 +28,13 @@ Entity GlobalPlayer::entity() {
 
 Motion& GlobalPlayer::motion() {
     return registry.motions.get(_entity);
+}
+
+mat4 GlobalPlayer::get_camera_matrix() {
+    auto& self_motion = motion();
+    mat4 camera = mat4(1.f);
+    camera = translate(camera, -vec3(self_motion.position, 0.f));
+    return camera;
 }
 
 GlobalPlayer g_player;

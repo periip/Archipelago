@@ -6,6 +6,7 @@
 #include "core/ecs/registry.hpp"
 #include "core/format.hpp"
 #include "core/image.hpp"
+#include "core/player.hpp"
 #include "core/utilities.hpp"
 #include "json/common.hpp"
 #include "systems/world_system.hpp"
@@ -69,12 +70,16 @@ void RenderSystem::render_sprite(const Texture& texture,
     auto model_matrix_loc = glGetUniformLocation(program, "modelMatrix");
     glUniformMatrix4fv(model_matrix_loc, 1, GL_FALSE, (float*)&model_matrix);
 
-    auto view_matrix = mat4(1.f);
+    auto view_matrix = g_player.get_camera_matrix();
     auto view_matrix_loc = glGetUniformLocation(program, "viewMatrix");
     glUniformMatrix4fv(view_matrix_loc, 1, GL_FALSE, (float*)&view_matrix);
 
     auto projection_matrix = mat4(1.f);
-    projection_matrix = ortho(0.f, (float)width, 0.f, (float)height, -1.f, 1.f);
+    float view = 360.f;
+    float aspect_ratio = (float)width / (float)height;
+    projection_matrix =
+        ortho(view / -2.f, view / 2.f, view / aspect_ratio / -2.f,
+              view / aspect_ratio / 2.f, -1.f, 1.f);
     auto projection_matrix_loc =
         glGetUniformLocation(program, "projectionMatrix");
     glUniformMatrix4fv(projection_matrix_loc, 1, GL_FALSE,
