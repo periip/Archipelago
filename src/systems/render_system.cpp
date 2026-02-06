@@ -5,6 +5,7 @@
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/format.hpp"
+#include "core/event.hpp" // Subscribe to key events
 #include "core/image.hpp"
 #include "core/utilities.hpp"
 #include "json/common.hpp"
@@ -12,7 +13,15 @@
 
 // Cleans up GLFW when RenderSystem is destroyed
 RenderSystem::~RenderSystem() {
-    imgui_shutdown(); // shutdown ui before the window (ImGui needs the OpenGL context to still be alive when it cleans up)
+
+    // Unsubscribe from events when clean up
+    if (key_listener_id != -1) {
+        on_key_pressed.remove(key_listener_id);
+        key_listener_id = -1;
+    }
+    
+    
+    imgui_shutdown(); // shutdown ui before the window (ImGui needs the OpenGL context to still be alive when it cleans up) <- seg fault??
     glfwDestroyWindow(window);
     glfwTerminate();
 }
@@ -25,8 +34,13 @@ void RenderSystem::initialize(Config a_config) {
     // Initialize ImGui state
     show_inventory_window = false;
     show_crafting_window = false;
-    
+    // show_inventory_window = true; // for testing
+    // show_crafting_window = true; // for testing
+
     imgui_initialize();
+
+    // Subscribe to keyboard events for UI toggling
+    key_listener_id = on_key_pressed.listen(this, &RenderSystem::imgui_on_key);
 
     int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
@@ -197,7 +211,8 @@ void RenderSystem::draw() {
 void RenderSystem::step(float dt) {
     render(); // Render all layers to framebuffers
     draw(); // Composite layers to screen
-    glfwSwapBuffers(window); // Present to display
+    imgui_render(); // UI on top of everything
+    glfwSwapBuffers(window); // Present the final image to display
 }
 
 GLFWwindow* RenderSystem::get_window() {
