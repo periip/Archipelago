@@ -8,12 +8,14 @@
 #include "systems/render_system.hpp"
 
 using glm::mat4;
+using glm::ortho;
 using glm::translate;
 
 void GlobalPlayer::initialize() {
     _entity = Entity();
     _motion =
         registry.motions.emplace(_entity, WORLD_SPAWN, 0, vec2(0.f), vec2(1.f));
+    _hfov = 32.f;
     registry.textures.emplace(
         _entity, RenderSystem::get_instance()->query_texture("green_dead"));
 }
@@ -30,11 +32,16 @@ Motion& GlobalPlayer::motion() {
     return registry.motions.get(_entity);
 }
 
-mat4 GlobalPlayer::get_camera_matrix() {
+mat4 GlobalPlayer::get_view_matrix() {
     auto& self_motion = motion();
     mat4 camera = mat4(1.f);
     camera = translate(camera, -vec3(self_motion.position, 0.f));
     return camera;
+}
+
+mat4 GlobalPlayer::get_projection_matrix(float aspect_ratio) {
+    return ortho(_hfov / -2.f, _hfov / 2.f, _hfov / aspect_ratio / -2.f,
+                 _hfov / aspect_ratio / 2.f);
 }
 
 GlobalPlayer g_player;

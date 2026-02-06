@@ -12,11 +12,13 @@ class GlobalPlayer {
     static Logger logger;
     Entity _entity;
     Motion _motion;
+    float _hfov;
 
 public:
     Entity entity();
     Motion& motion();
-    mat4 get_camera_matrix();
+    mat4 get_view_matrix();
+    mat4 get_projection_matrix(float aspect_ratio);
 
     void initialize();
     ~GlobalPlayer();

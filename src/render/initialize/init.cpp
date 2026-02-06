@@ -52,6 +52,7 @@ void RenderSystem::gl_initialize() {
 
     width = config.get<int>("resolution", "width");
     height = config.get<int>("resolution", "height");
+    aspect_ratio = (float)width / (float)height;
     max_layers = config.get<int>("maxLayers");
     logger.info(format("Initialized window with size (%d, %d)", width, height));
     glViewport(0, 0, width, height);

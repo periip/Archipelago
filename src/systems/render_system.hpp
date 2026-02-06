@@ -23,6 +23,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     GLFWwindow* window;
     int width;
     int height;
+    float aspect_ratio;
     int max_layers;
 
     // Geometry buffers
@@ -141,8 +142,11 @@ class RenderSystem : public GameSystem<RenderSystem> {
      *
      * @param texture
      * @param transform
+     * @param view_matrix
+     * @param projection_matrix
      */
-    void render_sprite(const Texture& texture, const Transform& transform);
+    void render_sprite(const Texture& texture, const Transform& transform,
+                       const mat4& view_matrix, const mat4& projection_matrix);
     /**
      * @brief Render all textures to their corresponding layers (frame buffers)
      *

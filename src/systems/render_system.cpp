@@ -36,7 +36,9 @@ mat4 RenderSystem::to_model_matrix(const Transform& transform) {
 }
 
 void RenderSystem::render_sprite(const Texture& texture,
-                                 const Transform& transform) {
+                                 const Transform& transform,
+                                 const mat4& view_matrix,
+                                 const mat4& projection_matrix) {
     // 1. Bind buffer
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo_id);
@@ -70,16 +72,9 @@ void RenderSystem::render_sprite(const Texture& texture,
     auto model_matrix_loc = glGetUniformLocation(program, "modelMatrix");
     glUniformMatrix4fv(model_matrix_loc, 1, GL_FALSE, (float*)&model_matrix);
 
-    auto view_matrix = g_player.get_camera_matrix();
     auto view_matrix_loc = glGetUniformLocation(program, "viewMatrix");
     glUniformMatrix4fv(view_matrix_loc, 1, GL_FALSE, (float*)&view_matrix);
 
-    auto projection_matrix = mat4(1.f);
-    float view = 360.f;
-    float aspect_ratio = (float)width / (float)height;
-    projection_matrix =
-        ortho(view / -2.f, view / 2.f, view / aspect_ratio / -2.f,
-              view / aspect_ratio / 2.f, -1.f, 1.f);
     auto projection_matrix_loc =
         glGetUniformLocation(program, "projectionMatrix");
     glUniformMatrix4fv(projection_matrix_loc, 1, GL_FALSE,
@@ -94,6 +89,9 @@ void RenderSystem::render_sprite(const Texture& texture,
 }
 
 void RenderSystem::render() {
+    auto view_matrix = g_player.get_view_matrix();
+    auto projection_matrix = g_player.get_projection_matrix(aspect_ratio);
+
     // Render static objects from scene
     auto layers = scenes.at("test_scene")
                       .get<std::vector<std::vector<SceneObject>>>("layers");
@@ -116,7 +114,8 @@ void RenderSystem::render() {
         auto& scene_objects = layers[i];
         for (const auto& scene_object : scene_objects) {
             render_sprite(textures.at(scene_object.sprite_name),
-                          scene_object.transform);
+                          scene_object.transform, view_matrix,
+                          projection_matrix);
         }
     }
 
@@ -140,7 +139,7 @@ void RenderSystem::render() {
         auto& motion = registry.motions.get(entity);
         Transform transform(vec3(motion.position, 0.f), motion.scale,
                             vec3(0.f, 0.f, motion.angle));
-        render_sprite(texture, transform);
+        render_sprite(texture, transform, view_matrix, projection_matrix);
     }
 }
 
