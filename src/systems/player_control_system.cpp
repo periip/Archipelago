@@ -9,9 +9,7 @@
 void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::move);
     mouse_button_listener_id =
-            on_mouse_button.listen(this, &PlayerControlSystem::attack);
-
-    g_player.initialize();
+        on_mouse_button.listen(this, &PlayerControlSystem::attack);
 
     GameSystem::initialize(a_priority);
 

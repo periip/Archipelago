@@ -7,11 +7,10 @@
 class GlobalPlayer {
     static Logger logger;
     Entity _entity;
-    Motion _motion;
 
 public:
     Entity entity();
-    Motion& motion();
+    Motion& motion() const;
 
     void initialize();
 

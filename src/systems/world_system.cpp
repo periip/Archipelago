@@ -4,16 +4,19 @@
 #include <string>
 
 #include "core/logger.hpp"
+#include "core/player.hpp"
 
 float WorldSystem::physical_time = 0.0f;
 float WorldSystem::time_scale = 1.0f;
 Logger WorldSystem::logger("WorldSystem", LoggerCategory::System);
-std::vector<BaseSystem *> WorldSystem::systems = {};
+std::vector<BaseSystem*> WorldSystem::systems = {};
 
 void WorldSystem::initialize(float a_physical_time, float a_scale) {
     // Initialize the physical time and time scale
     physical_time = a_physical_time;
     time_scale = a_scale;
+
+    g_player.initialize();
 
     logger.info("Successfully initialized WorldSystem");
 }
