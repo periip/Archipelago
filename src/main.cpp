@@ -13,6 +13,9 @@
 #include "systems/systems.hpp"
 
 int main() {
+    // Set the active logger categories
+    Logger::set_active_categories(LoggerCategory::All);
+
     Logger logger("Main");
     logger.info("Logger initialized");
     logger.trace("Trace shouldn't be printed with default logging level");

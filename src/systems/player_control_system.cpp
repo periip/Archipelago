@@ -9,13 +9,13 @@
 void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::move);
     mouse_button_listener_id =
-        on_mouse_button.listen(this, &PlayerControlSystem::attack);
+            on_mouse_button.listen(this, &PlayerControlSystem::attack);
 
     g_player.initialize();
 
     GameSystem::initialize(a_priority);
 
-    logger = Logger("PlayerControlSystem");
+    logger = Logger("PlayerControlSystem", LoggerCategory::System);
     logger.info("Successfully initialized PlayerControlSystem");
 }
 

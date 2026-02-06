@@ -16,7 +16,7 @@ RenderSystem::~RenderSystem() {
 }
 
 void RenderSystem::initialize(Config a_config) {
-    logger = Logger("RenderSystem");
+    logger = Logger("RenderSystem", LoggerCategory::System);
     config = std::move(a_config);
     gl_initialize();
     int a_priority = config.get<int>("priority");

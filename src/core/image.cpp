@@ -1,4 +1,5 @@
 #define STB_IMAGE_IMPLEMENTATION
+
 #include "core/image.hpp"
 
 #include <cassert>
@@ -7,7 +8,7 @@
 #include "core/common.hpp"
 #include "core/format.hpp"
 
-Logger Image::logger("ImageLoader");
+Logger Image::logger("ImageLoader", LoggerCategory::Render);
 
 int Image::get_offset(int w, int h) {
     return (width * h + w) * channels;
