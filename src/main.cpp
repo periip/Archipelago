@@ -33,7 +33,6 @@ int main() {
                 std::string(error.get_pixel(265, 483)));
 
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
-    // HelloSystem::get_instance()->initialize(1, 1000.f);
     PhysicsSystem::get_instance()->initialize(0);
     RenderSystem::get_instance()->initialize();
     PlayerControlSystem::get_instance()->initialize(1);

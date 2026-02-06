@@ -1,9 +1,5 @@
 #pragma once
 
-#include "core/common.hpp"
-#include "core/config.hpp"
-#include "core/logger.hpp"
-#include "render/common.hpp"
 #include "systems/game_system.hpp"
 
 // A simple physics system that moves rigid bodies and checks for collision
@@ -14,7 +10,7 @@ class PhysicsSystem : public GameSystem<PhysicsSystem> {
 
 public:
     /**
-     * @brief Initialize the Hello System
+     * @brief Initialize the Physics System
      *
      * @param a_priority The priority of the system. The higher the priority the
      * sooner it gets executed first.
@@ -22,7 +18,7 @@ public:
      */
     void initialize(int a_priority);
     /**
-     * @brief Says hello every interval milliseconds
+     * @brief Simulates physics on all physics based entities in the world.
      *
      * @param dt
      */

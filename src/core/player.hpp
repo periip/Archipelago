@@ -3,7 +3,6 @@
 #include "core/ecs/components.hpp"
 #include "ecs/entity.hpp"
 #include "logger.hpp"
-#include "singleton.hpp"
 
 class GlobalPlayer {
     static Logger logger;
@@ -18,6 +17,7 @@ public:
     ~GlobalPlayer();
 
     static constexpr float MAX_VELOCITY = 59.f;
+    static constexpr vec2 WORLD_SPAWN = {512.f, 350.f};
 };
 
 extern GlobalPlayer g_player;

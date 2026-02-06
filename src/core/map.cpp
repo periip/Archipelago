@@ -4,9 +4,10 @@
 #include "core/ecs/registry.hpp"
 #include "systems/render_system.hpp"
 
-Logger Map::logger("Map");
 
-Map::Map() : map_image(texture_path("island.png"), true) {}
+Map::Map() : map_image(texture_path("island.png"), true) {
+    logger = Logger("Map");
+}
 
 bool Map::is_walkable(vec2 hitbox_size, vec2 position) {
     vec2 tl = position + vec2(-hitbox_size.x / 2.f, hitbox_size.y / 2.f);

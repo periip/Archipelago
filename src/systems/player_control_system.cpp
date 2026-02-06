@@ -73,9 +73,6 @@ void PlayerControlSystem::step(float dt) {
         }
     }
 
-    // logger.info(
-    //     format("Player has motion component (position: %f, %f)",
-    //            motion.position.x, motion.position.y));
     if (in_attack) {
         // TODO: Player is requesting an attack
     }
