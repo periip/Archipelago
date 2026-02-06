@@ -4,6 +4,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include <map>
 
 #include "../ext/stb_image/stb_image.h"
 #include "entity.hpp"
@@ -62,15 +63,11 @@ struct Interactive {
 
 // Stucture to store collision information
 struct Collision {
-    // Note, the first object is stored in the ECS container.entities
-    Entity other;  // the second object involved in the collision
+    std::map<float, Entity> collided_with;
+    float current_depth = 0;
 
-    std::vector<Entity> collided_with;
-    std::vector<Entity> resolved;
-     
-    Collision() {
+    Collision(float d = 0.0f): depth(d) {
         collided_with = {};
-        resolved = {};
     }
 };
 

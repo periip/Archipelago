@@ -28,6 +28,13 @@ bool collision_AABB(float box_a[], float box_b[]) {
             (top_a >= bot_b && bot_a <= top_b));
 }
 
+float CollisionSystem::get_depth(WorldObject& wm_1, WorldObject& wm_2) {
+    float diffy = wm_1.position.y - wm_2.position.y;
+    float diffx = wm_1.position.x - wm_2.position.x;
+
+    return diffy ^ 2 + diffx ^ 2;
+}
+
 void CollisionSystem::initialize(int a_priority) {
     logger = Logger("Collision System");
 
@@ -67,6 +74,11 @@ void CollisionSystem::region_collisions(WorldRegion& region) {
                     logger.info(format(
                         "detected collision between entity %u and entity %u", e.id(), e_other.id()));
 
+                    WorldObject& wm_1 = registry.world_objects.get(e);
+                    WorldObject& wm_2 = registry.world_objects.get(e_other);
+
+                    float depth = get_depth(wm1, wm2);
+
                     Collision& c = Collision{};
                     if (registry.collisions.has(e)) {
                         c = registry.collisions.get(e);
@@ -74,7 +86,10 @@ void CollisionSystem::region_collisions(WorldRegion& region) {
                         c = registry.collisions.emplace(e);
                     }
 
-                    c.collided_with.push_back(e_other);
+                    c.collided_with[depth] = e_other;
+                    if (depth > c.current_depth) {
+                        c.current_depth = depth;
+                    }
                 }
             }
         }
