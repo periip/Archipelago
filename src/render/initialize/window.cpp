@@ -4,15 +4,15 @@
 
 // Template code from A1
 namespace {
-Logger logger("GLFW");
+    Logger logger("GLFW", LoggerCategory::Render);
 
-void glfw_err_cb(int error, const char* desc) {
-    logger.error(error + ": " + std::string(desc));
-}
+    void glfw_err_cb(int error, const char *desc) {
+        logger.error(error + ": " + std::string(desc));
+    }
 }  // namespace
 
 // Template code from A1
-GLFWwindow* RenderSystem::create_window() {
+GLFWwindow *RenderSystem::create_window() {
     ///////////////////////////////////////
     // Initialize GLFW
     glfwSetErrorCallback(glfw_err_cb);
@@ -51,14 +51,14 @@ GLFWwindow* RenderSystem::create_window() {
     // Input is handled using GLFW, for more info see
     // http://www.glfw.org/docs/latest/input_guide.html
     glfwSetWindowUserPointer(window, this);
-    auto key_redirect = [](GLFWwindow* wnd, int key, int scancode, int action,
+    auto key_redirect = [](GLFWwindow *wnd, int key, int scancode, int action,
                            int mods) {
         on_key_pressed.dispatch(key, scancode, action, mods);
     };
-    auto cursor_pos_redirect = [](GLFWwindow* wnd, double x, double y) {
+    auto cursor_pos_redirect = [](GLFWwindow *wnd, double x, double y) {
         on_mouse_move.dispatch(x, y);
     };
-    auto mouse_button_pressed_redirect = [](GLFWwindow* wnd, int button,
+    auto mouse_button_pressed_redirect = [](GLFWwindow *wnd, int button,
                                             int action, int mods) {
         on_mouse_button.dispatch(button, action, mods);
     };
