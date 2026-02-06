@@ -12,6 +12,7 @@
 
 // Cleans up GLFW when RenderSystem is destroyed
 RenderSystem::~RenderSystem() {
+    imgui_shutdown(); // shutdown ui before the window (ImGui needs the OpenGL context to still be alive when it cleans up)
     glfwDestroyWindow(window);
     glfwTerminate();
 }
@@ -20,6 +21,13 @@ void RenderSystem::initialize(Config a_config) {
     logger = Logger("RenderSystem");
     config = std::move(a_config);
     gl_initialize();
+
+    // Initialize ImGui state
+    show_inventory_window = false;
+    show_crafting_window = false;
+    
+    imgui_initialize();
+
     int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
 

@@ -54,6 +54,10 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // Scenes
     std::unordered_map<std::string, Config> scenes;
 
+    // ImGui state
+    bool show_inventory_window; // Tracks if the inventory window should be displayed (toggled by "I" key)
+    bool show_crafting_window; // Tracks if the crafting window should be displayed (toggled by "C" key)
+
     ~RenderSystem() override;
     GLFWwindow* create_window();
     void gl_initialize();
@@ -153,6 +157,20 @@ class RenderSystem : public GameSystem<RenderSystem> {
      *
      */
     void draw();
+
+    // ImGui
+    /**
+     * @brief Initialize ImGui context and backends
+     */
+    void imgui_initialize();
+    /**
+     * @brief Render ImGui windows and widgets
+     */
+    void imgui_render();
+    /**
+     * @brief Cleanup ImGui resources
+     */
+    void imgui_shutdown();
 
 public:
     /**
