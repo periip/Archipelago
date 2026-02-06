@@ -6,6 +6,7 @@
 void GlobalPlayer::initialize() {
     _entity = Entity();
     registry.players.emplace(_entity);
+    registry.motions.emplace(_entity, WORLD_SPAWN, 0, vec2(0.f), vec2(1.f));
     registry.textures.emplace(
         _entity, RenderSystem::get_instance()->query_texture("green_dead"));
 }
