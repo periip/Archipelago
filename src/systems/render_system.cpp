@@ -13,14 +13,6 @@
 
 // Cleans up GLFW when RenderSystem is destroyed
 RenderSystem::~RenderSystem() {
-    // Unsubscribe from events when clean up
-    if (key_listener_id != -1) {
-        on_key_pressed.remove(key_listener_id);
-        key_listener_id = -1;
-    }
-
-    imgui_shutdown();  // shutdown ui before the window (ImGui needs the OpenGL
-                       // context to still be alive when it cleans up)
     glfwDestroyWindow(window);
     glfwTerminate();
 }
@@ -30,17 +22,8 @@ void RenderSystem::initialize(Config a_config) {
     config = std::move(a_config);
     gl_initialize();
 
-    // Initialize ImGui state
-    show_inventory_window = false;
-    show_crafting_window = false;
-    // show_inventory_window = true; // for testing
-    // show_crafting_window = true; // for testing
-
-    imgui_initialize();
-
-    // Subscribe to keyboard events for UI toggling
-    key_listener_id = on_key_pressed.listen(this, &RenderSystem::imgui_on_key);
-    logger.info(format("Registered key listener with ID: %d", key_listener_id));
+    // Initialize the user interface
+    ui.initialize(window);
 
     int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
@@ -215,7 +198,7 @@ void RenderSystem::draw() {
 void RenderSystem::step(float dt) {
     render();                 // Render all layers to framebuffers
     draw();                   // Composite layers to screen
-    imgui_render();           // UI on top of everything
+    ui.render();              // UI on top of everything
     glfwSwapBuffers(window);  // Present the final image to display
 }
 

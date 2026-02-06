@@ -3,8 +3,8 @@
 
 #include "core/common.hpp"
 #include "core/config.hpp"
-#include "core/logger.hpp"
 #include "render/common.hpp"
+#include "render/ui/user_interface.hpp"
 #include "systems/game_system.hpp"
 
 /**
@@ -26,8 +26,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
     int max_layers;
 
     // Geometry buffers
-    std::vector<std::pair<GLuint, GLuint>> frame_buffers; // FBO, texture
-    std::vector<GLuint> render_buffers; // RBO, depth
+    std::vector<std::pair<GLuint, GLuint>> frame_buffers;  // FBO, texture
+    std::vector<GLuint> render_buffers;                    // RBO, depth
 
     // Vertex Array Object
     GLuint vao;
@@ -40,9 +40,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
     std::unordered_map<std::string, Texture> textures;
 
     // Sprite VBO and IBO
-    std::vector<SpriteVertex> sprite_vbo; // Vertex data
-    std::vector<uint16_t> sprite_ibo; // Index data
-    GLuint sprite_vbo_id; // GPU buffer ID
+    std::vector<SpriteVertex> sprite_vbo;  // Vertex data
+    std::vector<uint16_t> sprite_ibo;      // Index data
+    GLuint sprite_vbo_id;                  // GPU buffer ID
     GLuint sprite_ibo_id;
 
     // Screen VBO and IBO
@@ -51,13 +51,11 @@ class RenderSystem : public GameSystem<RenderSystem> {
     GLuint screen_vbo_id;
     GLuint screen_ibo_id;
 
+    // User Interface
+    UserInterface ui;
+
     // Scenes
     std::unordered_map<std::string, Config> scenes;
-
-    // ImGui state
-    bool show_inventory_window; // Tracks if the inventory window should be displayed (toggled by "I" key)
-    bool show_crafting_window; // Tracks if the crafting window should be displayed (toggled by "C" key)
-    int key_listener_id = -1; // event listener id
 
     ~RenderSystem() override;
     GLFWwindow* create_window();
@@ -158,25 +156,6 @@ class RenderSystem : public GameSystem<RenderSystem> {
      *
      */
     void draw();
-
-    // ImGui
-    /**
-     * @brief Initialize ImGui context and backends
-     */
-    void imgui_initialize();
-    /**
-     * @brief Render ImGui windows and widgets
-     */
-    void imgui_render();
-    /**
-     * @brief Cleanup ImGui resources
-     */
-    void imgui_shutdown();
-    /**
-     * @brief Handle keyboard input for toggling UI windows: "I" for Inventory, "C" for Crafting Menu
-     * @listen on_key_pressed
-     */
-    void imgui_on_key(int key, int scancode, int action, int mods);
 
 public:
     /**
