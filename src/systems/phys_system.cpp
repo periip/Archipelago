@@ -105,7 +105,9 @@ void PhysSystem::update_region(Entity& e, BoundingBox& b) {
 }
 
 void PhysSystem::setup_box(Entity& e, Motion& m) {
-    BoundingBox& b = registry.bounding_boxes.emplace(e);
+    BoundingBox b = BoundingBox {
+        0.0f, 0.0f, 0.0f, 0.0f, std::vector<int>()
+    };
     recalculate_bbox(m, b);
     update_region(e, b);
 }

@@ -40,6 +40,14 @@ int main() {
 
     logger.info("All systems initialized, entering main loop");
 
+    // temporary code to add a moving entity
+    Entity e = Entity();
+    Transform transform = {vec3(1.0f, 1.0f, 0.0f), vec2(10.0f, 10.0f),
+                           vec3(0.0f, 0.0f, 0.0f)};
+    Motion m = Motion{transform, vec2(5.0f, 0.0f), vec2(0.0f, 0.0f), nullptr};
+    registry.motions.insert(e, m);
+    PhysSystem::get_instance()->setup_box(e, m);
+
     auto pt = std::chrono::high_resolution_clock::now();
     while (!glfwWindowShouldClose(RenderSystem::get_instance()->get_window())) {
         // Poll for and process events (keyboard/mouse input, window resizing,

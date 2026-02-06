@@ -74,7 +74,7 @@ struct Motion {
     struct Transform transform;
     vec2  velocity = { 0, 0 };
     vec2 angular = {0, 0};
-    Motion* previous;
+    Motion* previous = nullptr;
 };
 
 // Dictates which objects can collide with what

@@ -24,6 +24,12 @@ class PhysSystem : public GameSystem<PhysSystem> {
     */
     void step(float dt) override;
 
+    // sets up a boundingbox for the entity with motion
+    void setup_box(Entity& e, Motion& m);
+
+    // made public to update boundingbox for things with no motion
+    void update_region(Entity& entity, BoundingBox& b);
+
     private:
 
     // float region_size; unused for now
@@ -35,13 +41,10 @@ class PhysSystem : public GameSystem<PhysSystem> {
         
         void recalculate_bbox(Motion& motion, BoundingBox& b);
 
-        void update_region(Entity& entity, BoundingBox& b);
 
         // helpers
         bool box_contained(BoundingBox& b, WorldRegion& m);
 
         void make_regions(float region_size, vec2 world_size);
-
-        void setup_box(Entity& e, Motion& m);
 
 };
