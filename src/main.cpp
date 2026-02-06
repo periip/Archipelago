@@ -31,10 +31,6 @@ int main() {
     logger.info("No key: " +
                 config.get_optional<std::string>("nokey").value_or("default"));
 
-    Image error(texture_path("island_simple.png"));
-    logger.info("Checking pixel value at (265, 483): " +
-                std::string(error.get_pixel(265, 483)));
-
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
     PhysicsSystem::get_instance()->initialize(0);
     RenderSystem::get_instance()->initialize();
