@@ -12,10 +12,6 @@ void GlobalPlayer::initialize() {
         _entity, RenderSystem::get_instance()->query_texture("green_dead"));
 }
 
-GlobalPlayer::~GlobalPlayer() {
-    registry.remove_all_components_of(_entity);
-}
-
 Entity GlobalPlayer::entity() {
     return _entity;
 }

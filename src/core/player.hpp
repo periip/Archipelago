@@ -14,7 +14,6 @@ public:
     Motion& motion();
 
     void initialize();
-    ~GlobalPlayer();
 
     static constexpr float MAX_VELOCITY = 59.f;
     static constexpr vec2 WORLD_SPAWN = {512.f, 350.f};
