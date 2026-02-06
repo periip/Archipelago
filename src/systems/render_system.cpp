@@ -41,7 +41,8 @@ void RenderSystem::initialize(Config a_config) {
 
     // Subscribe to keyboard events for UI toggling
     key_listener_id = on_key_pressed.listen(this, &RenderSystem::imgui_on_key);
-
+    logger.info(format("Registered key listener with ID: %d", key_listener_id));
+    
     int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
 
