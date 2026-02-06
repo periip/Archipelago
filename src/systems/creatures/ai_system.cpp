@@ -1,7 +1,7 @@
 #include "creatures_system.hpp"
 
 void creature_ai_system() {
-    vec2 player_pos = g_player.motion().position;
+    const vec2& player_pos = g_player.motion().position;
 
     for (Entity e : registry.creatures.entities) {
         Creature &creature = registry.creatures.get(e);
