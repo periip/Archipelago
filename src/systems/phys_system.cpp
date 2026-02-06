@@ -144,40 +144,39 @@ void PhysSystem::setup_box(Entity& e, WorldObject& wm) {
 
 void PhysSystem::step(float dt) {
 
-    auto& objects = registry.world_objects;
+    auto& movings = registry.movings;
 
-    for (Entity& e : objects.entities) {
-        if (registry.movings.has(e)) {
-            Movement& m = registry.movings.get(e);
-            WorldObject& wm = registry.world_objects.get(e);
+    for (Entity& e : movings.entities) {
+        Movement& m = registry.movings.get(e);
+        // assumption: every moving item has a position
+        WorldObject& wm = registry.world_objects.get(e);
 
-            /*logger.info(format("Moving entity %d @ pos=(%f, %f)", e.id(),
-                               wm.position.x,
-                               wm.position.y));*/
+        /*logger.info(format("Moving entity %d @ pos=(%f, %f)", e.id(),
+                           wm.position.x,
+                           wm.position.y));*/
 
-            move(wm, m, dt);
+        move(wm, m, dt);
 
-            /*logger.info(format("Moving entity %d to pos=(%f, %f)", e.id(),
-                               wm.position.x, wm.position.y));*/
+        /*logger.info(format("Moving entity %d to pos=(%f, %f)", e.id(),
+                           wm.position.x, wm.position.y));*/
 
-            if (registry.bounding_boxes.has(e)) {
-                BoundingBox& box = registry.bounding_boxes.get(e);
+        if (registry.bounding_boxes.has(e)) {
+            BoundingBox& box = registry.bounding_boxes.get(e);
 
-                /*logger.info(format(
-                    "Entity %d detected to have bounding box, recalculating",
-                    e.id()));*/
+            /*logger.info(format(
+                "Entity %d detected to have bounding box, recalculating",
+                e.id()));*/
 
-                recalculate_bbox(wm, box);
+            recalculate_bbox(wm, box);
 
-                /*logger.info(format("Recalculated bounding box for entity %d ",
-                                   e.id()));
+            /*logger.info(format("Recalculated bounding box for entity %d ",
+                               e.id()));
 
-                logger.info(
-                    format("Updating region(s) for entity %d", e.id()));*/
-                update_region(e, box);
-                /*logger.info(
-                    format("Updated region(s) for entity %d", e.id()));*/
-            }
+            logger.info(
+                format("Updating region(s) for entity %d", e.id()));*/
+            update_region(e, box);
+            /*logger.info(
+                format("Updated region(s) for entity %d", e.id()));*/
         }
     }
 }
