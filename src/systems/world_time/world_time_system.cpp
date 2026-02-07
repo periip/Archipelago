@@ -1,6 +1,6 @@
 #include "world_time_system.hpp"
 
-Logger WorldTimeSystem::logger("TimeSystem");
+Logger WorldTimeSystem::logger("TimeSystem", LoggerCategory::System);
 
 void WorldTimeSystem::init() {
     logger.info("Initializing WorldTimeSystem");
