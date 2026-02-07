@@ -14,7 +14,7 @@ class InventoryWindow : Singleton<InventoryWindow> {
     struct ResourceItem {
         std::string_view name;
         int count = 0;
-        std::string_view note;
+        std::string_view tooltip;
     };
 
     struct ToolItem {

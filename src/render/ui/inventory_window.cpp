@@ -82,13 +82,11 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     ImGui::Bullet();
     ImGui::SameLine();
 
-    if (item.note.empty()) {
-        ImGui::Text("%.*s: %d", static_cast<int>(item.name.size()),
-                    item.name.data(), item.count);
-    } else {
-        ImGui::Text("%.*s: %d%.*s", static_cast<int>(item.name.size()),
-                    item.name.data(), item.count,
-                    static_cast<int>(item.note.size()), item.note.data());
+    ImGui::Text("%.*s: %d", static_cast<int>(item.name.size()),
+                item.name.data(), item.count);
+    if (!item.tooltip.empty() && ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("%.*s", static_cast<int>(item.tooltip.size()),
+                          item.tooltip.data());
     }
 
     ImGui::TableSetColumnIndex(1);
@@ -114,7 +112,7 @@ std::vector<InventoryWindow::ResourceItem> InventoryWindow::get_resources() {
         out.push_back(ResourceItem{
             .name = item_definition.clean_name,
             .count = amount,
-            .note = item_definition.tooltip,
+            .tooltip = item_definition.tooltip,
         });
     }
 
