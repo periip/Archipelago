@@ -36,12 +36,11 @@ int main() {
                 std::string(error.get_pixel(265, 483)));
 
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
+    RenderSystem::get_instance()->initialize();
     PhysicsSystem::get_instance()->initialize(0);
-    HelloSystem::get_instance()->initialize(1, 1000.f);
     PhysSystem::get_instance()->initialize(2, 100.0f, vec2(1000.0f, 1100.0f));
     CollisionSystem::get_instance()->initialize(3);
     PlayerControlSystem::get_instance()->initialize(0);
-    RenderSystem::get_instance()->initialize();
     PlayerControlSystem::get_instance()->initialize(1);
     Map::get_instance();
 

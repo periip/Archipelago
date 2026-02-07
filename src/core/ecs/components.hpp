@@ -65,9 +65,11 @@ struct Interactive {
 struct Collision {
     std::map<float, Entity> collided_with;
     float current_depth = 0;
+    bool resolved;
 
-    Collision(float d = 0.0f): depth(d) {
+    Collision() {
         collided_with = {};
+        resolved = false;
     }
 };
 

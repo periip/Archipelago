@@ -29,5 +29,7 @@ public:
 
         bool get_can_collide(Entity& a, Entity& b);
 
+        float get_depth(WorldObject& wm_1, WorldObject& wm_2);
+
         /*bool get_can_collide_mutual(Entity& a, Entity& b);*/
 };
