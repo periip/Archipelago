@@ -7,10 +7,11 @@
 #include "core/player.hpp"
 
 void PlayerControlSystem::initialize(const int a_priority) {
-    g_player.initialize();
-    key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::move);
+    key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::on_key);
     mouse_button_listener_id =
-        on_mouse_button.listen(this, &PlayerControlSystem::attack);
+        on_mouse_button.listen(this, &PlayerControlSystem::on_click);
+
+    g_player.initialize();
 
     GameSystem::initialize(a_priority);
 
@@ -34,6 +35,12 @@ std::string PlayerControlSystem::get_system_name() {
 }
 
 void PlayerControlSystem::step(float dt) {
+    handle_movement();
+    handle_attack();
+    handle_interact();
+}
+
+void PlayerControlSystem::handle_movement() const {
     auto& motion = g_player.motion();
     vec2& velocity = motion.velocity;
 
@@ -71,17 +78,34 @@ void PlayerControlSystem::step(float dt) {
             velocity.x = std::min(0.f, velocity.x + MOTION_STEP_AMOUNT);
         }
     }
+}
 
-    if (in_attack) {
-        // TODO: Player is requesting an attack
+void PlayerControlSystem::handle_attack() const {
+    if (!attack) {
+        return;
     }
 }
 
-void PlayerControlSystem::move(int key, int, int action, int) {
+void PlayerControlSystem::handle_interact() const {
+    if (!interact) {
+        return;
+    }
+
+    for (int i = 0; i < registry.interactables.components.size(); i++) {
+        auto& [nearby] = registry.interactables.components[i];
+        if (!nearby) {
+            continue;
+        }
+        const Entity& entity = registry.interactables.entities[i];
+        // TODO: Interact with the entity.
+    }
+}
+
+void PlayerControlSystem::on_key(const int key, int, const int action, int) {
     if (action != GLFW_PRESS && action != GLFW_RELEASE) {
         return;
     }
-    bool pressed = action == GLFW_PRESS;
+    const bool pressed = action == GLFW_PRESS;
 
     switch (key) {
         case GLFW_KEY_W:
@@ -100,19 +124,22 @@ void PlayerControlSystem::move(int key, int, int action, int) {
             right = pressed;
             logger.info(format("D key %s", pressed ? "pressed" : "released"));
             break;
+        case GLFW_KEY_E:
+            interact = pressed;
+            logger.info(format("E key %s", pressed ? "pressed" : "released"));
         default:
             return;
     }
 }
 
-void PlayerControlSystem::attack(int button, int action, int) {
+void PlayerControlSystem::on_click(const int button, const int action, int) {
     if (action != GLFW_PRESS && action != GLFW_RELEASE) {
         return;
     }
-    bool pressed = action == GLFW_PRESS;
+    const bool pressed = action == GLFW_PRESS;
 
     if (button == GLFW_MOUSE_BUTTON_LEFT) {
-        in_attack = pressed;
+        attack = pressed;
     }
 }
 
