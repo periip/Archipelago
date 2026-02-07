@@ -21,11 +21,28 @@ struct Tile {
 
 struct Tree {};
 
+enum class Creature_State {
+    IDLE = 0,
+    WANDERING = 1,
+    ATTACKING = 2,
+    CHASING = 3
+};
+
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
     int Type;
     vec2 position = {0, 0};
+    vec2 targetPosition = {0,0};
+
     int health;
+    float speed;
+    int damage;
+
+    float detectionRadius;
+    float attackRadius = 1.0f;
+    float wanderCooldown = 0.0f;
+
+    Creature_State state = Creature_State::IDLE;
 };
 
 struct Player {

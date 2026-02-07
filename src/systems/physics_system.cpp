@@ -8,7 +8,7 @@
 #include "player_control_system.hpp"
 
 void PhysicsSystem::initialize(int a_priority) {
-    logger = Logger("PhysicsSystem");
+    logger = Logger("PhysicsSystem", LoggerCategory::System);
     GameSystem::initialize(a_priority);
     logger.info("Successfully initialized PhysicsSystem");
 }

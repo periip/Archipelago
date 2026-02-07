@@ -7,15 +7,13 @@
 class GlobalPlayer {
     Logger logger;
     Entity _entity;
-    Motion _motion;
 
 public:
     Entity entity();
-    Motion& motion();
-    Inventory& inventory();
+    Motion& motion() const;
+    Inventory& inventory() const;
 
     void initialize();
-    ~GlobalPlayer();
 
     static constexpr float MAX_VELOCITY = 59.f;
     static constexpr vec2 WORLD_SPAWN = {512.f, 350.f};
