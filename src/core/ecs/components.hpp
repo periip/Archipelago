@@ -2,14 +2,12 @@
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <string>
-#include <unordered_map>
 #include <vector>
 
-#include "../ext/stb_image/stb_image.h"
 #include "entity.hpp"
-#include "render/layers.hpp"
-#include "render/texture.hpp"
+#include "inventory.hpp"
 #include "render/transform.hpp"
+
 using glm::vec2;
 using glm::vec3;
 
@@ -57,20 +55,6 @@ struct Collision {
 
 // for foods
 struct Eatable {};
-
-// for raw materials like woods, stones, Cannot directly be used
-struct Collectable {
-    int Type;
-};
-
-// tools player can directly use, or place down
-struct Item {
-    bool isCraftable;
-    bool isPlaceable;  // e.g. campfire, bed, etc.
-    int quantity;
-    std::vector<Collectable>
-        Recipe;  // list of Collectable Types needed to craft this item
-};
 
 // All data relevant to the shape and motion of entities
 struct Motion {
@@ -144,8 +128,6 @@ enum class Creature_Types {
     SLIME = 4,
     BUTTERFLY = 5
 };
-
-enum class Collectable_Types { WOOD = 0, STONE = 1, IRON = 2, BERRY = 3 };
 
 const std::vector<Tile> tile_list = {
     {(int)Tile_Types::WATER, false, {0, 183, 239}},
