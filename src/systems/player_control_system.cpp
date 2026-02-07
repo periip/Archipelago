@@ -101,7 +101,7 @@ void PlayerControlSystem::handle_interact() {
 
         if (registry.items.has(entity)) {
             auto& [type] = registry.items.get(entity);
-            const ItemDefinition& item = items[type];
+            const ItemDefinition& item = item_definitions[type];
             auto& inventory = g_player.inventory();
             auto& inventory_items = inventory.items;
 
@@ -122,8 +122,7 @@ void PlayerControlSystem::handle_interact() {
             }
 
             if (picked_up) {
-                logger.info(format("Player picked up item: %s",
-                                   item_type_to_str(type)));
+                logger.info(format("Player picked up item: %.*s", static_cast<int>(item.clean_name.size()), item.clean_name.data()));
                 // Remove the picked up entity TODO: Why doesn't this remove????
                 registry.remove_all_components_of(entity);
                 can_pickup = false;
@@ -193,3 +192,4 @@ bool PlayerControlSystem::is_backward() {
 bool PlayerControlSystem::is_forward() {
     return forward;
 }
+

@@ -95,9 +95,6 @@ void UserInterface::render() {
 
 // ImGui keyboard handler
 void UserInterface::on_key(int key, int scancode, int action, int mods) {
-    // Log every key press for debugging
-    logger.info(format("Key event received: key=%d, action=%d", key, action));
-
     // Only respond to key press (not release or repeat)
     if (action != GLFW_PRESS) {
         return;
