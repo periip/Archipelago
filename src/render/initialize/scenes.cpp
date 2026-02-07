@@ -10,8 +10,8 @@ void RenderSystem::load_all_scenes() {
     for (const auto& entry :
          std::filesystem::recursive_directory_iterator(scenes_directory)) {
         if (std::filesystem::is_regular_file(entry)) {
-            // Prevent loading any non-png files
-            // Let's assume all the assets are in .png format for now
+            // Prevent loading any non-json files
+            // Let's assume all the scenes are in .json format for now
             if (entry.path().extension() != ".json") {
                 logger.warn(format(
                     "Non JSON file %s appears in scenes directory, skipping",

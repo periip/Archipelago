@@ -29,10 +29,10 @@ void RenderSystem::gl_load_all_textures() {
             texture_key.erase(texture_key.end() - extension_length,
                               texture_key.end());
             auto image = Image(entry.path().string(), true);
-            auto texture = Texture(image);
+            auto texture = Texture(image);  // Creates OpenGL texture
             gl_has_errors();
 
-            textures[texture_key] = texture;
+            textures[texture_key] = texture;  // Stores in map
             logger.debug("Successfully loaded texture " +
                          entry.path().string());
         }

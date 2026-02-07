@@ -1,14 +1,14 @@
 #include "systems/world_system.hpp"
-#include "systems/creatures/creatures_system.hpp"
 
 #include <algorithm>
 #include <string>
 
 #include "core/logger.hpp"
-#include "core/player.hpp"
+#include "systems/creatures/creatures_system.hpp"
 
 float WorldSystem::physical_time = 0.0f;
 float WorldSystem::time_scale = 1.0f;
+
 Logger WorldSystem::logger("WorldSystem", LoggerCategory::System);
 std::vector<BaseSystem*> WorldSystem::systems = {};
 Creature_Systems creatures;
