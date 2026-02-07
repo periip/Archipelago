@@ -42,20 +42,20 @@ void RenderSystem::gl_initialize() {
     logger.info("Initialized OpenGL window");
 
     logger.info("Making OpenGL window context...");
-    glfwMakeContextCurrent(window);
+    glfwMakeContextCurrent(window);  // all OpenGL calls apply to this window
     logger.info("Made OpenGL window context");
 
     logger.info("Initializing glad...");
     const int is_fine = gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
     assert(is_fine != 0);
-    logger.info("Initialized glad");
+    logger.info("Initialized glad");  // GLAD: Loads OpenGL function pointers
 
     width = config.get<int>("resolution", "width");
     height = config.get<int>("resolution", "height");
     aspect_ratio = (float)width / (float)height;
     max_layers = config.get<int>("maxLayers");
     logger.info(format("Initialized window with size (%d, %d)", width, height));
-    glViewport(0, 0, width, height);
+    glViewport(0, 0, width, height);  // rendering area
 
     // For some high DPI displays (ex. Retina Display on Macbooks)
     // https://stackoverflow.com/questions/36672935/why-retina-screen-coordinate-value-is-twice-the-value-of-pixel-value
@@ -106,30 +106,38 @@ void RenderSystem::gl_create_layer_buffers() {
     // Create geometry buffers
     // Create additional one layer for post processing
     for (int i = 0; i < max_layers + 1; i++) {
-        // Frame buffer
+        // Frame
+        // Creates separate framebuffers for each layer
         logger.debug(format("Creating frame buffer %d...", i));
         GLuint fbo;
         glGenFramebuffers(1, &fbo);
-        glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+        glBindFramebuffer(
+            GL_FRAMEBUFFER,
+            fbo);  // Render target (render to texture instead of screen)
         gl_has_errors();
 
         GLuint fbo_texture;
         glGenTextures(1, &fbo_texture);
         glBindTexture(GL_TEXTURE_2D, fbo_texture);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA,
-                     GL_UNSIGNED_BYTE, 0);
+                     GL_UNSIGNED_BYTE,
+                     0);  // Creates a texture to store the layer's rendered
+                          // output (Same size as window)
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, fbo_texture,
-                             0);
+        glFramebufferTexture(
+            GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, fbo_texture,
+            0);  // Attaches the texture to the framebuffer as the color output
         gl_has_errors();
 
-        frame_buffers.emplace_back(fbo, fbo_texture);
+        frame_buffers.emplace_back(
+            fbo, fbo_texture);  // Stores the framebuffer and its texture
         logger.debug(format("Created frame buffer %d", i));
 
         logger.debug(format("Creating render buffer %d...", i));
         // Render
-        GLuint rbo;
+        GLuint rbo;  // Renderbuffer Object: Stores depth information, enables
+                     // depth testing
         glGenRenderbuffers(1, &rbo);
         gl_has_errors();
 
@@ -142,7 +150,9 @@ void RenderSystem::gl_create_layer_buffers() {
         gl_has_errors();
         assert(glCheckFramebufferStatus(GL_FRAMEBUFFER) ==
                GL_FRAMEBUFFER_COMPLETE);
-        render_buffers.emplace_back(rbo);
+        render_buffers.emplace_back(
+            rbo);  // Each layer renders to its own texture, then they're
+                   // composited together
         logger.debug(format("Created render buffer %d", i));
     }
     gl_has_errors();

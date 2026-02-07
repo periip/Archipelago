@@ -23,11 +23,28 @@ struct Tile {
 
 struct Tree {};
 
+enum class Creature_State {
+    IDLE = 0,
+    WANDERING = 1,
+    ATTACKING = 2,
+    CHASING = 3
+};
+
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
     int Type;
     vec2 position = {0, 0};
+    vec2 targetPosition = {0,0};
+
     int health;
+    float speed;
+    int damage;
+
+    float detectionRadius;
+    float attackRadius = 1.0f;
+    float wanderCooldown = 0.0f;
+
+    Creature_State state = Creature_State::IDLE; 
 };
 
 struct Player {
@@ -38,10 +55,12 @@ struct Player {
 // used for Entities that cause damage
 struct Deadly {};
 
-struct Interactive {
-    bool isPlaceable;
-    bool isInteractiable;
+// Entities that can be interacted with by the player
+struct Interactable {
+    bool nearby;
 };
+
+struct Placeable {};
 
 // Stucture to store collision information
 struct Collision {
@@ -142,6 +161,8 @@ enum class Creature_Types {
     SLIME = 4,
     BUTTERFLY = 5
 };
+
+
 
 enum class Collectable_Types { WOOD = 0, STONE = 1, IRON = 2, BERRY = 3 };
 

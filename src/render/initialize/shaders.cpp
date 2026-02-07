@@ -4,6 +4,7 @@
 #include "systems/render_system.hpp"
 #include <sstream>
 
+// Compiles vertex/fragment shaders
 inline void RenderSystem::gl_compile_shader(const std::string& key, GLuint type,
                                             GLuint shader) {
     glCompileShader(shader);
@@ -43,7 +44,7 @@ inline void RenderSystem::gl_load_shader(const std::string& key,
     gl_compile_shader(key, GL_FRAGMENT_SHADER, fragment);
     logger.info(format("Compiled shaders %s", key.c_str()));
 
-    // Linking
+    // Linking to a shader program
     GLuint out_program = glCreateProgram();
     glAttachShader(out_program, vertex);
     glAttachShader(out_program, fragment);
@@ -94,7 +95,7 @@ void RenderSystem::gl_load_all_shaders() {
             }
 
             auto shader_key = trim_path_prefix(entry.path(), shader_directory);
-            // Magic: remove 8 last characters
+            // Magic: remove 8 last characters (pairs them by name)
             shader_key.erase(shader_key.end() - 8, shader_key.end());
             auto shader_type = entry.path().stem().extension();
 

@@ -16,7 +16,7 @@ int main() {
     // Set the active logger categories
     Logger::set_active_categories(LoggerCategory::All);
 
-    Logger logger("Main");
+    Logger logger("Main", LoggerCategory::Core);
     logger.info("Logger initialized");
     logger.trace("Trace shouldn't be printed with default logging level");
 
@@ -32,20 +32,25 @@ int main() {
                 config.get_optional<std::string>("nokey").value_or("default"));
 
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
-    PhysicsSystem::get_instance()->initialize(0);
     RenderSystem::get_instance()->initialize();
-    PlayerControlSystem::get_instance()->initialize(1);
+    PhysicsSystem::get_instance()->initialize(0);
+    PlayerControlSystem::get_instance()->initialize(0);
+    ProximitySystem::get_instance()->initialize(0);
+    DemoSystem::get_instance()->initialize(0);
     Map::get_instance();
 
     logger.info("All systems initialized, entering main loop");
 
-    auto pt = std::chrono::high_resolution_clock::now();
+    auto pt = std::chrono::high_resolution_clock::now();  // the timestamp from
+                                                          // the last frame
+    // Loop continues until the window is closed
     while (!glfwWindowShouldClose(RenderSystem::get_instance()->get_window())) {
         // Poll for and process events (keyboard/mouse input, window resizing,
         // etc.)
         glfwPollEvents();
 
-        auto nt = std::chrono::high_resolution_clock::now();
+        auto nt = std::chrono::high_resolution_clock::now();  // current frame
+                                                              // timestamp
         float elapsed_ms =
             (float)(std::chrono::duration_cast<std::chrono::microseconds>(nt -
                                                                           pt))

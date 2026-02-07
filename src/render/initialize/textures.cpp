@@ -64,10 +64,10 @@ void RenderSystem::gl_load_all_textures() {
                     sprite_config.get_optional<int>("wrapT").value_or(wrap_t);
             }
             auto texture = Texture(image, unit_pixel, min_filter, mag_filter,
-                                   wrap_s, wrap_t);
+                                   wrap_s, wrap_t);  // Creates OpenGL texture
             gl_has_errors();
 
-            textures[texture_key] = texture;
+            textures[texture_key] = texture;  // Stores in map
             logger.debug("Successfully loaded texture " +
                          entry.path().string());
         }
