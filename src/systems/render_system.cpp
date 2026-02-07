@@ -14,7 +14,6 @@
 // Cleans up GLFW when RenderSystem is destroyed
 RenderSystem::~RenderSystem() {
     glfwDestroyWindow(window);
-    glfwTerminate();
 }
 
 void RenderSystem::initialize(Config a_config) {
