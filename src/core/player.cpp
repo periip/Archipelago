@@ -8,6 +8,10 @@ void GlobalPlayer::initialize() {
     _entity = Entity();
     _motion =
         registry.motions.emplace(_entity, WORLD_SPAWN, 0, vec2(0.f), vec2(1.f));
+    Inventory inv;
+    inv.max_stacks = INVENTORY_SIZE;
+    inv.used_stacks = 0;
+    registry.inventories.insert(_entity, inv);
     registry.textures.emplace(
         _entity, RenderSystem::get_instance()->query_texture("green_dead"));
 }
@@ -22,6 +26,10 @@ Entity GlobalPlayer::entity() {
 
 Motion& GlobalPlayer::motion() {
     return registry.motions.get(_entity);
+}
+
+Inventory& GlobalPlayer::inventory() {
+    return registry.inventories.get(_entity);
 }
 
 GlobalPlayer g_player;

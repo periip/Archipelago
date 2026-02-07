@@ -5,7 +5,6 @@
 #include <vector>
 
 #include "entity.hpp"
-#include "inventory.hpp"
 #include "item_definitions.hpp"
 #include "render/transform.hpp"
 
@@ -58,7 +57,10 @@ struct Collision {
 struct Eatable {};
 
 // inventory holds items and amounts
+// TODO: This approach doesn't support more than one stack of any given item
 struct Inventory {
+    size_t max_stacks;
+    size_t used_stacks;
     std::unordered_map<ItemType, int> items;
 };
 

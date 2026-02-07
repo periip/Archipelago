@@ -25,7 +25,19 @@ struct ItemDefinition {
 
 enum ItemType { TWIG, PEBBLE, MAX_ITEMS };
 
+inline const char* item_type_to_str(const ItemType e) {
+    switch (e) {
+        case TWIG:
+            return "TWIG";
+        case PEBBLE:
+            return "PEBBLE";
+        case MAX_ITEMS:
+            return "MAX_ITEMS";
+        default:
+            return "unknown";
+    }
+}
+
 // Lookup table for items and their definitions
-constexpr std::array<ItemDefinition, MAX_ITEMS> items{
-    [TWIG] = ItemDefinition{false, false},
-    [PEBBLE] = ItemDefinition{false, false}};
+const ItemDefinition items[MAX_ITEMS]{[TWIG] = ItemDefinition{true, false},
+                                      [PEBBLE] = ItemDefinition{true, false}};
