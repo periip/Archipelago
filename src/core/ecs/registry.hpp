@@ -34,7 +34,7 @@ public:
 
     // constructor that adds all containers for looping over them
     ECSRegistry() {
-        logger = Logger("ECS");
+        logger = Logger("ECS", LoggerCategory::Core);
         registry_list.push_back(&tiles);
         registry_list.push_back(&trees);
         registry_list.push_back(&creatures);

@@ -3,7 +3,7 @@
 #include "core/ecs/registry.hpp"
 
 void TweenSystem::initialize(const Config& a_config) {
-    logger = Logger("TweenSystem");
+    logger = Logger("TweenSystem", LoggerCategory::Render);
     config = a_config;
     int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);

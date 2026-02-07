@@ -41,7 +41,7 @@ public:
 
     // Constructor that registers the type
     ComponentContainer() {
-        logger = Logger("ComponentContainer");
+        logger = Logger("ComponentContainer", LoggerCategory::Core);
     }
 
     // Inserting a component c associated to entity e
