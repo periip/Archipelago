@@ -12,7 +12,7 @@ protected:
     Logger logger;
 
     /**
-     * @breif Spawns any entities used in this demo.
+     * @brief Spawns any entities used in this demo.
      */
     void spawn();
 
