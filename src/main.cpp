@@ -31,14 +31,16 @@ int main() {
     logger.info("No key: " +
                 config.get_optional<std::string>("nokey").value_or("default"));
 
-    Image error(texture_path("island_simple.png"));
-    logger.info("Checking pixel value at (265, 483): " +
-                std::string(error.get_pixel(265, 483)));
+    Image error(texture_path("error.png"));
+    logger.info("Checking pixel value at (20, 20): " +
+                std::string(error.get_pixel(20, 20)));
 
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
-    PhysicsSystem::get_instance()->initialize(0);
     RenderSystem::get_instance()->initialize();
-    PlayerControlSystem::get_instance()->initialize(1);
+    PhysicsSystem::get_instance()->initialize(0);
+    PlayerControlSystem::get_instance()->initialize(0);
+    ProximitySystem::get_instance()->initialize(0);
+    DemoSystem::get_instance()->initialize(0);
     Map::get_instance();
 
     logger.info("All systems initialized, entering main loop");
