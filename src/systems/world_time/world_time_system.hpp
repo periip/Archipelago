@@ -1,15 +1,24 @@
-#include "core/world_time/world_time.hpp"
+#include "core/logger.hpp"
 #include "core/randomizer.hpp"
+#include "core/world_time/world_time.hpp"
 
 class WorldTimeSystem {
-    public:
-        
-        WorldTime world;
+public:
+    WorldTime world;
+    static Logger logger;
 
-        void init();
-        void update();
+    // starts a new day
+    void init();
 
-        void newDay();
+    // updates day time and calls newDay() when required and updates tides
+    void update(float elapsed_ms);
 
-        void updateTides();
+    // called when a new day starts, chooses random weather for the day
+    void newDay();
+
+    // updates tide depending on time of day
+    void updateTides(float elapsed_ms);
+
+    // HELPERS
+    void randomizeWeather();
 };
