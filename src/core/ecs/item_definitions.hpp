@@ -11,7 +11,7 @@ typedef std::pair<std::string, int> CraftingEntry;
 constexpr size_t MAX_STACK = 64;
 
 // An item is something that can go inside the players inventory
-struct Item {
+struct ItemDefinition {
     // can the item be placed on the map
     bool is_placeable;
     // can the item be held in the player's hot-bar
@@ -26,10 +26,6 @@ struct Item {
 enum ItemType { TWIG, PEBBLE, MAX_ITEMS };
 
 // Lookup table for items and their definitions
-constexpr std::array<Item, MAX_ITEMS> items{
-    [TWIG] = Item{false, false}, [PEBBLE] = Item{false, false}};
-
-// inventory holds items and amounts
-struct Inventory {
-    std::unordered_map<ItemType, int> items;
-};
+constexpr std::array<ItemDefinition, MAX_ITEMS> items{
+    [TWIG] = ItemDefinition{false, false},
+    [PEBBLE] = ItemDefinition{false, false}};

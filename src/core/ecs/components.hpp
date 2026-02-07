@@ -6,6 +6,7 @@
 
 #include "entity.hpp"
 #include "inventory.hpp"
+#include "item_definitions.hpp"
 #include "render/transform.hpp"
 
 using glm::vec2;
@@ -55,6 +56,15 @@ struct Collision {
 
 // for foods
 struct Eatable {};
+
+// inventory holds items and amounts
+struct Inventory {
+    std::unordered_map<ItemType, int> items;
+};
+
+struct Item {
+    ItemType type;
+};
 
 // All data relevant to the shape and motion of entities
 struct Motion {
