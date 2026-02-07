@@ -14,6 +14,9 @@ void GlobalPlayer::initialize() {
     registry.inventories.insert(_entity, inv);
     registry.textures.emplace(
         _entity, RenderSystem::get_instance()->query_texture("green_dead"));
+
+    logger = Logger("GlobalPlayer", LoggerCategory::Core);
+    logger.info("Player initialized");
 }
 
 GlobalPlayer::~GlobalPlayer() {

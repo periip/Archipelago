@@ -5,7 +5,7 @@
 #include "logger.hpp"
 
 class GlobalPlayer {
-    static Logger logger;
+    Logger logger;
     Entity _entity;
     Motion _motion;
 

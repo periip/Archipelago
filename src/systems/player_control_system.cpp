@@ -40,7 +40,7 @@ void PlayerControlSystem::step(float dt) {
     handle_interact();
 }
 
-void PlayerControlSystem::handle_movement() const {
+void PlayerControlSystem::handle_movement() {
     auto& motion = g_player.motion();
     vec2& velocity = motion.velocity;
 
@@ -80,24 +80,56 @@ void PlayerControlSystem::handle_movement() const {
     }
 }
 
-void PlayerControlSystem::handle_attack() const {
+void PlayerControlSystem::handle_attack() {
     if (!attack) {
         return;
     }
 }
 
-void PlayerControlSystem::handle_interact() const {
-    if (!interact) {
+void PlayerControlSystem::handle_interact() {
+    if (!interact || !can_pickup) {
         return;
     }
 
-    for (int i = 0; i < registry.interactables.components.size(); i++) {
+    for (int i = 0; i < registry.interactables.components.size(); ++i) {
         auto& [nearby] = registry.interactables.components[i];
         if (!nearby) {
             continue;
         }
-        const Entity& entity = registry.interactables.entities[i];
-        // TODO: Interact with the entity.
+
+        Entity entity = registry.interactables.entities[i];
+
+        if (registry.items.has(entity)) {
+            auto& [type] = registry.items.get(entity);
+            const ItemDefinition& item = items[type];
+            auto& inventory = g_player.inventory();
+            auto& inventory_items = inventory.items;
+
+            bool picked_up = false;
+            if (inventory_items.find(type) != inventory_items.end()) {
+                // The player already has a stack of this item
+                if (inventory_items[type] < item.max_stack) {
+                    inventory_items[type] += 1;
+                    picked_up = true;
+                }
+            } else {
+                if (inventory.used_stacks < inventory.max_stacks) {
+                    // Add this item to the players inventory
+                    inventory_items[type] = 1;
+                    inventory.used_stacks += 1;
+                    picked_up = true;
+                }
+            }
+
+            if (picked_up) {
+                logger.info(format("Player picked up item: %s",
+                                   item_type_to_str(type)));
+                // Remove the picked up entity TODO: Why doesn't this remove????
+                registry.remove_all_components_of(entity);
+                can_pickup = false;
+                break;
+            }
+        }
     }
 }
 
@@ -126,6 +158,9 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             break;
         case GLFW_KEY_E:
             interact = pressed;
+            if (!pressed) {
+                can_pickup = true;  // We can only pick up one item per keypress
+            }
             logger.info(format("E key %s", pressed ? "pressed" : "released"));
         default:
             return;
