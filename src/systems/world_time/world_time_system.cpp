@@ -1,0 +1,85 @@
+#include "world_time_system.hpp"
+
+Logger WorldTimeSystem::logger("TimeSystem");
+
+void WorldTimeSystem::init() {
+    logger.info("Initializing WorldTimeSystem");
+    newDay();
+}
+
+void WorldTimeSystem::update(float elapsed_ms) {
+    if (world.day == 0 && world.time == 0.0f) {
+        init();
+    }
+
+    world.time += elapsed_ms / 1000.0f;
+
+    // new day
+    if (world.time >= world.dayDuration) {
+        world.time -= world.dayDuration;
+        world.day += 1;
+        newDay();
+    }
+
+    world.dayProgress = world.time / world.dayDuration;
+
+    updateTides(elapsed_ms);
+}
+
+void WorldTimeSystem::newDay() {
+    logger.info("New day has started");
+    randomizeWeather();
+}
+
+void WorldTimeSystem::updateTides(float elapsed_ms) {
+    float tideCycleDuration = world.dayDuration / 2.0f;
+
+    float tideTime = fmod(world.time, tideCycleDuration);
+    float tideProgress = tideTime / tideCycleDuration;
+
+    world.currentTide = tideProgress;
+
+    TideState newTideState;
+    if (tideProgress < 0.25f) {
+        newTideState = TideState::INCREASING;
+    } else if (tideProgress < 0.5f) {
+        newTideState = TideState::HIGH;
+    } else if (tideProgress < 0.75f) {
+        newTideState = TideState::DECREASING;
+    } else {
+        newTideState = TideState::LOW;
+    }
+
+    if (newTideState != world.tide) {
+        world.tide = newTideState;
+        switch (world.tide) {
+            case TideState::INCREASING:
+                logger.info("Tide Rising");
+                break;
+            case TideState::HIGH:
+                logger.info("High Tide");
+                break;
+            case TideState::DECREASING:
+                logger.info("Tide Falling");
+                break;
+            case TideState::LOW:
+                logger.info("Low Tide");
+                break;
+        }
+    }
+}
+
+void WorldTimeSystem::randomizeWeather() {
+    int randomValue = Randomizer::get_random_int(0, 100);
+
+    if (randomValue < 50) {
+        logger.info("Weather is Clear");
+        world.todaysWeather = WeatherType::CLEAR;
+    } else if (randomValue < 80) {
+        logger.info("Weather is Cloudy");
+        world.todaysWeather = WeatherType::CLOUDY;
+    } else {
+        logger.info("Weather is Rainy");
+        world.todaysWeather = WeatherType::RAIN;
+    }
+}
