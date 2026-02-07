@@ -12,7 +12,7 @@ void ProximitySystem::initialize(int a_priority) {
 
 void ProximitySystem::step(float dt) {
     for (int i = 0; i < registry.interactables.components.size(); ++i) {
-        const Entity entity = registry.interactables.entities[i];
+        Entity entity = registry.interactables.entities[i];
         auto& [nearby] = registry.interactables.components[i];
 
         assert(registry.motions.has(entity) &&
@@ -22,9 +22,18 @@ void ProximitySystem::step(float dt) {
         const float distance =
             Math::edist2(g_player.motion().position, motion.position);
 
-        if (distance < PROXIMITY_THRESHOLD) {
+        // Square PROMIXTY_THRESHOLD since we are using edist2
+        if (distance < PROXIMITY_THRESHOLD * PROXIMITY_THRESHOLD) {
+            if (!nearby) {
+                logger.info(
+                    format("Entity %d is nearby the player.", entity.id()));
+            }
             nearby = true;
         } else {
+            if (nearby) {
+                logger.info(format("Entity %d is no longer nearby the player.",
+                                   entity.id()));
+            }
             nearby = false;
         }
     }

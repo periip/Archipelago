@@ -40,6 +40,7 @@ int main() {
     PhysicsSystem::get_instance()->initialize(0);
     PlayerControlSystem::get_instance()->initialize(0);
     ProximitySystem::get_instance()->initialize(0);
+    DemoSystem::get_instance()->initialize(0);
     Map::get_instance();
 
     logger.info("All systems initialized, entering main loop");

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "demo_system.hpp"
 #include "physics_system.hpp"
 #include "player_control_system.hpp"
 #include "proximity_system.hpp"
