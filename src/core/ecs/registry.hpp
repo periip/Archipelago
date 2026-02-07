@@ -19,7 +19,8 @@ public:
     ComponentContainer<Player> players;
     ComponentContainer<Mesh*> meshPtrs;
     ComponentContainer<Deadly> deadlys;
-    ComponentContainer<Interactive> interactives;
+    ComponentContainer<Interactable> interactables;
+    ComponentContainer<Placeable> placeables;
     ComponentContainer<vec3> colors;
     ComponentContainer<Motion> motions;
     ComponentContainer<Collision> collisions;
@@ -40,7 +41,8 @@ public:
         registry_list.push_back(&players);
         registry_list.push_back(&meshPtrs);
         registry_list.push_back(&deadlys);
-        registry_list.push_back(&interactives);
+        registry_list.push_back(&interactables);
+        registry_list.push_back(&placeables);
         registry_list.push_back(&colors);
         registry_list.push_back(&motions);
         registry_list.push_back(&collisions);

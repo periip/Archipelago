@@ -4,9 +4,8 @@
 #include "core/ecs/registry.hpp"
 #include "systems/render_system.hpp"
 
-
 Map::Map() : map_image(texture_path("island.png"), true) {
-    logger = Logger("Map");
+    logger = Logger("Map", LoggerCategory::Core);
 }
 
 bool Map::is_walkable(vec2 hitbox_size, vec2 position) {
