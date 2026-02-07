@@ -36,10 +36,10 @@ int main() {
                 std::string(error.get_pixel(20, 20)));
 
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
+    RenderSystem::get_instance()->initialize();
     PhysicsSystem::get_instance()->initialize(0);
     PlayerControlSystem::get_instance()->initialize(0);
     ProximitySystem::get_instance()->initialize(0);
-    RenderSystem::get_instance()->initialize();
     Map::get_instance();
 
     logger.info("All systems initialized, entering main loop");
@@ -52,10 +52,10 @@ int main() {
 
         auto nt = std::chrono::high_resolution_clock::now();
         float elapsed_ms =
-                (float) (std::chrono::duration_cast<std::chrono::microseconds>(nt -
-                                                                               pt))
-                        .count() /
-                1000.f;
+            (float)(std::chrono::duration_cast<std::chrono::microseconds>(nt -
+                                                                          pt))
+                .count() /
+            1000.f;
         // logger.info("Elapsed time: " + std::to_string(elapsed_ms));
         WorldSystem::get_instance()->step(elapsed_ms);
         pt = nt;
