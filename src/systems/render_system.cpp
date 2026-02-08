@@ -151,7 +151,8 @@ void RenderSystem::render() {
         auto& texture = components[i];
         if (!registry.motions.has(entity)) {
             logger.error(format(
-                "Entity %d does not have motion data, cannot be rendered"));
+                "Entity %d does not have motion data, cannot be rendered",
+                entity.id()));
             continue;
         }
         // Motion -> Transform -> renders sprite
