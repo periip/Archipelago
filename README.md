@@ -31,8 +31,7 @@ Archipelago is a Survival/Exploration game which takes place in an archipelago o
 | D  | Move Right | 
 | E  | Interact | 
 | I  | Open/Close Inventory menu| 
-| C  | Open/Close Crafting menu | 
-| ECS| Pause Menu |
+| C  | Open/Close Crafting menu |
 
 ## Milestone 1
 
