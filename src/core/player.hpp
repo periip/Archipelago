@@ -5,17 +5,19 @@
 #include "logger.hpp"
 
 class GlobalPlayer {
-    static Logger logger;
+    Logger logger;
     Entity _entity;
 
 public:
     Entity entity();
     Motion& motion() const;
+    Inventory& inventory() const;
 
     void initialize();
 
     static constexpr float MAX_VELOCITY = 59.f;
     static constexpr vec2 WORLD_SPAWN = {512.f, 350.f};
+    static constexpr size_t INVENTORY_SIZE = 10;
 };
 
 extern GlobalPlayer g_player;

@@ -95,9 +95,6 @@ void UserInterface::render() {
 
 // ImGui keyboard handler
 void UserInterface::on_key(int key, int scancode, int action, int mods) {
-    // Log every key press for debugging
-    logger.info(format("Key event received: key=%d, action=%d", key, action));
-
     // Only respond to key press (not release or repeat)
     if (action != GLFW_PRESS) {
         return;
@@ -105,15 +102,18 @@ void UserInterface::on_key(int key, int scancode, int action, int mods) {
 
     switch (key) {
         case GLFW_KEY_I:  // "I" for inventory
-            show_inventory_window =
-                !show_inventory_window;  // if closed, open; if opened, close
+            // if closed, open; if opened, close
+            show_inventory_window = !show_inventory_window;
+            if (show_inventory_window) {
+                inventory_window.on_open();
+            }
             logger.info(format("Inventory window %s",
                                show_inventory_window ? "opened" : "closed"));
             break;
 
         case GLFW_KEY_C:  // "C" for crafting menu
-            show_crafting_window =
-                !show_crafting_window;  // if closed, open; if opened, close
+            // if closed, open; if opened, close
+            show_crafting_window = !show_crafting_window;
             logger.info(format("Crafting window %s",
                                show_crafting_window ? "opened" : "closed"));
             break;

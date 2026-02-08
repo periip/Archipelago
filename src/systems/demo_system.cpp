@@ -14,12 +14,19 @@ void DemoSystem::initialize(const int a_priority) {
 }
 
 void DemoSystem::spawn() {
-    const auto nearby = Entity();
-    registry.interactables.emplace(nearby);
-    registry.collectables.emplace(nearby);
-    registry.motions.insert(nearby, {{400, 360}});
+    const auto twig = Entity();
+    registry.interactables.emplace(twig);
+    registry.items.insert(twig, {TWIG});
+    registry.motions.insert(twig, {{400, 360}});
     registry.textures.emplace(
-        nearby, RenderSystem::get_instance()->query_texture("error"));
+        twig, RenderSystem::get_instance()->query_texture("twig"));
+
+    const auto pebble = Entity();
+    registry.interactables.emplace(pebble);
+    registry.items.insert(pebble, {PEBBLE});
+    registry.motions.insert(pebble, {{320, 360}});
+    registry.textures.emplace(
+        pebble, RenderSystem::get_instance()->query_texture("pebble"));
 }
 
 std::string DemoSystem::get_system_name() {
