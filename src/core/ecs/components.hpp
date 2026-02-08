@@ -143,15 +143,7 @@ struct Mesh {
     std::vector<uint16_t> vertex_indices;
 };
 
-enum class TileType {
-    WATER = 0,
-    GRASS = 1,
-    SNOW = 2,
-    JUNGLE = 3,
-    SAND = 4,
-    DIRT = 5,
-    WOOD = 6
-};
+enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
 
 enum class Creature_Types {
     BUNNIES = 0,
@@ -165,4 +157,4 @@ enum class Creature_Types {
 const std::vector<Tile> tile_list = {
     {(int)TileType::WATER, false, {0, 183, 239}},
     {(int)TileType::GRASS, true, {34, 177, 76}},
-};
+    {(int)TileType::SAND, true, {0xff, 0xf2, 0x9c}}};

@@ -19,8 +19,8 @@ void DemoSystem::initialize(const int a_priority) {
 
 void DemoSystem::spawn() {
     auto& grass_tiles = Map::get_instance()->get_all_tiles(TileType::GRASS);
-    // Spawn 200 twigs
-    for (int i = 0; i < 200; i++) {
+    // Spawn 100 twigs
+    for (int i = 0; i < 100; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(
             0, (int)grass_tiles.size() - 1)];
         const auto twig = Entity();
@@ -32,8 +32,8 @@ void DemoSystem::spawn() {
             twig, RenderSystem::get_instance()->query_texture(
                       std::string("twig") + (i % 2 == 0 ? "" : "_2")));
     }
-    // Spawn 200 pebbles
-    for (int i = 0; i < 200; i++) {
+    // Spawn 100 pebbles
+    for (int i = 0; i < 100; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(
             0, (int)grass_tiles.size() - 1)];
         const auto pebble = Entity();
@@ -44,8 +44,8 @@ void DemoSystem::spawn() {
             pebble, RenderSystem::get_instance()->query_texture(
                         std::string("pebble") + (i % 2 == 0 ? "" : "_2")));
     }
-    // Spawn 100 trees
-    for (int i = 0; i < 200; i++) {
+    // Spawn 50 trees
+    for (int i = 0; i < 50; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(
             0, (int)grass_tiles.size() - 1)];
         const auto tree = Entity();
@@ -55,6 +55,20 @@ void DemoSystem::spawn() {
         registry.textures.emplace(
             tree,
             RenderSystem::get_instance()->query_texture(std::string("tree")));
+    }
+    // Spawn 25 seashells
+    auto& sand_tiles = Map::get_instance()->get_all_tiles(TileType::SAND);
+    for (int i = 0; i < 25; i++) {
+        auto loc = sand_tiles[Randomizer::get_random_int(
+            0, (int)sand_tiles.size() - 1)];
+        const auto seashell = Entity();
+        registry.interactables.emplace(seashell);
+        registry.items.insert(seashell, {SEASHELL});
+        registry.motions.insert(
+            seashell, {vec2(loc), Randomizer::get_random_float(0.f, 360.f)});
+        registry.textures.emplace(seashell,
+                                  RenderSystem::get_instance()->query_texture(
+                                      std::string("seashell")));
     }
 }
 
