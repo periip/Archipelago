@@ -1,5 +1,8 @@
 #include "player_control_system.hpp"
 
+#include <optional>
+
+#include "core/common.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
 #include "core/format.hpp"
@@ -122,6 +125,8 @@ void PlayerControlSystem::handle_movement() {
                                ->query_texture("character/character_backward")
                                .get_id());
             break;
+        default:
+            break;
     }
 }
 
@@ -136,6 +141,8 @@ void PlayerControlSystem::handle_interact() {
         return;
     }
 
+    std::optional<Entity> nearest_entity;
+    float nearest_distance = std::numeric_limits<float>::max();
     for (int i = 0; i < registry.interactables.components.size(); ++i) {
         auto& [nearby] = registry.interactables.components[i];
         if (!nearby) {
@@ -145,18 +152,30 @@ void PlayerControlSystem::handle_interact() {
         Entity entity = registry.interactables.entities[i];
 
         if (registry.items.has(entity)) {
-            auto& [type] = registry.items.get(entity);
-            if (g_player.add_items(type, 1)) {
-                const auto& item = item_definitions[type];
-                logger.info(format("Player picked up item: %.*s",
-                                   static_cast<int>(item.clean_name.size()),
-                                   item.clean_name.data()));
-                // Remove the picked up entity
-                registry.remove_all_components_of(entity);
-                can_pickup = false;
-                break;
+            // Calculate distance to player
+            auto& item_motion = registry.motions.get(entity);
+            float distance =
+                Math::edist2(g_player.motion().position, item_motion.position);
+            if (distance < nearest_distance) {
+                nearest_distance = distance;
+                nearest_entity = entity;
             }
         }
+    }
+
+    if (!nearest_entity.has_value()) {
+        return;
+    }
+
+    auto& [type] = registry.items.get(nearest_entity.value());
+    if (g_player.add_items(type, 1)) {
+        const auto& item = item_definitions[type];
+        logger.info(format("Player picked up item: %.*s",
+                           static_cast<int>(item.clean_name.size()),
+                           item.clean_name.data()));
+        // Remove the picked up entity
+        registry.remove_all_components_of(nearest_entity.value());
+        can_pickup = false;
     }
 }
 
@@ -189,8 +208,9 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
                 can_pickup = true;  // We can only pick up one item per keypress
             }
             logger.info(format("E key %s", pressed ? "pressed" : "released"));
+            break;
         default:
-            return;
+            break;
     }
 }
 
