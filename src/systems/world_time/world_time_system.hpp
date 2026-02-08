@@ -1,6 +1,7 @@
 #include "core/logger.hpp"
 #include "core/randomizer.hpp"
 #include "core/world_time/world_time.hpp"
+#include "systems/game_system.hpp"
 
 class WorldTimeSystem {
 public:

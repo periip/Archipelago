@@ -12,7 +12,7 @@ void WorldTimeSystem::update(float elapsed_ms) {
         init();
     }
 
-    world.time += elapsed_ms / 1000.0f;
+    world.time += elapsed_ms;
 
     // new day
     if (world.time >= world.dayDuration) {
