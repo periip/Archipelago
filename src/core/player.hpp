@@ -11,6 +11,8 @@ using glm::mat4;
 class GlobalPlayer {
     static Logger logger;
     Entity _entity;
+    // Limits the view of the player, the higher the larger the view and vice
+    // versa
     float _hfov;
 
 public:

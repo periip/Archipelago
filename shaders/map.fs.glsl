@@ -1,9 +1,8 @@
 #version 330
 
-uniform sampler2D screenTexture;
+uniform sampler2D mapTexture;
 uniform sampler2D grassTexture;
 uniform vec3 grassTileColor;
-uniform vec2 playerPosition;
 
 in vec2 vTexCoord;
 in vec2 vPosition;
@@ -12,12 +11,26 @@ layout(location = 0) out vec4 color;
 
 void main()
 {
-    vec2 size = textureSize(screenTexture, 0);
-    vec4 screenColor = texture(screenTexture, vTexCoord);
-    vec4 grassColor = texture(grassTexture, (vec2(playerPosition.x / 16.f, playerPosition.y / 16.f * size.x / size.y) + vPosition) * vec2(32.f / 16.f, 32.f / 16.f / size.x * size.y));
-    vec3 cmpColor = abs(grassTileColor.rgb - screenColor.rgb);
-    float factor = clamp(exp(exp(max(max(cmpColor.r, cmpColor.g), cmpColor.b)) - 1.f) - 1.f, 0.f, 1.f);
-    color = vec4(factor * screenColor.rgb + (1.f - factor) * grassTileColor * grassColor.rgb, screenColor.a);
-    // color = grassColor;
-    // color = vec4(vec3(factor), 1.f);
+    // Obtain the size of map and grass
+    vec2 mapTextureSize = textureSize(mapTexture, 0);
+    vec2 grassTextureSize = textureSize(grassTexture, 0);
+    // Obtain the screen color
+    vec4 mapColor = texture(mapTexture, vTexCoord);
+    // Obtain the grass color with actual world coordinates
+    vec4 grassColor = texture(grassTexture, vTexCoord * mapTextureSize / grassTextureSize);
+
+    // If cmpColor = vec3(0.f), the pixel is a grass tile
+    vec3 cmpColor = abs(grassTileColor - mapColor.rgb);
+
+    // Obtain the max component of the cmpColor vector (ensure all components are 
+    // zero in order to confirm it is a grass tile)
+    float maxComponent = max(max(cmpColor.r, cmpColor.g), cmpColor.b);
+    // Transform the information in cmpColor to a 0 or 1 value by some exp functions
+    // If it is 1, then it is a grass tile and we use the grass tile texture
+    // Else we use back the default map color
+    float grassFactor = 1.0f - clamp(exp(exp(maxComponent) - 1.f) - 1.f, 0.f, 1.f);
+
+    // Output the color
+    // Due to the Minecraft grass color being gray, I use the grassTileColor for temporary green color
+    color = vec4((1.f - grassFactor) * mapColor.rgb + grassFactor * grassTileColor * grassColor.rgb, mapColor.a);
 }

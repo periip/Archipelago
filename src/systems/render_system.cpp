@@ -7,6 +7,7 @@
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"  // Subscribe to key events
 #include "core/format.hpp"
+#include "core/glad.hpp"
 #include "core/image.hpp"
 #include "core/player.hpp"
 #include "core/utilities.hpp"
@@ -163,42 +164,8 @@ void RenderSystem::render() {
 }
 
 void RenderSystem::post_processing() {
-    // Map post processing
-    glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
-    glViewport(0, 0, width, height);
-    glClearColor(1.f, 1.f, 1.f, 1.f);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    glDisable(GL_DEPTH_TEST);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-    glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
-    auto program = shaders.at("map");
-    glUseProgram(program);
-    GLint in_position_loc = glGetAttribLocation(program, "inPosition");
-    glEnableVertexAttribArray(in_position_loc);
-    glVertexAttribPointer(in_position_loc, 2, GL_FLOAT, GL_FALSE,
-                          sizeof(ScreenVertex), (void*)0);
-    GLint grass_color_loc = glGetUniformLocation(program, "grassTileColor");
-    assert(grass_color_loc >= 0);
-    glUniform3fv(grass_color_loc, 1,
-                 value_ptr(tile_list[(int)Tile_Types::GRASS].color / 255.f));
-    GLint player_position_loc = glGetUniformLocation(program, "playerPosition");
-    glUniform2fv(player_position_loc, 1, value_ptr(g_player.motion().position));
-
-    GLint screen_loc = glGetUniformLocation(program, "screenTexture");
-    GLint grass_block_loc = glGetUniformLocation(program, "grassTexture");
-    glUniform1i(screen_loc, 0);
-    glUniform1i(grass_block_loc, 1);
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, frame_buffers[0].second);
-    glActiveTexture(GL_TEXTURE1);
-    glBindTexture(GL_TEXTURE_2D, query_texture("grass_block_top").get_id());
-    gl_has_errors();
-    glDrawElements(GL_TRIANGLES, screen_ibo.size(), GL_UNSIGNED_SHORT, nullptr);
-
-    std::swap(frame_buffers[0], frame_buffers.back());
+    // Right now we don't have any post processing logic
+    return;
 }
 
 // Composite Layers to Screen
@@ -258,4 +225,71 @@ Texture& RenderSystem::query_texture(const std::string& sprite_name) {
         return textures.at("error");
     }
     return textures.at(sprite_name);
+}
+
+GLuint RenderSystem::pre_render_map(const Texture& map) {
+    int map_width = (int)map.get_width(), map_height = (int)map.get_height();
+    // Make use of the backup frame buffer for rendering textures to map
+    glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
+
+    // Bind the frame buffer to our own rendered texture
+    GLuint world_texture_id;
+    glGenTextures(1, &world_texture_id);
+    glBindTexture(GL_TEXTURE_2D, world_texture_id);
+    // Set size equal to our map size
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, map_width, map_height, 0, GL_RGBA,
+                 GL_UNSIGNED_BYTE, nullptr);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    // Bind the texture to the frame buffer to render to our own target
+    glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, world_texture_id,
+                         0);
+    gl_has_errors();
+
+    // Render with map shader
+    // Initialize our frame buffer
+    glViewport(0, 0, map_width, map_height);
+    glClearColor(1.f, 1.f, 1.f, 1.f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glDisable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    // Reuse the screen vertices
+    glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
+    auto program = shaders.at("map");
+    glUseProgram(program);
+
+    // Bind vertices
+    GLint in_position_loc = glGetAttribLocation(program, "inPosition");
+    glEnableVertexAttribArray(in_position_loc);
+    glVertexAttribPointer(in_position_loc, 2, GL_FLOAT, GL_FALSE,
+                          sizeof(ScreenVertex), nullptr);
+
+    // Bind uniforms
+    GLint grass_color_loc = glGetUniformLocation(program, "grassTileColor");
+    assert(grass_color_loc >= 0);
+    glUniform3fv(grass_color_loc, 1,
+                 value_ptr(tile_list[(int)Tile_Types::GRASS].color / 255.f));
+    GLint map_loc = glGetUniformLocation(program, "mapTexture");
+    GLint grass_block_loc = glGetUniformLocation(program, "grassTexture");
+    glUniform1i(map_loc, 0);
+    glUniform1i(grass_block_loc, 1);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, map.get_id());
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, query_texture("grass_block_top").get_id());
+    gl_has_errors();
+
+    // Render textured map
+    glDrawElements(GL_TRIANGLES, screen_ibo.size(), GL_UNSIGNED_SHORT, nullptr);
+
+    // Restore the frame buffer texture to the original one
+    glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                         frame_buffers.back().second, 0);
+
+    // For now, let's set the "island.png" texture to the new texture
+    textures["island"].set_id(world_texture_id);
+    return world_texture_id;
 }

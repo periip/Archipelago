@@ -187,4 +187,11 @@ public:
      * @return Texture&
      */
     Texture& query_texture(const std::string& sprite_name);
+    /**
+     * @brief Attach texture according to the pixel color of the map
+     *
+     * @param map
+     * @return GLuint The returned textured map ID
+     */
+    GLuint pre_render_map(const Texture& map);
 };

@@ -27,6 +27,9 @@ void RenderSystem::gl_has_errors() {
             case GL_INVALID_FRAMEBUFFER_OPERATION:
                 error_str = "INVALID_FRAMEBUFFER_OPERATION";
                 break;
+            default:
+                error_str = "UNKNOWN_ERROR";
+                break;
         }
 
         logger.fatal(format("OpenGL: %s", error_str));
@@ -119,10 +122,10 @@ void RenderSystem::gl_create_layer_buffers() {
         GLuint fbo_texture;
         glGenTextures(1, &fbo_texture);
         glBindTexture(GL_TEXTURE_2D, fbo_texture);
+        // Creates a texture to store the layer's
+        // rendered output (Same size as window)
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA,
-                     GL_UNSIGNED_BYTE,
-                     0);  // Creates a texture to store the layer's rendered
-                          // output (Same size as window)
+                     GL_UNSIGNED_BYTE, nullptr);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glFramebufferTexture(

@@ -1,15 +1,12 @@
 #include <chrono>
-#include <iostream>
 
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/ecs/ecs.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/format.hpp"
-#include "core/image.hpp"
 #include "core/logger.hpp"
 #include "core/map.hpp"
-#include "core/player.hpp"
 #include "systems/systems.hpp"
 
 int main() {
@@ -37,7 +34,7 @@ int main() {
     PlayerControlSystem::get_instance()->initialize(0);
     ProximitySystem::get_instance()->initialize(0);
     DemoSystem::get_instance()->initialize(0);
-    Map::get_instance();
+    Map::get_instance()->initialize();
 
     logger.info("All systems initialized, entering main loop");
 
