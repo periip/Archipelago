@@ -1,5 +1,6 @@
 #include "inventory_window.hpp"
 
+#include "core/player.hpp"
 #include "imgui.h"
 
 namespace {
@@ -9,31 +10,12 @@ const ImVec4 tools_header_color = ImVec4(0.5f, 0.8f, 1.0f, 1.0f);
 
 void InventoryWindow::initialize() {
     logger = Logger("InventoryWindow", LoggerCategory::Render);
-
-    // TODO: Fetch from the inventory system backend
-    resources = {
-        {"Wood", 12, ""},
-        {"Stone", 8, ""},
-        {"Iron", 3, ""},
-        {"Berry", 6, ""},
-        {"Fiber", 2, ""},
-        {"Coconut", 1, ""},
-        {"Coal", 4, ""},
-        {"Unobtainium", 0, "(hmmmm...)"},
-        {"Suspicious goo", 88, ""},
-        {"Weird paper", 1, ""},
-        {"Wolve skin", 6, ""},
-        {"Flower", 9, ""},
-    };
-
-    tools = {
-        {"Wooden Axe", "Durability: 45/100"},
-        {"Stone Pickaxe", "Durability: 78/100"},
-        {"Yeti Water bottle", "Durability: 67/100"},
-    };
 }
 
 void InventoryWindow::draw(bool& open) {
+    resources = get_resources();
+    tools = get_tools();
+
     ImGui::Begin("Inventory", &open);
     ImGui::Text("This is the Inventory window!");
     ImGui::Text("Press 'I' again to close");
@@ -75,10 +57,10 @@ void InventoryWindow::draw_tools() {
 
     for (const ToolItem& tool : tools) {
         if (tool.detail.empty()) {
-            ImGui::BulletText("%s", tool.name.c_str());
+            ImGui::BulletText("%.*s", tool.name.size(), tool.name.data());
         } else {
-            ImGui::BulletText("%s (%s)", tool.name.c_str(),
-                              tool.detail.c_str());
+            ImGui::BulletText("%.*s (%.*s)", tool.name.size(), tool.name.data(),
+                              tool.detail.size(), tool.detail.data());
         }
     }
 
@@ -93,17 +75,58 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     ImGui::Bullet();
     ImGui::SameLine();
 
-    if (item.note.empty()) {
-        ImGui::Text("%s: %d", item.name.c_str(), item.count);
-    } else {
-        ImGui::Text("%s: %d%s", item.name.c_str(), item.count,
-                    item.note.c_str());
+    ImGui::Text("%.*s: %d", static_cast<int>(item.name.size()),
+                item.name.data(), item.count);
+    if (!item.tooltip.empty() && ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("%.*s", static_cast<int>(item.tooltip.size()),
+                          item.tooltip.data());
     }
 
-    ImGui::TableSetColumnIndex(1);
-    if (ImGui::SmallButton("Drop")) {
-        logger.info("Drop " + item.name + " button clicked!");
-    }
+    // TODO: Add drop functionality and re-enable this button
+    // ImGui::TableSetColumnIndex(1);
+    //  if (ImGui::SmallButton("Drop")) {
+    //      logger.info(std::string("Drop ") + std::string(item.name) +
+    //                  " button clicked!");
+    //  }
 
     ImGui::PopID();
+}
+
+std::vector<InventoryWindow::ResourceItem> InventoryWindow::get_resources() {
+    const auto& items = g_player.inventory().items;
+    std::vector<ResourceItem> out;
+    out.reserve(items.size());
+
+    for (const auto& [item_type, amount] : items) {
+        const ItemDefinition& item_definition = item_definitions[item_type];
+        if (item_definition.is_equipable) {
+            continue;
+        }
+
+        out.push_back(ResourceItem{
+            .name = item_definition.clean_name,
+            .count = amount,
+            .tooltip = item_definition.tooltip,
+        });
+    }
+
+    return out;
+}
+
+std::vector<InventoryWindow::ToolItem> InventoryWindow::get_tools() {
+    const auto& items = g_player.inventory().items;
+    std::vector<ToolItem> out;
+    out.reserve(items.size());
+
+    for (const auto& [item_type, amount] : items) {
+        const ItemDefinition& item_definition = item_definitions[item_type];
+        if (!item_definition.is_equipable) {
+            continue;
+        }
+
+        out.push_back(ToolItem{.name = item_definition.clean_name,
+                               .detail = item_definition.tooltip});
+    }
+
+    return out;
 }

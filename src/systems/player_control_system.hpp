@@ -10,7 +10,7 @@
 class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     friend class Singleton<PlayerControlSystem>;
 
-    static constexpr float MOTION_STEP_AMOUNT = 50.f;
+    static constexpr float MOTION_STEP_AMOUNT = 10.f;
     int key_listener_id = -1;
     int mouse_button_listener_id = -1;
     bool forward = false;
@@ -19,6 +19,7 @@ class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     bool right = false;
     bool attack = false;
     bool interact = false;
+    bool can_pickup = true;
 
 protected:
     Logger logger;
@@ -49,9 +50,9 @@ public:
     void on_click(int button, int action, int);
 
 private:
-    void handle_movement() const;
-    void handle_attack() const;
-    void handle_interact() const;
+    void handle_movement();
+    void handle_attack();
+    void handle_interact();
 
     bool is_left();
     bool is_right();

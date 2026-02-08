@@ -1,5 +1,7 @@
 #include "crafting_window.hpp"
 
+#include "core/ecs/item_definitions.hpp"
+#include "core/player.hpp"
 #include "imgui.h"
 
 namespace {
@@ -11,11 +13,15 @@ const ImVec4 requirement_missing_color = ImVec4(0.9f, 0.4f, 0.4f, 1.0f);
 void CraftingWindow::initialize() {
     logger = Logger("CraftingWindow", LoggerCategory::Render);
 
-    // TODO: Fetch from crafting system backend
-    recipes = {
-        {"Wooden Axe", {{"Wood", 5, 5}}},
-        {"Stone Pickaxe", {{"Wood", 3, 5}, {"Stone", 10, 8}}},
-    };
+    recipes.reserve(MAX_ITEMS);
+    for (int i = 0; i < MAX_ITEMS; ++i) {
+        if (item_definitions[i].recipe.empty()) {
+            continue;
+        }
+        recipes.push_back(Recipe{.type = static_cast<ItemType>(i),
+                                 .name = item_definitions[i].clean_name,
+                                 .requirements = &item_definitions[i].recipe});
+    }
 }
 
 void CraftingWindow::draw(bool& draw) {
@@ -29,57 +35,92 @@ void CraftingWindow::draw(bool& draw) {
 }
 
 void CraftingWindow::draw_recipes() {
-    for (size_t i = 0; i < recipes.size(); ++i) {
-        if (i > 0) {
+    ImGui::TextUnformatted("Craftable");
+    ImGui::Separator();
+    int id = 0;
+    bool any_craftable = false;
+    for (const Recipe& recipe : recipes) {
+        if (!g_player.can_craft(recipe.type)) {
+            continue;
+        }
+        if (any_craftable) {
             ImGui::Spacing();
             ImGui::Separator();
         }
-        draw_recipe(recipes[i], static_cast<int>(i));
+        draw_recipe(recipe, id++);
+        any_craftable = true;
+    }
+    if (!any_craftable) {
+        ImGui::TextDisabled("No recipes are currently craftable.");
+    }
+
+    ImGui::Spacing();
+    ImGui::Spacing();
+
+    ImGui::TextUnformatted("Missing Resources");
+    ImGui::Separator();
+    bool any_missing = false;
+    for (const Recipe& recipe : recipes) {
+        if (g_player.can_craft(recipe.type)) {
+            continue;
+        }
+        if (any_missing) {
+            ImGui::Spacing();
+            ImGui::Separator();
+        }
+        draw_recipe(recipe, id++);
+        any_missing = true;
+    }
+    if (!any_missing) {
+        ImGui::TextDisabled("All recipes are craftable.");
     }
 }
 
 void CraftingWindow::draw_recipe(const Recipe& recipe, int id) {
     ImGui::PushID(id);
 
-    ImGui::TextUnformatted(recipe.name.c_str());
+    ImGui::TextUnformatted(recipe.name.data(),
+                           recipe.name.data() + recipe.name.size());
     ImGui::Indent();
     ImGui::TextColored(requirements_header_color, "Requires:");
 
-    for (const Requirement& requirement : recipe.requirements) {
+    for (const CraftingEntry& requirement : *recipe.requirements) {
         draw_requirement(requirement);
     }
 
-    const bool can_craft_recipe = can_craft(recipe);
-    const char* suffix = can_craft_recipe ? "!" : " (Not enough resources)";
-    const std::string button_label = "Craft " + recipe.name + suffix;
-
-    ImGui::BeginDisabled(!can_craft_recipe);
-    if (ImGui::Button(button_label.c_str())) {
-        logger.info("Crafting " + recipe.name + "!");
+    if (g_player.can_craft(recipe.type)) {
+        if (ImGui::Button("Craft")) {
+            logger.info(std::string("Crafting ") + std::string(recipe.name) +
+                        "!");
+            g_player.craft_item(recipe.type);
+        }
     }
-    ImGui::EndDisabled();
 
     ImGui::Unindent();
 
     ImGui::PopID();
 }
 
-void CraftingWindow::draw_requirement(const Requirement& requirement) {
-    const bool has_enough = requirement.have >= requirement.need;
+void CraftingWindow::draw_requirement(const CraftingEntry& requirement) {
+    const auto& inventory_items = g_player.inventory().items;
+    const ItemType required_type = requirement.first;
+    const int required_amount = requirement.second;
+    int current_amount = 0;
+
+    if (const auto it = inventory_items.find(required_type);
+        it != inventory_items.end()) {
+        current_amount = it->second;
+    }
+
+    const bool has_enough = current_amount >= required_amount;
     const ImVec4 color =
         has_enough ? requirement_ok_color : requirement_missing_color;
+    const std::string_view requirement_name =
+        item_definitions[required_type].clean_name;
 
     ImGui::Bullet();
     ImGui::SameLine();
-    ImGui::TextColored(color, "%s x%d/%d", requirement.name.c_str(),
-                       requirement.have, requirement.need);
-}
-
-bool CraftingWindow::can_craft(const Recipe& recipe) const {
-    for (const Requirement& requirement : recipe.requirements) {
-        if (requirement.have < requirement.need) {
-            return false;
-        }
-    }
-    return true;
+    ImGui::TextColored(
+        color, "%.*s x%d/%d", static_cast<int>(requirement_name.size()),
+        requirement_name.data(), current_amount, required_amount);
 }

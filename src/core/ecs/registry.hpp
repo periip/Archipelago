@@ -5,6 +5,7 @@
 #include "core/format.hpp"
 #include "core/logger.hpp"
 #include "ecs.hpp"
+#include "render/texture.hpp"
 
 class ECSRegistry {
     // callbacks to remove a particular or all entities in the system
@@ -27,10 +28,14 @@ public:
     ComponentContainer<DebugComponent> debugComponents;
     ComponentContainer<Projectile> projectiles;
     ComponentContainer<Item> items;
-    ComponentContainer<Collectable> collectables;
     ComponentContainer<Eatable> eatables;
     ComponentContainer<Texture> textures;
     ComponentContainer<Tween> tweens;
+    ComponentContainer<Inventory> inventories;
+
+    // Prevent copying of ECSRegistry to prevent dangling pointers
+    ECSRegistry(const ECSRegistry&) = delete;
+    ECSRegistry& operator=(const ECSRegistry&) = delete;
 
     // constructor that adds all containers for looping over them
     ECSRegistry() {
@@ -49,10 +54,10 @@ public:
         registry_list.push_back(&debugComponents);
         registry_list.push_back(&projectiles);
         registry_list.push_back(&items);
-        registry_list.push_back(&collectables);
         registry_list.push_back(&eatables);
         registry_list.push_back(&textures);
         registry_list.push_back(&tweens);
+        registry_list.push_back(&inventories);
     }
 
     void clear_all_components() {
