@@ -12,7 +12,7 @@ public:
     void init();
 
     // updates day time and calls newDay() when required and updates tides
-    void update(float elapsed_ms);
+    void update(float step);
 
     // called when a new day starts, chooses random weather for the day
     void newDay();
