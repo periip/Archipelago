@@ -18,7 +18,18 @@ class GlobalPlayer {
 public:
     Entity entity();
     Motion& motion() const;
+    /**
+     * @brief Get the view matrix based on the position of the player.
+     *
+     * @return mat4 The view matrix
+     */
     mat4 get_view_matrix();
+    /**
+     * @brief Get the orthgraphic camera matrix based on the aspect ratio
+     *
+     * @param aspect_ratio
+     * @return mat4 The projection matrix
+     */
     mat4 get_projection_matrix(float aspect_ratio);
 
     void initialize();

@@ -29,13 +29,18 @@ Motion& GlobalPlayer::motion() const {
 }
 
 mat4 GlobalPlayer::get_view_matrix() {
+    // Get player position
     auto& self_motion = motion();
     mat4 camera = mat4(1.f);
+
+    // Translate to player position (set player position as origin)
     camera = translate(camera, -vec3(self_motion.position, 0.f));
     return camera;
 }
 
 mat4 GlobalPlayer::get_projection_matrix(float aspect_ratio) {
+    // First determine the left and right boundary (since the fov is set as
+    // horizontal), then calculate vertical bound using the aspect ratio
     return ortho(_hfov / -2.f, _hfov / 2.f, _hfov / aspect_ratio / -2.f,
                  _hfov / aspect_ratio / 2.f);
 }
