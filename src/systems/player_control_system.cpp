@@ -40,64 +40,71 @@ void PlayerControlSystem::step(float dt) {
     handle_interact();
 }
 
-void PlayerControlSystem::handle_movement() const {
+void PlayerControlSystem::handle_movement() {
     auto& motion = g_player.motion();
     vec2& velocity = motion.velocity;
 
-    if (forward) {
-        velocity.y = std::min(GlobalPlayer::MAX_VELOCITY,
-                              velocity.y + MOTION_STEP_AMOUNT);
-    }
-    if (backward) {
-        velocity.y = std::max(-GlobalPlayer::MAX_VELOCITY,
-                              velocity.y - MOTION_STEP_AMOUNT);
-    }
-    if (right) {
-        velocity.x = std::min(GlobalPlayer::MAX_VELOCITY,
-                              velocity.x + MOTION_STEP_AMOUNT);
-    }
-    if (left) {
-        velocity.x = std::max(-GlobalPlayer::MAX_VELOCITY,
-                              velocity.x - MOTION_STEP_AMOUNT);
+    // Calculate the direction based on the 4 direction information
+    vec2 direction((float)right + (float)left * -1.f,
+                   (float)forward + (float)backward * -1.f);
+    direction = normalize(direction);
+
+    // Calculate max and step velocity based on the unit vector
+    vec2 max_velocity = GlobalPlayer::MAX_VELOCITY * direction;
+    vec2 step_velocity = MOTION_STEP_AMOUNT * direction;
+
+    // Update velocity with clamping
+    velocity.x =
+        clamp(velocity.x + step_velocity.x, -max_velocity.x, max_velocity.x);
+    velocity.y =
+        clamp(velocity.y + step_velocity.y, -max_velocity.y, max_velocity.y);
+
+    // Only triggers if both of them are zero or one
+    if (!(forward ^ backward)) {
+        // Multiply direction with speed -> direction
+        velocity.y =
+            sign(velocity.y) * min(0.f, (abs(velocity.y) - step_velocity.y));
     }
 
-    // Return the player to still in the y direction when they are not inputting
-    // forward or backwards
-    if (!forward && !backward) {
-        if (velocity.y > 0.f) {
-            velocity.y = std::max(0.f, velocity.y - MOTION_STEP_AMOUNT);
-        } else {
-            velocity.y = std::min(0.f, velocity.y + MOTION_STEP_AMOUNT);
-        }
-    }
-
-    if (!right && !left) {
-        if (velocity.x > 0.f) {
-            velocity.x = std::max(0.f, velocity.x - MOTION_STEP_AMOUNT);
-        } else {
-            velocity.x = std::min(0.f, velocity.x + MOTION_STEP_AMOUNT);
-        }
+    // Same as above
+    if (!(left ^ right)) {
+        velocity.x =
+            sign(velocity.x) * min(0.f, (abs(velocity.x) - step_velocity.x));
     }
 }
 
-void PlayerControlSystem::handle_attack() const {
+void PlayerControlSystem::handle_attack() {
     if (!attack) {
         return;
     }
 }
 
-void PlayerControlSystem::handle_interact() const {
-    if (!interact) {
+void PlayerControlSystem::handle_interact() {
+    if (!interact || !can_pickup) {
         return;
     }
 
-    for (int i = 0; i < registry.interactables.components.size(); i++) {
+    for (int i = 0; i < registry.interactables.components.size(); ++i) {
         auto& [nearby] = registry.interactables.components[i];
         if (!nearby) {
             continue;
         }
-        const Entity& entity = registry.interactables.entities[i];
-        // TODO: Interact with the entity.
+
+        Entity entity = registry.interactables.entities[i];
+
+        if (registry.items.has(entity)) {
+            auto& [type] = registry.items.get(entity);
+            if (g_player.add_items(type, 1)) {
+                const auto& item = item_definitions[type];
+                logger.info(format("Player picked up item: %.*s",
+                                   static_cast<int>(item.clean_name.size()),
+                                   item.clean_name.data()));
+                // Remove the picked up entity
+                registry.remove_all_components_of(entity);
+                can_pickup = false;
+                break;
+            }
+        }
     }
 }
 
@@ -126,6 +133,9 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             break;
         case GLFW_KEY_E:
             interact = pressed;
+            if (!pressed) {
+                can_pickup = true;  // We can only pick up one item per keypress
+            }
             logger.info(format("E key %s", pressed ? "pressed" : "released"));
         default:
             return;

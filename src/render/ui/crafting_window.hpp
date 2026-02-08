@@ -1,32 +1,26 @@
 #pragma once
 
-#include <string>
+#include <string_view>
 #include <vector>
 
+#include "core/ecs/item_definitions.hpp"
 #include "core/logger.hpp"
 #include "core/singleton.hpp"
 
 class CraftingWindow : Singleton<CraftingWindow> {
     Logger logger;
 
-    // TODO: This probably won't live here after the inventory system is created
-    struct Requirement {
-        std::string name;
-        int have = 0;
-        int need = 0;
-    };
-
     struct Recipe {
-        std::string name;
-        std::vector<Requirement> requirements;
+        ItemType type;
+        std::string_view name;
+        const std::vector<CraftingEntry>* requirements;
     };
 
     std::vector<Recipe> recipes;
 
     void draw_recipes();
     void draw_recipe(const Recipe& recipe, int id);
-    void draw_requirement(const Requirement& requirement);
-    bool can_craft(const Recipe& recipe) const;
+    void draw_requirement(const CraftingEntry& requirement);
 
 public:
     void initialize();

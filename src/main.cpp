@@ -18,7 +18,6 @@ int main() {
     logger.trace("Trace shouldn't be printed with default logging level");
 
     // Make sure the registry is initialized before the player
-    registry = ECSRegistry();
     logger.info("Hello " + std::to_string(registry.items.size()));
 
     Config config(config_path("core.json"));
