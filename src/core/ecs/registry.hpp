@@ -30,6 +30,11 @@ public:
     ComponentContainer<Texture> textures;
     ComponentContainer<Inventory> inventories;
 
+    // Prevent copying of ECSRegistry to prevent dangling pointers
+    ECSRegistry(const ECSRegistry&) = delete;
+    ECSRegistry& operator=(const ECSRegistry&) = delete;
+
+
     // constructor that adds all containers for looping over them
     ECSRegistry() {
         registry_list.push_back(&tiles);
