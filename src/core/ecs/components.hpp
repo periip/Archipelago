@@ -2,14 +2,12 @@
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <string>
-#include <unordered_map>
 #include <vector>
 
-#include "../ext/stb_image/stb_image.h"
 #include "entity.hpp"
-#include "render/layers.hpp"
-#include "render/texture.hpp"
+#include "item_definitions.hpp"
 #include "render/transform.hpp"
+
 using glm::vec2;
 using glm::vec3;
 
@@ -44,7 +42,7 @@ struct Creature {
     float attackRadius = 1.0f;
     float wanderCooldown = 0.0f;
 
-    Creature_State state = Creature_State::IDLE; 
+    Creature_State state = Creature_State::IDLE;
 };
 
 struct Player {
@@ -75,18 +73,16 @@ struct Collision {
 // for foods
 struct Eatable {};
 
-// for raw materials like woods, stones, Cannot directly be used
-struct Collectable {
-    int Type;
+// inventory holds items and amounts
+// TODO: This approach doesn't support more than one stack of any given item
+struct Inventory {
+    size_t max_stacks;
+    size_t used_stacks;
+    std::unordered_map<ItemType, int> items;
 };
 
-// tools player can directly use, or place down
 struct Item {
-    bool isCraftable;
-    bool isPlaceable;  // e.g. campfire, bed, etc.
-    int quantity;
-    std::vector<Collectable>
-        Recipe;  // list of Collectable Types needed to craft this item
+    ItemType type;
 };
 
 // All data relevant to the shape and motion of entities
@@ -161,10 +157,6 @@ enum class Creature_Types {
     SLIME = 4,
     BUTTERFLY = 5
 };
-
-
-
-enum class Collectable_Types { WOOD = 0, STONE = 1, IRON = 2, BERRY = 3 };
 
 const std::vector<Tile> tile_list = {
     {(int)Tile_Types::WATER, false, {0, 183, 239}},

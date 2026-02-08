@@ -73,24 +73,38 @@ void PlayerControlSystem::handle_movement() {
     }
 }
 
-void PlayerControlSystem::handle_attack() const {
+void PlayerControlSystem::handle_attack() {
     if (!attack) {
         return;
     }
 }
 
-void PlayerControlSystem::handle_interact() const {
-    if (!interact) {
+void PlayerControlSystem::handle_interact() {
+    if (!interact || !can_pickup) {
         return;
     }
 
-    for (int i = 0; i < registry.interactables.components.size(); i++) {
+    for (int i = 0; i < registry.interactables.components.size(); ++i) {
         auto& [nearby] = registry.interactables.components[i];
         if (!nearby) {
             continue;
         }
-        const Entity& entity = registry.interactables.entities[i];
-        // TODO: Interact with the entity.
+
+        Entity entity = registry.interactables.entities[i];
+
+        if (registry.items.has(entity)) {
+            auto& [type] = registry.items.get(entity);
+            if (g_player.add_items(type, 1)) {
+                const auto& item = item_definitions[type];
+                logger.info(format("Player picked up item: %.*s",
+                                   static_cast<int>(item.clean_name.size()),
+                                   item.clean_name.data()));
+                // Remove the picked up entity
+                registry.remove_all_components_of(entity);
+                can_pickup = false;
+                break;
+            }
+        }
     }
 }
 
@@ -119,6 +133,9 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             break;
         case GLFW_KEY_E:
             interact = pressed;
+            if (!pressed) {
+                can_pickup = true;  // We can only pick up one item per keypress
+            }
             logger.info(format("E key %s", pressed ? "pressed" : "released"));
         default:
             return;

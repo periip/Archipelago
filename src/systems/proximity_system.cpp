@@ -3,10 +3,12 @@
 #include "../core/ecs/registry.hpp"
 #include "../core/player.hpp"
 #include "core/common.hpp"
+#include "core/event.hpp"
 
 void ProximitySystem::initialize(int a_priority) {
     logger = Logger("ProximitySystem", LoggerCategory::System);
     GameSystem::initialize(a_priority);
+    logger.info("ProximitySystem listening to on_key_pressed");
     logger.info("Successfully initialized Proximity System");
 }
 
