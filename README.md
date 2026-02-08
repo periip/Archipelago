@@ -10,12 +10,12 @@ Game Name: Archipelago
 
 | Team Members  |  
 | ------------- | 
-| Perry Huang   |
-| Gurmandeep Bal  |
-| Yik Fung Cheung  |
-| Blake Tian  |
-| Peyton Belchetz  |
-| Jeanette Hu  |
+| Perry Huang (`puree32`)   |
+| Gurmandeep Bal (`gurman04`) |
+| Yik Fung Cheung (`yfcheung`) |
+| Blake Tian (`person20`) |
+| Peyton Belchetz (`belchetz`) |
+| Jeanette Hu (`hu0622`) |
 
 ### Concept and setting
 
