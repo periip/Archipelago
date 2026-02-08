@@ -106,7 +106,7 @@ void PlayerControlSystem::handle_interact() {
                 logger.info(format("Player picked up item: %.*s",
                                    static_cast<int>(item.clean_name.size()),
                                    item.clean_name.data()));
-                // Remove the picked up entity TODO: Why doesn't this remove????
+                // Remove the picked up entity
                 registry.remove_all_components_of(entity);
                 can_pickup = false;
                 break;
