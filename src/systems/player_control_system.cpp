@@ -35,8 +35,12 @@ std::string PlayerControlSystem::get_system_name() {
 }
 
 void PlayerControlSystem::step(float dt) {
+    Entity& e = g_player.entity();
     auto& motion = g_player.motion();
     vec2& velocity = motion.velocity;
+
+    /*WorldObject& wm = registry.world_objects.get(e);
+    Movement& m = registry.movings.get(e);*/
 
     if (forward) {
         velocity.y = std::min(GlobalPlayer::MAX_VELOCITY,
@@ -72,6 +76,8 @@ void PlayerControlSystem::step(float dt) {
             velocity.x = std::min(0.f, velocity.x + MOTION_STEP_AMOUNT);
         }
     }
+
+    /*m.velocity = velocity;*/
 
     if (in_attack) {
         // TODO: Player is requesting an attack

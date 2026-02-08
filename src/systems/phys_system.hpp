@@ -29,6 +29,9 @@ class PhysSystem : public GameSystem<PhysSystem> {
 
     // made public to update boundingbox for things with no motion
     void update_region(Entity& entity, BoundingBox& b);
+    
+    // made public for collision resolve
+    void recalculate_bbox(WorldObject& wm, BoundingBox& b);
 
     private:
 
@@ -38,11 +41,6 @@ class PhysSystem : public GameSystem<PhysSystem> {
         * @Brief moves entity by velocities
         */
         void move(WorldObject& wm, Movement& m, float dt);
-        
-        void recalculate_bbox(WorldObject& wm, BoundingBox& b);
-
-        // helpers
-        bool box_contained(BoundingBox& b, WorldRegion& m);
 
         void make_regions(float region_size, vec2 world_size);
 

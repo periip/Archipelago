@@ -128,9 +128,10 @@ struct WorldObject {
     vec2 size;
     float angle;
     WorldObject* previous; // previous frame information
+    float mass;
 
-    WorldObject(vec2 pos = vec2(0, 0), vec2 s = vec2(0, 0), float a = 0)
-        : position(pos), size(s), angle(a) {
+    WorldObject(vec2 pos = vec2(0, 0), vec2 s = vec2(0, 0), float a = 0, float m = 1.f)
+        : position(pos), size(s), angle(a), mass(m) {
         previous = nullptr;
     };
 };

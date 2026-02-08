@@ -7,6 +7,16 @@
 bool collision_AABB(float box_a[], float box_b[]);
 #endif
 
+#ifndef COLLISION_BOXBOX_
+#define COLLISION_BOXBOX_
+bool collision_BoxBox(BoundingBox& b, BoundingBox& b_other);
+#endif
+
+#ifndef COLLISION_BOXREGION_
+#define COLLISION_BOXREGION_
+bool collision_BoxRegion(BoundingBox& b, WorldRegion& w);
+#endif
+
 class CollisionSystem : public GameSystem<CollisionSystem> {
     int priority;
 

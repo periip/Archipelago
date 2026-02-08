@@ -40,6 +40,7 @@ int main() {
     PhysicsSystem::get_instance()->initialize(0);
     PhysSystem::get_instance()->initialize(2, 100.0f, vec2(1000.0f, 1100.0f));
     CollisionSystem::get_instance()->initialize(3);
+    CollisionResolveSystem::get_instance()->initialize(4);
     PlayerControlSystem::get_instance()->initialize(0);
     PlayerControlSystem::get_instance()->initialize(1);
     Map::get_instance();
@@ -48,31 +49,37 @@ int main() {
 
     // temporary code to add a moving entity
     Entity e = Entity();
-    WorldObject wm = {vec2(1.0, 0.0), vec2(5.0f, 5.0f), 0.0f};
-    Movement m = {vec2(10.0f, 0.0f), 0.0f};
+    WorldObject wm = {vec2(150, 100.0), vec2(38.0, 43.0), 0.0f};
+    Movement m = {vec2(0.0f, 100.0f), 0.0f};
     registry.world_objects.insert(e, wm);
     registry.movings.insert(e, m);
     PhysSystem::get_instance()->setup_box(e, wm);
     CollisionFilter& cf = registry.collision_filters.emplace(e);
     cf.layer = 1;
-    cf.collides_with = {0};
+    cf.collides_with = {0}; 
 
-    // shouldn't collide
-    Entity e_1 = Entity();
-    WorldObject wm_1 = {vec2(150.0, 0.0), vec2(50.0f, 50.0f), 0.0f};
-    Movement m_1 = {vec2(-10.0f, 0.0f), 0.0f};
-    registry.world_objects.insert(e_1, wm_1);
-    registry.movings.insert(e_1, m_1);
-    PhysSystem::get_instance()->setup_box(e_1, wm_1);
+    registry.textures.emplace(
+        e, RenderSystem::get_instance()->query_texture("green_dead"));
 
-    CollisionFilter& cf_1 = registry.collision_filters.emplace(e_1);
-    cf_1.layer = 1;
-    cf_1.collides_with = {0};
+    //// shouldn't collide
+    ///*Entity e_1 = Entity();
+    //WorldObject wm_1 = {vec2(150.0, 100.0), vec2(38.0, 43.0), 0.0f};
+    //Movement m_1 = {vec2(-50.0f, 0.0f), 0.0f};
+    //registry.world_objects.insert(e_1, wm_1);
+    //registry.movings.insert(e_1, m_1);
+    //PhysSystem::get_instance()->setup_box(e_1, wm_1);
+
+    //CollisionFilter& cf_1 = registry.collision_filters.emplace(e_1);
+    //cf_1.layer = 1;
+    //cf_1.collides_with = {0};
+
+    //registry.textures.emplace(
+    //    e_1, RenderSystem::get_instance()->query_texture("green_dead"));*/
 
     // should collide
     Entity e_2 = Entity();
-    WorldObject wm_2 = {vec2(250.0, 0.0), vec2(50.0f, 50.0f), 0.0f};
-    Movement m_2 = {vec2(-10.0f, 0.0f), 0.0f};
+    WorldObject wm_2 = {vec2(150, 300.0), vec2(38.0/2, 43.0/2), 0.0f, 1.0f};
+    Movement m_2 = {vec2(0.0f, -200.0f), 0.0f};
     registry.world_objects.insert(e_2, wm_2);
     registry.movings.insert(e_2, m_2);
     PhysSystem::get_instance()->setup_box(e_2, wm_2);
@@ -80,6 +87,14 @@ int main() {
     CollisionFilter& cf_2 = registry.collision_filters.emplace(e_2);
     cf_2.layer = 0;
     cf_2.collides_with = {1};
+
+    registry.textures.emplace(
+        e_2, RenderSystem::get_instance()->query_texture("green_dead"));
+
+    // legacy code
+    registry.motions.emplace(e);
+    //registry.motions.emplace(e_1);
+    registry.motions.emplace(e_2);
 
     auto pt = std::chrono::high_resolution_clock::now();
     while (!glfwWindowShouldClose(RenderSystem::get_instance()->get_window())) {

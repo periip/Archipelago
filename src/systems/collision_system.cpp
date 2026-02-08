@@ -24,17 +24,29 @@ bool collision_AABB(float box_a[], float box_b[]) {
     float right_a = box_a[3];
     float right_b = box_b[3];
 
-    return ((left_a <= right_b && right_a >= left_b) &&
-            (top_a >= bot_b && bot_a <= top_b));
+    return ((left_a < right_b && right_a > left_b) &&
+            (top_a > bot_b && bot_a < top_b));
 }
 
-bool collision_AABB_Point(vec2 point, float box_b[]) {
+// specific AABB for box-box collision
+bool collision_BoxBox(BoundingBox& b, BoundingBox& b_other) {
+    float box_a[] = {b.top, b.bottom, b.left, b.right};
+    float box_b[] = {b_other.top, b_other.bottom, b_other.left, b_other.right};
 
+    return collision_AABB(box_a, box_b);
+}
+
+// specific AABB for box-region collision
+bool collision_BoxRegion(BoundingBox& b, WorldRegion& w) {
+    float box_a[] = {b.top, b.bottom, b.left, b.right};
+    float box_b[] = {w.top, w.bottom, w.left, w.right};
+
+    return collision_AABB(box_a, box_b);
 }
 
 float CollisionSystem::get_depth(WorldObject& wm_1, WorldObject& wm_2) {
-    float diffy = wm_1.position.y - wm_2.position.y;
-    float diffx = wm_1.position.x - wm_2.position.x;
+    float diffy = wm_1.previous->position.y - wm_2.previous->position.y;
+    float diffx = wm_1.previous->position.x - wm_2.previous->position.x;
 
     return diffy*diffy + diffx*diffx;
 }
@@ -83,19 +95,21 @@ void CollisionSystem::region_collisions(WorldRegion& region) {
 
                     float depth = get_depth(wm_1, wm_2);
 
-                    Collision& c = Collision{};
+                    Collision* c = &Collision{};
                     if (registry.collisions.has(e)) {
-                        c = registry.collisions.get(e);
+                        c = &registry.collisions.get(e);
                     } else {
-                        c = registry.collisions.emplace(e);
+                        c = &registry.collisions.emplace(e);
                     }
 
                     /*logger.info(format("logged collision @%f", depth));*/
 
-                    c.collided_with[depth] = e_other;
-                    if (depth > c.current_depth) {
-                        c.current_depth = depth;
+                    c->collided_with[depth] = e_other;
+                    if (depth > c->current_depth) {
+                        c->current_depth = depth;
                     }
+
+                    /*logger.info(format("Collision map size: %d", c.collided_with.size()));*/
                 }
             }
         }

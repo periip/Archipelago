@@ -74,23 +74,9 @@ void PhysSystem::recalculate_bbox(WorldObject& wm, BoundingBox& b) {
     b.left = center.x - size_x;
     b.right = center.x + size_x;
 
-    //logger.info(format("%f", center.x + size_x));
-    //logger.info(format("Recalculated box to: %f %f %f %f", b.top, b.bottom, b.left, b.right));
+    /*logger.info(format("%f", center.x + size_x));*/
+    /*logger.info(format("Recalculated box to: (top)%f (down)%f (left)%f (right)%f", b.top, b.bottom, b.left, b.right));*/
 }
-
-bool PhysSystem::box_contained(BoundingBox& b, WorldRegion& w) {
-    float box_a[] = {b.top, b.bottom, b.left, b.right};
-    float box_b[] = {w.top, w.bottom, w.left, w.right};
-
-    //logger.info(format("Dimensions of box: %f %f %f %f", box_a[0], box_a[1],
-    //                   box_a[2], box_a[3]));
-
-    //logger.info(format("Dimensions of regions: %f %f %f %f", box_b[0], box_b[1],
-    //                   box_b[2], box_b[3]));
-
-    return collision_AABB(box_a, box_b);
-}
-
 /*
     This is currently a very expensive operation and i'm not sure
     how to first filter for only adjacent world regions cheaply
@@ -103,7 +89,7 @@ void PhysSystem::update_region(Entity& e, BoundingBox& b) {
     };
 
     for (WorldRegion& w : regions.components) {
-        bool contained = box_contained(b, w);
+        bool contained = collision_BoxRegion(b, w);
         /*if (contains == true) {
             logger.info(format("region %u overlap detected", w.region_id)); 
         }*/
@@ -156,6 +142,11 @@ void PhysSystem::step(float dt) {
                            wm.position.y));*/
 
         move(wm, m, dt);
+
+        // legacy code
+        Motion& motion = registry.motions.get(e);
+        motion.position = wm.position;
+        motion.scale = vec2(wm.size.x / 38.0f, wm.size.y / 43.0);
 
         /*logger.info(format("Moving entity %d to pos=(%f, %f)", e.id(),
                            wm.position.x, wm.position.y));*/
