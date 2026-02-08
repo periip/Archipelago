@@ -5,6 +5,7 @@
 #include "core/format.hpp"
 #include "core/glad.hpp"
 #include "core/player.hpp"
+#include "render_system.hpp"
 
 void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::on_key);
@@ -70,6 +71,57 @@ void PlayerControlSystem::handle_movement() {
     if (!(left ^ right)) {
         velocity.x =
             sign(velocity.x) * min(0.f, (abs(velocity.x) - step_velocity.x));
+    }
+
+    // Create the hell switch case for temporary texture swapping
+    int walk_state = (forward << 3) | (backward << 2) | (left << 1) | right;
+    const int FORWARD = 8, BACKWARD = 4, LEFT = 2, RIGHT = 1;
+    auto& texture = registry.textures.get(g_player.entity());
+    switch (walk_state) {
+        case FORWARD:
+            texture.set_id(RenderSystem::get_instance()
+                               ->query_texture("character/character_forward")
+                               .get_id());
+            break;
+        case FORWARD | LEFT:
+            texture.set_id(
+                RenderSystem::get_instance()
+                    ->query_texture("character/character_forward_left")
+                    .get_id());
+            break;
+        case FORWARD | RIGHT:
+            texture.set_id(
+                RenderSystem::get_instance()
+                    ->query_texture("character/character_forward_right")
+                    .get_id());
+            break;
+        case BACKWARD | LEFT:
+            texture.set_id(
+                RenderSystem::get_instance()
+                    ->query_texture("character/character_backward_left")
+                    .get_id());
+            break;
+        case BACKWARD | RIGHT:
+            texture.set_id(
+                RenderSystem::get_instance()
+                    ->query_texture("character/character_backward_right")
+                    .get_id());
+            break;
+        case LEFT:
+            texture.set_id(RenderSystem::get_instance()
+                               ->query_texture("character/character_left")
+                               .get_id());
+            break;
+        case RIGHT:
+            texture.set_id(RenderSystem::get_instance()
+                               ->query_texture("character/character_right")
+                               .get_id());
+            break;
+        case BACKWARD:
+            texture.set_id(RenderSystem::get_instance()
+                               ->query_texture("character/character_backward")
+                               .get_id());
+            break;
     }
 }
 
