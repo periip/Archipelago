@@ -271,7 +271,7 @@ GLuint RenderSystem::pre_render_map(const Texture& map) {
     GLint grass_color_loc = glGetUniformLocation(program, "grassTileColor");
     assert(grass_color_loc >= 0);
     glUniform3fv(grass_color_loc, 1,
-                 value_ptr(tile_list[(int)Tile_Types::GRASS].color / 255.f));
+                 value_ptr(tile_list[(int)TileType::GRASS].color / 255.f));
     GLint map_loc = glGetUniformLocation(program, "mapTexture");
     GLint grass_block_loc = glGetUniformLocation(program, "grassTexture");
     glUniform1i(map_loc, 0);

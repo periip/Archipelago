@@ -32,7 +32,7 @@ enum class Creature_State {
 struct Creature {
     int Type;
     vec2 position = {0, 0};
-    vec2 targetPosition = {0,0};
+    vec2 targetPosition = {0, 0};
 
     int health;
     float speed;
@@ -139,7 +139,7 @@ struct Mesh {
     std::vector<uint16_t> vertex_indices;
 };
 
-enum class Tile_Types {
+enum class TileType {
     WATER = 0,
     GRASS = 1,
     SNOW = 2,
@@ -159,6 +159,6 @@ enum class Creature_Types {
 };
 
 const std::vector<Tile> tile_list = {
-    {(int)Tile_Types::WATER, false, {0, 183, 239}},
-    {(int)Tile_Types::GRASS, true, {34, 177, 76}},
+    {(int)TileType::WATER, false, {0, 183, 239}},
+    {(int)TileType::GRASS, true, {34, 177, 76}},
 };
