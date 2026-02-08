@@ -10,7 +10,7 @@
 class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     friend class Singleton<PlayerControlSystem>;
 
-    static constexpr float MOTION_STEP_AMOUNT = 15.f;
+    static constexpr float MOTION_STEP_AMOUNT = 20.f;
     int key_listener_id = -1;
     int mouse_button_listener_id = -1;
     bool forward = false;
