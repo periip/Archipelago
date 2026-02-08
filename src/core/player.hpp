@@ -17,7 +17,6 @@ class GlobalPlayer {
 
 public:
     Entity entity();
-    Motion& motion() const;
     /**
      * @brief Get the view matrix based on the position of the player.
      *
