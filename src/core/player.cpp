@@ -42,7 +42,7 @@ mat4 GlobalPlayer::get_projection_matrix(float aspect_ratio) {
     // First determine the left and right boundary (since the fov is set as
     // horizontal), then calculate vertical bound using the aspect ratio
     return ortho(_hfov / -2.f, _hfov / 2.f, _hfov / aspect_ratio / -2.f,
-                 _hfov / aspect_ratio / 2.f);
+                 _hfov / aspect_ratio / 2.f, (float)-1e9, (float)1e9);
 }
 
 GlobalPlayer g_player;
