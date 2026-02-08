@@ -32,7 +32,7 @@ void PhysSystem::make_regions(float region_size, vec2 world_size) {
 
 void PhysSystem::initialize(int a_priority, float a_region_size, vec2 world_size) {
     // region_size = a_region_size;
-    logger = Logger("Physics System");
+    logger = Logger("Physics System", LoggerCategory::System);
 
     logger.info("Creating world regions");
     make_regions(a_region_size, world_size);
