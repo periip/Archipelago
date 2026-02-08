@@ -8,7 +8,7 @@
 
 constexpr size_t MAX_STACK = 64;
 
-enum ItemType { TWIG, PEBBLE, WOODEN_AXE, MAX_ITEMS };
+enum ItemType { TWIG, PEBBLE, LOG, WOODEN_AXE, MAX_ITEMS };
 
 // The item required and the quantity required
 typedef std::pair<ItemType, int> CraftingEntry;
@@ -49,6 +49,13 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         .is_placeable = true,
         .is_equipable = false,
         .tooltip = "A little rock, it glistens in the sunlight."
+    };
+    
+    items[LOG] = ItemDefinition {
+        .clean_name = "Log",
+        .is_placeable = false,
+        .is_equipable = false,
+        .tooltip = "A sturdy, firm log, cut from the tree."
     };
 
     // ================ Tools =============== //

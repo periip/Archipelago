@@ -1,5 +1,6 @@
 #include "demo_system.hpp"
 
+#include "core/ecs/item_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "core/player.hpp"
@@ -42,6 +43,18 @@ void DemoSystem::spawn() {
         registry.textures.emplace(
             pebble, RenderSystem::get_instance()->query_texture(
                         std::string("pebble") + (i % 2 == 0 ? "" : "_2")));
+    }
+    // Spawn 100 trees
+    for (int i = 0; i < 200; i++) {
+        auto loc = grass_tiles[Randomizer::get_random_int(
+            0, (int)grass_tiles.size() - 1)];
+        const auto tree = Entity();
+        registry.interactables.emplace(tree, std::vector<ItemType>{WOODEN_AXE});
+        registry.items.insert(tree, {LOG});
+        registry.motions.insert(tree, {vec2(loc)});
+        registry.textures.emplace(
+            tree,
+            RenderSystem::get_instance()->query_texture(std::string("tree")));
     }
 }
 

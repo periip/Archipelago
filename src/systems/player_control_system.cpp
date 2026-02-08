@@ -144,7 +144,7 @@ void PlayerControlSystem::handle_interact() {
     std::optional<Entity> nearest_entity;
     float nearest_distance = std::numeric_limits<float>::max();
     for (int i = 0; i < registry.interactables.components.size(); ++i) {
-        auto& [nearby] = registry.interactables.components[i];
+        auto& [nearby, requisites] = registry.interactables.components[i];
         if (!nearby) {
             continue;
         }
@@ -157,8 +157,15 @@ void PlayerControlSystem::handle_interact() {
             float distance =
                 Math::edist2(g_player.motion().position, item_motion.position);
             if (distance < nearest_distance) {
-                nearest_distance = distance;
-                nearest_entity = entity;
+                // Check requisites
+                bool ok = true;
+                for (auto req : requisites) {
+                    ok &= g_player.inventory().items.count(req);
+                }
+                if (ok) {
+                    nearest_distance = distance;
+                    nearest_entity = entity;
+                }
             }
         }
     }

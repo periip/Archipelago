@@ -56,6 +56,10 @@ struct Deadly {};
 // Entities that can be interacted with by the player
 struct Interactable {
     bool nearby;
+    std::vector<ItemType> requisites;
+
+    Interactable(const std::vector<ItemType>& requisites = {})
+        : nearby(false), requisites(requisites) {}
 };
 
 struct Placeable {};
