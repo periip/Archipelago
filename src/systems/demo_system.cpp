@@ -17,21 +17,21 @@ void DemoSystem::initialize(const int a_priority) {
 }
 
 void DemoSystem::spawn() {
-    const auto twig = Entity();
-    registry.interactables.emplace(twig);
-    registry.items.insert(twig, {TWIG});
-    registry.motions.insert(twig, {{400, 360}});
-    registry.textures.emplace(
-        twig, RenderSystem::get_instance()->query_texture("twig"));
-
-    const auto pebble = Entity();
-    registry.interactables.emplace(pebble);
-    registry.items.insert(pebble, {PEBBLE});
-    registry.motions.insert(pebble, {{320, 360}});
-    registry.textures.emplace(
-        pebble, RenderSystem::get_instance()->query_texture("pebble"));
-
     auto& grass_tiles = Map::get_instance()->get_all_tiles(TileType::GRASS);
+    // Spawn 200 twigs
+    for (int i = 0; i < 200; i++) {
+        auto loc = grass_tiles[Randomizer::get_random_int(
+            0, (int)grass_tiles.size() - 1)];
+        const auto twig = Entity();
+        registry.interactables.emplace(twig);
+        registry.items.insert(twig, {TWIG});
+        registry.motions.insert(
+            twig, {vec2(loc), Randomizer::get_random_float(0.f, 360.f)});
+        registry.textures.emplace(
+            twig, RenderSystem::get_instance()->query_texture(
+                      std::string("twig") + (i % 2 == 0 ? "" : "_2")));
+    }
+    // Spawn 200 pebbles
     for (int i = 0; i < 200; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(
             0, (int)grass_tiles.size() - 1)];
