@@ -10,19 +10,12 @@ const ImVec4 tools_header_color = ImVec4(0.5f, 0.8f, 1.0f, 1.0f);
 
 void InventoryWindow::initialize() {
     logger = Logger("InventoryWindow", LoggerCategory::Render);
-
-    tools = {
-        {"Wooden Axe", "Durability: 45/100"},
-        {"Stone Pickaxe", "Durability: 78/100"},
-        {"Yeti Water bottle", "Durability: 67/100"},
-    };
-}
-
-void InventoryWindow::on_open() {
-    resources = get_resources();
 }
 
 void InventoryWindow::draw(bool& open) {
+    resources = get_resources();
+    tools = get_tools();
+
     ImGui::Begin("Inventory", &open);
     ImGui::Text("This is the Inventory window!");
     ImGui::Text("Press 'I' again to close");
@@ -64,10 +57,10 @@ void InventoryWindow::draw_tools() {
 
     for (const ToolItem& tool : tools) {
         if (tool.detail.empty()) {
-            ImGui::BulletText("%s", tool.name.c_str());
+            ImGui::BulletText("%.*s", tool.name.size(), tool.name.data());
         } else {
-            ImGui::BulletText("%s (%s)", tool.name.c_str(),
-                              tool.detail.c_str());
+            ImGui::BulletText("%.*s (%.*s)", tool.name.size(), tool.name.data(),
+                              tool.detail.size(), tool.detail.data());
         }
     }
 
@@ -89,11 +82,12 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
                           item.tooltip.data());
     }
 
-    ImGui::TableSetColumnIndex(1);
-    if (ImGui::SmallButton("Drop")) {
-        logger.info(std::string("Drop ") + std::string(item.name) +
-                    " button clicked!");
-    }
+    // TODO: Add drop functionality and re-enable this button
+    // ImGui::TableSetColumnIndex(1);
+    //  if (ImGui::SmallButton("Drop")) {
+    //      logger.info(std::string("Drop ") + std::string(item.name) +
+    //                  " button clicked!");
+    //  }
 
     ImGui::PopID();
 }
@@ -114,6 +108,24 @@ std::vector<InventoryWindow::ResourceItem> InventoryWindow::get_resources() {
             .count = amount,
             .tooltip = item_definition.tooltip,
         });
+    }
+
+    return out;
+}
+
+std::vector<InventoryWindow::ToolItem> InventoryWindow::get_tools() {
+    const auto& items = g_player.inventory().items;
+    std::vector<ToolItem> out;
+    out.reserve(items.size());
+
+    for (const auto& [item_type, amount] : items) {
+        const ItemDefinition& item_definition = item_definitions[item_type];
+        if (!item_definition.is_equipable) {
+            continue;
+        }
+
+        out.push_back(ToolItem{.name = item_definition.clean_name,
+                               .detail = item_definition.tooltip});
     }
 
     return out;

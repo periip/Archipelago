@@ -10,7 +10,6 @@
 class InventoryWindow : Singleton<InventoryWindow> {
     Logger logger;
 
-    // TODO: This probably won't live here after inventory system is created
     struct ResourceItem {
         std::string_view name;
         int count = 0;
@@ -18,8 +17,8 @@ class InventoryWindow : Singleton<InventoryWindow> {
     };
 
     struct ToolItem {
-        std::string name;
-        std::string detail;
+        std::string_view name;
+        std::string_view detail;
     };
 
     std::vector<ResourceItem> resources;
@@ -33,6 +32,5 @@ class InventoryWindow : Singleton<InventoryWindow> {
 
 public:
     void initialize();
-    void on_open();
     void draw(bool& draw);
 };
