@@ -28,6 +28,7 @@
 #include "image.hpp"
 #include "logger.hpp"
 #include "utilities.hpp"
+
 using namespace glm;
 
 // Simple utility functions to avoid mistyping directory name
@@ -35,15 +36,15 @@ using namespace glm;
 // Get defintion of PROJECT_SOURCE_DIR from:
 #include "../ext/project_path.hpp"
 
-inline std::string config_path(const std::string& name) {
+inline std::string config_path(const std::string &name) {
     return std::string(PROJECT_SOURCE_DIR) + "configs/" + name;
 };
 
-inline std::string shader_path(const std::string& name) {
+inline std::string shader_path(const std::string &name) {
     return std::string(PROJECT_SOURCE_DIR) + "shaders/" + name;
 }
 
-inline std::string texture_path(const std::string& name) {
+inline std::string texture_path(const std::string &name) {
     return std::string(PROJECT_SOURCE_DIR) + "assets/textures/" + name;
 } 
 
@@ -56,5 +57,11 @@ constexpr bool contains(const std::vector<T, Alloc>& v, const U& value) {
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f
 #endif
+
+struct Math {
+    static constexpr float edist2(const vec2 &a, const vec2 &b) {
+        return (b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y);
+    }
+};
 
 bool gl_has_errors();

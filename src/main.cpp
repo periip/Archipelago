@@ -16,12 +16,11 @@ int main() {
     // Set the active logger categories
     Logger::set_active_categories(LoggerCategory::All);
 
-    Logger logger("Main");
+    Logger logger("Main", LoggerCategory::Core);
     logger.info("Logger initialized");
     logger.trace("Trace shouldn't be printed with default logging level");
 
     // Make sure the registry is initialized before the player
-    registry = ECSRegistry();
     logger.info("Hello " + std::to_string(registry.items.size()));
 
     Config config(config_path("core.json"));
@@ -31,18 +30,20 @@ int main() {
     logger.info("No key: " +
                 config.get_optional<std::string>("nokey").value_or("default"));
 
-    Image error(texture_path("island_simple.png"));
-    logger.info("Checking pixel value at (265, 483): " +
-                std::string(error.get_pixel(265, 483)));
+    Image error(texture_path("error.png"));
+    logger.info("Checking pixel value at (20, 20): " +
+                std::string(error.get_pixel(20, 20)));
 
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
     RenderSystem::get_instance()->initialize();
     PhysicsSystem::get_instance()->initialize(0);
+    PlayerControlSystem::get_instance()->initialize(0);
+    ProximitySystem::get_instance()->initialize(0);
+    DemoSystem::get_instance()->initialize(0);
     PhysSystem::get_instance()->initialize(2, 100.0f, vec2(1000.0f, 1100.0f));
     CollisionSystem::get_instance()->initialize(3);
     CollisionResolveSystem::get_instance()->initialize(4, 0.1);
     PlayerControlSystem::get_instance()->initialize(0);
-    PlayerControlSystem::get_instance()->initialize(1);
     Map::get_instance();
 
     logger.info("All systems initialized, entering main loop");
@@ -56,7 +57,7 @@ int main() {
     PhysSystem::get_instance()->setup_box(e, wm);
     CollisionFilter& cf = registry.collision_filters.emplace(e);
     cf.layer = 1;
-    cf.collides_with = {0, 1}; 
+    cf.collides_with = {0, 1};
 
     registry.textures.emplace(
         e, RenderSystem::get_instance()->query_texture("green_dead"));
@@ -81,7 +82,7 @@ int main() {
     registry.world_objects.insert(e_2, wm_2);
     registry.movings.insert(e_2, m_2);
     PhysSystem::get_instance()->setup_box(e_2, wm_2);
-     
+
     CollisionFilter& cf_2 = registry.collision_filters.emplace(e_2);
     cf_2.layer = 0;
     cf_2.collides_with = {0, 1};
@@ -94,13 +95,16 @@ int main() {
     registry.motions.emplace(e_1);
     registry.motions.emplace(e_2);
 
-    auto pt = std::chrono::high_resolution_clock::now();
+    auto pt = std::chrono::high_resolution_clock::now();  // the timestamp from
+                                                          // the last frame
+    // Loop continues until the window is closed
     while (!glfwWindowShouldClose(RenderSystem::get_instance()->get_window())) {
         // Poll for and process events (keyboard/mouse input, window resizing,
         // etc.)
         glfwPollEvents();
 
-        auto nt = std::chrono::high_resolution_clock::now();
+        auto nt = std::chrono::high_resolution_clock::now();  // current frame
+                                                              // timestamp
         float elapsed_ms =
             (float)(std::chrono::duration_cast<std::chrono::microseconds>(nt -
                                                                           pt))

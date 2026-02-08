@@ -2,15 +2,20 @@
 
 #include "ecs/registry.hpp"
 #include "logger.hpp"
-#include "systems/render_system.hpp"
 #include "systems/phys_system.hpp"
+#include "systems/render_system.hpp"
+
 
 void GlobalPlayer::initialize() {
     vec2 offset = vec2(-10.f, 0);
 
     _entity = Entity();
-    _motion =
-        registry.motions.emplace(_entity, WORLD_SPAWN + offset, 0, vec2(0.f), vec2(1.f));
+    Inventory inv;
+    inv.max_stacks = INVENTORY_SIZE;
+    inv.used_stacks = 0;
+    registry.inventories.insert(_entity, inv);
+    registry.players.emplace(_entity);
+    registry.motions.emplace(_entity, WORLD_SPAWN, 0, vec2(0.f), vec2(1.f));
     registry.textures.emplace(
         _entity, RenderSystem::get_instance()->query_texture("green_dead"));
 
@@ -22,18 +27,144 @@ void GlobalPlayer::initialize() {
     CollisionFilter& cf = registry.collision_filters.emplace(_entity);
     cf.layer = 1;
     cf.collides_with = {0};
-}
 
-GlobalPlayer::~GlobalPlayer() {
-    registry.remove_all_components_of(_entity);
+    logger = Logger("GlobalPlayer", LoggerCategory::Core);
+    logger.info("Player initialized");
 }
 
 Entity GlobalPlayer::entity() {
     return _entity;
 }
 
-Motion& GlobalPlayer::motion() {
+Motion& GlobalPlayer::motion() const {
     return registry.motions.get(_entity);
+}
+
+Inventory& GlobalPlayer::inventory() const {
+    return registry.inventories.get(_entity);
+}
+
+bool GlobalPlayer::can_craft(const ItemType type) const {
+    const auto& inventory = g_player.inventory();
+    const auto& inventory_items = inventory.items;
+    const auto& recipe = item_definitions[type].recipe;
+
+    // This item isn't craftable
+    if (recipe.empty()) {
+        return false;
+    }
+
+    // Does the player have space to store the crafted item?
+    bool has_space = inventory.used_stacks < inventory.max_stacks;
+
+    for (const auto& [required_type, required_amount] : recipe) {
+        const auto& inventory_it = inventory_items.find(required_type);
+        const int current_amount =
+            inventory_it == inventory_items.end() ? 0 : inventory_it->second;
+
+        if (current_amount < required_amount) {
+            return false;
+        }
+
+        if (current_amount == required_amount) {
+            // The player will be using an entire stack to craft this so we can
+            // replace That item with the new one
+            has_space = true;
+        }
+    }
+
+    return has_space;
+}
+
+bool GlobalPlayer::craft_item(const ItemType type) {
+    // If this check passes the player can craft the item
+    // This is why we log errors below and make dangerous assumptions about
+    // Removing items
+    // Technically this is also called by the crafting UI before the button
+    // appears, and we are single threaded So it doesn't need to be called here
+    // too, but if we ever want to multithread it would need to And it's
+    // probably safer to just have it here too.
+    if (!can_craft(type)) {
+        return false;
+    }
+
+    const ItemDefinition& item = item_definitions[type];
+
+    auto& inventory_items = g_player.inventory().items;
+
+    for (const auto& [required_type, required_amount] : item.recipe) {
+        const auto& inventory_it = inventory_items.find(required_type);
+        if (inventory_it == inventory_items.end()) {
+            logger.error("An item required to craft was not found.");
+            return false;
+        }
+        if (!remove_items(required_type, required_amount)) {
+            logger.error("Removing items during a craft failed!");
+            return false;
+        }
+    }
+
+    if (!add_items(type, 1)) {
+        logger.error("Adding items during a craft failed!");
+    }
+    return true;
+}
+
+bool GlobalPlayer::remove_items(const ItemType type, const int amount) const {
+    auto& inventory = g_player.inventory();
+    auto& inventory_items = inventory.items;
+
+    // Sanity checks, can we actually remove these items?
+    if (inventory_items.find(type) == inventory_items.end()) {
+        return false;
+    }
+    const int current_amount = inventory_items.find(type)->second;
+    if (current_amount < amount) {
+        return false;
+    }
+
+    // Remove the items from the inventory
+    inventory_items[type] -= amount;
+
+    // We have emptied the stack so remove it from the inventory
+    if (inventory_items[type] == 0) {
+        inventory_items.erase(type);
+        inventory.used_stacks--;
+    }
+
+    return true;
+}
+
+bool GlobalPlayer::add_items(ItemType type, int amount) {
+    auto& inventory = g_player.inventory();
+    if (inventory.used_stacks >= inventory.max_stacks) {
+        return false;
+    }
+
+    const ItemDefinition& item = item_definitions[type];
+    auto& inventory_items = inventory.items;
+
+    if (inventory_items.find(type) != inventory_items.end()) {
+        // The player already has a stack of this item
+        if (inventory_items[type] + amount < item.max_stack) {
+            inventory_items[type] += amount;
+            return true;
+        }
+    } else {
+        if (inventory.used_stacks < inventory.max_stacks) {
+            if (amount <= item.max_stack) {
+                // Add this item to the players inventory
+                inventory_items[type] = amount;
+                inventory.used_stacks += 1;
+                return true;
+            }
+        }
+    }
+
+    // The item couldn't be added
+    logger.info(format("%d, %.*s could not be added to the players inventory.",
+                       amount, item.clean_name.size(), item.clean_name.data()));
+    return false;
 }
 
 GlobalPlayer g_player;

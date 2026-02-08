@@ -4,6 +4,7 @@
 #include "components.hpp"
 #include "core/singleton.hpp"
 #include "ecs.hpp"
+#include "render/texture.hpp"
 
 class ECSRegistry {
     // callbacks to remove a particular or all entities in the system
@@ -17,14 +18,14 @@ public:
     ComponentContainer<Player> players;
     ComponentContainer<Mesh*> meshPtrs;
     ComponentContainer<Deadly> deadlys;
-    ComponentContainer<Interactive> interactives;
+    ComponentContainer<Interactable> interactables;
+    ComponentContainer<Placeable> placeables;
     ComponentContainer<vec3> colors;
     ComponentContainer<Motion> motions;
     ComponentContainer<Collision> collisions;
     ComponentContainer<DebugComponent> debugComponents;
     ComponentContainer<Projectile> projectiles;
     ComponentContainer<Item> items;
-    ComponentContainer<Collectable> collectables;
     ComponentContainer<Eatable> eatables;
     ComponentContainer<Texture> textures;
 
@@ -34,6 +35,11 @@ public:
     ComponentContainer<BoundingBox> bounding_boxes;
     ComponentContainer<WorldObject> world_objects;
     ComponentContainer<Movement> movings;
+    ComponentContainer<Inventory> inventories;
+
+    // Prevent copying of ECSRegistry to prevent dangling pointers
+    ECSRegistry(const ECSRegistry&) = delete;
+    ECSRegistry& operator=(const ECSRegistry&) = delete;
 
     // constructor that adds all containers for looping over them
     ECSRegistry() {
@@ -43,16 +49,17 @@ public:
         registry_list.push_back(&players);
         registry_list.push_back(&meshPtrs);
         registry_list.push_back(&deadlys);
-        registry_list.push_back(&interactives);
+        registry_list.push_back(&interactables);
+        registry_list.push_back(&placeables);
         registry_list.push_back(&colors);
         registry_list.push_back(&motions);
         registry_list.push_back(&collisions);
         registry_list.push_back(&debugComponents);
         registry_list.push_back(&projectiles);
         registry_list.push_back(&items);
-        registry_list.push_back(&collectables);
         registry_list.push_back(&eatables);
         registry_list.push_back(&textures);
+        registry_list.push_back(&inventories);
 
         // colliion/physics related
         registry_list.push_back(&collision_filters);
@@ -73,13 +80,13 @@ public:
         for (ContainerInterface* reg : registry_list) {
             if (reg->size() > 0) {
                 printf("%4d components of type %s\n", (int)reg->size(),
-                       typeid(*reg).name()); 
+                       typeid(*reg).name());
             }
         }
     }
 
     void list_all_components_of(Entity e) {
-        printf("Debug info on components of entity %u:\n", (unsigned int)e); 
+        printf("Debug info on components of entity %u:\n", (unsigned int)e);
         for (ContainerInterface* reg : registry_list) {
             if (reg->has(e)) {
                 printf("type %s\n", typeid(*reg).name());
@@ -90,7 +97,7 @@ public:
     void remove_all_components_of(Entity e) {
         for (ContainerInterface* reg : registry_list) {
             if (reg != nullptr) {
-                reg->remove(e); 
+                reg->remove(e);
             }
         }
     }
