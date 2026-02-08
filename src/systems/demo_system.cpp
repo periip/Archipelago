@@ -1,8 +1,11 @@
 #include "demo_system.hpp"
 
 #include "core/ecs/registry.hpp"
+#include "core/map.hpp"
 #include "core/player.hpp"
+#include "core/randomizer.hpp"
 #include "render_system.hpp"
+#include "systems/creatures/creatures_system.hpp"
 
 void DemoSystem::initialize(const int a_priority) {
     GameSystem::initialize(a_priority);
@@ -27,6 +30,19 @@ void DemoSystem::spawn() {
     registry.motions.insert(pebble, {{320, 360}});
     registry.textures.emplace(
         pebble, RenderSystem::get_instance()->query_texture("pebble"));
+
+    auto& grass_tiles = Map::get_instance()->get_all_tiles(TileType::GRASS);
+    for (int i = 0; i < 200; i++) {
+        auto loc = grass_tiles[Randomizer::get_random_int(
+            0, (int)grass_tiles.size() - 1)];
+        const auto pebble = Entity();
+        registry.interactables.emplace(pebble);
+        registry.items.insert(pebble, {PEBBLE});
+        registry.motions.insert(pebble, {vec2(loc)});
+        registry.textures.emplace(
+            pebble, RenderSystem::get_instance()->query_texture(
+                        std::string("pebble") + (i % 2 == 0 ? "" : "_2")));
+    }
 }
 
 std::string DemoSystem::get_system_name() {
