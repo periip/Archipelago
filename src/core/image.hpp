@@ -2,8 +2,9 @@
 
 #include <string>
 
-#include "core/logger.hpp"
+#include "logger.hpp"
 #include "stb_image.h"
+#include "utilities.hpp"
 
 struct Pixel {
     stbi_uc r, g, b, a;
@@ -23,12 +24,13 @@ class Image {
     // if we load images of normal size it shouldn't overflow
     int width, height, channels;
     std::string file_path;
-    stbi_uc* data;
+    std::unique_ptr<stbi_uc> data;
 
     int get_offset(int w, int h);
 
 public:
-    Image(std::string a_file_path, bool flip_vertically = false);
+    Image();
+    Image(const std::string& a_file_path, bool flip_vertically = false);
     ~Image();
     Pixel get_pixel(int w, int h);
     stbi_uc* get_raw_data();

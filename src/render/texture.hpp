@@ -1,9 +1,6 @@
 #pragma once
 
-#include <iostream>
-
-#include "core/common.hpp"
-#include "core/image.hpp"
+#include "common.hpp"
 
 class Texture {
     vec2 size;
@@ -27,6 +24,10 @@ public:
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, min_filter);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, mag_filter);
         glGenerateMipmap(GL_TEXTURE_2D);
+    }
+
+    void set_id(GLuint nid) {
+        glid = nid;
     }
 
     GLuint get_id() const {
