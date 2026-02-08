@@ -14,14 +14,14 @@ void GlobalPlayer::initialize() {
     registry.textures.emplace(
         _entity, RenderSystem::get_instance()->query_texture("green_dead"));
 
-    /*WorldObject wm = {WORLD_SPAWN + offset, vec2(50.f), 0.0f, 1.f};
+    WorldObject wm = {WORLD_SPAWN + offset, vec2(50.f), 0.0f, 1.f};
     Movement m = {vec2(0.0f, 0.0f), 0.0f};
     registry.world_objects.insert(_entity, wm);
     registry.movings.insert(_entity, m);
     PhysSystem::get_instance()->setup_box(_entity, wm);
     CollisionFilter& cf = registry.collision_filters.emplace(_entity);
     cf.layer = 1;
-    cf.collides_with = {0};*/
+    cf.collides_with = {0};
 }
 
 GlobalPlayer::~GlobalPlayer() {

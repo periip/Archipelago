@@ -56,29 +56,27 @@ int main() {
     PhysSystem::get_instance()->setup_box(e, wm);
     CollisionFilter& cf = registry.collision_filters.emplace(e);
     cf.layer = 1;
-    cf.collides_with = {0}; 
+    cf.collides_with = {0, 1}; 
 
     registry.textures.emplace(
         e, RenderSystem::get_instance()->query_texture("green_dead"));
 
-    //// shouldn't collide
-    ///*Entity e_1 = Entity();
-    //WorldObject wm_1 = {vec2(150.0, 100.0), vec2(38.0, 43.0), 0.0f};
-    //Movement m_1 = {vec2(-50.0f, 0.0f), 0.0f};
-    //registry.world_objects.insert(e_1, wm_1);
-    //registry.movings.insert(e_1, m_1);
-    //PhysSystem::get_instance()->setup_box(e_1, wm_1);
-
-    //CollisionFilter& cf_1 = registry.collision_filters.emplace(e_1);
-    //cf_1.layer = 1;
-    //cf_1.collides_with = {0};
-
-    //registry.textures.emplace(
-    //    e_1, RenderSystem::get_instance()->query_texture("green_dead"));*/
+    // shouldn't collide
+    Entity e_1 = Entity();
+    WorldObject wm_1 = {vec2(450.0, 400.0), vec2(38.0, 43.0), 0.0f};
+    Movement m_1 = {vec2(0.0f, 0.0f), 0.0f};
+    registry.world_objects.insert(e_1, wm_1);
+    registry.movings.insert(e_1, m_1);
+    PhysSystem::get_instance()->setup_box(e_1, wm_1);
+    CollisionFilter& cf_1 = registry.collision_filters.emplace(e_1);
+    cf_1.layer = 0;
+    cf_1.collides_with = {0, 1};
+    registry.textures.emplace(
+        e_1, RenderSystem::get_instance()->query_texture("green_dead"));
 
     // should collide
     Entity e_2 = Entity();
-    WorldObject wm_2 = {vec2(0, 1000.0), vec2(38.0, 43.0), 0.0f, 1.0f};
+    WorldObject wm_2 = {vec2(0, 1000.0), vec2(38.0, 43.0), 0.0f, 0.0f};
     Movement m_2 = {vec2(100.0f, -100.0f), 0.0f};
     registry.world_objects.insert(e_2, wm_2);
     registry.movings.insert(e_2, m_2);
@@ -86,14 +84,14 @@ int main() {
      
     CollisionFilter& cf_2 = registry.collision_filters.emplace(e_2);
     cf_2.layer = 0;
-    cf_2.collides_with = {1};
+    cf_2.collides_with = {0, 1};
 
     registry.textures.emplace(
         e_2, RenderSystem::get_instance()->query_texture("green_dead"));
 
     // legacy code
     registry.motions.emplace(e);
-    //registry.motions.emplace(e_1);
+    registry.motions.emplace(e_1);
     registry.motions.emplace(e_2);
 
     auto pt = std::chrono::high_resolution_clock::now();

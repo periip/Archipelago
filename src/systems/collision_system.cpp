@@ -60,6 +60,10 @@ void CollisionSystem::initialize(int a_priority) {
 }
 
 bool CollisionSystem::get_can_collide(Entity& a, Entity& b) {
+    if (a.id() == b.id()) {
+        return false;
+    }
+
     if (registry.collision_filters.has(a) &&
         registry.collision_filters.has(b)) {
         CollisionFilter& c_a = registry.collision_filters.get(a);
