@@ -6,10 +6,12 @@
 #include <unordered_map>
 #include <vector>
 
-// The item required and the quantity required
-typedef std::pair<std::string, int> CraftingEntry;
-
 constexpr size_t MAX_STACK = 64;
+
+enum ItemType { TWIG, PEBBLE, WOODEN_AXE, MAX_ITEMS };
+
+// The item required and the quantity required
+typedef std::pair<ItemType, int> CraftingEntry;
 
 // An item is something that can go inside the players inventory
 struct ItemDefinition {
@@ -28,23 +30,38 @@ struct ItemDefinition {
     int max_stack = MAX_STACK;
 };
 
-enum ItemType { TWIG, PEBBLE, MAX_ITEMS };
-
 // Lookup table for items and their definitions, this should always be
 // referenced as a const ItemDefinition&
-// clang-format off
-const ItemDefinition item_definitions[MAX_ITEMS]{
-    [TWIG] = ItemDefinition{
+inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
+    std::array<ItemDefinition, MAX_ITEMS> items{};
+    // clang-format off
+    // ================ Collectables =============== //
+
+    items[TWIG] = ItemDefinition {
         .clean_name = "Twig",
         .is_placeable = true,
         .is_equipable = false,
         .tooltip = "A small twig found on the ground."
-    },
-    [PEBBLE] = ItemDefinition{
+    };
+
+    items[PEBBLE] = ItemDefinition {
         .clean_name = "Pebble",
         .is_placeable = true,
         .is_equipable = false,
         .tooltip = "A little rock, it glistens in the sunlight."
-    }
-};
-// clang-format on
+    };
+
+    // ================ Tools =============== //
+
+    items[WOODEN_AXE] = ItemDefinition {
+        .clean_name = "Wooden Axe",
+        .is_placeable = false,
+        .is_equipable = true,
+        .tooltip = "A wooden axe, can cut down trees, eventually...",
+        .recipe = {{TWIG, 2}, {PEBBLE, 5}},
+        .max_stack = 1
+    };
+    // clang-format on
+
+    return items;
+}();

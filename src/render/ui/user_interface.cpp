@@ -104,14 +104,12 @@ void UserInterface::on_key(int key, int scancode, int action, int mods) {
         case GLFW_KEY_I:  // "I" for inventory
             // if closed, open; if opened, close
             show_inventory_window = !show_inventory_window;
-            if (show_inventory_window) {
-                inventory_window.on_open();
-            }
             logger.info(format("Inventory window %s",
                                show_inventory_window ? "opened" : "closed"));
             break;
 
         case GLFW_KEY_C:  // "C" for crafting menu
+
             // if closed, open; if opened, close
             show_crafting_window = !show_crafting_window;
             logger.info(format("Crafting window %s",
