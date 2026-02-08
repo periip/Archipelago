@@ -2,7 +2,7 @@
 ## Proposal
 [Link to proposal](doc/proposal.pdf)
 
-## Game section
+## Game
 
 Team Name: High Seas
 
@@ -35,7 +35,22 @@ Archipelago is a Survival/Exploration game which takes place in an archipelago o
 
 ## Milestone 1
 
-- Milestone goals:
-- Milestone Required Elements:
-- Milestone Creative Features:
-- Milestone Screenshots:
+### Milestone Goals
+#### Exploration on Main Island
+- Players can explore on the island and collect resources.
+#### Crafting
+- The resources players collected can be turned into tools, which help them explore the island.
+#### Fighting Against Mobs
+- Players will be attacked by mobs, which they have to attack back to prevent death.
+
+### Milestone Required Elements
+#### Textured Geometry
+- Rendered twigs, rocks and trees (our own assets).
+#### 2D Transformation
+- The player position, rotation and scale is passed to the render system and the system will craft a model matrix based on these information.
+- A tween animation which moves upwards and scales up, which uses 2D transformation as well.
+#### Key-frame/state interpolation
+- Upon collected a resource, a tween animation of the resource will move upward, scales up, and reduce opacity, which indicates that the player has picked up that resource
+
+#### Milestone Screenshots
+TODO
