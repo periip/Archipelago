@@ -11,17 +11,14 @@ struct CollisionDepth {
     }
 };
 
-struct AABBCorner {
-    vec2 pos;
-    vec2 furthest_corner;
-};
-
 class CollisionResolveSystem : public GameSystem<CollisionResolveSystem> {
     int priority;
 
+    float tiebreaker_threshold;
+
     public:
 
-    void initialize(int a_priority);
+    void initialize(int a_priority, float tiebreak);
 
     void step(float dt) override;
 
@@ -35,4 +32,15 @@ class CollisionResolveSystem : public GameSystem<CollisionResolveSystem> {
 
     // displaces two overlapping entities
     void new_displaced(Entity& e, Entity& o);
+
+    std::vector<vec2> get_corners(BoundingBox& b);
+    std::vector<vec2> get_opposite_corners(BoundingBox& b);
+
+    int index_of_closest_corner(std::vector<vec2> corners, WorldObject& wm);
+
+    int index_of_closest_corner_tiebreak(std::vector<vec2> corners,
+                                         WorldObject& wm, vec2 tiebreak_corner);
+
+    vec2 get_intersection_point(vec2 close_corner, vec2 close_corner_other,
+                                vec2 far_corner);
 };

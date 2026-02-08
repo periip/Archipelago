@@ -40,7 +40,7 @@ int main() {
     PhysicsSystem::get_instance()->initialize(0);
     PhysSystem::get_instance()->initialize(2, 100.0f, vec2(1000.0f, 1100.0f));
     CollisionSystem::get_instance()->initialize(3);
-    CollisionResolveSystem::get_instance()->initialize(4);
+    CollisionResolveSystem::get_instance()->initialize(4, 0.1);
     PlayerControlSystem::get_instance()->initialize(0);
     PlayerControlSystem::get_instance()->initialize(1);
     Map::get_instance();
@@ -49,8 +49,8 @@ int main() {
 
     // temporary code to add a moving entity
     Entity e = Entity();
-    WorldObject wm = {vec2(150, 100.0), vec2(38.0, 43.0), 0.0f};
-    Movement m = {vec2(0.0f, 100.0f), 0.0f};
+    WorldObject wm = {vec2(1000, 0.0), vec2(38.0, 43.0), 0.0f, 1.0f};
+    Movement m = {vec2(-100.0f, 100.0f), 0.0f};
     registry.world_objects.insert(e, wm);
     registry.movings.insert(e, m);
     PhysSystem::get_instance()->setup_box(e, wm);
@@ -78,8 +78,8 @@ int main() {
 
     // should collide
     Entity e_2 = Entity();
-    WorldObject wm_2 = {vec2(150, 300.0), vec2(38.0/2, 43.0/2), 0.0f, 1.0f};
-    Movement m_2 = {vec2(0.0f, -200.0f), 0.0f};
+    WorldObject wm_2 = {vec2(0, 1000.0), vec2(38.0, 43.0), 0.0f, 1.0f};
+    Movement m_2 = {vec2(100.0f, -100.0f), 0.0f};
     registry.world_objects.insert(e_2, wm_2);
     registry.movings.insert(e_2, m_2);
     PhysSystem::get_instance()->setup_box(e_2, wm_2);

@@ -8,111 +8,159 @@ float vector_magnitude(vec2 vec) {
     return sqrt(vec.x * vec.x + vec.y * vec.y);
 }
 
-void CollisionResolveSystem::initialize(int a_priority) {
+void CollisionResolveSystem::initialize(int a_priority, float tiebreak) {
     logger = Logger("Collision Resolve System");
+
+    tiebreaker_threshold = tiebreak;
 
     GameSystem::initialize(a_priority);
 }
 
+std::vector<vec2> CollisionResolveSystem::get_corners(BoundingBox& b) {
+    return {vec2(b.right, b.top), vec2(b.left, b.top), vec2(b.right, b.bottom),
+            vec2(b.left, b.bottom)};
+}
 
+std::vector<vec2> CollisionResolveSystem::get_opposite_corners(BoundingBox& b) {
+    return {vec2(b.left, b.bottom), vec2(b.right, b.bottom),
+            vec2(b.left, b.top), vec2(b.right, b.top)};
+}
 
-// THIS ASSUMES THE TWO OBJECTS AREN'T COMPLETELY INSIDE EACHOTHER
-// slightly expensive as we *do* need the actual distance of this depth
-vec2 CollisionResolveSystem::deepest_corner(BoundingBox& b, BoundingBox& b_other, WorldObject& wm, WorldObject& wm_other) {
-    vec2 corners[4] = {vec2(b.right, b.top), vec2(b.left, b.top),
-                       vec2(b.right, b.bottom), vec2(b.left, b.bottom)};
+int CollisionResolveSystem::index_of_closest_corner(std::vector<vec2> corners,
+                                                    WorldObject& wm) {
+    logger.info(
+        format("the object is at @%f, %f", wm.position.x, wm.position.y));
 
-    AABBCorner other_corners[4] = {
-        {vec2(b_other.right, b_other.top), vec2(b_other.left, b_other.bottom)},
-        {vec2(b_other.left, b_other.bottom), vec2(b_other.right, b_other.top)},
-        {vec2(b_other.right, b_other.bottom), vec2(b_other.left, b_other.top)},
-        {vec2(b_other.left, b_other.top), vec2(b_other.right, b_other.bottom)}};
+    int best_index = 0;
 
     float max_dist = 1000000.f;
     float closest_dist = max_dist;
-    vec2 closest_corner = vec2(0, 0);
 
-    logger.info(
-        format("the object is at @%f, %f", wm_other.position.x, wm_other.position.y));
-    for (vec2 corner : corners) {
-        /*logger.info(format("the corner is at @%f,%f", corner.x, corner.y));*/
-        vec2 difference = corner - wm_other.position;
+    for (int i = 0; i < corners.size(); i++) {
+        vec2 corner = corners.at(i);
+        vec2 difference = corner - wm.position;
         float corner_dist = glm::length(difference);
+
         if (corner_dist < closest_dist) {
             closest_dist = corner_dist;
-            closest_corner = corner;
+            best_index = i;
         }
     }
 
-    logger.info(format("close corner on this box determined to be @%f, %f", closest_corner.x, closest_corner.y));
+    return best_index;
+}
 
-    float closest_dist_other = max_dist;
-    vec2 close_corner_other;
-    vec2 far_corner;
-    float tiebreaker_dist = 0;  // pick fartherst corner in cases of tie to maximize area
+int CollisionResolveSystem::index_of_closest_corner_tiebreak(
+    std::vector<vec2> corners, WorldObject& wm, vec2 tiebreak_corner) {
 
-    for (AABBCorner corner : other_corners) {
-        /*logger.info(format("the other box corner has position @%f, %f, with far corner @ %f, %f", corner.pos.x, corner.pos.y, corner.furthest_corner.x, corner.furthest_corner.y ));*/
-        vec2 diff = wm.position - corner.pos;
-        float diff_dist = glm::length(diff);
-        logger.info(
-            format("corner distance between x=%f y=%f and x=%f y=%f determined "
-                   "to be %f",
-                   corner.pos.x, corner.pos.y, closest_corner.x,
-                   closest_corner.y, diff_dist));
-        if (closest_dist_other - diff_dist > 0.1) {
-            close_corner_other = corner.pos;
-            far_corner = corner.furthest_corner;
-            closest_dist_other = diff_dist;
-        } else if (closest_dist_other - diff_dist < 0.1 && closest_dist_other - diff_dist > 0) {
-            vec2 diff_tie = closest_corner - corner.pos;
-            float diff_tie_dist = glm::length(diff);
-            if (tiebreaker_dist < diff_tie_dist) {
-                tiebreaker_dist = diff_tie_dist;
-                closest_dist_other = diff_dist;
-                far_corner = corner.furthest_corner;
-                close_corner_other = corner.pos;
+    logger.info(format("the object is at @%f, %f", wm.position.x,
+                       wm.position.y));
+
+    int best_index = 0;
+
+    float max_dist = 1000000.f;
+    float closest_dist = max_dist;
+    float tiebreaker_dist = 0;
+
+    for (int i = 0; i < corners.size(); i++) {
+        vec2 corner = corners.at(i);
+        vec2 difference = wm.position - corner;
+        float corner_dist = glm::length(difference);
+
+        logger.info(format("%f", closest_dist - corner_dist));
+
+        if (closest_dist - corner_dist > 0.1) {
+            best_index = i;
+            closest_dist = corner_dist;
+        } else if ((closest_dist - corner_dist <
+                   0.1) && (closest_dist - corner_dist >= 0)) {
+
+            logger.info("checking tiebreaker");
+
+            vec2 diff_tiebreaker = tiebreak_corner - corner;
+            float tiebreaker_corner_dist = glm::length(diff_tiebreaker);
+            if (tiebreaker_corner_dist > tiebreaker_dist) {
+                logger.info("tiebreaker update");
+
+                tiebreaker_dist = tiebreaker_corner_dist;
+                closest_dist = corner_dist;
+                best_index = i;
             }
+        } else {
+            logger.info("?");
         }
     }
 
-    logger.info(format("closest corner determined on other box to be @%f, %f", close_corner_other.x, close_corner_other.y));
+    return best_index;
+}
 
-
+vec2 CollisionResolveSystem::get_intersection_point(vec2 close_corner,
+                                                    vec2 close_corner_other,
+                                                    vec2 far_corner) {
     vec2 intersect_point = vec2(0, 0);
 
-    float intersect_area_x = abs(closest_corner.x - close_corner_other.x);
-    float intersect_area_y = abs(closest_corner.y - close_corner_other.y);
+    float intersect_area_x = abs(close_corner.x - close_corner_other.x);
+    float intersect_area_y = abs(close_corner.y - close_corner_other.y);
 
-    logger.info(format("sidelength x of intersection area: @%f", intersect_area_x));
+    logger.info(
+        format("sidelength x of intersection area: @%f", intersect_area_x));
     logger.info(
         format("sidelength y of intersection area: @%f", intersect_area_y));
 
-
     if (intersect_area_x > intersect_area_y) {
-        intersect_point.y = closest_corner.y;
+        intersect_point.y = close_corner.y;
         float slope = (far_corner.x - close_corner_other.x) /
                       (far_corner.y - close_corner_other.y);
         intersect_point.x = close_corner_other.x + slope * intersect_area_y;
     } else {
-        intersect_point.x = closest_corner.x;
+        intersect_point.x = close_corner.x;
         float slope = (far_corner.y - close_corner_other.y) /
                       (far_corner.x - close_corner_other.x);
         intersect_point.y = close_corner_other.y + slope * intersect_area_x;
     }
 
+    return intersect_point;
+}
 
-    /*float far_length_dist = glm::length(far_length);
-    float dot = glm::dot(close_length, far_length);
+// THIS ASSUMES THE TWO OBJECTS AREN'T COMPLETELY INSIDE EACHOTHER
+// slightly expensive as we *do* need the actual distance of this depth
+vec2 CollisionResolveSystem::deepest_corner(BoundingBox& b, BoundingBox& b_other, WorldObject& wm, WorldObject& wm_other) {
+    std::vector<vec2> corners = get_corners(b);
 
-    vec2 projected_closest = dot * far_length / (far_length_dist * far_length_dist);*/
+    std::vector<vec2> corners_other = get_corners(b_other);
+    std::vector<vec2> far_corners = get_opposite_corners(b_other);
 
-    vec2 depth_vector = intersect_point - close_corner_other;
+    int near_closest_index = index_of_closest_corner(corners, wm_other);
+    vec2 closest_corner = corners.at(near_closest_index);
+
+    logger.info(format("close corner on this box determined to be @%f, %f", closest_corner.x, closest_corner.y));
+
+    int other_closest_index =
+        index_of_closest_corner_tiebreak(corners_other, wm, closest_corner);
+    vec2 closest_corner_other = corners_other.at(other_closest_index);
+    vec2 far_corner = far_corners.at(other_closest_index);
+
+    logger.info(format("closest corner determined on other box to be @%f, %f",
+                       closest_corner_other.x, closest_corner_other.y));
+
+    logger.info(format("far corner found to be @ x=%f, y=%f", far_corner.x, far_corner.y));
+
+    vec2 intersect_point = get_intersection_point(
+        closest_corner, closest_corner_other, far_corner);
+
+    logger.info(format("intersection point found at x=%f, y=%f", intersect_point.x, intersect_point.y));
+
+    vec2 depth_vector = intersect_point - closest_corner_other;
+
+    logger.info(format("depth vector of intersection determined to be x=%f, y=%f", depth_vector.x, depth_vector.y));
 
     return depth_vector;
 }
 
 void CollisionResolveSystem::new_displaced(Entity& e, Entity& o) {
+
+    logger.info(format("------------------entity this is %u", e.id()));
+
     BoundingBox& b_e = registry.bounding_boxes.get(e);
     WorldObject& wm_e = registry.world_objects.get(e);
     BoundingBox& b_o = registry.bounding_boxes.get(o);
@@ -164,10 +212,10 @@ void CollisionResolveSystem::new_displaced(Entity& e, Entity& o) {
         PhysSystem::get_instance()->recalculate_bbox(wm_o, b_o);
 
         if (registry.movings.has(e)) {
-            registry.movings.get(e).velocity *= 0;
+            registry.movings.get(e).velocity *= 0.95;
         }
         if (registry.movings.has(o)) {
-            registry.movings.get(o).velocity *= 0;
+            registry.movings.get(o).velocity *= 0.95;
         }
 
         logger.info(format("displaced entitys %u and %u to @%f, %f and @%f, %f", e.id(), o.id(), wm_e.position.x, wm_e.position.y, wm_o.position.x, wm_o.position.y));
