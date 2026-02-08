@@ -101,28 +101,11 @@ void PlayerControlSystem::handle_interact() {
 
         if (registry.items.has(entity)) {
             auto& [type] = registry.items.get(entity);
-            const ItemDefinition& item = item_definitions[type];
-            auto& inventory = g_player.inventory();
-            auto& inventory_items = inventory.items;
-
-            bool picked_up = false;
-            if (inventory_items.find(type) != inventory_items.end()) {
-                // The player already has a stack of this item
-                if (inventory_items[type] < item.max_stack) {
-                    inventory_items[type] += 1;
-                    picked_up = true;
-                }
-            } else {
-                if (inventory.used_stacks < inventory.max_stacks) {
-                    // Add this item to the players inventory
-                    inventory_items[type] = 1;
-                    inventory.used_stacks += 1;
-                    picked_up = true;
-                }
-            }
-
-            if (picked_up) {
-                logger.info(format("Player picked up item: %.*s", static_cast<int>(item.clean_name.size()), item.clean_name.data()));
+            if (g_player.add_items(type, 1)) {
+                const auto& item = item_definitions[type];
+                logger.info(format("Player picked up item: %.*s",
+                                   static_cast<int>(item.clean_name.size()),
+                                   item.clean_name.data()));
                 // Remove the picked up entity TODO: Why doesn't this remove????
                 registry.remove_all_components_of(entity);
                 can_pickup = false;
@@ -192,4 +175,3 @@ bool PlayerControlSystem::is_backward() {
 bool PlayerControlSystem::is_forward() {
     return forward;
 }
-
