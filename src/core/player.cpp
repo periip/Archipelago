@@ -24,6 +24,8 @@ void GlobalPlayer::initialize() {
     registry.textures.emplace(_entity,
                               RenderSystem::get_instance()->query_texture(
                                   "character/character_backward"));
+    // Player has default bounding box
+    registry.aabbs.emplace(_entity);
 
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");
