@@ -37,7 +37,7 @@ int main() {
     PlayerControlSystem::get_instance()->initialize(0);
     ProximitySystem::get_instance()->initialize(0);
     DemoSystem::get_instance()->initialize(0);
-    Map::get_instance();
+    Map::get_instance()->initialize();
 
     logger.info("All systems initialized, entering main loop");
 
