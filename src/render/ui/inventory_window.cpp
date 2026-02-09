@@ -18,7 +18,7 @@ void InventoryWindow::draw(bool& open) {
 
     ImGui::Begin("Inventory", &open);
     ImGui::Text("This is the Inventory window!");
-    ImGui::Text("Press 'I' again to close");
+    ImGui::Text("Press 'Q' again to close");
     ImGui::Separator();
     draw_resources();
     ImGui::Spacing();
