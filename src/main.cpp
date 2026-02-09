@@ -32,13 +32,14 @@ int main() {
                                            0.001f);
     CollisionSystem::get_instance()->initialize(3);
     CollisionResolveSystem::get_instance()->initialize(4, 0.1);
+    PhysSystemDraw::get_instance()->initialize(5);
     TweenSystem::get_instance()->initialize();
     PlayerControlSystem::get_instance()->initialize(0);
     ProximitySystem::get_instance()->initialize(0);
     Map::get_instance()->initialize();
     WorldTimeSystem::get_instance()->initialize(0);
     DemoSystem::get_instance()->initialize(0);
-
+    
     logger.info("All systems initialized, entering main loop");
 
     auto pt = std::chrono::high_resolution_clock::now();  // the timestamp from

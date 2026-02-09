@@ -28,7 +28,7 @@ class CollisionResolveSystem : public GameSystem<CollisionResolveSystem> {
     std::vector<CollisionDepth> get_sorted_depths();
     
     // get the corner closest to origin of other
-    vec2 deepest_corner(BoundingBox& b, BoundingBox& b_other, WorldObject& wm, WorldObject& wm_other);
+    vec4 deepest_corner(BoundingBox& b, BoundingBox& b_other, WorldObject& wm, WorldObject& wm_other);
 
     // displaces two overlapping entities
     void new_displaced(Entity& e, Entity& o);
@@ -41,7 +41,7 @@ class CollisionResolveSystem : public GameSystem<CollisionResolveSystem> {
     int index_of_closest_corner_tiebreak(std::vector<vec2> corners,
                                          WorldObject& wm, vec2 tiebreak_corner);
 
-    vec2 get_intersection_point(vec2 close_corner, vec2 close_corner_other,
+    vec4 get_intersection_point(vec2 close_corner, vec2 close_corner_other,
                                 vec2 far_corner);
 
     // return vector is distance vector if both objects can't move

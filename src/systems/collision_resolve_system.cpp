@@ -102,10 +102,11 @@ int CollisionResolveSystem::index_of_closest_corner_tiebreak(
     return best_index;
 }
 
-vec2 CollisionResolveSystem::get_intersection_point(vec2 close_corner,
+vec4 CollisionResolveSystem::get_intersection_point(vec2 close_corner,
                                                     vec2 close_corner_other,
                                                     vec2 far_corner) {
     vec2 intersect_point = vec2(0, 0);
+    vec2 contact_normal = vec2(0, 0);
 
     float intersect_area_x = abs(close_corner.x - close_corner_other.x);
     float intersect_area_y = abs(close_corner.y - close_corner_other.y);
@@ -120,14 +121,16 @@ vec2 CollisionResolveSystem::get_intersection_point(vec2 close_corner,
         float slope = (far_corner.x - close_corner_other.x) /
                       (far_corner.y - close_corner_other.y);
         intersect_point.x = close_corner_other.x + slope * intersect_area_y;
+        contact_normal = glm::normalize(vec2(0, intersect_area_y));
     } else {
         intersect_point.x = close_corner.x;
         float slope = (far_corner.y - close_corner_other.y) /
                       (far_corner.x - close_corner_other.x);
         intersect_point.y = close_corner_other.y + slope * intersect_area_x;
+        contact_normal = glm::normalize(vec2(intersect_area_x, 0));
     }
 
-    return intersect_point;
+    return vec4(intersect_point, contact_normal);
 }
 
 vec2 CollisionResolveSystem::get_angle_of_return(Entity& e, WorldObject& wm_e,
@@ -156,8 +159,34 @@ void CollisionResolveSystem::displace_objects(WorldObject& wm_e,
     vec2 displace_e = displace_vector * d_factor_e * -1.f;
     vec2 displace_o = displace_vector * d_factor_o;
 
+    logger.info(format("current: %f, %f", wm_e.position.x, wm_e.position.y));
+    logger.info(format("previous: %f, %f", wm_e.previous_position.x, wm_e.previous_position.y));
+
+    vec2 diff_previous_e = wm_e.previous_position - wm_e.position;
+    vec2 diff_previous_o = wm_o.previous_position - wm_o.position;
+
+    /*if (glm::length(displace_e) < glm::length(diff_previous_e)) {
+        wm_e.position += displace_e;
+    } else {
+        wm_e.position = wm_e.previous_position;
+    }
+
+    if (glm::length(displace_o) < glm::length(diff_previous_o)) {
+        wm_o.position += displace_o;
+    } else {
+        wm_o.position = wm_o.previous_position;
+    }*/
+
     wm_e.position += displace_e;
     wm_o.position += displace_o;
+
+    /*if (wm_e.mass != 0) {
+        wm_e.position = wm_e.previous->position;
+    }
+
+    if (wm_o.mass != 0) {
+        wm_o.position = wm_o.previous->position;
+    }*/
 
     PhysSystem::get_instance()->recalculate_bbox(wm_e, b_e);
     PhysSystem::get_instance()->recalculate_bbox(wm_o, b_o);
@@ -179,7 +208,7 @@ void CollisionResolveSystem::update_velocities(Entity& e, Entity& o,
 
 // THIS ASSUMES THE TWO OBJECTS AREN'T COMPLETELY INSIDE EACHOTHER
 // slightly expensive as we *do* need the actual distance of this depth
-vec2 CollisionResolveSystem::deepest_corner(BoundingBox& b, BoundingBox& b_other, WorldObject& wm, WorldObject& wm_other) {
+vec4 CollisionResolveSystem::deepest_corner(BoundingBox& b, BoundingBox& b_other, WorldObject& wm, WorldObject& wm_other) {
     std::vector<vec2> corners = get_corners(b);
 
     std::vector<vec2> corners_other = get_corners(b_other);
@@ -200,12 +229,15 @@ vec2 CollisionResolveSystem::deepest_corner(BoundingBox& b, BoundingBox& b_other
 
     logger.info(format("far corner found to be @ x=%f, y=%f", far_corner.x, far_corner.y));
 
-    vec2 intersect_point = get_intersection_point(
+    vec4 collision_vec = get_intersection_point(
         closest_corner, closest_corner_other, far_corner);
 
-    logger.info(format("intersection point found at x=%f, y=%f", intersect_point.x, intersect_point.y));
+    logger.info(format("intersection point found at x=%f, y=%f",
+                       collision_vec.x, collision_vec.y));
 
-    vec2 depth_vector = intersect_point - closest_corner_other;
+    vec4 depth_vector =
+        vec4(vec2(collision_vec.x, collision_vec.y) - closest_corner_other,
+                             collision_vec.z, collision_vec.w);
 
     logger.info(format("depth vector of intersection determined to be x=%f, y=%f", depth_vector.x, depth_vector.y));
 
@@ -229,15 +261,16 @@ void CollisionResolveSystem::new_displaced(Entity& e, Entity& o) {
     bool still_valid = collision_BoxBox(b_e, b_o);
 
     if (still_valid) {
-        vec2 deepest = deepest_corner(b_e, b_o, wm_e, wm_o);
+        vec4 deepest = deepest_corner(b_e, b_o, wm_e, wm_o);
 
         logger.info(format("calculated deepest to be %f, %f", deepest.x, deepest.y));
 
-        vec2 return_vec = get_angle_of_return(e, wm_e, wm_o);
+        vec2 return_vec = vec2(deepest.z, deepest.w);
+        /*vec2 return_vec = get_angle_of_return(e, wm_e, wm_o);*/
 
         logger.info(format("return vector is %f, %f", return_vec.x, return_vec.y));
 
-        float dot = glm::dot(deepest, return_vec);
+        float dot = glm::dot(vec2(deepest.x, deepest.y), return_vec);
 
         logger.info(format("dot returned %f", dot));
 

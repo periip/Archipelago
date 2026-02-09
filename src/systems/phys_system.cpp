@@ -48,9 +48,9 @@ void PhysSystem::move(WorldObject& wm, Movement& m, float dt, Entity e) {
     // TO REVIEW
     // I am no good with pointers so i don't know if this will cause issues down
     // the line
-    wm.previous = nullptr;
+    wm.previous_position = wm.position;
+
     m.previous = nullptr;
-    WorldObject wm_old = wm;
     Movement m_old = m;
 
     float dx = m.velocity.x * interval * dt;
@@ -74,8 +74,9 @@ void PhysSystem::move(WorldObject& wm, Movement& m, float dt, Entity e) {
     m.velocity += m.accel_v * interval * dt;
     m.angular_v += m.accel_a * interval * dt;
 
-    wm.previous = &wm_old;
     m.previous = &m_old;
+
+    /*logger.info(format("Entity moved from %f,%f to %f,%f", wm.position.x, wm.position.y, wm.previous->position.x, wm.previous->position.y));*/
 }
 
 // bounding box recalculation
@@ -160,8 +161,6 @@ void PhysSystem::step(float dt) {
         move(wm, m, dt, e);
 
         // legacy code
-        Motion& motion = registry.motions.get(e);
-        motion.position = wm.position;
         /*motion.scale = vec2(wm.size.x / 38.0f, wm.size.y / 43.0);*/
 
         /*logger.info(format("Moving entity %d to pos=(%f, %f)", e.id(),

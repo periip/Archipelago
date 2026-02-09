@@ -134,18 +134,12 @@ struct WorldObject {
     vec2 size;
     vec2 img_scale;
     float angle;
-    WorldObject* previous; // previous frame information
+    vec2 previous_position;
     float mass;
 
-    // please do not manually set "nested" to true when creating this struct
-    WorldObject(vec2 pos = vec2(0, 0), vec2 s = vec2(0, 0), vec2 is = vec2(0,0), float a = 0, float m = 1.f, bool nested = false)
+    WorldObject(vec2 pos = vec2(0, 0), vec2 s = vec2(0, 0), vec2 is = vec2(0,0), float a = 0, float m = 1.f)
         : position(pos), size(s), img_scale(is), angle(a), mass(m) {
-        if (!nested) {
-            WorldObject clone = WorldObject{pos, s, is, a, m, true};
-            previous = &clone;
-        } else {
-            previous = nullptr;
-        }
+        previous_position = pos;
     };
 };
 

@@ -48,8 +48,8 @@ bool collision_BoxRegion(BoundingBox& b, WorldRegion& w) {
 }
 
 float CollisionSystem::get_depth(WorldObject& wm_1, WorldObject& wm_2) {
-    float diffy = wm_1.previous->position.y - wm_2.previous->position.y;
-    float diffx = wm_1.previous->position.x - wm_2.previous->position.x;
+    float diffy = wm_1.previous_position.y - wm_2.previous_position.y;
+    float diffx = wm_1.previous_position.x - wm_2.previous_position.x;
 
     return diffy * diffy + diffx * diffx;
 }
