@@ -192,7 +192,7 @@ if (registry.tweens.has(entity)) {
 
 #### Milestone Screenshots
 ![in-game](/assets/screenshots/ScreenshotM1.png)
-The player moves around with WASD, collecting resources including twigs, pebbles, scattered around the map.
+The player moves around with WASD keys, collecting resources with the E key including twigs, pebbles, scattered around the map.
 
 
 ![Crafting Menu](/assets/screenshots/ScreenshotM1Craft.png)
