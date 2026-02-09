@@ -3,16 +3,18 @@
 #include "core/world_time/world_time.hpp"
 #include "systems/game_system.hpp"
 
-class WorldTimeSystem {
+class WorldTimeSystem : public GameSystem<WorldTimeSystem> {
+    friend class GameSystem<WorldTimeSystem>;
+
 public:
     WorldTime world;
     static Logger logger;
 
     // starts a new day
-    void init();
+    void initialize(int a_priority) override;
 
     // updates day time and calls newDay() when required and updates tides
-    void update(float step);
+    void step(float step) override;
 
     // called when a new day starts, chooses random weather for the day
     void newDay();
@@ -22,4 +24,6 @@ public:
 
     // HELPERS
     void randomizeWeather();
+
+    float get_time_percentage();
 };

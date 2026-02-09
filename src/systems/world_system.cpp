@@ -32,8 +32,6 @@ void WorldSystem::step(float dt) {
         }
     }
 
-    world_time_system.update(dt);
-
     creatures.creatures_ai_system();
     creatures.creatures_movement_system(dt);
     creatures.ceatures_attack_system(dt);
