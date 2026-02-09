@@ -105,6 +105,14 @@ struct Motion {
         : position(position), angle(angle), velocity(velocity), scale(scale) {}
 };
 
+struct AABB {
+    // TODO: Default unit pixel not hardcoded
+    vec2 top_left = {-1.f, 1.f};
+    vec2 top_right = {1.f, 1.f};
+    vec2 bottom_left = {-1.f, -1.f};
+    vec2 bottom_right = {1.f, -1.f};
+};
+
 // Projectile from Player to Creatures, or Creatures to Player (mainly)
 struct Projectile {
     int damage;

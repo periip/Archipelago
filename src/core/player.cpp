@@ -24,6 +24,8 @@ void GlobalPlayer::initialize() {
     registry.textures.emplace(_entity,
                               RenderSystem::get_instance()->query_texture(
                                   "character/character_backward"));
+    // Player has default bounding box
+    registry.aabbs.emplace(_entity);
 
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");
@@ -35,6 +37,10 @@ Entity GlobalPlayer::entity() {
 
 Motion& GlobalPlayer::motion() const {
     return registry.motions.get(_entity);
+}
+
+AABB& GlobalPlayer::bounding_box() const {
+    return registry.aabbs.get(_entity);
 }
 
 mat4 GlobalPlayer::get_view_matrix() {
