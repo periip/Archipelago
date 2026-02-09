@@ -25,6 +25,7 @@ void Creature_Systems::creatures_attack_system(float elapse_ms) {
         if (dist <= creature.attackRadius &&
             creature.state == Creature_State::ATTACKING) {
             registry.remove_all_components_of(e);
+            return;
         }
     }
 }
