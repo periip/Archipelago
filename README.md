@@ -46,6 +46,8 @@ Archipelago is a Survival/Exploration game which takes place in an archipelago o
 - The resources players collected can be crafted into tools inside the crafting menu window (open by pressing C), which help them explore the island further.
 #### Time System
 - There is a time system which performs a day-night cycle, showing player whether they are in the middle of the day or at night.
+#### Fight Mobs (Prototype)
+- If player has crafted a sword, they can attack enemies and kill them.
 
 ### Milestone Required Elements
 #### Textured Geometry
