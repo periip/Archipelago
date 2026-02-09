@@ -1,6 +1,7 @@
 #include "player_control_system.hpp"
 
 #include <optional>
+#include <vector>
 
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
@@ -9,6 +10,7 @@
 #include "core/glad.hpp"
 #include "core/player.hpp"
 #include "render_system.hpp"
+#include "tween/keyframe.hpp"
 
 void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::on_key);
@@ -176,6 +178,16 @@ void PlayerControlSystem::handle_interact() {
 
     auto& [type] = registry.items.get(nearest_entity.value());
     if (g_player.add_items(type, 1)) {
+        // Create a tween animation for picking up an item
+        const std::vector<Keyframe>& keyframes = {
+            Keyframe(), Keyframe(2000.f, vec3(0.f, 50.f, 0.f), vec3(2.f),
+                                 vec3(0.f), vec4(vec3(1.f), 0.f))};
+        auto tween_entity = Entity();
+        registry.textures.emplace(tween_entity, registry.textures.get(entity));
+        registry.motions.emplace(tween_entity, g_player.motion().position);
+        registry.tweens.emplace(tween_entity, true, keyframes);
+
+        // Handle rest of the logic
         const auto& item = item_definitions[type];
         logger.info(format("Player picked up item: %.*s",
                            static_cast<int>(item.clean_name.size()),

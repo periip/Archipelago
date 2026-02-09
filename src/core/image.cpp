@@ -38,7 +38,7 @@ Image::~Image() {
     // ownership to unique_ptr
 }
 
-Pixel Image::get_pixel(int w, int h) {
+vec4 Image::get_pixel(int w, int h) {
     if (!(0 <= w && w < width && 0 <= h && h < height)) {
         logger.fatal(format(
             "Pixel location out of bound (expect under (%d, %d), got (%d %d))",
@@ -47,8 +47,8 @@ Pixel Image::get_pixel(int w, int h) {
     }
 
     stbi_uc* pixel_uc = data.get() + get_offset(w, h);
-    return Pixel(pixel_uc[0], pixel_uc[1], pixel_uc[2],
-                 channels == 4 ? pixel_uc[3] : 255);
+    return vec4(pixel_uc[0], pixel_uc[1], pixel_uc[2],
+                channels == 4 ? pixel_uc[3] : 255);
 }
 
 stbi_uc* Image::get_raw_data() {

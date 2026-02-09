@@ -4,8 +4,11 @@ out vec4 fragColor;
 in vec2 vTexCoord;
 
 uniform sampler2D sampleTexture;
+uniform vec4 spriteColor;
 
 void main()
 {
-    fragColor = texture(sampleTexture, vTexCoord);
+    vec4 textureColor = texture(sampleTexture, vTexCoord);
+    float alpha = spriteColor.a * textureColor.a;
+    fragColor = vec4(alpha * spriteColor.xyz * textureColor.xyz, alpha);
 }
