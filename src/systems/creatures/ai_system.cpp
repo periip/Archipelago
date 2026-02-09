@@ -27,4 +27,4 @@ void Creature_Systems::creatures_ai_system() {
             }
         }
     }
-};
+}

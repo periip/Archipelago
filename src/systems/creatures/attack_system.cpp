@@ -1,7 +1,6 @@
 #include "creatures_system.hpp"
 
 void Creature_Systems::creatures_attack_system(float elapse_ms) {
-
     auto* pcs = PlayerControlSystem::get_instance();
     if (!pcs || !pcs->is_attacking()) {
         return;
@@ -18,7 +17,10 @@ void Creature_Systems::creatures_attack_system(float elapse_ms) {
         Motion& motion = registry.motions.get(e);
         float dist = glm::length(motion.position - player_motion.position);
 
-        if ((creature.state == Creature_State::CHASING && dist <= creature.detectionRadius) || (dist <= creature.attackRadius && creature.state == Creature_State::ATTACKING)) {
+        if ((creature.state == Creature_State::CHASING &&
+             dist <= creature.detectionRadius) ||
+            (dist <= creature.attackRadius &&
+             creature.state == Creature_State::ATTACKING)) {
             registry.remove_all_components_of(e);
         }
     }

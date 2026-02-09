@@ -1,12 +1,12 @@
 #include "creatures_system.hpp"
 static Logger logger;
-Logger Creature_Systems::logger("Creature System: Spawn", LoggerCategory::System);
+Logger Creature_Systems::logger("Creature System: Spawn",
+                                LoggerCategory::System);
 
-void Creature_Systems::spawn_creatures(float elapsed_ms){
-
+void Creature_Systems::spawn_creatures(float elapsed_ms) {
     spawn_countDown -= elapsed_ms;
-    
-    if (spawn_countDown <= 0.0f){
+
+    if (spawn_countDown <= 0.0f) {
         logger.info("Spawned creature");
         spawn_countDown = SPAWN_COOLDOWN;
 
@@ -18,13 +18,13 @@ void Creature_Systems::spawn_creatures(float elapsed_ms){
 
         auto &motion = registry.motions.emplace(entity);
         motion.angle = 0.f;
-	    motion.velocity = {0, 0};
-        logger.info("Spawning at: (" +
-            std::to_string(spawn_point.x) + ", " +
-            std::to_string(spawn_point.y) + ")");
+        motion.velocity = {0, 0};
+        logger.info("Spawning at: (" + std::to_string(spawn_point.x) + ", " +
+                    std::to_string(spawn_point.y) + ")");
         motion.position = spawn_point;
 
-        // all of these are place holder values, in M2 will hvae multiple creatures, will need to make a libaray of them
+        // all of these are place holder values, in M2 will hvae multiple
+        // creatures, will need to make a libaray of them
         creature.health = 10;
         creature.speed = 2.0f;
         creature.damage = 5;
@@ -36,9 +36,8 @@ void Creature_Systems::spawn_creatures(float elapsed_ms){
         creature.state = Creature_State::WANDERING;
 
         registry.textures.emplace(
-        entity, RenderSystem::get_instance()->query_texture("floater_3"));
+            entity, RenderSystem::get_instance()->query_texture("floater_3"));
 
         registry.deadlys.emplace(entity);
     }
-
 }

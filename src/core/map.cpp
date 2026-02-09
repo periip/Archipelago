@@ -34,10 +34,11 @@ bool Map::is_walkable(vec2 hitbox_size, vec2 position) {
     vec2 br = position + vec2(hitbox_size.x / 2.f, -hitbox_size.y / 2.f);
 
     // extra check at screen bounds
-    if (position.x < 0 || position.x >= map_image.get_width() || position.y < 0 || position.y >= map_image.get_height()) {
+    if (position.x < 0 || position.x >= map_image.get_width() ||
+        position.y < 0 || position.y >= map_image.get_height()) {
         return false;
     }
-    
+
     return is_boundary(tl) && is_boundary(tr) && is_boundary(bl) &&
            is_boundary(br);
 }
