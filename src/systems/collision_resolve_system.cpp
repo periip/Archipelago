@@ -102,6 +102,14 @@ int CollisionResolveSystem::index_of_closest_corner_tiebreak(
     return best_index;
 }
 
+// Credits to my sister for putting up with me for 6+ hours in total
+// to discuss on how to find the 'depth' of intersection of two boxes
+// cause most websites are darn cowards and only use ball-box eamples
+// also credits to https://research.ncl.ac.uk/game/mastersdegree/gametechnologies/physicstutorials/4collisiondetection/Physics%20-%20Collision%20Detection.pdf (resource given by a masters course from newcastle university)
+// for some of the ideas on how to approach this problem
+// and the idea of finding the contact normal
+// via the 'axis of least intersection' which is majorly important
+// i'm not sure if i could get this far without either of these (groups of) people
 vec4 CollisionResolveSystem::get_intersection_point(vec2 close_corner,
                                                     vec2 close_corner_other,
                                                     vec2 far_corner) {
