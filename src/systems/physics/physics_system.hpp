@@ -25,6 +25,8 @@ public:
      */
     void step(float dt) override;
 
+    static bool check_collisions(Entity entity, const vec2& position);
+
     /**
      * Checks if the two passed AABBs collide with each other
      */
