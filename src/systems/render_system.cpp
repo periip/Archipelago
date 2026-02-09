@@ -13,6 +13,7 @@
 #include "core/utilities.hpp"
 #include "json/common.hpp"
 #include "systems/world_system.hpp"
+#include "tween/keyframe.hpp"
 
 // Cleans up GLFW when RenderSystem is destroyed
 RenderSystem::~RenderSystem() {
@@ -47,7 +48,8 @@ mat4 RenderSystem::to_model_matrix(const Transform& transform) {
 void RenderSystem::render_sprite(const Texture& texture,
                                  const Transform& transform,
                                  const mat4& view_matrix,
-                                 const mat4& projection_matrix) {
+                                 const mat4& projection_matrix,
+                                 const Keyframe& keyframe) {
     // 1. Bind buffer
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo_id);
@@ -93,6 +95,9 @@ void RenderSystem::render_sprite(const Texture& texture,
     // Passes texture dimensions to shader
     auto texture_size_loc = glGetUniformLocation(program, "sampleTextureSize");
     glUniform2f(texture_size_loc, texture.get_width(), texture.get_height());
+
+    auto sprite_color_loc = glGetUniformLocation(program, "spriteColor");
+    glUniform4fv(sprite_color_loc, 1, value_ptr(keyframe.color));
 
     // 6. Draw
     glDrawElements(GL_TRIANGLES, sprite_ibo.size(), GL_UNSIGNED_SHORT, nullptr);
@@ -143,7 +148,7 @@ void RenderSystem::render() {
     glBindRenderbuffer(GL_RENDERBUFFER,
                        render_buffers[(int)LayerType::Objects]);
     glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     auto& entities = registry.textures.entities;
     auto& components = registry.textures.components;
     for (int i = 0; i < registry.textures.size();
@@ -152,14 +157,24 @@ void RenderSystem::render() {
         auto& texture = components[i];
         if (!registry.motions.has(entity)) {
             logger.error(format(
-                "Entity %d does not have motion data, cannot be rendered"));
+                "Entity %d does not have motion data, cannot be rendered",
+                entity.id()));
             continue;
         }
         // Motion -> Transform -> renders sprite
         auto& motion = registry.motions.get(entity);
         Transform transform(vec3(motion.position, 0.f), motion.scale,
                             vec3(0.f, 0.f, motion.angle));
-        render_sprite(texture, transform, view_matrix, projection_matrix);
+        if (registry.tweens.has(entity)) {
+            auto& tween = registry.tweens.get(entity);
+            transform.position += tween.curr_state.position;
+            transform.scale *= tween.curr_state.scale;
+            transform.rotation += tween.curr_state.rotation;
+            render_sprite(texture, transform, view_matrix, projection_matrix,
+                          tween.curr_state);
+        } else {
+            render_sprite(texture, transform, view_matrix, projection_matrix);
+        }
     }
 }
 

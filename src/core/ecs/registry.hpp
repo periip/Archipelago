@@ -2,13 +2,15 @@
 #include <vector>
 
 #include "components.hpp"
-#include "core/singleton.hpp"
+#include "core/format.hpp"
+#include "core/logger.hpp"
 #include "ecs.hpp"
 #include "render/texture.hpp"
 
 class ECSRegistry {
     // callbacks to remove a particular or all entities in the system
     std::vector<ContainerInterface*> registry_list;
+    Logger logger;
 
 public:
     // created list of all components this game has
@@ -28,15 +30,16 @@ public:
     ComponentContainer<Item> items;
     ComponentContainer<Eatable> eatables;
     ComponentContainer<Texture> textures;
+    ComponentContainer<Tween> tweens;
     ComponentContainer<Inventory> inventories;
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
     ECSRegistry& operator=(const ECSRegistry&) = delete;
 
-
     // constructor that adds all containers for looping over them
     ECSRegistry() {
+        logger = Logger("ECS", LoggerCategory::Core);
         registry_list.push_back(&tiles);
         registry_list.push_back(&trees);
         registry_list.push_back(&creatures);
@@ -53,6 +56,7 @@ public:
         registry_list.push_back(&items);
         registry_list.push_back(&eatables);
         registry_list.push_back(&textures);
+        registry_list.push_back(&tweens);
         registry_list.push_back(&inventories);
     }
 
@@ -82,6 +86,7 @@ public:
     }
 
     void remove_all_components_of(Entity e) {
+        logger.info(format("Removing all components for entity %d...", e.id()));
         for (ContainerInterface* reg : registry_list) {
             reg->remove(e);
         }

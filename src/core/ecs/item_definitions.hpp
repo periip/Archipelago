@@ -38,28 +38,32 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
     // ================ Collectables =============== //
 
     items[TWIG] = ItemDefinition {
-        .clean_name = "Twig",
-        .is_placeable = true,
-        .is_equipable = false,
-        .tooltip = "A small twig found on the ground."
+        "Twig",
+        true,
+        false,
+        "A small twig found on the ground.",
+        {},
+        MAX_STACK
     };
 
     items[PEBBLE] = ItemDefinition {
-        .clean_name = "Pebble",
-        .is_placeable = true,
-        .is_equipable = false,
-        .tooltip = "A little rock, it glistens in the sunlight."
+        "Pebble",
+        true,
+        false,
+        "A little rock, it glistens in the sunlight.",
+        {},
+        MAX_STACK
     };
 
     // ================ Tools =============== //
 
     items[WOODEN_AXE] = ItemDefinition {
-        .clean_name = "Wooden Axe",
-        .is_placeable = false,
-        .is_equipable = true,
-        .tooltip = "A wooden axe, can cut down trees, eventually...",
-        .recipe = {{TWIG, 2}, {PEBBLE, 5}},
-        .max_stack = 1
+        "Wooden Axe",
+        false,
+        true,
+        "A wooden axe, can cut down trees, eventually...",
+        {{TWIG, 2}, {PEBBLE, 5}},
+        1
     };
     // clang-format on
 
