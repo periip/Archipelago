@@ -87,7 +87,7 @@ int CollisionResolveSystem::index_of_closest_corner_tiebreak(
                 best_index = i;
             }
         } else {
-            logger.info("?");
+            logger.info("Corner is too far away, or something has gone wrong with detecting alt-case");
         }
     }
 
