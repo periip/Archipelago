@@ -216,6 +216,11 @@ void CollisionResolveSystem::new_displaced(Entity& e, Entity& o) {
 
     logger.info(format("------------------entity this is %u", e.id()));
 
+    // pair no longer valid
+    if (!registry.bounding_boxes.has(e) || !registry.bounding_boxes.has(o)) {
+        return;
+    }
+
     BoundingBox& b_e = registry.bounding_boxes.get(e);
     WorldObject& wm_e = registry.world_objects.get(e);
     BoundingBox& b_o = registry.bounding_boxes.get(o);

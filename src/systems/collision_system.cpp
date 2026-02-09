@@ -54,6 +54,16 @@ float CollisionSystem::get_depth(WorldObject& wm_1, WorldObject& wm_2) {
     return diffy * diffy + diffx * diffx;
 }
 
+void CollisionSystem::verify_contained(WorldRegion& region) {
+    std::vector<Entity> verified = {};
+    for (Entity e : region.contained) {
+        if (registry.bounding_boxes.has(e)) {
+            verified.push_back(e);
+        }
+    }
+    region.contained = verified;
+}
+
 void CollisionSystem::initialize(int a_priority) {
     logger = Logger("Collision System", LoggerCategory::System);
 
@@ -126,6 +136,7 @@ void CollisionSystem::region_collisions(WorldRegion& region) {
 void CollisionSystem::step(float dt) {
     for (WorldRegion& region : registry.world_regions.components) {
         if (region.contained.size() > 1) {
+            verify_contained(region);
             /*logger.info(format("Calculating collisions for objects within
              * region id=%u", region.region_id));*/
             region_collisions(region);

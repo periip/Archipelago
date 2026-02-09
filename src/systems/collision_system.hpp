@@ -41,5 +41,7 @@ public:
 
         float get_depth(WorldObject& wm_1, WorldObject& wm_2);
 
+        void verify_contained(WorldRegion& region);
+
         /*bool get_can_collide_mutual(Entity& a, Entity& b);*/
 };
