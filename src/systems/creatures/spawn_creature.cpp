@@ -4,11 +4,11 @@ Logger Creature_Systems::logger("Creature System: Spawn",
                                 LoggerCategory::System);
 
 void Creature_Systems::spawn_creatures(float elapsed_ms) {
-    spawn_countDown -= elapsed_ms;
+    spawn_countdown -= elapsed_ms;
 
-    if (spawn_countDown <= 0.0f) {
+    if (spawn_countdown <= 0.0f) {
         logger.info("Spawned creature");
-        spawn_countDown = SPAWN_COOLDOWN;
+        spawn_countdown = SPAWN_COOLDOWN;
 
         auto entity = Entity();
 
