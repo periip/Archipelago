@@ -52,7 +52,7 @@ float CollisionSystem::get_depth(WorldObject& wm_1, WorldObject& wm_2) {
 }
 
 void CollisionSystem::initialize(int a_priority) {
-    logger = Logger("Collision System");
+    logger = Logger("Collision System", LoggerCategory::System);
 
     logger.info("Completed Collision System setup");
 

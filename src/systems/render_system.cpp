@@ -1,24 +1,31 @@
 #include "systems/render_system.hpp"
 
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
+#include "core/event.hpp"  // Subscribe to key events
 #include "core/format.hpp"
 #include "core/image.hpp"
 #include "core/utilities.hpp"
 #include "json/common.hpp"
 #include "systems/world_system.hpp"
+#include "tween/keyframe.hpp"
 
+// Cleans up GLFW when RenderSystem is destroyed
 RenderSystem::~RenderSystem() {
     glfwDestroyWindow(window);
-    glfwTerminate();
 }
 
 void RenderSystem::initialize(Config a_config) {
     logger = Logger("RenderSystem", LoggerCategory::System);
     config = std::move(a_config);
     gl_initialize();
+
+    // Initialize the user interface
+    ui.initialize(window);
+
     int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
 
@@ -26,6 +33,7 @@ void RenderSystem::initialize(Config a_config) {
                        a_priority));
 }
 
+// Used by shaders to transform vertices
 mat4 RenderSystem::to_model_matrix(const Transform& transform) {
     mat4 model = mat4(1.f);
     model = translate(model, transform.position);
@@ -34,8 +42,10 @@ mat4 RenderSystem::to_model_matrix(const Transform& transform) {
     return model;
 }
 
+// Render Single Sprite (Core Drawing Function):
 void RenderSystem::render_sprite(const Texture& texture,
-                                 const Transform& transform) {
+                                 const Transform& transform,
+                                 const Keyframe& keyframe) {
     // 1. Bind buffer
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo_id);
@@ -44,7 +54,8 @@ void RenderSystem::render_sprite(const Texture& texture,
     auto program = shaders.at("sprite");
     glUseProgram(program);
 
-    // 3. Enable position and texCoord input
+    // 3. Enable position and texCoord input (tells OpenGL how to read vertex
+    // positions from the buffer)
     GLuint position_loc = glGetAttribLocation(program, "inPosition");
     assert(position_loc >= 0);
     glEnableVertexAttribArray(position_loc);
@@ -69,25 +80,30 @@ void RenderSystem::render_sprite(const Texture& texture,
     auto model_matrix_loc = glGetUniformLocation(program, "modelMatrix");
     glUniformMatrix4fv(model_matrix_loc, 1, GL_FALSE, (float*)&model_matrix);
 
-    auto view_matrix = mat4(1.f);
+    auto view_matrix = mat4(1.f);  // Camera transform
     auto view_matrix_loc = glGetUniformLocation(program, "viewMatrix");
     glUniformMatrix4fv(view_matrix_loc, 1, GL_FALSE, (float*)&view_matrix);
 
-    auto projection_matrix = mat4(1.f);
+    auto projection_matrix = mat4(1.f);  // Orthographic (2D, no perspective)
     projection_matrix = ortho(0.f, (float)width, 0.f, (float)height, -1.f, 1.f);
     auto projection_matrix_loc =
         glGetUniformLocation(program, "projectionMatrix");
     glUniformMatrix4fv(projection_matrix_loc, 1, GL_FALSE,
                        (float*)&projection_matrix);
 
+    // Passes texture dimensions to shader
     auto texture_size_loc = glGetUniformLocation(program, "sampleTextureSize");
     glUniform2f(texture_size_loc, texture.get_width(), texture.get_height());
+
+    auto sprite_color_loc = glGetUniformLocation(program, "spriteColor");
+    glUniform4fv(sprite_color_loc, 1, value_ptr(keyframe.color));
 
     // 6. Draw
     glDrawElements(GL_TRIANGLES, sprite_ibo.size(), GL_UNSIGNED_SHORT, nullptr);
     gl_has_errors();
 }
 
+// Render all layers
 void RenderSystem::render() {
     // Render static objects from scene
     auto layers = scenes.at("test_scene")
@@ -101,51 +117,69 @@ void RenderSystem::render() {
     for (int i = 0; i < layers.size(); i++) {
         // logger.debug(format("Rendering layer %d...", i));
         // glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[i].first);
+        // Binds layer i's framebuffer (render to texture, not screen)
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[i].first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers[i]);
-        glClearColor(0.f, 0.f, 0.f, 0.f);
+        glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
         glClear(GL_COLOR_BUFFER_BIT);
         glEnable(GL_BLEND);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glBlendFunc(
+            GL_SRC_ALPHA,
+            GL_ONE_MINUS_SRC_ALPHA);  // Alpha blending: Allows transparency
 
         auto& scene_objects = layers[i];
+        // Renders each scene object in this layer
         for (const auto& scene_object : scene_objects) {
             render_sprite(textures.at(scene_object.sprite_name),
                           scene_object.transform);
         }
     }
 
-    // Let's render all things to layer 1 for now
+    // Let's render all things to layer 1 for now (switches to the "Objects"
+    // layer)
     glBindFramebuffer(GL_FRAMEBUFFER,
                       frame_buffers[(int)LayerType::Objects].first);
     glBindRenderbuffer(GL_RENDERBUFFER,
                        render_buffers[(int)LayerType::Objects]);
     glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     auto& entities = registry.textures.entities;
     auto& components = registry.textures.components;
-    for (int i = 0; i < registry.textures.size(); i++) {
+    for (int i = 0; i < registry.textures.size();
+         i++) {  // Loop through all entities with Texture components
         auto& entity = entities[i];
         auto& texture = components[i];
         if (!registry.motions.has(entity)) {
             logger.error(format(
-                "Entity %d does not have motion data, cannot be rendered"));
+                "Entity %d does not have motion data, cannot be rendered",
+                entity.id()));
             continue;
         }
+        // Motion -> Transform -> renders sprite
         auto& motion = registry.motions.get(entity);
         Transform transform(vec3(motion.position, 0.f), motion.scale,
                             vec3(0.f, 0.f, motion.angle));
-        render_sprite(texture, transform);
+        if (registry.tweens.has(entity)) {
+            auto& tween = registry.tweens.get(entity);
+            transform.position += tween.curr_state.position;
+            transform.scale *= tween.curr_state.scale;
+            transform.rotation += tween.curr_state.rotation;
+            render_sprite(texture, transform, tween.curr_state);
+        } else {
+            render_sprite(texture, transform);
+        }
     }
 }
 
+// Composite Layers to Screen
 void RenderSystem::draw() {
     auto layers = scenes.at("test_scene")
                       .get<std::vector<std::vector<SceneObject>>>("layers");
     // Bind frame buffer to default screen
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
     glViewport(0, 0, width, height);
-    glClearColor(1.f, 1.f, 1.f, 1.f);
+    glClearColor(1.f, 1.f, 1.f, 1.f);  // Clears screen to white
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glDisable(GL_DEPTH_TEST);
     glEnable(GL_BLEND);
@@ -154,6 +188,7 @@ void RenderSystem::draw() {
     glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
     glActiveTexture(GL_TEXTURE0);
+    // Uses "screen" shader and fullscreen triangle geometry
     auto program = shaders.at("screen");
     glUseProgram(program);
     GLint in_position_loc = glGetAttribLocation(program, "inPosition");
@@ -163,7 +198,8 @@ void RenderSystem::draw() {
                           sizeof(ScreenVertex), (void*)0);
 
     gl_has_errors();
-    for (int i = 0; i < layers.size(); i++) {
+    for (int i = 0; i < layers.size(); i++) {  // Background -> Objects -> UI
+        // Draws each layer's texture as a fullscreen quad
         glBindTexture(GL_TEXTURE_2D, frame_buffers[i].second);
         gl_has_errors();
         glDrawElements(GL_TRIANGLES, screen_ibo.size(), GL_UNSIGNED_SHORT,
@@ -172,10 +208,12 @@ void RenderSystem::draw() {
     }
 }
 
+// Called every frame
 void RenderSystem::step(float dt) {
-    render();
-    draw();
-    glfwSwapBuffers(window);
+    render();                 // Render all layers to framebuffers
+    draw();                   // Composite layers to screen
+    ui.render();              // UI on top of everything
+    glfwSwapBuffers(window);  // Present the final image to display
 }
 
 GLFWwindow* RenderSystem::get_window() {

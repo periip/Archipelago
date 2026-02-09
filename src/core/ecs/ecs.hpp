@@ -4,11 +4,12 @@
 
 #include <algorithm>
 #include <functional>
+#include <iterator>
 #include <set>
-#include <typeindex>
 #include <unordered_map>
 #include <vector>
 
+#include "core/logger.hpp"
 #include "entity.hpp"
 
 // Common interface to refer to all containers in the ECS registry
@@ -28,6 +29,7 @@ private:
     std::unordered_map<unsigned int, unsigned int>
         map_entity_componentID;  // the entity is cast to uint to be hashable.
     bool registered = false;
+    Logger logger;
 
 public:
     // Container of all components of type 'Component'
@@ -37,7 +39,9 @@ public:
     std::vector<Entity> entities;
 
     // Constructor that registers the type
-    ComponentContainer() {}
+    ComponentContainer() {
+        logger = Logger("ComponentContainer", LoggerCategory::Core);
+    }
 
     // Inserting a component c associated to entity e
     inline Component& insert(Entity e, Component c,

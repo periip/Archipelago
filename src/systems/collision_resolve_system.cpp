@@ -9,7 +9,7 @@ float vector_magnitude(vec2 vec) {
 }
 
 void CollisionResolveSystem::initialize(int a_priority, float tiebreak) {
-    logger = Logger("Collision Resolve System");
+    logger = Logger("Collision Resolve System", LoggerCategory::System);
 
     tiebreaker_threshold = tiebreak;
 

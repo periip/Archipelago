@@ -4,9 +4,8 @@
 #include "core/ecs/registry.hpp"
 #include "systems/render_system.hpp"
 
-
 Map::Map() : map_image(texture_path("island.png"), true) {
-    logger = Logger("Map");
+    logger = Logger("Map", LoggerCategory::Core);
 }
 
 bool Map::is_walkable(vec2 hitbox_size, vec2 position) {
@@ -25,7 +24,7 @@ bool Map::is_boundary(vec2 position) {
 }
 
 Tile Map::get_tile(ivec2 tile_coords) {
-    Pixel pixel = map_image.get_pixel(tile_coords.x, tile_coords.y);
+    vec4 pixel = map_image.get_pixel(tile_coords.x, tile_coords.y);
     return find_tile_by_color(vec3(pixel.r, pixel.g, pixel.b));
 }
 

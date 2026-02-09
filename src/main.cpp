@@ -16,12 +16,10 @@ int main() {
     // Set the active logger categories
     Logger::set_active_categories(LoggerCategory::All);
 
-    Logger logger("Main");
+    Logger logger("Main", LoggerCategory::Core);
     logger.info("Logger initialized");
     logger.trace("Trace shouldn't be printed with default logging level");
 
-    // Make sure the registry is initialized before the player
-    registry = ECSRegistry();
     logger.info("Hello " + std::to_string(registry.items.size()));
 
     Config config(config_path("core.json"));
@@ -33,10 +31,14 @@ int main() {
 
     Image error(texture_path("island_simple.png"));
     logger.info("Checking pixel value at (265, 483): " +
-                std::string(error.get_pixel(265, 483)));
+                glm::to_string(error.get_pixel(265, 483)));
 
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
     RenderSystem::get_instance()->initialize();
+    TweenSystem::get_instance()->initialize();
+    PlayerControlSystem::get_instance()->initialize(0);
+    ProximitySystem::get_instance()->initialize(0);
+    DemoSystem::get_instance()->initialize(0);
     PhysicsSystem::get_instance()->initialize(0);
     PhysSystem::get_instance()->initialize(2, 100.0f, vec2(1000.0f, 1100.0f));
     CollisionSystem::get_instance()->initialize(3);
@@ -47,6 +49,9 @@ int main() {
 
     logger.info("All systems initialized, entering main loop");
 
+    auto pt = std::chrono::high_resolution_clock::now();  // the timestamp from
+                                                          // the last frame
+    // Loop continues until the window is closed
     // temporary code to add a moving entity
     Entity e = Entity();
     WorldObject wm = {vec2(1000, 0.0), vec2(38.0, 43.0), 0.0f, 1.0f};
@@ -94,13 +99,13 @@ int main() {
     registry.motions.emplace(e_1);
     registry.motions.emplace(e_2);
 
-    auto pt = std::chrono::high_resolution_clock::now();
     while (!glfwWindowShouldClose(RenderSystem::get_instance()->get_window())) {
         // Poll for and process events (keyboard/mouse input, window resizing,
         // etc.)
         glfwPollEvents();
 
-        auto nt = std::chrono::high_resolution_clock::now();
+        auto nt = std::chrono::high_resolution_clock::now();  // current frame
+                                                              // timestamp
         float elapsed_ms =
             (float)(std::chrono::duration_cast<std::chrono::microseconds>(nt -
                                                                           pt))

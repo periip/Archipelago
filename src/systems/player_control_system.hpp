@@ -10,14 +10,16 @@
 class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     friend class Singleton<PlayerControlSystem>;
 
-    static constexpr float MOTION_STEP_AMOUNT = 50.f;
+    static constexpr float MOTION_STEP_AMOUNT = 10.f;
     int key_listener_id = -1;
     int mouse_button_listener_id = -1;
     bool forward = false;
     bool left = false;
     bool backward = false;
     bool right = false;
-    bool in_attack = false;
+    bool attack = false;
+    bool interact = false;
+    bool can_pickup = true;
 
 protected:
     Logger logger;
@@ -37,7 +39,7 @@ public:
      * @param key The key being pressed.
      * @param action The action of the key being pressed.
      */
-    void move(int key, int, int action, int);
+    void on_key(int key, int, int action, int);
 
     /**
      * Handle the players primary attack on left click.
@@ -45,7 +47,12 @@ public:
      * @param button The key being pressed.
      * @param action The action of the key being pressed.
      */
-    void attack(int button, int action, int);
+    void on_click(int button, int action, int);
+
+private:
+    void handle_movement();
+    void handle_attack();
+    void handle_interact();
 
     bool is_left();
     bool is_right();
