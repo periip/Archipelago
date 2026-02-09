@@ -2,7 +2,7 @@
 ## Proposal
 [Link to proposal](doc/proposal.pdf)
 
-## Game section
+## Game
 
 Team Name: High Seas
 
@@ -10,12 +10,12 @@ Game Name: Archipelago
 
 | Team Members  |  
 | ------------- | 
-| Perry Huang   |
-| Gurmandeep Bal  |
-| Yik Fung Cheung  |
-| Blake Tian  |
-| Peyton Belchetz  |
-| Jeanette Hu  |
+| Perry Huang (`puree32`)   |
+| Gurmandeep Bal (`gurman04`) |
+| Yik Fung Cheung (`yfcheung`) |
+| Blake Tian (`person20`) |
+| Peyton Belchetz (`belchetz`) |
+| Jeanette Hu (`hu0622`) |
 
 ### Concept and setting
 
@@ -30,13 +30,210 @@ Archipelago is a Survival/Exploration game which takes place in an archipelago o
 | S  | Move Down | 
 | D  | Move Right | 
 | E  | Interact | 
-| I  | Open/Close Inventory menu| 
-| C  | Open/Close Crafting menu | 
-| ECS| Pause Menu |
+| Q  | Open/Close Inventory menu| 
+| C  | Open/Close Crafting menu |
+
+| Mouse  | Control |  
+| ------------- | ------------- |  
+| Left click  | Attack | 
 
 ## Milestone 1
 
-- Milestone goals:
-- Milestone Required Elements:
-- Milestone Creative Features:
-- Milestone Screenshots:
+### Milestone Goals
+#### Exploration on Prototype Main Island
+- Players can explore on the island, move around by WASD, and collect resources by pressing E.
+#### Crafting
+- The resources players collected can be crafted into tools inside the crafting menu window (open by pressing C), which help them explore the island further.
+#### Time System
+- There is a time system which performs a day-night cycle, showing player whether they are in the middle of the day or at night.
+#### Fighting Mobs
+- Mobs will chase the player. If player has crafted a sword, they can attack enemies and kill them.
+- Note: we haven't implemented collisions of mobs so they can go through trees and player.
+
+### Milestone Required Elements
+#### Textured Geometry
+- Rendered twigs, rocks and trees with sprites.
+- Rendered a movable player sprite.
+
+
+#### 2D Transformation
+- The player **position, rotation and scale** is passed to the render system and the system will craft a model matrix based on these information.
+- A tween animation utilizes 2D transformation, changing the position, rotate, and scale, with an interpolation formula.
+- Twigs are spawned in random rotation (and position).
+
+
+#### Key-frame/state Interpolation
+- Upon collected a resource, a tween animation of the resource will move upward, scales up, and reduce opacity, which indicates that the player has picked up that resource.
+- Upon chopping down a tree, the tree falls down, and reduces opacity afterwards, indicating that the player has chopped that tree.
+
+#### -> Key-frame/state Interpolation Implementation Details:
+#### `Keyframe`
+Define a struct called `Keyframe` (under `tween/keyframe.cpp`):
+```cpp
+struct Keyframe {
+    float time;
+    // Change in position (not actual location)
+    vec3 position;
+    // Change in scale (vec2(1.f) is the base)
+    vec2 scale;
+    // Change in rotation
+    vec3 rotation;
+    // EXACT color transition (not offset)
+    vec4 color;
+    // Blending function
+    EasingFunction* func;
+    // ... (constructor omitted)
+};
+```
+There are several attributes:
+- `time`: denotes the time required to spend to fully reach this keyframe, in milliseconds
+- `position`: denotes the position to offset from the base position
+- `scale`: denotes the scale to multiply from the base scale
+- `rotation`: denotes the change of rotation from the base rotation
+- `color`: denotes the EXACT color to reach in this keyframe
+- `func`: the easing function to transit from previous keyframe to this keyframe
+
+#### `EasingFunction`
+There is the custom type `EasingFunction` for the variable `func`, which is a `std::function<float(float)>` (a function that accepts one float parameter and returns a float). 
+
+These `EasingFunction`s accept a parameter `p`, which is the current percentage of completion in time (e.g: if the time required to reach this keyframe is 2 seconds and we have passed 1 second, then `p` equals to 0.5 (50% completed)), and return the percentage of the current keyframe that should be blended with the previous keyframe. 
+
+Since we are only doing linear interpolation, given `p`, the function should return `p` (because the function is lienar).
+```cpp
+EasingFunction linear = [](float p) -> float { return p; };
+```
+
+#### `Tween` Component
+With the `Keyframe` struct, we can stack these keyframes together and form a chain of transitions. We store them as a `Tween` struct (`core/ecs/components.hpp`):
+```cpp
+// Tween component which all stores keyframes
+// The first keyframe defines the initial state
+struct Tween {
+    bool destroy_on_complete;
+    float timer;
+    int index;
+    Keyframe curr_state;
+    std::vector<Keyframe> keyframes;
+    // ... (constructor omitted)
+};
+```
+There are several attributes:
+- `destroy_on_complete`: destroys the entity when the tween animation is completed
+- `timer`: the current time it has passed, in milliseconds
+- `index`: the keyframe index the entity is reaching to
+- `curr_state`: a `Keyframe` cache for the current blended keyframe
+- `keyframes`: the list of keyframes to transit, in choronological order.
+
+#### `TweenSystem`
+With the `Tween` component, we can attach these components to an entity, and have a system (under `systems/tween_system.cpp`) to iterate through all the entities with that component and update the interpolation state.
+```cpp
+void TweenSystem::step(float dt) {
+    auto& entities = registry.tweens.entities;
+    auto& components = registry.tweens.components;
+
+    for (int i = 0; i < entities.size(); i++) {
+        // Do some stuff to update the interpolation state...
+    }
+}
+```
+
+For each step, the system increments the `timer` of all `Tween` components.
+```cpp
+auto& entity = entities[i];
+auto& tween = components[i];
+
+// Update internal timer
+tween.timer += dt;
+```
+
+Then, we check whether we need to move to the next keyframe based on the value of the timer. We decrement the timer when we move to the next keyframe.
+```cpp
+// Move on to the next keyframe if needed
+while (tween.index < tween.keyframes.size() &&
+        tween.timer > tween.keyframes[tween.index].time) {
+    tween.timer -= tween.keyframes[tween.index].time;
+    tween.index++;
+}
+```
+
+If we reach the end of the list of keyframes, we store them in the clear list and clear them after we have iterated all the `Tween` components.
+```cpp
+if (tween.index == tween.keyframes.size()) {
+    // Destroy tween component since it's done
+    clear_list.emplace_back(entity, tween.destroy_on_complete);
+    continue;
+}
+```
+
+If not, we have to update the `curr_state` of the `Tween` component by calling `update_state` function (which is doing the blending part).
+```cpp
+void TweenSystem::update_state(Tween& tween) {
+    // Obtain the keyframes
+    auto& state = tween.curr_state;
+    auto& prev_frame = tween.keyframes[tween.index - 1];
+    auto& next_frame = tween.keyframes[tween.index];
+
+    // Calculate the blending function
+    auto time = tween.timer;
+    auto p = (*state.func)(time / next_frame.time);
+
+    // Update the attributes
+    state.scale = (1.f - p) * prev_frame.scale + p * next_frame.scale;
+    state.position = (1.f - p) * prev_frame.position + p * next_frame.position;
+    state.rotation = (1.f - p) * prev_frame.rotation + p * next_frame.rotation;
+    state.color = (1.f - p) * prev_frame.color + p * next_frame.color;
+}
+```
+
+#### Passing `Tween` component to `RenderSystem`
+Even with the updated `Tween` component, we still need to let the `RenderSystem` know that we have these changes from the component. Luckily, we can just simply check if the entity contains a `Tween` component, and update the `model_matrix` and pass the `Keyframe` (for the color part). We add this check under the `render` function in `systems/render_system.cpp`.
+```cpp
+// ...
+if (registry.tweens.has(entity)) {
+    auto& tween = registry.tweens.get(entity);
+    transform.position += tween.curr_state.position;
+    transform.scale *= tween.curr_state.scale;
+    transform.rotation += tween.curr_state.rotation;
+    render_sprite(texture, transform, tween.curr_state);
+} else {
+    render_sprite(texture, transform);
+}
+```
+
+#### Milestone Creative Features
+[20] External Integration: Basic
+- Integrated _Dear ImGui_ (external library) with our OpenGL rendering system using GLFW and OpenGL3 backends, implemented toggleable inventory (Q key) and crafting (C key) UI windows that render on top of our game's multi-layer framebuffer system each frame.
+- Team member involved: Jeanette Hu, Peyton Belchetz
+
+[21] Camera Controls: Basic
+- The camera follows the center position of the player by translating the camera matrix using the player position.
+- Team member involved: Yik Fung Cheung
+
+
+#### Milestone Screenshots
+##### In-Game
+![In-game Grassland](/assets/screenshots/ScreenshotM1.png)
+
+![In-game Beach](/assets/screenshots/ScreenshotM1Seashells.png)
+
+The player moves around with WASD keys, collecting resources with the E key including twigs, pebbles, scattered around the map.
+
+##### Crafting Menu
+![Crafting Menu](/assets/screenshots/ScreenshotM1Craft.png)
+
+The player can open the Crafting Menu window by pressing the key C, and click the "Craft" button under the to-be-crafted item if there is enough resources collected.
+
+##### Inventory Menu
+![Inventory Menu](/assets/screenshots/ScreenshotM1Inventory.png)
+
+The player can open the Inventory Menu window by pressing the key Q, and check the number of items they have.
+
+##### Time System
+![Time System Dawn](/assets/screenshots/ScreenshotM1Time1.png)
+
+![Time System Midnight](/assets/screenshots/ScreenshotM1Time2.png)
+
+The player can be situated at dawn or midnight, for example.
+
+
+
