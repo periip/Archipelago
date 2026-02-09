@@ -57,4 +57,9 @@ Archipelago is a Survival/Exploration game which takes place in an archipelago o
 - Upon collected a resource, a tween animation of the resource will move upward, scales up, and reduce opacity, which indicates that the player has picked up that resource
 
 #### Milestone Screenshots
-TODO
+![in-game](/assets/screenshots/ScreenshotM1.png)
+The player moves around with WASD, collecting resources including twigs, pebbles, scattered around the map.
+
+
+![Crafting Menu](/assets/screenshots/ScreenshotM1Craft.png)
+The player can open the Crafting Menu window by pressing the key C, and click the "Craft" button under the to-be-crafted item if there is enough resources collected.
