@@ -13,6 +13,7 @@
 #include "core/utilities.hpp"
 #include "json/common.hpp"
 #include "systems/world_system.hpp"
+#include "systems/world_time/world_time_system.hpp"
 #include "tween/keyframe.hpp"
 
 // Cleans up GLFW when RenderSystem is destroyed
@@ -180,7 +181,36 @@ void RenderSystem::render() {
 }
 
 void RenderSystem::post_processing() {
-    // Right now we don't have any post processing logic
+    for (int i = 0; i < 2; i++) {
+        glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
+        glBindRenderbuffer(GL_RENDERBUFFER, render_buffers.back());
+        glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
+        glClear(GL_COLOR_BUFFER_BIT);
+        glEnable(GL_BLEND);
+        glBlendFunc(
+            GL_SRC_ALPHA,
+            GL_ONE_MINUS_SRC_ALPHA);  // Alpha blending: Allows transparency
+        auto program = shaders.at("daynight");
+        glUseProgram(program);
+        glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
+        GLint in_position_loc = glGetAttribLocation(program, "inPosition");
+        assert(in_position_loc >= 0);
+        glEnableVertexAttribArray(in_position_loc);
+        glVertexAttribPointer(in_position_loc, 2, GL_FLOAT, GL_FALSE,
+                              sizeof(ScreenVertex), nullptr);
+        GLint time_loc = glGetUniformLocation(program, "timePercentage");
+        glUniform1f(time_loc,
+                    WorldTimeSystem::get_instance()->get_time_percentage());
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, frame_buffers[i].second);
+        gl_has_errors();
+        glDrawElements(GL_TRIANGLES, sprite_ibo.size(), GL_UNSIGNED_SHORT,
+                       nullptr);
+        gl_has_errors();
+
+        std::swap(frame_buffers[i], frame_buffers.back());
+    }
     return;
 }
 
