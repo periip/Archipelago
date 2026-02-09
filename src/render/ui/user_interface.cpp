@@ -101,7 +101,7 @@ void UserInterface::on_key(int key, int scancode, int action, int mods) {
     }
 
     switch (key) {
-        case GLFW_KEY_I:  // "I" for inventory
+        case GLFW_KEY_Q:  // "Q" for inventory
             // if closed, open; if opened, close
             show_inventory_window = !show_inventory_window;
             logger.info(format("Inventory window %s",

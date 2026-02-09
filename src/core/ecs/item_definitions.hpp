@@ -8,7 +8,15 @@
 
 constexpr size_t MAX_STACK = 64;
 
-enum ItemType { TWIG, PEBBLE, WOODEN_AXE, MAX_ITEMS };
+enum ItemType {
+    TWIG,
+    PEBBLE,
+    LOG,
+    SEASHELL,
+    WOODEN_AXE,
+    SHELL_SWORD,
+    MAX_ITEMS
+};
 
 // The item required and the quantity required
 typedef std::pair<ItemType, int> CraftingEntry;
@@ -54,6 +62,20 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         {},
         MAX_STACK
     };
+    
+    items[LOG] = ItemDefinition {
+        .clean_name = "Log",
+        .is_placeable = false,
+        .is_equipable = false,
+        .tooltip = "A sturdy, firm log, cut from the tree."
+    };
+
+    items[SEASHELL] = ItemDefinition {
+        "Seashell",
+        true,
+        false,
+        "She sells seashells by the seashore."
+    };
 
     // ================ Tools =============== //
 
@@ -63,6 +85,15 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         true,
         "A wooden axe, can cut down trees, eventually...",
         {{TWIG, 2}, {PEBBLE, 5}},
+        1
+    };
+
+    items[SHELL_SWORD] = ItemDefinition {
+        "Shell Sword",
+        false,
+        true,
+        "A sword crafted from sharpened shells.",
+        {{LOG, 2}, {SEASHELL, 1}},
         1
     };
     // clang-format on

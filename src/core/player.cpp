@@ -20,9 +20,10 @@ void GlobalPlayer::initialize() {
     registry.players.emplace(_entity);
     registry.motions.emplace(_entity, WORLD_SPAWN, 0, vec2(0.f), vec2(1.f));
     // Temporary value, adjustable
-    _hfov = 32.f;
-    registry.textures.emplace(
-        _entity, RenderSystem::get_instance()->query_texture("green_dead"));
+    _hfov = 64.f;
+    registry.textures.emplace(_entity,
+                              RenderSystem::get_instance()->query_texture(
+                                  "character/character_backward"));
 
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");
@@ -50,7 +51,7 @@ mat4 GlobalPlayer::get_projection_matrix(float aspect_ratio) {
     // First determine the left and right boundary (since the fov is set as
     // horizontal), then calculate vertical bound using the aspect ratio
     return ortho(_hfov / -2.f, _hfov / 2.f, _hfov / aspect_ratio / -2.f,
-                 _hfov / aspect_ratio / 2.f, (float)-1e9, (float)1e9);
+                 _hfov / aspect_ratio / 2.f, (float)-1e4, (float)1e4);
 }
 
 Inventory& GlobalPlayer::inventory() const {

@@ -1,7 +1,9 @@
 #include "player_control_system.hpp"
 
+#include <optional>
 #include <vector>
 
+#include "core/common.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
 #include "core/format.hpp"
@@ -75,6 +77,59 @@ void PlayerControlSystem::handle_movement() {
         velocity.x =
             sign(velocity.x) * min(0.f, (abs(velocity.x) - step_velocity.x));
     }
+
+    // Create the hell switch case for temporary texture swapping
+    int walk_state = (forward << 3) | (backward << 2) | (left << 1) | right;
+    const int FORWARD = 8, BACKWARD = 4, LEFT = 2, RIGHT = 1;
+    auto& texture = registry.textures.get(g_player.entity());
+    switch (walk_state) {
+        case FORWARD:
+            texture.set_id(RenderSystem::get_instance()
+                               ->query_texture("character/character_forward")
+                               .get_id());
+            break;
+        case FORWARD | LEFT:
+            texture.set_id(
+                RenderSystem::get_instance()
+                    ->query_texture("character/character_forward_left")
+                    .get_id());
+            break;
+        case FORWARD | RIGHT:
+            texture.set_id(
+                RenderSystem::get_instance()
+                    ->query_texture("character/character_forward_right")
+                    .get_id());
+            break;
+        case BACKWARD | LEFT:
+            texture.set_id(
+                RenderSystem::get_instance()
+                    ->query_texture("character/character_backward_left")
+                    .get_id());
+            break;
+        case BACKWARD | RIGHT:
+            texture.set_id(
+                RenderSystem::get_instance()
+                    ->query_texture("character/character_backward_right")
+                    .get_id());
+            break;
+        case LEFT:
+            texture.set_id(RenderSystem::get_instance()
+                               ->query_texture("character/character_left")
+                               .get_id());
+            break;
+        case RIGHT:
+            texture.set_id(RenderSystem::get_instance()
+                               ->query_texture("character/character_right")
+                               .get_id());
+            break;
+        case BACKWARD:
+            texture.set_id(RenderSystem::get_instance()
+                               ->query_texture("character/character_backward")
+                               .get_id());
+            break;
+        default:
+            break;
+    }
 }
 
 void PlayerControlSystem::handle_attack() {
@@ -88,8 +143,10 @@ void PlayerControlSystem::handle_interact() {
         return;
     }
 
+    std::optional<Entity> nearest_entity;
+    float nearest_distance = std::numeric_limits<float>::max();
     for (int i = 0; i < registry.interactables.components.size(); ++i) {
-        auto& [nearby] = registry.interactables.components[i];
+        auto& [nearby, requisites] = registry.interactables.components[i];
         if (!nearby) {
             continue;
         }
@@ -97,32 +154,60 @@ void PlayerControlSystem::handle_interact() {
         Entity entity = registry.interactables.entities[i];
 
         if (registry.items.has(entity)) {
-            auto& [type] = registry.items.get(entity);
-            if (g_player.add_items(type, 1)) {
-                // Create a tween animation for picking up an item
-                const std::vector<Keyframe>& keyframes = {
-                    Keyframe(),
-                    Keyframe(2000.f, vec3(0.f, 50.f, 0.f), vec3(2.f), vec3(0.f),
-                             vec4(vec3(1.f), 0.f))};
-                auto tween_entity = Entity();
-                registry.textures.emplace(tween_entity,
-                                          registry.textures.get(entity));
-                registry.motions.emplace(tween_entity,
-                                         g_player.motion().position);
-                registry.tweens.emplace(tween_entity, true, keyframes);
-
-                // Handle rest of the logic
-                const auto& item = item_definitions[type];
-                logger.info(format("Player picked up item: %.*s",
-                                   static_cast<int>(item.clean_name.size()),
-                                   item.clean_name.data()));
-                // Remove the picked up entity
-                registry.remove_all_components_of(entity);
-                can_pickup = false;
-
-                break;
+            // Calculate distance to player
+            auto& item_motion = registry.motions.get(entity);
+            float distance =
+                Math::edist2(g_player.motion().position, item_motion.position);
+            if (distance < nearest_distance) {
+                // Check requisites
+                bool ok = true;
+                for (auto req : requisites) {
+                    ok &= g_player.inventory().items.count(req);
+                }
+                if (ok) {
+                    nearest_distance = distance;
+                    nearest_entity = entity;
+                }
             }
         }
+    }
+
+    if (!nearest_entity.has_value()) {
+        return;
+    }
+
+    auto& [type] = registry.items.get(nearest_entity.value());
+    if (g_player.add_items(type, 1)) {
+        // Create a tween animation for picking up an item
+        // Right now this is really written ugily, we should fix that
+        const std::vector<Keyframe>& keyframes =
+            type != LOG
+                ? std::vector<Keyframe>{Keyframe(),
+                                        Keyframe(2000.f, vec3(0.f, 10.f, 0.f),
+                                                 vec3(2.f), vec3(0.f),
+                                                 vec4(vec3(1.f), 0.f))}
+                : std::vector<Keyframe>{
+                      Keyframe(),
+                      Keyframe(2000.f, vec3(-5.f, -2.f, 0.f), vec3(1.f),
+                               vec3(0.f, 0.f, 90.f), vec4(1.f)),
+                      Keyframe(2000.f, vec3(-5.f, -2.f, 0.f), vec3(1.f),
+                               vec3(90.f), vec4(vec3(1.f), 0.f))};
+        auto tween_entity = Entity();
+        registry.textures.emplace(
+            tween_entity, registry.textures.get(nearest_entity.value()));
+        registry.motions.emplace(
+            tween_entity,
+            registry.motions.get(nearest_entity.value()).position);
+        registry.tweens.emplace(tween_entity, true, keyframes);
+
+        // Handle rest of the logic
+        const auto& item = item_definitions[type];
+        logger.info(format("Player picked up item: %.*s",
+                           static_cast<int>(item.clean_name.size()),
+                           item.clean_name.data()));
+        // Remove the picked up entity
+        registry.remove_all_components_of(nearest_entity.value());
+        can_pickup = false;
     }
 }
 
@@ -155,8 +240,9 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
                 can_pickup = true;  // We can only pick up one item per keypress
             }
             logger.info(format("E key %s", pressed ? "pressed" : "released"));
+            break;
         default:
-            return;
+            break;
     }
 }
 
