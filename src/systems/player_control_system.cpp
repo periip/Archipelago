@@ -256,19 +256,3 @@ void PlayerControlSystem::on_click(const int button, const int action, int) {
         attack = pressed;
     }
 }
-
-bool PlayerControlSystem::is_left() {
-    return left;
-}
-
-bool PlayerControlSystem::is_right() {
-    return right;
-}
-
-bool PlayerControlSystem::is_backward() {
-    return backward;
-}
-
-bool PlayerControlSystem::is_forward() {
-    return forward;
-}

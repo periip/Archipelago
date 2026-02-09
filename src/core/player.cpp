@@ -39,6 +39,10 @@ Motion& GlobalPlayer::motion() const {
     return registry.motions.get(_entity);
 }
 
+AABB& GlobalPlayer::bounding_box() const {
+    return registry.aabbs.get(_entity);
+}
+
 mat4 GlobalPlayer::get_view_matrix() {
     // Get player position
     auto& self_motion = motion();

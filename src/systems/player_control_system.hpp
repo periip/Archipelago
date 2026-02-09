@@ -53,9 +53,4 @@ private:
     void handle_movement();
     void handle_attack();
     void handle_interact();
-
-    bool is_left();
-    bool is_right();
-    bool is_forward();
-    bool is_backward();
 };
