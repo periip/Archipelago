@@ -209,9 +209,9 @@ if (registry.tweens.has(entity)) {
 
 #### Milestone Screenshots
 ##### In-Game
-![In-game](/assets/screenshots/ScreenshotM1.png)
+![In-game Grassland](/assets/screenshots/ScreenshotM1.png)
 
-![In-game](/assets/screenshots/ScreenshotM1Seashells.png)
+![In-game Beach](/assets/screenshots/ScreenshotM1Seashells.png)
 
 The player moves around with WASD keys, collecting resources with the E key including twigs, pebbles, scattered around the map.
 
@@ -221,11 +221,14 @@ The player moves around with WASD keys, collecting resources with the E key incl
 The player can open the Crafting Menu window by pressing the key C, and click the "Craft" button under the to-be-crafted item if there is enough resources collected.
 
 ##### Inventory Menu
+![Inventory Menu](/assets/screenshots/ScreenshotM1Inventory.png)
+
+The player can open the Inventory Menu window by pressing the key Q, and check the number of items they have.
 
 ##### Time System
-![Crafting Menu](/assets/screenshots/ScreenshotM1Time1.png)
+![Time System Dawn](/assets/screenshots/ScreenshotM1Time1.png)
 
-![Crafting Menu](/assets/screenshots/ScreenshotM1Time2.png)
+![Time System Midnight](/assets/screenshots/ScreenshotM1Time2.png)
 
 The player can be situated at dawn or midnight, for example.
 
