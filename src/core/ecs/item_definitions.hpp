@@ -8,7 +8,15 @@
 
 constexpr size_t MAX_STACK = 64;
 
-enum ItemType { TWIG, PEBBLE, LOG, SEASHELL, WOODEN_AXE, MAX_ITEMS };
+enum ItemType {
+    TWIG,
+    PEBBLE,
+    LOG,
+    SEASHELL,
+    WOODEN_AXE,
+    SHELL_SWORD,
+    MAX_ITEMS
+};
 
 // The item required and the quantity required
 typedef std::pair<ItemType, int> CraftingEntry;
@@ -79,7 +87,15 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         {{TWIG, 2}, {PEBBLE, 5}},
         1
     };
-    // clang-format on
+
+    items[SHELL_SWORD] = ItemDefinition {
+    "Shell Sword",
+    false,
+    true,
+    "A sword crafted from sharpened shells.",
+    {{LOG, 2}, {SEASHELL, 1}},
+    1
+    };  // clang-format on
 
     return items;
 }();
