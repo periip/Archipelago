@@ -41,22 +41,33 @@ Archipelago is a Survival/Exploration game which takes place in an archipelago o
 
 ### Milestone Goals
 #### Exploration on Main Island
-- Players can explore on the island and collect resources.
+- Players can explore on the island, move around by WASD, and collect resources by pressing E.
 #### Crafting
-- The resources players collected can be turned into tools, which help them explore the island further.
+- The resources players collected can be crafted into tools inside the crafting menu window (open by pressing C), which help them explore the island further.
 #### Fighting Against Mobs
-- Players will be attacked by mobs, which they have to attack back to prevent death.
+- Players will be attacked by randomly spawned mobs, and they have to attack back by left mouse clicking to prevent death.
 
 ### Milestone Required Elements
 #### Textured Geometry
 - Rendered twigs, rocks and trees (our own assets).
+
+#### -> Textured Geometry Implementation Details:
+
+# TODO
+
+
 #### 2D Transformation
 - The player position, rotation and scale is passed to the render system and the system will craft a model matrix based on these information.
 - A tween animation which moves upwards and scales up, which uses 2D transformation as well.
+
+#### -> 2D Transformation Implementation Details:
+
+# TODO
+
 #### Key-frame/state Interpolation
 - Upon collected a resource, a tween animation of the resource will move upward, scales up, and reduce opacity, which indicates that the player has picked up that resource
 
-#### -> Key-frame/state Interpolation Implementation Details
+#### -> Key-frame/state Interpolation Implementation Details:
 #### `Keyframe`
 Define a struct called `Keyframe` (under `tween/keyframe.cpp`) with the following attributes:
 ```cpp
@@ -192,23 +203,25 @@ if (registry.tweens.has(entity)) {
 
 #### Milestone Creative Features
 [1] Simple Rendering Effects: Basic
-- The Tween system adds linear interpolation to sprites, and Keyframes dictate the how different properties such as scale or rotation change.
+- The Tween system adds linear interpolation to sprites, and Keyframes dictate how different properties such as scale or rotation change.
 - Team member involved: Yik Fung Cheung
 
-[20] External Integration: Advanced
+[20] External Integration: Basic
 - Integrated _Dear ImGui_ (external library) with our OpenGL rendering system using GLFW and OpenGL3 backends, implemented toggleable inventory (I key) and crafting (C key) UI windows that render on top of our game's multi-layer framebuffer system each frame.
 - Team member involved: Jeanette Hu, Peyton Belchetz
 
-[21] Camera Controls: Advanced
-- TODO: (a brief description of the implementation) Camera remains centered on the player as they walk around the map
+[21] Camera Controls: Basic
+- Camera remains centered on the player as they walk around the map 
+# TODO: (a brief description of the implementation) 
 
 - Team member involved: Yik Fung Cheung
 
 
 #### Milestone Screenshots
+In-Game:
 ![in-game](/assets/screenshots/ScreenshotM1.png)
 The player moves around with WASD keys, collecting resources with the E key including twigs, pebbles, scattered around the map.
 
-
+Crafting Menu:
 ![Crafting Menu](/assets/screenshots/ScreenshotM1Craft.png)
 The player can open the Crafting Menu window by pressing the key C, and click the "Craft" button under the to-be-crafted item if there is enough resources collected.
