@@ -39,7 +39,6 @@ public:
     ComponentContainer<BoundingBox> bounding_boxes;
     ComponentContainer<WorldObject> world_objects;
     ComponentContainer<Movement> movings;
-    ComponentContainer<Inventory> inventories;
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
