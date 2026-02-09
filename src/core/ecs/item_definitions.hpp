@@ -95,7 +95,8 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "A sword crafted from sharpened shells.",
         {{LOG, 2}, {SEASHELL, 1}},
         1
-    };  // clang-format on
+    };
+    // clang-format on
 
     return items;
 }();
