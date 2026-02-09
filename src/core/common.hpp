@@ -36,18 +36,6 @@ using namespace glm;
 // Get defintion of PROJECT_SOURCE_DIR from:
 #include "../ext/project_path.hpp"
 
-inline std::string config_path(const std::string &name) {
-    return std::string(PROJECT_SOURCE_DIR) + "configs/" + name;
-};
-
-inline std::string shader_path(const std::string &name) {
-    return std::string(PROJECT_SOURCE_DIR) + "shaders/" + name;
-}
-
-inline std::string texture_path(const std::string &name) {
-    return std::string(PROJECT_SOURCE_DIR) + "assets/textures/" + name;
-} 
-
 // peyton wrote
 template <class T, class Alloc, class U>
 constexpr bool contains(const std::vector<T, Alloc>& v, const U& value) {
