@@ -7,7 +7,9 @@
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"  // Subscribe to key events
 #include "core/format.hpp"
+#include "core/glad.hpp"
 #include "core/image.hpp"
+#include "core/player.hpp"
 #include "core/utilities.hpp"
 #include "json/common.hpp"
 #include "systems/world_system.hpp"
@@ -45,6 +47,8 @@ mat4 RenderSystem::to_model_matrix(const Transform& transform) {
 // Render Single Sprite (Core Drawing Function):
 void RenderSystem::render_sprite(const Texture& texture,
                                  const Transform& transform,
+                                 const mat4& view_matrix,
+                                 const mat4& projection_matrix,
                                  const Keyframe& keyframe) {
     // 1. Bind buffer
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
@@ -80,12 +84,9 @@ void RenderSystem::render_sprite(const Texture& texture,
     auto model_matrix_loc = glGetUniformLocation(program, "modelMatrix");
     glUniformMatrix4fv(model_matrix_loc, 1, GL_FALSE, (float*)&model_matrix);
 
-    auto view_matrix = mat4(1.f);  // Camera transform
     auto view_matrix_loc = glGetUniformLocation(program, "viewMatrix");
     glUniformMatrix4fv(view_matrix_loc, 1, GL_FALSE, (float*)&view_matrix);
 
-    auto projection_matrix = mat4(1.f);  // Orthographic (2D, no perspective)
-    projection_matrix = ortho(0.f, (float)width, 0.f, (float)height, -1.f, 1.f);
     auto projection_matrix_loc =
         glGetUniformLocation(program, "projectionMatrix");
     glUniformMatrix4fv(projection_matrix_loc, 1, GL_FALSE,
@@ -105,6 +106,10 @@ void RenderSystem::render_sprite(const Texture& texture,
 
 // Render all layers
 void RenderSystem::render() {
+    auto view_matrix = g_player.get_view_matrix();  // Camera transform
+    auto projection_matrix = g_player.get_projection_matrix(
+        aspect_ratio);  // Orthographic (2D, no perspective)
+
     // Render static objects from scene
     auto layers = scenes.at("test_scene")
                       .get<std::vector<std::vector<SceneObject>>>("layers");
@@ -131,7 +136,8 @@ void RenderSystem::render() {
         // Renders each scene object in this layer
         for (const auto& scene_object : scene_objects) {
             render_sprite(textures.at(scene_object.sprite_name),
-                          scene_object.transform);
+                          scene_object.transform, view_matrix,
+                          projection_matrix);
         }
     }
 
@@ -164,11 +170,17 @@ void RenderSystem::render() {
             transform.position += tween.curr_state.position;
             transform.scale *= tween.curr_state.scale;
             transform.rotation += tween.curr_state.rotation;
-            render_sprite(texture, transform, tween.curr_state);
+            render_sprite(texture, transform, view_matrix, projection_matrix,
+                          tween.curr_state);
         } else {
-            render_sprite(texture, transform);
+            render_sprite(texture, transform, view_matrix, projection_matrix);
         }
     }
+}
+
+void RenderSystem::post_processing() {
+    // Right now we don't have any post processing logic
+    return;
 }
 
 // Composite Layers to Screen
@@ -211,6 +223,7 @@ void RenderSystem::draw() {
 // Called every frame
 void RenderSystem::step(float dt) {
     render();                 // Render all layers to framebuffers
+    post_processing();        // Perform post-processing to any framebuffers
     draw();                   // Composite layers to screen
     ui.render();              // UI on top of everything
     glfwSwapBuffers(window);  // Present the final image to display
@@ -227,4 +240,71 @@ Texture& RenderSystem::query_texture(const std::string& sprite_name) {
         return textures.at("error");
     }
     return textures.at(sprite_name);
+}
+
+GLuint RenderSystem::pre_render_map(const Texture& map) {
+    int map_width = (int)map.get_width(), map_height = (int)map.get_height();
+    // Make use of the backup frame buffer for rendering textures to map
+    glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
+
+    // Bind the frame buffer to our own rendered texture
+    GLuint world_texture_id;
+    glGenTextures(1, &world_texture_id);
+    glBindTexture(GL_TEXTURE_2D, world_texture_id);
+    // Set size equal to our map size
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, map_width, map_height, 0, GL_RGBA,
+                 GL_UNSIGNED_BYTE, nullptr);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    // Bind the texture to the frame buffer to render to our own target
+    glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, world_texture_id,
+                         0);
+    gl_has_errors();
+
+    // Render with map shader
+    // Initialize our frame buffer
+    glViewport(0, 0, map_width, map_height);
+    glClearColor(1.f, 1.f, 1.f, 1.f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glDisable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    // Reuse the screen vertices
+    glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
+    auto program = shaders.at("map");
+    glUseProgram(program);
+
+    // Bind vertices
+    GLint in_position_loc = glGetAttribLocation(program, "inPosition");
+    glEnableVertexAttribArray(in_position_loc);
+    glVertexAttribPointer(in_position_loc, 2, GL_FLOAT, GL_FALSE,
+                          sizeof(ScreenVertex), nullptr);
+
+    // Bind uniforms
+    GLint grass_color_loc = glGetUniformLocation(program, "grassTileColor");
+    assert(grass_color_loc >= 0);
+    glUniform3fv(grass_color_loc, 1,
+                 value_ptr(tile_list[(int)Tile_Types::GRASS].color / 255.f));
+    GLint map_loc = glGetUniformLocation(program, "mapTexture");
+    GLint grass_block_loc = glGetUniformLocation(program, "grassTexture");
+    glUniform1i(map_loc, 0);
+    glUniform1i(grass_block_loc, 1);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, map.get_id());
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, query_texture("grass_block_top").get_id());
+    gl_has_errors();
+
+    // Render textured map
+    glDrawElements(GL_TRIANGLES, screen_ibo.size(), GL_UNSIGNED_SHORT, nullptr);
+
+    // Restore the frame buffer texture to the original one
+    glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                         frame_buffers.back().second, 0);
+
+    // For now, let's set the "island.png" texture to the new texture
+    textures["island"].set_id(world_texture_id);
+    return world_texture_id;
 }
