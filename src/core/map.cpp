@@ -1,11 +1,30 @@
 #include "core/map.hpp"
 
 #include "core/common.hpp"
-#include "core/ecs/registry.hpp"
 #include "systems/render_system.hpp"
 
-Map::Map() : map_image(texture_path("island.png"), true) {
+Map::Map() : map_image(texture_path("island.png"), true) {}
+
+void Map::initialize() {
     logger = Logger("Map", LoggerCategory::Core);
+    const auto& map_texture =
+        RenderSystem::get_instance()->query_texture("island");
+    raw_map_glid = map_texture.get_id();
+    textured_map_glid =
+        RenderSystem::get_instance()->pre_render_map(map_texture);
+
+    // Use data directly for cache coherent
+    auto data = map_image.get_raw_data();
+    auto map_width = map_image.get_width();
+    auto map_height = map_image.get_height();
+    auto data_length = map_width * map_height * 4;
+    for (int idx = 0; idx < data_length; idx += 4) {
+        vec3 color(data[idx], data[idx + 1], data[idx + 2]);
+        Tile tile = find_tile_by_color(color);
+        tile_storage[(TileType)tile.type].push_back(
+            ivec2((idx / 4) % map_width, (idx / 4) / map_width));
+    }
+    logger.info("Map initialized successfully");
 }
 
 bool Map::is_walkable(vec2 hitbox_size, vec2 position) {
@@ -34,6 +53,14 @@ Tile Map::find_tile_by_color(vec3 color) {
             return tile;
         }
     }
-    logger.error("Tile cannot be found");
+    logger.error(format("Tile cannot be found (received color %s)",
+                        to_string(color).c_str()));
     return tile_list[0];
+}
+
+std::vector<ivec2>& Map::get_all_tiles(TileType type) {
+    if (tile_storage.count(type) == 0) {
+        tile_storage[type] = std::vector<ivec2>();
+    }
+    return tile_storage[type];
 }

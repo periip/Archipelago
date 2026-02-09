@@ -60,6 +60,10 @@ struct Deadly {};
 // Entities that can be interacted with by the player
 struct Interactable {
     bool nearby;
+    std::vector<ItemType> requisites;
+
+    Interactable(const std::vector<ItemType>& requisites = {})
+        : nearby(false), requisites(requisites) {}
 };
 
 struct Placeable {};
@@ -99,6 +103,14 @@ struct Motion {
     Motion(vec2 position = vec2(0.f), float angle = 0.f,
            vec2 velocity = vec2(0.f), vec2 scale = vec2(1.f))
         : position(position), angle(angle), velocity(velocity), scale(scale) {}
+};
+
+struct AABB {
+    // TODO: Default unit pixel not hardcoded
+    vec2 top_left = {-1.f, 1.f};
+    vec2 top_right = {1.f, 1.f};
+    vec2 bottom_left = {-1.f, -1.f};
+    vec2 bottom_right = {1.f, -1.f};
 };
 
 // Projectile from Player to Creatures, or Creatures to Player (mainly)
@@ -161,15 +173,7 @@ struct Mesh {
     std::vector<uint16_t> vertex_indices;
 };
 
-enum class Tile_Types {
-    WATER = 0,
-    GRASS = 1,
-    SNOW = 2,
-    JUNGLE = 3,
-    SAND = 4,
-    DIRT = 5,
-    WOOD = 6
-};
+enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
 
 enum class Creature_Types {
     BUNNIES = 0,
@@ -181,6 +185,6 @@ enum class Creature_Types {
 };
 
 const std::vector<Tile> tile_list = {
-    {(int)Tile_Types::WATER, false, {0, 183, 239}},
-    {(int)Tile_Types::GRASS, true, {34, 177, 76}},
-};
+    {(int)TileType::WATER, false, {0, 183, 239}},
+    {(int)TileType::GRASS, true, {34, 177, 76}},
+    {(int)TileType::SAND, true, {0xff, 0xf2, 0x9c}}};

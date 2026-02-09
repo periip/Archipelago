@@ -18,7 +18,7 @@ class GameSystem : public BaseSystem, public Singleton<T> {
 
 protected:
     Logger logger;
-    virtual ~GameSystem() override = default;
+    ~GameSystem() override = default;
 
 public:
     /**
@@ -27,14 +27,14 @@ public:
      * @param a_priority The priority of the system. The higher the priority the
      * sooner it gets executed first.
      */
-    void initialize(int a_priority) {
+    void initialize(int a_priority) override {
         // Call initialize first to initialize the priority
         BaseSystem::initialize(a_priority);
         auto instance = static_cast<BaseSystem*>(GameSystem<T>::get_instance());
         WorldSystem::get_instance()->register_system(instance);
     }
 
-    virtual void step(float dt) override {
+    void step(float dt) override {
         assert(false && "GameSystem is an abstract class and cannot step");
     }
 

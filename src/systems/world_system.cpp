@@ -5,6 +5,7 @@
 
 #include "core/logger.hpp"
 #include "systems/creatures/creatures_system.hpp"
+#include "systems/world_time/world_time_system.hpp"
 
 float WorldSystem::physical_time = 0.0f;
 float WorldSystem::time_scale = 1.0f;
@@ -12,6 +13,7 @@ float WorldSystem::time_scale = 1.0f;
 Logger WorldSystem::logger("WorldSystem", LoggerCategory::System);
 std::vector<BaseSystem*> WorldSystem::systems = {};
 Creature_Systems creatures;
+WorldTimeSystem world_time_system;
 
 void WorldSystem::initialize(float a_physical_time, float a_scale) {
     // Initialize the physical time and time scale

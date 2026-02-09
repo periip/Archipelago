@@ -4,12 +4,11 @@
 
 #include <algorithm>
 #include <functional>
+#include <iterator>
 #include <set>
-#include <typeindex>
 #include <unordered_map>
 #include <vector>
 
-#include "core/format.hpp"
 #include "core/logger.hpp"
 #include "entity.hpp"
 
