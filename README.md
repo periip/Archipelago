@@ -40,12 +40,12 @@ Archipelago is a Survival/Exploration game which takes place in an archipelago o
 ## Milestone 1
 
 ### Milestone Goals
-#### Exploration on Main Island
+#### Exploration on Prototype Main Island
 - Players can explore on the island, move around by WASD, and collect resources by pressing E.
 #### Crafting
 - The resources players collected can be crafted into tools inside the crafting menu window (open by pressing C), which help them explore the island further.
-#### Fighting Against Mobs
-- Players will be attacked by randomly spawned mobs, and they have to attack back by left mouse clicking to prevent death.
+#### Time System
+- There is a time system which performs a day-night cycle, showing player whether they are in the middle of the day or at night.
 
 ### Milestone Required Elements
 #### Textured Geometry
@@ -208,10 +208,26 @@ if (registry.tweens.has(entity)) {
 
 
 #### Milestone Screenshots
-In-Game:
-![in-game](/assets/screenshots/ScreenshotM1.png)
+##### In-Game
+![In-game](/assets/screenshots/ScreenshotM1.png)
+
+![In-game](/assets/screenshots/ScreenshotM1Seashells.png)
+
 The player moves around with WASD keys, collecting resources with the E key including twigs, pebbles, scattered around the map.
 
-Crafting Menu:
+##### Crafting Menu
 ![Crafting Menu](/assets/screenshots/ScreenshotM1Craft.png)
+
 The player can open the Crafting Menu window by pressing the key C, and click the "Craft" button under the to-be-crafted item if there is enough resources collected.
+
+##### Inventory Menu
+
+##### Time System
+![Crafting Menu](/assets/screenshots/ScreenshotM1Time1.png)
+
+![Crafting Menu](/assets/screenshots/ScreenshotM1Time2.png)
+
+The player can be situated at dawn or midnight, for example.
+
+
+
