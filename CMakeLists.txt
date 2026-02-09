@@ -38,7 +38,7 @@ if (IS_OS_MAC)
 endif ()
 
 # add the executable
-add_executable(${PROJECT_NAME} ${SOURCE_FILES}  "src/systems/collision_resolve_system.cpp")
+add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 target_include_directories(${PROJECT_NAME} PUBLIC src/)
 
 # Added this so policy CMP0065 doesn't scream

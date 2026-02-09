@@ -67,9 +67,9 @@ struct Placeable {};
 
 // Stucture to store collision information
 struct Collision {
-    std::map<float, Entity> collided_with;
-    float current_depth = 0;
-    bool resolved;
+    std::map<float, Entity> collided_with; // the entities that were detected to collde with this entity
+    float current_depth = 0; // currently unused, this represents the 'degree of distance' that the entity has hit; intended to be updated after a resolution, so that resolutions beyond this depth are marked as ones unlikely to occur for htat frame, and are cancelled
+    bool resolved; // also currently unused, and may be removed in the future, but could be used to prevent future collision checks from working with this entity for this frame
 
     Collision() {
         collided_with = {};

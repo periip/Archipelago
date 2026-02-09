@@ -43,7 +43,6 @@ int main() {
     PhysSystem::get_instance()->initialize(2, 100.0f, vec2(1000.0f, 1100.0f));
     CollisionSystem::get_instance()->initialize(3);
     CollisionResolveSystem::get_instance()->initialize(4, 0.1);
-    PlayerControlSystem::get_instance()->initialize(0);
     PlayerControlSystem::get_instance()->initialize(1);
     Map::get_instance();
 

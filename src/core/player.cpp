@@ -18,6 +18,8 @@ void GlobalPlayer::initialize() {
     registry.textures.emplace(
         _entity, RenderSystem::get_instance()->query_texture("green_dead"));
 
+    /*WorldObject& wm = registry.world_objects(_entity, );*/
+
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");
 }
