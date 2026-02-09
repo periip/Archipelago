@@ -16,7 +16,7 @@ int main() {
     // Set the active logger categories
     Logger::set_active_categories(LoggerCategory::All);
 
-    Logger logger("Main", LoggerCategory::Core);
+    Logger logger("Debug", LoggerCategory::Core);
     logger.info("Logger initialized");
     logger.trace("Trace shouldn't be printed with default logging level");
 
@@ -39,19 +39,22 @@ int main() {
     PlayerControlSystem::get_instance()->initialize(0);
     ProximitySystem::get_instance()->initialize(0);
     DemoSystem::get_instance()->initialize(0);
-    PhysicsSystem::get_instance()->initialize(0);
     PhysSystem::get_instance()->initialize(2, 100.0f, vec2(1000.0f, 1100.0f));
     CollisionSystem::get_instance()->initialize(3);
     CollisionResolveSystem::get_instance()->initialize(4, 0.1);
+    PlayerControlSystem::get_instance()->initialize(0);
     PlayerControlSystem::get_instance()->initialize(1);
+>>>>>>>>> Temporary merge branch 2
     Map::get_instance();
-
-    logger.info("All systems initialized, entering main loop");
 
     auto pt = std::chrono::high_resolution_clock::now();  // the timestamp from
                                                           // the last frame
     // Loop continues until the window is closed
-
+    registry.motions.emplace(e_1);
+    auto pt = std::chrono::high_resolution_clock::now();
+>>>>>>>>> Temporary merge branch 2
+                                                          // the last frame
+    // Loop continues until the window is closed
     while (!glfwWindowShouldClose(RenderSystem::get_instance()->get_window())) {
         // Poll for and process events (keyboard/mouse input, window resizing,
         // etc.)

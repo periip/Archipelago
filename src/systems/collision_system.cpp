@@ -1,15 +1,18 @@
 /*
-* @Brief calculates if two boxes overlap eachother via AABB
-* 
-* @param box_a a size-4 array of floats describing top, bottom, left, right of the first box
-* @param box_b a size-4 array of floats describing top, bottom, left, right of the second box
-* 
-* TO DISCUSS: is positive y downwards
-*/
+ * @Brief calculates if two boxes overlap eachother via AABB
+ *
+ * @param box_a a size-4 array of floats describing top, bottom, left, right of
+ * the first box
+ * @param box_b a size-4 array of floats describing top, bottom, left, right of
+ * the second box
+ *
+ * TO DISCUSS: is positive y downwards
+ */
 
-#include "systems/collision_system.hpp";
-#include "core/ecs/registry.hpp";
-#include "core/common.hpp";
+#include "systems/collision_system.hpp"
+
+#include "core/common.hpp"
+#include "core/ecs/registry.hpp"
 
 bool collision_AABB(float box_a[], float box_b[]) {
     float top_a = box_a[0];
@@ -48,7 +51,7 @@ float CollisionSystem::get_depth(WorldObject& wm_1, WorldObject& wm_2) {
     float diffy = wm_1.previous->position.y - wm_2.previous->position.y;
     float diffx = wm_1.previous->position.x - wm_2.previous->position.x;
 
-    return diffy*diffy + diffx*diffx;
+    return diffy * diffy + diffx * diffx;
 }
 
 void CollisionSystem::initialize(int a_priority) {
@@ -69,7 +72,8 @@ bool CollisionSystem::get_can_collide(Entity& a, Entity& b) {
         CollisionFilter& c_a = registry.collision_filters.get(a);
         CollisionFilter& c_b = registry.collision_filters.get(b);
 
-        /*bool a_contains = !(std::distance(c_a.collides_with.end(), find(c_a.collides_with.begin(), c) == 0);*/
+        /*bool a_contains = !(std::distance(c_a.collides_with.end(),
+         * find(c_a.collides_with.begin(), c) == 0);*/
         bool a_contains = contains(c_a.collides_with, c_b.layer);
         bool b_contains = contains(c_b.collides_with, c_a.layer);
 
@@ -92,28 +96,27 @@ void CollisionSystem::region_collisions(WorldRegion& region) {
 
                 if (collision_AABB(box_a, box_b)) {
                     /*logger.info(format(
-                        "detected collision between entity %u and entity %u", e.id(), e_other.id()));*/
+                        "detected collision between entity %u and entity %u",
+                       e.id(), e_other.id()));*/
 
                     WorldObject& wm_1 = registry.world_objects.get(e);
                     WorldObject& wm_2 = registry.world_objects.get(e_other);
 
                     float depth = get_depth(wm_1, wm_2);
 
-                    Collision* c = &Collision{};
-                    if (registry.collisions.has(e)) {
-                        c = &registry.collisions.get(e);
-                    } else {
-                        c = &registry.collisions.emplace(e);
-                    }
+                    Collision& c = registry.collisions.has(e)
+                                       ? registry.collisions.get(e)
+                                       : registry.collisions.emplace(e);
 
                     /*logger.info(format("logged collision @%f", depth));*/
 
-                    c->collided_with[depth] = e_other;
-                    if (depth > c->current_depth) {
-                        c->current_depth = depth;
+                    c.collided_with[depth] = e_other;
+                    if (depth > c.current_depth) {
+                        c.current_depth = depth;
                     }
 
-                    /*logger.info(format("Collision map size: %d", c.collided_with.size()));*/
+                    /*logger.info(format("Collision map size: %d",
+                     * c.collided_with.size()));*/
                 }
             }
         }
@@ -123,7 +126,8 @@ void CollisionSystem::region_collisions(WorldRegion& region) {
 void CollisionSystem::step(float dt) {
     for (WorldRegion& region : registry.world_regions.components) {
         if (region.contained.size() > 1) {
-            /*logger.info(format("Calculating collisions for objects within region id=%u", region.region_id));*/
+            /*logger.info(format("Calculating collisions for objects within
+             * region id=%u", region.region_id));*/
             region_collisions(region);
         }
     }

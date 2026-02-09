@@ -40,7 +40,7 @@ class PhysSystem : public GameSystem<PhysSystem> {
         /*
         * @Brief moves entity by velocities
         */
-        void move(WorldObject& wm, Movement& m, float dt);
+        void move(WorldObject& wm, Movement& m, float dt, Entity e);
 
         void make_regions(float region_size, vec2 world_size);
 

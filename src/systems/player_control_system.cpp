@@ -45,8 +45,12 @@ void PlayerControlSystem::step(float dt) {
 }
 
 void PlayerControlSystem::handle_movement() {
+    Entity e = g_player.entity();
     auto& motion = g_player.motion();
-    vec2& velocity = motion.velocity;
+
+    WorldObject& wm = registry.world_objects.get(e);
+    Movement& m = registry.movings.get(e);
+    vec2& velocity = m.velocity;
 
     // Calculate the direction based on the 4 direction information
     vec2 direction((float)right + (float)left * -1.f,

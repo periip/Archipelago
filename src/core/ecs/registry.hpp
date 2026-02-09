@@ -39,6 +39,7 @@ public:
     ComponentContainer<BoundingBox> bounding_boxes;
     ComponentContainer<WorldObject> world_objects;
     ComponentContainer<Movement> movings;
+    ComponentContainer<Inventory> inventories;
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -65,6 +66,13 @@ public:
         registry_list.push_back(&textures);
         registry_list.push_back(&tweens);
         registry_list.push_back(&inventories);
+
+        // colliion/physics related
+        registry_list.push_back(&collision_filters);
+        registry_list.push_back(&world_regions);
+        registry_list.push_back(&bounding_boxes);
+        registry_list.push_back(&world_objects);
+        registry_list.push_back(&movings);
     }
 
     void clear_all_components() {
@@ -78,13 +86,13 @@ public:
         for (ContainerInterface* reg : registry_list) {
             if (reg->size() > 0) {
                 printf("%4d components of type %s\n", (int)reg->size(),
-                       typeid(*reg).name()); 
+                       typeid(*reg).name());
             }
         }
     }
 
     void list_all_components_of(Entity e) {
-        printf("Debug info on components of entity %u:\n", (unsigned int)e); 
+        printf("Debug info on components of entity %u:\n", (unsigned int)e);
         for (ContainerInterface* reg : registry_list) {
             if (reg->has(e)) {
                 printf("type %s\n", typeid(*reg).name());
@@ -96,7 +104,7 @@ public:
         logger.info(format("Removing all components for entity %d...", e.id()));
         for (ContainerInterface* reg : registry_list) {
             if (reg != nullptr) {
-                reg->remove(e); 
+                reg->remove(e);
             }
         }
     }

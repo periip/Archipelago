@@ -2,8 +2,9 @@
 
 #include "ecs/registry.hpp"
 #include "logger.hpp"
-#include "systems/render_system.hpp"
 #include "systems/phys_system.hpp"
+#include "systems/render_system.hpp"
+
 
 void GlobalPlayer::initialize() {
     vec2 offset = vec2(-10.f, 0);
@@ -18,7 +19,14 @@ void GlobalPlayer::initialize() {
     registry.textures.emplace(
         _entity, RenderSystem::get_instance()->query_texture("green_dead"));
 
-    /*WorldObject& wm = registry.world_objects(_entity, );*/
+    WorldObject wm = {WORLD_SPAWN + offset, vec2(50.f), 0.0f, 1.f};
+    Movement m = {vec2(0.0f, 0.0f), 0.0f};
+    registry.world_objects.insert(_entity, wm);
+    registry.movings.insert(_entity, m);
+    PhysSystem::get_instance()->setup_box(_entity, wm);
+    CollisionFilter& cf = registry.collision_filters.emplace(_entity);
+    cf.layer = 1;
+    cf.collides_with = {0};
 
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");
