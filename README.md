@@ -56,7 +56,7 @@ Archipelago is a Survival/Exploration game which takes place in an archipelago o
 #### Key-frame/state Interpolation
 - Upon collected a resource, a tween animation of the resource will move upward, scales up, and reduce opacity, which indicates that the player has picked up that resource
 
-### Key-frame/state Interpolation Implementation Details
+#### -> Key-frame/state Interpolation Implementation Details
 #### `Keyframe`
 Define a struct called `Keyframe` (under `tween/keyframe.cpp`) with the following attributes:
 ```cpp
@@ -189,6 +189,16 @@ if (registry.tweens.has(entity)) {
     render_sprite(texture, transform);
 }
 ```
+
+#### Milestone Creative Features
+[20] External Integration: Advanced
+- Integrated _Dear ImGui_ (external library) with our OpenGL rendering system using GLFW and OpenGL3 backends, implemented toggleable inventory (I key) and crafting (C key) UI windows that render on top of our game's multi-layer framebuffer system each frame.
+- Team member involved: Jeanette Hu, Peyton Belchetz
+
+[21] Camera Controls: Advanced
+- TODO: a brief description of the implementation
+- Team member involved: Yik Fung Cheung, 
+
 
 #### Milestone Screenshots
 ![in-game](/assets/screenshots/ScreenshotM1.png)
