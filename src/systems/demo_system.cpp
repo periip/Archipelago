@@ -20,7 +20,7 @@ void DemoSystem::initialize(const int a_priority) {
 
 void DemoSystem::init_collision_stationary(Entity e, Motion& m, Texture& t,
                                            CollisionFilter& cf) {
-    WorldObject wm = {m.position, t.get_size(), vec2(1.f), 0.f, 1.f};
+    WorldObject wm = {m.position, t.get_size(), vec2(1.f), 0.f, 0.f};
     registry.world_objects.insert(e, wm);
     PhysSystem::get_instance()->setup_box(e, wm);
     registry.collision_filters.insert(e, cf);

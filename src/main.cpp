@@ -32,6 +32,7 @@ int main() {
                                            0.001f);
     CollisionSystem::get_instance()->initialize(3);
     CollisionResolveSystem::get_instance()->initialize(4, 0.1);
+    PlayerControlSystem::get_instance()->initialize(0);
     ProximitySystem::get_instance()->initialize(0);
     Map::get_instance()->initialize();
     WorldTimeSystem::get_instance()->initialize(0);
