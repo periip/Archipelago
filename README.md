@@ -48,6 +48,7 @@ Archipelago is a Survival/Exploration game which takes place in an archipelago o
 - There is a time system which performs a day-night cycle, showing player whether they are in the middle of the day or at night.
 #### Fighting Mobs
 - Mobs will chase the player. If player has crafted a sword, they can attack enemies and kill them.
+- Note: we haven't implemented collisions of mobs so they can go through trees and player.
 
 ### Milestone Required Elements
 #### Textured Geometry
