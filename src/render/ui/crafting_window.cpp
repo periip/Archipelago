@@ -18,9 +18,9 @@ void CraftingWindow::initialize() {
         if (item_definitions[i].recipe.empty()) {
             continue;
         }
-        recipes.push_back(Recipe{.type = static_cast<ItemType>(i),
-                                 .name = item_definitions[i].clean_name,
-                                 .requirements = &item_definitions[i].recipe});
+        recipes.push_back(Recipe{static_cast<ItemType>(i),
+                                 item_definitions[i].clean_name,
+                                 &item_definitions[i].recipe});
     }
 }
 
