@@ -191,13 +191,18 @@ if (registry.tweens.has(entity)) {
 ```
 
 #### Milestone Creative Features
+[1] Simple Rendering Effects: Basic
+- The Tween system adds linear interpolation to sprites, and Keyframes dictate the how different properties such as scale or rotation change.
+- Team member involved: Yik Fung Cheung
+
 [20] External Integration: Advanced
 - Integrated _Dear ImGui_ (external library) with our OpenGL rendering system using GLFW and OpenGL3 backends, implemented toggleable inventory (I key) and crafting (C key) UI windows that render on top of our game's multi-layer framebuffer system each frame.
 - Team member involved: Jeanette Hu, Peyton Belchetz
 
 [21] Camera Controls: Advanced
-- TODO: a brief description of the implementation
-- Team member involved: Yik Fung Cheung, 
+- TODO: (a brief description of the implementation) Camera remains centered on the player as they walk around the map
+
+- Team member involved: Yik Fung Cheung
 
 
 #### Milestone Screenshots
