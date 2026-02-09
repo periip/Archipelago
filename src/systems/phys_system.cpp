@@ -1,11 +1,12 @@
 #include "systems/phys_system.hpp"
-
 #include "core/ecs/ecs.hpp"
 #include "core/ecs/registry.hpp"
 #include "systems/collision_system.hpp"
 #include <math.h>
 #include <iostream>
 #include <sstream>
+#include "core/map.hpp"
+#include "core/player.hpp"
 
 void PhysSystem::make_regions(float region_size, vec2 world_size) {
 
@@ -40,7 +41,7 @@ void PhysSystem::initialize(int a_priority, float a_region_size, vec2 world_size
     GameSystem::initialize(a_priority);
 }
 
-void PhysSystem::move(WorldObject& wm, Movement& m, float dt) {
+void PhysSystem::move(WorldObject& wm, Movement& m, float dt, Entity e) {
 
     // TO REVIEW
     // I am no good with pointers so i don't know if this will cause issues down
@@ -50,7 +51,28 @@ void PhysSystem::move(WorldObject& wm, Movement& m, float dt) {
     WorldObject wm_old = wm;
     Movement m_old = m;
 
-    wm.position += m.velocity * 0.001f * dt;
+    float dx = m.velocity.x * 0.001f * dt;
+    float dy = m.velocity.y * 0.001f * dt;
+
+    wm.position.x += dx;
+    if (e== g_player.entity()) { // Hack right now, just skipping player since player movement handled differently
+        auto& texture = registry.textures.get(g_player.entity());
+        if (!Map::get_instance()->is_walkable(texture.get_size(),
+                                            wm.position)) {
+            wm.position.x -= dx;
+        }
+    }
+
+    wm.position.y += dy;
+    if (e == g_player.entity()) { // Hack right now, just skipping player since player movement handled differently
+        auto& texture = registry.textures.get(g_player.entity());
+        if (!Map::get_instance()->is_walkable(texture.get_size(),
+                                            wm.position)) {
+            wm.position.y -= dy;
+        }
+    }
+
+     // Apply acceleration to velocity
     wm.angle += m.angular_v * 0.0001f * dt;
 
     m.velocity += m.accel_v * 0.001f * dt;
@@ -129,7 +151,6 @@ void PhysSystem::setup_box(Entity& e, WorldObject& wm) {
 }
 
 void PhysSystem::step(float dt) {
-
     auto& movings = registry.movings;
 
     for (Entity& e : movings.entities) {
@@ -140,8 +161,7 @@ void PhysSystem::step(float dt) {
         /*logger.info(format("Moving entity %d @ pos=(%f, %f)", e.id(),
                            wm.position.x,
                            wm.position.y));*/
-
-        move(wm, m, dt);
+        move(wm, m, dt, e);
 
         // legacy code
         Motion& motion = registry.motions.get(e);
@@ -170,4 +190,5 @@ void PhysSystem::step(float dt) {
                 format("Updated region(s) for entity %d", e.id()));*/
         }
     }
+
 }

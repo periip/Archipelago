@@ -16,7 +16,7 @@ int main() {
     // Set the active logger categories
     Logger::set_active_categories(LoggerCategory::All);
 
-    Logger logger("Main", LoggerCategory::Core);
+    Logger logger("Debug", LoggerCategory::Core);
     logger.info("Logger initialized");
     logger.trace("Trace shouldn't be printed with default logging level");
 
@@ -36,8 +36,6 @@ int main() {
 
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
     RenderSystem::get_instance()->initialize();
-    PhysicsSystem::get_instance()->initialize(0);
-    PlayerControlSystem::get_instance()->initialize(0);
     ProximitySystem::get_instance()->initialize(0);
     DemoSystem::get_instance()->initialize(0);
     PhysSystem::get_instance()->initialize(2, 100.0f, vec2(1000.0f, 1100.0f));
