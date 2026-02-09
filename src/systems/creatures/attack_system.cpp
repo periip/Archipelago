@@ -22,8 +22,8 @@ void Creature_Systems::creatures_attack_system(float elapse_ms) {
         Motion& motion = registry.motions.get(e);
         float dist = length(motion.position - player_motion.position);
 
-        if (dist <= creature.attackRadius &&
-            creature.state == Creature_State::ATTACKING) {
+        if (dist <= creature.attack_radius &&
+            creature.state == CreatureState::ATTACKING) {
             registry.remove_all_components_of(e);
             return;
         }

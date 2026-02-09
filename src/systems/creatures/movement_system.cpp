@@ -14,15 +14,15 @@ void Creature_Systems::creatures_movement_system(float elapsed_ms) {
         vec2 target = motion.position;
 
         switch (creature.state) {
-            case Creature_State::CHASING: {
+            case CreatureState::CHASING: {
                 // use the player as a target
                 target = player_pos;
                 break;
             }
-            case Creature_State::WANDERING: {
-                creature.wanderCooldown -= elapsed_ms;
+            case CreatureState::WANDERING: {
+                creature.wander_cooldown -= elapsed_ms;
 
-                if (creature.wanderCooldown <= 0.f) {
+                if (creature.wander_cooldown <= 0.f) {
                     // pick a random mangitude to move in
                     float rx = Randomizer::get_random_float(-250.0, 250.0f);
                     float ry = Randomizer::get_random_float(-250.0, 250.0f);
@@ -45,15 +45,15 @@ void Creature_Systems::creatures_movement_system(float elapsed_ms) {
                         target = candidate;
                     }
 
-                    creature.wanderCooldown = WANDER_COOLDOWN;
+                    creature.wander_cooldown = WANDER_COOLDOWN;
                 }
 
                 break;
             }
-            case Creature_State::IDLE: {
+            case CreatureState::IDLE: {
                 continue;
             }
-            case Creature_State::ATTACKING: {
+            case CreatureState::ATTACKING: {
                 continue;
             }
         }

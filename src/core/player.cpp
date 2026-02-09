@@ -17,7 +17,6 @@ void GlobalPlayer::initialize() {
     inv.max_stacks = INVENTORY_SIZE;
     inv.used_stacks = 0;
     registry.inventories.insert(_entity, inv);
-    registry.players.emplace(_entity);
     registry.motions.emplace(_entity, WORLD_SPAWN, 0, vec2(0.f), vec2(1.f));
     // Temporary value, adjustable
     _hfov = 64.f;
@@ -192,6 +191,5 @@ bool GlobalPlayer::has_items(ItemType type) const {
 
     return items.find(type) != items.end();
 }
-
 
 GlobalPlayer g_player;

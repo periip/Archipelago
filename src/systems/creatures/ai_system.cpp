@@ -12,18 +12,18 @@ void Creature_Systems::creatures_ai_system() {
         float dist = glm::length(motion.position - player_pos);
 
         if (isDeadly) {
-            if (dist < creature.attackRadius) {
-                creature.state = Creature_State::ATTACKING;
-            } else if (dist < creature.detectionRadius) {
-                creature.state = Creature_State::CHASING;
+            if (dist < creature.attack_radius) {
+                creature.state = CreatureState::ATTACKING;
+            } else if (dist < creature.detection_radius) {
+                creature.state = CreatureState::CHASING;
             } else {
-                creature.state = Creature_State::WANDERING;
+                creature.state = CreatureState::WANDERING;
             }
         } else {
             if (dist < WANDER_DIST) {
-                creature.state = Creature_State::WANDERING;
+                creature.state = CreatureState::WANDERING;
             } else {
-                creature.state = Creature_State::IDLE;
+                creature.state = CreatureState::IDLE;
             }
         }
     }
