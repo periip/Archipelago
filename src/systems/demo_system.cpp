@@ -1,12 +1,12 @@
 #include "demo_system.hpp"
 
+#include "core/common.hpp"
 #include "core/ecs/item_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "core/player.hpp"
 #include "core/randomizer.hpp"
 #include "render_system.hpp"
-#include "systems/creatures/creatures_system.hpp"
 
 void DemoSystem::initialize(const int a_priority) {
     GameSystem::initialize(a_priority);
@@ -52,6 +52,7 @@ void DemoSystem::spawn() {
         registry.interactables.emplace(tree, std::vector<ItemType>{WOODEN_AXE});
         registry.items.insert(tree, {LOG});
         registry.motions.insert(tree, {vec2(loc)});
+        registry.aabbs.emplace(tree);
         registry.textures.emplace(
             tree,
             RenderSystem::get_instance()->query_texture(std::string("tree")));
