@@ -26,10 +26,6 @@ int main() {
     logger.info("No key: " +
                 config.get_optional<std::string>("nokey").value_or("default"));
 
-    Image error(texture_path("island.png"));
-    logger.info("Checking pixel value at (265, 483): " +
-                glm::to_string(error.get_pixel(265, 483)));
-
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
     RenderSystem::get_instance()->initialize();
     PhysSystem::get_instance()->initialize(2, 100.0f, vec2(1024.0f, 720.0f),
@@ -37,8 +33,9 @@ int main() {
     CollisionSystem::get_instance()->initialize(3);
     CollisionResolveSystem::get_instance()->initialize(4, 0.1);
     ProximitySystem::get_instance()->initialize(0);
+    Map::get_instance()->initialize();
+    WorldTimeSystem::get_instance()->initialize(0);
     DemoSystem::get_instance()->initialize(0);
-    PlayerControlSystem::get_instance()->initialize(0);
     Map::get_instance()->initialize();
 
     logger.info("All systems initialized, entering main loop");

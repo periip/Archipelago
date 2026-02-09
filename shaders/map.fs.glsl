@@ -32,5 +32,5 @@ void main()
 
     // Output the color
     // Due to the Minecraft grass color being gray, I use the grassTileColor for temporary green color
-    color = vec4((1.f - grassFactor) * mapColor.rgb + grassFactor * grassTileColor * grassColor.rgb, mapColor.a);
+    color = vec4((1.f - grassFactor) * mapColor.rgb + grassFactor * (grassTileColor + 0.4f) * grassColor.rgb, mapColor.a);
 }

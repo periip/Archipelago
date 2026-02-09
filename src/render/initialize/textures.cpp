@@ -69,7 +69,8 @@ void RenderSystem::gl_load_all_textures() {
 
             textures[texture_key] = texture;  // Stores in map
             logger.debug("Successfully loaded texture " +
-                         entry.path().string());
+                         entry.path().string() + " with size " +
+                         to_string(texture.get_size()));
         }
     }
 

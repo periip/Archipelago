@@ -1,17 +1,16 @@
 #include "world_time_system.hpp"
 
+#include "systems/game_system.hpp"
+
 Logger WorldTimeSystem::logger("TimeSystem", LoggerCategory::System);
 
-void WorldTimeSystem::init() {
+void WorldTimeSystem::initialize(int a_priority) {
+    GameSystem::initialize(a_priority);
     logger.info("Initializing WorldTimeSystem");
     newDay();
 }
 
-void WorldTimeSystem::update(float elapsed_ms) {
-    if (world.day == 0 && world.time == 0.0f) {
-        init();
-    }
-
+void WorldTimeSystem::step(float elapsed_ms) {
     world.time += elapsed_ms;
 
     // new day
@@ -82,4 +81,8 @@ void WorldTimeSystem::randomizeWeather() {
         logger.info("Weather is Rainy");
         world.todaysWeather = WeatherType::RAIN;
     }
+}
+
+float WorldTimeSystem::get_time_percentage() {
+    return world.time / world.dayDuration;
 }

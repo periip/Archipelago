@@ -1,8 +1,12 @@
 #include "demo_system.hpp"
 
+#include "core/ecs/item_definitions.hpp"
 #include "core/ecs/registry.hpp"
+#include "core/map.hpp"
 #include "core/player.hpp"
+#include "core/randomizer.hpp"
 #include "render_system.hpp"
+#include "systems/creatures/creatures_system.hpp"
 #include "systems/phys_system.hpp"
 
 void DemoSystem::initialize(const int a_priority) {
@@ -15,39 +19,58 @@ void DemoSystem::initialize(const int a_priority) {
 }
 
 void DemoSystem::spawn() {
-    const auto twig = Entity();
-    registry.interactables.emplace(twig);
-    registry.items.insert(twig, {TWIG});
-    Motion& m_t = registry.motions.insert(twig, {{400, 360}});
-    Texture& t_t = registry.textures.emplace(
-        twig, RenderSystem::get_instance()->query_texture("twig"));
-
-    /*WorldObject wm = {WORLD_SPAWN, t.get_size(), vec2(1.0f), 0.0f, 1.f};
-    Movement m = {vec2(0.0f, 0.0f), 0.0f};
-    registry.world_objects.insert(_entity, wm);
-    registry.movings.insert(_entity, m);
-    PhysSystem::get_instance()->setup_box(_entity, wm);
-    CollisionFilter& cf = registry.collision_filters.emplace(_entity);
-    cf.layer = 1;
-    cf.collides_with = {0, 1};*/
-
-    WorldObject wm_t = {m_t.position, t_t.get_size(), vec2(1.0f), 0.0f, 0.f};
-    registry.world_objects.insert(twig, wm_t);
-    PhysSystem::get_instance()->setup_box(twig, wm_t);
-    CollisionFilter cf = {0, {0, 1}};
-    registry.collision_filters.insert(twig, cf);
-
-    const auto pebble = Entity();
-    registry.interactables.emplace(pebble);
-    registry.items.insert(pebble, {PEBBLE});
-    Motion& m_p = registry.motions.insert(pebble, {{320, 360}});
-    Texture& t_p = registry.textures.emplace(
-        pebble, RenderSystem::get_instance()->query_texture("pebble"));
-
-    WorldObject wm_p = {m_p.position, t_p.get_size(), vec2(1.0f), 0.0f, 0.f};
-    registry.world_objects.insert(pebble, wm_p);
-    PhysSystem::get_instance()->setup_box(pebble, wm_p);
-    registry.collision_filters.insert(pebble, cf);
+    auto& grass_tiles = Map::get_instance()->get_all_tiles(TileType::GRASS);
+    // Spawn 100 twigs
+    for (int i = 0; i < 100; i++) {
+        auto loc = grass_tiles[Randomizer::get_random_int(
+            0, (int)grass_tiles.size() - 1)];
+        const auto twig = Entity();
+        registry.interactables.emplace(twig);
+        registry.items.insert(twig, {TWIG});
+        registry.motions.insert(
+            twig, {vec2(loc), Randomizer::get_random_float(0.f, 360.f)});
+        registry.textures.emplace(
+            twig, RenderSystem::get_instance()->query_texture(
+                      std::string("twig") + (i % 2 == 0 ? "" : "_2")));
+    }
+    // Spawn 100 pebbles
+    for (int i = 0; i < 100; i++) {
+        auto loc = grass_tiles[Randomizer::get_random_int(
+            0, (int)grass_tiles.size() - 1)];
+        const auto pebble = Entity();
+        registry.interactables.emplace(pebble);
+        registry.items.insert(pebble, {PEBBLE});
+        registry.motions.insert(pebble, {vec2(loc)});
+        registry.textures.emplace(
+            pebble, RenderSystem::get_instance()->query_texture(
+                        std::string("pebble") + (i % 2 == 0 ? "" : "_2")));
+    }
+    // Spawn 50 trees
+    for (int i = 0; i < 50; i++) {
+        auto loc = grass_tiles[Randomizer::get_random_int(
+            0, (int)grass_tiles.size() - 1)];
+        const auto tree = Entity();
+        registry.interactables.emplace(tree, std::vector<ItemType>{WOODEN_AXE});
+        registry.items.insert(tree, {LOG});
+        registry.motions.insert(tree, {vec2(loc)});
+        registry.textures.emplace(
+            tree,
+            RenderSystem::get_instance()->query_texture(std::string("tree")));
+    }
+    // Spawn 25 seashells
+    auto& sand_tiles = Map::get_instance()->get_all_tiles(TileType::SAND);
+    for (int i = 0; i < 25; i++) {
+        auto loc = sand_tiles[Randomizer::get_random_int(
+            0, (int)sand_tiles.size() - 1)];
+        const auto seashell = Entity();
+        registry.interactables.emplace(seashell);
+        registry.items.insert(seashell, {SEASHELL});
+        registry.motions.insert(
+            seashell, {vec2(loc), Randomizer::get_random_float(0.f, 360.f)});
+        registry.textures.emplace(seashell,
+                                  RenderSystem::get_instance()->query_texture(
+                                      std::string("seashell")));
+    }
 }
 
 std::string DemoSystem::get_system_name() {
