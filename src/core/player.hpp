@@ -27,6 +27,7 @@ public:
      */
     Motion& motion() const;
     Inventory& inventory() const;
+    AABB& bounding_box() const;
 
     /**
      * @brief Get the view matrix based on the position of the player.
