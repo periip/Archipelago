@@ -1,23 +1,8 @@
-#include "collision_system.hpp"
-
 #include <algorithm>
-#include <cmath>
 
-#include "core/ecs/registry.hpp"
+#include "physics_system.hpp"
 
-void CollisionSystem::initialize(int a_priority) {
-    logger = Logger("CollisionSystem", LoggerCategory::System);
-    GameSystem::initialize(a_priority);
-    logger.info("Successfully initialized Collision System");
-}
-
-void CollisionSystem::step(float dt) {
-    (void)dt;
-    // TODO: Collisions right now are just for the player and are calculated in
-    // the physics system because we need to predict x and y directions
-}
-
-AABB CollisionSystem::get_world_aabb(AABB aabb, const vec2& position) {
+AABB PhysicsSystem::get_world_aabb(AABB aabb, const vec2& position) {
     aabb.top_left += position;
     aabb.top_right += position;
     aabb.bottom_left += position;
@@ -25,7 +10,7 @@ AABB CollisionSystem::get_world_aabb(AABB aabb, const vec2& position) {
     return aabb;
 }
 
-bool CollisionSystem::collides(const AABB& a, const AABB& b) {
+bool PhysicsSystem::collides(const AABB& a, const AABB& b) {
     const float a_min_x = std::min(
         {a.top_left.x, a.top_right.x, a.bottom_left.x, a.bottom_right.x});
     const float a_max_x = std::max(

@@ -2,11 +2,10 @@
 
 #include <iostream>
 
-#include "collision_system.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "core/player.hpp"
-#include "player_control_system.hpp"
+#include "systems/player_control_system.hpp"
 
 static bool check_collisions();
 
@@ -43,7 +42,7 @@ void PhysicsSystem::step(float dt) {
 static bool check_collisions() {
     Entity player_entity = g_player.entity();
     AABB player_aabb = g_player.bounding_box();
-    player_aabb = CollisionSystem::get_world_aabb(
+    player_aabb = PhysicsSystem::get_world_aabb(
         player_aabb, registry.motions.get(player_entity).position);
 
     for (size_t i = 0; i < registry.aabbs.size(); ++i) {
@@ -57,9 +56,9 @@ static bool check_collisions() {
             continue;
         }
 
-        AABB other_aabb = CollisionSystem::get_world_aabb(
+        AABB other_aabb = PhysicsSystem::get_world_aabb(
             other_box, registry.motions.get(other).position);
-        if (CollisionSystem::collides(player_aabb, other_aabb)) {
+        if (PhysicsSystem::collides(player_aabb, other_aabb)) {
             return true;
         }
     }
