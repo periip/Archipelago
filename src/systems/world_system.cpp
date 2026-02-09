@@ -32,9 +32,12 @@ void WorldSystem::step(float dt) {
         }
     }
 
+    world_time_system.step(dt);
+
+    creatures.spawn_creatures(dt);
     creatures.creatures_ai_system();
     creatures.creatures_movement_system(dt);
-    creatures.ceatures_attack_system(dt);
+    creatures.creatures_attack_system(dt);
 }
 
 void WorldSystem::register_system(BaseSystem* system) {

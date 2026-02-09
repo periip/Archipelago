@@ -75,6 +75,13 @@ public:
      */
     bool add_items(ItemType type, int amount);
 
+    /**
+     * Checks if a player has a given item in their inventory
+     * @param type The type of the item to check
+     * @return true if the item is in their inventory, false otherwise
+     */
+    bool has_items(ItemType type) const;
+
     static constexpr float MAX_VELOCITY = 20.f;
     static constexpr vec2 WORLD_SPAWN = {512.f, 350.f};
     static constexpr size_t INVENTORY_SIZE = 10;
