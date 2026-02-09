@@ -17,6 +17,17 @@ class GlobalPlayer {
 
 public:
     Entity entity();
+
+    void initialize();
+
+    /**
+     * Getters for player components, these are not cached as they can change
+     * location in memory.
+     * @return The component attached to the player
+     */
+    Motion& motion() const;
+    Inventory& inventory() const;
+
     /**
      * @brief Get the view matrix based on the position of the player.
      *
@@ -30,16 +41,6 @@ public:
      * @return mat4 The projection matrix
      */
     mat4 get_projection_matrix(float aspect_ratio);
-
-    void initialize();
-
-    /**
-     * Getters for player components, these are not cached as they can change
-     * location in memory.
-     * @return The component attached to the player
-     */
-    Motion& motion() const;
-    Inventory& inventory() const;
 
     /**
      * Checks if the player can craft the item
