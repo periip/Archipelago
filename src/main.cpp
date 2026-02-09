@@ -37,7 +37,7 @@ int main() {
     RenderSystem::get_instance()->initialize();
     ProximitySystem::get_instance()->initialize(0);
     DemoSystem::get_instance()->initialize(0);
-    PhysSystem::get_instance()->initialize(2, 100.0f, vec2(1000.0f, 1100.0f));
+    PhysSystem::get_instance()->initialize(2, 100.0f, vec2(1000.0f, 1100.0f), 0.001f);
     CollisionSystem::get_instance()->initialize(3);
     CollisionResolveSystem::get_instance()->initialize(4, 0.1);
     PlayerControlSystem::get_instance()->initialize(0);

@@ -31,9 +31,11 @@ void PhysSystem::make_regions(float region_size, vec2 world_size) {
     }
 }
 
-void PhysSystem::initialize(int a_priority, float a_region_size, vec2 world_size) {
+void PhysSystem::initialize(int a_priority, float a_region_size, vec2 world_size, float a_interval) {
     // region_size = a_region_size;
     logger = Logger("Physics System", LoggerCategory::System);
+
+    interval = a_interval;
 
     logger.info("Creating world regions");
     make_regions(a_region_size, world_size);
@@ -73,10 +75,10 @@ void PhysSystem::move(WorldObject& wm, Movement& m, float dt, Entity e) {
     }
 
      // Apply acceleration to velocity
-    wm.angle += m.angular_v * 0.0001f * dt;
+    wm.angle += m.angular_v * interval * dt;
 
-    m.velocity += m.accel_v * 0.001f * dt;
-    m.angular_v += m.accel_a * 0.001f * dt;
+    m.velocity += m.accel_v * interval * dt;
+    m.angular_v += m.accel_a * interval * dt;
 
     wm.previous = &wm_old;
     m.previous = &m_old;

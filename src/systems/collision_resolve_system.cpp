@@ -33,14 +33,16 @@ int CollisionResolveSystem::index_of_closest_corner(std::vector<vec2> corners,
 
     int best_index = 0;
 
-    float max_dist = 1000000.f;
+    float max_dist = FLT_MAX;
     float closest_dist = max_dist;
 
+    // finds the corner that is closest to the center of the other box
     for (int i = 0; i < corners.size(); i++) {
         vec2 corner = corners.at(i);
         vec2 difference = corner - wm.position;
         float corner_dist = glm::length(difference);
 
+        // corner is closer than our previous best
         if (corner_dist < closest_dist) {
             closest_dist = corner_dist;
             best_index = i;
@@ -58,10 +60,11 @@ int CollisionResolveSystem::index_of_closest_corner_tiebreak(
 
     int best_index = 0;
 
-    float max_dist = 1000000.f;
+    float max_dist = FLT_MAX;
     float closest_dist = max_dist;
     float tiebreaker_dist = 0;
 
+    // finds the corner that is closest to the other box, *and* is farhtest away from a current point we have
     for (int i = 0; i < corners.size(); i++) {
         vec2 corner = corners.at(i);
         vec2 difference = wm.position - corner;
@@ -69,14 +72,19 @@ int CollisionResolveSystem::index_of_closest_corner_tiebreak(
 
         logger.info(format("%f", closest_dist - corner_dist));
 
-        if (closest_dist - corner_dist > 0.1) {
+        // corner is closer than our previous best
+        if (closest_dist - corner_dist > tiebreaker_threshold) {
             best_index = i;
             closest_dist = corner_dist;
+
+        // corner is very close in distance to our previous best, so we want to check if it's also
+            // further away from our tiebreaker spot than the previous best
         } else if ((closest_dist - corner_dist <
-                   0.1) && (closest_dist - corner_dist >= 0)) {
+                   tiebreaker_threshold) && (closest_dist - corner_dist >= 0)) {
 
             logger.info("checking tiebreaker");
 
+            // corner is further away than our previous best from tiebreaker
             vec2 diff_tiebreaker = tiebreak_corner - corner;
             float tiebreaker_corner_dist = glm::length(diff_tiebreaker);
             if (tiebreaker_corner_dist > tiebreaker_dist) {
@@ -121,6 +129,53 @@ vec2 CollisionResolveSystem::get_intersection_point(vec2 close_corner,
 
     return intersect_point;
 }
+
+vec2 CollisionResolveSystem::get_angle_of_return(Entity& e, WorldObject& wm_e,
+                                                 WorldObject& wm_o) {
+    vec2 diff_vec = vec2(wm_e.position.x - wm_o.position.x,
+                         wm_e.position.y - wm_o.position.y);
+    vec2 return_vec = glm::normalize(diff_vec);
+    
+    if (registry.movings.has(e)) {
+        Movement& moving = registry.movings.get(e);
+        if (!(glm::length(moving.velocity) < 0.01)) {
+            return_vec = glm::normalize(moving.velocity);
+        }
+    }
+
+    return return_vec;
+}
+
+void CollisionResolveSystem::displace_objects(WorldObject& wm_e,
+                                              WorldObject& wm_o, BoundingBox& b_e, BoundingBox& b_o,
+                                              vec2 displace_vector) {
+    float mass_sum = max(wm_e.mass + wm_o.mass, 1.f);
+    float d_factor_e = wm_e.mass / mass_sum;
+    float d_factor_o = wm_o.mass / mass_sum;
+
+    vec2 displace_e = displace_vector * d_factor_e * -1.f;
+    vec2 displace_o = displace_vector * d_factor_o;
+
+    wm_e.position += displace_e;
+    wm_o.position += displace_o;
+
+    PhysSystem::get_instance()->recalculate_bbox(wm_e, b_e);
+    PhysSystem::get_instance()->recalculate_bbox(wm_o, b_o);
+}
+
+// wms unused for now, but future can define "bounce factor" on velocity retain
+void CollisionResolveSystem::update_velocities(Entity& e, Entity& o,
+                                               WorldObject& wm_e,
+                                               WorldObject& wm_o) {
+    if (registry.movings.has(e)) {
+        registry.movings.get(e).velocity *= 0.95;
+    }
+    if (registry.movings.has(o)) {
+        registry.movings.get(o).velocity *= 0.95;
+    }
+}
+
+
 
 // THIS ASSUMES THE TWO OBJECTS AREN'T COMPLETELY INSIDE EACHOTHER
 // slightly expensive as we *do* need the actual distance of this depth
@@ -173,20 +228,7 @@ void CollisionResolveSystem::new_displaced(Entity& e, Entity& o) {
 
         logger.info(format("calculated deepest to be %f, %f", deepest.x, deepest.y));
 
-        vec2 diff_vec = vec2(wm_e.position.x - wm_o.position.x,
-                             wm_e.position.y - wm_o.position.y);
-        vec2 return_vec = glm::normalize(diff_vec);
-
-        if (registry.movings.has(e)) {
-            Movement& moving = registry.movings.get(e);
-            if (!(glm::length(moving.velocity) < 0.01)) {
-                return_vec = glm::normalize(moving.velocity);
-            }
-        }
-
-        /*vec2 diff_vec = vec2(wm_e.position.x - wm_o.position.x,
-                             wm_e.position.y - wm_o.position.y);
-        return_vec = glm::normalize(diff_vec);*/
+        vec2 return_vec = get_angle_of_return(e, wm_e, wm_o);
 
         logger.info(format("return vector is %f, %f", return_vec.x, return_vec.y));
 
@@ -196,27 +238,9 @@ void CollisionResolveSystem::new_displaced(Entity& e, Entity& o) {
 
         vec2 displace_vector = return_vec * dot;
 
-        float mass_sum = max(wm_e.mass + wm_o.mass, 1.f);
-        float d_factor_e = wm_e.mass / mass_sum;
-        float d_factor_o = wm_o.mass / mass_sum;
+        displace_objects(wm_e, wm_o, b_e, b_o, displace_vector);
 
-        vec2 displace_e = displace_vector * d_factor_e * -1.f;
-        vec2 displace_o = displace_vector * d_factor_o;
-
-        wm_e.position += displace_e;
-        wm_o.position += displace_o;
-
-        logger.info("updating box");
-
-        PhysSystem::get_instance()->recalculate_bbox(wm_e, b_e);
-        PhysSystem::get_instance()->recalculate_bbox(wm_o, b_o);
-
-        if (registry.movings.has(e)) {
-            registry.movings.get(e).velocity *= 0.95;
-        }
-        if (registry.movings.has(o)) {
-            registry.movings.get(o).velocity *= 0.95;
-        }
+        update_velocities(e, o, wm_e, wm_o);
 
         logger.info(format("displaced entitys %u and %u to @%f, %f and @%f, %f", e.id(), o.id(), wm_e.position.x, wm_e.position.y, wm_o.position.x, wm_o.position.y));
     } else {

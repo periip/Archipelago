@@ -4,6 +4,7 @@
 
 class PhysSystem : public GameSystem<PhysSystem> {
     int priority;
+    float interval; // cofactor on top of velocity to determine how fast something moves
 
     public:
     /*
@@ -15,7 +16,7 @@ class PhysSystem : public GameSystem<PhysSystem> {
         @param a_region_size size of each region (note each region is a square)
         @param world_size vec2 describing size limits (x & y) of world
     */
-    void initialize(int a_priority, float a_region_size, vec2 world_size);
+    void initialize(int a_priority, float a_region_size, vec2 world_size, float a_interval);
 
     /*
         @Brief updates the position of objects
