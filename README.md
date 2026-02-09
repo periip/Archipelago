@@ -33,13 +33,17 @@ Archipelago is a Survival/Exploration game which takes place in an archipelago o
 | I  | Open/Close Inventory menu| 
 | C  | Open/Close Crafting menu |
 
+| Mouse  | Control |  
+| ------------- | ------------- |  
+| Left click  | Attack | 
+
 ## Milestone 1
 
 ### Milestone Goals
 #### Exploration on Main Island
 - Players can explore on the island and collect resources.
 #### Crafting
-- The resources players collected can be turned into tools, which help them explore the island.
+- The resources players collected can be turned into tools, which help them explore the island further.
 #### Fighting Against Mobs
 - Players will be attacked by mobs, which they have to attack back to prevent death.
 
