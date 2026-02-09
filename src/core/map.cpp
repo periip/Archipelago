@@ -33,9 +33,7 @@ bool Map::is_walkable(vec2 hitbox_size, vec2 position) {
     vec2 bl = position + vec2(-hitbox_size.x / 2.f, -hitbox_size.y / 2.f);
     vec2 br = position + vec2(hitbox_size.x / 2.f, -hitbox_size.y / 2.f);
 
-    // extra check at screen bounds
-    if (position.x < 0 || position.x >= map_image.get_width() ||
-        position.y < 0 || position.y >= map_image.get_height()) {
+    if (!in_bounds(tl) || !in_bounds(tr) || !in_bounds(bl) || !in_bounds(br)) {
         return false;
     }
 
@@ -52,6 +50,11 @@ bool Map::is_boundary(vec2 position) {
 Tile Map::get_tile(ivec2 tile_coords) {
     vec4 pixel = map_image.get_pixel(tile_coords.x, tile_coords.y);
     return find_tile_by_color(vec3(pixel.r, pixel.g, pixel.b));
+}
+
+bool Map::in_bounds(const vec2& vector) {
+    return vector.x >= 0 && vector.x < map_image.get_width() && vector.y >= 0 &&
+           vector.y < map_image.get_height();
 }
 
 Tile Map::find_tile_by_color(vec3 color) {

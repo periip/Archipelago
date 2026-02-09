@@ -50,7 +50,7 @@ public:
     void on_click(int button, int action, int);
 
     // returns if player is attacking
-    bool is_attacking();
+    bool is_attacking() const;
 
 private:
     void handle_movement();

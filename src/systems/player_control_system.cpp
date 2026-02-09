@@ -256,3 +256,7 @@ void PlayerControlSystem::on_click(const int button, const int action, int) {
         attack = pressed;
     }
 }
+
+bool PlayerControlSystem::is_attacking() const {
+    return attack;
+}

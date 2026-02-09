@@ -6,6 +6,11 @@ void Creature_Systems::creatures_attack_system(float elapse_ms) {
         return;
     }
 
+    // Only allow attacking enemies if the player has a sword
+    if (!g_player.has_items(SHELL_SWORD)) {
+        return;
+    }
+
     const Motion& player_motion = g_player.motion();
 
     for (Entity e : registry.creatures.entities) {
@@ -15,12 +20,10 @@ void Creature_Systems::creatures_attack_system(float elapse_ms) {
 
         Creature& creature = registry.creatures.get(e);
         Motion& motion = registry.motions.get(e);
-        float dist = glm::length(motion.position - player_motion.position);
+        float dist = length(motion.position - player_motion.position);
 
-        if ((creature.state == Creature_State::CHASING &&
-             dist <= creature.detectionRadius) ||
-            (dist <= creature.attackRadius &&
-             creature.state == Creature_State::ATTACKING)) {
+        if (dist <= creature.attackRadius &&
+            creature.state == Creature_State::ATTACKING) {
             registry.remove_all_components_of(e);
         }
     }

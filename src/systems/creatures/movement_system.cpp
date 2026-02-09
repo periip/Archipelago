@@ -1,3 +1,4 @@
+#include "core/map.hpp"
 #include "creatures_system.hpp"
 
 void Creature_Systems::creatures_movement_system(float elapsed_ms) {
@@ -32,15 +33,15 @@ void Creature_Systems::creatures_movement_system(float elapsed_ms) {
                     // check if we can walk there
                     vec2 candidate = motion.position + vec2(rx, ry);
 
-                    if (candidate.x < 0.f || candidate.x >= SAFE_SCREEN_WIDTH ||
-                        candidate.y < 0.f || candidate.y >= SAFE_SCREEN_HEIGHT) {
+                    if (!Map::get_instance()->in_bounds(candidate)) {
                         break;
                     }
 
                     if (Map::get_instance()->is_walkable({1.f, 1.f},
                                                          candidate) &&
                         candidate.x >= 0.f && candidate.x < SAFE_SCREEN_WIDTH &&
-                        candidate.y >= 0.f && candidate.y < SAFE_SCREEN_HEIGHT) {
+                        candidate.y >= 0.f &&
+                        candidate.y < SAFE_SCREEN_HEIGHT) {
                         target = candidate;
                     }
 

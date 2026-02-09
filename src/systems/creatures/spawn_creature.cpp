@@ -26,11 +26,11 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
         // all of these are place holder values, in M2 will hvae multiple
         // creatures, will need to make a libaray of them
         creature.health = 10;
-        creature.speed = 2.0f;
+        creature.speed = 4.0f;
         creature.damage = 5;
 
-        creature.detectionRadius = 7.0f;
-        creature.attackRadius = 1.0f;
+        creature.detectionRadius = 24.0f;
+        creature.attackRadius = 3.0f;
         creature.wanderCooldown = 10.0f;
 
         creature.state = Creature_State::WANDERING;
