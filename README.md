@@ -30,7 +30,7 @@ Archipelago is a Survival/Exploration game which takes place in an archipelago o
 | S  | Move Down | 
 | D  | Move Right | 
 | E  | Interact | 
-| I  | Open/Close Inventory menu| 
+| Q  | Open/Close Inventory menu| 
 | C  | Open/Close Crafting menu |
 
 | Mouse  | Control |  
@@ -202,12 +202,8 @@ if (registry.tweens.has(entity)) {
 ```
 
 #### Milestone Creative Features
-[1] Simple Rendering Effects: Basic
-- The Tween system adds linear interpolation to sprites, and Keyframes dictate how different properties such as scale or rotation change.
-- Team member involved: Yik Fung Cheung
-
 [20] External Integration: Basic
-- Integrated _Dear ImGui_ (external library) with our OpenGL rendering system using GLFW and OpenGL3 backends, implemented toggleable inventory (I key) and crafting (C key) UI windows that render on top of our game's multi-layer framebuffer system each frame.
+- Integrated _Dear ImGui_ (external library) with our OpenGL rendering system using GLFW and OpenGL3 backends, implemented toggleable inventory (Q key) and crafting (C key) UI windows that render on top of our game's multi-layer framebuffer system each frame.
 - Team member involved: Jeanette Hu, Peyton Belchetz
 
 [21] Camera Controls: Basic
