@@ -53,8 +53,142 @@ Archipelago is a Survival/Exploration game which takes place in an archipelago o
 #### 2D Transformation
 - The player position, rotation and scale is passed to the render system and the system will craft a model matrix based on these information.
 - A tween animation which moves upwards and scales up, which uses 2D transformation as well.
-#### Key-frame/state interpolation
+#### Key-frame/state Interpolation
 - Upon collected a resource, a tween animation of the resource will move upward, scales up, and reduce opacity, which indicates that the player has picked up that resource
+
+### Key-frame/state Interpolation Implementation Details
+#### `Keyframe`
+Define a struct called `Keyframe` (under `tween/keyframe.cpp`) with the following attributes:
+```cpp
+struct Keyframe {
+    float time;
+    // Change in position (not actual location)
+    vec3 position;
+    // Change in scale (vec2(1.f) is the base)
+    vec2 scale;
+    // Change in rotation
+    vec3 rotation;
+    // EXACT color transition (not offset)
+    vec4 color;
+    // Blending function
+    EasingFunction* func;
+    // ... (constructor omitted)
+};
+```
+There are several attributes:
+- `time`: denotes the time required to spend to fully reach this keyframe, in milliseconds
+- `position`: denotes the position to offset from the base position
+- `scale`: denotes the scale to multiply from the base scale
+- `rotation`: denotes the change of rotation from the base rotation
+- `color`: denotes the EXACT color to reach in this keyframe
+- `func`: the easing function to transit from previous keyframe to this keyframe
+
+#### `EasingFunction`
+There is the custom type `EasingFunction` for the variable `func`, which is a `std::function<float(float)>` (a function that accepts one float parameter and returns a float). 
+
+These `EasingFunction`s accept a parameter `p`, which is the current percentage of completion in time (e.g: if the time required to reach this keyframe is 2 seconds and we have passed 1 second, then `p` equals to 0.5 (50% completed)), and return the percentage of the current keyframe that should be blended with the previous keyframe. 
+
+Since we are only doing linear interpolation, given `p`, the function should return `p` (because the function is lienar).
+```cpp
+EasingFunction linear = [](float p) -> float { return p; };
+```
+
+#### `Tween` Component
+With the `Keyframe` struct, we can stack these keyframes together and form a chain of transitions. We store them as a `Tween` struct (`core/ecs/components.hpp`):
+```cpp
+// Tween component which all stores keyframes
+// The first keyframe defines the initial state
+struct Tween {
+    bool destroy_on_complete;
+    float timer;
+    int index;
+    Keyframe curr_state;
+    std::vector<Keyframe> keyframes;
+    // ... (constructor omitted)
+};
+```
+There are several attributes:
+- `destroy_on_complete`: destroys the entity when the tween animation is completed
+- `timer`: the current time it has passed, in milliseconds
+- `index`: the keyframe index the entity is reaching to
+- `curr_state`: a `Keyframe` cache for the current blended keyframe
+- `keyframes`: the list of keyframes to transit, in choronological order.
+
+#### `TweenSystem`
+With the `Tween` component, we can attach these components to an entity, and have a system (under `systems/tween_system.cpp`) to iterate through all the entities with that component and update the interpolation state.
+```cpp
+void TweenSystem::step(float dt) {
+    auto& entities = registry.tweens.entities;
+    auto& components = registry.tweens.components;
+
+    for (int i = 0; i < entities.size(); i++) {
+        // Do some stuff to update the interpolation state...
+    }
+}
+```
+
+For each step, the system increments the `timer` of all `Tween` components.
+```cpp
+auto& entity = entities[i];
+auto& tween = components[i];
+
+// Update internal timer
+tween.timer += dt;
+```
+
+Then, we check whether we need to move to the next keyframe based on the value of the timer. We decrement the timer when we move to the next keyframe.
+```cpp
+// Move on to the next keyframe if needed
+while (tween.index < tween.keyframes.size() &&
+        tween.timer > tween.keyframes[tween.index].time) {
+    tween.timer -= tween.keyframes[tween.index].time;
+    tween.index++;
+}
+```
+
+If we reach the end of the list of keyframes, we store them in the clear list and clear them after we have iterated all the `Tween` components.
+```cpp
+if (tween.index == tween.keyframes.size()) {
+    // Destroy tween component since it's done
+    clear_list.emplace_back(entity, tween.destroy_on_complete);
+    continue;
+}
+```
+
+If not, we have to update the `curr_state` of the `Tween` component by calling `update_state` function (which is doing the blending part).
+```cpp
+void TweenSystem::update_state(Tween& tween) {
+    // Obtain the keyframes
+    auto& state = tween.curr_state;
+    auto& prev_frame = tween.keyframes[tween.index - 1];
+    auto& next_frame = tween.keyframes[tween.index];
+
+    // Calculate the blending function
+    auto time = tween.timer;
+    auto p = (*state.func)(time / next_frame.time);
+
+    // Update the attributes
+    state.scale = (1.f - p) * prev_frame.scale + p * next_frame.scale;
+    state.position = (1.f - p) * prev_frame.position + p * next_frame.position;
+    state.rotation = (1.f - p) * prev_frame.rotation + p * next_frame.rotation;
+    state.color = (1.f - p) * prev_frame.color + p * next_frame.color;
+}
+```
+
+#### Passing `Tween` component to `RenderSystem`
+Even with the updated `Tween` component, we still need to let the `RenderSystem` know that we have these changes from the component. Luckily, we can just simply check if the entity contains a `Tween` component, and update the `model_matrix` and pass the `Keyframe` (for the color part). We add this check under the `render` function in `systems/render_system.cpp`.
+```cpp
+// ...
+if (registry.tweens.has(entity)) {
+    auto& tween = registry.tweens.get(entity);
+    transform.position += tween.curr_state.position;
+    transform.scale *= tween.curr_state.scale;
+    transform.rotation += tween.curr_state.rotation;
+    render_sprite(texture, transform, tween.curr_state);
+} else {
+    render_sprite(texture, transform);
+}
+```
 
 #### Milestone Screenshots
 TODO
