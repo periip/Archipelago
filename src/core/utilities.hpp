@@ -1,8 +1,10 @@
 #pragma once
 
 #include <cassert>
-#include <fstream>
+#include <filesystem>
 #include <string>
+
+#include "../ext/project_path.hpp"
 
 /**
  * @brief Given an absolute path and an absolute path prefix, trim the path with
@@ -34,4 +36,16 @@ inline std::string trim_path_prefix(const std::filesystem::path& path,
         left_it++;
     }
     return ret;
+}
+
+inline std::string config_path(const std::string& name) {
+    return std::string(PROJECT_SOURCE_DIR) + "configs/" + name;
+}
+
+inline std::string shader_path(const std::string& name) {
+    return std::string(PROJECT_SOURCE_DIR) + "shaders/" + name;
+}
+
+inline std::string texture_path(const std::string& name) {
+    return std::string(PROJECT_SOURCE_DIR) + "assets/textures/" + name;
 }

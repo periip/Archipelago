@@ -59,7 +59,7 @@ constexpr bool contains(const std::vector<T, Alloc>& v, const U& value) {
 #endif
 
 struct Math {
-    static constexpr float edist2(const vec2 &a, const vec2 &b) {
+    static constexpr float edist2(const vec2& a, const vec2& b) {
         return (b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y);
     }
 };

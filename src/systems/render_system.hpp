@@ -24,6 +24,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     GLFWwindow* window;
     int width;
     int height;
+    float aspect_ratio;
     int max_layers;
 
     // Geometry buffers
@@ -145,14 +146,22 @@ class RenderSystem : public GameSystem<RenderSystem> {
      *
      * @param texture
      * @param transform
+     * @param view_matrix
+     * @param projection_matrix
      */
     void render_sprite(const Texture& texture, const Transform& transform,
+                       const mat4& view_matrix, const mat4& projection_matrix,
                        const Keyframe& keyframe = Keyframe());
     /**
      * @brief Render all textures to their corresponding layers (frame buffers)
      *
      */
     void render();
+    /**
+     * @brief Handles all the post-processing logic
+     *
+     */
+    void post_processing();
     /**
      * @brief Draw all the layers in their corresponding orders
      *
@@ -180,4 +189,11 @@ public:
      * @return Texture&
      */
     Texture& query_texture(const std::string& sprite_name);
+    /**
+     * @brief Attach texture according to the pixel color of the map
+     *
+     * @param map
+     * @return GLuint The returned textured map ID
+     */
+    GLuint pre_render_map(const Texture& map);
 };

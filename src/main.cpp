@@ -1,15 +1,12 @@
 #include <chrono>
-#include <iostream>
 
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/ecs/ecs.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/format.hpp"
-#include "core/image.hpp"
 #include "core/logger.hpp"
 #include "core/map.hpp"
-#include "core/player.hpp"
 #include "systems/systems.hpp"
 
 int main() {
@@ -29,7 +26,7 @@ int main() {
     logger.info("No key: " +
                 config.get_optional<std::string>("nokey").value_or("default"));
 
-    Image error(texture_path("island_simple.png"));
+    Image error(texture_path("island.png"));
     logger.info("Checking pixel value at (265, 483): " +
                 glm::to_string(error.get_pixel(265, 483)));
 
@@ -41,7 +38,7 @@ int main() {
     CollisionSystem::get_instance()->initialize(3);
     CollisionResolveSystem::get_instance()->initialize(4, 0.1);
     PlayerControlSystem::get_instance()->initialize(0);
-    Map::get_instance();
+    Map::get_instance()->initialize();
 
     logger.info("All systems initialized, entering main loop");
 
