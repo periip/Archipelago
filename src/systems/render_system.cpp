@@ -164,8 +164,8 @@ void RenderSystem::render() {
         }
         // Motion -> Transform -> renders sprite
         auto& motion = registry.motions.get(entity);
-        Transform transform(vec3(motion.position, 0.f), motion.scale,
-                            vec3(0.f, 0.f, motion.angle));
+        Transform transform(vec3(motion.position, -motion.position.y),
+                            motion.scale, vec3(0.f, 0.f, motion.angle));
         if (registry.tweens.has(entity)) {
             auto& tween = registry.tweens.get(entity);
             transform.position += tween.curr_state.position;
