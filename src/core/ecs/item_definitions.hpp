@@ -89,12 +89,12 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
     };
 
     items[SHELL_SWORD] = ItemDefinition {
-    "Shell Sword",
-    false,
-    true,
-    "A sword crafted from sharpened shells.",
-    {{LOG, 2}, {SEASHELL, 1}},
-    1
+        "Shell Sword",
+        false,
+        true,
+        "A sword crafted from sharpened shells.",
+        {{LOG, 2}, {SEASHELL, 1}},
+        1
     };  // clang-format on
 
     return items;
