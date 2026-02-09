@@ -18,7 +18,7 @@ void InventoryWindow::draw(bool& open) {
 
     ImGui::Begin("Inventory", &open);
     ImGui::Text("This is the Inventory window!");
-    ImGui::Text("Press 'I' again to close");
+    ImGui::Text("Press 'Q' again to close");
     ImGui::Separator();
     draw_resources();
     ImGui::Spacing();
@@ -104,9 +104,9 @@ std::vector<InventoryWindow::ResourceItem> InventoryWindow::get_resources() {
         }
 
         out.push_back(ResourceItem{
-            .name = item_definition.clean_name,
-            .count = amount,
-            .tooltip = item_definition.tooltip,
+            item_definition.clean_name,
+            amount,
+            item_definition.tooltip,
         });
     }
 
@@ -124,8 +124,8 @@ std::vector<InventoryWindow::ToolItem> InventoryWindow::get_tools() {
             continue;
         }
 
-        out.push_back(ToolItem{.name = item_definition.clean_name,
-                               .detail = item_definition.tooltip});
+        out.push_back(
+            ToolItem{item_definition.clean_name, item_definition.tooltip});
     }
 
     return out;

@@ -1,7 +1,8 @@
 # reference from Assignment 0
 cmake_minimum_required(VERSION 3.6)
 set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED True)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 # set the project name
 project(Archipelago LANGUAGES C CXX)
@@ -52,14 +53,14 @@ target_sources(${PROJECT_NAME} PRIVATE ext/glad/src/glad.c)
 
 # ImGui
 target_include_directories(${PROJECT_NAME} PUBLIC ext/imgui/)
-target_sources(${PROJECT_NAME} PRIVATE 
-    ext/imgui/imgui.cpp
-    ext/imgui/imgui_demo.cpp
-    ext/imgui/imgui_draw.cpp
-    ext/imgui/imgui_tables.cpp
-    ext/imgui/imgui_widgets.cpp
-    ext/imgui/imgui_impl_glfw.cpp
-    ext/imgui/imgui_impl_opengl3.cpp
+target_sources(${PROJECT_NAME} PRIVATE
+        ext/imgui/imgui.cpp
+        ext/imgui/imgui_demo.cpp
+        ext/imgui/imgui_draw.cpp
+        ext/imgui/imgui_tables.cpp
+        ext/imgui/imgui_widgets.cpp
+        ext/imgui/imgui_impl_glfw.cpp
+        ext/imgui/imgui_impl_opengl3.cpp
 )
 
 # Find OpenGL

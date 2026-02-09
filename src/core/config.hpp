@@ -5,7 +5,6 @@
 #include <nlohmann/json.hpp>
 #include <string>
 
-#include "common.hpp"
 #include "format.hpp"
 #include "logger.hpp"
 
@@ -50,7 +49,7 @@ class Config {
                                            const std::string& key,
                                            const Args&... args) {
         if (!ref.contains(key)) {
-            logger.warn(
+            logger.debug(
                 format("File %s config key %s not found, returning null",
                        filename.c_str(), node.c_str()));
             return std::optional<T>();
@@ -64,7 +63,7 @@ class Config {
     std::optional<T> get_optional_internal(const json& ref, std::string& node,
                                            const std::string& key) {
         if (!ref.contains(key)) {
-            logger.warn(
+            logger.debug(
                 format("File %s config key %s not found, returning null",
                        filename.c_str(), node.c_str()));
             return std::optional<T>();

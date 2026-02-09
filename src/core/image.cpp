@@ -14,12 +14,15 @@ int Image::get_offset(int w, int h) {
     return (width * h + w) * channels;
 }
 
-Image::Image(std::string a_file_path, bool flip_vertically)
+Image::Image() : data(nullptr) {}
+
+Image::Image(const std::string& a_file_path, bool flip_vertically)
     : file_path(a_file_path) {
     stbi_set_flip_vertically_on_load(flip_vertically);
-    data = stbi_load(file_path.c_str(), &width, &height, &channels, 4);
+    data = std::unique_ptr<stbi_uc>(
+        stbi_load(file_path.c_str(), &width, &height, &channels, 4));
 
-    if (data == NULL) {
+    if (data == nullptr) {
         logger.fatal("Cannot load image from path " + file_path);
         assert(false);
     }
@@ -31,7 +34,8 @@ Image::Image(std::string a_file_path, bool flip_vertically)
 }
 
 Image::~Image() {
-    stbi_image_free(data);
+    // We now don't need to handle stbi freeing since we transferred the
+    // ownership to unique_ptr
 }
 
 vec4 Image::get_pixel(int w, int h) {
@@ -42,13 +46,13 @@ vec4 Image::get_pixel(int w, int h) {
         assert(false);
     }
 
-    stbi_uc* pixel_uc = data + get_offset(w, h);
+    stbi_uc* pixel_uc = data.get() + get_offset(w, h);
     return vec4(pixel_uc[0], pixel_uc[1], pixel_uc[2],
                 channels == 4 ? pixel_uc[3] : 255);
 }
 
 stbi_uc* Image::get_raw_data() {
-    return data;
+    return data.get();
 }
 
 int Image::get_width() {

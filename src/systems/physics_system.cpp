@@ -2,10 +2,13 @@
 
 #include <iostream>
 
+#include "collision_system.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "core/player.hpp"
 #include "player_control_system.hpp"
+
+static bool check_collisions();
 
 void PhysicsSystem::initialize(int a_priority) {
     logger = Logger("PhysicsSystem", LoggerCategory::System);
@@ -21,14 +24,45 @@ void PhysicsSystem::step(float dt) {
     motion.position.x += dx;
     auto& texture = registry.textures.get(g_player.entity());
     if (!Map::get_instance()->is_walkable(texture.get_size(),
-                                          motion.position)) {
+                                          motion.position) ||
+        check_collisions()) {
         motion.position.x -= dx;
     }
 
     float dy = motion.velocity.y * step_seconds;
     motion.position.y += dy;
     if (!Map::get_instance()->is_walkable(texture.get_size(),
-                                          motion.position)) {
+                                          motion.position) ||
+        check_collisions()) {
         motion.position.y -= dy;
     }
+}
+
+// TODO: This only checks collisions against the player, will need to be changed
+// later to support enemies
+static bool check_collisions() {
+    Entity player_entity = g_player.entity();
+    AABB player_aabb = g_player.bounding_box();
+    player_aabb = CollisionSystem::get_world_aabb(
+        player_aabb, registry.motions.get(player_entity).position);
+
+    for (size_t i = 0; i < registry.aabbs.size(); ++i) {
+        Entity other = registry.aabbs.entities[i];
+        if (other.id() == player_entity.id()) {
+            continue;
+        }
+        const AABB& other_box = registry.aabbs.components[i];
+
+        if (!registry.motions.has(other)) {
+            continue;
+        }
+
+        AABB other_aabb = CollisionSystem::get_world_aabb(
+            other_box, registry.motions.get(other).position);
+        if (CollisionSystem::collides(player_aabb, other_aabb)) {
+            return true;
+        }
+    }
+
+    return false;
 }

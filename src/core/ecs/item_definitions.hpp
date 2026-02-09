@@ -8,7 +8,15 @@
 
 constexpr size_t MAX_STACK = 64;
 
-enum ItemType { TWIG, PEBBLE, WOODEN_AXE, MAX_ITEMS };
+enum ItemType {
+    TWIG,
+    PEBBLE,
+    LOG,
+    SEASHELL,
+    WOODEN_AXE,
+    SHELL_SWORD,
+    MAX_ITEMS
+};
 
 // The item required and the quantity required
 typedef std::pair<ItemType, int> CraftingEntry;
@@ -38,28 +46,55 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
     // ================ Collectables =============== //
 
     items[TWIG] = ItemDefinition {
-        .clean_name = "Twig",
-        .is_placeable = true,
-        .is_equipable = false,
-        .tooltip = "A small twig found on the ground."
+        "Twig",
+        true,
+        false,
+        "A small twig found on the ground.",
+        {},
+        MAX_STACK
     };
 
     items[PEBBLE] = ItemDefinition {
-        .clean_name = "Pebble",
-        .is_placeable = true,
+        "Pebble",
+        true,
+        false,
+        "A little rock, it glistens in the sunlight.",
+        {},
+        MAX_STACK
+    };
+    
+    items[LOG] = ItemDefinition {
+        .clean_name = "Log",
+        .is_placeable = false,
         .is_equipable = false,
-        .tooltip = "A little rock, it glistens in the sunlight."
+        .tooltip = "A sturdy, firm log, cut from the tree."
+    };
+
+    items[SEASHELL] = ItemDefinition {
+        "Seashell",
+        true,
+        false,
+        "She sells seashells by the seashore."
     };
 
     // ================ Tools =============== //
 
     items[WOODEN_AXE] = ItemDefinition {
-        .clean_name = "Wooden Axe",
-        .is_placeable = false,
-        .is_equipable = true,
-        .tooltip = "A wooden axe, can cut down trees, eventually...",
-        .recipe = {{TWIG, 2}, {PEBBLE, 5}},
-        .max_stack = 1
+        "Wooden Axe",
+        false,
+        true,
+        "A wooden axe, can cut down trees, eventually...",
+        {{TWIG, 2}, {PEBBLE, 5}},
+        1
+    };
+
+    items[SHELL_SWORD] = ItemDefinition {
+        "Shell Sword",
+        false,
+        true,
+        "A sword crafted from sharpened shells.",
+        {{LOG, 2}, {SEASHELL, 1}},
+        1
     };
     // clang-format on
 
