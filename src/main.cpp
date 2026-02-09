@@ -20,7 +20,6 @@ int main() {
     logger.info("Logger initialized");
     logger.trace("Trace shouldn't be printed with default logging level");
 
-    // Make sure the registry is initialized before the player
     logger.info("Hello " + std::to_string(registry.items.size()));
 
     Config config(config_path("core.json"));
@@ -30,13 +29,14 @@ int main() {
     logger.info("No key: " +
                 config.get_optional<std::string>("nokey").value_or("default"));
 
-    Image error(texture_path("error.png"));
-    logger.info("Checking pixel value at (20, 20): " +
-                std::string(error.get_pixel(20, 20)));
+    Image error(texture_path("island_simple.png"));
+    logger.info("Checking pixel value at (265, 483): " +
+                glm::to_string(error.get_pixel(265, 483)));
 
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
     RenderSystem::get_instance()->initialize();
     PhysicsSystem::get_instance()->initialize(0);
+    TweenSystem::get_instance()->initialize();
     PlayerControlSystem::get_instance()->initialize(0);
     ProximitySystem::get_instance()->initialize(0);
     DemoSystem::get_instance()->initialize(0);
