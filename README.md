@@ -201,9 +201,7 @@ if (registry.tweens.has(entity)) {
 - Team member involved: Jeanette Hu, Peyton Belchetz
 
 [21] Camera Controls: Basic
-- Camera remains centered on the player as they walk around the map 
-# TODO: (a brief description of the implementation) 
-
+- The camera follows the center position of the player by translating the camera matrix using the player position.
 - Team member involved: Yik Fung Cheung
 
 
