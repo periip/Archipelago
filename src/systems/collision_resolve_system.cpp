@@ -300,12 +300,20 @@ void CollisionResolveSystem::step(float dt) {
 
     for (CollisionDepth& c_d : closest_collided) {
         Entity& e_this = c_d.ent;
-        Collision& c = registry.collisions.get(e_this);
-        Entity e_other = c.collided_with[c_d.depth];
         
-        logger.info(format("Initiate collision resolution for entity %u and %u", e_this.id(), e_other.id()));
-        
-        new_displaced(e_this, e_other);
+        if (registry.collisions.has(e_this)) {
+            Collision& c = registry.collisions.get(e_this);
+            Entity e_other = c.collided_with[c_d.depth];
+
+            logger.info(
+                format("Initiate collision resolution for entity %u and %u",
+                       e_this.id(), e_other.id()));
+
+            new_displaced(e_this, e_other);
+        } else {
+            logger.info(
+                "Entity was removed or lost collision somewhere, skipping");
+        }
     }
 
     registry.collisions.clear();
