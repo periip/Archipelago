@@ -63,10 +63,10 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
     };
 
     items[SEASHELL] = ItemDefinition {
-        .clean_name = "Seashell",
-        .is_placeable = true,
-        .is_equipable = false,
-        .tooltip = "She sells seashells by the seashore."
+        "Seashell",
+        true,
+        false,
+        "She sells seashells by the seashore."
     };
 
     // ================ Tools =============== //
