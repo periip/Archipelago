@@ -11,16 +11,16 @@ void WorldTimeSystem::initialize(int a_priority) {
 }
 
 void WorldTimeSystem::step(float elapsed_ms) {
-    world.time += elapsed_ms;
+    world.time_ms += elapsed_ms;
 
     // new day
-    if (world.time >= world.dayDuration) {
-        world.time -= world.dayDuration;
+    if (world.time_ms >= world.day_duration_ms) {
+        world.time_ms -= world.day_duration_ms;
         world.day += 1;
         newDay();
     }
 
-    world.dayProgress = world.time / world.dayDuration;
+    world.day_progress_ms = world.time_ms / world.day_duration_ms;
 
     updateTides(elapsed_ms);
 }
@@ -31,12 +31,12 @@ void WorldTimeSystem::newDay() {
 }
 
 void WorldTimeSystem::updateTides(float elapsed_ms) {
-    float tideCycleDuration = world.dayDuration / 2.0f;
+    float tideCycleDuration = world.day_duration_ms / 2.0f;
 
-    float tideTime = fmod(world.time, tideCycleDuration);
+    float tideTime = fmod(world.time_ms, tideCycleDuration);
     float tideProgress = tideTime / tideCycleDuration;
 
-    world.currentTide = tideProgress;
+    world.current_tide = tideProgress;
 
     TideState newTideState;
     if (tideProgress < 0.25f) {
@@ -73,16 +73,16 @@ void WorldTimeSystem::randomizeWeather() {
 
     if (randomValue < 50) {
         logger.info("Weather is Clear");
-        world.todaysWeather = WeatherType::CLEAR;
+        world.todays_weather = WeatherType::CLEAR;
     } else if (randomValue < 80) {
         logger.info("Weather is Cloudy");
-        world.todaysWeather = WeatherType::CLOUDY;
+        world.todays_weather = WeatherType::CLOUDY;
     } else {
         logger.info("Weather is Rainy");
-        world.todaysWeather = WeatherType::RAIN;
+        world.todays_weather = WeatherType::RAIN;
     }
 }
 
 float WorldTimeSystem::get_time_percentage() {
-    return world.time / world.dayDuration;
+    return world.time_ms / world.day_duration_ms;
 }
