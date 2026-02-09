@@ -1,6 +1,6 @@
 #include "creatures_system.hpp"
 
-void creature_ai_system() {
+void Creature_Systems::creatures_ai_system() {
     const vec2& player_pos = g_player.motion().position;
 
     for (Entity e : registry.creatures.entities) {
@@ -9,8 +9,7 @@ void creature_ai_system() {
 
         bool isDeadly = registry.deadlys.has(e);
 
-        float dist = sqrtf(powf(player_pos.x - motion.position.x, 2) +
-                           powf(player_pos.y - motion.position.y, 2));
+        float dist = glm::length(motion.position - player_pos);
 
         if (isDeadly) {
             if (dist < creature.attackRadius) {

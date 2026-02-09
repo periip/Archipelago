@@ -2,6 +2,7 @@
 #include "core/image.hpp"
 #include "core/logger.hpp"
 #include "core/singleton.hpp"
+#include "core/randomizer.hpp"
 
 class Map : public Singleton<Map> {
     friend class Singleton<Map>;
@@ -19,5 +20,9 @@ public:
     void initialize();
     bool is_walkable(vec2 hitbox_size, vec2 position);
     Tile get_tile(ivec2 position);
+
+    // get a position for a creature to walk to
+    vec2 get_random_valid_position();
+    
     std::vector<ivec2>& get_all_tiles(TileType type);
 };

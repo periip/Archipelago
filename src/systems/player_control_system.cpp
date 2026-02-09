@@ -272,3 +272,7 @@ bool PlayerControlSystem::is_backward() {
 bool PlayerControlSystem::is_forward() {
     return forward;
 }
+
+bool PlayerControlSystem::is_attacking() {
+    return attack;
+}
