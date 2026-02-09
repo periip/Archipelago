@@ -23,7 +23,7 @@ void GlobalPlayer::initialize() {
     registry.motions.emplace(_entity, WORLD_SPAWN, 0, vec2(0.f), vec2(1.f));
     // Temporary value, adjustable
     _hfov = 64.f;
-    registry.textures.emplace(_entity,
+    Texture& t = registry.textures.emplace(_entity,
                               RenderSystem::get_instance()->query_texture(
                                   "character/character_backward"));
 
