@@ -5,4 +5,5 @@
 #include "player_control_system.hpp"
 #include "proximity_system.hpp"
 #include "render_system.hpp"
+#include "tween_system.hpp"
 #include "world_system.hpp"
