@@ -126,7 +126,7 @@ void RenderSystem::render() {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[i].first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers[i]);
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
-        glClear(GL_COLOR_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glEnable(GL_BLEND);
         glBlendFunc(
             GL_SRC_ALPHA,
@@ -148,6 +148,7 @@ void RenderSystem::render() {
     glBindRenderbuffer(GL_RENDERBUFFER,
                        render_buffers[(int)LayerType::Objects]);
     glEnable(GL_BLEND);
+    glEnable(GL_DEPTH_TEST);
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     auto& entities = registry.textures.entities;
     auto& components = registry.textures.components;
