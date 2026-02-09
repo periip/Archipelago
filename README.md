@@ -50,20 +50,22 @@ Archipelago is a Survival/Exploration game which takes place in an archipelago o
 ### Milestone Required Elements
 #### Textured Geometry
 - Rendered twigs, rocks and trees with sprites.
-- Rendered a movable player sprite
+- Rendered a movable player sprite.
 
 
 #### 2D Transformation
 - The player **position, rotation and scale** is passed to the render system and the system will craft a model matrix based on these information.
 - A tween animation utilizes 2D transformation, changing the position, rotate, and scale, with an interpolation formula.
+- Twigs are spawned in random rotation (and position).
 
 
 #### Key-frame/state Interpolation
-- Upon collected a resource, a tween animation of the resource will move upward, scales up, and reduce opacity, which indicates that the player has picked up that resource
+- Upon collected a resource, a tween animation of the resource will move upward, scales up, and reduce opacity, which indicates that the player has picked up that resource.
+- Upon chopping down a tree, the tree falls down, and reduces opacity afterwards, indicating that the player has chopped that tree.
 
 #### -> Key-frame/state Interpolation Implementation Details:
 #### `Keyframe`
-Define a struct called `Keyframe` (under `tween/keyframe.cpp`) with the following attributes:
+Define a struct called `Keyframe` (under `tween/keyframe.cpp`):
 ```cpp
 struct Keyframe {
     float time;
