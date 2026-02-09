@@ -180,12 +180,14 @@ void PlayerControlSystem::handle_interact() {
     if (g_player.add_items(type, 1)) {
         // Create a tween animation for picking up an item
         const std::vector<Keyframe>& keyframes = {
-            Keyframe(), Keyframe(2000.f, vec3(0.f, 50.f, 0.f), vec3(2.f),
+            Keyframe(), Keyframe(2000.f, vec3(0.f, 10.f, 0.f), vec3(2.f),
                                  vec3(0.f), vec4(vec3(1.f), 0.f))};
         auto tween_entity = Entity();
         registry.textures.emplace(
             tween_entity, registry.textures.get(nearest_entity.value()));
-        registry.motions.emplace(tween_entity, g_player.motion().position);
+        registry.motions.emplace(
+            tween_entity,
+            registry.motions.get(nearest_entity.value()).position);
         registry.tweens.emplace(tween_entity, true, keyframes);
 
         // Handle rest of the logic
