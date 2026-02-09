@@ -64,10 +64,12 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
     };
     
     items[LOG] = ItemDefinition {
-        .clean_name = "Log",
-        .is_placeable = false,
-        .is_equipable = false,
-        .tooltip = "A sturdy, firm log, cut from the tree."
+        "Log",
+        false,
+        false,
+        "A sturdy, firm log, cut from the tree.",
+        {},
+        MAX_STACK
     };
 
     items[SEASHELL] = ItemDefinition {
