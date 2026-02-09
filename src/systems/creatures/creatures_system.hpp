@@ -9,13 +9,29 @@
 #include "core/ecs/registry.hpp"
 #include "core/logger.hpp"
 #include "core/player.hpp"
+#include "core/map.hpp"
+#include "core/randomizer.hpp"
+#include "systems/render_system.hpp"
+#include "systems/player_control_system.hpp"
+
 
 inline int WANDER_MIN = -1;
 inline int WANDER_MAX = 1;
-inline float WANDER_COOLDOWN = 100.0f;
+inline float WANDER_COOLDOWN = 1000.0f;
 
 // how close to be to a passive creasure for it to wander
-inline float WANDER_DIST = 200.0f;
+inline float WANDER_DIST = 1000.0f;
+
+inline float SPAWN_COOLDOWN = 1000.f;
+inline float spawn_countDown = 1000.f;
+
+// not have barely visable movements
+inline float MIN_MOVEMENT = 150.0f;
+inline float YEET_VALUE = 50.0f;
+
+// hardcoded screen bounds for now
+inline float SAFE_SCREEN_WIDTH = 900.f;
+inline float SAFE_SCREEN_HEIGHT = 600.f;
 
 class Creature_Systems {
 public:
@@ -28,5 +44,11 @@ public:
     void creatures_movement_system(float elapsed_ms);
 
     // handles hostiles attacks
-    void ceatures_attack_system(float elapsed_ms);
+    void creatures_attack_system(float elapsed_ms);
+
+    // spawn in a creature
+    void spawn_creatures(float elapsed_ms);
+
+    // prevent small steps
+    float remove_small_magnitues(float num, float min_val);
 };

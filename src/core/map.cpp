@@ -32,6 +32,11 @@ bool Map::is_walkable(vec2 hitbox_size, vec2 position) {
     vec2 tr = position + vec2(hitbox_size.x / 2.f, hitbox_size.y / 2.f);
     vec2 bl = position + vec2(-hitbox_size.x / 2.f, -hitbox_size.y / 2.f);
     vec2 br = position + vec2(hitbox_size.x / 2.f, -hitbox_size.y / 2.f);
+
+    if (!in_bounds(tl) || !in_bounds(tr) || !in_bounds(bl) || !in_bounds(br)) {
+        return false;
+    }
+
     return is_boundary(tl) && is_boundary(tr) && is_boundary(bl) &&
            is_boundary(br);
 }
@@ -45,6 +50,11 @@ bool Map::is_boundary(vec2 position) {
 Tile Map::get_tile(ivec2 tile_coords) {
     vec4 pixel = map_image.get_pixel(tile_coords.x, tile_coords.y);
     return find_tile_by_color(vec3(pixel.r, pixel.g, pixel.b));
+}
+
+bool Map::in_bounds(const vec2& vector) {
+    return vector.x >= 0 && vector.x < map_image.get_width() && vector.y >= 0 &&
+           vector.y < map_image.get_height();
 }
 
 Tile Map::find_tile_by_color(vec3 color) {
@@ -63,4 +73,28 @@ std::vector<ivec2>& Map::get_all_tiles(TileType type) {
         tile_storage[type] = std::vector<ivec2>();
     }
     return tile_storage[type];
+}
+
+vec2 Map::get_random_valid_position() {
+    // try 25 times to find a place to walk to avoid posibilty of trying to look
+    // forever
+
+    int width = map_image.get_width();
+    int height = map_image.get_height();
+    for (int i = 0; i < 25; i++) {
+        int x = Randomizer::get_random_int(0, width - 1);
+        int y = Randomizer::get_random_int(0, height - 1);
+
+        if (x < 0 || x >= width || y < 0 || y >= height) {
+            continue;
+        };
+
+        ivec2 tile_coords((int)glm::floor(x), (int)glm::floor(y));
+        Tile t = get_tile(tile_coords);
+
+        if (t.is_walkable) {
+            return vec2(x + 0.5f, y + 0.5f);
+        }
+    }
+    return {width * 0.5f, height * 0.5f};
 }

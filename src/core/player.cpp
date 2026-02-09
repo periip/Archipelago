@@ -187,4 +187,11 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
     return false;
 }
 
+bool GlobalPlayer::has_items(ItemType type) const {
+    const auto& items = g_player.inventory().items;
+
+    return items.find(type) != items.end();
+}
+
+
 GlobalPlayer g_player;

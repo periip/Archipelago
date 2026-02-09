@@ -35,7 +35,6 @@ enum class Creature_State {
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
     int Type;
-    vec2 position = {0, 0};
     vec2 targetPosition = {0, 0};
 
     int health;
@@ -174,7 +173,6 @@ struct Mesh {
 };
 
 enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
-
 enum class Creature_Types {
     BUNNIES = 0,
     YETI = 1,

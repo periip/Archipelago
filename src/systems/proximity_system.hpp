@@ -8,7 +8,7 @@
  */
 class ProximitySystem final : public GameSystem<ProximitySystem> {
     // The configurable detection threshold
-    static constexpr float PROXIMITY_THRESHOLD = 10.f;
+    static constexpr float PROXIMITY_THRESHOLD = 6.f;
 
 protected:
     Logger logger;
