@@ -53,25 +53,19 @@ void PhysSystem::move(WorldObject& wm, Movement& m, float dt, Entity e) {
     WorldObject wm_old = wm;
     Movement m_old = m;
 
-    float dx = m.velocity.x * 0.001f * dt;
-    float dy = m.velocity.y * 0.001f * dt;
+    float dx = m.velocity.x * interval * dt;
+    float dy = m.velocity.y * interval * dt;
 
     wm.position.x += dx;
-    if (e== g_player.entity()) { // Hack right now, just skipping player since player movement handled differently
-        auto& texture = registry.textures.get(g_player.entity());
-        if (!Map::get_instance()->is_walkable(texture.get_size(),
-                                            wm.position)) {
-            wm.position.x -= dx;
-        }
+
+    if (!Map::get_instance()->is_walkable(wm.size, wm.position)) {
+        wm.position.x -= dx;
     }
 
     wm.position.y += dy;
-    if (e == g_player.entity()) { // Hack right now, just skipping player since player movement handled differently
-        auto& texture = registry.textures.get(g_player.entity());
-        if (!Map::get_instance()->is_walkable(texture.get_size(),
-                                            wm.position)) {
-            wm.position.y -= dy;
-        }
+
+    if (!Map::get_instance()->is_walkable(wm.size, wm.position)) {
+        wm.position.y -= dy;
     }
 
      // Apply acceleration to velocity
@@ -105,7 +99,7 @@ void PhysSystem::recalculate_bbox(WorldObject& wm, BoundingBox& b) {
     This is currently a very expensive operation and i'm not sure
     how to first filter for only adjacent world regions cheaply
 */
-void PhysSystem::update_region(Entity& e, BoundingBox& b) {
+void PhysSystem::update_region(Entity e, BoundingBox& b) {
     auto& regions = registry.world_regions;
 
     unsigned int e_id = e.id();
@@ -144,7 +138,7 @@ void PhysSystem::update_region(Entity& e, BoundingBox& b) {
     logger.info(str.str());*/
 }
 
-void PhysSystem::setup_box(Entity& e, WorldObject& wm) {
+void PhysSystem::setup_box(Entity e, WorldObject& wm) {
     BoundingBox& b = registry.bounding_boxes.emplace(e);
     recalculate_bbox(wm, b);
     update_region(e, b);
@@ -168,7 +162,7 @@ void PhysSystem::step(float dt) {
         // legacy code
         Motion& motion = registry.motions.get(e);
         motion.position = wm.position;
-        motion.scale = vec2(wm.size.x / 38.0f, wm.size.y / 43.0);
+        /*motion.scale = vec2(wm.size.x / 38.0f, wm.size.y / 43.0);*/
 
         /*logger.info(format("Moving entity %d to pos=(%f, %f)", e.id(),
                            wm.position.x, wm.position.y));*/

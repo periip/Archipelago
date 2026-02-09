@@ -13,7 +13,6 @@ using glm::ortho;
 using glm::translate;
 
 void GlobalPlayer::initialize() {
-    vec2 offset = vec2(-10.f, 0);
 
     _entity = Entity();
     Inventory inv;
@@ -24,17 +23,18 @@ void GlobalPlayer::initialize() {
     registry.motions.emplace(_entity, WORLD_SPAWN, 0, vec2(0.f), vec2(1.f));
     // Temporary value, adjustable
     _hfov = 32.f;
-    registry.textures.emplace(
+    Texture& t = registry.textures.emplace(
         _entity, RenderSystem::get_instance()->query_texture("green_dead"));
 
-    WorldObject wm = {WORLD_SPAWN + offset, vec2(50.f), 0.0f, 1.f};
+    WorldObject wm = {WORLD_SPAWN, t.get_size(), vec2(1.0f), 0.0f,
+                      1.f};
     Movement m = {vec2(0.0f, 0.0f), 0.0f};
     registry.world_objects.insert(_entity, wm);
     registry.movings.insert(_entity, m);
     PhysSystem::get_instance()->setup_box(_entity, wm);
     CollisionFilter& cf = registry.collision_filters.emplace(_entity);
     cf.layer = 1;
-    cf.collides_with = {0};
+    cf.collides_with = {0, 1};
 
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");

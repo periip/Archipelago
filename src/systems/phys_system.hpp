@@ -26,10 +26,10 @@ class PhysSystem : public GameSystem<PhysSystem> {
     void step(float dt) override;
 
     // sets up a boundingbox for a game object
-    void setup_box(Entity& e, WorldObject& wm);
+    void setup_box(Entity e, WorldObject& wm);
 
     // made public to update boundingbox for things with no motion
-    void update_region(Entity& entity, BoundingBox& b);
+    void update_region(Entity entity, BoundingBox& b);
     
     // made public for collision resolve
     void recalculate_bbox(WorldObject& wm, BoundingBox& b);
