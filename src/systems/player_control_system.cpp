@@ -179,9 +179,19 @@ void PlayerControlSystem::handle_interact() {
     auto& [type] = registry.items.get(nearest_entity.value());
     if (g_player.add_items(type, 1)) {
         // Create a tween animation for picking up an item
-        const std::vector<Keyframe>& keyframes = {
-            Keyframe(), Keyframe(2000.f, vec3(0.f, 10.f, 0.f), vec3(2.f),
-                                 vec3(0.f), vec4(vec3(1.f), 0.f))};
+        // Right now this is really written ugily, we should fix that
+        const std::vector<Keyframe>& keyframes =
+            type != LOG
+                ? std::vector<Keyframe>{Keyframe(),
+                                        Keyframe(2000.f, vec3(0.f, 10.f, 0.f),
+                                                 vec3(2.f), vec3(0.f),
+                                                 vec4(vec3(1.f), 0.f))}
+                : std::vector<Keyframe>{
+                      Keyframe(),
+                      Keyframe(2000.f, vec3(-5.f, -2.f, 0.f), vec3(1.f),
+                               vec3(0.f, 0.f, 90.f), vec4(1.f)),
+                      Keyframe(2000.f, vec3(-5.f, -2.f, 0.f), vec3(1.f),
+                               vec3(90.f), vec4(vec3(1.f), 0.f))};
         auto tween_entity = Entity();
         registry.textures.emplace(
             tween_entity, registry.textures.get(nearest_entity.value()));
