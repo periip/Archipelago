@@ -4,9 +4,6 @@
 void Creature_Systems::creatures_movement_system(float elapsed_ms) {
     const vec2 player_pos = g_player.motion().position;
 
-    // increase divisor for smaller steps
-    const float dt = elapsed_ms / 1000.f;
-
     for (const Entity& e : registry.creatures.entities) {
         Creature& creature = registry.creatures.get(e);
         Motion& motion = registry.motions.get(e);

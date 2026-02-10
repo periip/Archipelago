@@ -52,6 +52,16 @@ find_compdb_dir() {
   return 1
 }
 
+uses_mingw_toolchain() {
+  compdb_file="$1/compile_commands.json"
+  [ -f "$compdb_file" ] || return 1
+
+  # LLVM clang-tidy on Windows may default to MSVC target and miss MinGW stdlib paths.
+  # Detect MinGW-generated compile commands and force a GNU Windows target.
+  grep -qi "mingw" "$compdb_file" || return 1
+  grep -Eqi "(g\\+\\+|c\\+\\+|g__~1\\.exe)" "$compdb_file"
+}
+
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 
@@ -67,6 +77,12 @@ if [ -z "$compdb_dir" ]; then
   echo "Checked: $root/compile_commands.json, $root/build*/compile_commands.json, $root/cmake-build-*/compile_commands.json" >&2
   echo "Example: cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON" >&2
   exit 1
+fi
+
+clang_tidy_target_arg=""
+if uses_mingw_toolchain "$compdb_dir"; then
+  clang_tidy_target_arg="--extra-arg-before=--target=x86_64-w64-windows-gnu"
+  echo "pre-push: detected MinGW compile commands; forcing clang-tidy target x86_64-w64-windows-gnu."
 fi
 
 base=$(resolve_base || true)
@@ -89,7 +105,11 @@ status=0
 while IFS= read -r file; do
   [ -n "$file" ] || continue
   echo "pre-push: clang-tidy $file"
-  "$clang_tidy" -p "$compdb_dir" "$file" || status=1
+  if [ -n "$clang_tidy_target_arg" ]; then
+    "$clang_tidy" "$clang_tidy_target_arg" -p "$compdb_dir" "$file" || status=1
+  else
+    "$clang_tidy" -p "$compdb_dir" "$file" || status=1
+  fi
 done < "$tmpfile"
 
 exit "$status"
