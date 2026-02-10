@@ -69,24 +69,6 @@ void Creature_Systems::creatures_movement_system(float elapsed_ms) {
         } else {
             motion.velocity = {0.f, 0.f};
         }
-        // final check to move and update to new pos
-        vec2 new_pos = motion.position + motion.velocity * dt;
-
-        // final clamp to prevent going out of bounds
-        new_pos.x = std::clamp(new_pos.x, 0.f, SAFE_SCREEN_WIDTH);
-        new_pos.y = std::clamp(new_pos.y, 0.f, SAFE_SCREEN_HEIGHT);
-
-        if (new_pos.x < 0.f || new_pos.x >= SAFE_SCREEN_WIDTH ||
-            new_pos.y < 0.f || new_pos.y >= SAFE_SCREEN_HEIGHT) {
-            motion.velocity = {0, 0};
-            continue;
-        }
-
-        if (Map::get_instance()->is_walkable({1.f, 1.f}, new_pos)) {
-            motion.position = new_pos;
-        } else {
-            motion.velocity = {0, 0};
-        }
     }
 };
 
