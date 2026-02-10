@@ -9,8 +9,6 @@
 
 constexpr float EPSILON = 1e-6;
 
-static bool check_collisions();
-
 void PhysicsSystem::initialize(int a_priority) {
     logger = Logger("PhysicsSystem", LoggerCategory::System);
     GameSystem::initialize(a_priority);
@@ -22,7 +20,7 @@ void PhysicsSystem::step(float dt) {
     for (int i = 0; i < registry.motions.components.size(); i++) {
         auto& motion = registry.motions.components[i];
 
-        // TODO: Decouple position and velocity
+        // TODO(peyton): Decouple position and velocity
         if (length2(motion.velocity) <= EPSILON) {
             continue;
         }
