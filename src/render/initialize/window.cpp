@@ -61,6 +61,7 @@ GLFWwindow* RenderSystem::create_window() {
     glfwSetKeyCallback(window, key_redirect);
     glfwSetCursorPosCallback(window, cursor_pos_redirect);
     glfwSetMouseButtonCallback(window, mouse_button_pressed_redirect);
+    glfwSwapInterval(0);  // Disable vsync
     logger.info("Created OpenGL window");
     return window;
 }
