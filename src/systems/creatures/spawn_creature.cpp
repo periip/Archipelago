@@ -38,6 +38,7 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
         creature.state = CreatureState::WANDERING;
 
         registry.textures.emplace(entity, RenderSystem::get_instance()->query_texture("floater_3"));
+        registry.aabbs.emplace(entity);
 
         registry.deadlys.emplace(entity);
     }
