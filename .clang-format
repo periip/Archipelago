@@ -1,11 +1,28 @@
 BasedOnStyle: Google
 AccessModifierOffset: -4
-AllowShortFunctionsOnASingleLine: Empty
-ColumnLimit: 80
+ColumnLimit: 120
+TabWidth: 4
 IndentWidth: 4
+AllowShortFunctionsOnASingleLine: Empty
 InsertBraces: true
 SeparateDefinitionBlocks: Always
-SortIncludes: true
-TabWidth: 4
+AlignAfterOpenBracket: Align
+AllowAllArgumentsOnNextLine: false
+AllowAllConstructorInitializersOnNextLine: false
+BreakConstructorInitializers: AfterColon
+ContinuationIndentWidth: 4
+ReflowComments: true
+SpacesInContainerLiterals: true
+SpaceBeforeRangeBasedForLoopColon: true
+SortIncludes: CaseInsensitive
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^<.*>$'
+    Priority: 1
+  - Regex: '^"'
+    Priority: 2
 UseTab: Never
+DerivePointerAlignment: false
+PointerAlignment: Left
+ReferenceAlignment: Left
 InsertNewlineAtEOF: true
