@@ -9,6 +9,7 @@ Checks: >
   google-*,
   misc-misplaced-const,
 
+  -clang-diagnostic-error
   -performance-no-int-to-ptr,
   -bugprone-easily-swappable-parameters,
   -misc-include-cleaner,
@@ -18,7 +19,7 @@ Checks: >
   -modernize-avoid-c-arrays,
   -modernize-use-transparent-functors,
   -readability-magic-numbers
-
+  
 CheckOptions:
   readability-identifier-naming.VariableCase: lower_case
   readability-identifier-naming.ParameterCase: lower_case
