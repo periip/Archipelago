@@ -1,19 +1,19 @@
 #pragma once
 
+#include <math.h>
+
 #include <cassert>
 #include <iostream>
 #include <typeinfo>
-#include <math.h>
 
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/logger.hpp"
-#include "core/player.hpp"
 #include "core/map.hpp"
+#include "core/player.hpp"
 #include "core/randomizer.hpp"
-#include "systems/render_system.hpp"
 #include "systems/player_control_system.hpp"
-
+#include "systems/render_system.hpp"
 
 inline int WANDER_MIN = -1;
 inline int WANDER_MAX = 1;
@@ -23,7 +23,7 @@ inline float WANDER_COOLDOWN = 1000.0f;
 inline float WANDER_DIST = 1000.0f;
 
 inline float SPAWN_COOLDOWN = 1000.f;
-inline float spawn_countDown = 1000.f;
+inline float spawn_countdown = 1000.f;
 
 // not have barely visable movements
 inline float MIN_MOVEMENT = 150.0f;

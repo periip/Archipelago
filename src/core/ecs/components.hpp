@@ -23,34 +23,22 @@ struct Tile {
     vec3 color;
 };
 
-struct Tree {};
-
-enum class Creature_State {
-    IDLE = 0,
-    WANDERING = 1,
-    ATTACKING = 2,
-    CHASING = 3
-};
+enum class CreatureState { IDLE, WANDERING, ATTACKING, CHASING };
 
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
-    int Type;
-    vec2 targetPosition = {0, 0};
+    int type;
+    vec2 target_position = {0, 0};
 
     int health;
     float speed;
     int damage;
 
-    float detectionRadius;
-    float attackRadius = 1.0f;
-    float wanderCooldown = 0.0f;
+    float detection_radius;
+    float attack_radius = 1.0f;
+    float wander_cooldown = 0.0f;
 
-    Creature_State state = Creature_State::IDLE;
-};
-
-struct Player {
-    vec2 position = {0, 0};
-    int health;
+    CreatureState state = CreatureState::IDLE;
 };
 
 // used for Entities that cause damage
@@ -65,8 +53,6 @@ struct Interactable {
         : nearby(false), requisites(requisites) {}
 };
 
-struct Placeable {};
-
 // Stucture to store collision information
 struct Collision {
     // Note, the first object is stored in the ECS container.entities
@@ -76,9 +62,6 @@ struct Collision {
         this->other = other;
     };
 };
-
-// for foods
-struct Eatable {};
 
 // inventory holds items and amounts
 // TODO: This approach doesn't support more than one stack of any given item
@@ -105,29 +88,10 @@ struct Motion {
 };
 
 struct AABB {
-    // TODO: Default unit pixel not hardcoded
     vec2 top_left = {-1.f, 1.f};
     vec2 top_right = {1.f, 1.f};
     vec2 bottom_left = {-1.f, -1.f};
     vec2 bottom_right = {1.f, -1.f};
-};
-
-// Projectile from Player to Creatures, or Creatures to Player (mainly)
-struct Projectile {
-    int damage;
-};
-
-// Data structure for toggling debug mode
-struct Debug {
-    bool in_debug_mode = 0;
-    bool in_freeze_mode = 0;
-};
-
-extern Debug debugging;
-
-// A struct to refer to debugging graphics in the ECS
-struct DebugComponent {
-    // Note, an empty struct has size 1
 };
 
 // Tween component which all stores keyframes
@@ -145,42 +109,11 @@ struct Tween {
           timer(0.f),
           index(1),
           curr_state(keyframes[0]),
-          keyframes(keyframes) {};
-};
-
-// Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl &
-// chicken.vs.glsl)
-struct ColoredVertex {
-    vec3 position;
-    vec3 color;
-};
-
-// Single Vertex Buffer element for textured sprites (textured.vs.glsl)
-struct TexturedVertex {
-    vec3 position;
-    vec2 texcoord;
-};
-
-// Mesh datastructure for storing vertex and index buffers
-struct Mesh {
-    static bool loadFromOBJFile(std::string obj_path,
-                                std::vector<ColoredVertex>& out_vertices,
-                                std::vector<uint16_t>& out_vertex_indices,
-                                vec2& out_size);
-    vec2 original_size = {1, 1};
-    std::vector<ColoredVertex> vertices;
-    std::vector<uint16_t> vertex_indices;
+          keyframes(keyframes){};
 };
 
 enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
-enum class Creature_Types {
-    BUNNIES = 0,
-    YETI = 1,
-    WOLFS = 2,
-    BAT = 3,
-    SLIME = 4,
-    BUTTERFLY = 5
-};
+enum class CreatureTypes { BUNNIES, YETI, WOLFS, BAT, SLIME, BUTTERFLY };
 
 const std::vector<Tile> tile_list = {
     {(int)TileType::WATER, false, {0, 183, 239}},

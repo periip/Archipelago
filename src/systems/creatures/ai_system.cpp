@@ -7,23 +7,23 @@ void Creature_Systems::creatures_ai_system() {
         Creature& creature = registry.creatures.get(e);
         Motion& motion = registry.motions.get(e);
 
-        bool isDeadly = registry.deadlys.has(e);
+        bool is_deadly = registry.deadlys.has(e);
 
         float dist = glm::length(motion.position - player_pos);
 
-        if (isDeadly) {
-            if (dist < creature.attackRadius) {
-                creature.state = Creature_State::ATTACKING;
-            } else if (dist < creature.detectionRadius) {
-                creature.state = Creature_State::CHASING;
+        if (is_deadly) {
+            if (dist < creature.attack_radius) {
+                creature.state = CreatureState::ATTACKING;
+            } else if (dist < creature.detection_radius) {
+                creature.state = CreatureState::CHASING;
             } else {
-                creature.state = Creature_State::WANDERING;
+                creature.state = CreatureState::WANDERING;
             }
         } else {
             if (dist < WANDER_DIST) {
-                creature.state = Creature_State::WANDERING;
+                creature.state = CreatureState::WANDERING;
             } else {
-                creature.state = Creature_State::IDLE;
+                creature.state = CreatureState::IDLE;
             }
         }
     }
