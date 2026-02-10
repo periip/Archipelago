@@ -28,6 +28,30 @@ resolve_base() {
   return 1
 }
 
+find_compdb_dir() {
+  if [ -f "$root/compile_commands.json" ]; then
+    printf '%s\n' "$root"
+    return 0
+  fi
+
+  for dir in "$root"/build "$root"/build-* "$root"/cmake-build-*; do
+    [ -d "$dir" ] || continue
+    if [ -f "$dir/compile_commands.json" ]; then
+      printf '%s\n' "$dir"
+      return 0
+    fi
+  done
+
+  # Fallback: any top-level directory that has compile_commands.json.
+  for file in "$root"/*/compile_commands.json; do
+    [ -f "$file" ] || continue
+    dirname "$file"
+    return 0
+  done
+
+  return 1
+}
+
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 
@@ -37,10 +61,11 @@ if [ -z "$clang_tidy" ]; then
   exit 1
 fi
 
-if [ ! -f "$root/compile_commands.json" ]; then
+compdb_dir=$(find_compdb_dir || true)
+if [ -z "$compdb_dir" ]; then
   echo "pre-push: compile_commands.json not found." >&2
-  echo "Expected: $root/compile_commands.json" >&2
-  echo "Generate one in repo root (example): cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON && cp build/compile_commands.json ." >&2
+  echo "Checked: $root/compile_commands.json, $root/build*/compile_commands.json, $root/cmake-build-*/compile_commands.json" >&2
+  echo "Example: cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON" >&2
   exit 1
 fi
 
@@ -64,7 +89,7 @@ status=0
 while IFS= read -r file; do
   [ -n "$file" ] || continue
   echo "pre-push: clang-tidy $file"
-  "$clang_tidy" -p "$root" "$file" || status=1
+  "$clang_tidy" -p "$compdb_dir" "$file" || status=1
 done < "$tmpfile"
 
 exit "$status"
