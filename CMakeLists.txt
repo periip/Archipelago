@@ -161,6 +161,28 @@ elseif (IS_OS_WINDOWS)
             "${SDLMIXER_DLL}"
             "$<TARGET_FILE_DIR:${PROJECT_NAME}>/SDL2_mixer.dll")
 
+    if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        # Copy MinGW runtime DLLs beside the exe to avoid missing libs errors.
+        get_filename_component(MINGW_BIN_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
+        set(MINGW_RUNTIME_DLLS
+                "libstdc++-6.dll"
+                "libwinpthread-1.dll"
+                "libpthread-1.dll"
+                "libgcc_s_seh-1.dll"
+                "libgcc_s_dw2-1.dll"
+        )
+
+        foreach (MINGW_RUNTIME_DLL IN LISTS MINGW_RUNTIME_DLLS)
+            set(MINGW_RUNTIME_DLL_PATH "${MINGW_BIN_DIR}/${MINGW_RUNTIME_DLL}")
+            if (EXISTS "${MINGW_RUNTIME_DLL_PATH}")
+                add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD!!/
+                        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${MINGW_RUNTIME_DLL_PATH}"
+                        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/${MINGW_RUNTIME_DLL}")
+            endif ()
+        endforeach ()
+    endif ()
+
     # increase warning level from default 3 to 4
     add_compile_options(/w4)
 

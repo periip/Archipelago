@@ -52,6 +52,9 @@ Makefile
 install_manifest.txt 
 compile_commands.json
 cmake-build-debug
+cmake-build-release
+cmake-build-relwithdebinfo
+CMakeSettings.json
 
 # Temporary files
 *.tmp 
@@ -81,6 +84,9 @@ ext/project_path.hpp
 
 # clion
 .idea
+
+# visual studio
+.vs
 
 # macOS finder
 .DS_Store
