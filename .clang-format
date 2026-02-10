@@ -25,4 +25,5 @@ UseTab: Never
 DerivePointerAlignment: false
 PointerAlignment: Left
 ReferenceAlignment: Left
+QualifierAlignment: Left
 InsertNewlineAtEOF: true

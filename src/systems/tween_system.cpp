@@ -5,7 +5,7 @@
 void TweenSystem::initialize(const Config& a_config) {
     logger = Logger("TweenSystem", LoggerCategory::Render);
     config = a_config;
-    int const a_priority = config.get<int>("priority");
+    const int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
 
     logger.info(format("Successfully initialized TweenSystem with priority %d", a_priority));

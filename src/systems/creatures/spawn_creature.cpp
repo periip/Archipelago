@@ -1,5 +1,9 @@
 #include "creatures_system.hpp"
+
+namespace {
 static Logger logger;
+}  // namespace
+
 Logger Creature_Systems::logger("Creature System: Spawn", LoggerCategory::System);
 
 void Creature_Systems::spawn_creatures(float elapsed_ms) {
@@ -13,7 +17,7 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
 
         Creature& creature = registry.creatures.emplace(entity);
 
-        vec2 const spawn_point = Map::get_instance()->get_random_valid_position();
+        const vec2 spawn_point = Map::get_instance()->get_random_valid_position();
 
         auto& motion = registry.motions.emplace(entity);
         motion.angle = 0.f;

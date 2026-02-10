@@ -6,7 +6,7 @@ void RenderSystem::gl_load_all_textures() {
     // For now we assume that all textures are in separate files
     // Later we have to handle spritesheets
     auto texture_root_path = texture_path("");
-    std::filesystem::path const texture_directory = texture_root_path;
+    const std::filesystem::path texture_directory = texture_root_path;
     logger.info(format("Loading textures from %s", texture_root_path.c_str()));
 
     for (const auto& entry : std::filesystem::recursive_directory_iterator(texture_directory)) {
@@ -25,7 +25,7 @@ void RenderSystem::gl_load_all_textures() {
             auto texture_key = trim_path_prefix(entry.path(), texture_directory);
             // Magic: remove x last characters (whatever extension that is)
             auto extension_length = entry.path().extension().string().size();
-            texture_key.erase(texture_key.end() - extension_length, texture_key.end());
+            texture_key.erase(texture_key.end() - static_cast<int64>(extension_length), texture_key.end());
             auto image = Image(entry.path().string(), true);
 
             // Attempt to load a config file if there's any

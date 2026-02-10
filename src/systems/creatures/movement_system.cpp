@@ -2,10 +2,10 @@
 #include "creatures_system.hpp"
 
 void Creature_Systems::creatures_movement_system(float elapsed_ms) {
-    vec2 const player_pos = g_player.motion().position;
+    const vec2 player_pos = g_player.motion().position;
 
     // increase divisor for smaller steps
-    float const dt = elapsed_ms / 1000.f;
+    const float dt = elapsed_ms / 1000.f;
 
     for (const Entity& e : registry.creatures.entities) {
         Creature& creature = registry.creatures.get(e);
@@ -31,7 +31,7 @@ void Creature_Systems::creatures_movement_system(float elapsed_ms) {
                     ry = remove_small_magnitues(ry, MIN_MOVEMENT);
 
                     // check if we can walk there
-                    vec2 const candidate = motion.position + vec2(rx, ry);
+                    const vec2 candidate = motion.position + vec2(rx, ry);
 
                     if (!Map::get_instance()->in_bounds(candidate)) {
                         break;
@@ -47,9 +47,7 @@ void Creature_Systems::creatures_movement_system(float elapsed_ms) {
 
                 break;
             }
-            case CreatureState::IDLE: {
-                continue;
-            }
+            case CreatureState::IDLE:
             case CreatureState::ATTACKING: {
                 continue;
             }
@@ -58,7 +56,7 @@ void Creature_Systems::creatures_movement_system(float elapsed_ms) {
         // get direction to move in
         vec2 direction = target - motion.position;
 
-        float const dist = length(direction);
+        const float dist = length(direction);
         // normalize direction
         if (dist > 0.001f) {
             direction /= dist;

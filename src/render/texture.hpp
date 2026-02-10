@@ -1,7 +1,5 @@
 #pragma once
 
-#include "common.hpp"
-
 class Texture {
     vec2 size;
     GLuint glid;

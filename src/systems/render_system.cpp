@@ -29,7 +29,7 @@ void RenderSystem::initialize(Config a_config) {
     // Initialize the user interface
     ui.initialize(window);
 
-    int const a_priority = config.get<int>("priority");
+    const int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
 
     logger.info(format("Successfully initialized RenderSystem with priority %d", a_priority));
@@ -57,17 +57,16 @@ void RenderSystem::render_sprite(const Texture& texture, const Transform& transf
 
     // 3. Enable position and texCoord input (tells OpenGL how to read vertex
     // positions from the buffer)
-    GLint const position_loc = glGetAttribLocation(program, "inPosition");
+    const GLint position_loc = glGetAttribLocation(program, "inPosition");
     assert(position_loc >= 0);
     glEnableVertexAttribArray(static_cast<GLuint>(position_loc));
-    glVertexAttribPointer(static_cast<GLuint>(position_loc), 3, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex),
-                          (void*)nullptr);
+    glVertexAttribPointer(static_cast<GLuint>(position_loc), 3, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex), nullptr);
     gl_has_errors();
-    GLint const texcoord_loc = glGetAttribLocation(program, "inTexCoord");
+    const GLint texcoord_loc = glGetAttribLocation(program, "inTexCoord");
     assert(texcoord_loc >= 0);
     glEnableVertexAttribArray(static_cast<GLuint>(texcoord_loc));
     glVertexAttribPointer(static_cast<GLuint>(texcoord_loc), 2, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex),
-                          (void*)(offsetof(SpriteVertex, tex_coord)));
+                          reinterpret_cast<void*>(offsetof(SpriteVertex, tex_coord)));
     gl_has_errors();
 
     // 4. Bind texture to shader
@@ -81,10 +80,10 @@ void RenderSystem::render_sprite(const Texture& texture, const Transform& transf
     glUniformMatrix4fv(model_matrix_loc, 1, GL_FALSE, reinterpret_cast<float*>(&model_matrix));
 
     auto view_matrix_loc = glGetUniformLocation(program, "viewMatrix");
-    glUniformMatrix4fv(view_matrix_loc, 1, GL_FALSE, (float*)&view_matrix);
+    glUniformMatrix4fv(view_matrix_loc, 1, GL_FALSE, reinterpret_cast<const float*>(&view_matrix));
 
     auto projection_matrix_loc = glGetUniformLocation(program, "projectionMatrix");
-    glUniformMatrix4fv(projection_matrix_loc, 1, GL_FALSE, (float*)&projection_matrix);
+    glUniformMatrix4fv(projection_matrix_loc, 1, GL_FALSE, reinterpret_cast<const float*>(&projection_matrix));
 
     // Passes texture dimensions to shader
     auto texture_size_loc = glGetUniformLocation(program, "sampleTextureSize");
@@ -94,7 +93,7 @@ void RenderSystem::render_sprite(const Texture& texture, const Transform& transf
     glUniform4fv(sprite_color_loc, 1, value_ptr(keyframe.color));
 
     // 6. Draw
-    glDrawElements(GL_TRIANGLES, sprite_ibo.size(), GL_UNSIGNED_SHORT, nullptr);
+    glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
     gl_has_errors();
 }
 
@@ -174,16 +173,16 @@ void RenderSystem::post_processing() {
         glUseProgram(program);
         glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
-        GLint const in_position_loc = glGetAttribLocation(program, "inPosition");
+        const GLint in_position_loc = glGetAttribLocation(program, "inPosition");
         assert(in_position_loc >= 0);
         glEnableVertexAttribArray(in_position_loc);
         glVertexAttribPointer(in_position_loc, 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), nullptr);
-        GLint const time_loc = glGetUniformLocation(program, "timePercentage");
+        const GLint time_loc = glGetUniformLocation(program, "timePercentage");
         glUniform1f(time_loc, WorldTimeSystem::get_instance()->get_time_percentage());
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, frame_buffers[i].second);
         gl_has_errors();
-        glDrawElements(GL_TRIANGLES, sprite_ibo.size(), GL_UNSIGNED_SHORT, nullptr);
+        glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
         gl_has_errors();
 
         std::swap(frame_buffers[i], frame_buffers.back());
@@ -210,17 +209,17 @@ void RenderSystem::draw() {
     // Uses "screen" shader and fullscreen triangle geometry
     auto program = shaders.at("screen");
     glUseProgram(program);
-    GLint const in_position_loc = glGetAttribLocation(program, "inPosition");
+    const GLint in_position_loc = glGetAttribLocation(program, "inPosition");
     assert(in_position_loc >= 0);
     glEnableVertexAttribArray(in_position_loc);
-    glVertexAttribPointer(in_position_loc, 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), (void*)nullptr);
+    glVertexAttribPointer(in_position_loc, 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), nullptr);
 
     gl_has_errors();
     for (size_t i = 0; i < layers.size(); i++) {  // Background -> Objects -> UI
         // Draws each layer's texture as a fullscreen quad
         glBindTexture(GL_TEXTURE_2D, frame_buffers[i].second);
         gl_has_errors();
-        glDrawElements(GL_TRIANGLES, screen_ibo.size(), GL_UNSIGNED_SHORT, nullptr);
+        glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
         gl_has_errors();
     }
 }
@@ -247,7 +246,7 @@ Texture& RenderSystem::query_texture(const std::string& sprite_name) {
 }
 
 GLuint RenderSystem::pre_render_map(const Texture& map) {
-    int map_width = static_cast<int>(map.get_width()), map_height = static_cast<int>(map.get_height());
+    const int map_width = static_cast<int>(map.get_width()), map_height = static_cast<int>(map.get_height());
     // Make use of the backup frame buffer for rendering textures to map
     glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
 
@@ -279,16 +278,16 @@ GLuint RenderSystem::pre_render_map(const Texture& map) {
     glUseProgram(program);
 
     // Bind vertices
-    GLint const in_position_loc = glGetAttribLocation(program, "inPosition");
+    const GLint in_position_loc = glGetAttribLocation(program, "inPosition");
     glEnableVertexAttribArray(in_position_loc);
     glVertexAttribPointer(in_position_loc, 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), nullptr);
 
     // Bind uniforms
-    GLint const grass_color_loc = glGetUniformLocation(program, "grassTileColor");
+    const GLint grass_color_loc = glGetUniformLocation(program, "grassTileColor");
     assert(grass_color_loc >= 0);
     glUniform3fv(grass_color_loc, 1, value_ptr(tile_list[static_cast<int>(TileType::GRASS)].color / 255.f));
-    GLint const map_loc = glGetUniformLocation(program, "mapTexture");
-    GLint const grass_block_loc = glGetUniformLocation(program, "grassTexture");
+    const GLint map_loc = glGetUniformLocation(program, "mapTexture");
+    const GLint grass_block_loc = glGetUniformLocation(program, "grassTexture");
     glUniform1i(map_loc, 0);
     glUniform1i(grass_block_loc, 1);
     glActiveTexture(GL_TEXTURE0);
@@ -298,7 +297,7 @@ GLuint RenderSystem::pre_render_map(const Texture& map) {
     gl_has_errors();
 
     // Render textured map
-    glDrawElements(GL_TRIANGLES, screen_ibo.size(), GL_UNSIGNED_SHORT, nullptr);
+    glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
 
     // Restore the frame buffer texture to the original one
     glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, frame_buffers.back().second, 0);

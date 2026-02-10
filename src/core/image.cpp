@@ -31,10 +31,9 @@ Image::Image(std::string a_file_path, bool flip_vertically) : file_path(std::mov
     stbi_set_flip_vertically_on_load(false);
 }
 
-Image::~Image() {
-    // We now don't need to handle stbi freeing since we transferred the
-    // ownership to unique_ptr
-}
+// We now don't need to handle stbi freeing since we transferred the
+// ownership to unique_ptr
+Image::~Image() = default;
 
 vec4 Image::get_pixel(int w, int h) {
     if (!(0 <= w && w < width && 0 <= h && h < height)) {
@@ -42,7 +41,7 @@ vec4 Image::get_pixel(int w, int h) {
         assert(false);
     }
 
-    stbi_uc const* pixel_uc = data.get() + get_offset(w, h);
+    const stbi_uc* pixel_uc = data.get() + get_offset(w, h);
     return {pixel_uc[0], pixel_uc[1], pixel_uc[2], channels == 4 ? pixel_uc[3] : 255};
 }
 

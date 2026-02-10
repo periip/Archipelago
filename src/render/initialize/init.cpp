@@ -10,7 +10,7 @@ void RenderSystem::gl_has_errors() {
     }
 
     while (error != GL_NO_ERROR) {
-        const char* error_str = "";
+        const char* error_str;
         switch (error) {
             case GL_INVALID_OPERATION:
                 error_str = "INVALID_OPERATION";
@@ -34,8 +34,8 @@ void RenderSystem::gl_has_errors() {
 
         logger.fatal(format("OpenGL: %s", error_str));
         error = glGetError();
-        assert(false);
     }
+    assert(false);
 }
 
 // Template code from A1

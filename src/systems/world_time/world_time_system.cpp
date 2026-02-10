@@ -33,10 +33,10 @@ void WorldTimeSystem::newDay() {
 }
 
 void WorldTimeSystem::updateTides(float /*elapsed_ms*/) {
-    float const tideCycleDuration = world.day_duration_ms / 2.0f;
+    const float tideCycleDuration = world.day_duration_ms / 2.0f;
 
-    float const tideTime = std::fmod(world.time_ms, tideCycleDuration);
-    float const tideProgress = tideTime / tideCycleDuration;
+    const float tideTime = std::fmod(world.time_ms, tideCycleDuration);
+    const float tideProgress = tideTime / tideCycleDuration;
 
     world.current_tide = tideProgress;
 
@@ -71,7 +71,7 @@ void WorldTimeSystem::updateTides(float /*elapsed_ms*/) {
 }
 
 void WorldTimeSystem::randomizeWeather() {
-    int const randomValue = Randomizer::get_random_int(0, 100);
+    const int randomValue = Randomizer::get_random_int(0, 100);
 
     if (randomValue < 50) {
         logger.info("Weather is Clear");

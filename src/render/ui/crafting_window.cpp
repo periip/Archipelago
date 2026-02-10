@@ -90,9 +90,9 @@ void CraftingWindow::draw_recipe(const Recipe& recipe, int id) {
         // TODO(peyton): Support holding more than one stack of an item
         // If we already have this item we cannot craft it so disable the
         // crafting button
-        bool const already_has = g_player.inventory().items.find(recipe.type) != g_player.inventory().items.end();
+        const bool already_has = g_player.inventory().items.find(recipe.type) != g_player.inventory().items.end();
         ImGui::BeginDisabled(already_has);
-        bool const clicked = ImGui::Button("Craft");
+        const bool clicked = ImGui::Button("Craft");
         if (already_has && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
             ImGui::SetTooltip("You already have this item.");
         }

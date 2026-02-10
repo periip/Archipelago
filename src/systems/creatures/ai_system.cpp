@@ -5,11 +5,11 @@ void Creature_Systems::creatures_ai_system() {
 
     for (const Entity& e : registry.creatures.entities) {
         Creature& creature = registry.creatures.get(e);
-        Motion const& motion = registry.motions.get(e);
+        const Motion& motion = registry.motions.get(e);
 
-        bool const is_deadly = registry.deadlys.has(e);
+        const bool is_deadly = registry.deadlys.has(e);
 
-        float const dist = glm::length(motion.position - player_pos);
+        const float dist = glm::length(motion.position - player_pos);
 
         if (is_deadly) {
             if (dist < creature.attack_radius) {

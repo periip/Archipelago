@@ -18,9 +18,9 @@ void Creature_Systems::creatures_attack_system(float /*elapse_ms*/) {
             continue;
         }
 
-        Creature const& creature = registry.creatures.get(e);
-        Motion const& motion = registry.motions.get(e);
-        float const dist = length(motion.position - player_motion.position);
+        const Creature& creature = registry.creatures.get(e);
+        const Motion& motion = registry.motions.get(e);
+        const float dist = length(motion.position - player_motion.position);
 
         if (dist <= creature.attack_radius && creature.state == CreatureState::ATTACKING) {
             registry.remove_all_components_of(e);

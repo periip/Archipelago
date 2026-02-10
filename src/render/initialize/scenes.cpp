@@ -4,7 +4,7 @@
 
 void RenderSystem::load_all_scenes() {
     auto scenes_root_path = config_path("scenes");
-    std::filesystem::path const scenes_directory = scenes_root_path;
+    const std::filesystem::path scenes_directory = scenes_root_path;
     logger.info(format("Loading scenes from %s", scenes_root_path.c_str()));
 
     for (const auto& entry : std::filesystem::recursive_directory_iterator(scenes_directory)) {

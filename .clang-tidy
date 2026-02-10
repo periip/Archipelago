@@ -7,60 +7,40 @@ Checks: >
   misc-*,
   modernize-*,
   google-*,
-  
-  -bugprone-easily-swappable-parameters
-  
-  -misc-include-cleaner
-  
+  misc-misplaced-const,
+
+  -performance-no-int-to-ptr,
+  -bugprone-easily-swappable-parameters,
+  -misc-include-cleaner,
   -modernize-use-trailing-return-type,
   -modernize-use-nodiscard,
   -modernize-use-using,
   -modernize-avoid-c-arrays,
   -modernize-use-transparent-functors,
-
   -readability-magic-numbers
-  
-  CheckOptions:
-    # ---- lower_case ----
-    - key: readability-identifier-naming.VariableCase
-      value: lower_case
-    - key: readability-identifier-naming.ParameterCase
-      value: lower_case
-    - key: readability-identifier-naming.FunctionCase
-      value: lower_case
-    - key: readability-identifier-naming.MethodCase
-      value: lower_case
 
-    - key: readability-identifier-naming.MemberCase
-      value: lower_case
-    - key: readability-identifier-naming.PublicMemberCase
-      value: lower_case
-    - key: readability-identifier-naming.ProtectedMemberCase
-      value: lower_case
-    - key: readability-identifier-naming.PrivateMemberCase
-      value: lower_case
+CheckOptions:
+  readability-identifier-naming.VariableCase: lower_case
+  readability-identifier-naming.ParameterCase: lower_case
+  readability-identifier-naming.FunctionCase: lower_case
+  readability-identifier-naming.MethodCase: lower_case
+  readability-identifier-naming.MemberCase: lower_case
+  readability-identifier-naming.PublicMemberCase: lower_case
+  readability-identifier-naming.ProtectedMemberCase: lower_case
+  readability-identifier-naming.PrivateMemberCase: lower_case
 
-    # ---- PascalCase ----
-    - key: readability-identifier-naming.ClassCase
-      value: CamelCase
-    - key: readability-identifier-naming.StructCase
-      value: CamelCase
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
 
-    # ---- UPPER_CASE ----
-    - key: readability-identifier-naming.ConstantCase
-      value: UPPER_CASE
-    - key: readability-identifier-naming.ConstexprVariableCase
-      value: UPPER_CASE
-    - key: readability-identifier-naming.GlobalConstantCase
-      value: UPPER_CASE
-    - key: readability-identifier-naming.StaticConstantCase
-      value: UPPER_CASE
-    - key: readability-identifier-naming.MemberConstantCase
-      value: UPPER_CASE
-    - key: readability-identifier-naming.EnumCase
-      value: UPPER_CASE
-    - key: readability-identifier-naming.EnumConstantCase
-      value: UPPER_CASE
+  readability-identifier-naming.ConstantCase: UPPER_CASE
+  readability-identifier-naming.ConstexprVariableCase: UPPER_CASE
+  readability-identifier-naming.GlobalConstantCase: UPPER_CASE
+  readability-identifier-naming.StaticConstantCase: UPPER_CASE
+  readability-identifier-naming.MemberConstantCase: UPPER_CASE
+  readability-identifier-naming.EnumCase: UPPER_CASE
+  readability-identifier-naming.EnumConstantCase: UPPER_CASE
+
+
 WarningsAsErrors: '*'
 HeaderFilterRegex: '^(src|include)/.*'
 FormatStyle: file
