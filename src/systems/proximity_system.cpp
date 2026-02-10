@@ -12,7 +12,7 @@ void ProximitySystem::initialize(int a_priority) {
     logger.info("Successfully initialized Proximity System");
 }
 
-void ProximitySystem::step(float dt) {
+void ProximitySystem::step(float /*dt*/) {
     for (int i = 0; i < registry.interactables.components.size(); ++i) {
         Entity entity = registry.interactables.entities[i];
         auto& [nearby, _] = registry.interactables.components[i];

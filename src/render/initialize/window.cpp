@@ -51,15 +51,11 @@ GLFWwindow* RenderSystem::create_window() {
     // Input is handled using GLFW, for more info see
     // http://www.glfw.org/docs/latest/input_guide.html
     glfwSetWindowUserPointer(window, this);
-    auto key_redirect = [](GLFWwindow* wnd, int key, int scancode, int action,
-                           int mods) {
+    auto key_redirect = [](GLFWwindow* /*wnd*/, int key, int scancode, int action, int mods) {
         on_key_pressed.dispatch(key, scancode, action, mods);
     };
-    auto cursor_pos_redirect = [](GLFWwindow* wnd, double x, double y) {
-        on_mouse_move.dispatch(x, y);
-    };
-    auto mouse_button_pressed_redirect = [](GLFWwindow* wnd, int button,
-                                            int action, int mods) {
+    auto cursor_pos_redirect = [](GLFWwindow* /*wnd*/, double x, double y) { on_mouse_move.dispatch(x, y); };
+    auto mouse_button_pressed_redirect = [](GLFWwindow* /*wnd*/, int button, int action, int mods) {
         on_mouse_button.dispatch(button, action, mods);
     };
 

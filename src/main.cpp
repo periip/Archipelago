@@ -48,11 +48,8 @@ int main() {
 
         auto nt = std::chrono::high_resolution_clock::now();  // current frame
                                                               // timestamp
-        float elapsed_ms =
-            (float)(std::chrono::duration_cast<std::chrono::microseconds>(nt -
-                                                                          pt))
-                .count() /
-            1000.f;
+        float const elapsed_ms =
+            static_cast<float>((std::chrono::duration_cast<std::chrono::microseconds>(nt - pt)).count()) / 1000.f;
         // logger.info("Elapsed time: " + std::to_string(elapsed_ms));
         WorldSystem::get_instance()->step(elapsed_ms);
         pt = nt;

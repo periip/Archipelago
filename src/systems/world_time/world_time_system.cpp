@@ -1,5 +1,7 @@
 #include "world_time_system.hpp"
 
+#include <cmath>
+
 #include "systems/game_system.hpp"
 
 Logger WorldTimeSystem::logger("TimeSystem", LoggerCategory::System);
@@ -30,11 +32,11 @@ void WorldTimeSystem::newDay() {
     randomizeWeather();
 }
 
-void WorldTimeSystem::updateTides(float elapsed_ms) {
-    float tideCycleDuration = world.day_duration_ms / 2.0f;
+void WorldTimeSystem::updateTides(float /*elapsed_ms*/) {
+    float const tideCycleDuration = world.day_duration_ms / 2.0f;
 
-    float tideTime = fmod(world.time_ms, tideCycleDuration);
-    float tideProgress = tideTime / tideCycleDuration;
+    float const tideTime = std::fmod(world.time_ms, tideCycleDuration);
+    float const tideProgress = tideTime / tideCycleDuration;
 
     world.current_tide = tideProgress;
 
@@ -69,7 +71,7 @@ void WorldTimeSystem::updateTides(float elapsed_ms) {
 }
 
 void WorldTimeSystem::randomizeWeather() {
-    int randomValue = Randomizer::get_random_int(0, 100);
+    int const randomValue = Randomizer::get_random_int(0, 100);
 
     if (randomValue < 50) {
         logger.info("Weather is Clear");

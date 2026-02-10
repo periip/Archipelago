@@ -82,7 +82,7 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
                           item.tooltip.data());
     }
 
-    // TODO: Add drop functionality and re-enable this button
+    // TODO(peyton): Add drop functionality and re-enable this button
     // ImGui::TableSetColumnIndex(1);
     //  if (ImGui::SmallButton("Drop")) {
     //      logger.info(std::string("Drop ") + std::string(item.name) +

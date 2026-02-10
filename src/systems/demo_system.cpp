@@ -21,8 +21,7 @@ void DemoSystem::spawn() {
     auto& grass_tiles = Map::get_instance()->get_all_tiles(TileType::GRASS);
     // Spawn 100 twigs
     for (int i = 0; i < 100; i++) {
-        auto loc = grass_tiles[Randomizer::get_random_int(
-            0, (int)grass_tiles.size() - 1)];
+        auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
         const auto twig = Entity();
         registry.interactables.emplace(twig);
         registry.items.insert(twig, {TWIG});
@@ -34,8 +33,7 @@ void DemoSystem::spawn() {
     }
     // Spawn 100 pebbles
     for (int i = 0; i < 100; i++) {
-        auto loc = grass_tiles[Randomizer::get_random_int(
-            0, (int)grass_tiles.size() - 1)];
+        auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
         const auto pebble = Entity();
         registry.interactables.emplace(pebble);
         registry.items.insert(pebble, {PEBBLE});
@@ -46,8 +44,7 @@ void DemoSystem::spawn() {
     }
     // Spawn 50 trees
     for (int i = 0; i < 50; i++) {
-        auto loc = grass_tiles[Randomizer::get_random_int(
-            0, (int)grass_tiles.size() - 1)];
+        auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
         const auto tree = Entity();
         registry.interactables.emplace(tree, std::vector<ItemType>{WOODEN_AXE});
         registry.items.insert(tree, {LOG});
@@ -60,8 +57,7 @@ void DemoSystem::spawn() {
     // Spawn 25 seashells
     auto& sand_tiles = Map::get_instance()->get_all_tiles(TileType::SAND);
     for (int i = 0; i < 25; i++) {
-        auto loc = sand_tiles[Randomizer::get_random_int(
-            0, (int)sand_tiles.size() - 1)];
+        auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
         const auto seashell = Entity();
         registry.interactables.emplace(seashell);
         registry.items.insert(seashell, {SEASHELL});

@@ -4,6 +4,7 @@
 
 #include <cassert>
 #include <string>
+#include <utility>
 
 #include "core/common.hpp"
 #include "core/format.hpp"
@@ -16,8 +17,7 @@ int Image::get_offset(int w, int h) {
 
 Image::Image() : data(nullptr) {}
 
-Image::Image(const std::string& a_file_path, bool flip_vertically)
-    : file_path(a_file_path) {
+Image::Image(std::string a_file_path, bool flip_vertically) : file_path(std::move(a_file_path)) {
     stbi_set_flip_vertically_on_load(flip_vertically);
     data = std::unique_ptr<stbi_uc>(
         stbi_load(file_path.c_str(), &width, &height, &channels, 4));
@@ -46,9 +46,8 @@ vec4 Image::get_pixel(int w, int h) {
         assert(false);
     }
 
-    stbi_uc* pixel_uc = data.get() + get_offset(w, h);
-    return vec4(pixel_uc[0], pixel_uc[1], pixel_uc[2],
-                channels == 4 ? pixel_uc[3] : 255);
+    stbi_uc const* pixel_uc = data.get() + get_offset(w, h);
+    return {pixel_uc[0], pixel_uc[1], pixel_uc[2], channels == 4 ? pixel_uc[3] : 255};
 }
 
 stbi_uc* Image::get_raw_data() {

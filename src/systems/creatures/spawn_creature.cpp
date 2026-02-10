@@ -14,7 +14,7 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
 
         Creature &creature = registry.creatures.emplace(entity);
 
-        vec2 spawn_point = Map::get_instance()->get_random_valid_position();
+        vec2 const spawn_point = Map::get_instance()->get_random_valid_position();
 
         auto &motion = registry.motions.emplace(entity);
         motion.angle = 0.f;

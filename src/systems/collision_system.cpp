@@ -13,7 +13,7 @@ void CollisionSystem::initialize(int a_priority) {
 
 void CollisionSystem::step(float dt) {
     (void)dt;
-    // TODO: Collisions right now are just for the player and are calculated in
+    // TODO(peyton): Collisions right now are just for the player and are calculated in
     // the physics system because we need to predict x and y directions
 }
 

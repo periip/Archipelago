@@ -11,7 +11,7 @@ LoggerCategory Logger::active_categories = LoggerCategory::All;
 LoggerCategory Logger::set_active_categories(
         std::initializer_list<LoggerCategory> categories) {
     LoggerCategory combined = LoggerCategory::None;
-    for (LoggerCategory category: categories) {
+    for (LoggerCategory const category : categories) {
         combined |= category;
     }
     active_categories = combined;

@@ -6,7 +6,7 @@ void RenderSystem::gl_load_all_textures() {
     // For now we assume that all textures are in separate files
     // Later we have to handle spritesheets
     auto texture_root_path = texture_path("");
-    std::filesystem::path texture_directory = texture_root_path;
+    std::filesystem::path const texture_directory = texture_root_path;
     logger.info(format("Loading textures from %s", texture_root_path.c_str()));
 
     for (const auto& entry :

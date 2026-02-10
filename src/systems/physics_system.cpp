@@ -18,9 +18,9 @@ void PhysicsSystem::initialize(int a_priority) {
 
 void PhysicsSystem::step(float dt) {
     auto& motion = g_player.motion();
-    float step_seconds = dt / 1000.f;
+    float const step_seconds = dt / 1000.f;
 
-    float dx = motion.velocity.x * step_seconds;
+    float const dx = motion.velocity.x * step_seconds;
     motion.position.x += dx;
     auto& texture = registry.textures.get(g_player.entity());
     if (!Map::get_instance()->is_walkable(texture.get_size(),
@@ -29,7 +29,7 @@ void PhysicsSystem::step(float dt) {
         motion.position.x -= dx;
     }
 
-    float dy = motion.velocity.y * step_seconds;
+    float const dy = motion.velocity.y * step_seconds;
     motion.position.y += dy;
     if (!Map::get_instance()->is_walkable(texture.get_size(),
                                           motion.position) ||
@@ -38,7 +38,7 @@ void PhysicsSystem::step(float dt) {
     }
 }
 
-// TODO: This only checks collisions against the player, will need to be changed
+// TODO(peyton): This only checks collisions against the player, will need to be changed
 // later to support enemies
 static bool check_collisions() {
     Entity player_entity = g_player.entity();
@@ -57,8 +57,7 @@ static bool check_collisions() {
             continue;
         }
 
-        AABB other_aabb = CollisionSystem::get_world_aabb(
-            other_box, registry.motions.get(other).position);
+        AABB const other_aabb = CollisionSystem::get_world_aabb(other_box, registry.motions.get(other).position);
         if (CollisionSystem::collides(player_aabb, other_aabb)) {
             return true;
         }

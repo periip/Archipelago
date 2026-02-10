@@ -31,11 +31,11 @@ inline void RenderSystem::gl_load_shader(const std::string& key,
                                          const std::string& fs) {
     auto vs_c_str = vs.c_str();
     auto fs_c_str = fs.c_str();
-    auto vs_len = (int)vs.size();
-    auto fs_len = (int)fs.size();
-    GLuint vertex = glCreateShader(GL_VERTEX_SHADER);
+    auto vs_len = static_cast<int>(vs.size());
+    auto fs_len = static_cast<int>(fs.size());
+    GLuint const vertex = glCreateShader(GL_VERTEX_SHADER);
     glShaderSource(vertex, 1, &vs_c_str, &vs_len);
-    GLuint fragment = glCreateShader(GL_FRAGMENT_SHADER);
+    GLuint const fragment = glCreateShader(GL_FRAGMENT_SHADER);
     glShaderSource(fragment, 1, &fs_c_str, &fs_len);
     gl_has_errors();
 
@@ -45,7 +45,7 @@ inline void RenderSystem::gl_load_shader(const std::string& key,
     logger.info(format("Compiled shaders %s", key.c_str()));
 
     // Linking to a shader program
-    GLuint out_program = glCreateProgram();
+    GLuint const out_program = glCreateProgram();
     glAttachShader(out_program, vertex);
     glAttachShader(out_program, fragment);
     glLinkProgram(out_program);
@@ -78,7 +78,7 @@ inline void RenderSystem::gl_load_shader(const std::string& key,
 
 void RenderSystem::gl_load_all_shaders() {
     auto shader_root_path = shader_path("");
-    std::filesystem::path shader_directory = shader_root_path;
+    std::filesystem::path const shader_directory = shader_root_path;
     logger.info(format("Loading shaders from %s", shader_root_path.c_str()));
     std::unordered_map<std::string, std::string> vs_programs;
     std::unordered_map<std::string, std::string> fs_programs;

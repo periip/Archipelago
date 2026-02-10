@@ -40,7 +40,7 @@ std::string PlayerControlSystem::get_system_name() {
     return "PlayerControlSystem";
 }
 
-void PlayerControlSystem::step(float dt) {
+void PlayerControlSystem::step(float /*dt*/) {
     handle_movement();
     handle_attack();
     handle_interact();
@@ -51,13 +51,13 @@ void PlayerControlSystem::handle_movement() {
     vec2& velocity = motion.velocity;
 
     // Calculate the direction based on the 4 direction information
-    vec2 direction((float)right + (float)left * -1.f,
-                   (float)forward + (float)backward * -1.f);
+    vec2 direction(static_cast<float>(right) + static_cast<float>(left) * -1.f,
+                   static_cast<float>(forward) + static_cast<float>(backward) * -1.f);
     direction = normalize(direction);
 
     // Calculate max and step velocity based on the unit vector
-    vec2 max_velocity = GlobalPlayer::MAX_VELOCITY * direction;
-    vec2 step_velocity = MOTION_STEP_AMOUNT * direction;
+    vec2 const max_velocity = GlobalPlayer::MAX_VELOCITY * direction;
+    vec2 const step_velocity = MOTION_STEP_AMOUNT * direction;
 
     // Update velocity with clamping
     velocity.x =
@@ -79,7 +79,7 @@ void PlayerControlSystem::handle_movement() {
     }
 
     // Create the hell switch case for temporary texture swapping
-    int walk_state = (forward << 3) | (backward << 2) | (left << 1) | right;
+    int const walk_state = (forward << 3) | (backward << 2) | (left << 1) | right;
     const int FORWARD = 8, BACKWARD = 4, LEFT = 2, RIGHT = 1;
     auto& texture = registry.textures.get(g_player.entity());
     switch (walk_state) {
@@ -151,13 +151,12 @@ void PlayerControlSystem::handle_interact() {
             continue;
         }
 
-        Entity entity = registry.interactables.entities[i];
+        Entity const entity = registry.interactables.entities[i];
 
         if (registry.items.has(entity)) {
             // Calculate distance to player
             auto& item_motion = registry.motions.get(entity);
-            float distance =
-                Math::edist2(g_player.motion().position, item_motion.position);
+            float const distance = Math::edist2(g_player.motion().position, item_motion.position);
             if (distance < nearest_distance) {
                 // Check requisites
                 bool ok = true;
