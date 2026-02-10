@@ -8,15 +8,14 @@ void TweenSystem::initialize(const Config& a_config) {
     int const a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
 
-    logger.info(format("Successfully initialized TweenSystem with priority %d",
-                       a_priority));
+    logger.info(format("Successfully initialized TweenSystem with priority %d", a_priority));
 }
 
 void TweenSystem::step(float dt) {
     auto& entities = registry.tweens.entities;
     auto& components = registry.tweens.components;
 
-    for (int i = 0; i < entities.size(); i++) {
+    for (size_t i = 0; i < entities.size(); i++) {
         auto& entity = entities[i];
         auto& tween = components[i];
 
@@ -24,13 +23,13 @@ void TweenSystem::step(float dt) {
         tween.timer += dt;
 
         // Move on to the next keyframe if needed
-        while (tween.index < tween.keyframes.size() &&
+        while (tween.index < static_cast<int>(tween.keyframes.size()) &&
                tween.timer > tween.keyframes[tween.index].time) {
             tween.timer -= tween.keyframes[tween.index].time;
             tween.index++;
         }
 
-        if (tween.index == tween.keyframes.size()) {
+        if (tween.index == static_cast<int>(tween.keyframes.size())) {
             // Destroy tween component since it's done
             clear_list.emplace_back(entity, tween.destroy_on_complete);
             continue;
@@ -44,8 +43,7 @@ void TweenSystem::step(float dt) {
             logger.info(format("Destroying entity %d...", entity.id()));
             registry.remove_all_components_of(entity);
         } else {
-            logger.info(format("Removing Tween component from entity %d...",
-                               entity.id()));
+            logger.info(format("Removing Tween component from entity %d...", entity.id()));
             registry.tweens.remove(entity);
         }
     }

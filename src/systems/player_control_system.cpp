@@ -14,8 +14,7 @@
 
 void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::on_key);
-    mouse_button_listener_id =
-        on_mouse_button.listen(this, &PlayerControlSystem::on_click);
+    mouse_button_listener_id = on_mouse_button.listen(this, &PlayerControlSystem::on_click);
 
     g_player.initialize();
 
@@ -60,22 +59,18 @@ void PlayerControlSystem::handle_movement() {
     vec2 const step_velocity = MOTION_STEP_AMOUNT * direction;
 
     // Update velocity with clamping
-    velocity.x =
-        clamp(velocity.x + step_velocity.x, -max_velocity.x, max_velocity.x);
-    velocity.y =
-        clamp(velocity.y + step_velocity.y, -max_velocity.y, max_velocity.y);
+    velocity.x = clamp(velocity.x + step_velocity.x, -max_velocity.x, max_velocity.x);
+    velocity.y = clamp(velocity.y + step_velocity.y, -max_velocity.y, max_velocity.y);
 
     // Only triggers if both of them are zero or one
     if (!(forward ^ backward)) {
         // Multiply direction with speed -> direction
-        velocity.y =
-            sign(velocity.y) * min(0.f, (abs(velocity.y) - step_velocity.y));
+        velocity.y = sign(velocity.y) * min(0.f, (abs(velocity.y) - step_velocity.y));
     }
 
     // Same as above
     if (!(left ^ right)) {
-        velocity.x =
-            sign(velocity.x) * min(0.f, (abs(velocity.x) - step_velocity.x));
+        velocity.x = sign(velocity.x) * min(0.f, (abs(velocity.x) - step_velocity.x));
     }
 
     // Create the hell switch case for temporary texture swapping
@@ -84,48 +79,28 @@ void PlayerControlSystem::handle_movement() {
     auto& texture = registry.textures.get(g_player.entity());
     switch (walk_state) {
         case FORWARD:
-            texture.set_id(RenderSystem::get_instance()
-                               ->query_texture("character/character_forward")
-                               .get_id());
+            texture.set_id(RenderSystem::get_instance()->query_texture("character/character_forward").get_id());
             break;
         case FORWARD | LEFT:
-            texture.set_id(
-                RenderSystem::get_instance()
-                    ->query_texture("character/character_forward_left")
-                    .get_id());
+            texture.set_id(RenderSystem::get_instance()->query_texture("character/character_forward_left").get_id());
             break;
         case FORWARD | RIGHT:
-            texture.set_id(
-                RenderSystem::get_instance()
-                    ->query_texture("character/character_forward_right")
-                    .get_id());
+            texture.set_id(RenderSystem::get_instance()->query_texture("character/character_forward_right").get_id());
             break;
         case BACKWARD | LEFT:
-            texture.set_id(
-                RenderSystem::get_instance()
-                    ->query_texture("character/character_backward_left")
-                    .get_id());
+            texture.set_id(RenderSystem::get_instance()->query_texture("character/character_backward_left").get_id());
             break;
         case BACKWARD | RIGHT:
-            texture.set_id(
-                RenderSystem::get_instance()
-                    ->query_texture("character/character_backward_right")
-                    .get_id());
+            texture.set_id(RenderSystem::get_instance()->query_texture("character/character_backward_right").get_id());
             break;
         case LEFT:
-            texture.set_id(RenderSystem::get_instance()
-                               ->query_texture("character/character_left")
-                               .get_id());
+            texture.set_id(RenderSystem::get_instance()->query_texture("character/character_left").get_id());
             break;
         case RIGHT:
-            texture.set_id(RenderSystem::get_instance()
-                               ->query_texture("character/character_right")
-                               .get_id());
+            texture.set_id(RenderSystem::get_instance()->query_texture("character/character_right").get_id());
             break;
         case BACKWARD:
-            texture.set_id(RenderSystem::get_instance()
-                               ->query_texture("character/character_backward")
-                               .get_id());
+            texture.set_id(RenderSystem::get_instance()->query_texture("character/character_backward").get_id());
             break;
         default:
             break;
@@ -145,7 +120,7 @@ void PlayerControlSystem::handle_interact() {
 
     std::optional<Entity> nearest_entity;
     float nearest_distance = std::numeric_limits<float>::max();
-    for (int i = 0; i < registry.interactables.components.size(); ++i) {
+    for (size_t i = 0; i < registry.interactables.components.size(); ++i) {
         auto& [nearby, requisites] = registry.interactables.components[i];
         if (!nearby) {
             continue;
@@ -181,29 +156,20 @@ void PlayerControlSystem::handle_interact() {
         // Right now this is really written ugily, we should fix that
         const std::vector<Keyframe>& keyframes =
             type != LOG
-                ? std::vector<Keyframe>{Keyframe(),
-                                        Keyframe(2000.f, vec3(0.f, 10.f, 0.f),
-                                                 vec3(2.f), vec3(0.f),
-                                                 vec4(vec3(1.f), 0.f))}
+                ? std::vector<Keyframe>{Keyframe(), Keyframe(2000.f, vec3(0.f, 10.f, 0.f), vec3(2.f), vec3(0.f),
+                                                             vec4(vec3(1.f), 0.f))}
                 : std::vector<Keyframe>{
-                      Keyframe(),
-                      Keyframe(2000.f, vec3(-5.f, -2.f, 0.f), vec3(1.f),
-                               vec3(0.f, 0.f, 90.f), vec4(1.f)),
-                      Keyframe(2000.f, vec3(-5.f, -2.f, 0.f), vec3(1.f),
-                               vec3(90.f), vec4(vec3(1.f), 0.f))};
+                      Keyframe(), Keyframe(2000.f, vec3(-5.f, -2.f, 0.f), vec3(1.f), vec3(0.f, 0.f, 90.f), vec4(1.f)),
+                      Keyframe(2000.f, vec3(-5.f, -2.f, 0.f), vec3(1.f), vec3(90.f), vec4(vec3(1.f), 0.f))};
         auto tween_entity = Entity();
-        registry.textures.emplace(
-            tween_entity, registry.textures.get(nearest_entity.value()));
-        registry.motions.emplace(
-            tween_entity,
-            registry.motions.get(nearest_entity.value()).position);
+        registry.textures.emplace(tween_entity, registry.textures.get(nearest_entity.value()));
+        registry.motions.emplace(tween_entity, registry.motions.get(nearest_entity.value()).position);
         registry.tweens.emplace(tween_entity, true, keyframes);
 
         // Handle rest of the logic
         const auto& item = item_definitions[type];
-        logger.info(format("Player picked up item: %.*s",
-                           static_cast<int>(item.clean_name.size()),
-                           item.clean_name.data()));
+        logger.info(
+            format("Player picked up item: %.*s", static_cast<int>(item.clean_name.size()), item.clean_name.data()));
         // Remove the picked up entity
         registry.remove_all_components_of(nearest_entity.value());
         can_pickup = false;

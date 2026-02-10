@@ -19,6 +19,8 @@ class TweenSystem : public GameSystem<TweenSystem> {
     void update_state(Tween& tween);
 
 public:
+    using GameSystem<TweenSystem>::initialize;
+
     /**
      * @brief Initialize the Render System with a config (default loads
      * configs/tween.json).

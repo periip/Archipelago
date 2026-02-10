@@ -49,8 +49,7 @@ struct Interactable {
     bool nearby;
     std::vector<ItemType> requisites;
 
-    Interactable(const std::vector<ItemType>& requisites = {})
-        : nearby(false), requisites(requisites) {}
+    Interactable(const std::vector<ItemType>& requisites = {}) : nearby(false), requisites(requisites) {}
 };
 
 // Stucture to store collision information
@@ -82,9 +81,11 @@ struct Motion {
     vec2 velocity = {0, 0};
     vec2 scale = {10, 10};
 
-    Motion(vec2 position = vec2(0.f), float angle = 0.f,
-           vec2 velocity = vec2(0.f), vec2 scale = vec2(1.f))
-        : position(position), angle(angle), velocity(velocity), scale(scale) {}
+    Motion(vec2 position = vec2(0.f), float angle = 0.f, vec2 velocity = vec2(0.f), vec2 scale = vec2(1.f)) :
+        position(position),
+        angle(angle),
+        velocity(velocity),
+        scale(scale) {}
 };
 
 struct AABB {
@@ -103,19 +104,17 @@ struct Tween {
     Keyframe curr_state;
     std::vector<Keyframe> keyframes;
 
-    Tween(bool destroy_on_complete = true,
-          const std::vector<Keyframe>& keyframes = {Keyframe()})
-        : destroy_on_complete(destroy_on_complete),
-          timer(0.f),
-          index(1),
-          curr_state(keyframes[0]),
-          keyframes(keyframes){};
+    Tween(bool destroy_on_complete = true, const std::vector<Keyframe>& keyframes = {Keyframe()}) :
+        destroy_on_complete(destroy_on_complete),
+        timer(0.f),
+        index(1),
+        curr_state(keyframes[0]),
+        keyframes(keyframes) {};
 };
 
 enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
 enum class CreatureTypes { BUNNIES, YETI, WOLFS, BAT, SLIME, BUTTERFLY };
 
-const std::vector<Tile> tile_list = {
-    {(int)TileType::WATER, false, {0, 183, 239}},
-    {(int)TileType::GRASS, true, {34, 177, 76}},
-    {(int)TileType::SAND, true, {0xff, 0xf2, 0x9c}}};
+const std::vector<Tile> tile_list = {{(int)TileType::WATER, false, {0, 183, 239}},
+                                     {(int)TileType::GRASS, true, {34, 177, 76}},
+                                     {(int)TileType::SAND, true, {0xff, 0xf2, 0x9c}}};

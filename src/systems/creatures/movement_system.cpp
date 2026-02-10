@@ -7,7 +7,7 @@ void Creature_Systems::creatures_movement_system(float elapsed_ms) {
     // increase divisor for smaller steps
     float const dt = elapsed_ms / 1000.f;
 
-    for (const Entity& const e : registry.creatures.entities) {
+    for (const Entity& e : registry.creatures.entities) {
         Creature& creature = registry.creatures.get(e);
         Motion& motion = registry.motions.get(e);
 
@@ -37,11 +37,8 @@ void Creature_Systems::creatures_movement_system(float elapsed_ms) {
                         break;
                     }
 
-                    if (Map::get_instance()->is_walkable({1.f, 1.f},
-                                                         candidate) &&
-                        candidate.x >= 0.f && candidate.x < SAFE_SCREEN_WIDTH &&
-                        candidate.y >= 0.f &&
-                        candidate.y < SAFE_SCREEN_HEIGHT) {
+                    if (Map::get_instance()->is_walkable({1.f, 1.f}, candidate) && candidate.x >= 0.f &&
+                        candidate.x < SAFE_SCREEN_WIDTH && candidate.y >= 0.f && candidate.y < SAFE_SCREEN_HEIGHT) {
                         target = candidate;
                     }
 
@@ -76,8 +73,7 @@ void Creature_Systems::creatures_movement_system(float elapsed_ms) {
         new_pos.x = std::clamp(new_pos.x, 0.f, SAFE_SCREEN_WIDTH);
         new_pos.y = std::clamp(new_pos.y, 0.f, SAFE_SCREEN_HEIGHT);
 
-        if (new_pos.x < 0.f || new_pos.x >= SAFE_SCREEN_WIDTH ||
-            new_pos.y < 0.f || new_pos.y >= SAFE_SCREEN_HEIGHT) {
+        if (new_pos.x < 0.f || new_pos.x >= SAFE_SCREEN_WIDTH || new_pos.y < 0.f || new_pos.y >= SAFE_SCREEN_HEIGHT) {
             motion.velocity = {0, 0};
             continue;
         }

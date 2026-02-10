@@ -23,17 +23,13 @@ void PhysicsSystem::step(float dt) {
     float const dx = motion.velocity.x * step_seconds;
     motion.position.x += dx;
     auto& texture = registry.textures.get(g_player.entity());
-    if (!Map::get_instance()->is_walkable(texture.get_size(),
-                                          motion.position) ||
-        check_collisions()) {
+    if (!Map::get_instance()->is_walkable(texture.get_size(), motion.position) || check_collisions()) {
         motion.position.x -= dx;
     }
 
     float const dy = motion.velocity.y * step_seconds;
     motion.position.y += dy;
-    if (!Map::get_instance()->is_walkable(texture.get_size(),
-                                          motion.position) ||
-        check_collisions()) {
+    if (!Map::get_instance()->is_walkable(texture.get_size(), motion.position) || check_collisions()) {
         motion.position.y -= dy;
     }
 }
@@ -43,8 +39,7 @@ void PhysicsSystem::step(float dt) {
 static bool check_collisions() {
     Entity player_entity = g_player.entity();
     AABB player_aabb = g_player.bounding_box();
-    player_aabb = CollisionSystem::get_world_aabb(
-        player_aabb, registry.motions.get(player_entity).position);
+    player_aabb = CollisionSystem::get_world_aabb(player_aabb, registry.motions.get(player_entity).position);
 
     for (size_t i = 0; i < registry.aabbs.size(); ++i) {
         Entity other = registry.aabbs.entities[i];

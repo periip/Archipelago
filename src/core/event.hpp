@@ -34,9 +34,7 @@ public:
      */
     template <class T>
     int listen(T* obj, void (T::*method)(Args...)) {
-        return listen([obj, method](Args... args) {
-            (obj->*method)(std::forward<Args>(args)...);
-        });
+        return listen([obj, method](Args... args) { (obj->*method)(std::forward<Args>(args)...); });
     }
 
     /**
@@ -44,8 +42,7 @@ public:
      * @param id The id of the listener. Has no action if this does not exist.
      */
     void remove(const int id) {
-        listeners.erase(std::remove_if(listeners.begin(), listeners.end(),
-                                       [id](auto& p) { return p.first == id; }),
+        listeners.erase(std::remove_if(listeners.begin(), listeners.end(), [id](auto& p) { return p.first == id; }),
                         listeners.end());
     }
 

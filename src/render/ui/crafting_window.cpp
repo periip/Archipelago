@@ -18,9 +18,8 @@ void CraftingWindow::initialize() {
         if (item_definitions[i].recipe.empty()) {
             continue;
         }
-        recipes.push_back(Recipe{static_cast<ItemType>(i),
-                                 item_definitions[i].clean_name,
-                                 &item_definitions[i].recipe});
+        recipes.push_back(
+            Recipe{static_cast<ItemType>(i), item_definitions[i].clean_name, &item_definitions[i].recipe});
     }
 }
 
@@ -79,8 +78,7 @@ void CraftingWindow::draw_recipes() {
 void CraftingWindow::draw_recipe(const Recipe& recipe, int id) {
     ImGui::PushID(id);
 
-    ImGui::TextUnformatted(recipe.name.data(),
-                           recipe.name.data() + recipe.name.size());
+    ImGui::TextUnformatted(recipe.name.data(), recipe.name.data() + recipe.name.size());
     ImGui::Indent();
     ImGui::TextColored(requirements_header_color, "Requires:");
 
@@ -95,13 +93,11 @@ void CraftingWindow::draw_recipe(const Recipe& recipe, int id) {
         bool const already_has = g_player.inventory().items.find(recipe.type) != g_player.inventory().items.end();
         ImGui::BeginDisabled(already_has);
         bool const clicked = ImGui::Button("Craft");
-        if (already_has &&
-            ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+        if (already_has && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
             ImGui::SetTooltip("You already have this item.");
         }
         if (clicked) {
-            logger.info(std::string("Crafting ") + std::string(recipe.name) +
-                        "!");
+            logger.info(std::string("Crafting ") + std::string(recipe.name) + "!");
             g_player.craft_item(recipe.type);
         }
         ImGui::EndDisabled();
@@ -118,20 +114,16 @@ void CraftingWindow::draw_requirement(const CraftingEntry& requirement) {
     const int required_amount = requirement.second;
     int current_amount = 0;
 
-    if (const auto it = inventory_items.find(required_type);
-        it != inventory_items.end()) {
+    if (const auto it = inventory_items.find(required_type); it != inventory_items.end()) {
         current_amount = it->second;
     }
 
     const bool has_enough = current_amount >= required_amount;
-    const ImVec4 color =
-        has_enough ? requirement_ok_color : requirement_missing_color;
-    const std::string_view requirement_name =
-        item_definitions[required_type].clean_name;
+    const ImVec4 color = has_enough ? requirement_ok_color : requirement_missing_color;
+    const std::string_view requirement_name = item_definitions[required_type].clean_name;
 
     ImGui::Bullet();
     ImGui::SameLine();
-    ImGui::TextColored(
-        color, "%.*s x%d/%d", static_cast<int>(requirement_name.size()),
-        requirement_name.data(), current_amount, required_amount);
+    ImGui::TextColored(color, "%.*s x%d/%d", static_cast<int>(requirement_name.size()), requirement_name.data(),
+                       current_amount, required_amount);
 }

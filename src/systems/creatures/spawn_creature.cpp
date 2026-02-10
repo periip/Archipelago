@@ -1,7 +1,6 @@
 #include "creatures_system.hpp"
 static Logger logger;
-Logger Creature_Systems::logger("Creature System: Spawn",
-                                LoggerCategory::System);
+Logger Creature_Systems::logger("Creature System: Spawn", LoggerCategory::System);
 
 void Creature_Systems::spawn_creatures(float elapsed_ms) {
     spawn_countdown -= elapsed_ms;
@@ -12,15 +11,14 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
 
         auto entity = Entity();
 
-        Creature &creature = registry.creatures.emplace(entity);
+        Creature& creature = registry.creatures.emplace(entity);
 
         vec2 const spawn_point = Map::get_instance()->get_random_valid_position();
 
-        auto &motion = registry.motions.emplace(entity);
+        auto& motion = registry.motions.emplace(entity);
         motion.angle = 0.f;
         motion.velocity = {0, 0};
-        logger.info("Spawning at: (" + std::to_string(spawn_point.x) + ", " +
-                    std::to_string(spawn_point.y) + ")");
+        logger.info("Spawning at: (" + std::to_string(spawn_point.x) + ", " + std::to_string(spawn_point.y) + ")");
         motion.position = spawn_point;
 
         // all of these are placeholder values, in M2 will hvae multiple
@@ -35,8 +33,7 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
 
         creature.state = CreatureState::WANDERING;
 
-        registry.textures.emplace(
-            entity, RenderSystem::get_instance()->query_texture("floater_3"));
+        registry.textures.emplace(entity, RenderSystem::get_instance()->query_texture("floater_3"));
 
         registry.deadlys.emplace(entity);
     }

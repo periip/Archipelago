@@ -20,9 +20,7 @@ void GlobalPlayer::initialize() {
     registry.motions.emplace(_entity, WORLD_SPAWN, 0, vec2(0.f), vec2(1.f));
     // Temporary value, adjustable
     _hfov = 64.f;
-    registry.textures.emplace(_entity,
-                              RenderSystem::get_instance()->query_texture(
-                                  "character/character_backward"));
+    registry.textures.emplace(_entity, RenderSystem::get_instance()->query_texture("character/character_backward"));
     // Player has default bounding box
     registry.aabbs.emplace(_entity);
 
@@ -78,8 +76,7 @@ bool GlobalPlayer::can_craft(const ItemType type) const {
 
     for (const auto& [required_type, required_amount] : recipe) {
         const auto& inventory_it = inventory_items.find(required_type);
-        const int current_amount =
-            inventory_it == inventory_items.end() ? 0 : inventory_it->second;
+        const int current_amount = inventory_it == inventory_items.end() ? 0 : inventory_it->second;
 
         if (current_amount < required_amount) {
             return false;
@@ -181,8 +178,8 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
     }
 
     // The item couldn't be added
-    logger.info(format("%d, %.*s could not be added to the players inventory.",
-                       amount, item.clean_name.size(), item.clean_name.data()));
+    logger.info(format("%d, %.*s could not be added to the players inventory.", amount, item.clean_name.size(),
+                       item.clean_name.data()));
     return false;
 }
 

@@ -7,11 +7,9 @@ Map::Map() : map_image(texture_path("island.png"), true) {}
 
 void Map::initialize() {
     logger = Logger("Map", LoggerCategory::Core);
-    const auto& map_texture =
-        RenderSystem::get_instance()->query_texture("island");
+    const auto& map_texture = RenderSystem::get_instance()->query_texture("island");
     raw_map_glid = map_texture.get_id();
-    textured_map_glid =
-        RenderSystem::get_instance()->pre_render_map(map_texture);
+    textured_map_glid = RenderSystem::get_instance()->pre_render_map(map_texture);
 
     // Use data directly for cache coherent
     auto data = map_image.get_raw_data();
@@ -36,8 +34,7 @@ bool Map::is_walkable(vec2 hitbox_size, vec2 position) {
         return false;
     }
 
-    return is_boundary(tl) && is_boundary(tr) && is_boundary(bl) &&
-           is_boundary(br);
+    return is_boundary(tl) && is_boundary(tr) && is_boundary(bl) && is_boundary(br);
 }
 
 bool Map::is_boundary(vec2 position) {
@@ -52,8 +49,7 @@ Tile Map::get_tile(ivec2 tile_coords) {
 }
 
 bool Map::in_bounds(const vec2& vector) {
-    return vector.x >= 0 && vector.x < map_image.get_width() && vector.y >= 0 &&
-           vector.y < map_image.get_height();
+    return vector.x >= 0 && vector.x < map_image.get_width() && vector.y >= 0 && vector.y < map_image.get_height();
 }
 
 Tile Map::find_tile_by_color(vec3 color) {
@@ -62,8 +58,7 @@ Tile Map::find_tile_by_color(vec3 color) {
             return tile;
         }
     }
-    logger.error(format("Tile cannot be found (received color %s)",
-                        to_string(color).c_str()));
+    logger.error(format("Tile cannot be found (received color %s)", to_string(color).c_str()));
     return tile_list[0];
 }
 

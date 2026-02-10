@@ -34,7 +34,7 @@ public:
         WorldSystem::get_instance()->register_system(instance);
     }
 
-    void step(float dt) override {
+    void step([[maybe_unused]] float dt) override {
         assert(false && "GameSystem is an abstract class and cannot step");
     }
 

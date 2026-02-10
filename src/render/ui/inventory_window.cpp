@@ -33,12 +33,9 @@ void InventoryWindow::draw_resources() {
     ImGui::BeginChild("ResourceList", ImVec2(0, 200),
                       true);  // if content exceeds 200px, scroller shows up
 
-    if (ImGui::BeginTable(
-            "ResourceTable", 2,
-            ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_RowBg)) {
+    if (ImGui::BeginTable("ResourceTable", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_RowBg)) {
         ImGui::TableSetupColumn("Resource", ImGuiTableColumnFlags_WidthStretch);
-        ImGui::TableSetupColumn("Action", ImGuiTableColumnFlags_WidthFixed,
-                                60.0f);
+        ImGui::TableSetupColumn("Action", ImGuiTableColumnFlags_WidthFixed, 60.0f);
 
         for (size_t i = 0; i < resources.size(); ++i) {
             draw_resource_row(resources[i], static_cast<int>(i));
@@ -57,10 +54,10 @@ void InventoryWindow::draw_tools() {
 
     for (const ToolItem& tool : tools) {
         if (tool.detail.empty()) {
-            ImGui::BulletText("%.*s", tool.name.size(), tool.name.data());
+            ImGui::BulletText("%.*s", static_cast<int>(tool.name.size()), tool.name.data());
         } else {
-            ImGui::BulletText("%.*s (%.*s)", tool.name.size(), tool.name.data(),
-                              tool.detail.size(), tool.detail.data());
+            ImGui::BulletText("%.*s (%.*s)", static_cast<int>(tool.name.size()), tool.name.data(),
+                              static_cast<int>(tool.detail.size()), tool.detail.data());
         }
     }
 
@@ -75,11 +72,9 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     ImGui::Bullet();
     ImGui::SameLine();
 
-    ImGui::Text("%.*s: %d", static_cast<int>(item.name.size()),
-                item.name.data(), item.count);
+    ImGui::Text("%.*s: %d", static_cast<int>(item.name.size()), item.name.data(), item.count);
     if (!item.tooltip.empty() && ImGui::IsItemHovered()) {
-        ImGui::SetTooltip("%.*s", static_cast<int>(item.tooltip.size()),
-                          item.tooltip.data());
+        ImGui::SetTooltip("%.*s", static_cast<int>(item.tooltip.size()), item.tooltip.data());
     }
 
     // TODO(peyton): Add drop functionality and re-enable this button
@@ -124,8 +119,7 @@ std::vector<InventoryWindow::ToolItem> InventoryWindow::get_tools() {
             continue;
         }
 
-        out.push_back(
-            ToolItem{item_definition.clean_name, item_definition.tooltip});
+        out.push_back(ToolItem{item_definition.clean_name, item_definition.tooltip});
     }
 
     return out;

@@ -19,17 +19,15 @@ Image::Image() : data(nullptr) {}
 
 Image::Image(std::string a_file_path, bool flip_vertically) : file_path(std::move(a_file_path)) {
     stbi_set_flip_vertically_on_load(flip_vertically);
-    data = std::unique_ptr<stbi_uc>(
-        stbi_load(file_path.c_str(), &width, &height, &channels, 4));
+    data = std::unique_ptr<stbi_uc>(stbi_load(file_path.c_str(), &width, &height, &channels, 4));
 
     if (data == nullptr) {
         logger.fatal("Cannot load image from path " + file_path);
         assert(false);
     }
 
-    logger.debug("Loaded image from path " + file_path + " (width: " +
-                 std::to_string(width) + ", height: " + std::to_string(height) +
-                 ", channels: " + std::to_string(channels) + ")");
+    logger.debug("Loaded image from path " + file_path + " (width: " + std::to_string(width) +
+                 ", height: " + std::to_string(height) + ", channels: " + std::to_string(channels) + ")");
     stbi_set_flip_vertically_on_load(false);
 }
 
@@ -40,9 +38,7 @@ Image::~Image() {
 
 vec4 Image::get_pixel(int w, int h) {
     if (!(0 <= w && w < width && 0 <= h && h < height)) {
-        logger.fatal(format(
-            "Pixel location out of bound (expect under (%d, %d), got (%d %d))",
-            width, height, w, h));
+        logger.fatal(format("Pixel location out of bound (expect under (%d, %d), got (%d %d))", width, height, w, h));
         assert(false);
     }
 

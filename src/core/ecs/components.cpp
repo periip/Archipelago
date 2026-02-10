@@ -45,7 +45,7 @@
 //			int matches = fscanf(file, "%f %f %f %f %f %f\n",
 //&vertex.position.x, &vertex.position.y, &vertex.position.z,
 //&vertex.color.x, &vertex.color.y, &vertex.color.z); 			if (matches ==
-//3) 				vertex.color = { 1,1,1 }; 			out_vertices.push_back(vertex);
+// 3) 				vertex.color = { 1,1,1 }; 			out_vertices.push_back(vertex);
 //		}
 //		else if (strcmp(lineHeader, "vt") == 0) {
 //			glm::vec2 uv;
