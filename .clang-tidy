@@ -9,7 +9,7 @@ Checks: >
   google-*,
   misc-misplaced-const,
 
-  -portability-avoid-pragma-once
+  -portability-avoid-pragma-once,
   -performance-no-int-to-ptr,
   -bugprone-easily-swappable-parameters,
   -bugprone-exception-escape,
