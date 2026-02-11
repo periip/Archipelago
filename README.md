@@ -123,19 +123,25 @@ git clang-format --staged --style=file
 Run tidy on a file:
 
 ```bash
-clang-tidy -p build src/main.cpp
+clang-tidy -p <build_dir> src/main.cpp
 ```
 
 Fix tidy on all files in src (warning takes long):
 
 ```bash
+# Linux
 git ls-files src | grep -E '\.(c|cc|cpp|cxx|m|mm)$' | xargs -n 1 clang-tidy -p build -fix
+# Windows
+git ls-files src | Where-Object { $_ -match '\.(c|cc|cpp|cxx|m|mm)$' } | ForEach-Object { clang-tidy $_ -p build -fix }
 ```
 
 Run format on all files in src:
 
 ```bash
+# Linux
 git ls-files src | grep -E '\.(c|cc|cpp|cxx|m|mm|h|hh|hpp|hxx)$' | xargs clang-format -i --style=file
+# Windows
+git ls-files src | Where-Object { $_ -match '\.(c|cc|cpp|cxx|m|mm)$' } | ForEach-Object { clang-format -i --style=file }
 ```
 
 Notes:
