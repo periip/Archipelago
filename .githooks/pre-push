@@ -42,7 +42,6 @@ find_compdb_dir() {
     fi
   done
 
-  # Fallback: any top-level directory that has compile_commands.json.
   for file in "$root"/*/compile_commands.json; do
     [ -f "$file" ] || continue
     dirname "$file"
@@ -56,10 +55,31 @@ uses_mingw_toolchain() {
   compdb_file="$1/compile_commands.json"
   [ -f "$compdb_file" ] || return 1
 
-  # LLVM clang-tidy on Windows may default to MSVC target and miss MinGW stdlib paths.
-  # Detect MinGW-generated compile commands and force a GNU Windows target.
   grep -qi "mingw" "$compdb_file" || return 1
   grep -Eqi "(g\\+\\+|c\\+\\+|g__~1\\.exe)" "$compdb_file"
+}
+
+get_extra_args() {
+  compdb_dir="$1"
+
+  # MinGW on Windows
+  if uses_mingw_toolchain "$compdb_dir"; then
+    echo "pre-push: detected MinGW; forcing target x86_64-w64-windows-gnu" >&2
+    printf '%s\n' "--extra-arg-before=--target=x86_64-w64-windows-gnu"
+    return 0
+  fi
+
+  # macOS: clang-tidy may not find Xcode/CommandLineTools SDK headers
+  if [ "$(uname)" = "Darwin" ]; then
+    sdk_path=$(xcrun --show-sdk-path 2>/dev/null || true)
+    if [ -n "$sdk_path" ]; then
+      echo "pre-push: detected macOS; adding SDK isysroot: $sdk_path" >&2
+      printf '%s\n' "--extra-arg=-isysroot$sdk_path"
+    fi
+    return 0
+  fi
+
+  return 0
 }
 
 root=$(git rev-parse --show-toplevel)
@@ -79,11 +99,7 @@ if [ -z "$compdb_dir" ]; then
   exit 1
 fi
 
-clang_tidy_target_arg=""
-if uses_mingw_toolchain "$compdb_dir"; then
-  clang_tidy_target_arg="--extra-arg-before=--target=x86_64-w64-windows-gnu"
-  echo "pre-push: detected MinGW compile commands; forcing clang-tidy target x86_64-w64-windows-gnu."
-fi
+extra_arg=$(get_extra_args "$compdb_dir")
 
 base=$(resolve_base || true)
 if [ -z "$base" ]; then
@@ -105,8 +121,8 @@ status=0
 while IFS= read -r file; do
   [ -n "$file" ] || continue
   echo "pre-push: clang-tidy $file"
-  if [ -n "$clang_tidy_target_arg" ]; then
-    "$clang_tidy" "$clang_tidy_target_arg" -p "$compdb_dir" "$file" || status=1
+  if [ -n "$extra_arg" ]; then
+    "$clang_tidy" $extra_arg -p "$compdb_dir" "$file" || status=1
   else
     "$clang_tidy" -p "$compdb_dir" "$file" || status=1
   fi
