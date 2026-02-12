@@ -17,8 +17,8 @@ inline void RenderSystem::gl_compile_shader(const std::string& key, GLuint type,
         glDeleteShader(shader);
 
         gl_has_errors();
-        logger.fatal(format("Cannot compile %s.%s.glsl\nLog data:\n%s", key.c_str(),
-                            type == GL_VERTEX_SHADER ? "vs" : "fs", log.data()));
+        logger.fatal("Cannot compile %s.%s.glsl\nLog data:\n%s", key, type == GL_VERTEX_SHADER ? "vs" : "fs",
+                     log.data());
         assert(false);
     }
 }
@@ -37,7 +37,7 @@ inline void RenderSystem::gl_load_shader(const std::string& key, const std::stri
     // Compile shaders before attaching/linking
     gl_compile_shader(key, GL_VERTEX_SHADER, vertex);
     gl_compile_shader(key, GL_FRAGMENT_SHADER, fragment);
-    logger.info(format("Compiled shaders %s", key.c_str()));
+    logger.info("Compiled shaders %s", key);
 
     // Linking to a shader program
     const GLuint out_program = glCreateProgram();
@@ -55,8 +55,7 @@ inline void RenderSystem::gl_load_shader(const std::string& key, const std::stri
         glGetProgramInfoLog(out_program, log_len, &log_len, log.data());
         gl_has_errors();
 
-        logger.fatal(
-            format("Cannot bind %s.vs.glsl and %s.fs.glsl\nLog data:\n%s)", key.c_str(), key.c_str(), log.data()));
+        logger.fatal("Cannot bind %s.vs.glsl and %s.fs.glsl\nLog data:\n%s)", key, key, log.data());
         assert(false);
     }
 
@@ -73,7 +72,7 @@ inline void RenderSystem::gl_load_shader(const std::string& key, const std::stri
 void RenderSystem::gl_load_all_shaders() {
     auto shader_root_path = shader_path("");
     const std::filesystem::path shader_directory = shader_root_path;
-    logger.info(format("Loading shaders from %s", shader_root_path.c_str()));
+    logger.info("Loading shaders from %s", shader_root_path);
     std::unordered_map<std::string, std::string> vs_programs;
     std::unordered_map<std::string, std::string> fs_programs;
 
@@ -81,7 +80,7 @@ void RenderSystem::gl_load_all_shaders() {
         if (std::filesystem::is_regular_file(entry)) {
             // Prevent loading any non-glsl files
             if (entry.path().extension() != ".glsl") {
-                logger.warn(format("Non shader file %s appears in shader directory, skipping", entry.path().c_str()));
+                logger.warn("Non shader file %s appears in shader directory, skipping", entry.path().string());
                 continue;
             }
 
@@ -92,7 +91,7 @@ void RenderSystem::gl_load_all_shaders() {
 
             // Prevent loading any non vertex / fragment shaders
             if (!(shader_type == ".vs" || shader_type == ".fs")) {
-                logger.warn(format("Unknown shader type for file %s, skipping", entry.path().c_str()));
+                logger.warn("Unknown shader type for file %s, skipping", entry.path().string());
                 continue;
             }
 
@@ -114,23 +113,23 @@ void RenderSystem::gl_load_all_shaders() {
     for (const auto& [key, program] : vs_programs) {
         if (fs_programs.find(key) == fs_programs.end()) {
             logger.warn(
-                format("%s.vs.glsl cannot find corresponding fragment shader, "
-                       "skipping",
-                       key.c_str()));
+                "%s.vs.glsl cannot find corresponding fragment shader, "
+                "skipping",
+                key);
             continue;
         }
         // Linkable
         gl_load_shader(key, program, fs_programs[key]);
-        logger.debug(format("Successfully loaded shaders %s.vs.glsl, %s.fs.glsl", key.c_str(), key.c_str()));
+        logger.debug("Successfully loaded shaders %s.vs.glsl, %s.fs.glsl", key, key);
         fs_programs.erase(key);
     }
 
     for (const auto& [key, _] : fs_programs) {
         logger.warn(
-            format("%s.fs.glsl cannot find corresponding vertex shader, "
-                   "skipping",
-                   key.c_str()));
+            "%s.fs.glsl cannot find corresponding vertex shader, "
+            "skipping",
+            key);
     }
 
-    logger.info(format("Loaded %d shader(s) from %s", shaders.size(), shader_root_path.c_str()));
+    logger.info("Loaded %d shader(s) from %s", shaders.size(), shader_root_path);
 }

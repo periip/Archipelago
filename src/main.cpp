@@ -17,12 +17,12 @@ int main() {
     logger.info("Logger initialized");
     logger.trace("Trace shouldn't be printed with default logging level");
 
-    logger.info("Hello " + std::to_string(registry.items.size()));
+    logger.info("Hello %d", registry.items.size());
 
     Config config(config_path("core.json"));
     logger.info(config.to_json().dump(4));
-    logger.info("Version: " + config.get<std::string>("version"));
-    logger.info(format("test.value1: %d", config.get<int>("test", "value1")));
+    logger.info("Version: %s", config.get<std::string>("version"));
+    logger.info("test.value1: %d", config.get<int>("test", "value1"));
     logger.info("No key: " + config.get_optional<std::string>("nokey").value_or("default"));
 
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);

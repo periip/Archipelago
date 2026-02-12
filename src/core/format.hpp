@@ -36,5 +36,5 @@ inline std::string format(const std::string& format, const Args&... args) {
     auto size = static_cast<size_t>(size_s);
     std::unique_ptr<char[]> buf(new char[size]);
     std::snprintf(buf.get(), size, format.c_str(), format_forward(args)...);
-    return std::string(buf.get(), buf.get() + size - 1);
+    return {buf.get(), buf.get() + size - 1};
 }

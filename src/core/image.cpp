@@ -6,9 +6,6 @@
 #include <string>
 #include <utility>
 
-#include "core/common.hpp"
-#include "core/format.hpp"
-
 Logger Image::logger("ImageLoader", LoggerCategory::Render);
 
 int Image::get_offset(int w, int h) {
@@ -22,12 +19,11 @@ Image::Image(std::string a_file_path, bool flip_vertically) : file_path(std::mov
     data = std::unique_ptr<stbi_uc>(stbi_load(file_path.c_str(), &width, &height, &channels, 4));
 
     if (data == nullptr) {
-        logger.fatal("Cannot load image from path " + file_path);
+        logger.fatal("Cannot load image from path %s", file_path);
         assert(false);
     }
 
-    logger.debug("Loaded image from path " + file_path + " (width: " + std::to_string(width) +
-                 ", height: " + std::to_string(height) + ", channels: " + std::to_string(channels) + ")");
+    logger.debug("Loaded image from path %s (width: %d, height: %d, channels: %d)", file_path, width, height, channels);
     stbi_set_flip_vertically_on_load(false);
 }
 
@@ -37,7 +33,7 @@ Image::~Image() = default;
 
 vec4 Image::get_pixel(int w, int h) {
     if (!(0 <= w && w < width && 0 <= h && h < height)) {
-        logger.fatal(format("Pixel location out of bound (expect under (%d, %d), got (%d %d))", width, height, w, h));
+        logger.fatal("Pixel location out of bound (expect under (%d, %d), got (%d %d))", width, height, w, h);
         assert(false);
     }
 

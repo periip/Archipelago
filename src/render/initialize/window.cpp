@@ -7,7 +7,7 @@ namespace {
 Logger logger("GLFW", LoggerCategory::Render);
 
 void glfw_err_cb(int error, const char* desc) {
-    logger.error(format("%d: %s", error, desc));
+    logger.error("%d: %s", error, desc);
 }
 }  // namespace
 
