@@ -175,7 +175,7 @@ elseif (IS_OS_WINDOWS)
         foreach (MINGW_RUNTIME_DLL IN LISTS MINGW_RUNTIME_DLLS)
             set(MINGW_RUNTIME_DLL_PATH "${MINGW_BIN_DIR}/${MINGW_RUNTIME_DLL}")
             if (EXISTS "${MINGW_RUNTIME_DLL_PATH}")
-                add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD!!/
+                add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
                         COMMAND ${CMAKE_COMMAND} -E copy_if_different
                         "${MINGW_RUNTIME_DLL_PATH}"
                         "$<TARGET_FILE_DIR:${PROJECT_NAME}>/${MINGW_RUNTIME_DLL}")
