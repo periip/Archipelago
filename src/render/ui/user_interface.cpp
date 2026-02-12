@@ -20,8 +20,8 @@ void UserInterface::initialize(GLFWwindow* window) {
 
     // Create ImGui context
     IMGUI_CHECKVERSION();
-    ImGui::CreateContext();  // Creates the main ImGui context (required before
-                             // any ImGui calls!)
+    ImGui::CreateContext();        // Creates the main ImGui context (required before
+                                   // any ImGui calls!)
     ImGuiIO& io = ImGui::GetIO();  // Not using it yet, but good to have it
 
     // Scale everything by a number (makes the font bigger)
@@ -31,8 +31,7 @@ void UserInterface::initialize(GLFWwindow* window) {
     ImGui::StyleColorsDark();  // using dark theme? <- can change later
 
     // Setup Platform/Renderer backends
-    ImGui_ImplGlfw_InitForOpenGL(
-        window, true);  // Connects ImGui to GLFW window, true: install GLFW
+    ImGui_ImplGlfw_InitForOpenGL(window, true);  // Connects ImGui to GLFW window, true: install GLFW
     // callbacks (ImGui will receive keyboard/mouse input)
     ImGui_ImplOpenGL3_Init("#version 330");
 
@@ -78,7 +77,7 @@ void UserInterface::render() {
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
 
-    // TODO UI: add UI windows here
+    // TODO(jeanette): UI: add UI windows here
     if (show_inventory_window) {
         inventory_window.draw(show_inventory_window);
     }
@@ -94,7 +93,7 @@ void UserInterface::render() {
 }
 
 // ImGui keyboard handler
-void UserInterface::on_key(int key, int scancode, int action, int mods) {
+void UserInterface::on_key(int key, int /*scancode*/, int action, int /*mods*/) {
     // Only respond to key press (not release or repeat)
     if (action != GLFW_PRESS) {
         return;
@@ -104,16 +103,14 @@ void UserInterface::on_key(int key, int scancode, int action, int mods) {
         case GLFW_KEY_Q:  // "Q" for inventory
             // if closed, open; if opened, close
             show_inventory_window = !show_inventory_window;
-            logger.info(format("Inventory window %s",
-                               show_inventory_window ? "opened" : "closed"));
+            logger.info(format("Inventory window %s", show_inventory_window ? "opened" : "closed"));
             break;
 
         case GLFW_KEY_C:  // "C" for crafting menu
 
             // if closed, open; if opened, close
             show_crafting_window = !show_crafting_window;
-            logger.info(format("Crafting window %s",
-                               show_crafting_window ? "opened" : "closed"));
+            logger.info(format("Crafting window %s", show_crafting_window ? "opened" : "closed"));
             break;
 
         default:

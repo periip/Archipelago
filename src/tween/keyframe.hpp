@@ -23,22 +23,19 @@ struct Keyframe {
     // Blending function
     EasingFunction* func;
 
-    Keyframe(float time = 0.f, vec3 position = vec3(0.f),
-             vec2 scale = vec2(1.f), vec3 rotation = vec3(0.f),
-             vec4 color = vec4(1.f, 1.f, 1.f, 1.f),
-             EasingFunction* func = &EasingFunctions::linear)
-        : time(time),
-          position(position),
-          scale(scale),
-          rotation(rotation),
-          color(color),
-          func(func) {}
+    Keyframe(float time = 0.f, vec3 position = vec3(0.f), vec2 scale = vec2(1.f), vec3 rotation = vec3(0.f),
+             vec4 color = vec4(1.f, 1.f, 1.f, 1.f), EasingFunction* func = &EasingFunctions::linear) :
+        time(time),
+        position(position),
+        scale(scale),
+        rotation(rotation),
+        color(color),
+        func(func) {}
 
     operator std::string() const {
         return format(
             "[Keyframe[time=%.f, position=(%f, %f, %f), scale=(%f, %f), "
             "rotation=%f, color=(%f, %f, %f, %f)]]",
-            time, position.x, position.y, position.z, scale.x, scale.y,
-            rotation.z, color.r, color.g, color.b, color.a);
+            time, position.x, position.y, position.z, scale.x, scale.y, rotation.z, color.r, color.g, color.b, color.a);
     }
 };

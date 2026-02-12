@@ -20,13 +20,11 @@ enum class LoggerCategory : std::uint32_t {
 };
 
 constexpr LoggerCategory operator|(LoggerCategory lhs, LoggerCategory rhs) {
-    return static_cast<LoggerCategory>(static_cast<std::uint32_t>(lhs) |
-                                       static_cast<std::uint32_t>(rhs));
+    return static_cast<LoggerCategory>(static_cast<std::uint32_t>(lhs) | static_cast<std::uint32_t>(rhs));
 }
 
 constexpr LoggerCategory operator&(LoggerCategory lhs, LoggerCategory rhs) {
-    return static_cast<LoggerCategory>(static_cast<std::uint32_t>(lhs) &
-                                       static_cast<std::uint32_t>(rhs));
+    return static_cast<LoggerCategory>(static_cast<std::uint32_t>(lhs) & static_cast<std::uint32_t>(rhs));
 }
 
 inline LoggerCategory& operator|=(LoggerCategory& lhs, LoggerCategory rhs) {
@@ -48,28 +46,22 @@ class Logger {
 
     static LoggerCategory active_categories;
 
-    void log(const std::string& msg,
-             LoggerLevel message_log_level = LoggerLevel::Info);
+    void log(const std::string& msg, LoggerLevel message_log_level = LoggerLevel::Info);
 
-    static LoggerCategory set_active_categories(
-        std::initializer_list<LoggerCategory> categories);
+    static LoggerCategory set_active_categories(std::initializer_list<LoggerCategory> categories);
 
 public:
-    Logger()
-        : logging_level(LoggerLevel::Debug),
-          logging_category(LoggerCategory::Core),
-          logger_name("default") {}
+    Logger() : logging_level(LoggerLevel::Debug), logging_category(LoggerCategory::Core), logger_name("default") {}
 
     Logger(const std::string& logger_name, LoggerCategory logger_category,
-           LoggerLevel logger_level = LoggerLevel::Debug)
-        : logging_level(logger_level),
-          logging_category(logger_category),
-          logger_name(logger_name) {}
+           LoggerLevel logger_level = LoggerLevel::Debug) :
+        logging_level(logger_level),
+        logging_category(logger_category),
+        logger_name(logger_name) {}
 
     static std::string logger_level_to_string(LoggerLevel logger_level);
 
-    static std::string logger_category_to_string(
-        LoggerCategory logger_category);
+    static std::string logger_category_to_string(LoggerCategory logger_category);
 
     template <typename... Categories>
     static LoggerCategory set_active_categories(Categories... categories) {

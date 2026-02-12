@@ -11,12 +11,11 @@ class UserInterface final : Singleton<UserInterface> {
     InventoryWindow inventory_window;
 
     // ImGui state
-    bool show_inventory_window =
-        false;  // Tracks if the inventory window should be
-                // displayed (toggled by "I" key)
-    bool show_crafting_window = false;  // Tracks if the crafting window should
-                                        // be displayed (toggled by "C" key)
-    int key_listener_id = -1;           // event listener id
+    bool show_inventory_window = false;  // Tracks if the inventory window should be
+                                         // displayed (toggled by "I" key)
+    bool show_crafting_window = false;   // Tracks if the crafting window should
+                                         // be displayed (toggled by "C" key)
+    int key_listener_id = -1;            // event listener id
 
 public:
     Logger logger;

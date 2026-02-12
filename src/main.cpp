@@ -23,8 +23,7 @@ int main() {
     logger.info(config.to_json().dump(4));
     logger.info("Version: " + config.get<std::string>("version"));
     logger.info(format("test.value1: %d", config.get<int>("test", "value1")));
-    logger.info("No key: " +
-                config.get_optional<std::string>("nokey").value_or("default"));
+    logger.info("No key: " + config.get_optional<std::string>("nokey").value_or("default"));
 
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
     RenderSystem::get_instance()->initialize();
@@ -48,11 +47,8 @@ int main() {
 
         auto nt = std::chrono::high_resolution_clock::now();  // current frame
                                                               // timestamp
-        float elapsed_ms =
-            (float)(std::chrono::duration_cast<std::chrono::microseconds>(nt -
-                                                                          pt))
-                .count() /
-            1000.f;
+        const float elapsed_ms =
+            static_cast<float>((std::chrono::duration_cast<std::chrono::microseconds>(nt - pt)).count()) / 1000.f;
         // logger.info("Elapsed time: " + std::to_string(elapsed_ms));
         WorldSystem::get_instance()->step(elapsed_ms);
         pt = nt;

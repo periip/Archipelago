@@ -1,7 +1,10 @@
 #include "creatures_system.hpp"
+
+namespace {
 static Logger logger;
-Logger Creature_Systems::logger("Creature System: Spawn",
-                                LoggerCategory::System);
+}  // namespace
+
+Logger Creature_Systems::logger("Creature System: Spawn", LoggerCategory::System);
 
 void Creature_Systems::spawn_creatures(float elapsed_ms) {
     spawn_countdown -= elapsed_ms;
@@ -12,22 +15,19 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
 
         auto entity = Entity();
 
-        Creature &creature = registry.creatures.emplace(entity);
+        Creature& creature = registry.creatures.emplace(entity);
 
-        vec2 spawn_point = Map::get_instance()->get_random_valid_position();
+        const vec2 spawn_point = Map::get_instance()->get_random_valid_position();
 
-        auto &motion = registry.motions.emplace(entity);
+        auto& motion = registry.motions.emplace(entity);
         motion.angle = 0.f;
         motion.velocity = {0, 0};
-        logger.info("Spawning at: (" + std::to_string(spawn_point.x) + ", " +
-                    std::to_string(spawn_point.y) + ")");
+        logger.info("Spawning at: (" + std::to_string(spawn_point.x) + ", " + std::to_string(spawn_point.y) + ")");
         motion.position = spawn_point;
 
         // all of these are placeholder values, in M2 will hvae multiple
         // creatures, will need to make a libaray of them
-        creature.health = 10;
         creature.speed = 4.0f;
-        creature.damage = 5;
 
         creature.detection_radius = 24.0f;
         creature.attack_radius = 3.0f;
@@ -35,10 +35,9 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
 
         creature.state = CreatureState::WANDERING;
 
-        registry.textures.emplace(
-            entity, RenderSystem::get_instance()->query_texture("floater_3"));
+        registry.textures.emplace(entity, RenderSystem::get_instance()->query_texture("floater_3"));
         registry.aabbs.emplace(entity);
 
-        registry.deadlys.emplace(entity);
+        registry.deadlys.insert(entity, {1});
     }
 }

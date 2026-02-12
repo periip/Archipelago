@@ -7,11 +7,9 @@ Map::Map() : map_image(texture_path("island.png"), true) {}
 
 void Map::initialize() {
     logger = Logger("Map", LoggerCategory::Core);
-    const auto& map_texture =
-        RenderSystem::get_instance()->query_texture("island");
+    const auto& map_texture = RenderSystem::get_instance()->query_texture("island");
     raw_map_glid = map_texture.get_id();
-    textured_map_glid =
-        RenderSystem::get_instance()->pre_render_map(map_texture);
+    textured_map_glid = RenderSystem::get_instance()->pre_render_map(map_texture);
 
     // Use data directly for cache coherent
     auto data = map_image.get_raw_data();
@@ -19,42 +17,40 @@ void Map::initialize() {
     auto map_height = map_image.get_height();
     auto data_length = map_width * map_height * 4;
     for (int idx = 0; idx < data_length; idx += 4) {
-        vec3 color(data[idx], data[idx + 1], data[idx + 2]);
+        const vec3 color(data[idx], data[idx + 1], data[idx + 2]);
         Tile tile = find_tile_by_color(color);
-        tile_storage[(TileType)tile.type].push_back(
-            ivec2((idx / 4) % map_width, (idx / 4) / map_width));
+        tile_storage[static_cast<TileType>(tile.type)].emplace_back((idx / 4) % map_width, (idx / 4) / map_width);
     }
     logger.info("Map initialized successfully");
 }
 
 bool Map::is_walkable(vec2 hitbox_size, vec2 position) {
-    vec2 tl = position + vec2(-hitbox_size.x / 2.f, hitbox_size.y / 2.f);
-    vec2 tr = position + vec2(hitbox_size.x / 2.f, hitbox_size.y / 2.f);
-    vec2 bl = position + vec2(-hitbox_size.x / 2.f, -hitbox_size.y / 2.f);
-    vec2 br = position + vec2(hitbox_size.x / 2.f, -hitbox_size.y / 2.f);
+    const vec2 tl = position + vec2(-hitbox_size.x / 2.f, hitbox_size.y / 2.f);
+    const vec2 tr = position + vec2(hitbox_size.x / 2.f, hitbox_size.y / 2.f);
+    const vec2 bl = position + vec2(-hitbox_size.x / 2.f, -hitbox_size.y / 2.f);
+    const vec2 br = position + vec2(hitbox_size.x / 2.f, -hitbox_size.y / 2.f);
 
     if (!in_bounds(tl) || !in_bounds(tr) || !in_bounds(bl) || !in_bounds(br)) {
         return false;
     }
 
-    return is_boundary(tl) && is_boundary(tr) && is_boundary(bl) &&
-           is_boundary(br);
+    return is_boundary(tl) && is_boundary(tr) && is_boundary(bl) && is_boundary(br);
 }
 
 bool Map::is_boundary(vec2 position) {
-    ivec2 tile_coords((int)glm::floor(position.x), (int)glm::floor(position.y));
-    Tile tile = get_tile(tile_coords);
+    const ivec2 tile_coords(static_cast<int>(glm::floor(position.x)), static_cast<int>(glm::floor(position.y)));
+    const Tile tile = get_tile(tile_coords);
     return tile.is_walkable;
 }
 
 Tile Map::get_tile(ivec2 tile_coords) {
-    vec4 pixel = map_image.get_pixel(tile_coords.x, tile_coords.y);
+    const vec4 pixel = map_image.get_pixel(tile_coords.x, tile_coords.y);
     return find_tile_by_color(vec3(pixel.r, pixel.g, pixel.b));
 }
 
 bool Map::in_bounds(const vec2& vector) {
-    return vector.x >= 0 && vector.x < map_image.get_width() && vector.y >= 0 &&
-           vector.y < map_image.get_height();
+    return vector.x >= 0 && vector.x < static_cast<float>(map_image.get_width()) && vector.y >= 0 &&
+           vector.y < static_cast<float>(map_image.get_height());
 }
 
 Tile Map::find_tile_by_color(vec3 color) {
@@ -63,8 +59,7 @@ Tile Map::find_tile_by_color(vec3 color) {
             return tile;
         }
     }
-    logger.error(format("Tile cannot be found (received color %s)",
-                        to_string(color).c_str()));
+    logger.error(format("Tile cannot be found (received color %s)", to_string(color).c_str()));
     return tile_list[0];
 }
 
@@ -79,21 +74,21 @@ vec2 Map::get_random_valid_position() {
     // try 25 times to find a place to walk to avoid posibilty of trying to look
     // forever
 
-    int width = map_image.get_width();
-    int height = map_image.get_height();
+    const auto width = static_cast<float>(map_image.get_width());
+    const auto height = static_cast<float>(map_image.get_height());
     for (int i = 0; i < 25; i++) {
-        int x = Randomizer::get_random_int(0, width - 1);
-        int y = Randomizer::get_random_int(0, height - 1);
+        const float x = Randomizer::get_random_float(0, width - 1);
+        const float y = Randomizer::get_random_float(0, height - 1);
 
         if (x < 0 || x >= width || y < 0 || y >= height) {
             continue;
         };
 
-        ivec2 tile_coords((int)glm::floor(x), (int)glm::floor(y));
-        Tile t = get_tile(tile_coords);
+        const ivec2 tile_coords(static_cast<int>(glm::floor(x)), static_cast<int>(glm::floor(y)));
+        const Tile t = get_tile(tile_coords);
 
         if (t.is_walkable) {
-            return vec2(x + 0.5f, y + 0.5f);
+            return {x + 0.5f, y + 0.5f};
         }
     }
     return {width * 0.5f, height * 0.5f};

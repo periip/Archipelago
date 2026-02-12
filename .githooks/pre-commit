@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+if ! command -v git-clang-format >/dev/null 2>&1; then
+  echo "pre-commit: git-clang-format is required but was not found in PATH." >&2
+  echo "Install LLVM/clang tools and ensure git-clang-format is available." >&2
+  exit 1
+fi
+
+git clang-format --staged --style=file

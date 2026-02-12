@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.6)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # set the project name
 project(Archipelago LANGUAGES C CXX)
@@ -40,6 +41,24 @@ endif ()
 # add the executable
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 target_include_directories(${PROJECT_NAME} PUBLIC src/)
+
+# clang-tidy (portable)
+option(ENABLE_CLANG_TIDY "Run clang-tidy during build" OFF)
+if (ENABLE_CLANG_TIDY)
+    find_program(CLANG_TIDY_EXE NAMES clang-tidy clang-tidy-17 clang-tidy-16)
+    if (CLANG_TIDY_EXE)
+        set(CLANG_TIDY_COMMAND
+                "${CLANG_TIDY_EXE}"
+                "--extra-arg=-std=c++17"
+        )
+        set_target_properties(${PROJECT_NAME} PROPERTIES CXX_CLANG_TIDY "${CLANG_TIDY_COMMAND}")
+    else ()
+        message(WARNING "clang-tidy requested but not found. Disable with -DENABLE_CLANG_TIDY=OFF")
+    endif ()
+endif ()
+
+option(ENABLE_WERROR "Treat warnings as errors" ON)
+
 
 # Added this so policy CMP0065 doesn't scream
 set_target_properties(${PROJECT_NAME} PROPERTIES ENABLE_EXPORTS 0)
@@ -100,7 +119,13 @@ if (IS_OS_LINUX OR IS_OS_MAC)
     endif ()
 
     # Increase warning level
-    target_compile_options(${PROJECT_NAME} PUBLIC "-Wall")
+    target_compile_options(${PROJECT_NAME} PUBLIC
+            -Wall
+            -Wextra
+    )
+    if (ENABLE_WERROR)
+        target_compile_options(${PROJECT_NAME} PUBLIC -Werror)
+    endif ()
 elseif (IS_OS_WINDOWS)
     # https://stackoverflow.com/questions/17126860/cmake-link-precompiled-library-depending-on-os-and-architecture
     set(GLFW_FOUND TRUE)
@@ -136,20 +161,48 @@ elseif (IS_OS_WINDOWS)
             "${SDLMIXER_DLL}"
             "$<TARGET_FILE_DIR:${PROJECT_NAME}>/SDL2_mixer.dll")
 
+    if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        # Copy MinGW runtime DLLs beside the exe to avoid missing libs errors.
+        get_filename_component(MINGW_BIN_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
+        set(MINGW_RUNTIME_DLLS
+                "libstdc++-6.dll"
+                "libwinpthread-1.dll"
+                "libpthread-1.dll"
+                "libgcc_s_seh-1.dll"
+                "libgcc_s_dw2-1.dll"
+        )
+
+        foreach (MINGW_RUNTIME_DLL IN LISTS MINGW_RUNTIME_DLLS)
+            set(MINGW_RUNTIME_DLL_PATH "${MINGW_BIN_DIR}/${MINGW_RUNTIME_DLL}")
+            if (EXISTS "${MINGW_RUNTIME_DLL_PATH}")
+                add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+                        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${MINGW_RUNTIME_DLL_PATH}"
+                        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/${MINGW_RUNTIME_DLL}")
+            endif ()
+        endforeach ()
+    endif ()
+
     # increase warning level from default 3 to 4
     add_compile_options(/w4)
 
-    # turn warning "not all control paths return a value" into an error
-    add_compile_options(/we4715)
+    if (ENABLE_WERROR)
+        add_compile_options(/wx)
+
+        # turn warning "not all control paths return a value" into an error
+        add_compile_options(/we4715)
+    endif ()
 
     # use sane exception handling, rather than trying to catch segfaults and allowing resource
     # leaks and UB. Yup... See "Default exception handling behavior" at
     # https://docs.microsoft.com/en-us/cpp/build/reference/eh-exception-handling-model?view=vs-2019
     add_compile_options(/EHsc)
 
-    # turn warning C4239 (non-standard extension that allows temporaries to be bound to
-    # non-const references, yay microsoft) into an error
-    add_compile_options(/we4239)
+    if (ENABLE_WERROR)
+        # turn warning C4239 (non-standard extension that allows temporaries to be bound to
+        # non-const references, yay microsoft) into an error
+        add_compile_options(/we4239)
+    endif ()
 endif ()
 
 # if we can't find the include and lib, then report error and quit.
