@@ -77,27 +77,3 @@ void Logger::log(const std::string& msg, LoggerLevel message_log_level) {
     std::cerr << buffer << " [" << logger_level_to_string(message_log_level) << " ("
               << logger_category_to_string(this->logging_category) << ")] " << logger_name << ": " << msg << "\n";
 }
-
-void Logger::trace(const std::string& msg) {
-    log(msg, LoggerLevel::Trace);
-}
-
-void Logger::debug(const std::string& msg) {
-    log(msg, LoggerLevel::Debug);
-}
-
-void Logger::info(const std::string& msg) {
-    log(msg, LoggerLevel::Info);
-}
-
-void Logger::warn(const std::string& msg) {
-    log(msg, LoggerLevel::Warn);
-}
-
-void Logger::error(const std::string& msg) {
-    log(msg, LoggerLevel::Error);
-}
-
-void Logger::fatal(const std::string& msg) {
-    log(msg, LoggerLevel::Fatal);
-}
