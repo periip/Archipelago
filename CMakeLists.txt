@@ -98,6 +98,11 @@ if (IS_OS_LINUX OR IS_OS_MAC)
         find_library(CF_LIBRARY CoreFoundation)
         target_link_libraries(${PROJECT_NAME} PUBLIC ${COCOA_LIBRARY} ${CF_LIBRARY})
     endif ()
+
+    # Increase warning level
+    set_source_files_properties(${SOURCE_FILES} PROPERTIES
+        COMPILE_OPTIONS "-Wall"
+    )
 elseif (IS_OS_WINDOWS)
     # https://stackoverflow.com/questions/17126860/cmake-link-precompiled-library-depending-on-os-and-architecture
     set(GLFW_FOUND TRUE)
@@ -132,6 +137,21 @@ elseif (IS_OS_WINDOWS)
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${SDLMIXER_DLL}"
             "$<TARGET_FILE_DIR:${PROJECT_NAME}>/SDL2_mixer.dll")
+
+    # increase warning level from default 3 to 4
+    add_compile_options(/w4)
+
+    # turn warning "not all control paths return a value" into an error
+    add_compile_options(/we4715)
+
+    # use sane exception handling, rather than trying to catch segfaults and allowing resource
+    # leaks and UB. Yup... See "Default exception handling behavior" at
+    # https://docs.microsoft.com/en-us/cpp/build/reference/eh-exception-handling-model?view=vs-2019
+    add_compile_options(/EHsc)
+
+    # turn warning C4239 (non-standard extension that allows temporaries to be bound to
+    # non-const references, yay microsoft) into an error
+    add_compile_options(/we4239)
 endif ()
 
 # if we can't find the include and lib, then report error and quit.
