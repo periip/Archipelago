@@ -75,8 +75,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param vs
      * @param fs
      */
-    void gl_load_shader(const std::string& key, const std::string& vs,
-                        const std::string& fs);
+    void gl_load_shader(const std::string& key, const std::string& vs, const std::string& fs);
     /**
      * @brief Loads all shaders to OpenGL.
      *
@@ -98,9 +97,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param ibo_id
      */
     template <class T>
-    void gl_initialize_vertices(const std::string& type, std::vector<T>& vbo,
-                                std::vector<uint16_t>& ibo, GLuint* vbo_id,
-                                GLuint* ibo_id);
+    void gl_initialize_vertices(const std::string& type, std::vector<T>& vbo, std::vector<uint16_t>& ibo,
+                                GLuint* vbo_id, GLuint* ibo_id);
     /**
      * @brief Initialize the quads and triangles for rendering sprites and
      * screens.
@@ -120,8 +118,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param buffer_id
      */
     template <class T>
-    void gl_bind_buffer(GLuint buffer_type, const std::vector<T>& buffer,
-                        GLuint* buffer_id);
+    void gl_bind_buffer(GLuint buffer_type, const std::vector<T>& buffer, GLuint* buffer_id);
     /**
      * @brief Create frame and render buffers for rendering. Implementation
      * sort-of referenced from A1 and
@@ -149,9 +146,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param view_matrix
      * @param projection_matrix
      */
-    void render_sprite(const Texture& texture, const Transform& transform,
-                       const mat4& view_matrix, const mat4& projection_matrix,
-                       const Keyframe& keyframe = Keyframe());
+    void render_sprite(const Texture& texture, const Transform& transform, const mat4& view_matrix,
+                       const mat4& projection_matrix, const Keyframe& keyframe = Keyframe());
     /**
      * @brief Render all textures to their corresponding layers (frame buffers)
      *
@@ -169,6 +165,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
     void draw();
 
 public:
+    using GameSystem<RenderSystem>::initialize;
+
     /**
      * @brief Initialize the Render System with a config (default loads
      * configs/render.json).

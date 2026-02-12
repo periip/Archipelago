@@ -1,7 +1,5 @@
 #pragma once
 
-#include "common.hpp"
-
 class Texture {
     vec2 size;
     GLuint glid;
@@ -9,15 +7,12 @@ class Texture {
 public:
     Texture() : size(0, 0), glid(-1) {}
 
-    Texture(Image& image, int unit_pixel, int min_filter, int mag_filter,
-            int wrap_s, int wrap_t) {
-        size = {(float)image.get_width() / (float)unit_pixel,
-                (float)image.get_height() / (float)unit_pixel};
+    Texture(Image& image, int unit_pixel, int min_filter, int mag_filter, int wrap_s, int wrap_t) {
+        size = {(float)image.get_width() / (float)unit_pixel, (float)image.get_height() / (float)unit_pixel};
         glGenTextures(1, &glid);
         glBindTexture(GL_TEXTURE_2D, glid);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, image.get_width(),
-                     image.get_height(), 0, GL_RGBA, GL_UNSIGNED_BYTE,
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, image.get_width(), image.get_height(), 0, GL_RGBA, GL_UNSIGNED_BYTE,
                      image.get_raw_data());
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap_s);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap_t);

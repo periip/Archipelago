@@ -8,8 +8,7 @@
 using json = nlohmann::json;
 
 inline void to_json(json& j, const Transform& t) {
-    j = json{
-        {"position", t.position}, {"scale", t.scale}, {"rotation", t.rotation}};
+    j = json{{"position", t.position}, {"scale", t.scale}, {"rotation", t.rotation}};
 }
 
 inline void from_json(const json& j, Transform& t) {

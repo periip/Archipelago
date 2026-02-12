@@ -2,11 +2,9 @@
 
 #include "core/common.hpp"
 #include "systems/render_system.hpp"
-#include <sstream>
 
 // Compiles vertex/fragment shaders
-inline void RenderSystem::gl_compile_shader(const std::string& key, GLuint type,
-                                            GLuint shader) {
+inline void RenderSystem::gl_compile_shader(const std::string& key, GLuint type, GLuint shader) {
     glCompileShader(shader);
     gl_has_errors();
     GLint success = GL_FALSE;
@@ -19,23 +17,20 @@ inline void RenderSystem::gl_compile_shader(const std::string& key, GLuint type,
         glDeleteShader(shader);
 
         gl_has_errors();
-        logger.fatal(format("Cannot compile %s.%s.glsl\nLog data:\n%s",
-                            key.c_str(), type == GL_VERTEX_SHADER ? "vs" : "fs",
-                            log.data()));
+        logger.fatal(format("Cannot compile %s.%s.glsl\nLog data:\n%s", key.c_str(),
+                            type == GL_VERTEX_SHADER ? "vs" : "fs", log.data()));
         assert(false);
     }
 }
 
-inline void RenderSystem::gl_load_shader(const std::string& key,
-                                         const std::string& vs,
-                                         const std::string& fs) {
+inline void RenderSystem::gl_load_shader(const std::string& key, const std::string& vs, const std::string& fs) {
     auto vs_c_str = vs.c_str();
     auto fs_c_str = fs.c_str();
-    auto vs_len = (int)vs.size();
-    auto fs_len = (int)fs.size();
-    GLuint vertex = glCreateShader(GL_VERTEX_SHADER);
+    auto vs_len = static_cast<int>(vs.size());
+    auto fs_len = static_cast<int>(fs.size());
+    const GLuint vertex = glCreateShader(GL_VERTEX_SHADER);
     glShaderSource(vertex, 1, &vs_c_str, &vs_len);
-    GLuint fragment = glCreateShader(GL_FRAGMENT_SHADER);
+    const GLuint fragment = glCreateShader(GL_FRAGMENT_SHADER);
     glShaderSource(fragment, 1, &fs_c_str, &fs_len);
     gl_has_errors();
 
@@ -45,7 +40,7 @@ inline void RenderSystem::gl_load_shader(const std::string& key,
     logger.info(format("Compiled shaders %s", key.c_str()));
 
     // Linking to a shader program
-    GLuint out_program = glCreateProgram();
+    const GLuint out_program = glCreateProgram();
     glAttachShader(out_program, vertex);
     glAttachShader(out_program, fragment);
     glLinkProgram(out_program);
@@ -61,8 +56,7 @@ inline void RenderSystem::gl_load_shader(const std::string& key,
         gl_has_errors();
 
         logger.fatal(
-            format("Cannot bind %s.vs.glsl and %s.fs.glsl\nLog data:\n%s)",
-                   key.c_str(), key.c_str(), log.data()));
+            format("Cannot bind %s.vs.glsl and %s.fs.glsl\nLog data:\n%s)", key.c_str(), key.c_str(), log.data()));
         assert(false);
     }
 
@@ -78,19 +72,16 @@ inline void RenderSystem::gl_load_shader(const std::string& key,
 
 void RenderSystem::gl_load_all_shaders() {
     auto shader_root_path = shader_path("");
-    std::filesystem::path shader_directory = shader_root_path;
+    const std::filesystem::path shader_directory = shader_root_path;
     logger.info(format("Loading shaders from %s", shader_root_path.c_str()));
     std::unordered_map<std::string, std::string> vs_programs;
     std::unordered_map<std::string, std::string> fs_programs;
 
-    for (const auto& entry :
-         std::filesystem::recursive_directory_iterator(shader_directory)) {
+    for (const auto& entry : std::filesystem::recursive_directory_iterator(shader_directory)) {
         if (std::filesystem::is_regular_file(entry)) {
             // Prevent loading any non-glsl files
             if (entry.path().extension() != ".glsl") {
-                logger.warn(format(
-                    "Non shader file %s appears in shader directory, skipping",
-                    entry.path().c_str()));
+                logger.warn(format("Non shader file %s appears in shader directory, skipping", entry.path().c_str()));
                 continue;
             }
 
@@ -99,11 +90,9 @@ void RenderSystem::gl_load_all_shaders() {
             shader_key.erase(shader_key.end() - 8, shader_key.end());
             auto shader_type = entry.path().stem().extension();
 
-            GLuint gl_shader_type;
             // Prevent loading any non vertex / fragment shaders
             if (!(shader_type == ".vs" || shader_type == ".fs")) {
-                logger.warn(format("Unknown shader type for file %s, skipping",
-                                   entry.path().c_str()));
+                logger.warn(format("Unknown shader type for file %s, skipping", entry.path().c_str()));
                 continue;
             }
 
@@ -132,9 +121,7 @@ void RenderSystem::gl_load_all_shaders() {
         }
         // Linkable
         gl_load_shader(key, program, fs_programs[key]);
-        logger.debug(
-            format("Successfully loaded shaders %s.vs.glsl, %s.fs.glsl",
-                   key.c_str(), key.c_str()));
+        logger.debug(format("Successfully loaded shaders %s.vs.glsl, %s.fs.glsl", key.c_str(), key.c_str()));
         fs_programs.erase(key);
     }
 
@@ -145,6 +132,5 @@ void RenderSystem::gl_load_all_shaders() {
                    key.c_str()));
     }
 
-    logger.info(format("Loaded %d shader(s) from %s", shaders.size(),
-                       shader_root_path.c_str()));
+    logger.info(format("Loaded %d shader(s) from %s", shaders.size(), shader_root_path.c_str()));
 }

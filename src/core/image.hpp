@@ -21,7 +21,7 @@ class Image {
 
 public:
     Image();
-    Image(const std::string& a_file_path, bool flip_vertically = false);
+    Image(std::string a_file_path, bool flip_vertically = false);
     ~Image();
     vec4 get_pixel(int w, int h);
     stbi_uc* get_raw_data();

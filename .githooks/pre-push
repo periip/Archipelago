@@ -1,0 +1,131 @@
+#!/bin/sh
+set -eu
+
+find_clang_tidy() {
+  for exe in clang-tidy clang-tidy-17 clang-tidy-16; do
+    if command -v "$exe" >/dev/null 2>&1; then
+      printf '%s\n' "$exe"
+      return 0
+    fi
+  done
+  return 1
+}
+
+resolve_base() {
+  upstream=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null || true)
+  if [ -n "$upstream" ]; then
+    git merge-base HEAD "$upstream"
+    return 0
+  fi
+
+  for ref in origin/main origin/master; do
+    if git rev-parse --verify "$ref" >/dev/null 2>&1; then
+      git merge-base HEAD "$ref"
+      return 0
+    fi
+  done
+
+  return 1
+}
+
+find_compdb_dir() {
+  if [ -f "$root/compile_commands.json" ]; then
+    printf '%s\n' "$root"
+    return 0
+  fi
+
+  for dir in "$root"/build "$root"/build-* "$root"/cmake-build-*; do
+    [ -d "$dir" ] || continue
+    if [ -f "$dir/compile_commands.json" ]; then
+      printf '%s\n' "$dir"
+      return 0
+    fi
+  done
+
+  for file in "$root"/*/compile_commands.json; do
+    [ -f "$file" ] || continue
+    dirname "$file"
+    return 0
+  done
+
+  return 1
+}
+
+uses_mingw_toolchain() {
+  compdb_file="$1/compile_commands.json"
+  [ -f "$compdb_file" ] || return 1
+
+  grep -qi "mingw" "$compdb_file" || return 1
+  grep -Eqi "(g\\+\\+|c\\+\\+|g__~1\\.exe)" "$compdb_file"
+}
+
+get_extra_args() {
+  compdb_dir="$1"
+
+  # MinGW on Windows
+  if uses_mingw_toolchain "$compdb_dir"; then
+    echo "pre-push: detected MinGW; forcing target x86_64-w64-windows-gnu" >&2
+    printf '%s\n' "--extra-arg-before=--target=x86_64-w64-windows-gnu"
+    return 0
+  fi
+
+  # macOS: clang-tidy may not find Xcode/CommandLineTools SDK headers
+  if [ "$(uname)" = "Darwin" ]; then
+    sdk_path=$(xcrun --show-sdk-path 2>/dev/null || true)
+    if [ -n "$sdk_path" ]; then
+      echo "pre-push: detected macOS; adding SDK isysroot: $sdk_path" >&2
+      printf '%s\n' "--extra-arg=-isysroot$sdk_path"
+    fi
+    return 0
+  fi
+
+  return 0
+}
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+clang_tidy=$(find_clang_tidy || true)
+if [ -z "$clang_tidy" ]; then
+  echo "pre-push: clang-tidy is required but was not found in PATH." >&2
+  exit 1
+fi
+
+compdb_dir=$(find_compdb_dir || true)
+if [ -z "$compdb_dir" ]; then
+  echo "pre-push: compile_commands.json not found." >&2
+  echo "Checked: $root/compile_commands.json, $root/build*/compile_commands.json, $root/cmake-build-*/compile_commands.json" >&2
+  echo "Example: cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON" >&2
+  exit 1
+fi
+
+extra_arg=$(get_extra_args "$compdb_dir")
+
+base=$(resolve_base || true)
+if [ -z "$base" ]; then
+  echo "pre-push: could not resolve a base branch (no upstream/origin main/master)." >&2
+  exit 1
+fi
+
+tmpfile=$(mktemp)
+trap 'rm -f "$tmpfile"' EXIT INT TERM
+
+git diff --name-only --diff-filter=ACMRTUXB "$base...HEAD" \
+  | grep -E '\.(c|cc|cpp|cxx|m|mm)$' > "$tmpfile" || true
+
+if [ ! -s "$tmpfile" ]; then
+  exit 0
+fi
+
+status=0
+while IFS= read -r file; do
+  [ -n "$file" ] || continue
+  echo "pre-push: clang-tidy $file"
+  if [ -n "$extra_arg" ]; then
+    "$clang_tidy" $extra_arg -p "$compdb_dir" "$file" || status=1
+  else
+    "$clang_tidy" -p "$compdb_dir" "$file" || status=1
+  fi
+done < "$tmpfile"
+
+exit "$status"
