@@ -8,15 +8,7 @@
 
 constexpr size_t MAX_STACK = 64;
 
-enum ItemType {
-    TWIG,
-    PEBBLE,
-    LOG,
-    SEASHELL,
-    WOODEN_AXE,
-    SHELL_SWORD,
-    MAX_ITEMS
-};
+enum ItemType { TWIG, PEBBLE, LOG, SEASHELL, WOODEN_AXE, SHELL_SWORD, MAX_ITEMS };
 
 // The item required and the quantity required
 typedef std::pair<ItemType, int> CraftingEntry;
@@ -76,7 +68,9 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "Seashell",
         true,
         false,
-        "She sells seashells by the seashore."
+        "She sells seashells by the seashore.",
+        {},
+        MAX_STACK
     };
 
     // ================ Tools =============== //

@@ -4,10 +4,10 @@
 
 // Template code from A1
 namespace {
-    Logger logger("GLFW", LoggerCategory::Render);
+Logger logger("GLFW", LoggerCategory::Render);
 
 void glfw_err_cb(int error, const char* desc) {
-    logger.error(error + ": " + std::string(desc));
+    logger.error(format("%d: %s", error, desc));
 }
 }  // namespace
 
@@ -39,9 +39,8 @@ GLFWwindow* RenderSystem::create_window() {
     glfwWindowHint(GLFW_SCALE_TO_MONITOR, GL_FALSE);  // GLFW 3.3+
 
     // Create the main window with title "Archipelago" (for rendering, keyboard, and mouse input)
-    auto window = glfwCreateWindow(config.get<int>("resolution", "width"),
-                                   config.get<int>("resolution", "height"),
-                                   "Archipelago", nullptr, nullptr); 
+    auto window = glfwCreateWindow(config.get<int>("resolution", "width"), config.get<int>("resolution", "height"),
+                                   "Archipelago", nullptr, nullptr);
     if (window == nullptr) {
         logger.fatal("Failed to create GLFW window");
         return nullptr;
@@ -51,21 +50,18 @@ GLFWwindow* RenderSystem::create_window() {
     // Input is handled using GLFW, for more info see
     // http://www.glfw.org/docs/latest/input_guide.html
     glfwSetWindowUserPointer(window, this);
-    auto key_redirect = [](GLFWwindow* wnd, int key, int scancode, int action,
-                           int mods) {
+    auto key_redirect = [](GLFWwindow* /*wnd*/, int key, int scancode, int action, int mods) {
         on_key_pressed.dispatch(key, scancode, action, mods);
     };
-    auto cursor_pos_redirect = [](GLFWwindow* wnd, double x, double y) {
-        on_mouse_move.dispatch(x, y);
-    };
-    auto mouse_button_pressed_redirect = [](GLFWwindow* wnd, int button,
-                                            int action, int mods) {
+    auto cursor_pos_redirect = [](GLFWwindow* /*wnd*/, double x, double y) { on_mouse_move.dispatch(x, y); };
+    auto mouse_button_pressed_redirect = [](GLFWwindow* /*wnd*/, int button, int action, int mods) {
         on_mouse_button.dispatch(button, action, mods);
     };
 
     glfwSetKeyCallback(window, key_redirect);
     glfwSetCursorPosCallback(window, cursor_pos_redirect);
     glfwSetMouseButtonCallback(window, mouse_button_pressed_redirect);
+    glfwSwapInterval(0);  // Disable vsync
     logger.info("Created OpenGL window");
     return window;
 }

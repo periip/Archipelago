@@ -12,8 +12,11 @@ float WorldSystem::time_scale = 1.0f;
 
 Logger WorldSystem::logger("WorldSystem", LoggerCategory::System);
 std::vector<BaseSystem*> WorldSystem::systems = {};
-Creature_Systems creatures;
-WorldTimeSystem world_time_system;
+
+namespace {
+static Creature_Systems creatures;
+static WorldTimeSystem world_time_system;
+}  // namespace
 
 void WorldSystem::initialize(float a_physical_time, float a_scale) {
     // Initialize the physical time and time scale
@@ -42,18 +45,15 @@ void WorldSystem::step(float dt) {
 
 void WorldSystem::register_system(BaseSystem* system) {
     if (std::find(systems.begin(), systems.end(), system) != systems.end()) {
-        logger.warn("System " + system->get_system_name() +
-                    " is already registered in WorldSystem");
+        logger.warn("System " + system->get_system_name() + " is already registered in WorldSystem");
         return;
     }
 
     // Use O(n) insertion to keep the systems sorted by priority (intentional
     // due to limited amount of systems)
-    auto insert_position =
-        std::upper_bound(systems.begin(), systems.end(), system,
-                         [](const BaseSystem* a, const BaseSystem* b) {
-                             return a->get_priority() > b->get_priority();
-                         });
+    auto insert_position = std::upper_bound(
+        systems.begin(), systems.end(), system,
+        [](const BaseSystem* a, const BaseSystem* b) { return a->get_priority() > b->get_priority(); });
     systems.insert(insert_position, system);
 }
 

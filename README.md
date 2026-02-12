@@ -1,5 +1,7 @@
 # Team07
+
 ## Proposal
+
 [Link to proposal](doc/proposal.pdf)
 
 ## Game
@@ -8,67 +10,195 @@ Team Name: High Seas
 
 Game Name: Archipelago
 
-| Team Members  |  
-| ------------- | 
-| Perry Huang (`puree32`)   |
-| Gurmandeep Bal (`gurman04`) |
+| Team Members                 |  
+|------------------------------| 
+| Perry Huang (`puree32`)      |
+| Gurmandeep Bal (`gurman04`)  |
 | Yik Fung Cheung (`yfcheung`) |
-| Blake Tian (`person20`) |
+| Blake Tian (`person20`)      |
 | Peyton Belchetz (`belchetz`) |
-| Jeanette Hu (`hu0622`) |
+| Jeanette Hu (`hu0622`)       |
 
 ### Concept and setting
 
-Archipelago is a Survival/Exploration game which takes place in an archipelago of islands, each with a different biome. The player sets out to find out what’s contained within a chest on the island they shipwrecked on. The keys are scattered across the islands: the snow island, the jungle island, and the desert island.
+Archipelago is a Survival/Exploration game which takes place in an archipelago of islands, each with a different biome.
+The player sets out to find out what’s contained within a chest on the island they shipwrecked on. The keys are
+scattered across the islands: the snow island, the jungle island, and the desert island.
 
 ### Controls
 
-| Key  | Control |  
-| ------------- | ------------- |    
-| W  | Move up | 
-| A  | Move Left | 
-| S  | Move Down | 
-| D  | Move Right | 
-| E  | Interact | 
-| Q  | Open/Close Inventory menu| 
-| C  | Open/Close Crafting menu |
+| Key | Control                   |  
+|-----|---------------------------|    
+| W   | Move up                   | 
+| A   | Move Left                 | 
+| S   | Move Down                 | 
+| D   | Move Right                | 
+| E   | Interact                  | 
+| Q   | Open/Close Inventory menu | 
+| C   | Open/Close Crafting menu  |
 
-| Mouse  | Control |  
-| ------------- | ------------- |  
-| Left click  | Attack | 
+| Mouse      | Control |  
+|------------|---------|  
+| Left click | Attack  | 
+
+## Developer Tooling (clang-format + clang-tidy)
+
+This repo enforces local formatting and static analysis with Git hooks:
+
+- `pre-commit`: runs `git clang-format --staged --style=file`.
+- `pre-push`: runs `clang-tidy` on changed translation units (`.c/.cc/.cpp/.cxx/.m/.mm`).
+
+### 1. Install LLVM tools
+
+You need:
+
+- `clang-format`
+- `clang-tidy`
+- `git-clang-format` (required by pre-commit hook)
+
+macOS (Homebrew):
+
+```bash
+brew install llvm
+```
+
+Ubuntu/Debian:
+
+```bash
+sudo apt update
+sudo apt install clang-format clang-tidy clang-tools
+```
+
+Windows (LLVM installer):
+
+1. Install LLVM from the official installer.
+2. Make sure LLVM `bin` is on `PATH` (example: `C:\Program Files\LLVM\bin`).
+
+### 2. Add LLVM to PATH
+
+Verify:
+
+```bash
+clang-format --version
+clang-tidy --version
+git clang-format --help
+```
+
+### 3. Generate compile_commands.json
+
+`clang-tidy` needs `compile_commands.json`.
+
+From repo root:
+
+```bash
+cmake CMakeLists.txt
+```
+
+### 4. Enable hooks (one-time)
+
+From repo root:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+This enables:
+
+- `.githooks/pre-commit`
+- `.githooks/pre-push`
+
+### 5. Windows and Linux behavior
+
+- Linux: hooks run directly with `/bin/sh`.
+- Windows: hooks run through Git for Windows shell. Use Git Bash (or a Git-enabled terminal) for commits/pushes.
+
+### 6. Manual commands (same checks as hooks)
+
+Run format on staged changes:
+
+```bash
+git clang-format --staged --style=file
+```
+
+Run tidy on a file:
+
+```bash
+clang-tidy -p <build_dir> src/main.cpp
+```
+
+Fix tidy on all files in src (warning takes long):
+
+```bash
+# Linux
+git ls-files src | grep -E '\.(c|cc|cpp|cxx|m|mm)$' | xargs -n 1 clang-tidy -p build -fix
+# Windows
+git ls-files src | Where-Object { $_ -match '\.(c|cc|cpp|cxx|m|mm)$' } | ForEach-Object { clang-tidy $_ -p build -fix }
+```
+
+Run format on all files in src:
+
+```bash
+# Linux
+git ls-files src | grep -E '\.(c|cc|cpp|cxx|m|mm|h|hh|hpp|hxx)$' | xargs clang-format -i --style=file
+# Windows
+git ls-files src | Where-Object { $_ -match '\.(c|cc|cpp|cxx|m|mm)$' } | ForEach-Object { clang-format -i --style=file }
+```
+
+Notes:
+
+- `pre-push` requires `compile_commands.json` in the root folder
+- Header-only changes do not directly invoke clang-tidy because it runs on translation units.
 
 ## Milestone 1
 
 ### Milestone Goals
+
 #### Exploration on Prototype Main Island
+
 - Players can explore on the island, move around by WASD, and collect resources by pressing E.
+
 #### Crafting
-- The resources players collected can be crafted into tools inside the crafting menu window (open by pressing C), which help them explore the island further.
+
+- The resources players collected can be crafted into tools inside the crafting menu window (open by pressing C), which
+  help them explore the island further.
+
 #### Time System
-- There is a time system which performs a day-night cycle, showing player whether they are in the middle of the day or at night.
+
+- There is a time system which performs a day-night cycle, showing player whether they are in the middle of the day or
+  at night.
+
 #### Fighting Mobs
+
 - Mobs will chase the player. If player has crafted a sword, they can attack enemies and kill them.
 - Note: we haven't implemented collisions of mobs so they can go through trees and player.
 
 ### Milestone Required Elements
+
 #### Textured Geometry
+
 - Rendered twigs, rocks and trees with sprites.
 - Rendered a movable player sprite.
 
-
 #### 2D Transformation
-- The player **position, rotation and scale** is passed to the render system and the system will craft a model matrix based on these information.
+
+- The player **position, rotation and scale** is passed to the render system and the system will craft a model matrix
+  based on these information.
 - A tween animation utilizes 2D transformation, changing the position, rotate, and scale, with an interpolation formula.
 - Twigs are spawned in random rotation (and position).
 
-
 #### Key-frame/state Interpolation
-- Upon collected a resource, a tween animation of the resource will move upward, scales up, and reduce opacity, which indicates that the player has picked up that resource.
-- Upon chopping down a tree, the tree falls down, and reduces opacity afterwards, indicating that the player has chopped that tree.
+
+- Upon collected a resource, a tween animation of the resource will move upward, scales up, and reduce opacity, which
+  indicates that the player has picked up that resource.
+- Upon chopping down a tree, the tree falls down, and reduces opacity afterwards, indicating that the player has chopped
+  that tree.
 
 #### -> Key-frame/state Interpolation Implementation Details:
+
 #### `Keyframe`
+
 Define a struct called `Keyframe` (under `tween/keyframe.cpp`):
+
 ```cpp
 struct Keyframe {
     float time;
@@ -85,7 +215,9 @@ struct Keyframe {
     // ... (constructor omitted)
 };
 ```
+
 There are several attributes:
+
 - `time`: denotes the time required to spend to fully reach this keyframe, in milliseconds
 - `position`: denotes the position to offset from the base position
 - `scale`: denotes the scale to multiply from the base scale
@@ -94,17 +226,26 @@ There are several attributes:
 - `func`: the easing function to transit from previous keyframe to this keyframe
 
 #### `EasingFunction`
-There is the custom type `EasingFunction` for the variable `func`, which is a `std::function<float(float)>` (a function that accepts one float parameter and returns a float). 
 
-These `EasingFunction`s accept a parameter `p`, which is the current percentage of completion in time (e.g: if the time required to reach this keyframe is 2 seconds and we have passed 1 second, then `p` equals to 0.5 (50% completed)), and return the percentage of the current keyframe that should be blended with the previous keyframe. 
+There is the custom type `EasingFunction` for the variable `func`, which is a `std::function<float(float)>` (a function
+that accepts one float parameter and returns a float).
 
-Since we are only doing linear interpolation, given `p`, the function should return `p` (because the function is lienar).
+These `EasingFunction`s accept a parameter `p`, which is the current percentage of completion in time (e.g: if the time
+required to reach this keyframe is 2 seconds and we have passed 1 second, then `p` equals to 0.5 (50% completed)), and
+return the percentage of the current keyframe that should be blended with the previous keyframe.
+
+Since we are only doing linear interpolation, given `p`, the function should return `p` (because the function is
+lienar).
+
 ```cpp
 EasingFunction linear = [](float p) -> float { return p; };
 ```
 
 #### `Tween` Component
-With the `Keyframe` struct, we can stack these keyframes together and form a chain of transitions. We store them as a `Tween` struct (`core/ecs/components.hpp`):
+
+With the `Keyframe` struct, we can stack these keyframes together and form a chain of transitions. We store them as
+a `Tween` struct (`core/ecs/components.hpp`):
+
 ```cpp
 // Tween component which all stores keyframes
 // The first keyframe defines the initial state
@@ -117,7 +258,9 @@ struct Tween {
     // ... (constructor omitted)
 };
 ```
+
 There are several attributes:
+
 - `destroy_on_complete`: destroys the entity when the tween animation is completed
 - `timer`: the current time it has passed, in milliseconds
 - `index`: the keyframe index the entity is reaching to
@@ -125,7 +268,11 @@ There are several attributes:
 - `keyframes`: the list of keyframes to transit, in choronological order.
 
 #### `TweenSystem`
-With the `Tween` component, we can attach these components to an entity, and have a system (under `systems/tween_system.cpp`) to iterate through all the entities with that component and update the interpolation state.
+
+With the `Tween` component, we can attach these components to an entity, and have a system (
+under `systems/tween_system.cpp`) to iterate through all the entities with that component and update the interpolation
+state.
+
 ```cpp
 void TweenSystem::step(float dt) {
     auto& entities = registry.tweens.entities;
@@ -138,6 +285,7 @@ void TweenSystem::step(float dt) {
 ```
 
 For each step, the system increments the `timer` of all `Tween` components.
+
 ```cpp
 auto& entity = entities[i];
 auto& tween = components[i];
@@ -146,7 +294,9 @@ auto& tween = components[i];
 tween.timer += dt;
 ```
 
-Then, we check whether we need to move to the next keyframe based on the value of the timer. We decrement the timer when we move to the next keyframe.
+Then, we check whether we need to move to the next keyframe based on the value of the timer. We decrement the timer when
+we move to the next keyframe.
+
 ```cpp
 // Move on to the next keyframe if needed
 while (tween.index < tween.keyframes.size() &&
@@ -156,7 +306,9 @@ while (tween.index < tween.keyframes.size() &&
 }
 ```
 
-If we reach the end of the list of keyframes, we store them in the clear list and clear them after we have iterated all the `Tween` components.
+If we reach the end of the list of keyframes, we store them in the clear list and clear them after we have iterated all
+the `Tween` components.
+
 ```cpp
 if (tween.index == tween.keyframes.size()) {
     // Destroy tween component since it's done
@@ -165,7 +317,9 @@ if (tween.index == tween.keyframes.size()) {
 }
 ```
 
-If not, we have to update the `curr_state` of the `Tween` component by calling `update_state` function (which is doing the blending part).
+If not, we have to update the `curr_state` of the `Tween` component by calling `update_state` function (which is doing
+the blending part).
+
 ```cpp
 void TweenSystem::update_state(Tween& tween) {
     // Obtain the keyframes
@@ -186,7 +340,12 @@ void TweenSystem::update_state(Tween& tween) {
 ```
 
 #### Passing `Tween` component to `RenderSystem`
-Even with the updated `Tween` component, we still need to let the `RenderSystem` know that we have these changes from the component. Luckily, we can just simply check if the entity contains a `Tween` component, and update the `model_matrix` and pass the `Keyframe` (for the color part). We add this check under the `render` function in `systems/render_system.cpp`.
+
+Even with the updated `Tween` component, we still need to let the `RenderSystem` know that we have these changes from
+the component. Luckily, we can just simply check if the entity contains a `Tween` component, and update
+the `model_matrix` and pass the `Keyframe` (for the color part). We add this check under the `render` function
+in `systems/render_system.cpp`.
+
 ```cpp
 // ...
 if (registry.tweens.has(entity)) {
@@ -201,39 +360,48 @@ if (registry.tweens.has(entity)) {
 ```
 
 #### Milestone Creative Features
+
 [20] External Integration: Basic
-- Integrated _Dear ImGui_ (external library) with our OpenGL rendering system using GLFW and OpenGL3 backends, implemented toggleable inventory (Q key) and crafting (C key) UI windows that render on top of our game's multi-layer framebuffer system each frame.
+
+- Integrated _Dear ImGui_ (external library) with our OpenGL rendering system using GLFW and OpenGL3 backends,
+  implemented toggleable inventory (Q key) and crafting (C key) UI windows that render on top of our game's multi-layer
+  framebuffer system each frame.
 - Team member involved: Jeanette Hu, Peyton Belchetz
 
 [21] Camera Controls: Basic
+
 - The camera follows the center position of the player by translating the camera matrix using the player position.
 - Team member involved: Yik Fung Cheung
 
-
 #### Milestone Screenshots
+
 ##### In-Game
+
 ![In-game Grassland](/assets/screenshots/ScreenshotM1.png)
 
 ![In-game Beach](/assets/screenshots/ScreenshotM1Seashells.png)
 
-The player moves around with WASD keys, collecting resources with the E key including twigs, pebbles, scattered around the map.
+The player moves around with WASD keys, collecting resources with the E key including twigs, pebbles, scattered around
+the map.
 
 ##### Crafting Menu
+
 ![Crafting Menu](/assets/screenshots/ScreenshotM1Craft.png)
 
-The player can open the Crafting Menu window by pressing the key C, and click the "Craft" button under the to-be-crafted item if there is enough resources collected.
+The player can open the Crafting Menu window by pressing the key C, and click the "Craft" button under the to-be-crafted
+item if there is enough resources collected.
 
 ##### Inventory Menu
+
 ![Inventory Menu](/assets/screenshots/ScreenshotM1Inventory.png)
 
 The player can open the Inventory Menu window by pressing the key Q, and check the number of items they have.
 
 ##### Time System
+
 ![Time System Dawn](/assets/screenshots/ScreenshotM1Time1.png)
 
 ![Time System Midnight](/assets/screenshots/ScreenshotM1Time2.png)
 
 The player can be situated at dawn or midnight, for example.
-
-
 

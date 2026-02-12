@@ -10,7 +10,7 @@ void RenderSystem::gl_has_errors() {
     }
 
     while (error != GL_NO_ERROR) {
-        const char* error_str = "";
+        const char* error_str;
         switch (error) {
             case GL_INVALID_OPERATION:
                 error_str = "INVALID_OPERATION";
@@ -34,8 +34,8 @@ void RenderSystem::gl_has_errors() {
 
         logger.fatal(format("OpenGL: %s", error_str));
         error = glGetError();
-        assert(false);
     }
+    assert(false);
 }
 
 // Template code from A1
@@ -49,13 +49,13 @@ void RenderSystem::gl_initialize() {
     logger.info("Made OpenGL window context");
 
     logger.info("Initializing glad...");
-    const int is_fine = gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
+    const int is_fine = gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress));
     assert(is_fine != 0);
     logger.info("Initialized glad");  // GLAD: Loads OpenGL function pointers
 
     width = config.get<int>("resolution", "width");
     height = config.get<int>("resolution", "height");
-    aspect_ratio = (float)width / (float)height;
+    aspect_ratio = static_cast<float>(width) / static_cast<float>(height);
     max_layers = config.get<int>("maxLayers");
     logger.info(format("Initialized window with size (%d, %d)", width, height));
     glViewport(0, 0, width, height);  // rendering area
@@ -63,10 +63,9 @@ void RenderSystem::gl_initialize() {
     // For some high DPI displays (ex. Retina Display on Macbooks)
     // https://stackoverflow.com/questions/36672935/why-retina-screen-coordinate-value-is-twice-the-value-of-pixel-value
     int frame_buffer_width_px, frame_buffer_height_px;
-    glfwGetFramebufferSize(
-        window, &frame_buffer_width_px,
-        &frame_buffer_height_px);  // Note, this will be 2x the resolution given
-                                   // to glfwCreateWindow on retina displays
+    glfwGetFramebufferSize(window, &frame_buffer_width_px,
+                           &frame_buffer_height_px);  // Note, this will be 2x the resolution given
+                                                      // to glfwCreateWindow on retina displays
     if (frame_buffer_width_px != width) {
         logger.warn(
             "WARNING: retina display! "
@@ -74,10 +73,8 @@ void RenderSystem::gl_initialize() {
             "why-retina-screen-coordinate-value-is-twice-the-value-of-pixel-"
             "value");
 
-        logger.warn(format("glfwGetFramebufferSize = %d,%d",
-                           frame_buffer_width_px, frame_buffer_height_px));
-        logger.warn(
-            format("requested window width,height = %d,%d", width, height));
+        logger.warn(format("glfwGetFramebufferSize = %d,%d", frame_buffer_width_px, frame_buffer_height_px));
+        logger.warn(format("requested window width,height = %d,%d", width, height));
     }
 
     // Hint: Ask your TA for how to setup pretty OpenGL error callbacks.
@@ -93,7 +90,7 @@ void RenderSystem::gl_initialize() {
     glBindVertexArray(vao);
     gl_has_errors();
 
-    // TODO: Implement (i.e: copy from A1) these functions
+    // TODO(alex): Implement (i.e: copy from A1) these functions
     // However, do understand the purpose of these functions
     // initScreenTexture();
     gl_initialize_all_vertices();
@@ -114,9 +111,8 @@ void RenderSystem::gl_create_layer_buffers() {
         logger.debug(format("Creating frame buffer %d...", i));
         GLuint fbo;
         glGenFramebuffers(1, &fbo);
-        glBindFramebuffer(
-            GL_FRAMEBUFFER,
-            fbo);  // Render target (render to texture instead of screen)
+        glBindFramebuffer(GL_FRAMEBUFFER,
+                          fbo);  // Render target (render to texture instead of screen)
         gl_has_errors();
 
         GLuint fbo_texture;
@@ -124,17 +120,14 @@ void RenderSystem::gl_create_layer_buffers() {
         glBindTexture(GL_TEXTURE_2D, fbo_texture);
         // Creates a texture to store the layer's
         // rendered output (Same size as window)
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA,
-                     GL_UNSIGNED_BYTE, nullptr);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glFramebufferTexture(
-            GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, fbo_texture,
-            0);  // Attaches the texture to the framebuffer as the color output
+        glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, fbo_texture,
+                             0);  // Attaches the texture to the framebuffer as the color output
         gl_has_errors();
 
-        frame_buffers.emplace_back(
-            fbo, fbo_texture);  // Stores the framebuffer and its texture
+        frame_buffers.emplace_back(fbo, fbo_texture);  // Stores the framebuffer and its texture
         logger.debug(format("Created frame buffer %d", i));
 
         logger.debug(format("Creating render buffer %d...", i));
@@ -146,16 +139,12 @@ void RenderSystem::gl_create_layer_buffers() {
 
         glBindRenderbuffer(GL_RENDERBUFFER, rbo);
 
-        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT, width,
-                              height);
-        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
-                                  GL_RENDERBUFFER, rbo);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT, width, height);
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, rbo);
         gl_has_errors();
-        assert(glCheckFramebufferStatus(GL_FRAMEBUFFER) ==
-               GL_FRAMEBUFFER_COMPLETE);
-        render_buffers.emplace_back(
-            rbo);  // Each layer renders to its own texture, then they're
-                   // composited together
+        assert(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE);
+        render_buffers.emplace_back(rbo);  // Each layer renders to its own texture, then they're
+                                           // composited together
         logger.debug(format("Created render buffer %d", i));
     }
     gl_has_errors();

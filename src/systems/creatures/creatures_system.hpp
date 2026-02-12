@@ -1,9 +1,8 @@
 #pragma once
 
-#include <math.h>
-
 #include <cassert>
 #include <iostream>
+#include <math.h>
 #include <typeinfo>
 
 #include "core/common.hpp"

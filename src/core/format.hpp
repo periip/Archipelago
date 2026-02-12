@@ -16,10 +16,8 @@
  */
 template <typename... Args>
 inline std::string format(const std::string& format, Args... args) {
-    int size_s = std::snprintf(nullptr, 0, format.c_str(), args...) +
-                 1;  // Extra space for '\0'
-    assert(size_s > 0 &&
-           "String format error (render a string with non-positive size)");
+    int size_s = std::snprintf(nullptr, 0, format.c_str(), args...) + 1;  // Extra space for '\0'
+    assert(size_s > 0 && "String format error (render a string with non-positive size)");
 
     auto size = static_cast<size_t>(size_s);
     std::unique_ptr<char[]> buf(new char[size]);

@@ -8,10 +8,9 @@
 
 LoggerCategory Logger::active_categories = LoggerCategory::All;
 
-LoggerCategory Logger::set_active_categories(
-        std::initializer_list<LoggerCategory> categories) {
+LoggerCategory Logger::set_active_categories(std::initializer_list<LoggerCategory> categories) {
     LoggerCategory combined = LoggerCategory::None;
-    for (LoggerCategory category: categories) {
+    for (const LoggerCategory category : categories) {
         combined |= category;
     }
     active_categories = combined;
@@ -60,7 +59,7 @@ std::string Logger::logger_category_to_string(LoggerCategory logger_category) {
     assert(false && "Unknown logger category");
 }
 
-void Logger::log(const std::string &msg, LoggerLevel message_log_level) {
+void Logger::log(const std::string& msg, LoggerLevel message_log_level) {
     if ((active_categories & logging_category) == LoggerCategory::None) {
         return;
     }
@@ -75,31 +74,30 @@ void Logger::log(const std::string &msg, LoggerLevel message_log_level) {
     char buffer[32];
     std::strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", &tm);
 
-    std::cerr << buffer << " [" << logger_level_to_string(message_log_level)
-              << " (" << logger_category_to_string(this->logging_category) << ")] " << logger_name << ": " << msg
-              << "\n";
+    std::cerr << buffer << " [" << logger_level_to_string(message_log_level) << " ("
+              << logger_category_to_string(this->logging_category) << ")] " << logger_name << ": " << msg << "\n";
 }
 
-void Logger::trace(const std::string &msg) {
+void Logger::trace(const std::string& msg) {
     log(msg, LoggerLevel::Trace);
 }
 
-void Logger::debug(const std::string &msg) {
+void Logger::debug(const std::string& msg) {
     log(msg, LoggerLevel::Debug);
 }
 
-void Logger::info(const std::string &msg) {
+void Logger::info(const std::string& msg) {
     log(msg, LoggerLevel::Info);
 }
 
-void Logger::warn(const std::string &msg) {
+void Logger::warn(const std::string& msg) {
     log(msg, LoggerLevel::Warn);
 }
 
-void Logger::error(const std::string &msg) {
+void Logger::error(const std::string& msg) {
     log(msg, LoggerLevel::Error);
 }
 
-void Logger::fatal(const std::string &msg) {
+void Logger::fatal(const std::string& msg) {
     log(msg, LoggerLevel::Fatal);
 }

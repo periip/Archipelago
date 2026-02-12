@@ -1,8 +1,7 @@
 #pragma once
 
-#include <assert.h>
-
 #include <algorithm>
+#include <assert.h>
 #include <functional>
 #include <iterator>
 #include <set>
@@ -44,16 +43,13 @@ public:
     }
 
     // Inserting a component c associated to entity e
-    inline Component& insert(Entity e, Component c,
-                             bool check_for_duplicates = true) {
+    inline Component& insert(Entity e, Component c, bool check_for_duplicates = true) {
         // Usually, every entity should only have one instance of each component
         // type
-        assert(!(check_for_duplicates && has(e)) &&
-               "Entity already contained in ECS registry");
+        assert(!(check_for_duplicates && has(e)) && "Entity already contained in ECS registry");
 
         map_entity_componentID[e] = (unsigned int)components.size();
-        components.push_back(std::move(
-            c));  // the move enforces move instead of copy constructor
+        components.push_back(std::move(c));  // the move enforces move instead of copy constructor
         entities.push_back(e);
         return components.back();
     };
@@ -91,8 +87,7 @@ public:
             // Note, components[cID] = components.back() would trigger the copy
             // instead of move operator
             components[cID] = std::move(components.back());
-            entities[cID] =
-                entities.back();  // the entity is only a single index, copy it.
+            entities[cID] = entities.back();  // the entity is only a single index, copy it.
             map_entity_componentID[entities.back()] = cID;
 
             // Erase the old component and free its memory
@@ -126,15 +121,12 @@ public:
         // https://stackoverflow.com/questions/63703637/how-to-efficiently-permute-an-array-in-place-using-stdswap)
         std::vector<Component> components_new;
         components_new.reserve(components.size());
-        std::transform(
-            entities.begin(), entities.end(),
-            std::back_inserter(components_new), [&](Entity e) {
-                return std::move(get(e));
-            });  // note, the get still uses the old hash map (on purpose!)
-        components = std::move(
-            components_new);  // note, we use move operations to not create
-                              // unneccesary copies of objects, but memory is
-                              // still allocated for the new vector
+        std::transform(entities.begin(), entities.end(), std::back_inserter(components_new), [&](Entity e) {
+            return std::move(get(e));
+        });                                      // note, the get still uses the old hash map (on purpose!)
+        components = std::move(components_new);  // note, we use move operations to not create
+                                                 // unneccesary copies of objects, but memory is
+                                                 // still allocated for the new vector
         // Fill the new hashmap
         for (unsigned int i = 0; i < entities.size(); i++) {
             map_entity_componentID[entities[i]] = i;

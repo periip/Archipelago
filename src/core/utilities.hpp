@@ -14,12 +14,10 @@
  * @param prefix
  * @return std::string
  */
-inline std::string trim_path_prefix(const std::filesystem::path& path,
-                                    const std::filesystem::path& prefix) {
+inline std::string trim_path_prefix(const std::filesystem::path& path, const std::filesystem::path& prefix) {
     auto left_it = path.begin();
     auto right_it = prefix.begin();
-    for (; left_it != path.end() && right_it != prefix.end();
-         left_it++, right_it++) {
+    for (; left_it != path.end() && right_it != prefix.end(); left_it++, right_it++) {
         if (*left_it != *right_it) {
             break;
         }
