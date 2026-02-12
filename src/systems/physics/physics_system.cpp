@@ -17,7 +17,7 @@ void PhysicsSystem::initialize(const int a_priority) {
 
 void PhysicsSystem::step(const float dt) {
     const float step_seconds = dt / 1000.f;
-    for (int i = 0; i < registry.motions.components.size(); i++) {
+    for (size_t i = 0; i < registry.motions.components.size(); i++) {
         auto& motion = registry.motions.components[i];
 
         // TODO(peyton): Decouple position and velocity

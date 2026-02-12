@@ -17,7 +17,7 @@ public:
      * sooner it gets executed first.
 
      */
-    void initialize(int a_priority);
+    void initialize(int a_priority) override;
     /**
      * @brief Simulates physics on all physics based entities in the world.
      *
