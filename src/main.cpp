@@ -28,6 +28,7 @@ int main() {
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
     RenderSystem::get_instance()->initialize();
     PhysicsSystem::get_instance()->initialize(0);
+    HealthSystem::get_instance()->initialize(0);
     TweenSystem::get_instance()->initialize();
     PlayerControlSystem::get_instance()->initialize(0);
     ProximitySystem::get_instance()->initialize(0);

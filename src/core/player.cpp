@@ -13,16 +13,21 @@ using glm::translate;
 
 void GlobalPlayer::initialize() {
     _entity = Entity();
+    // Temporary value, adjustable
+    _hfov = 64.f;
+
     Inventory inv;
     inv.max_stacks = INVENTORY_SIZE;
     inv.used_stacks = 0;
     registry.inventories.insert(_entity, inv);
     registry.motions.emplace(_entity, WORLD_SPAWN, 0, vec2(0.f), vec2(1.f));
-    // Temporary value, adjustable
-    _hfov = 64.f;
     registry.textures.emplace(_entity, RenderSystem::get_instance()->query_texture("character/character_backward"));
     // Player has default bounding box
     registry.aabbs.emplace(_entity);
+    // Player does 1 damage on impact
+    registry.deadlys.insert(_entity, {1});
+    // Player has 5 hit-points
+    registry.healths.insert(_entity, {5});
 
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");

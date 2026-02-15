@@ -25,6 +25,12 @@ public:
      */
     void step(float dt) override;
 
+    /**
+     * Checks collisions of an entity against all other entities
+     * @param entity The entity to check
+     * @param position Its position from its motion component
+     * @return true if it collides with any entity, false otherwise
+     */
     static bool check_collisions(Entity entity, const vec2& position);
 
     /**
@@ -39,4 +45,11 @@ public:
      * position
      */
     static AABB get_world_aabb(AABB aabb, const vec2& position);
+
+private:
+    /**
+     * Handles any post-collision actions on all entities with collisions in this step.
+     * @param dt
+     */
+    void handle_collisions(float dt);
 };

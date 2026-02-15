@@ -55,28 +55,6 @@ void PhysicsSystem::step(const float dt) {
             motion.position.y -= dy;
         }
     }
-}
 
-bool PhysicsSystem::check_collisions(Entity entity, const vec2& position) {
-    AABB aabb = registry.aabbs.get(entity);
-    aabb = PhysicsSystem::get_world_aabb(aabb, position);
-
-    for (size_t i = 0; i < registry.aabbs.size(); ++i) {
-        Entity other = registry.aabbs.entities[i];
-        if (other.id() == entity.id()) {
-            continue;
-        }
-        const AABB& other_box = registry.aabbs.components[i];
-
-        if (!registry.motions.has(other)) {
-            continue;
-        }
-
-        const AABB other_aabb = PhysicsSystem::get_world_aabb(other_box, registry.motions.get(other).position);
-        if (PhysicsSystem::collides(aabb, other_aabb)) {
-            return true;
-        }
-    }
-
-    return false;
+    handle_collisions(dt);
 }
