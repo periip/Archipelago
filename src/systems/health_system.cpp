@@ -13,7 +13,8 @@ void HealthSystem::initialize(int a_priority) {
 
 void HealthSystem::step(float /*dt*/) {
     const size_t health_size = registry.healths.components.size();
-    std::vector<Entity> to_remove(health_size);
+    std::vector<Entity> to_remove;
+    to_remove.reserve(health_size);
 
     for (size_t i = 0; i < health_size; ++i) {
         const Entity entity = registry.healths.entities[i];
