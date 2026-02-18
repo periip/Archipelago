@@ -8,7 +8,27 @@
 
 constexpr size_t MAX_STACK = 64;
 
-enum ItemType { TWIG, PEBBLE, LOG, SEASHELL, WOODEN_AXE, SHELL_SWORD, MAX_ITEMS };
+enum ItemType {
+    TWIG,
+    PEBBLE,
+    LOG,
+    SEASHELL,
+    WOODEN_AXE,
+    SHELL_SWORD,
+    RABBIT_FOOT,
+    RABBIT_MEAT,
+    WINGS,
+    BEEF,
+    LEATHER,
+    FEATHERS,
+    CHICKEN,
+    DOUGHNUT,
+    PELT,
+    SLIME_BALL,
+    BONES,
+    BLUE_MOON_WEED_FLOWER,
+    MAX_ITEMS
+};
 
 // The item required and the quantity required
 typedef std::pair<ItemType, int> CraftingEntry;
