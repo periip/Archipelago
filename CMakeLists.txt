@@ -125,9 +125,7 @@ if(IS_OS_LINUX OR IS_OS_MAC)
     )
 
     if(ENABLE_WERROR)
-        set_source_files_properties(${SOURCE_FILES} PROPERTIES
-            COMPILE_OPTIONS "-Wall;-Wextra;-Werror"
-        )
+        set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY COMPILE_OPTIONS "-Werror")
     endif()
 elseif(IS_OS_WINDOWS)
     # https://stackoverflow.com/questions/17126860/cmake-link-precompiled-library-depending-on-os-and-architecture
@@ -254,13 +252,13 @@ if(EXTRA_DEBUG_INFO MATCHES "ON")
     if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
     # TODO: Add debug compile flags for clang
     elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-        set_source_files_properties(${SOURCE_FILES} PROPERTIES
-            COMPILE_OPTIONS "-Wall;-Wextra;-Wshadow;-Wfatal-errors;-g;-fsanitize=address,undefined;-D_GLIBCXX_DEBUG;-DDEBUG"
+        set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY
+            COMPILE_OPTIONS "-Wshadow;-Wfatal-errors;-g;-fsanitize=address,undefined;-D_GLIBCXX_DEBUG;-DDEBUG"
         )
         target_link_options(${PROJECT_NAME} PRIVATE -fsanitize=address,undefined)
     elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
-        set_source_files_properties(${SOURCE_FILES} PROPERTIES
-            COMPILE_OPTIONS "/W4 /we4715 /EHsc /we4239 /fsanitize=address /Zi /D_DEBUG /DDEBUG"
+        set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY
+            COMPILE_OPTIONS "/fsanitize=address /Zi /D_DEBUG /DDEBUG"
         )
         target_link_options(${PROJECT_NAME} PRIVATE /fsanitize=address)
     else()
