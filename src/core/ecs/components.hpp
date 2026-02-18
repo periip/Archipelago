@@ -9,6 +9,7 @@
 #include "entity.hpp"
 #include "item_definitions.hpp"
 #include "render/transform.hpp"
+#include "systems/physics/collision_callback.hpp"
 #include "tween/easing_functions.hpp"
 #include "tween/keyframe.hpp"
 using glm::vec2;
@@ -98,6 +99,7 @@ struct AABB {
     vec2 top_right = {1.f, 1.f};
     vec2 bottom_left = {-1.f, -1.f};
     vec2 bottom_right = {1.f, -1.f};
+    CollisionCallback::Category category = CollisionCallback::Category::COUNT;
 };
 
 // Tween component which all stores keyframes

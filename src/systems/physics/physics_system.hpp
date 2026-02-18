@@ -8,6 +8,7 @@ class PhysicsSystem : public GameSystem<PhysicsSystem> {
     int priority;
     float timer;
     float interval;
+    CollisionCallback collision_callback;
 
 public:
     /**

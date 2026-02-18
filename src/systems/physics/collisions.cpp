@@ -45,7 +45,7 @@ bool PhysicsSystem::check_collisions(Entity entity, const vec2& position) {
         const AABB other_aabb = PhysicsSystem::get_world_aabb(other_box, registry.motions.get(other).position);
         if (PhysicsSystem::collides(aabb, other_aabb)) {
             registry.collisions.emplace_with_duplicates(entity, other);
-            registry.collisions.emplace_with_duplicates(other, entity);
+            // registry.collisions.emplace_with_duplicates(other, entity);
             // We exit early here which only allows one collision per step on a given
             // entity. We may decide to change this later.
             return true;
@@ -57,23 +57,10 @@ bool PhysicsSystem::check_collisions(Entity entity, const vec2& position) {
 
 void PhysicsSystem::handle_collisions(float /**dt**/) {
     for (size_t i = 0; i < registry.collisions.size(); i++) {
-        Entity entity = registry.collisions.entities[i];
-        Entity other = registry.collisions.components[i].other;
+        const Entity entity = registry.collisions.entities[i];
+        const Entity other = registry.collisions.components[i].other;
 
-        // We will always consider entity to be inflicting the collision onto other
-        // So long as we follow this standard everywhere collisions will work in both directions
-
-        // Inflict damage on the other entity.
-        if (registry.deadlys.has(entity)) {
-            const int damage = registry.deadlys.get(entity).damage;
-
-            if (registry.healths.has(other)) {
-                int& hp = registry.healths.get(other).hp;
-                logger.info(format("Entity %d has inflicted %d damage on Entity %d who now has hp %d", entity.id(),
-                                   damage, other.id(), hp - damage));
-                hp -= damage;
-            }
-        }
+        collision_callback.invoke(entity, other);
     }
 
     // Clear all collisions before the next step.

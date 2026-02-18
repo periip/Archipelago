@@ -36,7 +36,8 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
         creature.state = CreatureState::WANDERING;
 
         registry.textures.emplace(entity, RenderSystem::get_instance()->query_texture("floater_3"));
-        registry.aabbs.emplace(entity);
+        auto& creature_aabb = registry.aabbs.emplace(entity);
+        creature_aabb.category = CollisionCallback::Category::ENEMY;
 
         // Creatures deal one damage on impact
         registry.deadlys.insert(entity, {1});
