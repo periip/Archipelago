@@ -27,9 +27,15 @@ Image::Image(std::string a_file_path, bool flip_vertically) : file_path(std::mov
     stbi_set_flip_vertically_on_load(false);
 }
 
-// We now don't need to handle stbi freeing since we transferred the
-// ownership to unique_ptr
-Image::~Image() = default;
+Image::~Image() {
+    stbi_uc* ptr = data.release();
+    if (ptr != nullptr) {
+        stbi_image_free(ptr);
+    } else {
+        logger.warn("Image data is already null when destructing image with path " +
+                    file_path);
+    }
+}
 
 vec4 Image::get_pixel(int w, int h) {
     if (!(0 <= w && w < width && 0 <= h && h < height)) {
