@@ -23,7 +23,7 @@ public:
     ComponentContainer<Motion> motions;
     ComponentContainer<Collision> collisions;
     ComponentContainer<Item> items;
-    ComponentContainer<Texture> textures;
+    ComponentContainer<Sprite> sprites;
     ComponentContainer<Tween> tweens;
     ComponentContainer<Inventory> inventories;
     ComponentContainer<AABB> aabbs;
@@ -44,7 +44,7 @@ public:
         registry_list.push_back(&motions);
         registry_list.push_back(&collisions);
         registry_list.push_back(&items);
-        registry_list.push_back(&textures);
+        registry_list.push_back(&sprites);
         registry_list.push_back(&tweens);
         registry_list.push_back(&inventories);
         registry_list.push_back(&aabbs);

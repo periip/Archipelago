@@ -1,26 +1,21 @@
 #pragma once
-#include <functional>
-#include <glm/vec2.hpp>
+#include <glm/matrix.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
-#include <string>
 #include <vector>
 
 #include "entity.hpp"
 #include "item_definitions.hpp"
-#include "render/transform.hpp"
-#include "tween/easing_functions.hpp"
+#include "render/layers.hpp"
+#include "render/texture.hpp"
 #include "tween/keyframe.hpp"
-using glm::vec2;
-using glm::vec3;
-using glm::vec4;
 
 // Tile component
 struct Tile {
     int type;
     // vec2 position = {0, 0};
     bool is_walkable;
-    vec3 color;
+    glm::vec3 color;
 };
 
 enum class CreatureState { IDLE, WANDERING, ATTACKING, CHASING };
@@ -28,7 +23,7 @@ enum class CreatureState { IDLE, WANDERING, ATTACKING, CHASING };
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
     int type;
-    vec2 target_position = {0, 0};
+    glm::vec2 target_position = {0, 0};
 
     float speed;
 
@@ -79,10 +74,10 @@ struct Item {
 
 // All data relevant to the shape and motion of entities
 struct Motion {
-    vec2 position = {0, 0};
+    glm::vec2 position = {0, 0};
     float angle = 0;
-    vec2 velocity = {0, 0};
-    vec2 scale = {10, 10};
+    glm::vec2 velocity = {0, 0};
+    glm::vec2 scale = {10, 10};
 
     Motion(vec2 a_position = vec2(0.f), float a_angle = 0.f, vec2 a_velocity = vec2(0.f), vec2 a_scale = vec2(1.f)) :
         position(a_position),
@@ -92,10 +87,10 @@ struct Motion {
 };
 
 struct AABB {
-    vec2 top_left = {-1.f, 1.f};
-    vec2 top_right = {1.f, 1.f};
-    vec2 bottom_left = {-1.f, -1.f};
-    vec2 bottom_right = {1.f, -1.f};
+    glm::vec2 top_left = {-1.f, 1.f};
+    glm::vec2 top_right = {1.f, 1.f};
+    glm::vec2 bottom_left = {-1.f, -1.f};
+    glm::vec2 bottom_right = {1.f, -1.f};
 };
 
 // Tween component which all stores keyframes
@@ -113,6 +108,15 @@ struct Tween {
         index(1),
         curr_state(a_keyframes[0]),
         keyframes(a_keyframes) {};
+};
+
+struct Sprite {
+    LayerType layer;
+    int channel;       // different animation track
+    int max_channels;  // maximum different animation tracks
+    int frame;         // frame in the animation
+    int max_frame;     // maximum frame for that channel of animation
+    Texture texture;
 };
 
 enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };

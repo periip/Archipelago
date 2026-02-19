@@ -1,11 +1,8 @@
 #include "physics_system.hpp"
 
-#include <iostream>
-
+#include "core/common.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
-#include "core/player.hpp"
-#include "systems/player_control_system.hpp"
 
 constexpr float EPSILON = 1e-6;
 
@@ -21,7 +18,7 @@ void PhysicsSystem::step(const float dt) {
         auto& motion = registry.motions.components[i];
 
         // TODO(peyton): Decouple position and velocity
-        if (length2(motion.velocity) <= EPSILON) {
+        if (glm::length2(motion.velocity) <= EPSILON) {
             continue;
         }
 
@@ -30,11 +27,11 @@ void PhysicsSystem::step(const float dt) {
         // Assume can only collide with textured entities since we need their
         // size, if we add invisible barriers later this may change (or we can
         // just use invisible textures)
-        if (!registry.textures.has(entity)) {
+        if (!registry.sprites.has(entity)) {
             continue;
         }
 
-        const vec2& hitbox_size = registry.textures.get(entity).get_size();
+        const vec2& hitbox_size = registry.sprites.get(entity).texture.get_size();
         const bool has_aabb = registry.aabbs.has(entity);
 
         const float dx = motion.velocity.x * step_seconds;

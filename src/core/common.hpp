@@ -16,13 +16,9 @@
 #define GLM_ENABLE_EXPERIMENTAL
 
 // The glm library provides vector and matrix operations as in GLSL
-#include <glm/ext/vector_int2.hpp>  // ivec2
-#include <glm/gtx/norm.hpp>         // length2
+#include <glm/gtx/norm.hpp>  // length2
 #include <glm/gtx/string_cast.hpp>
-#include <glm/mat3x3.hpp>  // mat3
-#include <glm/vec2.hpp>    // vec2
-#include <glm/vec3.hpp>    // vec3
-#include <glm/vec4.hpp>
+#include <glm/matrix.hpp>  // ivec2
 
 #include "config.hpp"
 #include "format.hpp"

@@ -6,7 +6,8 @@
 #include "core/map.hpp"
 #include "core/player.hpp"
 #include "core/randomizer.hpp"
-#include "render_system.hpp"
+#include "render/layers.hpp"
+#include "render/sprite_handler.hpp"
 
 void DemoSystem::initialize(const int a_priority) {
     GameSystem::initialize(a_priority);
@@ -26,8 +27,8 @@ void DemoSystem::spawn() {
         registry.interactables.emplace(twig);
         registry.items.insert(twig, {TWIG});
         registry.motions.insert(twig, {vec2(loc), Randomizer::get_random_float(0.f, 360.f)});
-        registry.textures.emplace(
-            twig, RenderSystem::get_instance()->query_texture(std::string("twig") + (i % 2 == 0 ? "" : "_2")));
+        registry.sprites.insert(
+            twig, SpriteHandler::create_sprite(std::string("twig") + (i % 2 == 0 ? "" : "_2"), LayerType::OBJECTS));
     }
     // Spawn 100 pebbles
     for (int i = 0; i < 100; i++) {
@@ -36,8 +37,8 @@ void DemoSystem::spawn() {
         registry.interactables.emplace(pebble);
         registry.items.insert(pebble, {PEBBLE});
         registry.motions.insert(pebble, {vec2(loc)});
-        registry.textures.emplace(
-            pebble, RenderSystem::get_instance()->query_texture(std::string("pebble") + (i % 2 == 0 ? "" : "_2")));
+        registry.sprites.insert(
+            pebble, SpriteHandler::create_sprite(std::string("pebble") + (i % 2 == 0 ? "" : "_2"), LayerType::OBJECTS));
     }
     // Spawn 50 trees
     for (int i = 0; i < 50; i++) {
@@ -47,7 +48,7 @@ void DemoSystem::spawn() {
         registry.items.insert(tree, {LOG});
         registry.motions.insert(tree, {vec2(loc)});
         registry.aabbs.emplace(tree);
-        registry.textures.emplace(tree, RenderSystem::get_instance()->query_texture(std::string("tree")));
+        registry.sprites.insert(tree, SpriteHandler::create_sprite(std::string("tree"), LayerType::OBJECTS));
     }
     // Spawn 25 seashells
     auto& sand_tiles = Map::get_instance()->get_all_tiles(TileType::SAND);
@@ -57,7 +58,7 @@ void DemoSystem::spawn() {
         registry.interactables.emplace(seashell);
         registry.items.insert(seashell, {SEASHELL});
         registry.motions.insert(seashell, {vec2(loc), Randomizer::get_random_float(0.f, 360.f)});
-        registry.textures.emplace(seashell, RenderSystem::get_instance()->query_texture(std::string("seashell")));
+        registry.sprites.insert(seashell, SpriteHandler::create_sprite(std::string("seashell"), LayerType::OBJECTS));
     }
 }
 
