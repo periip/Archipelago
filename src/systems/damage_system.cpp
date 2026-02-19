@@ -11,7 +11,7 @@ void DamageSystem::initialize(int a_priority) {
 }
 
 void DamageSystem::step(float /*dt*/) {
-    size_t num_collisions = registry.collisions.size();
+    const size_t num_collisions = registry.collisions.size();
     if (num_collisions == 0) {
         return;
     }
