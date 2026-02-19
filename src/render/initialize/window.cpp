@@ -12,13 +12,14 @@ void glfw_err_cb(int error, const char* desc) {
 }  // namespace
 
 // Template code from A1
-GLFWwindow* RenderSystem::create_window() {
+// The template is kinda bruh
+void RenderSystem::create_window() {
     ///////////////////////////////////////
     // Initialize GLFW
     glfwSetErrorCallback(glfw_err_cb);
     if (!glfwInit()) {
         logger.fatal("Failed to initialize GLFW");
-        return nullptr;
+        return;
     }
 
     //-------------------------------------------------------------------------
@@ -39,11 +40,11 @@ GLFWwindow* RenderSystem::create_window() {
     glfwWindowHint(GLFW_SCALE_TO_MONITOR, GL_FALSE);  // GLFW 3.3+
 
     // Create the main window with title "Archipelago" (for rendering, keyboard, and mouse input)
-    auto window = glfwCreateWindow(config.get<int>("resolution", "width"), config.get<int>("resolution", "height"),
-                                   "Archipelago", nullptr, nullptr);
+    window = glfwCreateWindow(config.get<int>("resolution", "width"), config.get<int>("resolution", "height"),
+                              "Archipelago", nullptr, nullptr);
     if (window == nullptr) {
         logger.fatal("Failed to create GLFW window");
-        return nullptr;
+        return;
     }
 
     // Setting callbacks to member functions (that's why the redirect is needed)
@@ -63,5 +64,4 @@ GLFWwindow* RenderSystem::create_window() {
     glfwSetMouseButtonCallback(window, mouse_button_pressed_redirect);
     glfwSwapInterval(0);  // Disable vsync
     logger.info("Created OpenGL window");
-    return window;
 }

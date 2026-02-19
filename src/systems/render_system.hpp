@@ -34,9 +34,6 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // Vertex Array Object
     GLuint vao;
 
-    // Render buffer
-    GLuint rbo;
-
     // Shaders: String-keyed maps for easy lookup
     std::unordered_map<std::string, GLuint> shaders;
     std::unordered_map<std::string, Texture> textures;
@@ -60,7 +57,10 @@ class RenderSystem : public GameSystem<RenderSystem> {
     std::unordered_map<std::string, Config> scenes;
 
     ~RenderSystem() override;
-    GLFWwindow* create_window();
+    /**
+     * @brief Create a window (copy from A1)
+     */
+    void create_window();
     void gl_initialize();
     /**
      * @brief Compile shader (copy from A1)

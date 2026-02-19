@@ -53,11 +53,11 @@ class Logger {
 public:
     Logger() : logging_level(LoggerLevel::Debug), logging_category(LoggerCategory::Core), logger_name("default") {}
 
-    Logger(const std::string& logger_name, LoggerCategory logger_category,
-           LoggerLevel logger_level = LoggerLevel::Debug) :
-        logging_level(logger_level),
-        logging_category(logger_category),
-        logger_name(logger_name) {}
+    Logger(const std::string& a_logger_name, LoggerCategory a_logger_category,
+           LoggerLevel a_logger_level = LoggerLevel::Debug) :
+        logging_level(a_logger_level),
+        logging_category(a_logger_category),
+        logger_name(a_logger_name) {}
 
     static std::string logger_level_to_string(LoggerLevel logger_level);
 

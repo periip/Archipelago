@@ -41,7 +41,7 @@ void RenderSystem::gl_has_errors() {
 // Template code from A1
 void RenderSystem::gl_initialize() {
     logger.info("Initializing OpenGL window...");
-    window = create_window();
+    create_window();
     logger.info("Initialized OpenGL window");
 
     logger.info("Making OpenGL window context...");
@@ -85,7 +85,6 @@ void RenderSystem::gl_initialize() {
 
     // We are not really using VAO's but without at least one bound we will
     // crash in some systems.
-    GLuint vao;
     glGenVertexArrays(1, &vao);
     glBindVertexArray(vao);
     gl_has_errors();
