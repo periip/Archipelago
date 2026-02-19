@@ -183,8 +183,8 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
     }
 
     // The item couldn't be added
-    logger.info(format("%d, %.*s could not be added to the players inventory.", amount, item.clean_name.size(),
-                       item.clean_name.data()));
+    logger.info("%d, %.*s could not be added to the players inventory.", amount, item.clean_name.size(),
+                item.clean_name.data());
     return false;
 }
 

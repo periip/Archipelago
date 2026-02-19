@@ -24,7 +24,7 @@ class Config {
     template <class T, typename... Args>
     T get_internal(const json& ref, std::string& node, const std::string& key, const Args&... args) {
         if (!ref.contains(key)) {
-            logger.fatal(format("File %s config key %s not found", filename.c_str(), node.c_str()));
+            logger.fatal("File %s config key %s not found", filename, node);
             assert(false);
         }
         const json& nxt = ref.value(key, json{});
@@ -35,7 +35,7 @@ class Config {
     template <class T>
     T get_internal(const json& ref, std::string& node, const std::string& key) {
         if (!ref.contains(key)) {
-            logger.fatal(format("File %s config key %s not found", filename.c_str(), node.c_str()));
+            logger.fatal("File %s config key %s not found", filename, node);
             assert(false);
         }
         return ref[key].get<T>();
@@ -45,7 +45,7 @@ class Config {
     std::optional<T> get_optional_internal(const json& ref, std::string& node, const std::string& key,
                                            const Args&... args) {
         if (!ref.contains(key)) {
-            logger.debug(format("File %s config key %s not found, returning null", filename.c_str(), node.c_str()));
+            logger.debug("File %s config key %s not found, returning null", filename, node);
             return std::optional<T>();
         }
         const json& nxt = ref.value(key, json{});
@@ -56,7 +56,7 @@ class Config {
     template <class T>
     std::optional<T> get_optional_internal(const json& ref, std::string& node, const std::string& key) {
         if (!ref.contains(key)) {
-            logger.debug(format("File %s config key %s not found, returning null", filename.c_str(), node.c_str()));
+            logger.debug("File %s config key %s not found, returning null", filename, node);
             return std::optional<T>();
         }
         return ref[key].get<T>();

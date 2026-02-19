@@ -32,7 +32,7 @@ void RenderSystem::gl_has_errors() {
                 break;
         }
 
-        logger.fatal(format("OpenGL: %s", error_str));
+        logger.fatal("OpenGL: %s", error_str);
         error = glGetError();
     }
     assert(false);
@@ -57,7 +57,7 @@ void RenderSystem::gl_initialize() {
     height = config.get<int>("resolution", "height");
     aspect_ratio = static_cast<float>(width) / static_cast<float>(height);
     max_layers = config.get<int>("maxLayers");
-    logger.info(format("Initialized window with size (%d, %d)", width, height));
+    logger.info("Initialized window with size (%d, %d)", width, height);
     glViewport(0, 0, width, height);  // rendering area
 
     // For some high DPI displays (ex. Retina Display on Macbooks)
@@ -73,8 +73,8 @@ void RenderSystem::gl_initialize() {
             "why-retina-screen-coordinate-value-is-twice-the-value-of-pixel-"
             "value");
 
-        logger.warn(format("glfwGetFramebufferSize = %d,%d", frame_buffer_width_px, frame_buffer_height_px));
-        logger.warn(format("requested window width,height = %d,%d", width, height));
+        logger.warn("glfwGetFramebufferSize = %d,%d", frame_buffer_width_px, frame_buffer_height_px);
+        logger.warn("requested window width,height = %d,%d", width, height);
     }
 
     // Hint: Ask your TA for how to setup pretty OpenGL error callbacks.
@@ -108,7 +108,7 @@ void RenderSystem::gl_create_layer_buffers() {
     for (int i = 0; i < max_layers + 1; i++) {
         // Frame
         // Creates separate framebuffers for each layer
-        logger.debug(format("Creating frame buffer %d...", i));
+        logger.debug("Creating frame buffer %d...", i);
         GLuint fbo;
         glGenFramebuffers(1, &fbo);
         glBindFramebuffer(GL_FRAMEBUFFER,
@@ -128,9 +128,9 @@ void RenderSystem::gl_create_layer_buffers() {
         gl_has_errors();
 
         frame_buffers.emplace_back(fbo, fbo_texture);  // Stores the framebuffer and its texture
-        logger.debug(format("Created frame buffer %d", i));
+        logger.debug("Created frame buffer %d", i);
 
-        logger.debug(format("Creating render buffer %d...", i));
+        logger.debug("Creating render buffer %d...", i);
         // Render
         GLuint rbo;  // Renderbuffer Object: Stores depth information, enables
                      // depth testing
@@ -145,8 +145,8 @@ void RenderSystem::gl_create_layer_buffers() {
         assert(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE);
         render_buffers.emplace_back(rbo);  // Each layer renders to its own texture, then they're
                                            // composited together
-        logger.debug(format("Created render buffer %d", i));
+        logger.debug("Created render buffer %d", i);
     }
     gl_has_errors();
-    logger.info(format("Created %d layer buffers", max_layers + 1));
+    logger.info("Created %d layer buffers", max_layers + 1);
 }
