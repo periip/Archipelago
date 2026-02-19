@@ -30,9 +30,7 @@ struct Creature {
     int type;
     vec2 target_position = {0, 0};
 
-    int health;
     float speed;
-    int damage;
 
     float detection_radius;
     float attack_radius = 1.0f;
@@ -42,7 +40,14 @@ struct Creature {
 };
 
 // used for Entities that cause damage
-struct Deadly {};
+struct Deadly {
+    int damage;
+};
+
+// used for Entities that can die
+struct Health {
+    int hp;
+};
 
 // Entities that can be interacted with by the player
 struct Interactable {

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "demo_system.hpp"
+#include "health_system.hpp"
 #include "player_control_system.hpp"
 #include "proximity_system.hpp"
 #include "render_system.hpp"

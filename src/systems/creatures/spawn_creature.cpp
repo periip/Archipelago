@@ -27,9 +27,7 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
 
         // all of these are placeholder values, in M2 will hvae multiple
         // creatures, will need to make a libaray of them
-        creature.health = 10;
         creature.speed = 4.0f;
-        creature.damage = 5;
 
         creature.detection_radius = 24.0f;
         creature.attack_radius = 3.0f;
@@ -40,6 +38,6 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
         registry.textures.emplace(entity, RenderSystem::get_instance()->query_texture("floater_3"));
         registry.aabbs.emplace(entity);
 
-        registry.deadlys.emplace(entity);
+        registry.deadlys.insert(entity, {1});
     }
 }
