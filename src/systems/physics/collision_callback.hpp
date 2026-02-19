@@ -20,10 +20,10 @@ private:
 public:
     static Logger logger;
     CollisionCallback();
-    void invoke(Entity e1, Entity e2);
+    void invoke(const Entity& e1, const Entity& e2);
 
     // ================ Callback Definitions ================ //
 private:
-    static void PlayerEnemy(Entity e1, Entity e2);
-    static void EnemyEnemy(Entity e1, Entity e2);
+    static void PlayerEnemy(const Entity& e1, Entity e2);
+    static void EnemyEnemy(const Entity& e1, const Entity& e2);
 };
