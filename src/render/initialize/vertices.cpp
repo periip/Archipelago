@@ -21,7 +21,7 @@ void RenderSystem::gl_initialize_vertices(const std::string& type, std::vector<T
     gl_bind_buffer(GL_ARRAY_BUFFER, vbo, vbo_id);
     gl_bind_buffer(GL_ELEMENT_ARRAY_BUFFER, ibo, ibo_id);
     gl_has_errors();
-    logger.info(format("Successfully binded %s VBO and IBO", type.c_str()));
+    logger.info("Successfully binded %s VBO and IBO", type);
 }
 
 void RenderSystem::gl_initialize_all_vertices() {

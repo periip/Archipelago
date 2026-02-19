@@ -52,8 +52,8 @@ void CollisionCallback::PlayerEnemy(const Entity& player, Entity enemy) {
     if (registry.deadlys.has(enemy)) {
         const int damage = registry.deadlys.get(player).damage;
         int& hp = registry.healths.get(player).hp;
-        logger.info(format("Entity %d has inflicted %d damage on the Player who now has hp %d", enemy.id(), damage,
-                           hp - damage));
+        logger.info("Entity %d has inflicted %d damage on the Player who now has hp %d", enemy.id(), damage,
+                    hp - damage);
         hp -= damage;
     }
 }
