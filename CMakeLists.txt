@@ -249,7 +249,7 @@ FetchContent_MakeAvailable(json)
 target_link_libraries(Archipelago PRIVATE glm::glm EnTT::EnTT nlohmann_json::nlohmann_json)
 
 if(EXTRA_DEBUG_INFO MATCHES "ON")
-    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
         set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY
             COMPILE_OPTIONS "-Wshadow;-Wformat-security;-Wfatal-errors;-g;-fsanitize=address,undefined;-D_GLIBCXX_DEBUG;-DDEBUG"
         )
