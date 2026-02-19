@@ -1,3 +1,3 @@
 #pragma once
 
-enum class LayerType { Background, Objects, UserInterface };
+enum class LayerType { BACKGROUND, OBJECTS, OBJECTS_HUD, EFFECTS, UI, LAYER_TYPE_COUNT };
