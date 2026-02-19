@@ -22,7 +22,7 @@ enum ItemType {
     LEATHER,
     FEATHERS,
     CHICKEN,
-    DOUGHNUT,
+    BOSTON_CREAM_DOUGHNUT,
     PELT,
     SLIME_BALL,
     BONES,
@@ -113,6 +113,41 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         1
     };
     // clang-format on
+
+    // ================ Drops =============== //
+    items[RABBIT_FOOT] =
+        ItemDefinition{"Rabbit Foot", false, false, "A lucky rabbit foot, it brings good fortune.", {}, MAX_STACK};
+
+    items[RABBIT_MEAT] = ItemDefinition{
+        "Rabbit Meat", false, false, "Rabbit meat, it's a little gamey but it'll do in a pinch.", {}, MAX_STACK};
+
+    items[WINGS] =
+        ItemDefinition{"Wings", false, false, "A pair of wings, they look like they could still fly.", {}, MAX_STACK};
+
+    items[BEEF] = ItemDefinition{"Beef", false, false, "Beef, medium rare or bust.", {}, MAX_STACK};
+
+    items[LEATHER] = ItemDefinition{"Leather", false, false, "Leather, fancyy", {}, MAX_STACK};
+
+    items[FEATHERS] = ItemDefinition{
+        "Feathers", false, false, "A handful of feathers, they tickle when you hold them.", {}, MAX_STACK};
+
+    items[CHICKEN] = ItemDefinition{"Chicken", false, false, "Chicken, it's clucking delicious.", {}, MAX_STACK};
+
+    items[BOSTON_CREAM_DOUGHNUT] = ItemDefinition{"Boston Cream Doughnut",
+                                                  false,
+                                                  false,
+                                                  "A Boston Cream Doughnut, its chocolate glaze isn't stuck on the bag",
+                                                  {},
+                                                  MAX_STACK};
+
+    items[PELT] = ItemDefinition{"Pelt", false, false, "A pelt, it's soft and warm to the touch.", {}, MAX_STACK};
+
+    items[SLIME_BALL] = ItemDefinition{"Slime Ball", false, false, "Squish squash bish bosh", {}, MAX_STACK};
+
+    items[BONES] = ItemDefinition{"Bones", false, false, "A bone", {}, MAX_STACK};
+
+    items[BLUE_MOON_WEED_FLOWER] =
+        ItemDefinition{"Blue Moon Weed Flower", false, false, "Himmel's Heart", {}, MAX_STACK};
 
     return items;
 }();

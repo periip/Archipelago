@@ -50,11 +50,12 @@ inline const std::array<CreatureDefinition, MAX_CREATURES> creature_definitions 
                                     {{ItemType::FEATHERS, 1, 3, 1.0f}, {ItemType::CHICKEN, 1, 1, 1.0f}}};
 
     // Neutral
-    c[CANADA_GOOSE] = CreatureDefinition{"Canada Goose",
-                                         CreatureBehavior::NEUTRAL,
-                                         5,
-                                         3,
-                                         {{ItemType::DOUGHNUT, 1, 1, 0.2f}, {ItemType::FEATHERS, 1, 2, 1.0f}}};
+    c[CANADA_GOOSE] =
+        CreatureDefinition{"Canada Goose",
+                           CreatureBehavior::NEUTRAL,
+                           5,
+                           3,
+                           {{ItemType::BOSTON_CREAM_DOUGHNUT, 1, 1, 0.2f}, {ItemType::FEATHERS, 1, 2, 1.0f}}};
 
     c[WOLF] = CreatureDefinition{"Wolf", CreatureBehavior::NEUTRAL, 7, 5, {{ItemType::PELT, 1, 1, 1.0f}}};
 
