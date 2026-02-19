@@ -25,12 +25,12 @@ void ProximitySystem::step(float /*dt*/) {
         // Square PROXIMITY_THRESHOLD since we are using edist2
         if (distance < PROXIMITY_THRESHOLD * PROXIMITY_THRESHOLD) {
             if (!nearby) {
-                logger.info(format("Entity %d is nearby the player.", entity.id()));
+                logger.info("Entity %d is nearby the player.", entity.id());
             }
             nearby = true;
         } else {
             if (nearby) {
-                logger.info(format("Entity %d is no longer nearby the player.", entity.id()));
+                logger.info("Entity %d is no longer nearby the player.", entity.id());
             }
             nearby = false;
         }

@@ -8,7 +8,7 @@ void TweenSystem::initialize(const Config& a_config) {
     const int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
 
-    logger.info(format("Successfully initialized TweenSystem with priority %d", a_priority));
+    logger.info("Successfully initialized TweenSystem with priority %d", a_priority);
 }
 
 void TweenSystem::step(float dt) {
@@ -40,10 +40,10 @@ void TweenSystem::step(float dt) {
 
     for (auto [entity, destroy_on_complete] : clear_list) {
         if (destroy_on_complete) {
-            logger.info(format("Destroying entity %d...", entity.id()));
+            logger.info("Destroying entity %d...", entity.id());
             registry.remove_all_components_of(entity);
         } else {
-            logger.info(format("Removing Tween component from entity %d...", entity.id()));
+            logger.info("Removing Tween component from entity %d...", entity.id());
             registry.tweens.remove(entity);
         }
     }

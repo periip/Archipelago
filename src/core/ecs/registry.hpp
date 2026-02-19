@@ -75,7 +75,7 @@ public:
     }
 
     void remove_all_components_of(Entity e) {
-        logger.info(format("Removing all components for entity %d...", e.id()));
+        logger.info("Removing all components for entity %d...", e.id());
         for (ContainerInterface* reg : registry_list) {
             reg->remove(e);
         }

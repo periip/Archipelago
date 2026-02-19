@@ -32,7 +32,7 @@ void RenderSystem::initialize(Config a_config) {
     const int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
 
-    logger.info(format("Successfully initialized RenderSystem with priority %d", a_priority));
+    logger.info("Successfully initialized RenderSystem with priority %d", a_priority);
 }
 
 // Used by shaders to transform vertices
@@ -142,7 +142,7 @@ void RenderSystem::render() {
         auto& entity = entities[i];
         auto& texture = components[i];
         if (!registry.motions.has(entity)) {
-            logger.error(format("Entity %d does not have motion data, cannot be rendered", entity.id()));
+            logger.error("Entity %d does not have motion data, cannot be rendered", entity.id());
             continue;
         }
         // Motion -> Transform -> renders sprite
@@ -239,7 +239,7 @@ GLFWwindow* RenderSystem::get_window() {
 
 Texture& RenderSystem::query_texture(const std::string& sprite_name) {
     if (textures.find(sprite_name) == textures.end()) {
-        logger.error(format("Texture name '%s' cannot be found", sprite_name.c_str()));
+        logger.error("Texture name '%s' cannot be found", sprite_name);
         return textures.at("error");
     }
     return textures.at(sprite_name);
