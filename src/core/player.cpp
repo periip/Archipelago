@@ -23,10 +23,7 @@ void GlobalPlayer::initialize() {
     registry.motions.emplace(_entity, WORLD_SPAWN, 0, vec2(0.f), vec2(1.f));
     registry.textures.emplace(_entity, RenderSystem::get_instance()->query_texture("character/character_backward"));
     // Player has default bounding box
-    auto& player_aabb = registry.aabbs.emplace(_entity);
-    player_aabb.category = CollisionCallback::Category::PLAYER;
-    // Player does 1 damage on impact
-    registry.deadlys.insert(_entity, {1});
+    registry.aabbs.emplace(_entity);
     // Player has 5 hit-points
     registry.healths.insert(_entity, {5});
 

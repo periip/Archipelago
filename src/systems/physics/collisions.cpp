@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <set>
 
 #include "core/ecs/registry.hpp"
 #include "physics_system.hpp"
@@ -44,8 +45,7 @@ bool PhysicsSystem::check_collisions(Entity entity, const vec2& position) {
 
         const AABB other_aabb = PhysicsSystem::get_world_aabb(other_box, registry.motions.get(other).position);
         if (PhysicsSystem::collides(aabb, other_aabb)) {
-            registry.collisions.emplace_with_duplicates(entity, other);
-            // registry.collisions.emplace_with_duplicates(other, entity);
+            registry.collisions.emplace(entity, other);
             // We exit early here which only allows one collision per step on a given
             // entity. We may decide to change this later.
             return true;
@@ -53,16 +53,4 @@ bool PhysicsSystem::check_collisions(Entity entity, const vec2& position) {
     }
 
     return false;
-}
-
-void PhysicsSystem::handle_collisions(float /**dt**/) {
-    for (size_t i = 0; i < registry.collisions.size(); i++) {
-        const Entity entity = registry.collisions.entities[i];
-        const Entity other = registry.collisions.components[i].other;
-
-        collision_callback.invoke(entity, other);
-    }
-
-    // Clear all collisions before the next step.
-    registry.collisions.clear();
 }

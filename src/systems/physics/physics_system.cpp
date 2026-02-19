@@ -17,6 +17,10 @@ void PhysicsSystem::initialize(const int a_priority) {
 
 void PhysicsSystem::step(const float dt) {
     const float step_seconds = dt / 1000.f;
+
+    // Clear collisions from the last step
+    registry.collisions.clear();
+
     for (size_t i = 0; i < registry.motions.components.size(); i++) {
         auto& motion = registry.motions.components[i];
 
@@ -55,6 +59,4 @@ void PhysicsSystem::step(const float dt) {
             motion.position.y -= dy;
         }
     }
-
-    handle_collisions(dt);
 }

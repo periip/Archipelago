@@ -46,8 +46,7 @@ void DemoSystem::spawn() {
         registry.interactables.emplace(tree, std::vector<ItemType>{WOODEN_AXE});
         registry.items.insert(tree, {LOG});
         registry.motions.insert(tree, {vec2(loc)});
-        auto& aabb = registry.aabbs.emplace(tree);
-        aabb.category = CollisionCallback::Category::WORLD;
+        registry.aabbs.emplace(tree);
         registry.textures.emplace(tree, RenderSystem::get_instance()->query_texture(std::string("tree")));
     }
     // Spawn 25 seashells

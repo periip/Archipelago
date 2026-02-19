@@ -8,7 +8,6 @@ class PhysicsSystem : public GameSystem<PhysicsSystem> {
     int priority;
     float timer;
     float interval;
-    CollisionCallback collision_callback;
 
 public:
     /**
@@ -46,11 +45,4 @@ public:
      * position
      */
     static AABB get_world_aabb(AABB aabb, const vec2& position);
-
-private:
-    /**
-     * Handles any post-collision actions on all entities with collisions in this step.
-     * @param dt
-     */
-    void handle_collisions(float dt);
 };
