@@ -5,7 +5,7 @@
 #include <initializer_list>
 #include <string>
 
-#include "singleton.hpp"
+#include "format.hpp"
 
 enum class LoggerLevel { Trace, Debug, Info, Warn, Error, Fatal };
 
@@ -70,15 +70,33 @@ public:
 
     LoggerLevel get_logger_level();
 
-    void trace(const std::string& msg);
+    template <typename... Args>
+    void trace(const std::string& msg, Args... args) {
+        log(format(msg, args...), LoggerLevel::Trace);
+    }
 
-    void debug(const std::string& msg);
+    template <typename... Args>
+    void debug(const std::string& msg, Args... args) {
+        log(format(msg, args...), LoggerLevel::Debug);
+    }
 
-    void info(const std::string& msg);
+    template <typename... Args>
+    void info(const std::string& msg, Args... args) {
+        log(format(msg, args...), LoggerLevel::Info);
+    }
 
-    void warn(const std::string& msg);
+    template <typename... Args>
+    void warn(const std::string& msg, Args... args) {
+        log(format(msg, args...), LoggerLevel::Warn);
+    }
 
-    void error(const std::string& msg);
+    template <typename... Args>
+    void error(const std::string& msg, Args... args) {
+        log(format(msg, args...), LoggerLevel::Error);
+    }
 
-    void fatal(const std::string& msg);
+    template <typename... Args>
+    void fatal(const std::string& msg, Args... args) {
+        log(format(msg, args...), LoggerLevel::Fatal);
+    }
 };

@@ -37,7 +37,7 @@ void UserInterface::initialize(GLFWwindow* window) {
 
     // Subscribe to keyboard events for UI toggling
     key_listener_id = on_key_pressed.listen(this, &UserInterface::on_key);
-    logger.info(format("Registered key listener with ID: %d", key_listener_id));
+    logger.info("Registered key listener with ID: %d", key_listener_id);
 
     logger.info("ImGui initialized successfully");
 }
@@ -103,14 +103,14 @@ void UserInterface::on_key(int key, int /*scancode*/, int action, int /*mods*/) 
         case GLFW_KEY_Q:  // "Q" for inventory
             // if closed, open; if opened, close
             show_inventory_window = !show_inventory_window;
-            logger.info(format("Inventory window %s", show_inventory_window ? "opened" : "closed"));
+            logger.info("Inventory window %s", show_inventory_window ? "opened" : "closed");
             break;
 
         case GLFW_KEY_C:  // "C" for crafting menu
 
             // if closed, open; if opened, close
             show_crafting_window = !show_crafting_window;
-            logger.info(format("Crafting window %s", show_crafting_window ? "opened" : "closed"));
+            logger.info("Crafting window %s", show_crafting_window ? "opened" : "closed");
             break;
 
         default:

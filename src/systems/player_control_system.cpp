@@ -168,8 +168,7 @@ void PlayerControlSystem::handle_interact() {
 
         // Handle rest of the logic
         const auto& item = item_definitions[type];
-        logger.info(
-            format("Player picked up item: %.*s", static_cast<int>(item.clean_name.size()), item.clean_name.data()));
+        logger.info("Player picked up item: %.*s", static_cast<int>(item.clean_name.size()), item.clean_name.data());
         // Remove the picked up entity
         registry.remove_all_components_of(nearest_entity.value());
         can_pickup = false;
@@ -185,26 +184,26 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
     switch (key) {
         case GLFW_KEY_W:
             forward = pressed;
-            logger.info(format("W key %s", pressed ? "pressed" : "released"));
+            logger.debug("W key %s", pressed ? "pressed" : "released");
             break;
         case GLFW_KEY_S:
             backward = pressed;
-            logger.info(format("S key %s", pressed ? "pressed" : "released"));
+            logger.debug("S key %s", pressed ? "pressed" : "released");
             break;
         case GLFW_KEY_A:
             left = pressed;
-            logger.info(format("A key %s", pressed ? "pressed" : "released"));
+            logger.debug("A key %s", pressed ? "pressed" : "released");
             break;
         case GLFW_KEY_D:
             right = pressed;
-            logger.info(format("D key %s", pressed ? "pressed" : "released"));
+            logger.debug("D key %s", pressed ? "pressed" : "released");
             break;
         case GLFW_KEY_E:
             interact = pressed;
             if (!pressed) {
                 can_pickup = true;  // We can only pick up one item per keypress
             }
-            logger.info(format("E key %s", pressed ? "pressed" : "released"));
+            logger.debug("E key %s", pressed ? "pressed" : "released");
             break;
         default:
             break;

@@ -59,7 +59,7 @@ Tile Map::find_tile_by_color(vec3 color) {
             return tile;
         }
     }
-    logger.error(format("Tile cannot be found (received color %s)", to_string(color).c_str()));
+    logger.error("Tile cannot be found (received color %s)", to_string(color));
     return tile_list[0];
 }
 
