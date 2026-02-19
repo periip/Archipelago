@@ -70,54 +70,84 @@ public:
 
     LoggerLevel get_logger_level();
 
-    template <typename... Args>
-    void trace(const char* msg, Args... args) {
-        log(format(msg, args...), LoggerLevel::Trace);
+    template <typename... Args, size_t N>
+    void trace(const char (&fmt)[N], Args... args) {
+        log(format(fmt, args...), LoggerLevel::Trace);
+    }
+
+    template <size_t N>
+    void trace(const char (&msg)[N]) {
+        log(msg, LoggerLevel::Trace);
     }
 
     void trace(const std::string& msg) {
         log(msg, LoggerLevel::Trace);
     }
 
-    template <typename... Args>
-    void debug(const char* msg, Args... args) {
-        log(format(msg, args...), LoggerLevel::Debug);
+    template <typename... Args, size_t N>
+    void debug(const char (&fmt)[N], Args... args) {
+        log(format(fmt, args...), LoggerLevel::Debug);
+    }
+
+    template <size_t N>
+    void debug(const char (&msg)[N]) {
+        log(msg, LoggerLevel::Debug);
     }
 
     void debug(const std::string& msg) {
         log(msg, LoggerLevel::Debug);
     }
 
-    template <typename... Args>
-    void info(const char* msg, Args... args) {
-        log(format(msg, args...), LoggerLevel::Info);
+    template <typename... Args, size_t N>
+    void info(const char (&fmt)[N], Args... args) {
+        log(format(fmt, args...), LoggerLevel::Info);
+    }
+
+    template <size_t N>
+    void info(const char (&msg)[N]) {
+        log(msg, LoggerLevel::Info);
     }
 
     void info(const std::string& msg) {
         log(msg, LoggerLevel::Info);
     }
 
-    template <typename... Args>
-    void warn(const char* msg, Args... args) {
-        log(format(msg, args...), LoggerLevel::Warn);
+    template <typename... Args, size_t N>
+    void warn(const char (&fmt)[N], Args... args) {
+        log(format(fmt, args...), LoggerLevel::Warn);
+    }
+
+    template <size_t N>
+    void warn(const char (&msg)[N]) {
+        log(msg, LoggerLevel::Warn);
     }
 
     void warn(const std::string& msg) {
         log(msg, LoggerLevel::Warn);
     }
 
-    template <typename... Args>
-    void error(const char* msg, Args... args) {
-        log(format(msg, args...), LoggerLevel::Error);
+    template <typename... Args, size_t N>
+    void error(const char (&fmt)[N], Args... args) {
+        log(format(fmt, args...), LoggerLevel::Error);
+    }
+
+    template <size_t N>
+    void error(const char (&msg)[N]) {
+        log(msg, LoggerLevel::Error);
     }
 
     void error(const std::string& msg) {
         log(msg, LoggerLevel::Error);
     }
 
-    template <typename... Args>
-    void fatal(const char* msg, Args... args) {
-        log(format(msg, args...), LoggerLevel::Fatal);
+    template <typename... Args, size_t N>
+    void fatal(const char (&fmt)[N], Args... args) {
+        log(format(fmt, args...), LoggerLevel::Fatal);
+    }
+
+    template <size_t N>
+    void fatal(const char (&msg)[N]) {
+        log(msg, LoggerLevel::Fatal);
     }
 
     void fatal(const std::string& msg) {

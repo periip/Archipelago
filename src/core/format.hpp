@@ -27,14 +27,14 @@ inline decltype(auto) format_forward(const std::string& t) {
  * @param args
  * @return std::string
  */
-template <typename... Args>
-inline std::string format(const char* format, const Args&... args) {
+template <typename... Args, size_t N>
+inline std::string format(const char (&fmt)[N], const Args&... args) {
     // Extra +1 space for '\0'
-    int size_s = std::snprintf(nullptr, 0, format, format_forward(args)...) + 1;
+    int size_s = std::snprintf(nullptr, 0, fmt, format_forward(args)...) + 1;
     assert(size_s > 0 && "String format error (render a string with non-positive size)");
 
     auto size = static_cast<size_t>(size_s);
     std::unique_ptr<char[]> buf(new char[size]);
-    std::snprintf(buf.get(), size, format, format_forward(args)...);
+    std::snprintf(buf.get(), size, fmt, format_forward(args)...);
     return {buf.get(), buf.get() + size - 1};
 }
