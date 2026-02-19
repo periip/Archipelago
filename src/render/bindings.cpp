@@ -56,19 +56,19 @@ void RenderSystem::bind_uniform(GLuint program, const std::string& name, int i, 
     gl_has_errors();
 }
 
-void RenderSystem::bind_uniform(GLuint program, const std::string& name, glm::ivec2 ivec, bool strict) {
+void RenderSystem::bind_uniform(GLuint program, const std::string& name, const glm::ivec2& ivec, bool strict) {
     const auto uniform_loc = get_uniform_loc(program, name, strict);
     glUniform2iv(uniform_loc, 1, glm::value_ptr(ivec));
     gl_has_errors();
 }
 
-void RenderSystem::bind_uniform(GLuint program, const std::string& name, glm::ivec3 ivec, bool strict) {
+void RenderSystem::bind_uniform(GLuint program, const std::string& name, const glm::ivec3& ivec, bool strict) {
     const auto uniform_loc = get_uniform_loc(program, name, strict);
     glUniform3iv(uniform_loc, 1, glm::value_ptr(ivec));
     gl_has_errors();
 }
 
-void RenderSystem::bind_uniform(GLuint program, const std::string& name, glm::ivec4 ivec, bool strict) {
+void RenderSystem::bind_uniform(GLuint program, const std::string& name, const glm::ivec4& ivec, bool strict) {
     const auto uniform_loc = get_uniform_loc(program, name, strict);
     glUniform4iv(uniform_loc, 1, glm::value_ptr(ivec));
     gl_has_errors();

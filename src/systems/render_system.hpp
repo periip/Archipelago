@@ -217,7 +217,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param ivec The ivec2 to bind
      * @param strict If true, it ensures the uniform is passed to shader
      */
-    void bind_uniform(GLuint program, const std::string& name, ivec2 ivec, bool strict = false);
+    void bind_uniform(GLuint program, const std::string& name, const ivec2& ivec, bool strict = false);
     /**
      * @brief Bind ivec3 to shader
      *
@@ -226,7 +226,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param ivec The ivec3 to bind
      * @param strict If true, it ensures the uniform is passed to shader
      */
-    void bind_uniform(GLuint program, const std::string& name, ivec3 ivec, bool strict = false);
+    void bind_uniform(GLuint program, const std::string& name, const ivec3& ivec, bool strict = false);
     /**
      * @brief Bind ivec4 to shader
      *
@@ -235,7 +235,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param ivec The ivec4 to bind
      * @param strict If true, it ensures the uniform is passed to shader
      */
-    void bind_uniform(GLuint program, const std::string& name, ivec4 ivec, bool strict = false);
+    void bind_uniform(GLuint program, const std::string& name, const ivec4& ivec, bool strict = false);
     /**
      * @brief Bind texture utility function
      *
