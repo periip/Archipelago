@@ -138,6 +138,129 @@ class RenderSystem : public GameSystem<RenderSystem> {
      */
     mat4 to_model_matrix(const Transform& transform);
     /**
+     * @brief Get location of a uniform in the shader
+     *
+     * @param program The shader program OpenGL ID
+     * @param name The uniform variable name
+     * @param strict If true, it ensures the uniform is passed to shader
+     * @return GLint The uniform location
+     */
+    GLint get_uniform_loc(GLuint program, const std::string& name, bool strict = false);
+    /**
+     * @brief Bind mat3 uniform to shader
+     *
+     * @param program The shader program OpenGL ID
+     * @param name The uniform variable name
+     * @param mat The mat3 to bind
+     * @param strict If true, it ensures the uniform is passed to shader
+     */
+    void bind_uniform(GLuint program, const std::string& name, const mat3& mat, bool strict = false);
+    /**
+     * @brief Bind mat4 uniform to shader
+     *
+     * @param program The shader program OpenGL ID
+     * @param name The uniform variable name
+     * @param mat The mat4 to bind
+     * @param strict If true, it ensures the uniform is passed to shader
+     */
+    void bind_uniform(GLuint program, const std::string& name, const mat4& mat, bool strict = false);
+    /**
+     * @brief Bind float to shader
+     *
+     * @param program The shader program OpenGL ID
+     * @param name The uniform variable name
+     * @param f The float to bind
+     * @param strict If true, it ensures the uniform is passed to shader
+     */
+    void bind_uniform(GLuint program, const std::string& name, float f, bool strict = false);
+    /**
+     * @brief Bind vec2 to shader
+     *
+     * @param program The shader program OpenGL ID
+     * @param name The uniform variable name
+     * @param vec The vec2 to bind
+     * @param strict If true, it ensures the uniform is passed to shader
+     */
+    void bind_uniform(GLuint program, const std::string& name, const vec2& vec, bool strict = false);
+    /**
+     * @brief Bind vec3 to shader
+     *
+     * @param program The shader program OpenGL ID
+     * @param name The uniform variable name
+     * @param vec The vec3 to bind
+     * @param strict If true, it ensures the uniform is passed to shader
+     */
+    void bind_uniform(GLuint program, const std::string& name, const vec3& vec, bool strict = false);
+    /**
+     * @brief Bind vec4 to shader
+     *
+     * @param program The shader program OpenGL ID
+     * @param name The uniform variable name
+     * @param vec The vec4 to bind
+     * @param strict If true, it ensures the uniform is passed to shader
+     */
+    void bind_uniform(GLuint program, const std::string& name, const vec4& vec, bool strict = false);
+    /**
+     * @brief Bind int to shader
+     *
+     * @param program The shader program OpenGL ID
+     * @param name The uniform variable name
+     * @param i The int to bind
+     * @param strict If true, it ensures the uniform is passed to shader
+     */
+    void bind_uniform(GLuint program, const std::string& name, int i, bool strict = false);
+    /**
+     * @brief Bind ivec2 to shader
+     *
+     * @param program The shader program OpenGL ID
+     * @param name The uniform variable name
+     * @param ivec The ivec2 to bind
+     * @param strict If true, it ensures the uniform is passed to shader
+     */
+    void bind_uniform(GLuint program, const std::string& name, ivec2 ivec, bool strict = false);
+    /**
+     * @brief Bind ivec3 to shader
+     *
+     * @param program The shader program OpenGL ID
+     * @param name The uniform variable name
+     * @param ivec The ivec3 to bind
+     * @param strict If true, it ensures the uniform is passed to shader
+     */
+    void bind_uniform(GLuint program, const std::string& name, ivec3 ivec, bool strict = false);
+    /**
+     * @brief Bind ivec4 to shader
+     *
+     * @param program The shader program OpenGL ID
+     * @param name The uniform variable name
+     * @param ivec The ivec4 to bind
+     * @param strict If true, it ensures the uniform is passed to shader
+     */
+    void bind_uniform(GLuint program, const std::string& name, ivec4 ivec, bool strict = false);
+    /**
+     * @brief Bind texture utility function
+     *
+     * @param program The shader program OpenGL ID
+     * @param name The uniform variable name
+     * @param tid The texture OpenGL ID
+     * @param loc The texture location number
+     * @param strict If true, it ensures the uniform is passed to shader
+     */
+    void bind_texture(GLuint program, const std::string& name, GLuint tid, int loc, bool strict = false);
+    /**
+     * @brief Bind vertices utility function
+     *
+     * @param program The shader program OpenGL ID
+     * @param name The name of the input variable
+     * @param size The size of the input variable (1 to 4 corresponds to float, vec2, vec3, vec4)
+     * @param type The type of input (usually GL_FLOAT)
+     * @param normalized Whether to normalize the input (usually GL_FALSE)
+     * @param stride How much should it skip to go to the next vertex
+     * @param offset The starting offset
+     * @param strict If true, it ensures the vertices are passed to shader
+     */
+    void bind_vertices(GLuint program, const std::string& name, int size, int type, int normalized, int stride,
+                       size_t offset, bool strict = false);
+    /**
      * @brief Render a texture to the screen based on the transform component
      * given
      *
