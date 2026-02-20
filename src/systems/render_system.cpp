@@ -358,6 +358,8 @@ void RenderSystem::renderText() {
     const GLint color_loc = glGetUniformLocation(program, "textColor");
     glUniform3f(color_loc, color.x, color.y, color.z);
 
+    glBindBuffer(GL_ARRAY_BUFFER, text_vbo);
+
     glActiveTexture(GL_TEXTURE0);
     // glBindVertexArray(text_vao);
 
