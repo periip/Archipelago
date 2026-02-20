@@ -34,7 +34,7 @@ find_compdb_dir() {
     return 0
   fi
 
-  for dir in "$root"/build "$root"/build-* "$root"/cmake-build-*; do
+  for dir in "$root"/build "$root"/build-* "$root"/cmake-build-* "$root"/out/build/x64-Debug; do
     [ -d "$dir" ] || continue
     if [ -f "$dir/compile_commands.json" ]; then
       printf '%s\n' "$dir"
