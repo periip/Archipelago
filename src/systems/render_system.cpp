@@ -366,7 +366,6 @@ void RenderSystem::renderText() {
             {xpos, ypos + h, 0.0f, 0.0f}, {xpos + w, ypos, 1.0f, 1.0f}, {xpos + w, ypos + h, 1.0f, 0.0f}};
         // render glyph texture over quad
         glBindTexture(GL_TEXTURE_2D, ch.TextureID);
-        glBindTexture(GL_TEXTURE_2D, frame_buffers[i].second);
         gl_has_errors();
         // update content of VBO memory
         glBindBuffer(GL_ARRAY_BUFFER, text_vbo);
