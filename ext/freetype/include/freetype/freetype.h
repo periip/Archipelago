@@ -20,8 +20,8 @@
 
 #include <ft2build.h>
 #include FT_CONFIG_CONFIG_H
-#include <freetype/fterrors.h>
 #include <freetype/fttypes.h>
+#include <freetype/fterrors.h>
 
 FT_BEGIN_HEADER
 
