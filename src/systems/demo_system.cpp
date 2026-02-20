@@ -48,7 +48,7 @@ void DemoSystem::spawn() {
         registry.items.insert(tree, {LOG});
         registry.motions.insert(tree, {vec2(loc)});
         registry.aabbs.emplace(tree);
-        registry.sprites.insert(tree, SpriteHandler::create_sprite(std::string("tree"), LayerType::OBJECTS));
+        registry.sprites.insert(tree, SpriteHandler::create_sprite("tree", LayerType::OBJECTS));
     }
     // Spawn 25 seashells
     auto& sand_tiles = Map::get_instance()->get_all_tiles(TileType::SAND);
@@ -58,7 +58,7 @@ void DemoSystem::spawn() {
         registry.interactables.emplace(seashell);
         registry.items.insert(seashell, {SEASHELL});
         registry.motions.insert(seashell, {vec2(loc), Randomizer::get_random_float(0.f, 360.f)});
-        registry.sprites.insert(seashell, SpriteHandler::create_sprite(std::string("seashell"), LayerType::OBJECTS));
+        registry.sprites.insert(seashell, SpriteHandler::create_sprite("seashell", LayerType::OBJECTS));
     }
 }
 
