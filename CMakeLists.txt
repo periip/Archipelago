@@ -86,7 +86,6 @@ target_sources(${PROJECT_NAME} PRIVATE
 # FreeType
 target_include_directories(${PROJECT_NAME} PUBLIC ext/freetype/include)
 
-
 # Find OpenGL
 find_package(OpenGL REQUIRED)
 
@@ -169,7 +168,7 @@ elseif(IS_OS_WINDOWS)
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${SDLMIXER_DLL}"
         "$<TARGET_FILE_DIR:${PROJECT_NAME}>/SDL2_mixer.dll")
-    
+
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${FREETYPE_DLL}"
@@ -224,7 +223,7 @@ endif()
 if(NOT GLFW_FOUND OR NOT SDL2_FOUND OR NOT FREETYPE_FOUND)
     if(NOT GLFW_FOUND)
         message(FATAL_ERROR "Can't find GLFW.")
-    elseif(SDL2_FOUND)
+    elseif(NOT SDL2_FOUND)
         message(FATAL_ERROR "Can't find SDL.")
     else()
         message(FATAL_ERROR "Can't find FREETYPE.")
