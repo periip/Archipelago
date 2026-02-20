@@ -84,7 +84,8 @@ target_sources(${PROJECT_NAME} PRIVATE
 )
 
 # FreeType
-target_include_directories(${PROJECT_NAME} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/ext/freetype/include")
+target_include_directories(${PROJECT_NAME} PUBLIC ext/freetype/include)
+
 
 # Find OpenGL
 find_package(OpenGL REQUIRED)
