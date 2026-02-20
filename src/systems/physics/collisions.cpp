@@ -45,7 +45,7 @@ bool PhysicsSystem::check_collisions(Entity entity, const vec2& position) {
 
         const AABB other_aabb = PhysicsSystem::get_world_aabb(other_box, registry.motions.get(other).position);
         if (PhysicsSystem::collides(aabb, other_aabb)) {
-            registry.collisions.emplace(entity, other);
+            registry.collisions.emplace_with_duplicates(entity, other);
             // We exit early here which only allows one collision per step on a given
             // entity. We may decide to change this later.
             return true;
