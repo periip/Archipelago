@@ -8,10 +8,12 @@
 Logger SpriteHandler::logger("SpriteHandler", LoggerCategory::Render);
 
 Sprite SpriteHandler::create_sprite(const std::string& texture_name, LayerType layer) {
+    // TODO(Alex): Add animation support
     return {layer, 0, 1, 0, 1, RenderSystem::get_instance()->query_texture(texture_name)};
 }
 
 Sprite SpriteHandler::create_sprite(Texture& texture, LayerType layer) {
+    // TODO(Alex): Add animation support
     return {layer, 0, 1, 0, 1, texture};
 }
 
@@ -20,10 +22,12 @@ Sprite SpriteHandler::create_sprite(const Sprite& sprite, LayerType layer) {
 }
 
 void SpriteHandler::change_texture_of_sprite(Sprite& sprite, const std::string& texture_name) {
+    // TODO(Alex): Add animation support
     sprite.texture = RenderSystem::get_instance()->query_texture(texture_name);
 }
 
 void SpriteHandler::change_channel_of_sprite(Sprite& sprite, int channel) {
+    // TODO(Alex): Add animation support
     if (channel >= sprite.max_channels) {
         logger.fatal("Cannot switch to channel %d (maximum channel is [0, %d])", channel, sprite.max_channels - 1);
         assert(false);
