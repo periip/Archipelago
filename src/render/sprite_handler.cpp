@@ -7,18 +7,18 @@
 
 Logger SpriteHandler::logger("SpriteHandler", LoggerCategory::Render);
 
-Sprite SpriteHandler::create_sprite(const std::string& texture_name, LayerType layer) {
+Sprite SpriteHandler::create_sprite(const std::string& texture_name, LayerType layer, glm::vec2 anchor) {
     // TODO(Alex): Add animation support
-    return {layer, 0, 1, 0, 1, RenderSystem::get_instance()->query_texture(texture_name)};
+    return {layer, 0, 1, 0, 1, anchor, RenderSystem::get_instance()->query_texture(texture_name)};
 }
 
-Sprite SpriteHandler::create_sprite(Texture& texture, LayerType layer) {
+Sprite SpriteHandler::create_sprite(Texture& texture, LayerType layer, glm::vec2 anchor) {
     // TODO(Alex): Add animation support
-    return {layer, 0, 1, 0, 1, texture};
+    return {layer, 0, 1, 0, 1, anchor, texture};
 }
 
-Sprite SpriteHandler::create_sprite(const Sprite& sprite, LayerType layer) {
-    return {layer, sprite.channel, sprite.max_channels, sprite.frame, sprite.max_frame, sprite.texture};
+Sprite SpriteHandler::create_sprite(const Sprite& sprite, LayerType layer, glm::vec2 anchor) {
+    return {layer, sprite.channel, sprite.max_channels, sprite.frame, sprite.max_frame, anchor, sprite.texture};
 }
 
 void SpriteHandler::change_texture_of_sprite(Sprite& sprite, const std::string& texture_name) {
