@@ -235,6 +235,7 @@ void RenderSystem::step(float /*dt*/) {
     draw();                   // Composite layers to screen
     ui.render();              // UI on top of everything
     renderText();
+
     glfwSwapBuffers(window);  // Present the final image to display
 }
 
@@ -306,6 +307,10 @@ void RenderSystem::test() {
     FT_Done_Face(face);
     FT_Done_FreeType(ft);
 
+    // glBindVertexArray(0);
+}
+
+void RenderSystem::renderText() {
     // configure VAO/VBO for texture quads
     // glGenVertexArrays(1, &text_vao);
     glGenBuffers(1, &text_vbo);
@@ -321,10 +326,7 @@ void RenderSystem::test() {
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
 
     glBindBuffer(GL_ARRAY_BUFFER, 0);
-    // glBindVertexArray(0);
-}
 
-void RenderSystem::renderText() {
     glDisable(GL_DEPTH_TEST);
     glEnable(GL_CULL_FACE);
     glEnable(GL_BLEND);
@@ -332,8 +334,8 @@ void RenderSystem::renderText() {
 
     vec3 color = vec3(0, 0, 1);
     float scale = 2.0f;
-    float x = 200.0f;
-    float y = 200.0f;
+    float x = 500.0f;
+    float y = 500.0f;
     std::string text = "TESTEEEEE";
 
     auto program = shaders.at("text");
@@ -346,10 +348,19 @@ void RenderSystem::renderText() {
     const GLint color_loc = glGetUniformLocation(program, "textColor");
     glUniform3f(color_loc, color.x, color.y, color.z);
 
-    glBindBuffer(GL_ARRAY_BUFFER, text_vbo);
+    // const GLint in_position_loc = glGetAttribLocation(program, "inPosition");
+    // assert(in_position_loc >= 0);
+    // glEnableVertexAttribArray(in_position_loc);
+    // glVertexAttribPointer(in_position_loc, 2, GL_FLOAT, GL_FALSE, sizeof(CharacterVertex), nullptr);
+
+    // const GLint texcoord_loc = glGetAttribLocation(program, "inTexCoord");
+    // assert(texcoord_loc >= 0);
+    // glEnableVertexAttribArray(static_cast<GLuint>(texcoord_loc));
+    // glVertexAttribPointer(static_cast<GLuint>(texcoord_loc), 2, GL_FLOAT, GL_FALSE, sizeof(CharacterVertex),
+    //                       reinterpret_cast<void*>(offsetof(CharacterVertex, tex_coord)));
 
     glActiveTexture(GL_TEXTURE0);
-    // glBindVertexArray(text_vao);
+    // glBindVertexArray(vao);
 
     // iterate through all characters
     std::string::const_iterator c;
@@ -370,12 +381,15 @@ void RenderSystem::renderText() {
         glBindTexture(GL_TEXTURE_2D, ch.TextureID);
         gl_has_errors();
         // update content of VBO memory
+
         glBindBuffer(GL_ARRAY_BUFFER, text_vbo);
+
         glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices),
                         vertices);  // be sure to use glBufferSubData and not glBufferData
 
         glBindBuffer(GL_ARRAY_BUFFER, 0);
         // render quad
+
         glDrawArrays(GL_TRIANGLES, 0, 6);
         // now advance cursors for next glyph (note that advance is number of 1/64 pixels)
         x += (ch.Advance >> 6) * scale;  // bitshift by 6 to get value in pixels (2^6 = 64 (divide amount of 1/64th
