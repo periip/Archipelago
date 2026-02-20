@@ -15,3 +15,8 @@ struct SpriteVertex {
 struct ScreenVertex {
     vec2 position;  // 2D screen position
 };
+
+struct CharacterVertex {
+    vec2 position;  // 2D screen position
+    vec2 tex_coord;
+};

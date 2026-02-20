@@ -53,6 +53,14 @@ class RenderSystem : public GameSystem<RenderSystem> {
     GLuint screen_vbo_id;
     GLuint screen_ibo_id;
 
+    // Screen VBO and IBO
+    std::vector<CharacterVertex> character_vbo;
+    std::vector<uint16_t> character_ibo;
+    GLuint character_vbo_id;
+    GLuint character_ibo_id;
+
+    GLuint text_vao, text_vbo, text_ibo;  // for testing
+
     // User Interface
     UserInterface ui;
 
@@ -163,6 +171,11 @@ class RenderSystem : public GameSystem<RenderSystem> {
      *
      */
     void draw();
+
+    // testing drawing text
+    void test();
+
+    void renderText();
 
 public:
     using GameSystem<RenderSystem>::initialize;
