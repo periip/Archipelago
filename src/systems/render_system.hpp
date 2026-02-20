@@ -27,6 +27,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
     float aspect_ratio;
     int max_layers;
 
+    // Depth test layers storing which layers perform depth test
+    std::vector<int> depth_test_layers;
+
     // Geometry buffers
     std::vector<std::pair<GLuint, GLuint>> frame_buffers;  // FBO, texture
     std::vector<GLuint> render_buffers;                    // RBO, depth

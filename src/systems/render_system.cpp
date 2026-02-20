@@ -87,17 +87,17 @@ void RenderSystem::render() {
     auto& entities = registry.sprites.entities;
     auto& components = registry.sprites.components;
     for (int layer_idx = 0; layer_idx < max_layers; layer_idx++) {
-        // logger.debug(format("Rendering layer %d...", i));
-        // glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[i].first);
         // Binds layer i's framebuffer (render to texture, not screen)
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[layer_idx].first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers[layer_idx]);
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-        if (layer_idx == 1) {
-            glDisable(GL_BLEND);
+
+        // Check if we should do depth test for this layer
+        if (std::find(depth_test_layers.begin(), depth_test_layers.end(), layer_idx) != depth_test_layers.end()) {
             glEnable(GL_DEPTH_TEST);
+            glDisable(GL_BLEND);
         } else {
             glDisable(GL_DEPTH_TEST);
             glEnable(GL_BLEND);

@@ -5,6 +5,9 @@
         "height": 720
     },
     "unitPixel": 32,
+    "depthTestLayers": [
+        1
+    ],
     "opengl": {
         "sprite": {
             "vbo": [
