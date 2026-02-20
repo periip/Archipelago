@@ -14,6 +14,8 @@ configure_file("${CMAKE_CURRENT_SOURCE_DIR}/ext/project_path.hpp.in" "${CMAKE_CU
 # nice hierarchichal structure in MSVC
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
+# add_compile_options(-DEXTRA_DEBUG_INFO=ON)
+
 # detect OS
 if(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
     set(IS_OS_MAC 1)
@@ -256,7 +258,8 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND EXTRA_DEBUG_INFO MATCHES "ON")
         target_link_options(${PROJECT_NAME} PRIVATE -fsanitize=address,undefined)
     elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
         set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY
-            COMPILE_OPTIONS "/fsanitize=address /Zi /D_DEBUG /DDEBUG"
+            # COMPILE_OPTIONS "/fsanitize=address /Zi /D_DEBUG /DDEBUG"
+            COMPILE_OPTIONS "/fsanitize=address;/Zi;/D_DEBUG;/DDEBUG"
         )
         target_link_options(${PROJECT_NAME} PRIVATE /fsanitize=address)
     else()
