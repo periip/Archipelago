@@ -76,8 +76,8 @@ void RenderSystem::render_sprite(const Sprite& sprite, const Transform& transfor
 
 // Render all layers
 void RenderSystem::render() {
-    auto view_matrix = g_player.get_view_matrix();                          // Camera transform
-    auto projection_matrix = g_player.get_projection_matrix(aspect_ratio);  // Orthographic (2D, no perspective)
+    auto game_view_matrix = g_player.get_view_matrix();                          // Camera transform
+    auto game_projection_matrix = g_player.get_projection_matrix(aspect_ratio);  // Orthographic (2D, no perspective)
 
     // Render static objects from scene
     auto layers = scenes.at("test_scene").get<std::vector<std::vector<SceneObject>>>("layers");
@@ -89,6 +89,16 @@ void RenderSystem::render() {
     auto& entities = registry.sprites.entities;
     auto& components = registry.sprites.components;
     for (int layer_idx = 0; layer_idx < max_layers; layer_idx++) {
+        // Determine whether it should be flat projection or game projection (projection that follows camera movement)
+        mat4 view_matrix, projection_matrix;
+        if (std::find(flat_view_layers.begin(), flat_view_layers.end(), layer_idx) != flat_view_layers.end()) {
+            view_matrix = flat_view_matrix;
+            projection_matrix = flat_projection_matrix;
+        } else {
+            view_matrix = game_view_matrix;
+            projection_matrix = game_projection_matrix;
+        }
+
         // Binds layer i's framebuffer (render to texture, not screen)
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[layer_idx].first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers[layer_idx]);
@@ -107,14 +117,10 @@ void RenderSystem::render() {
 
         auto& scene_objects = layers[layer_idx];
         // Renders each scene object in this layer
-        mat4 ui_projection_matrix =
-            ortho(0.f, static_cast<float>(width), 0.f, static_cast<float>(height), -10000.f, 10000.f);
         for (const auto& scene_object : scene_objects) {
-            render_sprite(
-                SpriteHandler::create_sprite(scene_object.sprite_name, static_cast<LayerType>(layer_idx),
-                                             Anchors::string_to_anchor(scene_object.anchor)),
-                scene_object.transform, LayerType::UI == static_cast<LayerType>(layer_idx) ? mat4(1.f) : view_matrix,
-                LayerType::UI == static_cast<LayerType>(layer_idx) ? ui_projection_matrix : projection_matrix);
+            render_sprite(SpriteHandler::create_sprite(scene_object.sprite_name, static_cast<LayerType>(layer_idx),
+                                                       Anchors::string_to_anchor(scene_object.anchor)),
+                          scene_object.transform, view_matrix, projection_matrix);
         }
 
         // Render sprites inside registry

@@ -57,10 +57,14 @@ void RenderSystem::gl_initialize() {
     width = config.get<int>("resolution", "width");
     height = config.get<int>("resolution", "height");
     aspect_ratio = static_cast<float>(width) / static_cast<float>(height);
+    flat_projection_matrix = ortho(0.f, static_cast<float>(width), 0.f, static_cast<float>(height), -10000.f, 10000.f);
+
     max_layers = static_cast<int>(LayerType::LAYER_TYPE_COUNT);
     depth_test_layers = config.get<std::vector<int>>("depthTestLayers");
-    logger.info("Initialized window with size (%d, %d)", width, height);
+    flat_view_layers = config.get<std::vector<int>>("flatViewLayers");
+
     glViewport(0, 0, width, height);  // rendering area
+    logger.info("Initialized window with size (%d, %d)", width, height);
 
     // For some high DPI displays (ex. Retina Display on Macbooks)
     // https://stackoverflow.com/questions/36672935/why-retina-screen-coordinate-value-is-twice-the-value-of-pixel-value

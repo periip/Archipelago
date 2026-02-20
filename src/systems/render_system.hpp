@@ -29,6 +29,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     // Depth test layers storing which layers perform depth test
     std::vector<int> depth_test_layers;
+    std::vector<int> flat_view_layers;
 
     // Geometry buffers
     std::vector<std::pair<GLuint, GLuint>> frame_buffers;  // FBO, texture
@@ -55,6 +56,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     // User Interface
     UserInterface ui;
+
+    const mat4 flat_view_matrix = mat4(1.f);
+    mat4 flat_projection_matrix;
 
     // Scenes
     std::unordered_map<std::string, Config> scenes;

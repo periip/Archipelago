@@ -8,6 +8,9 @@
     "depthTestLayers": [
         1
     ],
+    "flatViewLayers": [
+        4
+    ],
     "opengl": {
         "sprite": {
             "vbo": [
