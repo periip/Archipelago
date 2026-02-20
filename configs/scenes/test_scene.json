@@ -3,10 +3,11 @@
         [
             {
                 "spriteName": "island",
+                "anchor": "bottomLeft",
                 "transform": {
                     "position": {
-                        "x": 512,
-                        "y": 360,
+                        "x": 0,
+                        "y": 0,
                         "z": 0
                     },
                     "scale": {
@@ -24,6 +25,87 @@
         [],
         [],
         [],
-        []
+        [
+            {
+                "spriteName": "keys_ui/key_w",
+                "anchor": "bottomLeft",
+                "transform": {
+                    "position": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                    },
+                    "scale": {
+                        "x": 1,
+                        "y": 1
+                    },
+                    "rotation": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                    }
+                }
+            },
+            {
+                "spriteName": "keys_ui/key_a",
+                "anchor": "bottomRight",
+                "transform": {
+                    "position": {
+                        "x": 1024,
+                        "y": 0,
+                        "z": 0
+                    },
+                    "scale": {
+                        "x": 1,
+                        "y": 1
+                    },
+                    "rotation": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                    }
+                }
+            },
+            {
+                "spriteName": "keys_ui/key_s",
+                "anchor": "topLeft",
+                "transform": {
+                    "position": {
+                        "x": 0,
+                        "y": 720,
+                        "z": 0
+                    },
+                    "scale": {
+                        "x": 1,
+                        "y": 1
+                    },
+                    "rotation": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                    }
+                }
+            },
+            {
+                "spriteName": "keys_ui/key_d",
+                "anchor": "topRight",
+                "transform": {
+                    "position": {
+                        "x": 1024,
+                        "y": 720,
+                        "z": 0
+                    },
+                    "scale": {
+                        "x": 1,
+                        "y": 1
+                    },
+                    "rotation": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                    }
+                }
+            }
+        ]
     ]
 }

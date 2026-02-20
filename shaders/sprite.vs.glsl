@@ -8,11 +8,12 @@ uniform mat4 modelMatrix;
 uniform mat4 viewMatrix;
 uniform mat4 projectionMatrix;
 uniform vec2 sampleTextureSize;
+uniform vec2 anchor;
 
 void main()
 {
     vTexCoord = inTexCoord;
     gl_Position = 
         projectionMatrix * viewMatrix * modelMatrix * 
-        vec4(inPosition.xy * sampleTextureSize, inPosition.z, 1.0);
+        vec4((inPosition.xy - anchor) * sampleTextureSize, inPosition.z, 1.0);
 }

@@ -7,7 +7,8 @@
 #include "core/glad.hpp"
 #include "core/player.hpp"
 #include "json/common.hpp"
-#include "render/vertices.hpp"
+#include "render/common.hpp"
+#include "render/layers.hpp"
 #include "systems/world_time/world_time_system.hpp"
 #include "tween/keyframe.hpp"
 
@@ -40,7 +41,7 @@ mat4 RenderSystem::to_model_matrix(const Transform& transform) {
 }
 
 // Render Single Sprite (Core Drawing Function):
-void RenderSystem::render_sprite(const Texture& texture, const Transform& transform, const mat4& view_matrix,
+void RenderSystem::render_sprite(const Sprite& sprite, const Transform& transform, const mat4& view_matrix,
                                  const mat4& projection_matrix, const vec4& color) {
     // 1. Bind buffer
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
@@ -57,15 +58,16 @@ void RenderSystem::render_sprite(const Texture& texture, const Transform& transf
                   offsetof(SpriteVertex, tex_coord));
 
     // 4. Bind texture to shader
-    bind_texture(program, "sampleTexture", texture.get_id(), 0);
+    bind_texture(program, "sampleTexture", sprite.texture.get_id(), 0);
 
     // 5. Bind uniforms (specifically modelMatrix) to shader
     auto model_matrix = to_model_matrix(transform);
     bind_uniform(program, "modelMatrix", model_matrix);
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
-    bind_uniform(program, "sampleTextureSize", texture.get_size());
+    bind_uniform(program, "sampleTextureSize", sprite.texture.get_size());
     bind_uniform(program, "spriteColor", color);
+    bind_uniform(program, "anchor", sprite.anchor);
 
     // 6. Draw
     glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
@@ -105,9 +107,14 @@ void RenderSystem::render() {
 
         auto& scene_objects = layers[layer_idx];
         // Renders each scene object in this layer
+        mat4 ui_projection_matrix =
+            ortho(0.f, static_cast<float>(width), 0.f, static_cast<float>(height), -10000.f, 10000.f);
         for (const auto& scene_object : scene_objects) {
-            render_sprite(textures.at(scene_object.sprite_name), scene_object.transform, view_matrix,
-                          projection_matrix);
+            render_sprite(
+                SpriteHandler::create_sprite(scene_object.sprite_name, static_cast<LayerType>(layer_idx),
+                                             Anchors::string_to_anchor(scene_object.anchor)),
+                scene_object.transform, LayerType::UI == static_cast<LayerType>(layer_idx) ? mat4(1.f) : view_matrix,
+                LayerType::UI == static_cast<LayerType>(layer_idx) ? ui_projection_matrix : projection_matrix);
         }
 
         // Render sprites inside registry
@@ -132,9 +139,9 @@ void RenderSystem::render() {
                 transform.position += tween.curr_state.position;
                 transform.scale *= tween.curr_state.scale;
                 transform.rotation += tween.curr_state.rotation;
-                render_sprite(sprite.texture, transform, view_matrix, projection_matrix, tween.curr_state.color);
+                render_sprite(sprite, transform, view_matrix, projection_matrix, tween.curr_state.color);
             } else {
-                render_sprite(sprite.texture, transform, view_matrix, projection_matrix);
+                render_sprite(sprite, transform, view_matrix, projection_matrix);
             }
         }
     }
