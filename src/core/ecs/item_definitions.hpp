@@ -114,7 +114,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
     };
 
     // ================ Drops =============== //
-    items[RABBIT_FOOT] = ItemDefinition{
+    items[RABBIT_FOOT] = ItemDefinition {
         "Rabbit Foot",
         false,
         false,
@@ -123,7 +123,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         MAX_STACK
     };
 
-    items[RABBIT_MEAT] = ItemDefinition{
+    items[RABBIT_MEAT] = ItemDefinition {
         "Rabbit Meat",
         false,
         false,
@@ -132,7 +132,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         MAX_STACK
     };
 
-    items[WINGS] = ItemDefinition{
+    items[WINGS] = ItemDefinition {
         "Wings",
         false,
         false,
@@ -141,7 +141,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         MAX_STACK
     };
 
-    items[BEEF] = ItemDefinition{
+    items[BEEF] = ItemDefinition {
         "Beef",
         false,
         false,
@@ -150,7 +150,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         MAX_STACK
     };
 
-    items[LEATHER] = ItemDefinition{
+    items[LEATHER] = ItemDefinition {
         "Leather",
         false,
         false,
@@ -159,7 +159,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         MAX_STACK
     };
 
-    items[FEATHERS] = ItemDefinition{
+    items[FEATHERS] = ItemDefinition {
         "Feathers",
         false,
         false,
@@ -168,7 +168,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         MAX_STACK
     };
 
-    items[CHICKEN] = ItemDefinition{
+    items[CHICKEN] = ItemDefinition {
         "Chicken",
         false,
         false,
@@ -177,7 +177,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         MAX_STACK
     };
 
-    items[BOSTON_CREAM_DOUGHNUT] = ItemDefinition{
+    items[BOSTON_CREAM_DOUGHNUT] = ItemDefinition {
         "Boston Cream Doughnut",
         false,
         false,
@@ -186,7 +186,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         MAX_STACK
     };
 
-    items[PELT] = ItemDefinition{
+    items[PELT] = ItemDefinition {
         "Pelt",
         false,
         false,
@@ -195,7 +195,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         MAX_STACK
     };
 
-    items[SLIME_BALL] = ItemDefinition{
+    items[SLIME_BALL] = ItemDefinition {
         "Slime Ball",
         false,
         false,
@@ -204,7 +204,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         MAX_STACK
     };
 
-    items[BONES] = ItemDefinition{
+    items[BONES] = ItemDefinition {
         "Bones",
         false,
         false,
@@ -213,7 +213,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         MAX_STACK
     };
 
-    items[BLUE_MOON_WEED_FLOWER] = ItemDefinition{
+    items[BLUE_MOON_WEED_FLOWER] = ItemDefinition {
         "Blue Moon Weed Flower",
         false,
         false,
