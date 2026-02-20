@@ -1,3 +1,5 @@
+#pragma once
+
 #include "core/ecs/components.hpp"
 #include "core/logger.hpp"
 #include "render/texture.hpp"
