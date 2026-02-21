@@ -38,6 +38,10 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
         registry.textures.emplace(entity, RenderSystem::get_instance()->query_texture("floater_3"));
         registry.aabbs.emplace(entity);
 
+        // Creatures deal one damage on impact
         registry.deadlys.insert(entity, {1});
+
+        // Creatures have one hp
+        registry.healths.insert(entity, {1});
     }
 }
