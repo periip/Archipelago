@@ -6,7 +6,7 @@
 
 void TimeSystem::initialize(int a_priority) {
     GameSystem::initialize(a_priority);
-    newDay();
+    new_day();
 }
 
 void TimeSystem::step(float elapsed_ms) {
@@ -16,40 +16,40 @@ void TimeSystem::step(float elapsed_ms) {
     if (world.time_ms >= world.day_duration_ms) {
         world.time_ms -= world.day_duration_ms;
         world.day += 1;
-        newDay();
+        new_day();
     }
 
     world.day_progress_ms = world.time_ms / world.day_duration_ms;
 
-    updateTides(elapsed_ms);
+    update_tides(elapsed_ms);
 }
 
-void TimeSystem::newDay() {
+void TimeSystem::new_day() {
     logger.info("New day has started");
-    randomizeWeather();
+    randomize_weather();
 }
 
-void TimeSystem::updateTides(float /*elapsed_ms*/) {
-    const float tideCycleDuration = world.day_duration_ms / 2.0f;
+void TimeSystem::update_tides(float /*elapsed_ms*/) {
+    const float tide_cycle_duration = world.day_duration_ms / 2.0f;
 
-    const float tideTime = std::fmod(world.time_ms, tideCycleDuration);
-    const float tideProgress = tideTime / tideCycleDuration;
+    const float tide_time = std::fmod(world.time_ms, tide_cycle_duration);
+    const float tide_progress = tide_time / tide_cycle_duration;
 
-    world.current_tide = tideProgress;
+    world.current_tide = tide_progress;
 
-    TideState newTideState;
-    if (tideProgress < 0.25f) {
-        newTideState = TideState::INCREASING;
-    } else if (tideProgress < 0.5f) {
-        newTideState = TideState::HIGH;
-    } else if (tideProgress < 0.75f) {
-        newTideState = TideState::DECREASING;
+    TideState new_tide_state;
+    if (tide_progress < 0.25f) {
+        new_tide_state = TideState::INCREASING;
+    } else if (tide_progress < 0.5f) {
+        new_tide_state = TideState::HIGH;
+    } else if (tide_progress < 0.75f) {
+        new_tide_state = TideState::DECREASING;
     } else {
-        newTideState = TideState::LOW;
+        new_tide_state = TideState::LOW;
     }
 
-    if (newTideState != world.tide) {
-        world.tide = newTideState;
+    if (new_tide_state != world.tide) {
+        world.tide = new_tide_state;
         switch (world.tide) {
             case TideState::INCREASING:
                 logger.info("Tide Rising");
@@ -67,13 +67,13 @@ void TimeSystem::updateTides(float /*elapsed_ms*/) {
     }
 }
 
-void TimeSystem::randomizeWeather() {
-    const int randomValue = Randomizer::get_random_int(0, 100);
+void TimeSystem::randomize_weather() {
+    const int random_value = Randomizer::get_random_int(0, 100);
 
-    if (randomValue < 50) {
+    if (random_value < 50) {
         logger.info("Weather is Clear");
         world.todays_weather = WeatherType::CLEAR;
-    } else if (randomValue < 80) {
+    } else if (random_value < 80) {
         logger.info("Weather is Cloudy");
         world.todays_weather = WeatherType::CLOUDY;
     } else {

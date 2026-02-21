@@ -1,7 +1,7 @@
 #pragma once
 
 #include "core/randomizer.hpp"
-#include "core/world_time/world_time.hpp"
+#include "core/world_time.hpp"
 #include "systems/game_system.hpp"
 
 class TimeSystem : public GameSystem<TimeSystem> {
@@ -10,21 +10,27 @@ class TimeSystem : public GameSystem<TimeSystem> {
 public:
     WorldTime world;
 
-    // starts a new day
     void initialize(int a_priority) override;
-
-    // updates day time and calls newDay() when required and updates tides
     void step(float step) override;
-
-    // called when a new day starts, chooses random weather for the day
-    void newDay();
-
-    // updates tide depending on time of day
-    void updateTides(float elapsed_ms);
-
-    // HELPERS
-    void randomizeWeather();
-
-    float get_time_percentage();
     std::string get_system_name() override;
+
+    /**
+     * Called when a new day starts, chooses random weather for the day
+     */
+    void new_day();
+
+    /**
+     * Updates tide depending on time of day
+     * @param elapsed_ms elapsed time this tick
+     */
+    void update_tides(float elapsed_ms);
+
+    /**
+     * Get the current time of day as a percent
+     * @return 0.0 if the day has just started and approaching 1.00 if it has just ended
+     */
+    float get_time_percentage();
+
+private:
+    void randomize_weather();
 };
