@@ -51,9 +51,9 @@ struct Health {
 
 // Entities that can be interacted with by the player
 struct Interactable {
-    std::vector<ItemType> requisites;
+    std::vector<ItemType> a_requisites;
 
-    Interactable(const std::vector<ItemType>& requisites = {}) : requisites(requisites) {}
+    Interactable(const std::vector<ItemType>& requisites = {}) : a_requisites(requisites) {}
 };
 
 // Entities with this component will be tracked by the proximity system
