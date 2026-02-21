@@ -108,8 +108,8 @@ void FontRenderer::render_text(std::string text, float x, float y, float scale, 
         const float xpos = x + static_cast<float>(ch.Bearing.x) * scale;
         const float ypos = y - static_cast<float>(ch.Size.y - ch.Bearing.y) * scale;
 
-        const float w = ch.Size.x * scale;
-        const float h = ch.Size.y * scale;
+        const float w = static_cast<float>(ch.Size.x) * scale;
+        const float h = static_cast<float>(ch.Size.y) * scale;
         // update VBO for each character
         float vertices[6][4] = {
             {xpos, ypos + h, 0.0f, 0.0f}, {xpos, ypos, 0.0f, 1.0f},     {xpos + w, ypos, 1.0f, 1.0f},
