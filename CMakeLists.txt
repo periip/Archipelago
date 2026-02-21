@@ -248,20 +248,19 @@ FetchContent_MakeAvailable(json)
 
 target_link_libraries(Archipelago PRIVATE glm::glm EnTT::EnTT nlohmann_json::nlohmann_json)
 
-if(EXTRA_DEBUG_INFO MATCHES "ON")
-    if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
-    # TODO: Add debug compile flags for clang
-    elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND EXTRA_DEBUG_INFO MATCHES "ON")
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
         set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY
-            COMPILE_OPTIONS "-Wshadow;-Wfatal-errors;-g;-fsanitize=address,undefined;-D_GLIBCXX_DEBUG;-DDEBUG"
+            COMPILE_OPTIONS "-Wshadow;-Wformat-security;-Wfatal-errors;-g;-fsanitize=address,undefined;-fno-omit-frame-pointer;-D_GLIBCXX_DEBUG;-DDEBUG"
         )
         target_link_options(${PROJECT_NAME} PRIVATE -fsanitize=address,undefined)
     elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
         set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY
-            COMPILE_OPTIONS "/fsanitize=address /Zi /D_DEBUG /DDEBUG"
+            # COMPILE_OPTIONS "/fsanitize=address /Zi /D_DEBUG /DDEBUG"
+            COMPILE_OPTIONS "/fsanitize=address;/Zi;/D_DEBUG;/DDEBUG"
         )
         target_link_options(${PROJECT_NAME} PRIVATE /fsanitize=address)
     else()
-        message("Using an unknown or unsupported compiler type")
+        message(FATAL_ERROR "Using an unknown or unsupported compiler type")
     endif()
 endif()
