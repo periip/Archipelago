@@ -7,8 +7,7 @@ class Texture {
 public:
     Texture() : size(0, 0), glid(-1) {}
 
-    Texture(Image& image, int unit_pixel, int min_filter, int mag_filter, int wrap_s, int wrap_t) {
-        size = {(float)image.get_width() / (float)unit_pixel, (float)image.get_height() / (float)unit_pixel};
+    Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t) : size(a_size) {
         glGenTextures(1, &glid);
         glBindTexture(GL_TEXTURE_2D, glid);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
