@@ -61,17 +61,17 @@ void RenderSystem::on_key(const int key, int, const int action, int) {
 }
 
 void RenderSystem::render_fps(float dt) {
-    vec3 color = vec3(1, 1, 1);  // probably should make color constants
-    float scale = 1.0f;
-    float x = (float)get_window_width() - 175;
-    float y = (float)get_window_height() - 75;
+    const vec3 color = vec3(1, 1, 1);  // probably should make color constants
+    const float scale = 1.0f;
+    const float x = static_cast<float>(get_window_width()) - 175;
+    const float y = static_cast<float>(get_window_height()) - 75;
 
     const int UPDATE_RATE = 250;
     time_passed += dt;
     frames++;
 
     if (time_passed >= UPDATE_RATE) {
-        fps = (int)(frames * (1000 / time_passed));  // divide by 1000 since fps relative to one second
+        fps = static_cast<int>(frames * (1000 / time_passed));  // divide by 1000 since fps relative to one second
         time_passed = 0;
         frames = 0;
     }

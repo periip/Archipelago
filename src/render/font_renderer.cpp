@@ -16,7 +16,7 @@ void FontRenderer::initialize() {
     }
 
     // find path to font
-    std::string font_name = font_path("Antonio-Bold.ttf");
+    const std::string font_name = font_path("Antonio-Bold.ttf");
     if (font_name.empty()) {
         logger.error("Failed to load font_name");
         return;
@@ -44,17 +44,18 @@ void FontRenderer::initialize() {
             unsigned int texture;
             glGenTextures(1, &texture);
             glBindTexture(GL_TEXTURE_2D, texture);
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_RED, face->glyph->bitmap.width, face->glyph->bitmap.rows, 0, GL_RED,
-                         GL_UNSIGNED_BYTE, face->glyph->bitmap.buffer);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RED, static_cast<GLsizei>(face->glyph->bitmap.width),
+                         static_cast<GLsizei>(face->glyph->bitmap.rows), 0, GL_RED, GL_UNSIGNED_BYTE,
+                         face->glyph->bitmap.buffer);
             // set texture options
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
             // now store character for later use
-            Character character = {texture, ivec2(face->glyph->bitmap.width, face->glyph->bitmap.rows),
-                                   ivec2(face->glyph->bitmap_left, face->glyph->bitmap_top),
-                                   static_cast<unsigned int>(face->glyph->advance.x)};
+            const Character character = {texture, ivec2(face->glyph->bitmap.width, face->glyph->bitmap.rows),
+                                         ivec2(face->glyph->bitmap_left, face->glyph->bitmap_top),
+                                         static_cast<unsigned int>(face->glyph->advance.x)};
             Characters.insert(std::pair<char, Character>(c, character));
         }
         glBindTexture(GL_TEXTURE_2D, 0);
@@ -72,10 +73,10 @@ void FontRenderer::render_text(std::string text, float x, float y, float scale, 
     glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, nullptr, GL_DYNAMIC_DRAW);
 
     glEnableVertexAttribArray(0);  // inPosition
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), nullptr);
 
     glEnableVertexAttribArray(1);  // inTexCoord
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), reinterpret_cast<void*>(2 * sizeof(float)));
 
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
@@ -89,9 +90,9 @@ void FontRenderer::render_text(std::string text, float x, float y, float scale, 
 
     const GLint projection_matrix_loc = glGetUniformLocation(program, "projection");
 
-    int width = RenderSystem::get_instance()->get_window_width();
-    int height = RenderSystem::get_instance()->get_window_height();
-    glm::mat4 projection_matrix = glm::ortho(0.0f, (float)width, 0.0f, (float)height);
+    const int width = RenderSystem::get_instance()->get_window_width();
+    const int height = RenderSystem::get_instance()->get_window_height();
+    glm::mat4 projection_matrix = glm::ortho(0.0f, static_cast<float>(width), 0.0f, static_cast<float>(height));
     glUniformMatrix4fv(projection_matrix_loc, 1, GL_FALSE, reinterpret_cast<const float*>(&projection_matrix));
 
     const GLint color_loc = glGetUniformLocation(program, "textColor");
@@ -102,13 +103,13 @@ void FontRenderer::render_text(std::string text, float x, float y, float scale, 
     // iterate through all characters
     std::string::const_iterator c;
     for (c = text.begin(); c != text.end(); c++) {
-        Character ch = Characters[*c];
+        const Character ch = Characters[*c];
 
-        float xpos = x + ch.Bearing.x * scale;
-        float ypos = y - (ch.Size.y - ch.Bearing.y) * scale;
+        const float xpos = x + static_cast<float>(ch.Bearing.x) * scale;
+        const float ypos = y - static_cast<float>(ch.Size.y - ch.Bearing.y) * scale;
 
-        float w = ch.Size.x * scale;
-        float h = ch.Size.y * scale;
+        const float w = ch.Size.x * scale;
+        const float h = ch.Size.y * scale;
         // update VBO for each character
         float vertices[6][4] = {
             {xpos, ypos + h, 0.0f, 0.0f}, {xpos, ypos, 0.0f, 1.0f},     {xpos + w, ypos, 1.0f, 1.0f},
@@ -128,8 +129,8 @@ void FontRenderer::render_text(std::string text, float x, float y, float scale, 
         glDrawArrays(GL_TRIANGLES, 0, 6);
 
         // now advance cursors for next glyph (note that advance is number of 1/64 pixels)
-        x += (ch.Advance >> 6) * scale;  // bitshift by 6 to get value in pixels (2^6 = 64 (divide amount of 1/64th
-                                         // pixels by 64 to get amount of pixels))
+        x += static_cast<float>(ch.Advance >> 6) * scale;  // bitshift by 6 to get value in pixels (2^6 = 64 (divide
+                                                           // amount of 1/64th pixels by 64 to get amount of pixels))
     }
     glBindTexture(GL_TEXTURE_2D, 0);
 }
