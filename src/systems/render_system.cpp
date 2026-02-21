@@ -141,7 +141,7 @@ void RenderSystem::render() {
 }
 
 void RenderSystem::post_processing() {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 3; i++) {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers.back());
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black

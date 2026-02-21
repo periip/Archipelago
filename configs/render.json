@@ -6,7 +6,7 @@
     },
     "unitPixel": 32,
     "depthTestLayers": [
-        1
+        2
     ],
     "opengl": {
         "sprite": {
