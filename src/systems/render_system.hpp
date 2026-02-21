@@ -5,6 +5,7 @@
 #include "core/config.hpp"
 #include "core/ecs/components.hpp"
 #include "render/common.hpp"
+#include "render/font_renderer.hpp"
 #include "render/ui/user_interface.hpp"
 #include "systems/game_system.hpp"
 
@@ -55,6 +56,15 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     // Scenes
     std::unordered_map<std::string, Config> scenes;
+
+    // Font Renderer
+    FontRenderer font_renderer;
+
+    int key_listener_id;
+    bool toggle_fps;
+    double time_passed;
+    int frames;
+    int fps;
 
     ~RenderSystem() override;
     /**
@@ -125,11 +135,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * https://learnopengl.com/Advanced-OpenGL/Framebuffers
      */
     void gl_create_layer_buffers();
-    /**
-     * @brief Check if OpenGL returns some errors after OpenGL operations.
-     *
-     */
-    void gl_has_errors();
+
     /**
      * @brief Convert a Transform struct to model matrix
      *
@@ -318,4 +324,27 @@ public:
      * @return GLuint The returned textured map ID
      */
     GLuint pre_render_map(const Texture& map);
+
+    /**
+     * @brief Returns the map of shaders
+     */
+    std::unordered_map<std::string, GLuint> get_shaders();
+
+    /**
+     * @brief Check if OpenGL returns some errors after OpenGL operations.
+     *
+     */
+    void gl_has_errors();
+
+    /**
+     * Handle render events through keystrokes.
+     * @listen on_key_pressed
+     * @param key The key being pressed.
+     * @param action The action of the key being pressed.
+     */
+    void on_key(const int key, int, const int action, int);
+
+    // Returns window dimensions
+    int get_window_width();
+    int get_window_height();
 };
