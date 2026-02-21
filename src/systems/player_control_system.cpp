@@ -19,9 +19,6 @@ void PlayerControlSystem::initialize(const int a_priority) {
     g_player.initialize();
 
     GameSystem::initialize(a_priority);
-
-    logger = Logger("PlayerControlSystem", LoggerCategory::System);
-    logger.info("Successfully initialized PlayerControlSystem");
 }
 
 PlayerControlSystem::~PlayerControlSystem() {

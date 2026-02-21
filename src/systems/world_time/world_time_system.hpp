@@ -1,4 +1,3 @@
-#include "core/logger.hpp"
 #include "core/randomizer.hpp"
 #include "core/world_time/world_time.hpp"
 #include "systems/game_system.hpp"
@@ -8,7 +7,6 @@ class WorldTimeSystem : public GameSystem<WorldTimeSystem> {
 
 public:
     WorldTime world;
-    static Logger logger;
 
     // starts a new day
     void initialize(int a_priority) override;
@@ -26,4 +24,5 @@ public:
     void randomizeWeather();
 
     float get_time_percentage();
+    std::string get_system_name() override;
 };

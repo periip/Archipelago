@@ -4,11 +4,8 @@
 
 #include "systems/game_system.hpp"
 
-Logger WorldTimeSystem::logger("TimeSystem", LoggerCategory::System);
-
 void WorldTimeSystem::initialize(int a_priority) {
     GameSystem::initialize(a_priority);
-    logger.info("Initializing WorldTimeSystem");
     newDay();
 }
 
@@ -87,4 +84,8 @@ void WorldTimeSystem::randomizeWeather() {
 
 float WorldTimeSystem::get_time_percentage() {
     return world.time_ms / world.day_duration_ms;
+}
+
+std::string WorldTimeSystem::get_system_name() {
+    return "WorldTimeSystem";
 }

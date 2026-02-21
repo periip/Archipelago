@@ -10,9 +10,7 @@
 constexpr float EPSILON = 1e-6;
 
 void PhysicsSystem::initialize(const int a_priority) {
-    logger = Logger("PhysicsSystem", LoggerCategory::System);
     GameSystem::initialize(a_priority);
-    logger.info("Successfully initialized PhysicsSystem");
 }
 
 void PhysicsSystem::step(const float dt) {
@@ -55,4 +53,8 @@ void PhysicsSystem::step(const float dt) {
             motion.position.y -= dy;
         }
     });
+}
+
+std::string PhysicsSystem::get_system_name() {
+    return "PhysicsSystem";
 }

@@ -5,9 +5,7 @@
 #include "core/event.hpp"
 
 void DamageSystem::initialize(int a_priority) {
-    logger = Logger("DamageSystem", LoggerCategory::System);
     GameSystem::initialize(a_priority);
-    logger.info("Successfully initialized DamageSystem");
 }
 
 void DamageSystem::step(float /*dt*/) {

@@ -6,10 +6,8 @@
 #include "core/event.hpp"
 
 void ProximitySystem::initialize(int a_priority) {
-    logger = Logger("ProximitySystem", LoggerCategory::System);
     GameSystem::initialize(a_priority);
     logger.info("ProximitySystem listening to on_key_pressed");
-    logger.info("Successfully initialized Proximity System");
 }
 
 void ProximitySystem::step(float /*dt*/) {

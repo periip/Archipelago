@@ -22,7 +22,6 @@ RenderSystem::~RenderSystem() {
 }
 
 void RenderSystem::initialize(Config a_config) {
-    logger = Logger("RenderSystem", LoggerCategory::System);
     config = std::move(a_config);
     gl_initialize();
 
@@ -31,8 +30,6 @@ void RenderSystem::initialize(Config a_config) {
 
     const int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
-
-    logger.info("Successfully initialized RenderSystem with priority %d", a_priority);
 }
 
 // Used by shaders to transform vertices
@@ -240,6 +237,10 @@ Texture& RenderSystem::query_texture(const std::string& sprite_name) {
         return textures.at("error");
     }
     return textures.at(sprite_name);
+}
+
+std::string RenderSystem::get_system_name() {
+    return "RenderSystem";
 }
 
 GLuint RenderSystem::pre_render_map(const Texture& map) {

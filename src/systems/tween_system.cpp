@@ -3,12 +3,9 @@
 #include "core/ecs/registry.hpp"
 
 void TweenSystem::initialize(const Config& a_config) {
-    logger = Logger("TweenSystem", LoggerCategory::Render);
     config = a_config;
     const int a_priority = config.get<int>("priority");
-    GameSystem::initialize(a_priority);
-
-    logger.info("Successfully initialized TweenSystem with priority %d", a_priority);
+    GameSystem::initialize(a_priority, LoggerCategory::Render);
 }
 
 void TweenSystem::step(float dt) {
@@ -60,4 +57,8 @@ void TweenSystem::update_state(Tween& tween) {
     state.position = (1.f - p) * prev_frame.position + p * next_frame.position;
     state.rotation = (1.f - p) * prev_frame.rotation + p * next_frame.rotation;
     state.color = (1.f - p) * prev_frame.color + p * next_frame.color;
+}
+
+std::string TweenSystem::get_system_name() {
+    return "TweenSystem";
 }
