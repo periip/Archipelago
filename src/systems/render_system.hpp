@@ -4,6 +4,7 @@
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "render/common.hpp"
+#include "render/font_renderer.hpp"
 #include "render/ui/user_interface.hpp"
 #include "systems/game_system.hpp"
 #include "tween/keyframe.hpp"
@@ -50,19 +51,20 @@ class RenderSystem : public GameSystem<RenderSystem> {
     GLuint screen_vbo_id;
     GLuint screen_ibo_id;
 
-    // Screen VBO and IBO
-    std::vector<CharacterVertex> character_vbo;
-    std::vector<uint16_t> character_ibo;
-    GLuint character_vbo_id;
-    GLuint character_ibo_id;
-
-    GLuint text_vao, text_vbo, text_ibo;  // for testing
-
     // User Interface
     UserInterface ui;
 
     // Scenes
     std::unordered_map<std::string, Config> scenes;
+
+    // Font Renderer
+    FontRenderer font_renderer;
+
+    int key_listener_id;
+    bool toggle_fps;
+    double time_passed;
+    int frames;
+    int fps;
 
     ~RenderSystem() override;
     /**
@@ -133,11 +135,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * https://learnopengl.com/Advanced-OpenGL/Framebuffers
      */
     void gl_create_layer_buffers();
-    /**
-     * @brief Check if OpenGL returns some errors after OpenGL operations.
-     *
-     */
-    void gl_has_errors();
+
     /**
      * @brief Convert a Transform struct to model matrix
      *
@@ -172,10 +170,10 @@ class RenderSystem : public GameSystem<RenderSystem> {
      */
     void draw();
 
-    // testing drawing text
-    void test();
-
-    void renderText();
+    /**
+     * @brief Displays FPS in top right of screen
+     */
+    void render_fps(float dt);
 
 public:
     using GameSystem<RenderSystem>::initialize;
@@ -207,4 +205,27 @@ public:
      * @return GLuint The returned textured map ID
      */
     GLuint pre_render_map(const Texture& map);
+
+    /**
+     * @brief Returns the map of shaders
+     */
+    std::unordered_map<std::string, GLuint> get_shaders();
+
+    /**
+     * @brief Check if OpenGL returns some errors after OpenGL operations.
+     *
+     */
+    void gl_has_errors();
+
+    /**
+     * Handle render events through keystrokes.
+     * @listen on_key_pressed
+     * @param key The key being pressed.
+     * @param action The action of the key being pressed.
+     */
+    void on_key(const int key, int, const int action, int);
+
+    // Returns window dimensions
+    int get_window_width();
+    int get_window_height();
 };

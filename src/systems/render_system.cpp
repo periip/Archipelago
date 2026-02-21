@@ -1,9 +1,7 @@
 #include "systems/render_system.hpp"
 
-#include <ft2build.h>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
-#include FT_FREETYPE_H
 
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
@@ -26,16 +24,59 @@ RenderSystem::~RenderSystem() {
 void RenderSystem::initialize(Config a_config) {
     logger = Logger("RenderSystem", LoggerCategory::System);
     config = std::move(a_config);
+    key_listener_id = -1;
+    toggle_fps = false;
+    time_passed = 0;
+    frames = 0;
+    fps = 0;
+
     gl_initialize();
 
     // Initialize the user interface
     ui.initialize(window);
 
+    // Initialize fonts
+    font_renderer.initialize();
+
     const int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
-    test();
+
+    key_listener_id = on_key_pressed.listen(this, &RenderSystem::on_key);
 
     logger.info("Successfully initialized RenderSystem with priority %d", a_priority);
+}
+
+void RenderSystem::on_key(const int key, int, const int action, int) {
+    if (action != GLFW_RELEASE) {
+        return;
+    }
+
+    switch (key) {
+        case GLFW_KEY_F:
+            toggle_fps = !toggle_fps;
+            break;
+        default:
+            break;
+    }
+}
+
+void RenderSystem::render_fps(float dt) {
+    vec3 color = vec3(1, 1, 1);  // probably should make color constants
+    float scale = 1.0f;
+    float x = (float)get_window_width() - 175;
+    float y = (float)get_window_height() - 75;
+
+    const int UPDATE_RATE = 250;
+    time_passed += dt;
+    frames++;
+
+    if (time_passed >= UPDATE_RATE) {
+        fps = (int)(frames * (1000 / time_passed));  // divide by 1000 since fps relative to one second
+        time_passed = 0;
+        frames = 0;
+    }
+
+    font_renderer.render_text("FPS: " + std::to_string(fps), x, y, scale, color);
 }
 
 // Used by shaders to transform vertices
@@ -229,174 +270,16 @@ void RenderSystem::draw() {
 }
 
 // Called every frame
-void RenderSystem::step(float /*dt*/) {
+void RenderSystem::step(float dt) {
     render();                 // Render all layers to framebuffers
     post_processing();        // Perform post-processing to any framebuffers
     draw();                   // Composite layers to screen
     ui.render();              // UI on top of everything
-    renderText();
+    if (toggle_fps) {
+        render_fps(dt);
+    }
 
     glfwSwapBuffers(window);  // Present the final image to display
-}
-
-/// Holds all state information relevant to a character as loaded using FreeType
-struct Character {
-    unsigned int TextureID;  // ID handle of the glyph texture
-    glm::ivec2 Size;         // Size of glyph
-    glm::ivec2 Bearing;      // Offset from baseline to left/top of glyph
-    unsigned int Advance;    // Horizontal offset to advance to next glyph
-};
-
-std::map<GLchar, Character> Characters;
-
-void RenderSystem::test() {
-    // FreeType
-    // --------
-    FT_Library ft;
-    // All functions return a value different than 0 whenever an error occurred
-    if (FT_Init_FreeType(&ft)) {
-        logger.error("FREETYPE: Could not init FreeType Library");
-        return;
-    }
-
-    // find path to font
-    std::string font_name = font_path("Antonio-Bold.ttf");
-    if (font_name.empty()) {
-        logger.error("FREETYPE: Failed to load font_name");
-        return;
-    }
-
-    FT_Face face;
-    if (FT_New_Face(ft, font_name.c_str(), 0, &face)) {
-        logger.error("FREETYPE: Failed to load font_name");
-        return;
-    } else {
-        // set size to load glyphs as
-        FT_Set_Pixel_Sizes(face, 0, 48);
-
-        // disable byte-alignment restriction
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-
-        // load first 128 characters of ASCII set
-        for (unsigned char c = 0; c < 128; c++) {
-            // Load character glyph
-            if (FT_Load_Char(face, c, FT_LOAD_RENDER)) {
-                logger.error("FREETYTPE: Failed to load Glyph");
-                continue;
-            }
-            // generate texture
-            unsigned int texture;
-            glGenTextures(1, &texture);
-            glBindTexture(GL_TEXTURE_2D, texture);
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_RED, face->glyph->bitmap.width, face->glyph->bitmap.rows, 0, GL_RED,
-                         GL_UNSIGNED_BYTE, face->glyph->bitmap.buffer);
-            // set texture options
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-            // now store character for later use
-            Character character = {texture, glm::ivec2(face->glyph->bitmap.width, face->glyph->bitmap.rows),
-                                   glm::ivec2(face->glyph->bitmap_left, face->glyph->bitmap_top),
-                                   static_cast<unsigned int>(face->glyph->advance.x)};
-            Characters.insert(std::pair<char, Character>(c, character));
-        }
-        glBindTexture(GL_TEXTURE_2D, 0);
-    }
-
-    FT_Done_Face(face);
-    FT_Done_FreeType(ft);
-
-    // glBindVertexArray(0);
-}
-
-void RenderSystem::renderText() {
-    // configure VAO/VBO for texture quads
-    // glGenVertexArrays(1, &text_vao);
-    glGenBuffers(1, &text_vbo);
-
-    // glBindVertexArray(text_vao);
-    glBindBuffer(GL_ARRAY_BUFFER, text_vbo);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, nullptr, GL_DYNAMIC_DRAW);
-
-    glEnableVertexAttribArray(0);  // inPosition
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
-
-    glEnableVertexAttribArray(1);  // inTexCoord
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
-
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-
-    glDisable(GL_DEPTH_TEST);
-    glEnable(GL_CULL_FACE);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-    vec3 color = vec3(0, 0, 1);
-    float scale = 2.0f;
-    float x = 500.0f;
-    float y = 500.0f;
-    std::string text = "TESTEEEEE";
-
-    auto program = shaders.at("text");
-    glUseProgram(program);
-
-    const GLint projection_matrix_loc = glGetUniformLocation(program, "projection");
-    glm::mat4 projection_matrix = glm::ortho(0.0f, (float)900, 0.0f, (float)600);
-    glUniformMatrix4fv(projection_matrix_loc, 1, GL_FALSE, reinterpret_cast<const float*>(&projection_matrix));
-
-    const GLint color_loc = glGetUniformLocation(program, "textColor");
-    glUniform3f(color_loc, color.x, color.y, color.z);
-
-    // const GLint in_position_loc = glGetAttribLocation(program, "inPosition");
-    // assert(in_position_loc >= 0);
-    // glEnableVertexAttribArray(in_position_loc);
-    // glVertexAttribPointer(in_position_loc, 2, GL_FLOAT, GL_FALSE, sizeof(CharacterVertex), nullptr);
-
-    // const GLint texcoord_loc = glGetAttribLocation(program, "inTexCoord");
-    // assert(texcoord_loc >= 0);
-    // glEnableVertexAttribArray(static_cast<GLuint>(texcoord_loc));
-    // glVertexAttribPointer(static_cast<GLuint>(texcoord_loc), 2, GL_FLOAT, GL_FALSE, sizeof(CharacterVertex),
-    //                       reinterpret_cast<void*>(offsetof(CharacterVertex, tex_coord)));
-
-    glActiveTexture(GL_TEXTURE0);
-    // glBindVertexArray(vao);
-
-    // iterate through all characters
-    std::string::const_iterator c;
-    for (c = text.begin(); c != text.end(); c++) {
-        Character ch = Characters[*c];
-
-        float xpos = x + ch.Bearing.x * scale;
-        float ypos = y - (ch.Size.y - ch.Bearing.y) * scale;
-
-        float w = ch.Size.x * scale;
-        float h = ch.Size.y * scale;
-        // update VBO for each character
-        float vertices[6][4] = {
-            {xpos, ypos + h, 0.0f, 0.0f}, {xpos, ypos, 0.0f, 1.0f},     {xpos + w, ypos, 1.0f, 1.0f},
-
-            {xpos, ypos + h, 0.0f, 0.0f}, {xpos + w, ypos, 1.0f, 1.0f}, {xpos + w, ypos + h, 1.0f, 0.0f}};
-        // render glyph texture over quad
-        glBindTexture(GL_TEXTURE_2D, ch.TextureID);
-        gl_has_errors();
-        // update content of VBO memory
-
-        glBindBuffer(GL_ARRAY_BUFFER, text_vbo);
-
-        glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices),
-                        vertices);  // be sure to use glBufferSubData and not glBufferData
-
-        glBindBuffer(GL_ARRAY_BUFFER, 0);
-        // render quad
-
-        glDrawArrays(GL_TRIANGLES, 0, 6);
-        // now advance cursors for next glyph (note that advance is number of 1/64 pixels)
-        x += (ch.Advance >> 6) * scale;  // bitshift by 6 to get value in pixels (2^6 = 64 (divide amount of 1/64th
-                                         // pixels by 64 to get amount of pixels))
-    }
-    // glBindVertexArray(0);
-    glBindTexture(GL_TEXTURE_2D, 0);
 }
 
 GLFWwindow* RenderSystem::get_window() {
@@ -471,4 +354,16 @@ GLuint RenderSystem::pre_render_map(const Texture& map) {
     // For now, let's set the "island.png" texture to the new texture
     textures["island"].set_id(world_texture_id);
     return world_texture_id;
+}
+
+std::unordered_map<std::string, GLuint> RenderSystem::get_shaders() {
+    return shaders;
+}
+
+int RenderSystem::get_window_width() {
+    return width;
+}
+
+int RenderSystem::get_window_height() {
+    return height;
 }
