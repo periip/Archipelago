@@ -5,6 +5,7 @@
 #include "../../ext/imgui/imgui_impl_opengl3.h"
 #include "../../systems/render_system.hpp"
 #include "core/event.hpp"
+#include "notifications.hpp"
 
 void UserInterface::initialize(GLFWwindow* window) {
     logger = Logger("ImGui", LoggerCategory::Render);
@@ -17,6 +18,7 @@ void UserInterface::initialize(GLFWwindow* window) {
     // Initialize ImGui state
     show_inventory_window = false;
     show_crafting_window = false;
+    balls_test = false;
 
     // Create ImGui context
     IMGUI_CHECKVERSION();
@@ -84,6 +86,10 @@ void UserInterface::render() {
     if (show_crafting_window) {
         crafting_window.draw(show_crafting_window);
     }
+    if (balls_test) {
+        ShowNotification("my balls", "balling", 500);
+        RenderNotifications();
+    }
 
     // Render ImGui
     // Converts UI commands into draw data
@@ -113,6 +119,10 @@ void UserInterface::on_key(int key, int /*scancode*/, int action, int /*mods*/) 
             logger.info("Crafting window %s", show_crafting_window ? "opened" : "closed");
             break;
 
+        case GLFW_KEY_T:  // 'T' for testing balls
+            balls_test = !balls_test;
+            logger.info("Notification displayed");
+            break;
         default:
             // Ignore other keys for now
             break;

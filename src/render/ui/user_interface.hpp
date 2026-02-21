@@ -9,6 +9,7 @@ class UserInterface final : Singleton<UserInterface> {
     // Windows
     CraftingWindow crafting_window;
     InventoryWindow inventory_window;
+    bool balls_test;
 
     // ImGui state
     bool show_inventory_window = false;  // Tracks if the inventory window should be
