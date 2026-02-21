@@ -117,7 +117,7 @@ void PlayerControlSystem::handle_interact() {
 
     std::optional<Entity> nearest_entity;
     float nearest_distance = std::numeric_limits<float>::max();
-    registry.interactables.for_each([&](Entity entity, Interactable& interactable) {
+    registry.interactables.for_each([&](const Entity& entity, Interactable& interactable) {
         auto& [nearby, requisites] = interactable;
         if (!nearby) {
             return;

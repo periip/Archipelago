@@ -19,7 +19,7 @@ void PhysicsSystem::step(const float dt) {
     // Clear collisions from the last step
     registry.collisions.clear();
 
-    registry.motions.for_each([&](Entity entity, Motion& motion) {
+    registry.motions.for_each([&](const Entity& entity, Motion& motion) {
         // TODO(peyton): Decouple position and velocity
         if (length2(motion.velocity) <= EPSILON) {
             return;

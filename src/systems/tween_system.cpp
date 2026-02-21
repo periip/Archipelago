@@ -9,7 +9,7 @@ void TweenSystem::initialize(const Config& a_config) {
 }
 
 void TweenSystem::step(float dt) {
-    registry.tweens.for_each([&](Entity entity, Tween& tween) {
+    registry.tweens.for_each([&](const Entity& entity, Tween& tween) {
         // Update internal timer
         tween.timer += dt;
 
