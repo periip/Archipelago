@@ -3,9 +3,9 @@
 #include "game_system.hpp"
 
 /**
- * System responsible for determining how to handle entities with Health
+ * System responsible for determining when to deal damage on collisions
  */
-class HealthSystem final : public GameSystem<HealthSystem> {
+class DamageSystem final : public GameSystem<DamageSystem> {
 protected:
     Logger logger;
 
