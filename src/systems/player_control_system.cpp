@@ -19,6 +19,9 @@ void PlayerControlSystem::initialize(const int a_priority) {
     g_player.initialize();
 
     GameSystem::initialize(a_priority);
+
+    logger = Logger("PlayerControlSystem", LoggerCategory::System);
+    logger.info("Successfully initialized PlayerControlSystem");
 }
 
 PlayerControlSystem::~PlayerControlSystem() {
@@ -118,15 +121,16 @@ void PlayerControlSystem::handle_interact() {
     std::optional<Entity> nearest_entity;
     float nearest_distance = std::numeric_limits<float>::max();
     registry.interactables.for_each([&](const Entity& entity, Interactable& interactable) {
-        auto& [nearby, requisites] = interactable;
-        if (!nearby) {
+        if (!registry.nearbys.has(entity)) {
             return;
         }
+
+        const auto& requisites = interactable.a_requisites;
 
         if (registry.items.has(entity)) {
             // Calculate distance to player
             auto& item_motion = registry.motions.get(entity);
-            const float distance = Math::edist2(g_player.motion().position, item_motion.position);
+            const float distance = distance2(g_player.motion().position, item_motion.position);
             if (distance < nearest_distance) {
                 // Check requisites
                 bool ok = true;

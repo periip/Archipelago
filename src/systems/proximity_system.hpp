@@ -7,9 +7,6 @@
  * the player
  */
 class ProximitySystem final : public GameSystem<ProximitySystem> {
-    // The configurable detection threshold
-    static constexpr float PROXIMITY_THRESHOLD = 6.f;
-
 public:
     void initialize(int a_priority) override;
     void step(float dt) override;
