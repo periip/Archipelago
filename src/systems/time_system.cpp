@@ -1,15 +1,15 @@
-#include "world_time_system.hpp"
+#include "time_system.hpp"
 
 #include <cmath>
 
 #include "systems/game_system.hpp"
 
-void WorldTimeSystem::initialize(int a_priority) {
+void TimeSystem::initialize(int a_priority) {
     GameSystem::initialize(a_priority);
     newDay();
 }
 
-void WorldTimeSystem::step(float elapsed_ms) {
+void TimeSystem::step(float elapsed_ms) {
     world.time_ms += elapsed_ms;
 
     // new day
@@ -24,12 +24,12 @@ void WorldTimeSystem::step(float elapsed_ms) {
     updateTides(elapsed_ms);
 }
 
-void WorldTimeSystem::newDay() {
+void TimeSystem::newDay() {
     logger.info("New day has started");
     randomizeWeather();
 }
 
-void WorldTimeSystem::updateTides(float /*elapsed_ms*/) {
+void TimeSystem::updateTides(float /*elapsed_ms*/) {
     const float tideCycleDuration = world.day_duration_ms / 2.0f;
 
     const float tideTime = std::fmod(world.time_ms, tideCycleDuration);
@@ -67,7 +67,7 @@ void WorldTimeSystem::updateTides(float /*elapsed_ms*/) {
     }
 }
 
-void WorldTimeSystem::randomizeWeather() {
+void TimeSystem::randomizeWeather() {
     const int randomValue = Randomizer::get_random_int(0, 100);
 
     if (randomValue < 50) {
@@ -82,10 +82,10 @@ void WorldTimeSystem::randomizeWeather() {
     }
 }
 
-float WorldTimeSystem::get_time_percentage() {
+float TimeSystem::get_time_percentage() {
     return world.time_ms / world.day_duration_ms;
 }
 
-std::string WorldTimeSystem::get_system_name() {
-    return "WorldTimeSystem";
+std::string TimeSystem::get_system_name() {
+    return "TimeSystem";
 }

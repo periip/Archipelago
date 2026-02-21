@@ -12,8 +12,8 @@
 #include "core/player.hpp"
 #include "core/utilities.hpp"
 #include "json/common.hpp"
+#include "systems/time_system.hpp"
 #include "systems/world_system.hpp"
-#include "systems/world_time/world_time_system.hpp"
 #include "tween/keyframe.hpp"
 
 // Cleans up GLFW when RenderSystem is destroyed
@@ -172,7 +172,7 @@ void RenderSystem::post_processing() {
         glEnableVertexAttribArray(in_position_loc);
         glVertexAttribPointer(in_position_loc, 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), nullptr);
         const GLint time_loc = glGetUniformLocation(program, "timePercentage");
-        glUniform1f(time_loc, WorldTimeSystem::get_instance()->get_time_percentage());
+        glUniform1f(time_loc, TimeSystem::get_instance()->get_time_percentage());
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, frame_buffers[i].second);
         gl_has_errors();

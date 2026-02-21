@@ -1,9 +1,11 @@
+#pragma once
+
 #include "core/randomizer.hpp"
 #include "core/world_time/world_time.hpp"
 #include "systems/game_system.hpp"
 
-class WorldTimeSystem : public GameSystem<WorldTimeSystem> {
-    friend class GameSystem<WorldTimeSystem>;
+class TimeSystem : public GameSystem<TimeSystem> {
+    friend class GameSystem<TimeSystem>;
 
 public:
     WorldTime world;
