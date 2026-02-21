@@ -6,6 +6,7 @@
 #include <iterator>
 #include <set>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "core/logger.hpp"
@@ -108,6 +109,21 @@ public:
     // Report the number of components of type 'Component'
     size_t size() {
         return components.size();
+    }
+
+    // Iterate over entity-component pairs in lockstep.
+    template <typename Callback>
+    void for_each(Callback&& callback) {
+        for (size_t i = 0; i < components.size(); ++i) {
+            callback(entities[i], components[i]);
+        }
+    }
+
+    template <typename Callback>
+    void for_each(Callback&& callback) const {
+        for (size_t i = 0; i < components.size(); ++i) {
+            callback(entities[i], components[i]);
+        }
     }
 
     // Sort the components and associated entity assignment structures by the
