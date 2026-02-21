@@ -51,11 +51,18 @@ struct Health {
 
 // Entities that can be interacted with by the player
 struct Interactable {
-    bool nearby;
     std::vector<ItemType> requisites;
 
-    Interactable(const std::vector<ItemType>& a_requisites = {}) : nearby(false), requisites(a_requisites) {}
+    Interactable(const std::vector<ItemType>& requisites = {}) : requisites(requisites) {}
 };
+
+// Entities with this component will be tracked by the proximity system
+struct Proximity {
+    float threshold_distance;
+};
+
+// Assigned by the proximity system when the enemy is within its threshold (defined by Proximity)
+struct Nearby {};
 
 // Stucture to store collision information
 struct Collision {
