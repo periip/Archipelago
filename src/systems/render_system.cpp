@@ -4,6 +4,7 @@
 #include <glm/gtc/type_ptr.hpp>
 
 #include "core/ecs/registry.hpp"
+#include "core/event.hpp"
 #include "core/glad.hpp"
 #include "core/player.hpp"
 #include "json/common.hpp"
