@@ -17,10 +17,10 @@ void ProximitySystem::step(float /*dt*/) {
         Entity entity = registry.interactables.entities[i];
         auto& [nearby, _] = registry.interactables.components[i];
 
-        assert(registry.motions.has(entity) && "Intractable entity has no motion.");
-        const Motion& motion = registry.motions.get(entity);
+        assert(registry.transforms.has(entity) && "Intractable entity has no transform.");
+        const Transform& transform = registry.transforms.get(entity);
 
-        const float distance = Math::edist2(g_player.motion().position, motion.position);
+        const float distance = Math::edist2(g_player.transform().position, transform.position);
 
         // Square PROXIMITY_THRESHOLD since we are using edist2
         if (distance < PROXIMITY_THRESHOLD * PROXIMITY_THRESHOLD) {

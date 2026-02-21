@@ -20,6 +20,7 @@ public:
     ComponentContainer<Health> healths;
     ComponentContainer<Interactable> interactables;
     ComponentContainer<vec3> colors;
+    ComponentContainer<Transform> transforms;
     ComponentContainer<Motion> motions;
     ComponentContainer<Collision> collisions;
     ComponentContainer<Item> items;
@@ -41,6 +42,7 @@ public:
         registry_list.push_back(&healths);
         registry_list.push_back(&interactables);
         registry_list.push_back(&colors);
+        registry_list.push_back(&transforms);
         registry_list.push_back(&motions);
         registry_list.push_back(&collisions);
         registry_list.push_back(&items);

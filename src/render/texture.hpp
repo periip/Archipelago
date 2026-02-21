@@ -1,7 +1,12 @@
 #pragma once
 
+#include <glm/vec2.hpp>
+
+#include "core/glad.hpp"
+#include "core/image.hpp"
+
 class Texture {
-    vec2 size;
+    glm::vec2 size;
     GLuint glid;
 
 public:

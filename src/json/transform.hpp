@@ -2,8 +2,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "core/ecs/components.hpp"
 #include "glm.hpp"
-#include "render/transform.hpp"
 
 using json = nlohmann::json;
 
