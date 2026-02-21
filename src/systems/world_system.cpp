@@ -4,7 +4,6 @@
 #include <string>
 
 #include "core/logger.hpp"
-#include "systems/creatures/creatures_system.hpp"
 #include "systems/world_time/world_time_system.hpp"
 
 float WorldSystem::physical_time = 0.0f;
@@ -14,7 +13,6 @@ Logger WorldSystem::logger("WorldSystem", LoggerCategory::System);
 std::vector<BaseSystem*> WorldSystem::systems = {};
 
 namespace {
-static Creature_Systems creatures;
 static WorldTimeSystem world_time_system;
 }  // namespace
 
@@ -36,11 +34,6 @@ void WorldSystem::step(float dt) {
     }
 
     world_time_system.step(dt);
-
-    creatures.spawn_creatures(dt);
-    creatures.creatures_ai_system();
-    creatures.creatures_movement_system(dt);
-    creatures.creatures_attack_system(dt);
 }
 
 void WorldSystem::register_system(BaseSystem* system) {

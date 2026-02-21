@@ -1,6 +1,6 @@
 #include "creatures_system.hpp"
 
-void Creature_Systems::creatures_attack_system(float /*elapse_ms*/) {
+void CreatureSystem::attack_system() {
     auto* pcs = PlayerControlSystem::get_instance();
     if (!pcs || !pcs->is_attacking()) {
         return;
@@ -14,11 +14,9 @@ void Creature_Systems::creatures_attack_system(float /*elapse_ms*/) {
     const Motion& player_motion = g_player.motion();
 
     for (const Entity& e : registry.creatures.entities) {
-        if (!registry.deadlys.has(e)) {
-            continue;
-        }
-
         const Creature& creature = registry.creatures.get(e);
+        const CreatureDefinition& def = creature_definitions[creature_type_cast(creature.type)];
+
         const Motion& motion = registry.motions.get(e);
         const float dist = length(motion.position - player_motion.position);
 

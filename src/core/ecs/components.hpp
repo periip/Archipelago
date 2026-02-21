@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "creature_definitions.hpp"
 #include "entity.hpp"
 #include "item_definitions.hpp"
 #include "render/transform.hpp"
@@ -27,16 +28,13 @@ enum class CreatureState { IDLE, WANDERING, ATTACKING, CHASING };
 
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
-    int type;
-    vec2 target_position = {0, 0};
-
+    CreatureType type;
+    CreatureState state;
+    int health;
     float speed;
-
     float detection_radius;
-    float attack_radius = 1.0f;
-    float wander_cooldown = 0.0f;
-
-    CreatureState state = CreatureState::IDLE;
+    float attack_radius;
+    float wander_cooldown;
 };
 
 // used for Entities that cause damage

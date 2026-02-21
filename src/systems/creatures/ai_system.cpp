@@ -1,30 +1,46 @@
 #include "creatures_system.hpp"
 
-void Creature_Systems::creatures_ai_system() {
+void CreatureSystem::ai_system() {
     const vec2& player_pos = g_player.motion().position;
 
     for (const Entity& e : registry.creatures.entities) {
         Creature& creature = registry.creatures.get(e);
         const Motion& motion = registry.motions.get(e);
 
-        const bool is_deadly = registry.deadlys.has(e);
-
+        const CreatureDefinition& def = creature_definitions[creature_type_cast(creature.type)];
         const float dist = glm::length(motion.position - player_pos);
 
-        if (is_deadly) {
-            if (dist < creature.attack_radius) {
-                creature.state = CreatureState::ATTACKING;
-            } else if (dist < creature.detection_radius) {
-                creature.state = CreatureState::CHASING;
-            } else {
-                creature.state = CreatureState::WANDERING;
-            }
-        } else {
-            if (dist < WANDER_DIST) {
-                creature.state = CreatureState::WANDERING;
-            } else {
-                creature.state = CreatureState::IDLE;
-            }
+        switch (def.behavior) {
+            case CreatureBehavior::HOSTILE:
+                if (dist < creature.attack_radius) {
+                    creature.state = CreatureState::ATTACKING;
+                } else if (dist < creature.detection_radius) {
+                    creature.state = CreatureState::CHASING;
+                } else {
+                    creature.state = CreatureState::WANDERING;
+                }
+                break;
+
+            case CreatureBehavior::NEUTRAL:
+                // if the player is close, chase them, if they are very close, attack them, otherwise wander
+                if (dist < creature.attack_radius) {
+                    creature.state = CreatureState::ATTACKING;
+                } else if (dist < creature.detection_radius) {
+                    creature.state = CreatureState::CHASING;
+                } else if (dist < WANDER_DIST) {
+                    creature.state = CreatureState::WANDERING;
+                } else {
+                    creature.state = CreatureState::IDLE;
+                }
+                break;
+
+            case CreatureBehavior::PASSIVE:
+                if (dist < creature.detection_radius) {
+                    creature.state = CreatureState::WANDERING;
+                } else {
+                    creature.state = CreatureState::IDLE;
+                }
+                break;
         }
     }
 }

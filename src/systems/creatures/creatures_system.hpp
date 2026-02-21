@@ -1,11 +1,7 @@
 #pragma once
 
-#include <cassert>
-#include <iostream>
-#include <math.h>
-#include <typeinfo>
-
 #include "core/common.hpp"
+#include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/logger.hpp"
 #include "core/map.hpp"
@@ -14,40 +10,35 @@
 #include "systems/player_control_system.hpp"
 #include "systems/render_system.hpp"
 
-inline int WANDER_MIN = -1;
-inline int WANDER_MAX = 1;
 inline float WANDER_COOLDOWN = 1000.0f;
-
-// how close to be to a passive creasure for it to wander
 inline float WANDER_DIST = 1000.0f;
-
 inline float SPAWN_COOLDOWN = 1000.f;
-inline float spawn_countdown = 1000.f;
-
-// not have barely visable movements
 inline float MIN_MOVEMENT = 150.0f;
-inline float YEET_VALUE = 50.0f;
-
-// hardcoded screen bounds for now
 inline float SAFE_SCREEN_WIDTH = 900.f;
 inline float SAFE_SCREEN_HEIGHT = 600.f;
 
-class Creature_Systems {
+class CreatureSystem {
 public:
+    static CreatureSystem* get_instance() {
+        static CreatureSystem instance;
+        return &instance;
+    }
+
+    void initialize();
+    void step(float elapsed_ms);
+
+    void spawn_creature_of_type(CreatureType type);
+
+private:
+    CreatureSystem() = default;
+
     static Logger logger;
+    float spawn_countdown = SPAWN_COOLDOWN;
 
-    // Determines a creatures next action
-    void creatures_ai_system();
+    void ai_system();
+    void movement_system(float elapsed_ms);
+    void attack_system();
+    void spawn_system(float elapsed_ms);
 
-    // moves the creature based on its state
-    void creatures_movement_system(float elapsed_ms);
-
-    // handles hostiles attacks
-    void creatures_attack_system(float elapsed_ms);
-
-    // spawn in a creature
-    void spawn_creatures(float elapsed_ms);
-
-    // prevent small steps
-    float remove_small_magnitues(float num, float min_val);
+    float remove_small_magnitudes(float num, float min_val);
 };
