@@ -21,21 +21,17 @@ void PhysicsSystem::step(const float dt) {
     // Clear collisions from the last step
     registry.collisions.clear();
 
-    for (size_t i = 0; i < registry.motions.components.size(); i++) {
-        auto& motion = registry.motions.components[i];
-
+    registry.motions.for_each([&](Entity entity, Motion& motion) {
         // TODO(peyton): Decouple position and velocity
         if (length2(motion.velocity) <= EPSILON) {
-            continue;
+            return;
         }
-
-        const Entity entity = registry.motions.entities[i];
 
         // Assume can only collide with textured entities since we need their
         // size, if we add invisible barriers later this may change (or we can
         // just use invisible textures)
         if (!registry.textures.has(entity)) {
-            continue;
+            return;
         }
 
         const vec2& hitbox_size = registry.textures.get(entity).get_size();
@@ -58,5 +54,5 @@ void PhysicsSystem::step(const float dt) {
         if (has_aabb && check_collisions(entity, motion.position)) {
             motion.position.y -= dy;
         }
-    }
+    });
 }

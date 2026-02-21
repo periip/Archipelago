@@ -120,13 +120,11 @@ void PlayerControlSystem::handle_interact() {
 
     std::optional<Entity> nearest_entity;
     float nearest_distance = std::numeric_limits<float>::max();
-    for (size_t i = 0; i < registry.interactables.components.size(); ++i) {
-        auto& [nearby, requisites] = registry.interactables.components[i];
+    registry.interactables.for_each([&](Entity entity, Interactable& interactable) {
+        auto& [nearby, requisites] = interactable;
         if (!nearby) {
-            continue;
+            return;
         }
-
-        const Entity entity = registry.interactables.entities[i];
 
         if (registry.items.has(entity)) {
             // Calculate distance to player
@@ -144,7 +142,7 @@ void PlayerControlSystem::handle_interact() {
                 }
             }
         }
-    }
+    });
 
     if (!nearest_entity.has_value()) {
         return;

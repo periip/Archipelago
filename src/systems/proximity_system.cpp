@@ -13,9 +13,8 @@ void ProximitySystem::initialize(int a_priority) {
 }
 
 void ProximitySystem::step(float /*dt*/) {
-    for (size_t i = 0; i < registry.interactables.components.size(); ++i) {
-        Entity entity = registry.interactables.entities[i];
-        auto& [nearby, _] = registry.interactables.components[i];
+    registry.interactables.for_each([&](Entity entity, Interactable& interactable) {
+        auto& [nearby, _] = interactable;
 
         assert(registry.motions.has(entity) && "Intractable entity has no motion.");
         const Motion& motion = registry.motions.get(entity);
@@ -34,7 +33,7 @@ void ProximitySystem::step(float /*dt*/) {
             }
             nearby = false;
         }
-    }
+    });
 }
 
 std::string ProximitySystem::get_system_name() {

@@ -12,13 +12,7 @@ void TweenSystem::initialize(const Config& a_config) {
 }
 
 void TweenSystem::step(float dt) {
-    auto& entities = registry.tweens.entities;
-    auto& components = registry.tweens.components;
-
-    for (size_t i = 0; i < entities.size(); i++) {
-        auto& entity = entities[i];
-        auto& tween = components[i];
-
+    registry.tweens.for_each([&](Entity entity, Tween& tween) {
         // Update internal timer
         tween.timer += dt;
 
@@ -32,11 +26,11 @@ void TweenSystem::step(float dt) {
         if (tween.index == static_cast<int>(tween.keyframes.size())) {
             // Destroy tween component since it's done
             clear_list.emplace_back(entity, tween.destroy_on_complete);
-            continue;
+            return;
         }
 
         update_state(tween);
-    }
+    });
 
     for (auto [entity, destroy_on_complete] : clear_list) {
         if (destroy_on_complete) {

@@ -136,28 +136,25 @@ void RenderSystem::render() {
     glEnable(GL_BLEND);
     glEnable(GL_DEPTH_TEST);
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    auto& entities = registry.textures.entities;
-    auto& components = registry.textures.components;
-    for (size_t i = 0; i < registry.textures.size(); i++) {  // Loop through all entities with Texture components
-        auto& entity = entities[i];
-        auto& texture = components[i];
-        if (!registry.motions.has(entity)) {
-            logger.error("Entity %d does not have motion data, cannot be rendered", entity.id());
-            continue;
-        }
-        // Motion -> Transform -> renders sprite
-        auto& motion = registry.motions.get(entity);
-        Transform transform(vec3(motion.position, -motion.position.y), motion.scale, vec3(0.f, 0.f, motion.angle));
-        if (registry.tweens.has(entity)) {
-            auto& tween = registry.tweens.get(entity);
-            transform.position += tween.curr_state.position;
-            transform.scale *= tween.curr_state.scale;
-            transform.rotation += tween.curr_state.rotation;
-            render_sprite(texture, transform, view_matrix, projection_matrix, tween.curr_state);
-        } else {
-            render_sprite(texture, transform, view_matrix, projection_matrix);
-        }
-    }
+    registry.textures.for_each(
+        [&](Entity entity, Texture& texture) {  // Loop through all entities with Texture components
+            if (!registry.motions.has(entity)) {
+                logger.error("Entity %d does not have motion data, cannot be rendered", entity.id());
+                return;
+            }
+            // Motion -> Transform -> renders sprite
+            auto& motion = registry.motions.get(entity);
+            Transform transform(vec3(motion.position, -motion.position.y), motion.scale, vec3(0.f, 0.f, motion.angle));
+            if (registry.tweens.has(entity)) {
+                auto& tween = registry.tweens.get(entity);
+                transform.position += tween.curr_state.position;
+                transform.scale *= tween.curr_state.scale;
+                transform.rotation += tween.curr_state.rotation;
+                render_sprite(texture, transform, view_matrix, projection_matrix, tween.curr_state);
+            } else {
+                render_sprite(texture, transform, view_matrix, projection_matrix);
+            }
+        });
 }
 
 void RenderSystem::post_processing() {
