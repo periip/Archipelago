@@ -91,7 +91,7 @@ void RenderSystem::calculate_performance_metrics(float dt) {
     time_passed = 0;
 
     float sum = 0;
-    for (float t : frame_times) {
+    for (const float t : frame_times) {
         sum += t;
     }
 
