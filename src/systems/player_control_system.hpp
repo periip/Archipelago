@@ -21,9 +21,6 @@ class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     bool interact = false;
     bool can_pickup = true;
 
-protected:
-    Logger logger;
-
     ~PlayerControlSystem() override;
 
 public:

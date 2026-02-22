@@ -9,12 +9,8 @@
 #include "render_system.hpp"
 
 void DemoSystem::initialize(const int a_priority) {
-    GameSystem::initialize(a_priority);
-
     spawn();
-
-    logger = Logger("DemoSystem", LoggerCategory::System);
-    logger.info("Successfully initialized DemoSystem");
+    GameSystem::initialize(a_priority);
 }
 
 void DemoSystem::spawn() {

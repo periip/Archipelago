@@ -24,6 +24,7 @@ public:
      * @param dt
      */
     void step(float dt) override;
+    std::string get_system_name() override;
 
     /**
      * Checks collisions of an entity against all other entities

@@ -17,7 +17,7 @@ public:
         return m_id;
     }  // enables automatic casting to int
 
-    unsigned int id() {
+    unsigned int id() const {
         return m_id;
     }
 };
