@@ -271,7 +271,6 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND EXTRA_DEBUG_INFO MATCHES "ON")
         target_link_options(${PROJECT_NAME} PRIVATE -fsanitize=address,undefined)
     elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
         set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY
-        set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY
             # COMPILE_OPTIONS "/fsanitize=address /Zi /D_DEBUG /DDEBUG"
             COMPILE_OPTIONS "/fsanitize=address;/Zi;/D_DEBUG;/DDEBUG"
         )
