@@ -200,6 +200,10 @@ elseif(IS_OS_WINDOWS)
         endforeach()
     endif()
 
+    # temporary to try to get around prepush
+    set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY
+        MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
+
     # increase warning level from default 3 to 4
     add_compile_options(/w4)
 
