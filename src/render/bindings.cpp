@@ -97,8 +97,7 @@ void RenderSystem::bind_vertices(GLuint program, const std::string& name, int si
     gl_has_errors();
 }
 
-void RenderSystem::bind_vertices(int location, int size, int type, int normalized,
-                                 int stride, size_t offset) {
+void RenderSystem::bind_vertices(int location, int size, int type, int normalized, int stride, size_t offset) {
     glEnableVertexAttribArray(location);
     glVertexAttribPointer(location, size, type, normalized, stride, reinterpret_cast<void*>(offset));
     gl_has_errors();

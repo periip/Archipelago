@@ -1,24 +1,26 @@
 #include "render/font_renderer.hpp"
-#include "systems/render_system.hpp"
+
 #include <freetype/fterrors.h>
+
+#include "systems/render_system.hpp"
 
 // code inspired by https://learnopengl.com/In-Practice/Text-Rendering
 namespace {
-    Logger logger("FreeType", LoggerCategory::Render);
+Logger logger("FreeType", LoggerCategory::Render);
 }
 
-const char* get_ft_error(FT_Error error) {
+const char* FontRenderer::get_ft_error(FT_Error error) {
     const char* err_str = FT_Error_String(error);
     if (err_str) {
         return err_str;
-    } 
+    }
     return "error code: " + error;
 }
 
 void FontRenderer::initialize() {
     FT_Library ft;
 
-    FT_Error error = FT_Init_FreeType(&ft);   
+    FT_Error error = FT_Init_FreeType(&ft);
     if (error) {
         logger.error("Could not init FreeType Library: %s", get_ft_error(error));
         return;
@@ -49,12 +51,9 @@ void FontRenderer::initialize() {
             }
 
             // generate texture
-            unsigned int texture = RenderSystem::get_instance()->create_texture_from_data(
-                face->glyph->bitmap.buffer,
-                static_cast<int>(face->glyph->bitmap.width),
-                static_cast<int>(face->glyph->bitmap.rows),
-                GL_RED
-            );
+            const unsigned int texture = RenderSystem::get_instance()->create_texture_from_data(
+                        face->glyph->bitmap.buffer, static_cast<int>(face->glyph->bitmap.width),
+                        static_cast<int>(face->glyph->bitmap.rows), GL_RED);
 
             // now store character for later use
             const Character character = {texture, ivec2(face->glyph->bitmap.width, face->glyph->bitmap.rows),
@@ -78,8 +77,9 @@ void FontRenderer::render_text(std::string text, float x, float y, float scale, 
     glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, nullptr, GL_DYNAMIC_DRAW);
 
     // Each vertex is 4 floats
-    render->bind_vertices(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 0); // inPosition for text shader
-    render->bind_vertices(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 2 * sizeof(float)); // inTexCoord for text shader
+    render->bind_vertices(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 0);  // inPosition for text shader
+    render->bind_vertices(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
+                          2 * sizeof(float));  // inTexCoord for text shader
 
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
@@ -93,7 +93,7 @@ void FontRenderer::render_text(std::string text, float x, float y, float scale, 
 
     const int width = render->get_window_width();
     const int height = render->get_window_height();
-    glm::mat4 projection_matrix = glm::ortho(0.0f, static_cast<float>(width), 0.0f, static_cast<float>(height));
+    const mat4 projection_matrix = ortho(0.0f, static_cast<float>(width), 0.0f, static_cast<float>(height));
     RenderSystem::get_instance()->bind_uniform(program, "projection", projection_matrix);
 
     RenderSystem::get_instance()->bind_uniform(program, "textColor", color);

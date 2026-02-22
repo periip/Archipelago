@@ -75,9 +75,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
     bool toggle_fps;
     double time_passed;
     int frames;
-    int fps; // avg fps
-    float frame_time; // avg frame time
-    float one_percent_low; // avg of slowest 1% of fps
+    int fps;                // avg fps
+    float frame_time;       // avg frame time
+    float one_percent_low;  // avg of slowest 1% of fps
     std::vector<float> frame_times;
 
     ~RenderSystem() override;
@@ -379,64 +379,20 @@ public:
     void bind_vertices(GLuint program, const std::string& name, int size, int type, int normalized, int stride,
                        size_t offset, bool strict = false);
 
-        /**
+    /**
      * @brief Bind vertices utility function
      *
-     * @param texture
-     * @param transform
-     * @param view_matrix
-     * @param projection_matrix
+     * @param location Index of vertex attribute slot
+     * @param size The size of the input variable (1 to 4 corresponds to float, vec2, vec3, vec4)
+     * @param type The type of input (usually GL_FLOAT)
+     * @param normalized Whether to normalize the input (usually GL_FALSE)
+     * @param stride How much should it skip to go to the next vertex
+     * @param offset The starting offset
      */
-    void render_sprite(const Texture& texture, const Transform& transform, const mat4& view_matrix,
-                       const mat4& projection_matrix, const Keyframe& keyframe = Keyframe());
-    /**
-     * @brief Render all textures to their corresponding layers (frame buffers)
-     *
-     */
-    void render();
-    /**
-     * @brief Handles all the post-processing logic
-     *
-     */
-    void post_processing();
-    /**
-     * @brief Draw all the layers in their corresponding orders
-     *
-     */
-    void draw();
-
-    // testing drawing text
-    void test();
-
-    void renderText();
-
-public:
-    using GameSystem<RenderSystem>::initialize;
-
-    /**
-     * @brief Initialize the Render System with a config (default loads
-     * configs/render.json).
-     */
-    void initialize(Config a_config = Config(config_path("render.json")));
-    /**
-     * @brief Render all entities with both Texture and Motion
-     * components attached for each step.
-     *
-     * @param dt
-     */
-    void step(float dt) override;
-    std::string get_system_name() override;
-    GLFWwindow* get_window();
-    /**
-     * @brief Return a texture based on the name (key)
-     *
-     * @param sprite_name
-     * @return Texture&
-     */
-    Texture& query_texture(const std::string& sprite_name);
+    void bind_vertices(int location, int size, int type, int normalized, int stride, size_t offset);
     /**
      * @brief Creates a texture from font buffer data
-     * 
+     *
      * @param data Buffer data
      * @param width Bitmap width
      * @param height Bitmap height
