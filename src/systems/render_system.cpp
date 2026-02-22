@@ -66,6 +66,7 @@ void RenderSystem::render_sprite(const Texture& texture, const Transform& transf
     bind_uniform(program, "projectionMatrix", projection_matrix);
     bind_uniform(program, "sampleTextureSize", texture.get_size());
     bind_uniform(program, "spriteColor", color);
+    // TODO(Blake): Bind the extra subspace information to shader
 
     // 6. Draw
     glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);

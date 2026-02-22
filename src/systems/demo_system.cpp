@@ -53,6 +53,13 @@ void DemoSystem::spawn() {
         registry.proximities.insert(tree, {5.f});
         registry.sprites.insert(tree, SpriteHandler::create_sprite("tree", LayerType::OBJECTS));
     }
+    // TODO(Blake): Uncomment this code to spawn 50 bushes
+    // for (int i = 0; i < 50; i++) {
+    //     auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
+    //     const auto tree = Entity();
+    //     registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(1.f));
+    //     registry.sprites.insert(tree, SpriteHandler::create_sprite("pixel_16_woods/bush", LayerType::OBJECTS));
+    // }
     // Spawn 25 seashells
     auto& sand_tiles = Map::get_instance()->get_all_tiles(TileType::SAND);
     for (int i = 0; i < 25; i++) {

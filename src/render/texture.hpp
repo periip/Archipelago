@@ -8,6 +8,8 @@
 class Texture {
     glm::vec2 size;
     GLuint glid;
+    // TODO(Blake): Add some information to know the subspace of the image
+    // TODO(Blake): Make sure these information are compatible with single sprite as well
 
 public:
     Texture() : size(0, 0), glid(-1) {}

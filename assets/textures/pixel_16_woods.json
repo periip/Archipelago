@@ -1,0 +1,96 @@
+{
+    "atlas": true,
+    "sprites": [
+        {
+            "name": "rock",
+            "position": {
+                "x": 224,
+                "y": 32
+            },
+            "imageSize": {
+                "x": 16,
+                "y": 16
+            },
+            "size": {
+                "x": 4
+            }
+        },
+        {
+            "name": "pebble",
+            "position": {
+                "x": 240,
+                "y": 32
+            },
+            "imageSize": {
+                "x": 16,
+                "y": 16
+            }
+        },
+        {
+            "name": "twig",
+            "position": {
+                "x": 256,
+                "y": 32
+            },
+            "imageSize": {
+                "x": 16,
+                "y": 16
+            }
+        },
+        {
+            "name": "bush",
+            "position": {
+                "x": 224,
+                "y": 48
+            },
+            "imageSize": {
+                "x": 16,
+                "y": 16
+            }
+        },
+        {
+            "name": "leaves",
+            "position": {
+                "x": 240,
+                "y": 48
+            },
+            "imageSize": {
+                "x": 16,
+                "y": 16
+            }
+        },
+        {
+            "name": "flower",
+            "position": {
+                "x": 256,
+                "y": 48
+            },
+            "imageSize": {
+                "x": 16,
+                "y": 16
+            }
+        },
+        {
+            "name": "red_mushroom",
+            "position": {
+                "x": 224,
+                "y": 64
+            },
+            "imageSize": {
+                "x": 16,
+                "y": 16
+            }
+        },
+        {
+            "name": "blue_mushroom",
+            "position": {
+                "x": 240,
+                "y": 64
+            },
+            "imageSize": {
+                "x": 16,
+                "y": 16
+            }
+        }
+    ]
+}
