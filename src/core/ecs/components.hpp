@@ -87,18 +87,23 @@ struct Transform {
     float rotation;
     vec2 scale;
     Transform* parent;
-    std::vector<Transform*> children;
+    std::vector<Entity> children;
 
-    Transform() : position(vec2(0.f)), rotation(0.f), scale(vec2(1.f)), parent(nullptr), children(0) {}
+    Transform(vec2 a_position = vec2(0.f), float a_rotation = 0.f, vec2 a_scale = vec2(1.f)) :
+        position(a_position),
+        rotation(a_rotation),
+        scale(a_scale),
+        parent(nullptr),
+        children(0) {}
 
-    Transform(vec2 a_position, float a_rotation, vec2 a_scale = vec2(1.f), Transform* a_parent = nullptr) :
+    Transform(Entity self, vec2 a_position, float a_rotation, vec2 a_scale = vec2(1.f), Transform* a_parent = nullptr) :
         position(a_position),
         rotation(a_rotation),
         scale(a_scale),
         parent(a_parent),
         children(0) {
-        if (a_parent != nullptr) {
-            a_parent->children.push_back(this);
+        if (parent != nullptr) {
+            parent->children.push_back(self);
         }
     }
 
@@ -149,8 +154,8 @@ struct Keyframe {
         func(a_func) {}
 
     operator std::string() const {
-        return format("[Keyframe[time=%.2f, transform: %s, color=(%.2f, %.2f, %.2f, %.2f)]]", time, transform, color.r,
-                      color.g, color.b, color.a);
+        return format("[Keyframe[time=%.2f, transform: %s, color=(%.2f, %.2f, %.2f, %.2f)]]", time,
+                      std::string(transform), color.r, color.g, color.b, color.a);
     }
 };
 
