@@ -90,7 +90,7 @@ void RenderSystem::calculate_performance_metrics(float dt) {
 
     float sum = 0;
     for (float t : frame_times) {
-        sum += dt;
+        sum += t;
     }
 
     frame_time = sum / static_cast<float>(frame_times.size());

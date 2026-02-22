@@ -49,7 +49,7 @@ void RenderSystem::gl_initialize() {
     logger.info("Made OpenGL window context");
 
     logger.info("Initializing glad...");
-    const int is_fine = gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress));
+    [[maybe_unused]] const int is_fine = gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress));
     assert(is_fine != 0);
     logger.info("Initialized glad");  // GLAD: Loads OpenGL function pointers
 
