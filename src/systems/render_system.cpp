@@ -61,7 +61,8 @@ void RenderSystem::render_sprite(const Texture& texture, const Transform& transf
     vbo_copy.at(2).tex_coord = vec2((grid_loc.x + 1.f) * grid_size_x, grid_loc.y * grid_size_y);
     vbo_copy.at(3).tex_coord = vec2(grid_loc.x * grid_size_x, grid_loc.y * grid_size_y);
 
-    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(SpriteVertex) * vbo_copy.size(), vbo_copy.data());
+    glBufferSubData(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(sizeof(SpriteVertex) * vbo_copy.size()),
+                    vbo_copy.data());
 
     // 2. Choose shader
     auto program = shaders.at("sprite");
@@ -89,7 +90,8 @@ void RenderSystem::render_sprite(const Texture& texture, const Transform& transf
     gl_has_errors();
 
     // TO REVIEW i don't know if this step is needed
-    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(SpriteVertex) * sprite_vbo.size(), sprite_vbo.data());
+    glBufferSubData(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(sizeof(SpriteVertex) * sprite_vbo.size()),
+                    sprite_vbo.data());
 }
 
 // Render all layers
