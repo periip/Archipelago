@@ -49,12 +49,12 @@ void RenderSystem::render_sprite(const Texture& texture, const Transform& transf
 
     std::vector<SpriteVertex> vbo_copy = (sprite_vbo);
 
-    ivec2 sgd = texture.get_sprite_grid_dim();
+    const vec2 sgd = texture.get_sprite_grid_dim();
 
-    vec2 grid_loc = vec2(1, 0);
+    const vec2 grid_loc = vec2(1, 0);
 
-    float grid_size_x = 1.f / sgd.x;
-    float grid_size_y = 1.f / sgd.y;
+    const float grid_size_x = 1.f / sgd.x;
+    const float grid_size_y = 1.f / sgd.y;
 
     vbo_copy.at(0).tex_coord = vec2(grid_loc.x * grid_size_x, (grid_loc.y + 1.f) * grid_size_y);
     vbo_copy.at(1).tex_coord = vec2((grid_loc.x + 1.f) * grid_size_x, (grid_loc.y + 1.f) * grid_size_y);
