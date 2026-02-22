@@ -11,6 +11,7 @@ class FontRenderer {
     GLuint text_vbo;
 
     const char* get_ft_error(FT_Error error);
+
 public:
     /**
      * @brief Sets up FreeType and loads font texture

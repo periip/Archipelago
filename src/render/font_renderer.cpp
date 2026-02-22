@@ -52,8 +52,8 @@ void FontRenderer::initialize() {
 
             // generate texture
             const unsigned int texture = RenderSystem::get_instance()->create_texture_from_data(
-                        face->glyph->bitmap.buffer, static_cast<int>(face->glyph->bitmap.width),
-                        static_cast<int>(face->glyph->bitmap.rows), GL_RED);
+                face->glyph->bitmap.buffer, static_cast<int>(face->glyph->bitmap.width),
+                static_cast<int>(face->glyph->bitmap.rows), GL_RED);
 
             // now store character for later use
             const Character character = {texture, ivec2(face->glyph->bitmap.width, face->glyph->bitmap.rows),
