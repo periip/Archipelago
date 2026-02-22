@@ -60,11 +60,17 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // Font Renderer
     FontRenderer font_renderer;
 
+    // Key event listener
     int key_listener_id;
+
+    // FPS variables
     bool toggle_fps;
     double time_passed;
     int frames;
-    int fps;
+    int fps; // avg fps
+    float frame_time; // avg frame time
+    float one_percent_low; // avg of slowest 1% of fps
+    std::vector<float> frame_times;
 
     ~RenderSystem() override;
     /**
@@ -143,6 +149,104 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @return mat4
      */
     mat4 to_model_matrix(const Transform& transform);
+
+    /**
+     * @brief Render a texture to the screen based on the transform component
+     * given
+     *
+     * @param texture
+     * @param transform
+     * @param view_matrix
+     * @param projection_matrix
+     */
+    void render_sprite(const Texture& texture, const Transform& transform, const mat4& view_matrix,
+                       const mat4& projection_matrix, const Keyframe& keyframe = Keyframe());
+    /**
+     * @brief Render all textures to their corresponding layers (frame buffers)
+     *
+     */
+    void render();
+    /**
+     * @brief Handles all the post-processing logic
+     *
+     */
+    void post_processing();
+    /**
+     * @brief Draw all the layers in their corresponding orders
+     *
+     */
+    void draw();
+
+    /**
+     * @brief Calculates FPS at a constant rate
+     */
+    void calculate_fps(float dt);
+
+    /**
+     * @brief Displays FPS in top right of screen
+     */
+    void render_performance_metrics();
+
+public:
+    using GameSystem<RenderSystem>::initialize;
+
+    /**
+     * @brief Initialize the Render System with a config (default loads
+     * configs/render.json).
+     */
+    void initialize(Config a_config = Config(config_path("render.json")));
+    /**
+     * @brief Render all entities with both Texture and Motion
+     * components attached for each step.
+     *
+     * @param dt
+     */
+    void step(float dt) override;
+    GLFWwindow* get_window();
+    /**
+     * @brief Return a texture based on the name (key)
+     *
+     * @param sprite_name
+     * @return Texture&
+     */
+    Texture& query_texture(const std::string& sprite_name);
+    /**
+     * @brief Attach texture according to the pixel color of the map
+     *
+     * @param map
+     * @return GLuint The returned textured map ID
+     */
+    GLuint pre_render_map(const Texture& map);
+
+    /**
+     * @brief Returns the map of shaders
+     */
+    std::unordered_map<std::string, GLuint> get_shaders();
+
+    /**
+     * @brief Check if OpenGL returns some errors after OpenGL operations.
+     *
+     */
+    void gl_has_errors();
+
+    /**
+     * Handle render events through keystrokes.
+     * @listen on_key_pressed
+     * @param key The key being pressed.
+     * @param action The action of the key being pressed.
+     */
+    void on_key(const int key, int, const int action, int);
+
+    /**
+     * @brief Returns window width
+     */
+    int get_window_width();
+
+    /**
+     * @brief Returns window width
+     */
+    int get_window_height();
+
     /**
      * @brief Get location of a uniform in the shader
      *
@@ -266,89 +370,26 @@ class RenderSystem : public GameSystem<RenderSystem> {
      */
     void bind_vertices(GLuint program, const std::string& name, int size, int type, int normalized, int stride,
                        size_t offset, bool strict = false);
-    /**
-     * @brief Render a texture to the screen based on the transform component
-     * given
-     *
-     * @param texture
-     * @param transform
-     * @param view_matrix
-     * @param projection_matrix
-     */
-    void render_sprite(const Texture& texture, const Transform& transform, const mat4& view_matrix,
-                       const mat4& projection_matrix, const Keyframe& keyframe = Keyframe());
-    /**
-     * @brief Render all textures to their corresponding layers (frame buffers)
-     *
-     */
-    void render();
-    /**
-     * @brief Handles all the post-processing logic
-     *
-     */
-    void post_processing();
-    /**
-     * @brief Draw all the layers in their corresponding orders
-     *
-     */
-    void draw();
 
-    /**
-     * @brief Displays FPS in top right of screen
-     */
-    void render_fps(float dt);
-
-public:
-    using GameSystem<RenderSystem>::initialize;
-
-    /**
-     * @brief Initialize the Render System with a config (default loads
-     * configs/render.json).
-     */
-    void initialize(Config a_config = Config(config_path("render.json")));
-    /**
-     * @brief Render all entities with both Texture and Motion
-     * components attached for each step.
+        /**
+     * @brief Bind vertices utility function
      *
-     * @param dt
-     */
-    void step(float dt) override;
-    GLFWwindow* get_window();
+     * @param location Index of vertex attribute slot
+     * @param size The size of the input variable (1 to 4 corresponds to float, vec2, vec3, vec4)
+     * @param type The type of input (usually GL_FLOAT)
+     * @param normalized Whether to normalize the input (usually GL_FALSE)
+     * @param stride How much should it skip to go to the next vertex
+     * @param offset The starting offset
+     */                       
+    void bind_vertices(int location, int size, int type, int normalized,
+                                 int stride, size_t offset);
     /**
-     * @brief Return a texture based on the name (key)
-     *
-     * @param sprite_name
-     * @return Texture&
+     * @brief Creates a texture from font buffer data
+     * 
+     * @param data Buffer data
+     * @param width Bitmap width
+     * @param height Bitmap height
+     * @param format OpenGL format for storing texture
      */
-    Texture& query_texture(const std::string& sprite_name);
-    /**
-     * @brief Attach texture according to the pixel color of the map
-     *
-     * @param map
-     * @return GLuint The returned textured map ID
-     */
-    GLuint pre_render_map(const Texture& map);
-
-    /**
-     * @brief Returns the map of shaders
-     */
-    std::unordered_map<std::string, GLuint> get_shaders();
-
-    /**
-     * @brief Check if OpenGL returns some errors after OpenGL operations.
-     *
-     */
-    void gl_has_errors();
-
-    /**
-     * Handle render events through keystrokes.
-     * @listen on_key_pressed
-     * @param key The key being pressed.
-     * @param action The action of the key being pressed.
-     */
-    void on_key(const int key, int, const int action, int);
-
-    // Returns window dimensions
-    int get_window_width();
-    int get_window_height();
+    GLuint create_texture_from_data(const unsigned char* data, int width, int height, GLenum format);
 };
