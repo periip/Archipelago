@@ -80,6 +80,20 @@ class RenderSystem : public GameSystem<RenderSystem> {
     float one_percent_low;  // avg of slowest 1% of fps
     std::deque<float> frame_times;
 
+    // Font Renderer
+    FontRenderer font_renderer;
+
+    // Key event listener
+    int key_listener_id;
+
+    // FPS variables
+    bool toggle_fps;
+    double time_passed;
+    int fps;                // avg fps
+    float frame_time;       // avg frame time
+    float one_percent_low;  // avg of slowest 1% of fps
+    std::deque<float> frame_times;
+
     ~RenderSystem() override;
     /**
      * @brief Create a window (copy from A1)
