@@ -71,7 +71,6 @@ class RenderSystem : public GameSystem<RenderSystem> {
     float frame_time;       // avg frame time
     float one_percent_low;  // avg of slowest 1% of fps
     std::deque<float> frame_times;
-    float smoothed_delta;
 
     ~RenderSystem() override;
     /**
