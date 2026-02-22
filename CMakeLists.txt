@@ -141,12 +141,14 @@ elseif(IS_OS_WINDOWS)
     set(SDL2_LIBRARIES "${CMAKE_CURRENT_SOURCE_DIR}/ext/sdl/lib/SDL2-x64.lib")
     set(SDL2MIXER_LIBRARIES "${CMAKE_CURRENT_SOURCE_DIR}/ext/sdl/lib/SDL2_mixer-x64.lib")
     set(ASAN_LIB "${CMAKE_CURRENT_SOURCE_DIR}/ext/asan/lib/clang_rt.asan_dynamic-x86_64.lib")
+    set(ASAN_LIB_DBG "${CMAKE_CURRENT_SOURCE_DIR}/ext/asan/lib/clang_rt.asan_dbg_dynamic-x86_64.lib")
 
     # matching DLLs
     set(GLFW_DLL "${CMAKE_CURRENT_SOURCE_DIR}/ext/glfw/lib/glfw3-x64.dll")
     set(SDL_DLL "${CMAKE_CURRENT_SOURCE_DIR}/ext/sdl/lib/SDL2-x64.dll")
     set(SDLMIXER_DLL "${CMAKE_CURRENT_SOURCE_DIR}/ext/sdl/lib/SDL2_mixer-x64.dll")
     set(ASAN_DLL "${CMAKE_CURRENT_SOURCE_DIR}/ext/asan/lib/clang_rt.asan_dynamic-x86_64.dll")
+    set(ASAN_DLL_DBG "${CMAKE_CURRENT_SOURCE_DIR}/ext/asan/lib/clang_rt.asan_dbg_dynamic-x86_64.dll")
 
 
     # copy DLLs to build folder and remove if necessary name
@@ -169,6 +171,11 @@ elseif(IS_OS_WINDOWS)
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${ASAN_DLL}"
         "$<TARGET_FILE_DIR:${PROJECT_NAME}>/clang_rt.asan_dynamic-x86_64.dll")
+
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${ASAN_DLL_DBG}"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/clang_rt.asan_dbg_dynamic-x86_64.dll")
 
     if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         # Copy MinGW runtime DLLs beside the exe to avoid missing libs errors.
@@ -227,7 +234,7 @@ endif()
 target_include_directories(${PROJECT_NAME} PUBLIC ${GLFW_INCLUDE_DIRS})
 target_include_directories(${PROJECT_NAME} PUBLIC ${SDL2_INCLUDE_DIRS})
 
-target_link_libraries(${PROJECT_NAME} PUBLIC ${GLFW_LIBRARIES} ${SDL2_LIBRARIES} ${SDL2MIXER_LIBRARIES} glm::glm ${ASAN_LIB})
+target_link_libraries(${PROJECT_NAME} PUBLIC ${GLFW_LIBRARIES} ${SDL2_LIBRARIES} ${SDL2MIXER_LIBRARIES} glm::glm ${ASAN_LIB} ${ASAN_LIB_DBG})
 
 # needed to add this for Linux
 if(IS_OS_LINUX)
@@ -267,7 +274,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND EXTRA_DEBUG_INFO MATCHES "ON")
             # COMPILE_OPTIONS "/fsanitize=address /Zi /D_DEBUG /DDEBUG"
             COMPILE_OPTIONS "/fsanitize=address;/Zi;/D_DEBUG;/DDEBUG"
         )
-        target_link_options(${PROJECT_NAME} PRIVATE clang_rt.asan_dynamic-x86_64.lib)
+        target_link_options(${PROJECT_NAME} PRIVATE clang_rt.asan_dbg_dynamic-x86_64.lib)
     else()
         message(FATAL_ERROR "Using an unknown or unsupported compiler type")
     endif()
