@@ -21,12 +21,11 @@ void PhysicsSystem::step(const float dt) {
     for (size_t i = 0; i < registry.motions.components.size(); i++) {
         auto& motion = registry.motions.components[i];
 
-        // TODO(peyton): Decouple position and velocity
         if (glm::length2(motion.velocity) <= EPSILON) {
             continue;
         }
 
-        const Entity entity = registry.motions.entities[i];
+        auto entity = registry.motions.entities[i];
 
         // Assume can only collide with textured entities since we need their
         // size, if we add invisible barriers later this may change (or we can
@@ -35,25 +34,32 @@ void PhysicsSystem::step(const float dt) {
             continue;
         }
 
+        if (!registry.transforms.has(entity)) {
+            logger.error("Entity %d has motion but no transform, skipping physics for this entity", entity.id());
+            continue;
+        }
+
+        auto& transform = registry.transforms.get(entity);
+
         const vec2& hitbox_size = registry.sprites.get(entity).texture.get_size();
         const bool has_aabb = registry.aabbs.has(entity);
 
         const float dx = motion.velocity.x * step_seconds;
-        motion.position.x += dx;
-        if (!Map::get_instance()->is_walkable(hitbox_size, motion.position)) {
-            motion.position.x -= dx;
+        transform.position.x += dx;
+        if (!Map::get_instance()->is_walkable(hitbox_size, transform.position)) {
+            transform.position.x -= dx;
         }
-        if (has_aabb && check_collisions(entity, motion.position)) {
-            motion.position.x -= dx;
+        if (has_aabb && check_collisions(entity, transform.position)) {
+            transform.position.x -= dx;
         }
 
         const float dy = motion.velocity.y * step_seconds;
-        motion.position.y += dy;
-        if (!Map::get_instance()->is_walkable(hitbox_size, motion.position)) {
-            motion.position.y -= dy;
+        transform.position.y += dy;
+        if (!Map::get_instance()->is_walkable(hitbox_size, transform.position)) {
+            transform.position.y -= dy;
         }
-        if (has_aabb && check_collisions(entity, motion.position)) {
-            motion.position.y -= dy;
+        if (has_aabb && check_collisions(entity, transform.position)) {
+            transform.position.y -= dy;
         }
     }
 }

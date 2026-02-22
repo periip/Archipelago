@@ -20,11 +20,10 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
 
         const vec2 spawn_point = Map::get_instance()->get_random_valid_position();
 
+        registry.transforms.emplace(entity, spawn_point, 0.f);
         auto& motion = registry.motions.emplace(entity);
-        motion.angle = 0.f;
         motion.velocity = {0, 0};
-        logger.info("Spawning at: (" + std::to_string(spawn_point.x) + ", " + std::to_string(spawn_point.y) + ")");
-        motion.position = spawn_point;
+        logger.info("Spawning at: (%s)", glm::to_string(spawn_point));
 
         // all of these are placeholder values, in M2 will hvae multiple
         // creatures, will need to make a libaray of them

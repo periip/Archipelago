@@ -3,13 +3,13 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
+#include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/glad.hpp"
 #include "core/player.hpp"
 #include "json/common.hpp"
 #include "render/vertices.hpp"
 #include "systems/world_time/world_time_system.hpp"
-#include "tween/keyframe.hpp"
 
 // Cleans up GLFW when RenderSystem is destroyed
 RenderSystem::~RenderSystem() {
@@ -33,8 +33,8 @@ void RenderSystem::initialize(Config a_config) {
 // Used by shaders to transform vertices
 mat4 RenderSystem::to_model_matrix(const Transform& transform) {
     mat4 model = mat4(1.f);
-    model = translate(model, transform.position);
-    model = rotate(model, radians(transform.rotation.z), vec3(0.f, 0.f, 1.f));
+    model = translate(model, vec3(transform.position, -transform.position.y));
+    model = rotate(model, radians(transform.rotation), vec3(0.f, 0.f, 1.f));
     model = scale(model, vec3(transform.scale, 1.f));
     return model;
 }
@@ -119,19 +119,17 @@ void RenderSystem::render() {
             }
 
             auto& entity = entities[i];
-            if (!registry.motions.has(entity)) {
-                logger.error("Entity %d does not have motion data, cannot be rendered", entity.id());
+            if (!registry.transforms.has(entity)) {
+                logger.error("Entity %d does not have transform data, cannot be rendered", entity.id());
                 continue;
             }
 
-            // Motion -> Transform -> renders sprite
-            auto& motion = registry.motions.get(entity);
-            Transform transform(vec3(motion.position, -motion.position.y), motion.scale, vec3(0.f, 0.f, motion.angle));
+            auto transform = registry.transforms.get(entity);
             if (registry.tweens.has(entity)) {
                 auto& tween = registry.tweens.get(entity);
-                transform.position += tween.curr_state.position;
-                transform.scale *= tween.curr_state.scale;
-                transform.rotation += tween.curr_state.rotation;
+                transform.position += tween.curr_state.transform.position;
+                transform.scale *= tween.curr_state.transform.scale;
+                transform.rotation += tween.curr_state.transform.rotation;
                 render_sprite(sprite.texture, transform, view_matrix, projection_matrix, tween.curr_state.color);
             } else {
                 render_sprite(sprite.texture, transform, view_matrix, projection_matrix);

@@ -25,6 +25,7 @@ public:
      * location in memory.
      * @return The component attached to the player
      */
+    Transform& transform() const;
     Motion& motion() const;
     Inventory& inventory() const;
     AABB& bounding_box() const;
