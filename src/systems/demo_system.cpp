@@ -26,6 +26,7 @@ void DemoSystem::spawn() {
         registry.interactables.emplace(twig);
         registry.items.insert(twig, {TWIG});
         registry.transforms.emplace(twig, vec2(loc), Randomizer::get_random_float(0.f, 360.f));
+        registry.proximities.insert(twig, {5.f});
         registry.textures.emplace(
             twig, RenderSystem::get_instance()->query_texture(std::string("twig") + (i % 2 == 0 ? "" : "_2")));
     }
@@ -36,6 +37,7 @@ void DemoSystem::spawn() {
         registry.interactables.emplace(pebble);
         registry.items.insert(pebble, {PEBBLE});
         registry.transforms.emplace(pebble, vec2(loc), 0.f);
+        registry.proximities.insert(pebble, {5.f});
         registry.textures.emplace(
             pebble, RenderSystem::get_instance()->query_texture(std::string("pebble") + (i % 2 == 0 ? "" : "_2")));
     }
@@ -47,6 +49,7 @@ void DemoSystem::spawn() {
         registry.items.insert(tree, {LOG});
         registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(1.f));
         registry.aabbs.emplace(tree);
+        registry.proximities.insert(tree, {5.f});
         registry.textures.emplace(tree, RenderSystem::get_instance()->query_texture(std::string("tree")));
     }
     // Spawn 25 seashells
@@ -57,6 +60,7 @@ void DemoSystem::spawn() {
         registry.interactables.emplace(seashell);
         registry.items.insert(seashell, {SEASHELL});
         registry.transforms.emplace(seashell, vec2(loc), Randomizer::get_random_float(0.f, 360.f));
+        registry.proximities.insert(seashell, {5.f});
         registry.textures.emplace(seashell, RenderSystem::get_instance()->query_texture(std::string("seashell")));
     }
 }
