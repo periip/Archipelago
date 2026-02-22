@@ -7,12 +7,15 @@
 
 class Texture {
     glm::vec2 size;
+    glm::vec2 sprite_grid_dim;
     GLuint glid;
 
 public:
-    Texture() : size(0, 0), glid(-1) {}
+    Texture() : size(0, 0), glid(-1), sprite_grid_dim(1, 1) {}
 
-    Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t) : size(a_size) {
+    Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t, vec2 sgd) :
+        size(a_size),
+        sprite_grid_dim(sgd) {
         glGenTextures(1, &glid);
         glBindTexture(GL_TEXTURE_2D, glid);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -43,5 +46,9 @@ public:
 
     vec2 get_size() const {
         return size;
+    }
+
+    vec2 get_sprite_grid_dim() const {
+        return sprite_grid_dim;
     }
 };

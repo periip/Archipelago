@@ -54,6 +54,8 @@ void RenderSystem::gl_load_all_textures() {
             size.x = default_size.x == -1.f ? default_size.y * image_aspect_ratio : default_size.x;
             size.y = default_size.y == -1.f ? default_size.x / image_aspect_ratio : default_size.y;
 
+            ivec2 sprite_grid_dim = vec2(1.f, 1.f);
+
             auto min_filter = default_min_filter;
             auto mag_filter = default_mag_filter;
             auto wrap_s = default_wrap_s;
@@ -77,8 +79,15 @@ void RenderSystem::gl_load_all_textures() {
                 mag_filter = sprite_config.get_optional<int>("magFilter").value_or(mag_filter);
                 wrap_s = sprite_config.get_optional<int>("wrapS").value_or(wrap_s);
                 wrap_t = sprite_config.get_optional<int>("wrapT").value_or(wrap_t);
+
+                auto sg_x = sprite_config.get_optional<float>("sprite_grid", "x");
+                auto sg_y = sprite_config.get_optional<float>("sprite_grid", "y");
+                if (sg_x.has_value() && sg_y.has_value()) {
+                    sprite_grid_dim = vec2(sg_x.value(), sg_y.value());
+                }
             }
-            auto texture = Texture(image, size, min_filter, mag_filter, wrap_s, wrap_t);  // Creates OpenGL texture
+            auto texture = Texture(image, size, min_filter, mag_filter, wrap_s, wrap_t,
+                                   sprite_grid_dim);  // Creates OpenGL texture
             gl_has_errors();
 
             textures[texture_key] = texture;  // Stores in map
