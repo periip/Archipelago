@@ -11,7 +11,7 @@ void Creature_Systems::creatures_attack_system(float /*elapse_ms*/) {
         return;
     }
 
-    const Motion& player_motion = g_player.motion();
+    const Transform& player_transform = g_player.transform();
 
     for (const Entity& e : registry.creatures.entities) {
         if (!registry.deadlys.has(e)) {
@@ -19,8 +19,8 @@ void Creature_Systems::creatures_attack_system(float /*elapse_ms*/) {
         }
 
         const Creature& creature = registry.creatures.get(e);
-        const Motion& motion = registry.motions.get(e);
-        const float dist = length(motion.position - player_motion.position);
+        const Transform& transform = registry.transforms.get(e);
+        const float dist = length(transform.position - player_transform.position);
 
         if (dist <= creature.attack_radius && creature.state == CreatureState::ATTACKING) {
             registry.remove_all_components_of(e);

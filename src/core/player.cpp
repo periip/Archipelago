@@ -20,7 +20,8 @@ void GlobalPlayer::initialize() {
     inv.max_stacks = INVENTORY_SIZE;
     inv.used_stacks = 0;
     registry.inventories.insert(_entity, inv);
-    registry.motions.emplace(_entity, WORLD_SPAWN, 0, vec2(0.f), vec2(1.f));
+    registry.transforms.emplace(_entity, WORLD_SPAWN, 0.f, vec2(1.f));
+    registry.motions.emplace(_entity, vec2(0.f));
     registry.textures.emplace(_entity, RenderSystem::get_instance()->query_texture("character/character_backward"));
     // Player has default bounding box
     registry.aabbs.emplace(_entity);
@@ -35,6 +36,10 @@ Entity GlobalPlayer::entity() {
     return _entity;
 }
 
+Transform& GlobalPlayer::transform() const {
+    return registry.transforms.get(_entity);
+}
+
 Motion& GlobalPlayer::motion() const {
     return registry.motions.get(_entity);
 }
@@ -45,11 +50,11 @@ AABB& GlobalPlayer::bounding_box() const {
 
 mat4 GlobalPlayer::get_view_matrix() {
     // Get player position
-    auto& self_motion = motion();
+    auto& self_transform = registry.transforms.get(_entity);
     mat4 camera = mat4(1.f);
 
     // Translate to player position (set player position as origin)
-    camera = translate(camera, -vec3(self_motion.position, 0.f));
+    camera = translate(camera, -vec3(self_transform.position, 0.f));
     return camera;
 }
 
