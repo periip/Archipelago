@@ -1,5 +1,7 @@
 #include <algorithm>
+#include <set>
 
+#include "core/ecs/registry.hpp"
 #include "physics_system.hpp"
 
 AABB PhysicsSystem::get_world_aabb(AABB aabb, const vec2& position) {
@@ -24,4 +26,31 @@ bool PhysicsSystem::collides(const AABB& a, const AABB& b) {
     const bool overlap_x = a_min_x <= b_max_x && a_max_x >= b_min_x;
     const bool overlap_y = a_min_y <= b_max_y && a_max_y >= b_min_y;
     return overlap_x && overlap_y;
+}
+
+bool PhysicsSystem::check_collisions(Entity entity, const vec2& position) {
+    AABB aabb = registry.aabbs.get(entity);
+    aabb = PhysicsSystem::get_world_aabb(aabb, position);
+
+    for (size_t i = 0; i < registry.aabbs.size(); ++i) {
+        Entity other = registry.aabbs.entities[i];
+        if (other.id() == entity.id()) {
+            continue;
+        }
+        const AABB& other_box = registry.aabbs.components[i];
+
+        if (!registry.motions.has(other)) {
+            continue;
+        }
+
+        const AABB other_aabb = PhysicsSystem::get_world_aabb(other_box, registry.motions.get(other).position);
+        if (PhysicsSystem::collides(aabb, other_aabb)) {
+            registry.collisions.emplace_with_duplicates(entity, other);
+            // We exit early here which only allows one collision per step on a given
+            // entity. We may decide to change this later.
+            return true;
+        }
+    }
+
+    return false;
 }

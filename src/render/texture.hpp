@@ -12,9 +12,7 @@ class Texture {
 public:
     Texture() : size(0, 0), glid(-1) {}
 
-    Texture(Image& image, int unit_pixel, int min_filter, int mag_filter, int wrap_s, int wrap_t) {
-        size = {static_cast<float>(image.get_width()) / static_cast<float>(unit_pixel),
-                static_cast<float>(image.get_height()) / static_cast<float>(unit_pixel)};
+    Texture(Image& image, glm::vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t) : size(a_size) {
         glGenTextures(1, &glid);
         glBindTexture(GL_TEXTURE_2D, glid);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);

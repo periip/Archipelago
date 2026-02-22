@@ -22,6 +22,8 @@ public:
     ComponentContainer<vec3> colors;
     ComponentContainer<Motion> motions;
     ComponentContainer<Collision> collisions;
+    ComponentContainer<Proximity> proximities;
+    ComponentContainer<Nearby> nearbys;
     ComponentContainer<Item> items;
     ComponentContainer<Sprite> sprites;
     ComponentContainer<Tween> tweens;
@@ -43,6 +45,8 @@ public:
         registry_list.push_back(&colors);
         registry_list.push_back(&motions);
         registry_list.push_back(&collisions);
+        registry_list.push_back(&proximities);
+        registry_list.push_back(&nearbys);
         registry_list.push_back(&items);
         registry_list.push_back(&sprites);
         registry_list.push_back(&tweens);

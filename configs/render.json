@@ -4,7 +4,9 @@
         "width": 1024,
         "height": 720
     },
-    "unitPixel": 32,
+    "defaultSize": {
+        "x": 4.0
+    },
     "depthTestLayers": [
         2
     ],
