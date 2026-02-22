@@ -38,7 +38,6 @@ void RenderSystem::initialize(Config a_config) {
 
     const int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
-    test();
 
     key_listener_id = on_key_pressed.listen(this, &RenderSystem::on_key);
 
@@ -239,14 +238,10 @@ void RenderSystem::step(float dt) {
     post_processing();        // Perform post-processing to any framebuffers
     draw();                   // Composite layers to screen
     ui.render();              // UI on top of everything
-<<<<<<< HEAD
     if (toggle_fps) {
         render_fps(dt);
     }
 
-=======
-    renderText();
->>>>>>> 1c1617f (Integrated FreeType library, laid out malfunctional boilerplate code for FreeType)
     glfwSwapBuffers(window);  // Present the final image to display
 }
 
@@ -358,8 +353,6 @@ void RenderSystem::renderText() {
     const GLint color_loc = glGetUniformLocation(program, "textColor");
     glUniform3f(color_loc, color.x, color.y, color.z);
 
-    glBindBuffer(GL_ARRAY_BUFFER, text_vbo);
-
     glActiveTexture(GL_TEXTURE0);
     // glBindVertexArray(text_vao);
 
@@ -380,6 +373,7 @@ void RenderSystem::renderText() {
             {xpos, ypos + h, 0.0f, 0.0f}, {xpos + w, ypos, 1.0f, 1.0f}, {xpos + w, ypos + h, 1.0f, 0.0f}};
         // render glyph texture over quad
         glBindTexture(GL_TEXTURE_2D, ch.TextureID);
+        glBindTexture(GL_TEXTURE_2D, frame_buffers[i].second);
         gl_has_errors();
         // update content of VBO memory
         glBindBuffer(GL_ARRAY_BUFFER, text_vbo);

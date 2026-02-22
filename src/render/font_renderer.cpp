@@ -1,30 +1,35 @@
 #include "render/font_renderer.hpp"
-
 #include "systems/render_system.hpp"
+#include <freetype/fterrors.h>
 
 // code inspired by https://learnopengl.com/In-Practice/Text-Rendering
 namespace {
-Logger logger("FreeType", LoggerCategory::Render);
+    Logger logger("FreeType", LoggerCategory::Render);
+}
+
+const char* get_ft_error(FT_Error error) {
+    const char* err_str = FT_Error_String(error);
+    if (err_str) {
+        return err_str;
+    } 
+    return "error code: " + error;
 }
 
 void FontRenderer::initialize() {
     FT_Library ft;
-    // All functions return a value different than 0 whenever an error occurred
-    if (FT_Init_FreeType(&ft)) {
-        logger.error("Could not init FreeType Library");
+
+    FT_Error error = FT_Init_FreeType(&ft);   
+    if (error) {
+        logger.error("Could not init FreeType Library: %s", get_ft_error(error));
         return;
     }
 
-    // find path to font
     const std::string font_name = font_path("Antonio-Bold.ttf");
-    if (font_name.empty()) {
-        logger.error("Failed to load font_name");
-        return;
-    }
 
     FT_Face face;
-    if (FT_New_Face(ft, font_name.c_str(), 0, &face)) {
-        logger.error("Failed to load font_name");
+    error = FT_New_Face(ft, font_name.c_str(), 0, &face);
+    if (error) {
+        logger.fatal("Could not init FreeType Library: &s", get_ft_error(error));
         return;
     } else {
         // set size to load glyphs as
@@ -36,22 +41,21 @@ void FontRenderer::initialize() {
         // load first 128 characters of ASCII set
         for (unsigned char c = 0; c < 128; c++) {
             // Load character glyph
-            if (FT_Load_Char(face, c, FT_LOAD_RENDER)) {
-                logger.error("FREETYTPE: Failed to load Glyph");
+
+            error = FT_Load_Char(face, c, FT_LOAD_RENDER);
+            if (error) {
+                logger.fatal("Failed to load Glyph: %s", get_ft_error(error));
                 continue;
             }
+
             // generate texture
-            unsigned int texture;
-            glGenTextures(1, &texture);
-            glBindTexture(GL_TEXTURE_2D, texture);
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_RED, static_cast<GLsizei>(face->glyph->bitmap.width),
-                         static_cast<GLsizei>(face->glyph->bitmap.rows), 0, GL_RED, GL_UNSIGNED_BYTE,
-                         face->glyph->bitmap.buffer);
-            // set texture options
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            unsigned int texture = RenderSystem::get_instance()->create_texture_from_data(
+                face->glyph->bitmap.buffer,
+                static_cast<int>(face->glyph->bitmap.width),
+                static_cast<int>(face->glyph->bitmap.rows),
+                GL_RED
+            );
+
             // now store character for later use
             const Character character = {texture, ivec2(face->glyph->bitmap.width, face->glyph->bitmap.rows),
                                          ivec2(face->glyph->bitmap_left, face->glyph->bitmap_top),
@@ -68,15 +72,14 @@ void FontRenderer::initialize() {
 void FontRenderer::render_text(std::string text, float x, float y, float scale, vec3 color) {
     // configure VBO for texture quads
     // Note: have to bind and initialize vbo every time due to rendering pipeline clearing it
+    RenderSystem* render = RenderSystem::get_instance();
     glGenBuffers(1, &text_vbo);
     glBindBuffer(GL_ARRAY_BUFFER, text_vbo);
     glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, nullptr, GL_DYNAMIC_DRAW);
 
-    glEnableVertexAttribArray(0);  // inPosition
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), nullptr);
-
-    glEnableVertexAttribArray(1);  // inTexCoord
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), reinterpret_cast<void*>(2 * sizeof(float)));
+    // Each vertex is 4 floats
+    render->bind_vertices(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 0); // inPosition for text shader
+    render->bind_vertices(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 2 * sizeof(float)); // inTexCoord for text shader
 
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
@@ -88,15 +91,12 @@ void FontRenderer::render_text(std::string text, float x, float y, float scale, 
     auto program = RenderSystem::get_instance()->get_shaders().at("text");
     glUseProgram(program);
 
-    const GLint projection_matrix_loc = glGetUniformLocation(program, "projection");
-
-    const int width = RenderSystem::get_instance()->get_window_width();
-    const int height = RenderSystem::get_instance()->get_window_height();
+    const int width = render->get_window_width();
+    const int height = render->get_window_height();
     glm::mat4 projection_matrix = glm::ortho(0.0f, static_cast<float>(width), 0.0f, static_cast<float>(height));
-    glUniformMatrix4fv(projection_matrix_loc, 1, GL_FALSE, reinterpret_cast<const float*>(&projection_matrix));
+    RenderSystem::get_instance()->bind_uniform(program, "projection", projection_matrix);
 
-    const GLint color_loc = glGetUniformLocation(program, "textColor");
-    glUniform3f(color_loc, color.x, color.y, color.z);
+    RenderSystem::get_instance()->bind_uniform(program, "textColor", color);
 
     glActiveTexture(GL_TEXTURE0);
 
@@ -117,7 +117,7 @@ void FontRenderer::render_text(std::string text, float x, float y, float scale, 
             {xpos, ypos + h, 0.0f, 0.0f}, {xpos + w, ypos, 1.0f, 1.0f}, {xpos + w, ypos + h, 1.0f, 0.0f}};
 
         // render glyph texture over quad
-        glBindTexture(GL_TEXTURE_2D, ch.TextureID);
+        glBindTexture(GL_TEXTURE_2D, ch.Texture_ID);
         RenderSystem::get_instance()->gl_has_errors();
 
         // update content of VBO memory
