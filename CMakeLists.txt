@@ -274,7 +274,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND EXTRA_DEBUG_INFO MATCHES "ON")
             # COMPILE_OPTIONS "/fsanitize=address /Zi /D_DEBUG /DDEBUG"
             COMPILE_OPTIONS "/fsanitize=address;/Zi;/D_DEBUG;/DDEBUG"
         )
-        target_link_options(${PROJECT_NAME} PRIVATE clang_rt.asan_dbg_dynamic-x86_64.lib)
+        target_link_options(${PROJECT_NAME} PRIVATE /fsanitize=address)
     else()
         message(FATAL_ERROR "Using an unknown or unsupported compiler type")
     endif()
