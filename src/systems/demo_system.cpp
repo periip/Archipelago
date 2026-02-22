@@ -9,12 +9,8 @@
 #include "render_system.hpp"
 
 void DemoSystem::initialize(const int a_priority) {
-    GameSystem::initialize(a_priority);
-
     spawn();
-
-    logger = Logger("DemoSystem", LoggerCategory::System);
-    logger.info("Successfully initialized DemoSystem");
+    GameSystem::initialize(a_priority);
 }
 
 void DemoSystem::spawn() {
@@ -25,7 +21,8 @@ void DemoSystem::spawn() {
         const auto twig = Entity();
         registry.interactables.emplace(twig);
         registry.items.insert(twig, {TWIG});
-        registry.motions.insert(twig, {vec2(loc), Randomizer::get_random_float(0.f, 360.f)});
+        registry.transforms.emplace(twig, vec2(loc), Randomizer::get_random_float(0.f, 360.f));
+        registry.proximities.insert(twig, {5.f});
         registry.textures.emplace(
             twig, RenderSystem::get_instance()->query_texture(std::string("twig") + (i % 2 == 0 ? "" : "_2")));
     }
@@ -35,7 +32,8 @@ void DemoSystem::spawn() {
         const auto pebble = Entity();
         registry.interactables.emplace(pebble);
         registry.items.insert(pebble, {PEBBLE});
-        registry.motions.insert(pebble, {vec2(loc)});
+        registry.transforms.emplace(pebble, vec2(loc), 0.f);
+        registry.proximities.insert(pebble, {5.f});
         registry.textures.emplace(
             pebble, RenderSystem::get_instance()->query_texture(std::string("pebble") + (i % 2 == 0 ? "" : "_2")));
     }
@@ -45,8 +43,9 @@ void DemoSystem::spawn() {
         const auto tree = Entity();
         registry.interactables.emplace(tree, std::vector<ItemType>{WOODEN_AXE});
         registry.items.insert(tree, {LOG});
-        registry.motions.insert(tree, {vec2(loc)});
+        registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(1.f));
         registry.aabbs.emplace(tree);
+        registry.proximities.insert(tree, {5.f});
         registry.textures.emplace(tree, RenderSystem::get_instance()->query_texture(std::string("tree")));
     }
     // Spawn 25 seashells
@@ -56,7 +55,8 @@ void DemoSystem::spawn() {
         const auto seashell = Entity();
         registry.interactables.emplace(seashell);
         registry.items.insert(seashell, {SEASHELL});
-        registry.motions.insert(seashell, {vec2(loc), Randomizer::get_random_float(0.f, 360.f)});
+        registry.transforms.emplace(seashell, vec2(loc), Randomizer::get_random_float(0.f, 360.f));
+        registry.proximities.insert(seashell, {5.f});
         registry.textures.emplace(seashell, RenderSystem::get_instance()->query_texture(std::string("seashell")));
     }
 }

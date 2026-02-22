@@ -20,8 +20,11 @@ public:
     ComponentContainer<Health> healths;
     ComponentContainer<Interactable> interactables;
     ComponentContainer<vec3> colors;
+    ComponentContainer<Transform> transforms;
     ComponentContainer<Motion> motions;
     ComponentContainer<Collision> collisions;
+    ComponentContainer<Proximity> proximities;
+    ComponentContainer<Nearby> nearbys;
     ComponentContainer<Item> items;
     ComponentContainer<Texture> textures;
     ComponentContainer<Tween> tweens;
@@ -41,8 +44,11 @@ public:
         registry_list.push_back(&healths);
         registry_list.push_back(&interactables);
         registry_list.push_back(&colors);
+        registry_list.push_back(&transforms);
         registry_list.push_back(&motions);
         registry_list.push_back(&collisions);
+        registry_list.push_back(&proximities);
+        registry_list.push_back(&nearbys);
         registry_list.push_back(&items);
         registry_list.push_back(&textures);
         registry_list.push_back(&tweens);

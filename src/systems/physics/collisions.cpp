@@ -32,25 +32,27 @@ bool PhysicsSystem::check_collisions(Entity entity, const vec2& position) {
     AABB aabb = registry.aabbs.get(entity);
     aabb = PhysicsSystem::get_world_aabb(aabb, position);
 
-    for (size_t i = 0; i < registry.aabbs.size(); ++i) {
-        Entity other = registry.aabbs.entities[i];
+    bool did_collide = false;
+    registry.aabbs.for_each([&](const Entity& other, const AABB& other_box) {
+        if (did_collide) {
+            return;
+        }
+
         if (other.id() == entity.id()) {
-            continue;
-        }
-        const AABB& other_box = registry.aabbs.components[i];
-
-        if (!registry.motions.has(other)) {
-            continue;
+            return;
         }
 
-        const AABB other_aabb = PhysicsSystem::get_world_aabb(other_box, registry.motions.get(other).position);
+        if (!registry.transforms.has(other)) {
+            return;
+        }
+
+        const AABB other_aabb = PhysicsSystem::get_world_aabb(other_box, registry.transforms.get(other).position);
         if (PhysicsSystem::collides(aabb, other_aabb)) {
             registry.collisions.emplace_with_duplicates(entity, other);
-            // We exit early here which only allows one collision per step on a given
-            // entity. We may decide to change this later.
-            return true;
+            did_collide = true;
         }
-    }
+    });
 
-    return false;
+    // We only allow one collision per step on a given entity.
+    return did_collide;
 }

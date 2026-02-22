@@ -3,10 +3,10 @@
 
 #include "core/common.hpp"
 #include "core/config.hpp"
+#include "core/ecs/components.hpp"
 #include "render/common.hpp"
 #include "render/ui/user_interface.hpp"
 #include "systems/game_system.hpp"
-#include "tween/keyframe.hpp"
 
 /**
  * @brief Rendering system to handle all draw requests.
@@ -302,6 +302,7 @@ public:
      * @param dt
      */
     void step(float dt) override;
+    std::string get_system_name() override;
     GLFWwindow* get_window();
     /**
      * @brief Return a texture based on the name (key)

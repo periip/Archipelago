@@ -50,7 +50,7 @@ class Config {
         }
         const json& nxt = ref.value(key, json{});
         node += "." + key;
-        return get_internal<T>(nxt, node, args...);
+        return get_optional_internal<T>(nxt, node, args...);
     }
 
     template <class T>
