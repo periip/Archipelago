@@ -110,7 +110,7 @@ void RenderSystem::render() {
     glEnable(GL_DEPTH_TEST);
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     registry.textures.for_each(
-        [&](Entity entity, Texture& texture) {  // Loop through all entities with Texture components
+        [&](const Entity& entity, Texture& texture) {  // Loop through all entities with Texture components
             if (!registry.transforms.has(entity)) {
                 logger.error("Entity %d does not have transform data, cannot be rendered", entity.id());
                 return;

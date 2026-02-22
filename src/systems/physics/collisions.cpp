@@ -33,7 +33,7 @@ bool PhysicsSystem::check_collisions(Entity entity, const vec2& position) {
     aabb = PhysicsSystem::get_world_aabb(aabb, position);
 
     bool did_collide = false;
-    registry.aabbs.for_each([&](Entity other, const AABB& other_box) {
+    registry.aabbs.for_each([&](const Entity& other, const AABB& other_box) {
         if (did_collide) {
             return;
         }

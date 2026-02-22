@@ -10,7 +10,7 @@ void ProximitySystem::initialize(int a_priority) {
 }
 
 void ProximitySystem::step(float /*dt*/) {
-    registry.proximities.for_each([&](Entity entity, Proximity& proximity) {
+    registry.proximities.for_each([&](const Entity& entity, Proximity& proximity) {
         const float threshold = proximity.threshold_distance;
 
         assert(registry.transforms.has(entity) && "Entity with proximity has no transform.");

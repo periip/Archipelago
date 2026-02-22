@@ -29,7 +29,7 @@ void TweenSystem::step(float dt) {
         update_state(tween);
     });
 
-    for (auto [entity, destroy_on_complete] : clear_list) {
+    for (const auto& [entity, destroy_on_complete] : clear_list) {
         if (destroy_on_complete) {
             logger.info("Destroying entity %d...", entity.id());
             registry.remove_all_components_of(entity);
