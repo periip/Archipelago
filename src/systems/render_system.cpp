@@ -25,8 +25,9 @@ void RenderSystem::initialize(Config a_config) {
     key_listener_id = -1;
     toggle_fps = false;
     time_passed = 0;
-    frames = 0;
-    fps = 0;
+    fps = -1;
+    frame_time = -1;
+    one_percent_low = -1;
 
     gl_initialize();
 
@@ -58,23 +59,22 @@ void RenderSystem::on_key(const int key, int, const int action, int) {
     }
 }
 
-void RenderSystem::render_fps(float dt) {
-    const vec3 color = vec3(1, 1, 1);  // probably should make color constants
-    const float scale = 1.0f;
-    const float x = static_cast<float>(get_window_width()) - 175;
-    const float y = static_cast<float>(get_window_height()) - 75;
+void RenderSystem::render_performance_metrics() {
+    const vec3 white = vec3(1, 1, 1);  // probably should make color constants
+    const float scale = 0.75f;
+    const float x = 25;
+    const float y = static_cast<float>(get_window_height()) - 75 * scale;
 
     font_renderer.render_text("FPS: " + std::to_string(fps), x, y, scale, white);
-    font_renderer.render_text("Frame time: " + std::to_string(static_cast<int>(frame_time)) + "ms", x, y - 60, scale,
-                              white);
-    font_renderer.render_text("1% low FPS: " + std::to_string(static_cast<int>(one_percent_low)), x, y - 120, scale,
-                              white);
+    font_renderer.render_text("Frame time: " + std::to_string(static_cast<int>(frame_time)) + "ms", x, y - 75 * scale,
+                              scale, white);
+    font_renderer.render_text("1% low FPS: " + std::to_string(static_cast<int>(one_percent_low)), x, y - 150 * scale,
+                              scale, white);
 }
 
-void RenderSystem::calculate_fps(float dt) {
+void RenderSystem::calculate_performance_metrics(float dt) {
     const int UPDATE_RATE = 250;
     time_passed += dt;
-    frames++;
 
     if (fps == -1) {
         fps = static_cast<int>(1000 / time_passed);
@@ -82,32 +82,33 @@ void RenderSystem::calculate_fps(float dt) {
         one_percent_low = static_cast<float>(fps);
     }
 
+    // maintains running frame times
     frame_times.push_back(dt);
-    if (time_passed >= UPDATE_RATE) {
-        fps = static_cast<int>(frames * (1000 / time_passed));  // divide by 1000 since fps relative to one second
+    if (time_passed < UPDATE_RATE) {  // update main values every 250ms or else too jittery
+        frame_times.pop_front();
+        return;
+    }
+    time_passed = 0;
 
-        frame_time = 0;
-        for (const float t : frame_times) {
-            frame_time += t;
-        }
-        frame_time /= static_cast<float>(frame_times.size());
-
-        one_percent_low = 0;
-        std::sort(frame_times.begin(), frame_times.end(), std::greater<float>());  // sort by slowest
-        const int one_percent_idx =
-            max(1, static_cast<int>(static_cast<float>(frame_times.size()) * 0.01f));  // index of lowest 1% frames
-        for (int i = 0; i < one_percent_idx; i++) {
-            one_percent_low += frame_times[i];
-        }
-        one_percent_low /= static_cast<float>(one_percent_idx);
-        one_percent_low = 1000.0f / one_percent_low;  // convert to fps
-
-        frame_times.clear();
-        time_passed = 0;
-        frames = 0;
+    float sum = 0;
+    for (float t : frame_times) {
+        sum += dt;
     }
 
-    font_renderer.render_text("FPS: " + std::to_string(fps), x, y, scale, color);
+    frame_time = sum / static_cast<float>(frame_times.size());
+    fps = static_cast<int>(1000 / frame_time);
+
+    one_percent_low = 0;
+
+    std::vector<float> sorted(frame_times.begin(), frame_times.end());  // copy so original is unmodified
+    std::sort(sorted.begin(), sorted.end(), std::greater<float>());     // sort by slowest
+    const int one_percent_idx =
+        max(1, static_cast<int>(static_cast<float>(sorted.size()) * 0.01f));  // index of lowest 1% frames
+    for (int i = 0; i < one_percent_idx; i++) {
+        one_percent_low += sorted[i];
+    }
+    one_percent_low /= static_cast<float>(one_percent_idx);
+    one_percent_low = 1000.0f / one_percent_low;  // convert to fps
 }
 
 // Used by shaders to transform vertices
@@ -271,8 +272,9 @@ void RenderSystem::step(float dt) {
     post_processing();        // Perform post-processing to any framebuffers
     draw();                   // Composite layers to screen
     ui.render();              // UI on top of everything
+    calculate_performance_metrics(dt);
     if (toggle_fps) {
-        render_fps(dt);
+        render_performance_metrics();
     }
 
     glfwSwapBuffers(window);  // Present the final image to display
@@ -288,142 +290,6 @@ struct Character {
 
 std::map<GLchar, Character> Characters;
 
-void RenderSystem::test() {
-    // FreeType
-    // --------
-    FT_Library ft;
-    // All functions return a value different than 0 whenever an error occurred
-    if (FT_Init_FreeType(&ft)) {
-        logger.error("FREETYPE: Could not init FreeType Library");
-        return;
-    }
-
-    // find path to font
-    std::string font_name = font_path("Antonio-Bold.ttf");
-    if (font_name.empty()) {
-        logger.error("FREETYPE: Failed to load font_name");
-        return;
-    }
-
-    FT_Face face;
-    if (FT_New_Face(ft, font_name.c_str(), 0, &face)) {
-        logger.error("FREETYPE: Failed to load font_name");
-        return;
-    } else {
-        // set size to load glyphs as
-        FT_Set_Pixel_Sizes(face, 0, 48);
-
-        // disable byte-alignment restriction
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-
-        // load first 128 characters of ASCII set
-        for (unsigned char c = 0; c < 128; c++) {
-            // Load character glyph
-            if (FT_Load_Char(face, c, FT_LOAD_RENDER)) {
-                logger.error("FREETYTPE: Failed to load Glyph");
-                continue;
-            }
-            // generate texture
-            unsigned int texture;
-            glGenTextures(1, &texture);
-            glBindTexture(GL_TEXTURE_2D, texture);
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_RED, face->glyph->bitmap.width, face->glyph->bitmap.rows, 0, GL_RED,
-                         GL_UNSIGNED_BYTE, face->glyph->bitmap.buffer);
-            // set texture options
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-            // now store character for later use
-            Character character = {texture, glm::ivec2(face->glyph->bitmap.width, face->glyph->bitmap.rows),
-                                   glm::ivec2(face->glyph->bitmap_left, face->glyph->bitmap_top),
-                                   static_cast<unsigned int>(face->glyph->advance.x)};
-            Characters.insert(std::pair<char, Character>(c, character));
-        }
-        glBindTexture(GL_TEXTURE_2D, 0);
-    }
-
-    FT_Done_Face(face);
-    FT_Done_FreeType(ft);
-
-    // configure VAO/VBO for texture quads
-    // glGenVertexArrays(1, &text_vao);
-    glGenBuffers(1, &text_vbo);
-
-    // glBindVertexArray(text_vao);
-    glBindBuffer(GL_ARRAY_BUFFER, text_vbo);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, nullptr, GL_DYNAMIC_DRAW);
-
-    glEnableVertexAttribArray(0);  // inPosition
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
-
-    glEnableVertexAttribArray(1);  // inTexCoord
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
-
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-    // glBindVertexArray(0);
-}
-
-void RenderSystem::renderText() {
-    glDisable(GL_DEPTH_TEST);
-    glEnable(GL_CULL_FACE);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-    vec3 color = vec3(0, 0, 1);
-    float scale = 2.0f;
-    float x = 200.0f;
-    float y = 200.0f;
-    std::string text = "TESTEEEEE";
-
-    auto program = shaders.at("text");
-    glUseProgram(program);
-
-    const GLint projection_matrix_loc = glGetUniformLocation(program, "projection");
-    glm::mat4 projection_matrix = glm::ortho(0.0f, (float)900, 0.0f, (float)600);
-    glUniformMatrix4fv(projection_matrix_loc, 1, GL_FALSE, reinterpret_cast<const float*>(&projection_matrix));
-
-    const GLint color_loc = glGetUniformLocation(program, "textColor");
-    glUniform3f(color_loc, color.x, color.y, color.z);
-
-    glActiveTexture(GL_TEXTURE0);
-    // glBindVertexArray(text_vao);
-
-    // iterate through all characters
-    std::string::const_iterator c;
-    for (c = text.begin(); c != text.end(); c++) {
-        Character ch = Characters[*c];
-
-        float xpos = x + ch.Bearing.x * scale;
-        float ypos = y - (ch.Size.y - ch.Bearing.y) * scale;
-
-        float w = ch.Size.x * scale;
-        float h = ch.Size.y * scale;
-        // update VBO for each character
-        float vertices[6][4] = {
-            {xpos, ypos + h, 0.0f, 0.0f}, {xpos, ypos, 0.0f, 1.0f},     {xpos + w, ypos, 1.0f, 1.0f},
-
-            {xpos, ypos + h, 0.0f, 0.0f}, {xpos + w, ypos, 1.0f, 1.0f}, {xpos + w, ypos + h, 1.0f, 0.0f}};
-        // render glyph texture over quad
-        glBindTexture(GL_TEXTURE_2D, ch.TextureID);
-        glBindTexture(GL_TEXTURE_2D, frame_buffers[i].second);
-        gl_has_errors();
-        // update content of VBO memory
-        glBindBuffer(GL_ARRAY_BUFFER, text_vbo);
-        glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices),
-                        vertices);  // be sure to use glBufferSubData and not glBufferData
-
-        glBindBuffer(GL_ARRAY_BUFFER, 0);
-        // render quad
-        glDrawArrays(GL_TRIANGLES, 0, 6);
-        // now advance cursors for next glyph (note that advance is number of 1/64 pixels)
-        x += (ch.Advance >> 6) * scale;  // bitshift by 6 to get value in pixels (2^6 = 64 (divide amount of 1/64th
-                                         // pixels by 64 to get amount of pixels))
-    }
-    // glBindVertexArray(0);
-    glBindTexture(GL_TEXTURE_2D, 0);
-}
-
 GLFWwindow* RenderSystem::get_window() {
     return window;
 }
@@ -436,8 +302,12 @@ Texture& RenderSystem::query_texture(const std::string& sprite_name) {
     return textures.at(sprite_name);
 }
 
-std::string RenderSystem::get_system_name() {
-    return "RenderSystem";
+GLuint RenderSystem::query_shader(const std::string& shader_name) {
+    if (shaders.find(shader_name) == shaders.end()) {
+        logger.error("Texture name '%s' cannot be found", shader_name);
+        return shaders.at("error");
+    }
+    return shaders.at(shader_name);
 }
 
 GLuint RenderSystem::pre_render_map(const Texture& map) {
@@ -489,10 +359,6 @@ GLuint RenderSystem::pre_render_map(const Texture& map) {
     // For now, let's set the "island.png" texture to the new texture
     textures["island"].set_id(world_texture_id);
     return world_texture_id;
-}
-
-std::unordered_map<std::string, GLuint> RenderSystem::get_shaders() {
-    return shaders;
 }
 
 int RenderSystem::get_window_width() {

@@ -1,4 +1,5 @@
 #pragma once
+#include <deque>
 #include <utility>
 
 #include "core/common.hpp"
@@ -74,11 +75,11 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // FPS variables
     bool toggle_fps;
     double time_passed;
-    int frames;
     int fps;                // avg fps
     float frame_time;       // avg frame time
     float one_percent_low;  // avg of slowest 1% of fps
-    std::vector<float> frame_times;
+    std::deque<float> frame_times;
+    float smoothed_delta;
 
     ~RenderSystem() override;
     /**
@@ -188,7 +189,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     /**
      * @brief Calculates FPS at a constant rate
      */
-    void calculate_fps(float dt);
+    void calculate_performance_metrics(float dt);
 
     /**
      * @brief Displays FPS in top right of screen
@@ -218,6 +219,9 @@ public:
      * @return Texture&
      */
     Texture& query_texture(const std::string& sprite_name);
+
+    GLuint query_shader(const std::string& shader_name);
+
     /**
      * @brief Attach texture according to the pixel color of the map
      *
@@ -225,11 +229,6 @@ public:
      * @return GLuint The returned textured map ID
      */
     GLuint pre_render_map(const Texture& map);
-
-    /**
-     * @brief Returns the map of shaders
-     */
-    std::unordered_map<std::string, GLuint> get_shaders();
 
     /**
      * @brief Check if OpenGL returns some errors after OpenGL operations.
@@ -379,17 +378,6 @@ public:
     void bind_vertices(GLuint program, const std::string& name, int size, int type, int normalized, int stride,
                        size_t offset, bool strict = false);
 
-    /**
-     * @brief Bind vertices utility function
-     *
-     * @param location Index of vertex attribute slot
-     * @param size The size of the input variable (1 to 4 corresponds to float, vec2, vec3, vec4)
-     * @param type The type of input (usually GL_FLOAT)
-     * @param normalized Whether to normalize the input (usually GL_FALSE)
-     * @param stride How much should it skip to go to the next vertex
-     * @param offset The starting offset
-     */
-    void bind_vertices(int location, int size, int type, int normalized, int stride, size_t offset);
     /**
      * @brief Creates a texture from font buffer data
      *
