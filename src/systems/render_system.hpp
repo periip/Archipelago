@@ -67,9 +67,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
     bool toggle_fps;
     double time_passed;
     int frames;
-    int fps; // avg fps
-    float frame_time; // avg frame time
-    float one_percent_low; // avg of slowest 1% of fps
+    int fps;                // avg fps
+    float frame_time;       // avg frame time
+    float one_percent_low;  // avg of slowest 1% of fps
     std::vector<float> frame_times;
 
     ~RenderSystem() override;
@@ -371,7 +371,7 @@ public:
     void bind_vertices(GLuint program, const std::string& name, int size, int type, int normalized, int stride,
                        size_t offset, bool strict = false);
 
-        /**
+    /**
      * @brief Bind vertices utility function
      *
      * @param location Index of vertex attribute slot
@@ -380,12 +380,11 @@ public:
      * @param normalized Whether to normalize the input (usually GL_FALSE)
      * @param stride How much should it skip to go to the next vertex
      * @param offset The starting offset
-     */                       
-    void bind_vertices(int location, int size, int type, int normalized,
-                                 int stride, size_t offset);
+     */
+    void bind_vertices(int location, int size, int type, int normalized, int stride, size_t offset);
     /**
      * @brief Creates a texture from font buffer data
-     * 
+     *
      * @param data Buffer data
      * @param width Bitmap width
      * @param height Bitmap height

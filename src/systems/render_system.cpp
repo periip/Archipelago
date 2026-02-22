@@ -65,8 +65,10 @@ void RenderSystem::render_performance_metrics() {
     const float y = static_cast<float>(get_window_height()) - 75;
 
     font_renderer.render_text("FPS: " + std::to_string(fps), x, y, scale, white);
-    font_renderer.render_text("Frame time: " + std::to_string(static_cast<int>(frame_time)) + "ms", x, y - 60, scale, white);
-    font_renderer.render_text("1% low FPS: " + std::to_string(static_cast<int>(one_percent_low)), x, y - 120, scale, white);
+    font_renderer.render_text("Frame time: " + std::to_string(static_cast<int>(frame_time)) + "ms", x, y - 60, scale,
+                              white);
+    font_renderer.render_text("1% low FPS: " + std::to_string(static_cast<int>(one_percent_low)), x, y - 120, scale,
+                              white);
 }
 
 void RenderSystem::calculate_fps(float dt) {
@@ -75,7 +77,7 @@ void RenderSystem::calculate_fps(float dt) {
     frames++;
 
     if (fps == -1) {
-        fps = static_cast<int>(1000 / time_passed); 
+        fps = static_cast<int>(1000 / time_passed);
         frame_time = dt;
         one_percent_low = static_cast<float>(fps);
     }
@@ -85,19 +87,19 @@ void RenderSystem::calculate_fps(float dt) {
         fps = static_cast<int>(frames * (1000 / time_passed));  // divide by 1000 since fps relative to one second
 
         frame_time = 0;
-        for (float t : frame_times) {
+        for (const float t : frame_times) {
             frame_time += t;
         }
-        frame_time /= frame_times.size();
+        frame_time /= static_cast<float>(frame_times.size());
 
         one_percent_low = 0;
-        std::sort(frame_times.begin(), frame_times.end(), std::greater<float>()); // sort by slowest
-        int one_percent_idx = max(1, static_cast<int>(frame_times.size() * 0.01f)); // index of lowest 1% frames
+        std::sort(frame_times.begin(), frame_times.end(), std::greater<float>());    // sort by slowest
+        const int one_percent_idx = max(1, static_cast<int>(static_cast<float>(frame_times.size()) * 0.01f));  // index of lowest 1% frames
         for (int i = 0; i < one_percent_idx; i++) {
             one_percent_low += frame_times[i];
         }
-        one_percent_low /= one_percent_idx;
-        one_percent_low = 1000.0f / one_percent_low; // convert to fps
+        one_percent_low /= static_cast<float>(one_percent_idx);
+        one_percent_low = 1000.0f / one_percent_low;  // convert to fps
 
         frame_times.clear();
         time_passed = 0;
