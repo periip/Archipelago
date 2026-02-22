@@ -93,8 +93,9 @@ void RenderSystem::calculate_fps(float dt) {
         frame_time /= static_cast<float>(frame_times.size());
 
         one_percent_low = 0;
-        std::sort(frame_times.begin(), frame_times.end(), std::greater<float>());    // sort by slowest
-        const int one_percent_idx = max(1, static_cast<int>(static_cast<float>(frame_times.size()) * 0.01f));  // index of lowest 1% frames
+        std::sort(frame_times.begin(), frame_times.end(), std::greater<float>());  // sort by slowest
+        const int one_percent_idx =
+            max(1, static_cast<int>(static_cast<float>(frame_times.size()) * 0.01f));  // index of lowest 1% frames
         for (int i = 0; i < one_percent_idx; i++) {
             one_percent_low += frame_times[i];
         }
