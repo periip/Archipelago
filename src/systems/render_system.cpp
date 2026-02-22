@@ -113,7 +113,7 @@ mat4 RenderSystem::to_model_matrix(const Transform& transform) {
     model = translate(model, vec3(transform.position, -transform.position.y));
     model = rotate(model, radians(transform.rotation), vec3(0.f, 0.f, 1.f));
     model = scale(model, vec3(transform.scale, 1.f));
-    return model;
+    return transform.parent == nullptr ? model : to_model_matrix(*transform.parent) * model;
 }
 
 // Render Single Sprite (Core Drawing Function):

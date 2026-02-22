@@ -86,11 +86,21 @@ struct Transform {
     vec2 position;
     float rotation;
     vec2 scale;
+    Transform* parent;
+    std::vector<Transform*> children;
 
-    Transform(vec2 a_position = vec2(0.f), float a_rotation = 0.f, vec2 a_scale = vec2(1.f)) :
+    Transform() : position(vec2(0.f)), rotation(0.f), scale(vec2(1.f)), parent(nullptr), children(0) {}
+
+    Transform(vec2 a_position, float a_rotation, vec2 a_scale = vec2(1.f), Transform* a_parent = nullptr) :
         position(a_position),
         rotation(a_rotation),
-        scale(a_scale) {}
+        scale(a_scale),
+        parent(a_parent),
+        children(0) {
+        if (a_parent != nullptr) {
+            a_parent->children.push_back(this);
+        }
+    }
 
     operator std::string() const {
         return format("[Transform[position=(%.2f, %.2f), rotation=%.2f, scale=(%.2f, %.2f)]]", position.x, position.y,
