@@ -9,7 +9,7 @@ fi
 
 # Get staged C++ files excluding ext/
 FILES=$(git diff --cached --name-only --diff-filter=ACM | \
-  grep -E '\.(c|cc|cpp|cxx|h|hpp)$' | \
+  grep -E '\.(c|cc|cpp|cxx|h|hpp|json)$' | \
   grep -v '^ext/' || true)
 
 # Exit if nothing to format
