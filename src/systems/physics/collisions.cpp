@@ -42,11 +42,11 @@ bool PhysicsSystem::check_collisions(Entity entity, const vec2& position) {
             return;
         }
 
-        if (!registry.motions.has(other)) {
+        if (!registry.transforms.has(other)) {
             return;
         }
 
-        const AABB other_aabb = PhysicsSystem::get_world_aabb(other_box, registry.motions.get(other).position);
+        const AABB other_aabb = PhysicsSystem::get_world_aabb(other_box, registry.transforms.get(other).position);
         if (PhysicsSystem::collides(aabb, other_aabb)) {
             registry.collisions.emplace_with_duplicates(entity, other);
             did_collide = true;

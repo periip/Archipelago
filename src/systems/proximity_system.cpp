@@ -13,10 +13,10 @@ void ProximitySystem::step(float /*dt*/) {
     registry.proximities.for_each([&](Entity entity, Proximity& proximity) {
         const float threshold = proximity.threshold_distance;
 
-        assert(registry.motions.has(entity) && "Entity with proximity has no motion.");
-        const Motion& motion = registry.motions.get(entity);
+        assert(registry.transforms.has(entity) && "Entity with proximity has no transform.");
+        const Transform& transform = registry.transforms.get(entity);
 
-        const float distance_sq = distance2(g_player.motion().position, motion.position);
+        const float distance_sq = distance2(g_player.transform().position, transform.position);
         const float threshold_sq = threshold * threshold;
         const bool nearby = distance_sq < threshold_sq;
 

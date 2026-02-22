@@ -53,9 +53,9 @@ void TweenSystem::update_state(Tween& tween) {
     auto p = (*state.func)(time / next_frame.time);
 
     // Update the attributes
-    state.scale = (1.f - p) * prev_frame.scale + p * next_frame.scale;
-    state.position = (1.f - p) * prev_frame.position + p * next_frame.position;
-    state.rotation = (1.f - p) * prev_frame.rotation + p * next_frame.rotation;
+    state.transform.scale = (1.f - p) * prev_frame.transform.scale + p * next_frame.transform.scale;
+    state.transform.position = (1.f - p) * prev_frame.transform.position + p * next_frame.transform.position;
+    state.transform.rotation = (1.f - p) * prev_frame.transform.rotation + p * next_frame.transform.rotation;
     state.color = (1.f - p) * prev_frame.color + p * next_frame.color;
 }
 
