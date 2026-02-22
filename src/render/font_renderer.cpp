@@ -59,7 +59,7 @@ void FontRenderer::initialize() {
             const Character character = {texture, ivec2(face->glyph->bitmap.width, face->glyph->bitmap.rows),
                                          ivec2(face->glyph->bitmap_left, face->glyph->bitmap_top),
                                          static_cast<unsigned int>(face->glyph->advance.x)};
-            Characters.insert(std::pair<char, Character>(c, character));
+            characters.insert(std::pair<char, Character>(c, character));
         }
         glBindTexture(GL_TEXTURE_2D, 0);
     }
@@ -76,10 +76,12 @@ void FontRenderer::render_text(std::string text, float x, float y, float scale, 
     glBindBuffer(GL_ARRAY_BUFFER, text_vbo);
     glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, nullptr, GL_DYNAMIC_DRAW);
 
+    auto program = render->query_shader("text");
+    glUseProgram(program);
+
     // Each vertex is 4 floats
-    render->bind_vertices(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 0);  // inPosition for text shader
-    render->bind_vertices(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float),
-                          2 * sizeof(float));  // inTexCoord for text shader
+    render->bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 0);
+    render->bind_vertices(program, "inTexCoord", 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 2 * sizeof(float));
 
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
@@ -88,28 +90,24 @@ void FontRenderer::render_text(std::string text, float x, float y, float scale, 
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    auto program = RenderSystem::get_instance()->get_shaders().at("text");
-    glUseProgram(program);
-
     const int width = render->get_window_width();
     const int height = render->get_window_height();
     const mat4 projection_matrix = ortho(0.0f, static_cast<float>(width), 0.0f, static_cast<float>(height));
-    RenderSystem::get_instance()->bind_uniform(program, "projection", projection_matrix);
-
-    RenderSystem::get_instance()->bind_uniform(program, "textColor", color);
+    render->bind_uniform(program, "projection", projection_matrix);
+    render->bind_uniform(program, "textColor", color);
 
     glActiveTexture(GL_TEXTURE0);
 
     // iterate through all characters
     std::string::const_iterator c;
     for (c = text.begin(); c != text.end(); c++) {
-        const Character ch = Characters[*c];
+        const Character ch = characters[*c];
 
-        const float xpos = x + static_cast<float>(ch.Bearing.x) * scale;
-        const float ypos = y - static_cast<float>(ch.Size.y - ch.Bearing.y) * scale;
+        const float xpos = x + static_cast<float>(ch.bearing.x) * scale;
+        const float ypos = y - static_cast<float>(ch.size.y - ch.bearing.y) * scale;
 
-        const float w = static_cast<float>(ch.Size.x) * scale;
-        const float h = static_cast<float>(ch.Size.y) * scale;
+        const float w = static_cast<float>(ch.size.x) * scale;
+        const float h = static_cast<float>(ch.size.y) * scale;
         // update VBO for each character
         float vertices[6][4] = {
             {xpos, ypos + h, 0.0f, 0.0f}, {xpos, ypos, 0.0f, 1.0f},     {xpos + w, ypos, 1.0f, 1.0f},
@@ -117,7 +115,7 @@ void FontRenderer::render_text(std::string text, float x, float y, float scale, 
             {xpos, ypos + h, 0.0f, 0.0f}, {xpos + w, ypos, 1.0f, 1.0f}, {xpos + w, ypos + h, 1.0f, 0.0f}};
 
         // render glyph texture over quad
-        glBindTexture(GL_TEXTURE_2D, ch.Texture_ID);
+        glBindTexture(GL_TEXTURE_2D, ch.texture_id);
         RenderSystem::get_instance()->gl_has_errors();
 
         // update content of VBO memory
@@ -129,7 +127,7 @@ void FontRenderer::render_text(std::string text, float x, float y, float scale, 
         glDrawArrays(GL_TRIANGLES, 0, 6);
 
         // now advance cursors for next glyph (note that advance is number of 1/64 pixels)
-        x += static_cast<float>(ch.Advance >> 6) * scale;  // bitshift by 6 to get value in pixels (2^6 = 64 (divide
+        x += static_cast<float>(ch.advance >> 6) * scale;  // bitshift by 6 to get value in pixels (2^6 = 64 (divide
                                                            // amount of 1/64th pixels by 64 to get amount of pixels))
     }
     glBindTexture(GL_TEXTURE_2D, 0);

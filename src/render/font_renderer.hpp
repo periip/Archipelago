@@ -7,7 +7,7 @@
 #include FT_FREETYPE_H
 
 class FontRenderer {
-    std::map<GLchar, Character> Characters;
+    std::map<GLchar, Character> characters;
     GLuint text_vbo;
 
     const char* get_ft_error(FT_Error error);
