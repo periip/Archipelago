@@ -1,29 +1,32 @@
 #pragma once
 
 #include <glm/matrix.hpp>
-#include <glm/glm.hpp>
-#include "render/sprite_atlas_object.hpp"
 #include <map>
 
 #include "core/glad.hpp"
 #include "core/image.hpp"
+#include "glm/ext/vector_float2.hpp"
+#include "render/sprite_atlas_object.hpp"
+
+using namespace glm;
 
 class Texture {
-    glm::vec2 size;
+    vec2 size;
 
-    vec2 bottom_left;
-    vec2 tex_size;
+    vec2 position;
+    vec2 tex_size;  // Subspace size
 
     GLuint glid;
     // TODO(Blake): Add some information to know the subspace of the image
     // TODO(Blake): Make sure these information are compatible with single sprite as well
 
 public:
-    Texture() : size(0, 0), glid(-1), sprite_grid_dim(1, 1) {}
+    Texture() : size(0, 0), position(0.f, 0.f), tex_size(1.f, 1.f), glid(-1) {}
 
-    Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t, vec2 bl = vec2(0.f,0.f), vec2 ts = (1.f,1.f)) :
+    Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t,
+            vec2 pos = vec2(0.f, 0.f), vec2 ts = vec2(1.f, 1.f)) :
         size(a_size),
-        bottom_left(bl),
+        position(pos),
         tex_size(ts) {
         glGenTextures(1, &glid);
         glBindTexture(GL_TEXTURE_2D, glid);
@@ -57,7 +60,7 @@ public:
         return size;
     }
 
-    vec2 get_sprite_grid_dim() const {
-        return sprite_grid_dim;
+    vec2 get_tex_size() const {
+        return tex_size;
     }
 };

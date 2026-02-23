@@ -47,7 +47,7 @@ void RenderSystem::render_sprite(const Texture& texture, const Transform& transf
 
     std::vector<SpriteVertex> vbo_copy = (sprite_vbo);
 
-    const vec2 sgd = texture.get_sprite_grid_dim();
+    const vec2 sgd = texture.get_tex_size();
 
     const vec2 grid_loc = vec2(1, 0);
 
@@ -280,4 +280,11 @@ GLuint RenderSystem::pre_render_map(const Texture& map) {
     // For now, let's set the "island.png" texture to the new texture
     textures["island"].set_id(world_texture_id);
     return world_texture_id;
+}
+
+vec2 RenderSystem::get_default_size(float image_aspect_ratio) {
+    vec2 size;
+    size.x = default_size.x == -1.f ? default_size.y * image_aspect_ratio : default_size.x;
+    size.y = default_size.y == -1.f ? default_size.x / image_aspect_ratio : default_size.y;
+    return size;
 }

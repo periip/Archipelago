@@ -26,6 +26,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     int height;
     float aspect_ratio;
     int max_layers;
+    vec2 default_size;
 
     // Depth test layers storing which layers perform depth test
     std::vector<int> depth_test_layers;
@@ -321,4 +322,5 @@ public:
      * @return GLuint The returned textured map ID
      */
     GLuint pre_render_map(const Texture& map);
+    vec2 get_default_size(float aspect_ratio);
 };

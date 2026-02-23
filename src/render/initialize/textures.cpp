@@ -11,13 +11,6 @@ void RenderSystem::gl_load_all_textures() {
     logger.info("Loading textures from %s", texture_root_path);
 
     // Set some default values
-    auto default_size_x = config.get_optional<float>("defaultSize", "x");
-    auto default_size_y = config.get_optional<float>("defaultSize", "y");
-    if (!default_size_x.has_value() && !default_size_y.has_value()) {
-        logger.fatal("No default size provided for textures, quitting");
-        assert(false);
-    }
-    auto default_size = vec2(default_size_x.value_or(-1.f), default_size_y.value_or(-1.f));
     // Use the "best" mipmap for minification
     auto default_min_filter = config.get_optional<int>("minFilter").value_or(GL_LINEAR_MIPMAP_LINEAR);
     // To maintain pixelated, nearest is used in here
@@ -54,10 +47,7 @@ void RenderSystem::gl_load_all_textures() {
             // from GIMP Difference: the (0, 0) position are different (OpenGL: bottom left, GIMP: top left)
 
             // Default size based on config or aspect ratio if only one dimension is provided};
-            vec2 size;
-            size.x = default_size.x == -1.f ? default_size.y * image_aspect_ratio : default_size.x;
-            size.y = default_size.y == -1.f ? default_size.x / image_aspect_ratio : default_size.y;
-            
+            vec2 size = get_default_size(image_aspect_ratio);
             auto min_filter = default_min_filter;
             auto mag_filter = default_mag_filter;
             auto wrap_s = default_wrap_s;
@@ -87,13 +77,21 @@ void RenderSystem::gl_load_all_textures() {
                         size = {sprite_size_y.value() * image_aspect_ratio, sprite_size_y.value()};
                     }
 
-                    auto texture = Texture(image, size, min_filter, mag_filter, wrap_s, wrap_t);  // Creates OpenGL texture
+                    auto texture =
+                        Texture(image, size, min_filter, mag_filter, wrap_s, wrap_t);  // Creates OpenGL texture
                     gl_has_errors();
 
                     textures[texture_key] = texture;  // Stores in map
                     logger.debug("Successfully loaded texture %s with size %s", entry.path().string(),
-                                to_string(texture.get_size()));
+                                 to_string(texture.get_size()));
                 }
+            } else {
+                auto texture = Texture(image, size, min_filter, mag_filter, wrap_s, wrap_t);  // Creates OpenGL texture
+                gl_has_errors();
+
+                textures[texture_key] = texture;  // Stores in map
+                logger.debug("Successfully loaded texture %s with size %s", entry.path().string(),
+                             to_string(texture.get_size()));
             }
         }
     }

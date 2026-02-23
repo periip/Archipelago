@@ -3,7 +3,8 @@
 
 #include <nlohmann/json.hpp>
 
-#include "render/common.hpp"
+#include "glm.hpp"
+#include "systems/render_system.hpp"
 #include "transform.hpp"
 
 using json = nlohmann::json;
@@ -12,29 +13,28 @@ using json = nlohmann::json;
 // versa
 // TODO(Blake): Refer to other files under json folder to learn about the translation
 inline void to_json([[maybe_unused]] json& j, [[maybe_unused]] const SpriteAtlasObject& obj) {
-    j = json{{"name", obj.name}, {"position", {{"x", obj.position.x}{"y", obj.position.y}}}, {"imageSize", {{"x", obj.image_size.x}{"y", obj.image_size.y}}}, {"size", {{"x", obj.size.x}{"y", obj.size.y}}}};
+    j = json{{"name", obj.name},
+             {"position", {{"x", obj.position.x}, {"y", obj.position.y}}},
+             {"imageSize", {{"x", obj.image_size.x}, {"y", obj.image_size.y}}},
+             {"size", {{"x", obj.size.x}, {"y", obj.size.y}}}};
 }
 
 inline void from_json([[maybe_unused]] const json& j, [[maybe_unused]] SpriteAtlasObject& obj) {
-    j.at("name").get_to.(obj.name);
-    float pos_x = j.at("position").at("x");
-    float pos_y = j.at("position").at("y");
-    obj.position = vec2(pos_x, pos_y);
-    float img_x = j.at("imageSize").at("x");
-    float img_y = j.at("imageSize").at("y");
-    obj.image_size = vec2(img_x, img_y);
-    
-    obj.size = vec2(0.f,0.f);
-
-    auto has_size = j.find("size");
-    if (has_size != response.end()) {
-        auto has_size_x = j.at("size").find("x");
-        if (has_size_x != response.end()) {
-            obj.size.x = j.at("size").at("x");
+    j.at("name").get_to(obj.name);
+    j.at("position").get_to(obj.position);
+    j.at("imageSize").get_to(obj.image_size);
+    float aspect_ratio = obj.image_size.x / obj.image_size.y;
+    if (j.contains("size")) {
+        if (j.at("size").contains("x") && j.at("size").contains("y")) {
+            j.at("size").get_to(obj.size);
+        } else if (j.at("size").contains("x")) {
+            j.at("size").at("x").get_to(obj.size.x);
+            obj.size.y = obj.size.x / aspect_ratio;
+        } else if (j.at("size").contains("y")) {
+            j.at("size").at("y").get_to(obj.size.y);
+            obj.size.x = obj.size.y * aspect_ratio;
         }
-        auto has_size_y = j.at("size").find("y");
-        if (has_size_y != response.end()) {
-            obj.size.y = j.at("size").at("y");
-        }
+    } else {
+        obj.size = RenderSystem::get_instance()->get_default_size(aspect_ratio);
     }
 }

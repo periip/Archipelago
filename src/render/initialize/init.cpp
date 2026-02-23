@@ -59,6 +59,14 @@ void RenderSystem::gl_initialize() {
     aspect_ratio = static_cast<float>(width) / static_cast<float>(height);
     max_layers = static_cast<int>(LayerType::LAYER_TYPE_COUNT);
     depth_test_layers = config.get<std::vector<int>>("depthTestLayers");
+
+    auto default_size_x = config.get_optional<float>("defaultSize", "x");
+    auto default_size_y = config.get_optional<float>("defaultSize", "y");
+    if (!default_size_x.has_value() && !default_size_y.has_value()) {
+        logger.fatal("No default size provided for textures, quitting");
+        assert(false);
+    }
+    default_size = vec2(default_size_x.value_or(-1.f), default_size_y.value_or(-1.f));
     logger.info("Initialized window with size (%d, %d)", width, height);
     glViewport(0, 0, width, height);  // rendering area
 
