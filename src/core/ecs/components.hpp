@@ -87,10 +87,14 @@ struct Transform {
     float rotation;
     vec2 scale;
 
-    Transform(vec2 a_position = vec2(0.f), float a_rotation = 0.f, vec2 a_scale = vec2(1.f)) :
+    // temporary-put-here-for-now
+    vec2 sprite_grid_pos;
+
+    Transform(vec2 a_position = vec2(0.f), float a_rotation = 0.f, vec2 a_scale = vec2(1.f), vec2 sgp = vec2(0, 0)) :
         position(a_position),
         rotation(a_rotation),
-        scale(a_scale) {}
+        scale(a_scale),
+        sprite_grid_pos(sgp) {}
 
     operator std::string() const {
         return format("[Transform[position=(%.2f, %.2f), rotation=%.2f, scale=(%.2f, %.2f)]]", position.x, position.y,

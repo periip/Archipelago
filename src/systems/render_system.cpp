@@ -43,8 +43,26 @@ mat4 RenderSystem::to_model_matrix(const Transform& transform) {
 void RenderSystem::render_sprite(const Texture& texture, const Transform& transform, const mat4& view_matrix,
                                  const mat4& projection_matrix, const vec4& color) {
     // 1. Bind buffer
+
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo_id);
+
+    std::vector<SpriteVertex> vbo_copy = (sprite_vbo);
+
+    const vec2 sgd = texture.get_sprite_grid_dim();
+
+    const vec2 grid_loc = vec2(1, 0);
+
+    const float grid_size_x = 1.f / sgd.x;
+    const float grid_size_y = 1.f / sgd.y;
+
+    vbo_copy.at(0).tex_coord = vec2(grid_loc.x * grid_size_x, (grid_loc.y + 1.f) * grid_size_y);
+    vbo_copy.at(1).tex_coord = vec2((grid_loc.x + 1.f) * grid_size_x, (grid_loc.y + 1.f) * grid_size_y);
+    vbo_copy.at(2).tex_coord = vec2((grid_loc.x + 1.f) * grid_size_x, grid_loc.y * grid_size_y);
+    vbo_copy.at(3).tex_coord = vec2(grid_loc.x * grid_size_x, grid_loc.y * grid_size_y);
+
+    glBufferSubData(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(sizeof(SpriteVertex) * vbo_copy.size()),
+                    vbo_copy.data());
 
     // 2. Choose shader
     auto program = shaders.at("sprite");
@@ -71,6 +89,10 @@ void RenderSystem::render_sprite(const Texture& texture, const Transform& transf
     // 6. Draw
     glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
     gl_has_errors();
+
+    // TO REVIEW i don't know if this step is needed
+    glBufferSubData(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(sizeof(SpriteVertex) * sprite_vbo.size()),
+                    sprite_vbo.data());
 }
 
 // Render all layers
