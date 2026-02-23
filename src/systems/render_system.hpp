@@ -195,6 +195,7 @@ public:
      * configs/render.json).
      */
     void initialize(Config a_config = Config(config_path("render.json")));
+
     /**
      * @brief Render all entities with both Texture and Motion
      * components attached for each step.
@@ -202,7 +203,9 @@ public:
      * @param dt
      */
     void step(float dt) override;
+
     GLFWwindow* get_window();
+
     /**
      * @brief Return a texture based on the name (key)
      *
@@ -376,67 +379,6 @@ public:
                        size_t offset, bool strict = false);
 
     /**
-     * @brief Render a texture to the screen based on the transform component
-     * given
-     *
-     * @param texture
-     * @param transform
-     * @param view_matrix
-     * @param projection_matrix
-     */
-    void render_sprite(const Texture& texture, const Transform& transform, const mat4& view_matrix,
-                       const mat4& projection_matrix, const Keyframe& keyframe = Keyframe());
-    /**
-     * @brief Render all textures to their corresponding layers (frame buffers)
-     *
-     */
-    void render();
-    /**
-     * @brief Handles all the post-processing logic
-     *
-     */
-    void post_processing();
-    /**
-     * @brief Draw all the layers in their corresponding orders
-     *
-     */
-    void draw();
-
-public:
-    using GameSystem<RenderSystem>::initialize;
-
-    /**
-     * @brief Initialize the Render System with a config (default loads
-     * configs/render.json).
-     */
-    void initialize(Config a_config = Config(config_path("render.json")));
-    /**
-     * @brief Render all entities with both Texture and Motion
-     * components attached for each step.
-     *
-     * @param dt
-     */
-    void step(float dt) override;
-
-    std::string get_system_name() override;
-
-    GLFWwindow* get_window();
-    /**
-     * @brief Return a texture based on the name (key)
-     *
-     * @param sprite_name
-     * @return Texture&
-     */
-    Texture& query_texture(const std::string& sprite_name);
-    /**
-     * @brief Attach texture according to the pixel color of the map
-     *
-     * @param map
-     * @return GLuint The returned textured map ID
-     */
-    GLuint pre_render_map(const Texture& map);
-
-    /**
      * @brief Creates a texture from font buffer data
      *
      * @param data Buffer data
@@ -445,4 +387,6 @@ public:
      * @param format OpenGL format for storing texture
      */
     GLuint create_texture_from_data(const unsigned char* data, int width, int height, GLenum format);
+
+    std::string get_system_name() override;
 };
