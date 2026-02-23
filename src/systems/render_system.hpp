@@ -1,10 +1,12 @@
 #pragma once
+#include <deque>
 #include <utility>
 
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/ecs/components.hpp"
 #include "render/common.hpp"
+#include "render/font_renderer.hpp"
 #include "render/ui/user_interface.hpp"
 #include "systems/game_system.hpp"
 
@@ -58,6 +60,20 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     // Scenes
     std::unordered_map<std::string, Config> scenes;
+
+    // Font Renderer
+    FontRenderer font_renderer;
+
+    // Key event listener
+    int key_listener_id;
+
+    // FPS variables
+    bool toggle_fps;
+    double time_passed;
+    int fps;                // avg fps
+    float frame_time;       // avg frame time
+    float one_percent_low;  // avg of slowest 1% of fps
+    std::deque<float> frame_times;
 
     ~RenderSystem() override;
     /**
@@ -128,11 +144,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * https://learnopengl.com/Advanced-OpenGL/Framebuffers
      */
     void gl_create_layer_buffers();
-    /**
-     * @brief Check if OpenGL returns some errors after OpenGL operations.
-     *
-     */
-    void gl_has_errors();
+
     /**
      * @brief Convert a Transform struct to model matrix
      *
@@ -140,6 +152,111 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @return mat4
      */
     mat4 to_model_matrix(const Transform& transform);
+
+    /**
+     * @brief Creates a texture from font buffer data
+     *
+     * @param texture
+     * @param transform
+     * @param view_matrix
+     * @param projection_matrix
+     */
+    void render_sprite(const Texture& texture, const Transform& transform, const mat4& view_matrix,
+                       const mat4& projection_matrix, const vec4& color = vec4(1.f));
+
+    /**
+     * @brief Render all textures to their corresponding layers (frame buffers)
+     *
+     */
+    void render();
+    /**
+     * @brief Handles all the post-processing logic
+     *
+     */
+    void post_processing();
+    /**
+     * @brief Draw all the layers in their corresponding orders
+     *
+     */
+    void draw();
+
+    /**
+     * @brief Calculates FPS at a constant rate
+     */
+    void calculate_performance_metrics(float dt);
+
+    /**
+     * @brief Displays FPS in top right of screen
+     */
+    void render_performance_metrics();
+
+public:
+    using GameSystem<RenderSystem>::initialize;
+
+    /**
+     * @brief Initialize the Render System with a config (default loads
+     * configs/render.json).
+     */
+    void initialize(Config a_config = Config(config_path("render.json")));
+
+    /**
+     * @brief Render all entities with both Texture and Motion
+     * components attached for each step.
+     *
+     * @param dt
+     */
+    void step(float dt) override;
+
+    GLFWwindow* get_window();
+
+    /**
+     * @brief Return a texture based on the name (key)
+     *
+     * @param sprite_name
+     * @return Texture&
+     */
+    Texture& query_texture(const std::string& sprite_name);
+
+    /**
+     * @brief Return a shader based on the name (key)
+     *
+     * @param shader_name
+     * @return GLuint
+     */
+    GLuint query_shader(const std::string& shader_name);
+
+    /**
+     * @brief Attach texture according to the pixel color of the map
+     *
+     * @param map
+     * @return GLuint The returned textured map ID
+     */
+    GLuint pre_render_map(const Texture& map);
+
+    /**
+     * @brief Check if OpenGL returns some errors after OpenGL operations.
+     *
+     */
+    void gl_has_errors();
+
+    /**
+     * Handle render events through keystrokes.
+     * @listen on_key_pressed
+     * @param key The key being pressed.
+     * @param action The action of the key being pressed.
+     */
+    void on_key(const int key, int, const int action, int);
+
+    /**
+     * @brief Returns window width
+     */
+    int get_window_width();
+
+    /**
+     * @brief Returns window width
+     */
+    int get_window_height();
+
     /**
      * @brief Get location of a uniform in the shader
      *
@@ -263,62 +380,14 @@ class RenderSystem : public GameSystem<RenderSystem> {
      */
     void bind_vertices(GLuint program, const std::string& name, int size, int type, int normalized, int stride,
                        size_t offset, bool strict = false);
-    /**
-     * @brief Render a texture to the screen based on the transform component
-     * given
-     *
-     * @param texture
-     * @param transform
-     * @param view_matrix
-     * @param projection_matrix
-     */
-    void render_sprite(const Texture& texture, const Transform& transform, const mat4& view_matrix,
-                       const mat4& projection_matrix, const vec4& color = vec4(1.f));
-    /**
-     * @brief Render all textures to their corresponding layers (frame buffers)
-     *
-     */
-    void render();
-    /**
-     * @brief Handles all the post-processing logic
-     *
-     */
-    void post_processing();
-    /**
-     * @brief Draw all the layers in their corresponding orders
-     *
-     */
-    void draw();
-
-public:
-    using GameSystem<RenderSystem>::initialize;
 
     /**
-     * @brief Initialize the Render System with a config (default loads
-     * configs/render.json).
+     * @param data Buffer data
+     * @param width Bitmap width
+     * @param height Bitmap height
+     * @param format OpenGL format for storing texture
      */
-    void initialize(Config a_config = Config(config_path("render.json")));
-    /**
-     * @brief Render all entities with both Texture and Motion
-     * components attached for each step.
-     *
-     * @param dt
-     */
-    void step(float dt) override;
+    GLuint create_texture_from_data(const unsigned char* data, int width, int height, GLenum format);
+
     std::string get_system_name() override;
-    GLFWwindow* get_window();
-    /**
-     * @brief Return a texture based on the name (key)
-     *
-     * @param sprite_name
-     * @return Texture&
-     */
-    Texture& query_texture(const std::string& sprite_name);
-    /**
-     * @brief Attach texture according to the pixel color of the map
-     *
-     * @param map
-     * @return GLuint The returned textured map ID
-     */
-    GLuint pre_render_map(const Texture& map);
 };

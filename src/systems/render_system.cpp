@@ -5,6 +5,7 @@
 
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
+#include "core/event.hpp"
 #include "core/glad.hpp"
 #include "core/player.hpp"
 #include "json/common.hpp"
@@ -19,13 +20,91 @@ RenderSystem::~RenderSystem() {
 
 void RenderSystem::initialize(Config a_config) {
     config = std::move(a_config);
+    key_listener_id = -1;
+    toggle_fps = false;
+    time_passed = 0;
+    fps = -1;
+    frame_time = -1;
+    one_percent_low = -1;
+
     gl_initialize();
 
     // Initialize the user interface
     ui.initialize(window);
 
+    // Initialize fonts
+    font_renderer.initialize();
+
     const int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
+    key_listener_id = on_key_pressed.listen(this, &RenderSystem::on_key);
+}
+
+void RenderSystem::on_key(const int key, int, const int action, int) {
+    if (action != GLFW_RELEASE) {
+        return;
+    }
+
+    switch (key) {
+        case GLFW_KEY_F:
+            toggle_fps = !toggle_fps;
+            break;
+        default:
+            break;
+    }
+}
+
+void RenderSystem::render_performance_metrics() {
+    const vec3 white = vec3(1, 1, 1);  // probably should make color constants
+    const float scale = 0.75f;
+    const float x = 25;
+    const float y = static_cast<float>(get_window_height()) - 75 * scale;
+
+    font_renderer.render_text("FPS: " + std::to_string(fps), x, y, scale, white);
+    font_renderer.render_text("Frame time: " + std::to_string(static_cast<int>(frame_time)) + "ms", x, y - 75 * scale,
+                              scale, white);
+    font_renderer.render_text("1% low FPS: " + std::to_string(static_cast<int>(one_percent_low)), x, y - 150 * scale,
+                              scale, white);
+}
+
+void RenderSystem::calculate_performance_metrics(float dt) {
+    const int UPDATE_RATE = 250;
+    time_passed += dt;
+
+    if (fps == -1) {
+        fps = static_cast<int>(1000 / time_passed);
+        frame_time = dt;
+        one_percent_low = static_cast<float>(fps);
+    }
+
+    // maintains running frame times
+    frame_times.push_back(dt);
+    if (time_passed < UPDATE_RATE) {  // update main values every 250ms or else too jittery
+        frame_times.pop_front();
+        return;
+    }
+
+    time_passed = 0;
+
+    float sum = 0;
+    for (const float t : frame_times) {
+        sum += t;
+    }
+
+    frame_time = sum / static_cast<float>(frame_times.size());
+    fps = static_cast<int>(1000 / frame_time);
+
+    one_percent_low = 0;
+
+    std::vector<float> sorted(frame_times.begin(), frame_times.end());  // copy so original is unmodified
+    std::sort(sorted.begin(), sorted.end(), std::greater<float>());     // sort by slowest
+    const int one_percent_idx =
+        max(1, static_cast<int>(static_cast<float>(sorted.size()) * 0.01f));  // index of lowest 1% frames
+    for (int i = 0; i < one_percent_idx; i++) {
+        one_percent_low += sorted[i];
+    }
+    one_percent_low /= static_cast<float>(one_percent_idx);
+    one_percent_low = 1000.0f / one_percent_low;  // convert to fps
 }
 
 // Used by shaders to transform vertices
@@ -184,11 +263,16 @@ void RenderSystem::draw() {
 }
 
 // Called every frame
-void RenderSystem::step(float /*dt*/) {
+void RenderSystem::step(float dt) {
     render();                 // Render all layers to framebuffers
     post_processing();        // Perform post-processing to any framebuffers
     draw();                   // Composite layers to screen
     ui.render();              // UI on top of everything
+    calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
+    if (toggle_fps) {
+        render_performance_metrics();  // Renders the metrics on top left on window
+    }
+
     glfwSwapBuffers(window);  // Present the final image to display
 }
 
@@ -202,6 +286,14 @@ Texture& RenderSystem::query_texture(const std::string& sprite_name) {
         return textures.at("error");
     }
     return textures.at(sprite_name);
+}
+
+GLuint RenderSystem::query_shader(const std::string& shader_name) {
+    if (shaders.find(shader_name) == shaders.end()) {
+        logger.error("Texture name '%s' cannot be found", shader_name);
+        return shaders.at("error");
+    }
+    return shaders.at(shader_name);
 }
 
 std::string RenderSystem::get_system_name() {
@@ -257,4 +349,12 @@ GLuint RenderSystem::pre_render_map(const Texture& map) {
     // For now, let's set the "island.png" texture to the new texture
     textures["island"].set_id(world_texture_id);
     return world_texture_id;
+}
+
+int RenderSystem::get_window_width() {
+    return width;
+}
+
+int RenderSystem::get_window_height() {
+    return height;
 }
