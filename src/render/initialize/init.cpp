@@ -1,4 +1,5 @@
 #include "core/common.hpp"
+#include "render/layers.hpp"
 #include "systems/render_system.hpp"
 
 // Debugging
@@ -49,14 +50,15 @@ void RenderSystem::gl_initialize() {
     logger.info("Made OpenGL window context");
 
     logger.info("Initializing glad...");
-    const int is_fine = gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress));
+    [[maybe_unused]] const int is_fine = gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress));
     assert(is_fine != 0);
     logger.info("Initialized glad");  // GLAD: Loads OpenGL function pointers
 
     width = config.get<int>("resolution", "width");
     height = config.get<int>("resolution", "height");
     aspect_ratio = static_cast<float>(width) / static_cast<float>(height);
-    max_layers = config.get<int>("maxLayers");
+    max_layers = static_cast<int>(LayerType::LAYER_TYPE_COUNT);
+    depth_test_layers = config.get<std::vector<int>>("depthTestLayers");
     logger.info("Initialized window with size (%d, %d)", width, height);
     glViewport(0, 0, width, height);  // rendering area
 
@@ -87,6 +89,7 @@ void RenderSystem::gl_initialize() {
     // crash in some systems.
     glGenVertexArrays(1, &vao);
     glBindVertexArray(vao);
+
     gl_has_errors();
 
     // TODO(alex): Implement (i.e: copy from A1) these functions

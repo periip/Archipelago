@@ -16,8 +16,8 @@ void DamageSystem::step(float /*dt*/) {
     std::vector<Entity> to_remove;
     to_remove.reserve(num_collisions);
 
-    registry.collisions.for_each([&](Entity entity, const Collision& collision) {
-        Entity other = collision.other;
+    registry.collisions.for_each([&](const Entity& entity, const Collision& collision) {
+        const Entity& other = collision.other;
 
         // entity inflicts damage onto other
         if (!registry.deadlys.has(entity)) {
