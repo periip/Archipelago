@@ -4,10 +4,12 @@
         "width": 1024,
         "height": 720
     },
-    "maxLayers": 3,
     "defaultSize": {
         "x": 4.0
     },
+    "depthTestLayers": [
+        2
+    ],
     "opengl": {
         "sprite": {
             "vbo": [

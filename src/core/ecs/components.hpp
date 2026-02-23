@@ -1,14 +1,12 @@
 #pragma once
-#include <functional>
-#include <glm/vec2.hpp>
-#include <glm/vec3.hpp>
-#include <glm/vec4.hpp>
-#include <string>
+#include <glm/matrix.hpp>
 #include <vector>
 
 #include "core/format.hpp"
 #include "entity.hpp"
 #include "item_definitions.hpp"
+#include "render/layers.hpp"
+#include "render/texture.hpp"
 #include "tween/easing_functions.hpp"
 
 using glm::vec2;
@@ -161,6 +159,16 @@ struct Tween {
         index(1),
         curr_state(a_keyframes[0]),
         keyframes(a_keyframes) {};
+};
+
+struct Sprite {
+    LayerType layer;
+    int channel;       // different animation track
+    int max_channels;  // maximum different animation tracks
+    int frame;         // frame in the animation
+    int max_frame;     // maximum frame for that channel of animation
+    glm::vec2 anchor;  // where the texture is anchored to the position of the entity
+    Texture texture;
 };
 
 enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };

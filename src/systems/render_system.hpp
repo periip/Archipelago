@@ -27,6 +27,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
     float aspect_ratio;
     int max_layers;
 
+    // Depth test layers storing which layers perform depth test
+    std::vector<int> depth_test_layers;
+
     // Geometry buffers
     std::vector<std::pair<GLuint, GLuint>> frame_buffers;  // FBO, texture
     std::vector<GLuint> render_buffers;                    // RBO, depth
@@ -270,7 +273,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param projection_matrix
      */
     void render_sprite(const Texture& texture, const Transform& transform, const mat4& view_matrix,
-                       const mat4& projection_matrix, const Keyframe& keyframe = Keyframe());
+                       const mat4& projection_matrix, const vec4& color = vec4(1.f));
     /**
      * @brief Render all textures to their corresponding layers (frame buffers)
      *

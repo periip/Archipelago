@@ -1,4 +1,5 @@
 #include "creatures_system.hpp"
+#include "render/sprite_handler.hpp"
 
 namespace {
 static Logger logger;
@@ -34,7 +35,7 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
 
         creature.state = CreatureState::WANDERING;
 
-        registry.textures.emplace(entity, RenderSystem::get_instance()->query_texture("floater_3"));
+        registry.sprites.insert(entity, SpriteHandler::create_sprite("floater_3", LayerType::OBJECTS));
         registry.aabbs.emplace(entity);
 
         // Creatures deal one damage on impact

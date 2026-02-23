@@ -1,6 +1,6 @@
 #pragma once
 
-#include <glm/vec2.hpp>
+#include <glm/matrix.hpp>
 
 #include "core/glad.hpp"
 #include "core/image.hpp"
@@ -12,7 +12,7 @@ class Texture {
 public:
     Texture() : size(0, 0), glid(-1) {}
 
-    Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t) : size(a_size) {
+    Texture(Image& image, glm::vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t) : size(a_size) {
         glGenTextures(1, &glid);
         glBindTexture(GL_TEXTURE_2D, glid);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -41,7 +41,7 @@ public:
         return size.y;
     }
 
-    vec2 get_size() const {
+    glm::vec2 get_size() const {
         return size;
     }
 };
