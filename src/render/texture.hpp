@@ -1,23 +1,34 @@
 #pragma once
 
 #include <glm/matrix.hpp>
+#include <glm/glm.hpp>
+#include "render/sprite_atlas_object.hpp"
+#include <map>
 
 #include "core/glad.hpp"
 #include "core/image.hpp"
 
+#include ""
+
 class Texture {
     glm::vec2 size;
-    glm::vec2 sprite_grid_dim;
+
+    vec2 bottom_left;
+    vec2 tex_size;
+
     GLuint glid;
     // TODO(Blake): Add some information to know the subspace of the image
     // TODO(Blake): Make sure these information are compatible with single sprite as well
 
+    std::map<std::string, SpriteAtlasObject> sprite_dict;
+
 public:
     Texture() : size(0, 0), glid(-1), sprite_grid_dim(1, 1) {}
 
-    Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t, vec2 sgd) :
+    Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t, vec2 bl = vec2(0.f,0.f), vec2 ts = (1.f,1.f)) :
         size(a_size),
-        sprite_grid_dim(sgd) {
+        bottom_left(bl),
+        tex_size(ts) {
         glGenTextures(1, &glid);
         glBindTexture(GL_TEXTURE_2D, glid);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
