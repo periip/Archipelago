@@ -1,7 +1,7 @@
 #include "core/map.hpp"
 #include "creatures_system.hpp"
 
-void Creature_Systems::creatures_movement_system(float elapsed_ms) {
+void CreatureSystem::movement_system(float elapsed_ms) {
     const vec2 player_pos = g_player.transform().position;
 
     for (const Entity& e : registry.creatures.entities) {
@@ -25,8 +25,8 @@ void Creature_Systems::creatures_movement_system(float elapsed_ms) {
                     float rx = Randomizer::get_random_float(-250.0, 250.0f);
                     float ry = Randomizer::get_random_float(-250.0, 250.0f);
 
-                    rx = remove_small_magnitues(rx, MIN_MOVEMENT);
-                    ry = remove_small_magnitues(ry, MIN_MOVEMENT);
+                    rx = remove_small_magnitudes(rx, MIN_MOVEMENT);
+                    ry = remove_small_magnitudes(ry, MIN_MOVEMENT);
 
                     // check if we can walk there
                     const vec2 candidate = transform.position + vec2(rx, ry);
@@ -65,7 +65,7 @@ void Creature_Systems::creatures_movement_system(float elapsed_ms) {
     }
 };
 
-float Creature_Systems::remove_small_magnitues(float num, float min_val) {
+float CreatureSystem::remove_small_magnitudes(float num, float min_val) {
     if (num > -min_val && num < min_val) {
         if (num >= 0.0f) {
             return min_val;
