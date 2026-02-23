@@ -7,9 +7,7 @@
 constexpr float EPSILON = 1e-6;
 
 void PhysicsSystem::initialize(const int a_priority) {
-    logger = Logger("PhysicsSystem", LoggerCategory::System);
     GameSystem::initialize(a_priority);
-    logger.info("Successfully initialized PhysicsSystem");
 }
 
 void PhysicsSystem::step(const float dt) {
@@ -18,25 +16,22 @@ void PhysicsSystem::step(const float dt) {
     // Clear collisions from the last step
     registry.collisions.clear();
 
-    for (size_t i = 0; i < registry.motions.components.size(); i++) {
-        auto& motion = registry.motions.components[i];
-
+    registry.motions.for_each([&](const Entity& entity, Motion& motion) {
+        // TODO(peyton): Decouple position and velocity
         if (glm::length2(motion.velocity) <= EPSILON) {
-            continue;
+            return;
         }
-
-        auto entity = registry.motions.entities[i];
 
         // Assume can only collide with textured entities since we need their
         // size, if we add invisible barriers later this may change (or we can
         // just use invisible textures)
         if (!registry.sprites.has(entity)) {
-            continue;
+            return;
         }
 
         if (!registry.transforms.has(entity)) {
             logger.error("Entity %d has motion but no transform, skipping physics for this entity", entity.id());
-            continue;
+            return;
         }
 
         auto& transform = registry.transforms.get(entity);
@@ -61,5 +56,9 @@ void PhysicsSystem::step(const float dt) {
         if (has_aabb && check_collisions(entity, transform.position)) {
             transform.position.y -= dy;
         }
-    }
+    });
+}
+
+std::string PhysicsSystem::get_system_name() {
+    return "PhysicsSystem";
 }

@@ -9,7 +9,8 @@
 #include "core/player.hpp"
 #include "json/common.hpp"
 #include "render/vertices.hpp"
-#include "systems/world_time/world_time_system.hpp"
+#include "systems/time_system.hpp"
+#include "systems/world_system.hpp"
 
 // Cleans up GLFW when RenderSystem is destroyed
 RenderSystem::~RenderSystem() {
@@ -17,7 +18,6 @@ RenderSystem::~RenderSystem() {
 }
 
 void RenderSystem::initialize(Config a_config) {
-    logger = Logger("RenderSystem", LoggerCategory::System);
     config = std::move(a_config);
     gl_initialize();
 
@@ -26,8 +26,6 @@ void RenderSystem::initialize(Config a_config) {
 
     const int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
-
-    logger.info("Successfully initialized RenderSystem with priority %d", a_priority);
 }
 
 // Used by shaders to transform vertices
@@ -107,8 +105,6 @@ void RenderSystem::render() {
         assert(false);
     }
 
-    auto& entities = registry.sprites.entities;
-    auto& components = registry.sprites.components;
     for (int layer_idx = 0; layer_idx < max_layers; layer_idx++) {
         // Binds layer i's framebuffer (render to texture, not screen)
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[layer_idx].first);
@@ -133,18 +129,15 @@ void RenderSystem::render() {
                           projection_matrix);
         }
 
-        // Render sprites inside registry
-        for (size_t i = 0; i < registry.sprites.size(); i++) {
+        registry.sprites.for_each([&](const Entity& entity, Sprite& sprite) {
             // Check if it is our current layer target
-            auto& sprite = components[i];
             if (static_cast<int>(sprite.layer) != layer_idx) {
-                continue;
+                return;
             }
 
-            auto& entity = entities[i];
             if (!registry.transforms.has(entity)) {
                 logger.error("Entity %d does not have transform data, cannot be rendered", entity.id());
-                continue;
+                return;
             }
 
             auto transform = registry.transforms.get(entity);
@@ -157,7 +150,7 @@ void RenderSystem::render() {
             } else {
                 render_sprite(sprite.texture, transform, view_matrix, projection_matrix);
             }
-        }
+        });
     }
 }
 
@@ -174,11 +167,9 @@ void RenderSystem::post_processing() {
         glUseProgram(program);
         glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
-
         bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), 0);
-        bind_uniform(program, "timePercentage", WorldTimeSystem::get_instance()->get_time_percentage());
+        bind_uniform(program, "timePercentage", TimeSystem::get_instance()->get_time_percentage());
         bind_texture(program, "screenTexture", frame_buffers[i].second, 0);
-
         glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
         gl_has_errors();
 
@@ -234,6 +225,10 @@ Texture& RenderSystem::query_texture(const std::string& sprite_name) {
         return textures.at("error");
     }
     return textures.at(sprite_name);
+}
+
+std::string RenderSystem::get_system_name() {
+    return "RenderSystem";
 }
 
 GLuint RenderSystem::pre_render_map(const Texture& map) {
