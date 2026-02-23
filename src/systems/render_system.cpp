@@ -3,14 +3,15 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
+#include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
 #include "core/glad.hpp"
 #include "core/player.hpp"
 #include "json/common.hpp"
 #include "render/vertices.hpp"
-#include "systems/world_time/world_time_system.hpp"
-#include "tween/keyframe.hpp"
+#include "systems/time_system.hpp"
+#include "systems/world_system.hpp"
 
 // Cleans up GLFW when RenderSystem is destroyed
 RenderSystem::~RenderSystem() {
@@ -18,7 +19,6 @@ RenderSystem::~RenderSystem() {
 }
 
 void RenderSystem::initialize(Config a_config) {
-    logger = Logger("RenderSystem", LoggerCategory::System);
     config = std::move(a_config);
     key_listener_id = -1;
     toggle_fps = false;
@@ -37,10 +37,7 @@ void RenderSystem::initialize(Config a_config) {
 
     const int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
-
     key_listener_id = on_key_pressed.listen(this, &RenderSystem::on_key);
-
-    logger.info("Successfully initialized RenderSystem with priority %d", a_priority);
 }
 
 void RenderSystem::on_key(const int key, int, const int action, int) {
@@ -112,8 +109,8 @@ void RenderSystem::calculate_performance_metrics(float dt) {
 // Used by shaders to transform vertices
 mat4 RenderSystem::to_model_matrix(const Transform& transform) {
     mat4 model = mat4(1.f);
-    model = translate(model, transform.position);
-    model = rotate(model, radians(transform.rotation.z), vec3(0.f, 0.f, 1.f));
+    model = translate(model, vec3(transform.position, -transform.position.y));
+    model = rotate(model, radians(transform.rotation), vec3(0.f, 0.f, 1.f));
     model = scale(model, vec3(transform.scale, 1.f));
     return model;
 }
@@ -191,28 +188,24 @@ void RenderSystem::render() {
     glEnable(GL_BLEND);
     glEnable(GL_DEPTH_TEST);
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    auto& entities = registry.textures.entities;
-    auto& components = registry.textures.components;
-    for (size_t i = 0; i < registry.textures.size(); i++) {  // Loop through all entities with Texture components
-        auto& entity = entities[i];
-        auto& texture = components[i];
-        if (!registry.motions.has(entity)) {
-            logger.error("Entity %d does not have motion data, cannot be rendered", entity.id());
-            continue;
-        }
-        // Motion -> Transform -> renders sprite
-        auto& motion = registry.motions.get(entity);
-        Transform transform(vec3(motion.position, -motion.position.y), motion.scale, vec3(0.f, 0.f, motion.angle));
-        if (registry.tweens.has(entity)) {
-            auto& tween = registry.tweens.get(entity);
-            transform.position += tween.curr_state.position;
-            transform.scale *= tween.curr_state.scale;
-            transform.rotation += tween.curr_state.rotation;
-            render_sprite(texture, transform, view_matrix, projection_matrix, tween.curr_state);
-        } else {
-            render_sprite(texture, transform, view_matrix, projection_matrix);
-        }
-    }
+    registry.textures.for_each(
+        [&](const Entity& entity, Texture& texture) {  // Loop through all entities with Texture components
+            if (!registry.transforms.has(entity)) {
+                logger.error("Entity %d does not have transform data, cannot be rendered", entity.id());
+                return;
+            }
+            // Motion -> Transform -> renders sprite
+            auto transform = registry.transforms.get(entity);
+            if (registry.tweens.has(entity)) {
+                auto& tween = registry.tweens.get(entity);
+                transform.position += tween.curr_state.transform.position;
+                transform.scale *= tween.curr_state.transform.scale;
+                transform.rotation += tween.curr_state.transform.rotation;
+                render_sprite(texture, transform, view_matrix, projection_matrix, tween.curr_state);
+            } else {
+                render_sprite(texture, transform, view_matrix, projection_matrix);
+            }
+        });
 }
 
 void RenderSystem::post_processing() {
@@ -228,11 +221,9 @@ void RenderSystem::post_processing() {
         glUseProgram(program);
         glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
-
         bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), 0);
-        bind_uniform(program, "timePercentage", WorldTimeSystem::get_instance()->get_time_percentage());
+        bind_uniform(program, "timePercentage", TimeSystem::get_instance()->get_time_percentage());
         bind_texture(program, "screenTexture", frame_buffers[i].second, 0);
-
         glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
         gl_has_errors();
 
@@ -302,6 +293,10 @@ GLuint RenderSystem::query_shader(const std::string& shader_name) {
         return shaders.at("error");
     }
     return shaders.at(shader_name);
+}
+
+std::string RenderSystem::get_system_name() {
+    return "RenderSystem";
 }
 
 GLuint RenderSystem::pre_render_map(const Texture& map) {

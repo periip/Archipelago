@@ -2,13 +2,14 @@
 #include "creatures_system.hpp"
 
 void Creature_Systems::creatures_movement_system(float elapsed_ms) {
-    const vec2 player_pos = g_player.motion().position;
+    const vec2 player_pos = g_player.transform().position;
 
     for (const Entity& e : registry.creatures.entities) {
         Creature& creature = registry.creatures.get(e);
+        const Transform& transform = registry.transforms.get(e);
         Motion& motion = registry.motions.get(e);
 
-        vec2 target = motion.position;
+        vec2 target = transform.position;
 
         switch (creature.state) {
             case CreatureState::CHASING: {
@@ -28,7 +29,7 @@ void Creature_Systems::creatures_movement_system(float elapsed_ms) {
                     ry = remove_small_magnitues(ry, MIN_MOVEMENT);
 
                     // check if we can walk there
-                    const vec2 candidate = motion.position + vec2(rx, ry);
+                    const vec2 candidate = transform.position + vec2(rx, ry);
 
                     if (!Map::get_instance()->in_bounds(candidate)) {
                         break;
@@ -51,7 +52,7 @@ void Creature_Systems::creatures_movement_system(float elapsed_ms) {
         }
 
         // get direction to move in
-        vec2 direction = target - motion.position;
+        vec2 direction = target - transform.position;
 
         const float dist = length(direction);
         // normalize direction

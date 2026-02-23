@@ -6,11 +6,11 @@
 #include <string>
 #include <vector>
 
+#include "core/format.hpp"
 #include "entity.hpp"
 #include "item_definitions.hpp"
-#include "render/transform.hpp"
 #include "tween/easing_functions.hpp"
-#include "tween/keyframe.hpp"
+
 using glm::vec2;
 using glm::vec3;
 using glm::vec4;
@@ -84,18 +84,27 @@ struct Item {
     ItemType type;
 };
 
+struct Transform {
+    vec2 position;
+    float rotation;
+    vec2 scale;
+
+    Transform(vec2 a_position = vec2(0.f), float a_rotation = 0.f, vec2 a_scale = vec2(1.f)) :
+        position(a_position),
+        rotation(a_rotation),
+        scale(a_scale) {}
+
+    operator std::string() const {
+        return format("[Transform[position=(%.2f, %.2f), rotation=%.2f, scale=(%.2f, %.2f)]]", position.x, position.y,
+                      rotation, scale.x, scale.y);
+    };
+};
+
 // All data relevant to the shape and motion of entities
 struct Motion {
-    vec2 position = {0, 0};
-    float angle = 0;
     vec2 velocity = {0, 0};
-    vec2 scale = {10, 10};
 
-    Motion(vec2 a_position = vec2(0.f), float a_angle = 0.f, vec2 a_velocity = vec2(0.f), vec2 a_scale = vec2(1.f)) :
-        position(a_position),
-        angle(a_angle),
-        velocity(a_velocity),
-        scale(a_scale) {}
+    Motion(vec2 a_velocity = vec2(0.f)) : velocity(a_velocity) {}
 };
 
 struct AABB {
@@ -103,6 +112,38 @@ struct AABB {
     vec2 top_right = {1.f, 1.f};
     vec2 bottom_left = {-1.f, -1.f};
     vec2 bottom_right = {1.f, -1.f};
+};
+
+// Keyframe struct which stores how basic attributes should be interpolated to
+struct Keyframe {
+    float time;
+    // Change in position (not actual location)
+    // Change in scale (vec2(1.f) is the base)
+    // Change in rotation
+    Transform transform;
+    // EXACT color transition (not offset)
+    vec4 color;
+    // Blending function
+    EasingFunction* func;
+
+    Keyframe(float a_time, vec2 a_position, float a_rotation, vec2 a_scale, vec4 a_color = vec4(1.f),
+             EasingFunction* a_func = &EasingFunctions::linear) :
+        time(a_time),
+        transform(a_position, a_rotation, a_scale),
+        color(a_color),
+        func(a_func) {}
+
+    Keyframe(float a_time = 0.f, const Transform& a_transform = Transform(), vec4 a_color = vec4(1.f),
+             EasingFunction* a_func = &EasingFunctions::linear) :
+        time(a_time),
+        transform(a_transform),
+        color(a_color),
+        func(a_func) {}
+
+    operator std::string() const {
+        return format("[Keyframe[time=%.2f, transform: %s, color=(%.2f, %.2f, %.2f, %.2f)]]", time, transform, color.r,
+                      color.g, color.b, color.a);
+    }
 };
 
 // Tween component which all stores keyframes

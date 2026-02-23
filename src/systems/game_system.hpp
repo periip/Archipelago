@@ -28,10 +28,19 @@ public:
      * sooner it gets executed first.
      */
     void initialize(int a_priority) override {
+        initialize(a_priority, LoggerCategory::System);
+    }
+
+    void initialize(int a_priority, LoggerCategory logger_category) {
+        const std::string system_name = get_system_name();
+        logger = Logger(system_name, logger_category);
+
         // Call initialize first to initialize the priority
         BaseSystem::initialize(a_priority);
         auto instance = static_cast<BaseSystem*>(GameSystem<T>::get_instance());
         WorldSystem::get_instance()->register_system(instance);
+
+        logger.info("Successfully initialized %s with priority %d", system_name.c_str(), a_priority);
     }
 
     void step([[maybe_unused]] float dt) override {
