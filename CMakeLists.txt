@@ -200,10 +200,6 @@ elseif(IS_OS_WINDOWS)
         endforeach()
     endif()
 
-    # temporary to try to get around prepush
-    set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY
-        MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
-
     # increase warning level from default 3 to 4
     add_compile_options(/w4)
 
@@ -274,6 +270,9 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND EXTRA_DEBUG_INFO MATCHES "ON")
         )
         target_link_options(${PROJECT_NAME} PRIVATE -fsanitize=address,undefined)
     elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+        # temporary to try to get around prepush
+        set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY
+            MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
         set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY
             # COMPILE_OPTIONS "/fsanitize=address /Zi /D_DEBUG /DDEBUG"
             COMPILE_OPTIONS "/fsanitize=address;/Zi;/D_DEBUG;/DDEBUG"
