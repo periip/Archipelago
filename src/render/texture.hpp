@@ -8,8 +8,6 @@
 #include "core/glad.hpp"
 #include "core/image.hpp"
 
-#include ""
-
 class Texture {
     glm::vec2 size;
 
@@ -19,8 +17,6 @@ class Texture {
     GLuint glid;
     // TODO(Blake): Add some information to know the subspace of the image
     // TODO(Blake): Make sure these information are compatible with single sprite as well
-
-    std::map<std::string, SpriteAtlasObject> sprite_dict;
 
 public:
     Texture() : size(0, 0), glid(-1), sprite_grid_dim(1, 1) {}

@@ -57,46 +57,44 @@ void RenderSystem::gl_load_all_textures() {
             vec2 size;
             size.x = default_size.x == -1.f ? default_size.y * image_aspect_ratio : default_size.x;
             size.y = default_size.y == -1.f ? default_size.x / image_aspect_ratio : default_size.y;
-
-            ivec2 sprite_grid_dim = vec2(1.f, 1.f);
-
+            
             auto min_filter = default_min_filter;
             auto mag_filter = default_mag_filter;
             auto wrap_s = default_wrap_s;
             auto wrap_t = default_wrap_t;
+
             if (std::filesystem::is_regular_file(std::filesystem::path(config_file))) {
                 logger.info("%s has its own JSON config, using it", texture_key);
                 auto sprite_config = Config(config_file);
-
-                // Calculate default texture size
-                auto sprite_size_x = sprite_config.get_optional<float>("size", "x");
-                auto sprite_size_y = sprite_config.get_optional<float>("size", "y");
-                if (sprite_size_x.has_value() && sprite_size_y.has_value()) {
-                    size = {sprite_size_x.value(), sprite_size_y.value()};
-                } else if (sprite_size_x.has_value()) {
-                    size = {sprite_size_x.value(), sprite_size_x.value() / image_aspect_ratio};
-                } else if (sprite_size_y.has_value()) {
-                    size = {sprite_size_y.value() * image_aspect_ratio, sprite_size_y.value()};
-                }
 
                 min_filter = sprite_config.get_optional<int>("minFilter").value_or(min_filter);
                 mag_filter = sprite_config.get_optional<int>("magFilter").value_or(mag_filter);
                 wrap_s = sprite_config.get_optional<int>("wrapS").value_or(wrap_s);
                 wrap_t = sprite_config.get_optional<int>("wrapT").value_or(wrap_t);
 
-                auto sg_x = sprite_config.get_optional<float>("sprite_grid", "x");
-                auto sg_y = sprite_config.get_optional<float>("sprite_grid", "y");
-                if (sg_x.has_value() && sg_y.has_value()) {
-                    sprite_grid_dim = vec2(sg_x.value(), sg_y.value());
+                auto is_atlas = sprite_config.get_optional<bool>("atlas");
+                if (is_atlas.has_value()) {
+                    auto sprite_array = sprite_config.get_optional<std::vector<SpriteAtlasObject>>("sprites");
+                } else {
+                    // Calculate default texture size
+                    auto sprite_size_x = sprite_config.get_optional<float>("size", "x");
+                    auto sprite_size_y = sprite_config.get_optional<float>("size", "y");
+                    if (sprite_size_x.has_value() && sprite_size_y.has_value()) {
+                        size = {sprite_size_x.value(), sprite_size_y.value()};
+                    } else if (sprite_size_x.has_value()) {
+                        size = {sprite_size_x.value(), sprite_size_x.value() / image_aspect_ratio};
+                    } else if (sprite_size_y.has_value()) {
+                        size = {sprite_size_y.value() * image_aspect_ratio, sprite_size_y.value()};
+                    }
+
+                    auto texture = Texture(image, size, min_filter, mag_filter, wrap_s, wrap_t);  // Creates OpenGL texture
+                    gl_has_errors();
+
+                    textures[texture_key] = texture;  // Stores in map
+                    logger.debug("Successfully loaded texture %s with size %s", entry.path().string(),
+                                to_string(texture.get_size()));
                 }
             }
-            auto texture = Texture(image, size, min_filter, mag_filter, wrap_s, wrap_t,
-                                   sprite_grid_dim);  // Creates OpenGL texture
-            gl_has_errors();
-
-            textures[texture_key] = texture;  // Stores in map
-            logger.debug("Successfully loaded texture %s with size %s", entry.path().string(),
-                         to_string(texture.get_size()));
         }
     }
 
