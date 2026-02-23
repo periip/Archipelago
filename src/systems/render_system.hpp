@@ -305,6 +305,7 @@ public:
      * @param dt
      */
     void step(float dt) override;
+    std::string get_system_name() override;
     GLFWwindow* get_window();
     /**
      * @brief Return a texture based on the name (key)

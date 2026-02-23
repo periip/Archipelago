@@ -8,9 +8,6 @@
  * System responsible for generating various demos for milestones
  */
 class DemoSystem final : public GameSystem<DemoSystem> {
-protected:
-    Logger logger;
-
     /**
      * @brief Spawns any entities used in this demo.
      */
