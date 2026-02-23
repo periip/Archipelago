@@ -83,6 +83,7 @@ void RenderSystem::calculate_performance_metrics(float dt) {
         frame_times.pop_front();
         return;
     }
+
     time_passed = 0;
 
     float sum = 0;
@@ -117,7 +118,7 @@ mat4 RenderSystem::to_model_matrix(const Transform& transform) {
 
 // Render Single Sprite (Core Drawing Function):
 void RenderSystem::render_sprite(const Texture& texture, const Transform& transform, const mat4& view_matrix,
-                                 const mat4& projection_matrix, const Keyframe& keyframe) {
+                                 const mat4& projection_matrix, const vec4& color) {
     // 1. Bind buffer
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo_id);
@@ -141,7 +142,7 @@ void RenderSystem::render_sprite(const Texture& texture, const Transform& transf
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
     bind_uniform(program, "sampleTextureSize", texture.get_size());
-    bind_uniform(program, "spriteColor", keyframe.color);
+    bind_uniform(program, "spriteColor", color);
 
     // 6. Draw
     glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
@@ -160,56 +161,57 @@ void RenderSystem::render() {
         assert(false);
     }
 
-    for (size_t i = 0; i < layers.size(); i++) {
-        // logger.debug(format("Rendering layer %d...", i));
-        // glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[i].first);
+    for (int layer_idx = 0; layer_idx < max_layers; layer_idx++) {
         // Binds layer i's framebuffer (render to texture, not screen)
-        glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[i].first);
-        glBindRenderbuffer(GL_RENDERBUFFER, render_buffers[i]);
+        glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[layer_idx].first);
+        glBindRenderbuffer(GL_RENDERBUFFER, render_buffers[layer_idx]);
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        glEnable(GL_BLEND);
-        glBlendFunc(GL_SRC_ALPHA,
-                    GL_ONE_MINUS_SRC_ALPHA);  // Alpha blending: Allows transparency
+        glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
-        auto& scene_objects = layers[i];
+        // Check if we should do depth test for this layer
+        if (std::find(depth_test_layers.begin(), depth_test_layers.end(), layer_idx) != depth_test_layers.end()) {
+            glEnable(GL_DEPTH_TEST);
+            glDisable(GL_BLEND);
+        } else {
+            glDisable(GL_DEPTH_TEST);
+            glEnable(GL_BLEND);
+        }
+
+        auto& scene_objects = layers[layer_idx];
         // Renders each scene object in this layer
         for (const auto& scene_object : scene_objects) {
             render_sprite(textures.at(scene_object.sprite_name), scene_object.transform, view_matrix,
                           projection_matrix);
         }
-    }
 
-    // Let's render all things to layer 1 for now (switches to the "Objects"
-    // layer)
-    glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[static_cast<int>(LayerType::Objects)].first);
-    glBindRenderbuffer(GL_RENDERBUFFER, render_buffers[static_cast<int>(LayerType::Objects)]);
+        registry.sprites.for_each([&](const Entity& entity, Sprite& sprite) {
+            // Check if it is our current layer target
+            if (static_cast<int>(sprite.layer) != layer_idx) {
+                return;
+            }
 
-    glEnable(GL_BLEND);
-    glEnable(GL_DEPTH_TEST);
-    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    registry.textures.for_each(
-        [&](const Entity& entity, Texture& texture) {  // Loop through all entities with Texture components
             if (!registry.transforms.has(entity)) {
                 logger.error("Entity %d does not have transform data, cannot be rendered", entity.id());
                 return;
             }
-            // Motion -> Transform -> renders sprite
+
             auto transform = registry.transforms.get(entity);
             if (registry.tweens.has(entity)) {
                 auto& tween = registry.tweens.get(entity);
                 transform.position += tween.curr_state.transform.position;
                 transform.scale *= tween.curr_state.transform.scale;
                 transform.rotation += tween.curr_state.transform.rotation;
-                render_sprite(texture, transform, view_matrix, projection_matrix, tween.curr_state);
+                render_sprite(sprite.texture, transform, view_matrix, projection_matrix, tween.curr_state.color);
             } else {
-                render_sprite(texture, transform, view_matrix, projection_matrix);
+                render_sprite(sprite.texture, transform, view_matrix, projection_matrix);
             }
         });
+    }
 }
 
 void RenderSystem::post_processing() {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 3; i++) {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers.back());
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
@@ -234,7 +236,6 @@ void RenderSystem::post_processing() {
 
 // Composite Layers to Screen
 void RenderSystem::draw() {
-    auto layers = scenes.at("test_scene").get<std::vector<std::vector<SceneObject>>>("layers");
     // Bind frame buffer to default screen
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
@@ -253,7 +254,7 @@ void RenderSystem::draw() {
 
     bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), 0);
 
-    for (size_t i = 0; i < layers.size(); i++) {  // Background -> Objects -> UI
+    for (int i = 0; i < max_layers; i++) {  // Background -> Objects -> UI
         // Draws each layer's texture as a fullscreen quad
         bind_texture(program, "screenTexture", frame_buffers[i].second, 0);
         glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);

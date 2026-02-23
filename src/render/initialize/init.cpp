@@ -1,4 +1,5 @@
 #include "core/common.hpp"
+#include "render/layers.hpp"
 #include "systems/render_system.hpp"
 
 // Debugging
@@ -56,7 +57,8 @@ void RenderSystem::gl_initialize() {
     width = config.get<int>("resolution", "width");
     height = config.get<int>("resolution", "height");
     aspect_ratio = static_cast<float>(width) / static_cast<float>(height);
-    max_layers = config.get<int>("maxLayers");
+    max_layers = static_cast<int>(LayerType::LAYER_TYPE_COUNT);
+    depth_test_layers = config.get<std::vector<int>>("depthTestLayers");
     logger.info("Initialized window with size (%d, %d)", width, height);
     glViewport(0, 0, width, height);  // rendering area
 
