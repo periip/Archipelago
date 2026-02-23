@@ -211,6 +211,12 @@ public:
      */
     Texture& query_texture(const std::string& sprite_name);
 
+    /**
+     * @brief Return a shader based on the name (key)
+     *
+     * @param shader_name
+     * @return GLuint
+     */
     GLuint query_shader(const std::string& shader_name);
 
     /**

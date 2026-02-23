@@ -276,9 +276,9 @@ void RenderSystem::step(float dt) {
     post_processing();        // Perform post-processing to any framebuffers
     draw();                   // Composite layers to screen
     ui.render();              // UI on top of everything
-    calculate_performance_metrics(dt);
+    calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
     if (toggle_fps) {
-        render_performance_metrics();
+        render_performance_metrics();  // Renders the metrics on top left on window
     }
 
     glfwSwapBuffers(window);  // Present the final image to display
