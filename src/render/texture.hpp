@@ -11,21 +11,17 @@ using namespace glm;
 
 class Texture {
     vec2 size;  // Size in world
-    vec2 position;
-    vec2 tex_size;
-
+    ivec2 position;
+    ivec2 tex_size;
     GLuint glid;
-    // TODO(Blake): Add some information to know the subspace of the image
-    // TODO(Blake): Make sure these information are compatible with single sprite as well
 
-    // not intended for use just for debug
-    vec2 image_size;
+    ivec2 image_size;
 
 public:
-    Texture() : size(0, 0), position(0.f, 0.f), tex_size(1.f, 1.f), glid(-1), image_size(0, 0) {}
+    Texture() : size(0, 0), position(0.f, 0.f), tex_size(1, 1), glid(-1), image_size(0, 0) {}
 
     Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t,
-            vec2 pos = vec2(0.f, 0.f)) :
+            ivec2 pos = ivec2(-1, -1)) :
         size(a_size),
         position(pos),
         tex_size(image.get_size()),
@@ -40,6 +36,23 @@ public:
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, min_filter);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, mag_filter);
         glGenerateMipmap(GL_TEXTURE_2D);
+
+        if (position == ivec2(-1, -1)) {
+            position = {0, image.get_height()};
+        }
+
+        // Flip y
+        position = ivec2(position.x, image_size.y - (position.y + tex_size.y));
+    }
+
+    Texture(const Texture& texture, vec2 a_size, ivec2 a_tex_size, ivec2 pos) :
+        size(a_size),
+        position(pos),
+        tex_size(a_tex_size),
+        glid(texture.get_id()),
+        image_size(texture.get_img_size()) {
+        // Flip y
+        position = ivec2(position.x, image_size.y - (position.y + tex_size.y));
     }
 
     void set_id(GLuint nid) {
@@ -48,14 +61,6 @@ public:
 
     void set_size(vec2 a_size) {
         size = a_size;
-    }
-
-    void set_tex_size(vec2 a_tex_size) {
-        tex_size = a_tex_size;
-    }
-
-    void set_img_loc(vec2 a_img_loc, Image& image) {
-        position = vec2(a_img_loc.x, image.get_height() - (a_img_loc.y + tex_size.y));
     }
 
     // variant for init
@@ -79,15 +84,15 @@ public:
         return size;
     }
 
-    vec2 get_img_loc() const {
+    ivec2 get_img_loc() const {
         return position;
     }
 
-    vec2 get_tex_size() const {
+    ivec2 get_tex_size() const {
         return tex_size;
     }
 
-    vec2 get_img_size() const {
+    ivec2 get_img_size() const {
         return image_size;
     }
 };

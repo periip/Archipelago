@@ -24,7 +24,6 @@ inline void from_json([[maybe_unused]] const json& j, [[maybe_unused]] SpriteAtl
     j.at("name").get_to(obj.name);
     j.at("position").get_to(obj.position);
     j.at("imageSize").get_to(obj.image_size);
-    std::cout << "OK" << std::endl;
     if (j.contains("size")) {
         j.at("size").contains("x") ? j.at("size").at("x").get_to(obj.size.x) : obj.size.x = -1;
         j.at("size").contains("y") ? j.at("size").at("y").get_to(obj.size.y) : obj.size.y = -1;

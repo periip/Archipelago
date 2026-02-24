@@ -74,12 +74,12 @@ void RenderSystem::gl_load_all_textures() {
                     for (const auto& sprite_atlas_object : sprite_array) {
                         const float sub_image_aspect_ratio =
                             sprite_atlas_object.image_size.x / sprite_atlas_object.image_size.y;
-                        texture.set_size(get_world_size(sprite_atlas_object.size, sub_image_aspect_ratio));
-                        texture.set_tex_size(sprite_atlas_object.image_size);
-                        texture.set_img_loc(sprite_atlas_object.position, image);
+                        const Texture subtexture(texture,
+                                                 get_world_size(sprite_atlas_object.size, sub_image_aspect_ratio),
+                                                 sprite_atlas_object.image_size, sprite_atlas_object.position);
 
                         const std::string sprite_name = texture_key + "/" + sprite_atlas_object.name;
-                        textures[sprite_name] = texture;
+                        textures[sprite_name] = subtexture;
                         logger.debug("Successfully added sprite '%s' from %s with size %s", sprite_atlas_object.name,
                                      entry.path().string(), to_string(texture.get_size()));
                     }

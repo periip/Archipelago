@@ -3,6 +3,7 @@
 #include "core/image.hpp"
 
 #include <cassert>
+#include <glm/vec2.hpp>
 #include <string>
 #include <utility>
 
@@ -58,6 +59,6 @@ int Image::get_height() {
     return height;
 }
 
-vec2 Image::get_size() {
+ivec2 Image::get_size() {
     return {width, height};
 }

@@ -11,20 +11,17 @@ uniform vec2 sampleTextureSize;
 
 uniform sampler2D sampleTexture;
 
-uniform vec2 imageSize;
-uniform vec2 subspacePosition;
-uniform vec2 textureSize;
+uniform ivec2 imageSize;
+uniform ivec2 subspacePosition;
+uniform ivec2 textureSize;
 
 void main()
 {
-    float axisX = imageSize.x/textureSize.x;
-    float axisY = imageSize.y/textureSize.y;
+    vec2 axis = vec2(imageSize) / vec2(textureSize);
+    vec2 origin = vec2(subspacePosition) / vec2(textureSize);
 
-    float originX = subspacePosition.x/textureSize.x;
-    float originY = subspacePosition.y/textureSize.y;
-
-    vTexCoord = vec2(originX + axisX * inTexCoord.x, originY + axisY * inTexCoord.y);
-    // vTexCoord = inTexCoord;
+    vTexCoord = origin + axis * inTexCoord;
+    // vTexCoord = vec2(originX + axisX * inTexCoord.x, originY + axisY * inTexCoord.y);
 
     gl_Position = 
         projectionMatrix * viewMatrix * modelMatrix * 
