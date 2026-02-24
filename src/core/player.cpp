@@ -168,12 +168,13 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
 
         // iterate through every item
         bool visited = true;
-        for (ItemType i = FIRST_ITEM; i < MAX_ITEMS; i = static_cast<ItemType> (i+1) ) { // no ++...
-            if (item_definitions[i].recipe.empty() || available_recipe.count(i)) { // this is not a tool OR this is already in available recipe
+        for (int i = 0; i < MAX_ITEMS; i++ ) { 
+            ItemType item = static_cast<ItemType>(i);
+            if (item_definitions[item].recipe.empty() || available_recipe.count(item)) { // this is not a tool OR this is already in available recipe
                 continue;
             }
             // loop through tools
-            for (auto& entry: item_definitions[i].recipe){
+            for (auto& entry: item_definitions[item].recipe){
                 // check if the all the item in that recipe has seen by the player
                 if (!has_seen.count(entry.first)) {
                     visited = false;
@@ -181,7 +182,7 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
                 }
             }
             // if yes, then we add this recipe into available recipe
-            if (visited) available_recipe.emplace(i);
+            if (visited) available_recipe.emplace(item);
         }
     }
 
