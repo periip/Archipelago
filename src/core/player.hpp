@@ -1,7 +1,7 @@
 #pragma once
 
 #include <glm/mat4x4.hpp>
-#include <set>
+#include <unordered_set>
 
 #include "core/ecs/components.hpp"
 #include "ecs/entity.hpp"
@@ -23,9 +23,9 @@ public:
     void initialize();
 
     // a set that stores the player's has seen items (unique item)
-    std::set<ItemType> has_seen;
+    std::unordered_set<ItemType> has_seen;
     // a set that stores the player's available recipes (unique recipe)
-    std::set<ItemType> available_recipe;
+    std::unordered_set<ItemType> available_recipe;
 
     /**
      * Getters for player components, these are not cached as they can change
