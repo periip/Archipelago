@@ -130,7 +130,7 @@ bool SoundEngine::play_sound_positional(const SoundEffect effect, const vec2& wo
     if (angle_degrees < 0.f) {
         angle_degrees += 360.f;
     }
-    const Sint16 angle = static_cast<Sint16>(static_cast<int>(std::lround(angle_degrees)) % 360);
+    const auto angle = static_cast<Sint16>(static_cast<int>(std::lround(angle_degrees)) % 360);
 
     bool ok = reset_channel_spatialization(played_channel);
     if (Mix_SetPosition(played_channel, angle, distance_effect) == 0) {
@@ -212,7 +212,7 @@ bool SoundEngine::load_music(MusicTrack track) {
         return false;
     }
 
-    const size_t index = static_cast<size_t>(track);
+    const auto index = static_cast<size_t>(track);
     free_music(track);
 
     const std::string& file_name = music_track_files[index];
@@ -233,7 +233,7 @@ bool SoundEngine::load_sound_effect(SoundEffect effect) {
         return false;
     }
 
-    const size_t index = static_cast<size_t>(effect);
+    const auto index = static_cast<size_t>(effect);
     free_sound_effect(effect);
 
     const std::string& file_name = sound_effect_files[index];
