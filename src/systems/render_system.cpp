@@ -47,17 +47,32 @@ void RenderSystem::render_sprite(const Texture& texture, const Transform& transf
 
     std::vector<SpriteVertex> vbo_copy = (sprite_vbo);
 
-    const vec2 sgd = texture.get_tex_size();
+    // const vec2 sgd = texture.get_tex_size();
 
-    const vec2 grid_loc = vec2(1, 0);
+    // const vec2 grid_loc = vec2(1, 0);
 
-    const float grid_size_x = 1.f / sgd.x;
-    const float grid_size_y = 1.f / sgd.y;
+    // const float grid_size_x = 1.f / sgd.x;
+    // const float grid_size_y = 1.f / sgd.y;
 
-    vbo_copy.at(0).tex_coord = vec2(grid_loc.x * grid_size_x, (grid_loc.y + 1.f) * grid_size_y);
-    vbo_copy.at(1).tex_coord = vec2((grid_loc.x + 1.f) * grid_size_x, (grid_loc.y + 1.f) * grid_size_y);
-    vbo_copy.at(2).tex_coord = vec2((grid_loc.x + 1.f) * grid_size_x, grid_loc.y * grid_size_y);
-    vbo_copy.at(3).tex_coord = vec2(grid_loc.x * grid_size_x, grid_loc.y * grid_size_y);
+    // vbo_copy.at(0).tex_coord = vec2(grid_loc.x * grid_size_x, (grid_loc.y + 1.f) * grid_size_y);
+    // vbo_copy.at(1).tex_coord = vec2((grid_loc.x + 1.f) * grid_size_x, (grid_loc.y + 1.f) * grid_size_y);
+    // vbo_copy.at(2).tex_coord = vec2((grid_loc.x + 1.f) * grid_size_x, grid_loc.y * grid_size_y);
+    // vbo_copy.at(3).tex_coord = vec2(grid_loc.x * grid_size_x, grid_loc.y * grid_size_y);
+
+    const vec2 img_loc = texture.get_img_loc();
+    const vec2 text_size = texture.get_tex_size();
+    const vec2 img_size = texture.get_size();
+
+    const float tex_coord_x = img_loc.x/img_size.x;
+    const float tex_coord_y = img_loc.y/img_size.y;
+
+    const float tex_size_x = text_size.x/img_size.x;
+    const float tex_size_y = text_size.y/img_size.y;
+
+    vbo_copy.at(0).tex_coord = vec2(tex_coord_x, tex_coord_y + tex_size_y);
+    vbo_copy.at(1).tex_coord = vec2(tex_coord_x + tex_size_x, tex_coord_y + tex_size_y);
+    vbo_copy.at(2).tex_coord = vec2(tex_coord_x + tex_size_x, tex_coord_y);
+    vbo_copy.at(3).tex_coord = vec2(tex_coord_x, tex_coord_y);
 
     glBufferSubData(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(sizeof(SpriteVertex) * vbo_copy.size()),
                     vbo_copy.data());

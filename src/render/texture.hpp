@@ -24,10 +24,15 @@ public:
     Texture() : size(0, 0), position(0.f, 0.f), tex_size(1.f, 1.f), glid(-1) {}
 
     Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t,
-            vec2 pos = vec2(0.f, 0.f), vec2 ts = vec2(1.f, 1.f)) :
+            vec2 pos = vec2(0.f, 0.f), vec2 ts = vec2(0.f, 0.f)) :
         size(a_size),
-        position(pos),
-        tex_size(ts) {
+        position(pos) {
+        // treat 0.f,0.f as fail fallback
+        if (ts == vec2(0.f,0.f)) {
+            tex_size = a_size;
+        } else {
+            tex_size = ts;
+        }
         glGenTextures(1, &glid);
         glBindTexture(GL_TEXTURE_2D, glid);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -58,6 +63,10 @@ public:
 
     glm::vec2 get_size() const {
         return size;
+    }
+
+    vec2 get_img_loc() const {
+        return position;
     }
 
     vec2 get_tex_size() const {

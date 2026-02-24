@@ -65,6 +65,9 @@ void RenderSystem::gl_load_all_textures() {
                 auto is_atlas = sprite_config.get_optional<bool>("atlas");
                 if (is_atlas.has_value()) {
                     auto sprite_array = sprite_config.get_optional<std::vector<SpriteAtlasObject>>("sprites");
+                    // for (auto sprite : sprite_array) {
+                    //     auto Texture(sprite.name, )
+                    // }
                 } else {
                     // Calculate default texture size
                     auto sprite_size_x = sprite_config.get_optional<float>("size", "x");
