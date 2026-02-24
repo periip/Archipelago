@@ -3,22 +3,13 @@
 #include "core/ecs/registry.hpp"
 
 void TweenSystem::initialize(const Config& a_config) {
-    logger = Logger("TweenSystem", LoggerCategory::Render);
     config = a_config;
     const int a_priority = config.get<int>("priority");
-    GameSystem::initialize(a_priority);
-
-    logger.info("Successfully initialized TweenSystem with priority %d", a_priority);
+    GameSystem::initialize(a_priority, LoggerCategory::Render);
 }
 
 void TweenSystem::step(float dt) {
-    auto& entities = registry.tweens.entities;
-    auto& components = registry.tweens.components;
-
-    for (size_t i = 0; i < entities.size(); i++) {
-        auto& entity = entities[i];
-        auto& tween = components[i];
-
+    registry.tweens.for_each([&](const Entity& entity, Tween& tween) {
         // Update internal timer
         tween.timer += dt;
 
@@ -32,13 +23,13 @@ void TweenSystem::step(float dt) {
         if (tween.index == static_cast<int>(tween.keyframes.size())) {
             // Destroy tween component since it's done
             clear_list.emplace_back(entity, tween.destroy_on_complete);
-            continue;
+            return;
         }
 
         update_state(tween);
-    }
+    });
 
-    for (auto [entity, destroy_on_complete] : clear_list) {
+    for (const auto& [entity, destroy_on_complete] : clear_list) {
         if (destroy_on_complete) {
             logger.info("Destroying entity %d...", entity.id());
             registry.remove_all_components_of(entity);
@@ -62,8 +53,12 @@ void TweenSystem::update_state(Tween& tween) {
     auto p = (*state.func)(time / next_frame.time);
 
     // Update the attributes
-    state.scale = (1.f - p) * prev_frame.scale + p * next_frame.scale;
-    state.position = (1.f - p) * prev_frame.position + p * next_frame.position;
-    state.rotation = (1.f - p) * prev_frame.rotation + p * next_frame.rotation;
+    state.transform.scale = (1.f - p) * prev_frame.transform.scale + p * next_frame.transform.scale;
+    state.transform.position = (1.f - p) * prev_frame.transform.position + p * next_frame.transform.position;
+    state.transform.rotation = (1.f - p) * prev_frame.transform.rotation + p * next_frame.transform.rotation;
     state.color = (1.f - p) * prev_frame.color + p * next_frame.color;
+}
+
+std::string TweenSystem::get_system_name() {
+    return "TweenSystem";
 }

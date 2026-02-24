@@ -24,7 +24,14 @@ public:
      * @param dt
      */
     void step(float dt) override;
+    std::string get_system_name() override;
 
+    /**
+     * Checks collisions of an entity against all other entities
+     * @param entity The entity to check
+     * @param position Its position from its motion component
+     * @return true if it collides with any entity, false otherwise
+     */
     static bool check_collisions(Entity entity, const vec2& position);
 
     /**

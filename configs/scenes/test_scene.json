@@ -7,21 +7,17 @@
                 "transform": {
                     "position": {
                         "x": 0,
-                        "y": 0,
-                        "z": 0
+                        "y": 0
                     },
                     "scale": {
                         "x": 1,
                         "y": 1
                     },
-                    "rotation": {
-                        "x": 0,
-                        "y": 0,
-                        "z": 0
-                    }
+                    "rotation": 0
                 }
             }
         ],
+        [],
         [],
         [],
         [],
@@ -32,18 +28,13 @@
                 "transform": {
                     "position": {
                         "x": 0,
-                        "y": 0,
-                        "z": 0
+                        "y": 0
                     },
                     "scale": {
                         "x": 1,
                         "y": 1
                     },
-                    "rotation": {
-                        "x": 0,
-                        "y": 0,
-                        "z": 0
-                    }
+                    "rotation": 0
                 }
             },
             {
@@ -52,18 +43,13 @@
                 "transform": {
                     "position": {
                         "x": 1024,
-                        "y": 0,
-                        "z": 0
+                        "y": 0
                     },
                     "scale": {
                         "x": 1,
                         "y": 1
                     },
-                    "rotation": {
-                        "x": 0,
-                        "y": 0,
-                        "z": 0
-                    }
+                    "rotation": 0
                 }
             },
             {
@@ -72,18 +58,13 @@
                 "transform": {
                     "position": {
                         "x": 0,
-                        "y": 720,
-                        "z": 0
+                        "y": 720
                     },
                     "scale": {
                         "x": 1,
                         "y": 1
                     },
-                    "rotation": {
-                        "x": 0,
-                        "y": 0,
-                        "z": 0
-                    }
+                    "rotation": 0
                 }
             },
             {
@@ -92,18 +73,13 @@
                 "transform": {
                     "position": {
                         "x": 1024,
-                        "y": 720,
-                        "z": 0
+                        "y": 720
                     },
                     "scale": {
                         "x": 1,
                         "y": 1
                     },
-                    "rotation": {
-                        "x": 0,
-                        "y": 0,
-                        "z": 0
-                    }
+                    "rotation": 0
                 }
             }
         ]

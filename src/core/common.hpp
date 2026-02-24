@@ -36,10 +36,4 @@ using namespace glm;
 #define M_PI 3.14159265358979323846f
 #endif
 
-struct Math {
-    static constexpr float edist2(const vec2& a, const vec2& b) {
-        return (b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y);
-    }
-};
-
 bool gl_has_errors();

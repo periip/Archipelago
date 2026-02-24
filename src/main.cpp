@@ -1,3 +1,4 @@
+#define SDL_MAIN_HANDLED
 #include <chrono>
 
 #include "core/common.hpp"
@@ -7,6 +8,7 @@
 #include "core/format.hpp"
 #include "core/logger.hpp"
 #include "core/map.hpp"
+#include "core/sound_engine.hpp"
 #include "systems/systems.hpp"
 
 int main() {
@@ -28,13 +30,25 @@ int main() {
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
     RenderSystem::get_instance()->initialize();
     PhysicsSystem::get_instance()->initialize(0);
-    HealthSystem::get_instance()->initialize(-1);
+    /* Collision Systems */
+    /* Must run after PhysicsSystem */
+    DamageSystem::get_instance()->initialize(-1);
+    /* ================= */
     TweenSystem::get_instance()->initialize();
     PlayerControlSystem::get_instance()->initialize(0);
     ProximitySystem::get_instance()->initialize(0);
     Map::get_instance()->initialize();
-    WorldTimeSystem::get_instance()->initialize(0);
+    TimeSystem::get_instance()->initialize(0);
     DemoSystem::get_instance()->initialize(0);
+
+    auto sound_engine = SoundEngine::get_instance();
+    sound_engine->initialize();
+    sound_engine->set_music_volume(0.1f);
+    sound_engine->play_music(MusicTrack::MAIN_THEME);
+    sound_engine->set_sound_volume(SoundEffect::HIT_1, 0.4f);
+    sound_engine->play_sound_panned(SoundEffect::HIT_1, -1.f);
+    sound_engine->set_sound_volume(SoundEffect::HIT_2, 0.2f);
+    sound_engine->play_sound_panned(SoundEffect::HIT_2, 1.f);
 
     logger.info("All systems initialized, entering main loop");
 

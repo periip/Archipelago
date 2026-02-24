@@ -5,5 +5,4 @@
 #include "scene_object.hpp"
 #include "sprite_handler.hpp"
 #include "texture.hpp"
-#include "transform.hpp"
 #include "vertices.hpp"

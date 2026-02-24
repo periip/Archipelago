@@ -10,12 +10,8 @@
 #include "render/sprite_handler.hpp"
 
 void DemoSystem::initialize(const int a_priority) {
-    GameSystem::initialize(a_priority);
-
     spawn();
-
-    logger = Logger("DemoSystem", LoggerCategory::System);
-    logger.info("Successfully initialized DemoSystem");
+    GameSystem::initialize(a_priority);
 }
 
 void DemoSystem::spawn() {
@@ -26,9 +22,10 @@ void DemoSystem::spawn() {
         const auto twig = Entity();
         registry.interactables.emplace(twig);
         registry.items.insert(twig, {TWIG});
-        registry.motions.insert(twig, {vec2(loc), Randomizer::get_random_float(0.f, 360.f)});
-        registry.sprites.insert(
-            twig, SpriteHandler::create_sprite(std::string("twig") + (i % 2 == 0 ? "" : "_2"), LayerType::OBJECTS));
+        registry.transforms.emplace(twig, vec2(loc), Randomizer::get_random_float(0.f, 360.f));
+        registry.proximities.insert(twig, {5.f});
+        registry.sprites.insert(twig, SpriteHandler::create_sprite(std::string("twig") + (i % 2 == 0 ? "" : "_2"),
+                                                                   LayerType::GROUND_OBJECTS));
     }
     // Spawn 100 pebbles
     for (int i = 0; i < 100; i++) {
@@ -36,9 +33,10 @@ void DemoSystem::spawn() {
         const auto pebble = Entity();
         registry.interactables.emplace(pebble);
         registry.items.insert(pebble, {PEBBLE});
-        registry.motions.insert(pebble, {vec2(loc)});
-        registry.sprites.insert(
-            pebble, SpriteHandler::create_sprite(std::string("pebble") + (i % 2 == 0 ? "" : "_2"), LayerType::OBJECTS));
+        registry.transforms.emplace(pebble, vec2(loc), 0.f);
+        registry.proximities.insert(pebble, {5.f});
+        registry.sprites.insert(pebble, SpriteHandler::create_sprite(std::string("pebble") + (i % 2 == 0 ? "" : "_2"),
+                                                                     LayerType::GROUND_OBJECTS));
     }
     // Spawn 50 trees
     for (int i = 0; i < 50; i++) {
@@ -46,8 +44,9 @@ void DemoSystem::spawn() {
         const auto tree = Entity();
         registry.interactables.emplace(tree, std::vector<ItemType>{WOODEN_AXE});
         registry.items.insert(tree, {LOG});
-        registry.motions.insert(tree, {vec2(loc)});
+        registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(1.f));
         registry.aabbs.emplace(tree);
+        registry.proximities.insert(tree, {5.f});
         registry.sprites.insert(tree, SpriteHandler::create_sprite("tree", LayerType::OBJECTS));
     }
     // Spawn 25 seashells
@@ -57,8 +56,9 @@ void DemoSystem::spawn() {
         const auto seashell = Entity();
         registry.interactables.emplace(seashell);
         registry.items.insert(seashell, {SEASHELL});
-        registry.motions.insert(seashell, {vec2(loc), Randomizer::get_random_float(0.f, 360.f)});
-        registry.sprites.insert(seashell, SpriteHandler::create_sprite("seashell", LayerType::OBJECTS));
+        registry.transforms.emplace(seashell, vec2(loc), Randomizer::get_random_float(0.f, 360.f));
+        registry.proximities.insert(seashell, {5.f});
+        registry.sprites.insert(seashell, SpriteHandler::create_sprite("seashell", LayerType::GROUND_OBJECTS));
     }
 }
 

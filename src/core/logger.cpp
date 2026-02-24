@@ -37,6 +37,7 @@ std::string Logger::logger_level_to_string(LoggerLevel logger_level) {
             return "FATAL";
     }
     assert(false && "Unknown logger level");
+    return "UNKNOWN";
 }
 
 std::string Logger::logger_category_to_string(LoggerCategory logger_category) {
@@ -57,6 +58,7 @@ std::string Logger::logger_category_to_string(LoggerCategory logger_category) {
             return "ALL";
     }
     assert(false && "Unknown logger category");
+    return "UNKNOWN";
 }
 
 void Logger::log(const std::string& msg, LoggerLevel message_log_level) {

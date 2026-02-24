@@ -47,3 +47,15 @@ inline std::string shader_path(const std::string& name) {
 inline std::string texture_path(const std::string& name) {
     return std::string(PROJECT_SOURCE_DIR) + "assets/textures/" + name;
 }
+
+inline std::string sound_path(const std::string& name) {
+    return std::string(PROJECT_SOURCE_DIR) + "assets/sounds/" + name;
+}
+
+inline std::string music_path(const std::string& name) {
+    return std::string(PROJECT_SOURCE_DIR) + "assets/music/" + name;
+}
+
+inline std::string font_path(const std::string& name) {
+    return std::string(PROJECT_SOURCE_DIR) + "assets/fonts/" + name;
+}
