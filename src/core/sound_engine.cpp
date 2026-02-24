@@ -18,7 +18,6 @@ bool SoundEngine::initialize() {
         owns_sdl_audio_subsystem = true;
     }
 
-    mix_init_called = true;
     const int requested_mix_flags = MIX_INIT_OGG | MIX_INIT_MP3;
     const int available_mix_flags = Mix_Init(requested_mix_flags);
     if ((available_mix_flags & requested_mix_flags) != requested_mix_flags) {
@@ -28,16 +27,15 @@ bool SoundEngine::initialize() {
 
     if (Mix_OpenAudio(AUDIO_FREQUENCY, MIX_DEFAULT_FORMAT, AUDIO_CHANNELS, AUDIO_CHUNK_SIZE) != 0) {
         logger.error("Failed to open audio device: %s", Mix_GetError());
-        if (mix_init_called) {
-            Mix_Quit();
-            mix_init_called = false;
-        }
+        Mix_Quit();
+        mix_init = false;
         if (owns_sdl_audio_subsystem) {
             SDL_QuitSubSystem(SDL_INIT_AUDIO);
             owns_sdl_audio_subsystem = false;
         }
         return false;
     }
+    mix_init = true;
 
     Mix_AllocateChannels(MIXING_CHANNELS);
     Mix_Volume(-1, MIX_MAX_VOLUME);
@@ -65,9 +63,9 @@ void SoundEngine::shutdown() {
         free_all_assets();
     }
 
-    if (mix_init_called) {
+    if (mix_init) {
         Mix_Quit();
-        mix_init_called = false;
+        mix_init = false;
     }
 
     if (owns_sdl_audio_subsystem) {

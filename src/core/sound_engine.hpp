@@ -19,12 +19,12 @@ enum class SoundEffect { JUMP, SHOOT, EXPLOSION, COUNT };
 class SoundEngine final : public Singleton<SoundEngine> {
     friend class Singleton<SoundEngine>;
 
-    constexpr int AUDIO_FREQUENCY = 44100;
-    constexpr int AUDIO_CHANNELS = 2;
-    constexpr int AUDIO_CHUNK_SIZE = 2048;
-    constexpr int MIXING_CHANNELS = 16;
-    constexpr float MIN_POSITIONAL_DISTANCE = 1.f;
-    constexpr Uint8 EFFECT_MAX = 255;
+    static constexpr int AUDIO_FREQUENCY = 44100;
+    static constexpr int AUDIO_CHANNELS = 2;
+    static constexpr int AUDIO_CHUNK_SIZE = 2048;
+    static constexpr int MIXING_CHANNELS = 16;
+    static constexpr float MIN_POSITIONAL_DISTANCE = 0.f;
+    static constexpr Uint8 EFFECT_MAX = 255;
 
     Logger logger;
 
@@ -39,7 +39,7 @@ class SoundEngine final : public Singleton<SoundEngine> {
 
     bool initialized = false;
     bool owns_sdl_audio_subsystem = false;
-    bool mix_init_called = false;
+    bool mix_init = false;
 
 public:
     ~SoundEngine() override;
