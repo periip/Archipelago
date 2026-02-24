@@ -8,7 +8,7 @@ void NotificationSystem::initialize(int a_priority) {
     GameSystem::initialize(a_priority, LoggerCategory::Render);
 }
 
-bool compare_notifications(Entity a, Entity b) {
+bool static compare_notifications(Entity a, Entity b) {
     return a < b;
 }
 
@@ -37,15 +37,15 @@ void NotificationSystem::step(float dt) {
     });
 }
 
-void center_vertical(float space_height, float content_height) {
+void static center_vertical(float space_height, float content_height) {
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (space_height - content_height) / 2);
 }
 
-void reset_cursor_y() {
+void static reset_cursor_y() {
     ImGui::SetCursorPosY(0);
 }
 
-void center_horizontal(float width) {
+void static center_horizontal(float width) {
     const float avail_x = ImGui::GetContentRegionAvail().x;
     ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (avail_x - width) / 2);
 }
@@ -60,29 +60,30 @@ void NotificationSystem::draw_notifications() {
     const float image_width = 50;
 
     int index = min(static_cast<int>(registry.notifications.size()), MAX_ACTIVE_NOTIFICATIONS);
-    registry.notifications.for_each([&](const Entity& entity, Notification& notification) {
+    registry.notifications.for_each([&](const Entity& /*entity*/, Notification& notification) {
         if (index == 0) {
             return;
         }
 
-        float transparency =
+        const float transparency =
             notification.display_duration < 0 ? notification.fade_duration / NOTIFICATION_FADE_DURATION : 1;
-        ImGui::SetNextWindowPos(ImVec2(0, static_cast<float>(height) - notification_height * index), ImGuiCond_Always);
+        ImGui::SetNextWindowPos(ImVec2(0, static_cast<float>(height) - notification_height * static_cast<float>(index)),
+                                ImGuiCond_Always);
         ImGui::SetNextWindowSize(ImVec2(notification_width, static_cast<float>(notification_height)), ImGuiCond_Always);
         ImGui::SetNextWindowBgAlpha(transparency);
         ImGui::Begin("Notification" + index, nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs);
-        Texture& texture = renderer->query_texture(notification.texture_name);
-        ImVec4 transparent_color = ImVec4(1, 1, 1, transparency);
+        const Texture& texture = renderer->query_texture(notification.texture_name);
+        const ImVec4 transparent_color = ImVec4(1, 1, 1, transparency);
         reset_cursor_y();
 
         center_vertical(ImGui::GetContentRegionAvail().y, image_height);  // establishes the cursor Y
 
-        ImGui::Image((ImTextureID)texture.get_id(), ImVec2(50, image_height), ImVec2(0, 1), ImVec2(1, 0),
+        ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(50, image_height), ImVec2(0, 1), ImVec2(1, 0),
                      transparent_color, ImVec4(0, 0, 0, 0));
         ImGui::SameLine();  // imgui returns to the same cursorY after sameline
 
         ImGui::PushStyleColor(ImGuiCol_Text, transparent_color);
-        ImVec2 text_size = ImGui::CalcTextSize(notification.text.c_str());
+        const ImVec2 text_size = ImGui::CalcTextSize(notification.text.c_str());
 
         // center text inside the row
         center_vertical(image_height, text_size.y);

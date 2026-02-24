@@ -281,10 +281,10 @@ GLFWwindow* RenderSystem::get_window() {
     return window;
 }
 
-std::string RenderSystem::to_lower_case(std::string word) {
+std::string RenderSystem::to_lower_case(const std::string word) {
     std::string lower;
-    for (char c : word) {
-        lower += std::tolower(static_cast<unsigned char>(c));
+    for (const char c : word) {
+        lower += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
     }
 
     return lower;
