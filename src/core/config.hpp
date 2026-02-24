@@ -50,7 +50,7 @@ class Config {
         }
         const json& nxt = ref.value(key, json{});
         node += "." + key;
-        return get_internal<T>(nxt, node, args...);
+        return get_optional_internal<T>(nxt, node, args...);
     }
 
     template <class T>
@@ -65,7 +65,7 @@ class Config {
 public:
     Config() {}
 
-    Config(const std::string& filename) : filename(filename) {
+    Config(const std::string& a_filename) : filename(a_filename) {
         std::ifstream file(filename);
         if (!file.is_open()) {
             logger.fatal("Could not open config file: " + filename);

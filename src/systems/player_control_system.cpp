@@ -4,13 +4,12 @@
 #include <vector>
 
 #include "core/common.hpp"
+#include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
-#include "core/format.hpp"
-#include "core/glad.hpp"
 #include "core/player.hpp"
+#include "render/sprite_handler.hpp"
 #include "render_system.hpp"
-#include "tween/keyframe.hpp"
 
 void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::on_key);
@@ -76,31 +75,31 @@ void PlayerControlSystem::handle_movement() {
     // Create the hell switch case for temporary texture swapping
     const int walk_state = (forward << 3) | (backward << 2) | (left << 1) | right;
     const int FORWARD = 8, BACKWARD = 4, LEFT = 2, RIGHT = 1;
-    auto& texture = registry.textures.get(g_player.entity());
+    auto& sprite = registry.sprites.get(g_player.entity());
     switch (walk_state) {
         case FORWARD:
-            texture.set_id(RenderSystem::get_instance()->query_texture("character/character_forward").get_id());
+            SpriteHandler::change_texture_of_sprite(sprite, "character/character_forward");
             break;
         case FORWARD | LEFT:
-            texture.set_id(RenderSystem::get_instance()->query_texture("character/character_forward_left").get_id());
+            SpriteHandler::change_texture_of_sprite(sprite, "character/character_forward_left");
             break;
         case FORWARD | RIGHT:
-            texture.set_id(RenderSystem::get_instance()->query_texture("character/character_forward_right").get_id());
+            SpriteHandler::change_texture_of_sprite(sprite, "character/character_forward_right");
             break;
         case BACKWARD | LEFT:
-            texture.set_id(RenderSystem::get_instance()->query_texture("character/character_backward_left").get_id());
+            SpriteHandler::change_texture_of_sprite(sprite, "character/character_backward_left");
             break;
         case BACKWARD | RIGHT:
-            texture.set_id(RenderSystem::get_instance()->query_texture("character/character_backward_right").get_id());
+            SpriteHandler::change_texture_of_sprite(sprite, "character/character_backward_right");
             break;
         case LEFT:
-            texture.set_id(RenderSystem::get_instance()->query_texture("character/character_left").get_id());
+            SpriteHandler::change_texture_of_sprite(sprite, "character/character_left");
             break;
         case RIGHT:
-            texture.set_id(RenderSystem::get_instance()->query_texture("character/character_right").get_id());
+            SpriteHandler::change_texture_of_sprite(sprite, "character/character_right");
             break;
         case BACKWARD:
-            texture.set_id(RenderSystem::get_instance()->query_texture("character/character_backward").get_id());
+            SpriteHandler::change_texture_of_sprite(sprite, "character/character_backward");
             break;
         default:
             break;
@@ -120,18 +119,17 @@ void PlayerControlSystem::handle_interact() {
 
     std::optional<Entity> nearest_entity;
     float nearest_distance = std::numeric_limits<float>::max();
-    for (size_t i = 0; i < registry.interactables.components.size(); ++i) {
-        auto& [nearby, requisites] = registry.interactables.components[i];
-        if (!nearby) {
-            continue;
+    registry.interactables.for_each([&](const Entity& entity, Interactable& interactable) {
+        if (!registry.nearbys.has(entity)) {
+            return;
         }
 
-        const Entity entity = registry.interactables.entities[i];
+        const auto& requisites = interactable.a_requisites;
 
         if (registry.items.has(entity)) {
             // Calculate distance to player
-            auto& item_motion = registry.motions.get(entity);
-            const float distance = Math::edist2(g_player.motion().position, item_motion.position);
+            auto& item_transform = registry.transforms.get(entity);
+            const float distance = distance2(g_player.transform().position, item_transform.position);
             if (distance < nearest_distance) {
                 // Check requisites
                 bool ok = true;
@@ -144,7 +142,7 @@ void PlayerControlSystem::handle_interact() {
                 }
             }
         }
-    }
+    });
 
     if (!nearest_entity.has_value()) {
         return;
@@ -156,14 +154,16 @@ void PlayerControlSystem::handle_interact() {
         // Right now this is really written ugily, we should fix that
         const std::vector<Keyframe>& keyframes =
             type != LOG
-                ? std::vector<Keyframe>{Keyframe(), Keyframe(2000.f, vec3(0.f, 10.f, 0.f), vec3(2.f), vec3(0.f),
-                                                             vec4(vec3(1.f), 0.f))}
+                ? std::vector<Keyframe>{Keyframe(),
+                                        Keyframe(2000.f, vec2(0.f, 10.f), 0.f, vec3(1.f), vec4(vec3(1.f), 0.f))}
                 : std::vector<Keyframe>{
-                      Keyframe(), Keyframe(2000.f, vec3(-5.f, -2.f, 0.f), vec3(1.f), vec3(0.f, 0.f, 90.f), vec4(1.f)),
-                      Keyframe(2000.f, vec3(-5.f, -2.f, 0.f), vec3(1.f), vec3(90.f), vec4(vec3(1.f), 0.f))};
+                      Keyframe(),
+                      Keyframe(2000.f, vec2(-5.f, -2.f), 90.f, vec2(1.f), vec4(1.f), &EasingFunctions::ease_in_quad),
+                      Keyframe(2000.f, vec2(-5.f, -2.f), 90.f, vec2(1.f), vec4(vec3(1.f), 0.f))};
         auto tween_entity = Entity();
-        registry.textures.emplace(tween_entity, registry.textures.get(nearest_entity.value()));
-        registry.motions.emplace(tween_entity, registry.motions.get(nearest_entity.value()).position);
+        registry.sprites.insert(tween_entity, SpriteHandler::create_sprite(registry.sprites.get(nearest_entity.value()),
+                                                                           LayerType::EFFECTS));
+        registry.transforms.emplace(tween_entity, registry.transforms.get(nearest_entity.value()));
         registry.tweens.emplace(tween_entity, true, keyframes);
 
         // Handle rest of the logic

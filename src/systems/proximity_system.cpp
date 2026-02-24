@@ -6,35 +6,35 @@
 #include "core/event.hpp"
 
 void ProximitySystem::initialize(int a_priority) {
-    logger = Logger("ProximitySystem", LoggerCategory::System);
     GameSystem::initialize(a_priority);
-    logger.info("ProximitySystem listening to on_key_pressed");
-    logger.info("Successfully initialized Proximity System");
 }
 
 void ProximitySystem::step(float /*dt*/) {
-    for (size_t i = 0; i < registry.interactables.components.size(); ++i) {
-        Entity entity = registry.interactables.entities[i];
-        auto& [nearby, _] = registry.interactables.components[i];
+    registry.proximities.for_each([&](const Entity& entity, Proximity& proximity) {
+        const float threshold = proximity.threshold_distance;
 
-        assert(registry.motions.has(entity) && "Intractable entity has no motion.");
-        const Motion& motion = registry.motions.get(entity);
+        assert(registry.transforms.has(entity) && "Entity with proximity has no transform.");
+        const Transform& transform = registry.transforms.get(entity);
 
-        const float distance = Math::edist2(g_player.motion().position, motion.position);
+        const float distance_sq = distance2(g_player.transform().position, transform.position);
+        const float threshold_sq = threshold * threshold;
+        const bool nearby = distance_sq < threshold_sq;
 
-        // Square PROXIMITY_THRESHOLD since we are using edist2
-        if (distance < PROXIMITY_THRESHOLD * PROXIMITY_THRESHOLD) {
-            if (!nearby) {
-                logger.info("Entity %d is nearby the player.", entity.id());
+        // Square the threshold for a fast calculation (no sqrt)
+        if (nearby) {
+            if (registry.nearbys.has(entity)) {
+                return;
             }
-            nearby = true;
+            registry.nearbys.emplace(entity);
+            logger.info("Entity %d is nearby the player.", entity.id());
         } else {
-            if (nearby) {
-                logger.info("Entity %d is no longer nearby the player.", entity.id());
+            if (!registry.nearbys.has(entity)) {
+                return;
             }
-            nearby = false;
+            registry.nearbys.remove(entity);
+            logger.info("Entity %d is no longer nearby the player.", entity.id());
         }
-    }
+    });
 }
 
 std::string ProximitySystem::get_system_name() {
