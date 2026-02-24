@@ -103,13 +103,16 @@ public:
     void pause_music() const;
     void resume_music() const;
 
-    void set_music_volume(int volume) const;
-    void set_master_sound_volume(int volume) const;
-    void set_sound_volume(SoundEffect effect, int volume) const;
+    /**
+     * All volume methods use a normalized scale.
+     * 0.f is silent, 1.f is max volume
+     */
+    void set_music_volume(float volume) const;
+    void set_master_sound_volume(float volume) const;
+    void set_sound_volume(SoundEffect effect, float volume) const;
 
 private:
     SoundEngine() = default;
-    static int clamp_volume(int volume);
 
     bool load_sound_assets();
 
@@ -120,7 +123,10 @@ private:
     void free_music(MusicTrack track);
     void free_sound_effect(SoundEffect effect);
     void free_all_assets();
-    Uint8 to_effect_byte(float normalized_0_to_1) const;
     bool reset_channel_spatialization(int channel);
     bool apply_channel_pan(int channel, float pan);
+
+    Uint8 to_effect_byte(float normalized_0_to_1) const;
+    Uint8 to_volume_byte(float normalized_0_to_1) const;
+    int denormalize(float normalized_0_to_1, int max) const;
 };

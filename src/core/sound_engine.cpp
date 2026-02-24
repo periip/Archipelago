@@ -184,27 +184,23 @@ void SoundEngine::resume_music() const {
     }
 }
 
-void SoundEngine::set_music_volume(const int volume) const {
+void SoundEngine::set_music_volume(const float volume) const {
     if (initialized) {
-        Mix_VolumeMusic(clamp_volume(volume));
+        Mix_VolumeMusic(to_volume_byte(volume));
     }
 }
 
-void SoundEngine::set_master_sound_volume(const int volume) const {
+void SoundEngine::set_master_sound_volume(const float volume) const {
     if (initialized) {
-        Mix_Volume(-1, clamp_volume(volume));
+        Mix_Volume(-1, to_volume_byte(volume));
     }
 }
 
-void SoundEngine::set_sound_volume(SoundEffect effect, const int volume) const {
+void SoundEngine::set_sound_volume(SoundEffect effect, const float volume) const {
     Mix_Chunk* chunk = sound_effects[static_cast<size_t>(effect)];
     if (chunk != nullptr) {
-        Mix_VolumeChunk(chunk, clamp_volume(volume));
+        Mix_VolumeChunk(chunk, to_volume_byte(volume));
     }
-}
-
-int SoundEngine::clamp_volume(const int volume) {
-    return std::clamp(volume, 0, MIX_MAX_VOLUME);
 }
 
 bool SoundEngine::load_music(MusicTrack track) {
@@ -294,12 +290,20 @@ void SoundEngine::free_all_assets() {
     }
 }
 
-Uint8 SoundEngine::to_effect_byte(float normalized_0_to_1) const {
-    const float clamped = std::clamp(normalized_0_to_1, 0.f, 1.f);
-    return static_cast<Uint8>(std::lround(clamped * static_cast<float>(EFFECT_MAX)));
+Uint8 SoundEngine::to_effect_byte(const float normalized_0_to_1) const {
+    return static_cast<Uint8>(denormalize(normalized_0_to_1, EFFECT_MAX));
 }
 
-bool SoundEngine::reset_channel_spatialization(int channel) {
+Uint8 SoundEngine::to_volume_byte(const float normalized_0_to_1) const {
+    return static_cast<Uint8>(denormalize(normalized_0_to_1, MIX_MAX_VOLUME));
+}
+
+int SoundEngine::denormalize(const float normalized_0_to_1, const int max) const {
+    const float clamped = std::clamp(normalized_0_to_1, 0.f, 1.f);
+    return std::lround(clamped * max);
+}
+
+bool SoundEngine::reset_channel_spatialization(const int channel) {
     bool ok = true;
     if (Mix_SetPanning(channel, EFFECT_MAX, EFFECT_MAX) == 0) {
         logger.warn("Mix_SetPanning reset failed on channel %d: %s", channel, Mix_GetError());
@@ -312,7 +316,7 @@ bool SoundEngine::reset_channel_spatialization(int channel) {
     return ok;
 }
 
-bool SoundEngine::apply_channel_pan(int channel, float pan) {
+bool SoundEngine::apply_channel_pan(const int channel, const float pan) {
     const float clamped_pan = std::clamp(pan, -1.f, 1.f);
     const float left_gain = (clamped_pan > 0.f) ? (1.f - clamped_pan) : 1.f;
     const float right_gain = (clamped_pan < 0.f) ? (1.f + clamped_pan) : 1.f;
