@@ -4,6 +4,7 @@
 
 // Debugging
 void RenderSystem::gl_has_errors() {
+#ifdef ARCHI_DEBUG
     GLenum error = glGetError();
 
     if (error == GL_NO_ERROR) {
@@ -37,6 +38,7 @@ void RenderSystem::gl_has_errors() {
         error = glGetError();
     }
     assert(false);
+#endif
 }
 
 // Template code from A1
@@ -47,10 +49,11 @@ void RenderSystem::gl_initialize() {
 
     logger.info("Making OpenGL window context...");
     glfwMakeContextCurrent(window);  // all OpenGL calls apply to this window
+    glfwSwapInterval(0);             // Disable vsync (must be called after context is current)
     logger.info("Made OpenGL window context");
 
     logger.info("Initializing glad...");
-    const int is_fine = gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress));
+    [[maybe_unused]] const int is_fine = gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress));
     assert(is_fine != 0);
     logger.info("Initialized glad");  // GLAD: Loads OpenGL function pointers
 
@@ -97,6 +100,7 @@ void RenderSystem::gl_initialize() {
     // crash in some systems.
     glGenVertexArrays(1, &vao);
     glBindVertexArray(vao);
+
     gl_has_errors();
 
     // TODO(alex): Implement (i.e: copy from A1) these functions

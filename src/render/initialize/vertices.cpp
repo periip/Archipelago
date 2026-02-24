@@ -25,7 +25,7 @@ void RenderSystem::gl_initialize_vertices(const std::string& type, std::vector<T
 }
 
 void RenderSystem::gl_initialize_all_vertices() {
-    // Creates two sets: sprite and screen
+    // Creates three sets: sprite, screen, and character
     gl_initialize_vertices("sprite", sprite_vbo, sprite_ibo, &sprite_vbo_id, &sprite_ibo_id);
     gl_initialize_vertices("screen", screen_vbo, screen_ibo, &screen_vbo_id, &screen_ibo_id);
 }
