@@ -1,3 +1,4 @@
+#define SDL_MAIN_HANDLED
 #include <chrono>
 
 #include "core/common.hpp"
