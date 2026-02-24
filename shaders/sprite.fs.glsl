@@ -5,19 +5,27 @@ in vec2 vTexCoord;
 
 uniform sampler2D sampleTexture;
 uniform vec4 spriteColor;
-// uniform vec2 imageSize;
-// uniform vec2 subspacePosition;
+
+uniform vec2 imageSize;
+uniform vec2 subspacePosition;
+uniform vec2 textureSize;
 
 void main()
 {
-    // TODO(Blake): Adjust the shader to support the extra subspace information
-    vec2 sampleTextureSize = textureSize(sampleTexture, 0);
-    // Do some calculation...
-    // subspacePosition /= sampleTextureSize;
-    // vTexCoord = vTexCoord * (imageSize / sampleTextureSize);
-    // vTexCoord += subspacePosition;
+    // vec2 axisLength = vec2(imageSize.x / textureSize.x, imageSize.y / textureSize.y);
+
+    // float axisX = imageSize.x/textureSize.x;
+    // float axisY = imageSize.y/textureSize.y;
+
+    // vec2 origin = vec2(subspacePosition.x / textureSize.x, subspacePosition.y / textureSize.y);
+
+    // float originX = subspacePosition.x/textureSize.x;
+    // float originY = subspacePosition.y/textureSize.y;
+
+    // vec2 newTexCoord = vec2(originX + axisX * vTexCoord.x, originY + axisY * vTexCoord.y);
 
     vec4 textureColor = texture(sampleTexture, vTexCoord);
+
     float alpha = spriteColor.a * textureColor.a;
     if (alpha < 0.01f) {
         discard;

@@ -76,6 +76,7 @@ void RenderSystem::gl_load_all_textures() {
                             sprite_atlas_object.image_size.x / sprite_atlas_object.image_size.y;
                         texture.set_size(get_world_size(sprite_atlas_object.size, sub_image_aspect_ratio));
                         texture.set_tex_size(sprite_atlas_object.image_size);
+                        texture.set_img_loc(sprite_atlas_object.position, image);
 
                         const std::string sprite_name = texture_key + "/" + sprite_atlas_object.name;
                         textures[sprite_name] = texture;

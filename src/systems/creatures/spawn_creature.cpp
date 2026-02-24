@@ -8,7 +8,7 @@ static Logger logger;
 Logger Creature_Systems::logger("Creature System: Spawn", LoggerCategory::System);
 
 void Creature_Systems::spawn_creatures(float elapsed_ms) {
-    spawn_countdown -= elapsed_ms;
+    spawn_countdown += elapsed_ms;
 
     if (spawn_countdown <= 0.0f) {
         logger.info("Spawned creature");

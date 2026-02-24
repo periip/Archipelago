@@ -57,6 +57,30 @@ void RenderSystem::render_sprite(const Texture& texture, const Transform& transf
     // 4. Bind texture to shader
     bind_texture(program, "sampleTexture", texture.get_id(), 0);
 
+    float axislength = texture.get_tex_size().x / texture.get_img_size().x;
+    float origin = texture.get_img_loc().x / texture.get_img_size().x;
+
+    float axislengthy = texture.get_tex_size().y / texture.get_img_size().y;
+    float originy = texture.get_img_loc().y / texture.get_img_size().y;
+
+    vec2 nTex = vec2(origin + axislength, originy + axislengthy);
+
+    // temporary math test
+    /*std::vector<SpriteVertex> vbo_copy = (sprite_vbo);*/
+
+    /*vec2 tex_0 = vbo_copy.at(0).tex_coord;
+    vec2 tex_1 = vbo_copy.at(1).tex_coord;
+    vec2 tex_2 = vbo_copy.at(2).tex_coord;
+    vec2 tex_3 = vbo_copy.at(3).tex_coord;*/
+
+    /*vbo_copy.at(0).tex_coord = vec2(origin + tex_0.x * axislength, originy + tex_0.y * axislengthy);
+    vbo_copy.at(1).tex_coord = vec2(origin + tex_1.x * axislength, originy + tex_1.y * axislengthy);
+    vbo_copy.at(2).tex_coord = vec2(origin + tex_2.x * axislength, originy + tex_2.y * axislengthy);
+    vbo_copy.at(3).tex_coord = vec2(origin + tex_3.x * axislength, originy + tex_3.y * axislengthy);*/
+
+    /*glBufferSubData(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(sizeof(SpriteVertex) * vbo_copy.size()),
+                    vbo_copy.data());*/
+
     // 5. Bind uniforms (specifically modelMatrix) to shader
     auto model_matrix = to_model_matrix(transform);
     bind_uniform(program, "modelMatrix", model_matrix);
@@ -64,7 +88,9 @@ void RenderSystem::render_sprite(const Texture& texture, const Transform& transf
     bind_uniform(program, "projectionMatrix", projection_matrix);
     bind_uniform(program, "sampleTextureSize", texture.get_size());
     bind_uniform(program, "spriteColor", color);
-    // TODO(Blake): Bind the extra subspace information to shader
+    bind_uniform(program, "imageSize", texture.get_tex_size());
+    bind_uniform(program, "subspacePosition", texture.get_img_loc());
+    bind_uniform(program, "textureSize", texture.get_img_size());
 
     // 6. Draw
     glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
