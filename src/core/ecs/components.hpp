@@ -1,16 +1,14 @@
 #pragma once
-#include <functional>
-#include <glm/vec2.hpp>
-#include <glm/vec3.hpp>
-#include <glm/vec4.hpp>
-#include <string>
+#include <glm/matrix.hpp>
 #include <vector>
 
+#include "core/format.hpp"
 #include "entity.hpp"
 #include "item_definitions.hpp"
-#include "render/transform.hpp"
+#include "render/layers.hpp"
+#include "render/texture.hpp"
 #include "tween/easing_functions.hpp"
-#include "tween/keyframe.hpp"
+
 using glm::vec2;
 using glm::vec3;
 using glm::vec4;
@@ -51,20 +49,25 @@ struct Health {
 
 // Entities that can be interacted with by the player
 struct Interactable {
-    bool nearby;
-    std::vector<ItemType> requisites;
+    std::vector<ItemType> a_requisites;
 
-    Interactable(const std::vector<ItemType>& requisites = {}) : nearby(false), requisites(requisites) {}
+    Interactable(const std::vector<ItemType>& requisites = {}) : a_requisites(requisites) {}
 };
+
+// Entities with this component will be tracked by the proximity system
+struct Proximity {
+    float threshold_distance;
+};
+
+// Assigned by the proximity system when the enemy is within its threshold (defined by Proximity)
+struct Nearby {};
 
 // Stucture to store collision information
 struct Collision {
     // Note, the first object is stored in the ECS container.entities
     Entity other;  // the second object involved in the collision
 
-    Collision(Entity& other) {
-        this->other = other;
-    };
+    Collision(Entity a_other) : other(a_other) {}
 };
 
 // inventory holds items and amounts
@@ -79,18 +82,27 @@ struct Item {
     ItemType type;
 };
 
+struct Transform {
+    vec2 position;
+    float rotation;
+    vec2 scale;
+
+    Transform(vec2 a_position = vec2(0.f), float a_rotation = 0.f, vec2 a_scale = vec2(1.f)) :
+        position(a_position),
+        rotation(a_rotation),
+        scale(a_scale) {}
+
+    operator std::string() const {
+        return format("[Transform[position=(%.2f, %.2f), rotation=%.2f, scale=(%.2f, %.2f)]]", position.x, position.y,
+                      rotation, scale.x, scale.y);
+    };
+};
+
 // All data relevant to the shape and motion of entities
 struct Motion {
-    vec2 position = {0, 0};
-    float angle = 0;
     vec2 velocity = {0, 0};
-    vec2 scale = {10, 10};
 
-    Motion(vec2 position = vec2(0.f), float angle = 0.f, vec2 velocity = vec2(0.f), vec2 scale = vec2(1.f)) :
-        position(position),
-        angle(angle),
-        velocity(velocity),
-        scale(scale) {}
+    Motion(vec2 a_velocity = vec2(0.f)) : velocity(a_velocity) {}
 };
 
 struct AABB {
@@ -98,6 +110,38 @@ struct AABB {
     vec2 top_right = {1.f, 1.f};
     vec2 bottom_left = {-1.f, -1.f};
     vec2 bottom_right = {1.f, -1.f};
+};
+
+// Keyframe struct which stores how basic attributes should be interpolated to
+struct Keyframe {
+    float time;
+    // Change in position (not actual location)
+    // Change in scale (vec2(1.f) is the base)
+    // Change in rotation
+    Transform transform;
+    // EXACT color transition (not offset)
+    vec4 color;
+    // Blending function
+    EasingFunction* func;
+
+    Keyframe(float a_time, vec2 a_position, float a_rotation, vec2 a_scale, vec4 a_color = vec4(1.f),
+             EasingFunction* a_func = &EasingFunctions::linear) :
+        time(a_time),
+        transform(a_position, a_rotation, a_scale),
+        color(a_color),
+        func(a_func) {}
+
+    Keyframe(float a_time = 0.f, const Transform& a_transform = Transform(), vec4 a_color = vec4(1.f),
+             EasingFunction* a_func = &EasingFunctions::linear) :
+        time(a_time),
+        transform(a_transform),
+        color(a_color),
+        func(a_func) {}
+
+    operator std::string() const {
+        return format("[Keyframe[time=%.2f, transform: %s, color=(%.2f, %.2f, %.2f, %.2f)]]", time, transform, color.r,
+                      color.g, color.b, color.a);
+    }
 };
 
 // Tween component which all stores keyframes
@@ -109,12 +153,22 @@ struct Tween {
     Keyframe curr_state;
     std::vector<Keyframe> keyframes;
 
-    Tween(bool destroy_on_complete = true, const std::vector<Keyframe>& keyframes = {Keyframe()}) :
-        destroy_on_complete(destroy_on_complete),
+    Tween(bool a_destroy_on_complete = true, const std::vector<Keyframe>& a_keyframes = {Keyframe()}) :
+        destroy_on_complete(a_destroy_on_complete),
         timer(0.f),
         index(1),
-        curr_state(keyframes[0]),
-        keyframes(keyframes) {};
+        curr_state(a_keyframes[0]),
+        keyframes(a_keyframes) {};
+};
+
+struct Sprite {
+    LayerType layer;
+    int channel;       // different animation track
+    int max_channels;  // maximum different animation tracks
+    int frame;         // frame in the animation
+    int max_frame;     // maximum frame for that channel of animation
+    glm::vec2 anchor;  // where the texture is anchored to the position of the entity
+    Texture texture;
 };
 
 enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };

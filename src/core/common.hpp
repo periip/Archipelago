@@ -16,13 +16,9 @@
 #define GLM_ENABLE_EXPERIMENTAL
 
 // The glm library provides vector and matrix operations as in GLSL
-#include <glm/ext/vector_int2.hpp>  // ivec2
-#include <glm/gtx/norm.hpp>         // length2
+#include <glm/gtx/norm.hpp>  // length2
 #include <glm/gtx/string_cast.hpp>
-#include <glm/mat3x3.hpp>  // mat3
-#include <glm/vec2.hpp>    // vec2
-#include <glm/vec3.hpp>    // vec3
-#include <glm/vec4.hpp>
+#include <glm/matrix.hpp>  // ivec2
 
 #include "config.hpp"
 #include "format.hpp"
@@ -39,11 +35,5 @@ using namespace glm;
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f
 #endif
-
-struct Math {
-    static constexpr float edist2(const vec2& a, const vec2& b) {
-        return (b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y);
-    }
-};
 
 bool gl_has_errors();

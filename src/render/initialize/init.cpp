@@ -1,8 +1,10 @@
 #include "core/common.hpp"
+#include "render/layers.hpp"
 #include "systems/render_system.hpp"
 
 // Debugging
 void RenderSystem::gl_has_errors() {
+#ifdef ARCHI_DEBUG
     GLenum error = glGetError();
 
     if (error == GL_NO_ERROR) {
@@ -36,27 +38,30 @@ void RenderSystem::gl_has_errors() {
         error = glGetError();
     }
     assert(false);
+#endif
 }
 
 // Template code from A1
 void RenderSystem::gl_initialize() {
     logger.info("Initializing OpenGL window...");
-    window = create_window();
+    create_window();
     logger.info("Initialized OpenGL window");
 
     logger.info("Making OpenGL window context...");
     glfwMakeContextCurrent(window);  // all OpenGL calls apply to this window
+    glfwSwapInterval(0);             // Disable vsync (must be called after context is current)
     logger.info("Made OpenGL window context");
 
     logger.info("Initializing glad...");
-    const int is_fine = gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress));
+    [[maybe_unused]] const int is_fine = gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress));
     assert(is_fine != 0);
     logger.info("Initialized glad");  // GLAD: Loads OpenGL function pointers
 
     width = config.get<int>("resolution", "width");
     height = config.get<int>("resolution", "height");
     aspect_ratio = static_cast<float>(width) / static_cast<float>(height);
-    max_layers = config.get<int>("maxLayers");
+    max_layers = static_cast<int>(LayerType::LAYER_TYPE_COUNT);
+    depth_test_layers = config.get<std::vector<int>>("depthTestLayers");
     logger.info("Initialized window with size (%d, %d)", width, height);
     glViewport(0, 0, width, height);  // rendering area
 
@@ -85,9 +90,9 @@ void RenderSystem::gl_initialize() {
 
     // We are not really using VAO's but without at least one bound we will
     // crash in some systems.
-    GLuint vao;
     glGenVertexArrays(1, &vao);
     glBindVertexArray(vao);
+
     gl_has_errors();
 
     // TODO(alex): Implement (i.e: copy from A1) these functions

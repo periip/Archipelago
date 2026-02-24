@@ -7,6 +7,10 @@
 
 #include "format.hpp"
 
+#ifndef ARCHI_DEBUG
+#define ARCHI_DEBUG 0
+#endif
+
 enum class LoggerLevel { Trace, Debug, Info, Warn, Error, Fatal };
 
 enum class LoggerCategory : std::uint32_t {
@@ -53,11 +57,11 @@ class Logger {
 public:
     Logger() : logging_level(LoggerLevel::Debug), logging_category(LoggerCategory::Core), logger_name("default") {}
 
-    Logger(const std::string& logger_name, LoggerCategory logger_category,
-           LoggerLevel logger_level = LoggerLevel::Debug) :
-        logging_level(logger_level),
-        logging_category(logger_category),
-        logger_name(logger_name) {}
+    Logger(const std::string& a_logger_name, LoggerCategory a_logger_category,
+           LoggerLevel a_logger_level = LoggerLevel::Debug) :
+        logging_level(a_logger_level),
+        logging_category(a_logger_category),
+        logger_name(a_logger_name) {}
 
     static std::string logger_level_to_string(LoggerLevel logger_level);
 
@@ -70,33 +74,123 @@ public:
 
     LoggerLevel get_logger_level();
 
-    template <typename... Args>
-    void trace(const std::string& msg, Args... args) {
-        log(format(msg, args...), LoggerLevel::Trace);
+    template <typename... Args, size_t N>
+    void trace(const char (&fmt)[N], Args... args) {
+#ifdef ARCHI_DEBUG
+        log(format(fmt, args...), LoggerLevel::Trace);
+#endif
     }
 
-    template <typename... Args>
-    void debug(const std::string& msg, Args... args) {
-        log(format(msg, args...), LoggerLevel::Debug);
+    template <size_t N>
+    void trace(const char (&msg)[N]) {
+#ifdef ARCHI_DEBUG
+        log(msg, LoggerLevel::Trace);
+#endif
     }
 
-    template <typename... Args>
-    void info(const std::string& msg, Args... args) {
-        log(format(msg, args...), LoggerLevel::Info);
+    void trace(const std::string& msg) {
+#ifdef ARCHI_DEBUG
+        log(msg, LoggerLevel::Trace);
+#endif
     }
 
-    template <typename... Args>
-    void warn(const std::string& msg, Args... args) {
-        log(format(msg, args...), LoggerLevel::Warn);
+    template <typename... Args, size_t N>
+    void debug(const char (&fmt)[N], Args... args) {
+#ifdef ARCHI_DEBUG
+        log(format(fmt, args...), LoggerLevel::Debug);
+#endif
     }
 
-    template <typename... Args>
-    void error(const std::string& msg, Args... args) {
-        log(format(msg, args...), LoggerLevel::Error);
+    template <size_t N>
+    void debug(const char (&msg)[N]) {
+#ifdef ARCHI_DEBUG
+        log(msg, LoggerLevel::Debug);
+#endif
     }
 
-    template <typename... Args>
-    void fatal(const std::string& msg, Args... args) {
-        log(format(msg, args...), LoggerLevel::Fatal);
+    void debug(const std::string& msg) {
+#ifdef ARCHI_DEBUG
+        log(msg, LoggerLevel::Debug);
+#endif
+    }
+
+    template <typename... Args, size_t N>
+    void info(const char (&fmt)[N], Args... args) {
+#ifdef ARCHI_DEBUG
+        log(format(fmt, args...), LoggerLevel::Info);
+#endif
+    }
+
+    template <size_t N>
+    void info(const char (&msg)[N]) {
+#ifdef ARCHI_DEBUG
+        log(msg, LoggerLevel::Info);
+#endif
+    }
+
+    void info(const std::string& msg) {
+#ifdef ARCHI_DEBUG
+        log(msg, LoggerLevel::Info);
+#endif
+    }
+
+    template <typename... Args, size_t N>
+    void warn(const char (&fmt)[N], Args... args) {
+#ifdef ARCHI_DEBUG
+        log(format(fmt, args...), LoggerLevel::Warn);
+#endif
+    }
+
+    template <size_t N>
+    void warn(const char (&msg)[N]) {
+#ifdef ARCHI_DEBUG
+        log(msg, LoggerLevel::Warn);
+#endif
+    }
+
+    void warn(const std::string& msg) {
+#ifdef ARCHI_DEBUG
+        log(msg, LoggerLevel::Warn);
+#endif
+    }
+
+    template <typename... Args, size_t N>
+    void error(const char (&fmt)[N], Args... args) {
+#ifdef ARCHI_DEBUG
+        log(format(fmt, args...), LoggerLevel::Error);
+#endif
+    }
+
+    template <size_t N>
+    void error(const char (&msg)[N]) {
+#ifdef ARCHI_DEBUG
+        log(msg, LoggerLevel::Error);
+#endif
+    }
+
+    void error(const std::string& msg) {
+#ifdef ARCHI_DEBUG
+        log(msg, LoggerLevel::Error);
+#endif
+    }
+
+    template <typename... Args, size_t N>
+    void fatal(const char (&fmt)[N], Args... args) {
+#ifdef ARCHI_DEBUG
+        log(format(fmt, args...), LoggerLevel::Fatal);
+#endif
+    }
+
+    template <size_t N>
+    void fatal(const char (&msg)[N]) {
+#ifdef ARCHI_DEBUG
+        log(msg, LoggerLevel::Fatal);
+#endif
+    }
+
+    void fatal(const std::string& msg) {
+#ifdef ARCHI_DEBUG
+        log(msg, LoggerLevel::Fatal);
+#endif
     }
 };
