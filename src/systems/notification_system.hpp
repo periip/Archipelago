@@ -16,7 +16,7 @@ class NotificationSystem : public GameSystem<NotificationSystem> {
     friend class Singleton<NotificationSystem>;
     const int MAX_ACTIVE_NOTIFICATIONS = 5;
 
-    bool compare_notifications(Entity a, Entity b);
+    static bool compare_notifications(Entity a, Entity b);
     void reset_cursor_y();
     void center_vertical(float space_height, float content_height);
     void center_horizontal(float width);
