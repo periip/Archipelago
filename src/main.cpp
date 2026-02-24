@@ -40,7 +40,9 @@ int main() {
     TimeSystem::get_instance()->initialize(0);
     DemoSystem::get_instance()->initialize(0);
 
-    SoundEngine::get_instance()->initialize();
+    auto sound_engine = SoundEngine::get_instance();
+    sound_engine->initialize();
+    sound_engine->play_music(MusicTrack::LEGACY);
 
     logger.info("All systems initialized, entering main loop");
 

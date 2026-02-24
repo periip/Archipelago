@@ -10,11 +10,17 @@
 #include "singleton.hpp"
 
 enum class MusicTrack {
-    BACKGROUND,
+    MAIN_THEME,
+    CAVE_THEME,
+    JUNGLE_THEME,
+    OCEAN_THEME,
+    UNDERWATER_THEME,
+    NIGHT_THEME,
+    LEGACY,
     COUNT,
 };
 
-enum class SoundEffect { JUMP, SHOOT, EXPLOSION, COUNT };
+enum class SoundEffect { HIT_1, HIT_2, COUNT };
 
 class SoundEngine final : public Singleton<SoundEngine> {
     friend class Singleton<SoundEngine>;
@@ -31,11 +37,9 @@ class SoundEngine final : public Singleton<SoundEngine> {
     std::array<Mix_Music*, static_cast<size_t>(MusicTrack::COUNT)> music_tracks{};
     std::array<Mix_Chunk*, static_cast<size_t>(SoundEffect::COUNT)> sound_effects{};
     std::array<std::string, static_cast<size_t>(MusicTrack::COUNT)> music_track_files{
-
-    };
-    std::array<std::string, static_cast<size_t>(SoundEffect::COUNT)> sound_effect_files{
-
-    };
+        "main_theme.ogg",       "cave_theme.ogg",  "jungle_theme.ogg", "ocean_theme.ogg",
+        "underwater_theme.ogg", "night_theme.ogg", "legacy.ogg"};
+    std::array<std::string, static_cast<size_t>(SoundEffect::COUNT)> sound_effect_files{"hit_1.ogg", "hit_2.ogg"};
 
     bool initialized = false;
     bool owns_sdl_audio_subsystem = false;
