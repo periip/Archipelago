@@ -125,7 +125,7 @@ bool SoundEngine::play_sound_positional(const SoundEffect effect, const vec2& wo
     const float normalized_distance = std::clamp(distance / safe_max_distance, 0.f, 1.f);
     const Uint8 distance_effect = to_effect_byte(normalized_distance);
 
-    constexpr float RAD_TO_DEG = 57.2957795f;
+    constexpr float RAD_TO_DEG = 180.f / M_PI;
     float angle_degrees = std::atan2(relative.x, -relative.y) * RAD_TO_DEG;
     if (angle_degrees < 0.f) {
         angle_degrees += 360.f;
