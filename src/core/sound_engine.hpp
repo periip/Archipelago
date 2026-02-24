@@ -123,5 +123,4 @@ private:
     Uint8 to_effect_byte(float normalized_0_to_1) const;
     bool reset_channel_spatialization(int channel);
     bool apply_channel_pan(int channel, float pan);
-    bool apply_channel_distance(int channel, float normalized_distance);
 };

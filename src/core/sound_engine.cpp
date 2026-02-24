@@ -123,11 +123,21 @@ bool SoundEngine::play_sound_positional(const SoundEffect effect, const vec2& wo
     const float safe_max_distance = std::max(max_distance, MIN_POSITIONAL_DISTANCE);
     const float distance = std::sqrt(length2(relative));
     const float normalized_distance = std::clamp(distance / safe_max_distance, 0.f, 1.f);
-    const float pan = std::clamp(relative.x / safe_max_distance, -1.f, 1.f);
+    const Uint8 distance_effect = to_effect_byte(normalized_distance);
+
+    constexpr float RAD_TO_DEG = 57.2957795f;
+    float angle_degrees = std::atan2(relative.x, -relative.y) * RAD_TO_DEG;
+    if (angle_degrees < 0.f) {
+        angle_degrees += 360.f;
+    }
+    const Sint16 angle = static_cast<Sint16>(static_cast<int>(std::lround(angle_degrees)) % 360);
 
     bool ok = reset_channel_spatialization(played_channel);
-    ok &= apply_channel_pan(played_channel, pan);
-    ok &= apply_channel_distance(played_channel, normalized_distance);
+    if (Mix_SetPosition(played_channel, angle, distance_effect) == 0) {
+        logger.warn("Mix_SetPosition failed on channel %d (angle=%d, distance=%u): %s", played_channel,
+                    static_cast<int>(angle), static_cast<unsigned>(distance_effect), Mix_GetError());
+        ok = false;
+    }
     return ok;
 }
 
@@ -311,15 +321,6 @@ bool SoundEngine::apply_channel_pan(int channel, float pan) {
 
     if (Mix_SetPanning(channel, left, right) == 0) {
         logger.warn("Mix_SetPanning failed on channel %d: %s", channel, Mix_GetError());
-        return false;
-    }
-    return true;
-}
-
-bool SoundEngine::apply_channel_distance(int channel, float normalized_distance) {
-    const Uint8 distance = to_effect_byte(normalized_distance);
-    if (Mix_SetDistance(channel, distance) == 0) {
-        logger.warn("Mix_SetDistance failed on channel %d: %s", channel, Mix_GetError());
         return false;
     }
     return true;
