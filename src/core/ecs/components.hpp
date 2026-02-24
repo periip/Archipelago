@@ -2,13 +2,13 @@
 #include <glm/matrix.hpp>
 #include <vector>
 
+#include "core/common.hpp"
 #include "core/format.hpp"
 #include "entity.hpp"
 #include "item_definitions.hpp"
 #include "render/layers.hpp"
 #include "render/texture.hpp"
 #include "tween/easing_functions.hpp"
-#include "core/common.hpp"
 
 using glm::vec2;
 using glm::vec3;
@@ -173,14 +173,14 @@ struct Sprite {
 };
 
 struct Notification {
-    std::string title;
+    std::string texture_name;
     std::string text;
-    float display_duration; // duration of notification staying opaque
-    float fade_duration;  // duration of notification fading
+    float display_duration;  // duration of notification staying opaque
+    float fade_duration;     // duration of notification fading
 
-    Notification(std::string a_title, std::string a_text):
-        title(a_title),
+    Notification(std::string a_text) :
         text(a_text),
+        texture_name(a_text),
         display_duration(NOTIFICATION_OPAQUE_DURATION),
         fade_duration(NOTIFICATION_FADE_DURATION) {}
 };

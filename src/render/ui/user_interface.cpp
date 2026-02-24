@@ -3,9 +3,9 @@
 #include "../../ext/imgui/imgui.h"
 #include "../../ext/imgui/imgui_impl_glfw.h"
 #include "../../ext/imgui/imgui_impl_opengl3.h"
+#include "../../systems/notification_system.hpp"
 #include "../../systems/render_system.hpp"
 #include "core/event.hpp"
-#include "../../systems/notification_system.hpp"
 
 void UserInterface::initialize(GLFWwindow* window) {
     logger = Logger("ImGui", LoggerCategory::Render);

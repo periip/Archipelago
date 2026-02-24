@@ -1,6 +1,7 @@
 #include "notification_system.hpp"
-#include "core/ecs/registry.hpp"
+
 #include "../../ext/imgui/imgui.h"
+#include "core/ecs/registry.hpp"
 #include "render_system.hpp"
 
 void NotificationSystem::initialize(int a_priority) {
@@ -8,9 +9,7 @@ void NotificationSystem::initialize(int a_priority) {
 }
 
 bool compare_notifications(Entity a, Entity b) {
-    Notification& n1 = registry.notifications.get(a);
-    Notification& n2 = registry.notifications.get(b);
-    return n1.fade_duration < n2.fade_duration;
+    return a < b;
 }
 
 // really hacky right now
@@ -19,8 +18,10 @@ void NotificationSystem::step(float dt) {
     registry.notifications.sort(compare_notifications);
     registry.notifications.for_each([&](const Entity& entity, Notification& notification) {
         // Update durations
-        if (active_notifications == MAX_ACTIVE_NOTIFICATIONS) return;
-    
+        if (active_notifications == MAX_ACTIVE_NOTIFICATIONS) {
+            return;
+        }
+
         if (notification.display_duration > 0) {
             notification.display_duration -= dt;
             return;
@@ -30,14 +31,14 @@ void NotificationSystem::step(float dt) {
         active_notifications++;
         if (notification.fade_duration <= 0) {
             active_notifications--;
-            registry.remove_all_components_of(entity); 
+            registry.remove_all_components_of(entity);
+            registry.notifications.sort(compare_notifications);
         }
     });
-
 }
 
 void center_vertical(float space_height, float content_height) {
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (space_height - content_height) / 2);  
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (space_height - content_height) / 2);
 }
 
 void reset_cursor_y() {
@@ -46,7 +47,7 @@ void reset_cursor_y() {
 
 void center_horizontal(float width) {
     const float avail_x = ImGui::GetContentRegionAvail().x;
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (avail_x - width) / 2);  
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (avail_x - width) / 2);
 }
 
 void NotificationSystem::draw_notifications() {
@@ -58,27 +59,29 @@ void NotificationSystem::draw_notifications() {
     const float image_height = 50;
     const float image_width = 50;
 
-    int index = registry.notifications.size();
-    registry.notifications.sort(compare_notifications);
+    int index = min(static_cast<int>(registry.notifications.size()), MAX_ACTIVE_NOTIFICATIONS);
     registry.notifications.for_each([&](const Entity& entity, Notification& notification) {
-        if (index == 0) return;
+        if (index == 0) {
+            return;
+        }
 
-        float transparency = notification.display_duration < 0 ? notification.fade_duration / NOTIFICATION_FADE_DURATION : 1;
+        float transparency =
+            notification.display_duration < 0 ? notification.fade_duration / NOTIFICATION_FADE_DURATION : 1;
         ImGui::SetNextWindowPos(ImVec2(0, static_cast<float>(height) - notification_height * index), ImGuiCond_Always);
         ImGui::SetNextWindowSize(ImVec2(notification_width, static_cast<float>(notification_height)), ImGuiCond_Always);
         ImGui::SetNextWindowBgAlpha(transparency);
-        ImGui::Begin("Notification" + index, nullptr,
-                    ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs);
-        Texture& texture = renderer->query_texture("seashell");
+        ImGui::Begin("Notification" + index, nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs);
+        Texture& texture = renderer->query_texture(notification.texture_name);
         ImVec4 transparent_color = ImVec4(1, 1, 1, transparency);
         reset_cursor_y();
 
         center_vertical(ImGui::GetContentRegionAvail().y, image_height);  // establishes the cursor Y
 
-        ImGui::Image((ImTextureID)texture.get_id(), ImVec2(50, image_height), ImVec2(0,0), ImVec2(1,1), transparent_color, ImVec4(0,0,0,0));
-        ImGui::SameLine(); //imgui returns to the same cursorY after sameline
+        ImGui::Image((ImTextureID)texture.get_id(), ImVec2(50, image_height), ImVec2(0, 1), ImVec2(1, 0),
+                     transparent_color, ImVec4(0, 0, 0, 0));
+        ImGui::SameLine();  // imgui returns to the same cursorY after sameline
 
-        ImGui::PushStyleColor(ImGuiCol_Text, transparent_color);           
+        ImGui::PushStyleColor(ImGuiCol_Text, transparent_color);
         ImVec2 text_size = ImGui::CalcTextSize(notification.text.c_str());
 
         // center text inside the row
@@ -86,11 +89,11 @@ void NotificationSystem::draw_notifications() {
         center_horizontal(text_size.x);
         ImGui::Text(notification.text.c_str());
 
-        ImGui::PopStyleColor(); // clear color
+        ImGui::PopStyleColor();  // clear color
         ImGui::End();
 
         index--;
-    });    
+    });
 }
 
 std::string NotificationSystem::get_system_name() {

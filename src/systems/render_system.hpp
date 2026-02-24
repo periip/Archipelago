@@ -190,6 +190,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
      */
     void render_performance_metrics();
 
+    std::string to_lower_case(std::string word);
+
 public:
     using GameSystem<RenderSystem>::initialize;
 

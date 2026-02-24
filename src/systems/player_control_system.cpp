@@ -174,7 +174,7 @@ void PlayerControlSystem::handle_interact() {
         can_pickup = false;
 
         const auto test_notification = Entity();
-        registry.notifications.emplace(test_notification, "ADA", "ADA");
+        registry.notifications.emplace(test_notification, std::string(item.clean_name));
     }
 }
 

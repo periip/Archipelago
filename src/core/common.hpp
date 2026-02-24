@@ -37,4 +37,4 @@ using namespace glm;
 #endif
 
 const float NOTIFICATION_OPAQUE_DURATION = 2000;
-const float NOTIFICATION_FADE_DURATION = 2000;
+const float NOTIFICATION_FADE_DURATION = 1000;

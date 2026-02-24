@@ -1,5 +1,6 @@
 #include "systems/render_system.hpp"
 
+#include <cctype>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
@@ -280,12 +281,21 @@ GLFWwindow* RenderSystem::get_window() {
     return window;
 }
 
+std::string RenderSystem::to_lower_case(std::string word) {
+    std::string lower;
+    for (char c : word) {
+        lower += std::tolower(static_cast<unsigned char>(c));
+    }
+
+    return lower;
+}
+
 Texture& RenderSystem::query_texture(const std::string& sprite_name) {
-    if (textures.find(sprite_name) == textures.end()) {
+    if (textures.find(to_lower_case(sprite_name)) == textures.end()) {
         logger.error("Texture name '%s' cannot be found", sprite_name);
         return textures.at("error");
     }
-    return textures.at(sprite_name);
+    return textures.at(to_lower_case(sprite_name));
 }
 
 GLuint RenderSystem::query_shader(const std::string& shader_name) {
