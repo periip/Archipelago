@@ -90,11 +90,11 @@ void RenderSystem::gl_load_all_textures() {
     logger.info("Loaded %d texture(s) from %s", textures.size(), texture_root_path);
 }
 
-GLuint RenderSystem::create_texture_from_data(const unsigned char* data, int a_width, int a_height, GLenum a_format) {
+GLuint RenderSystem::create_texture_from_data(const unsigned char* data, int _width, int _height, GLenum format) {
     unsigned int texture;
     glGenTextures(1, &texture);
     glBindTexture(GL_TEXTURE_2D, texture);
-    glTexImage2D(GL_TEXTURE_2D, 0, static_cast<GLint>(a_format), a_width, a_height, 0, static_cast<GLint>(a_format),
+    glTexImage2D(GL_TEXTURE_2D, 0, static_cast<GLint>(format), _width, _height, 0, static_cast<GLint>(format),
                  GL_UNSIGNED_BYTE, data);
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
