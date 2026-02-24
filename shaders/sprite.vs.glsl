@@ -17,19 +17,11 @@ uniform vec2 textureSize;
 
 void main()
 {
-    // vec2 textureSize = textureSize(sampleTexture, 0);
-
-    // vec2 axisLength = vec2(imageSize.x / textureSize.x, imageSize.y / textureSize.y);
-
     float axisX = imageSize.x/textureSize.x;
     float axisY = imageSize.y/textureSize.y;
 
-    // vec2 origin = vec2(subspacePosition.x / textureSize.x, subspacePosition.y / textureSize.y);
-
     float originX = subspacePosition.x/textureSize.x;
     float originY = subspacePosition.y/textureSize.y;
-
-    // vec2 newTexCoord = vec2(originX + axisX * vTexCoord.x, originY + axisY * vTexCoord.y);
 
     vTexCoord = vec2(originX + axisX * inTexCoord.x, originY + axisY * inTexCoord.y);
     // vTexCoord = inTexCoord;

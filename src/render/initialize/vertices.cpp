@@ -8,7 +8,7 @@ void RenderSystem::gl_bind_buffer(GLuint buffer_type, const std::vector<T>& buff
     glGenBuffers(1, buffer_id);
     glBindBuffer(buffer_type, *buffer_id);
     glBufferData(buffer_type, sizeof(buffer[0]) * buffer.size(), buffer.data(),
-                 GL_DYNAMIC_DRAW);  // Data won't change (optimized for static geometry)
+                 GL_STATIC_DRAW);  // Data won't change (optimized for static geometry)
     gl_has_errors();
 }
 
