@@ -164,7 +164,9 @@ void PlayerControlSystem::handle_interact() {
         auto tween_entity = Entity();
         registry.sprites.insert(tween_entity, SpriteHandler::create_sprite(registry.sprites.get(nearest_entity.value()),
                                                                            LayerType::EFFECTS));
-        registry.transforms.emplace(tween_entity, registry.transforms.get(nearest_entity.value()));
+        const auto& nearest_item_transform = registry.transforms.get(nearest_entity.value());
+        registry.transforms.emplace(tween_entity, nearest_item_transform.position, nearest_item_transform.rotation,
+                                    nearest_item_transform.scale);
         registry.tweens.emplace(tween_entity, true, keyframes);
 
         // Handle rest of the logic

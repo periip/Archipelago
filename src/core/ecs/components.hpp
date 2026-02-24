@@ -62,6 +62,8 @@ struct Proximity {
 // Assigned by the proximity system when the enemy is within its threshold (defined by Proximity)
 struct Nearby {};
 
+struct Nearest {};
+
 // Stucture to store collision information
 struct Collision {
     // Note, the first object is stored in the ECS container.entities
