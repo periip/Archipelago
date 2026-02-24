@@ -9,3 +9,4 @@
 #include "time_system.hpp"
 #include "tween_system.hpp"
 #include "world_system.hpp"
+#include "notification_system.hpp"

@@ -172,6 +172,9 @@ void PlayerControlSystem::handle_interact() {
         // Remove the picked up entity
         registry.remove_all_components_of(nearest_entity.value());
         can_pickup = false;
+
+        const auto test_notification = Entity();
+        registry.notifications.emplace(test_notification, "ADA", "ADA");
     }
 }
 

@@ -30,6 +30,7 @@ public:
     ComponentContainer<Tween> tweens;
     ComponentContainer<Inventory> inventories;
     ComponentContainer<AABB> aabbs;
+    ComponentContainer<Notification> notifications;
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -54,6 +55,7 @@ public:
         registry_list.push_back(&tweens);
         registry_list.push_back(&inventories);
         registry_list.push_back(&aabbs);
+        registry_list.push_back(&notifications);
     }
 
     void clear_all_components() {

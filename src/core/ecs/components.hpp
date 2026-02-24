@@ -8,6 +8,7 @@
 #include "render/layers.hpp"
 #include "render/texture.hpp"
 #include "tween/easing_functions.hpp"
+#include "core/common.hpp"
 
 using glm::vec2;
 using glm::vec3;
@@ -169,6 +170,19 @@ struct Sprite {
     int max_frame;     // maximum frame for that channel of animation
     glm::vec2 anchor;  // where the texture is anchored to the position of the entity
     Texture texture;
+};
+
+struct Notification {
+    std::string title;
+    std::string text;
+    float display_duration; // duration of notification staying opaque
+    float fade_duration;  // duration of notification fading
+
+    Notification(std::string a_title, std::string a_text):
+        title(a_title),
+        text(a_text),
+        display_duration(NOTIFICATION_OPAQUE_DURATION),
+        fade_duration(NOTIFICATION_FADE_DURATION) {}
 };
 
 enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
