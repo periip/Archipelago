@@ -300,7 +300,7 @@ Uint8 SoundEngine::to_volume_byte(const float normalized_0_to_1) const {
 
 int SoundEngine::denormalize(const float normalized_0_to_1, const int max) const {
     const float clamped = std::clamp(normalized_0_to_1, 0.f, 1.f);
-    return std::lround(clamped * max);
+    return std::lround(clamped * static_cast<float>(max));
 }
 
 bool SoundEngine::reset_channel_spatialization(const int channel) {
