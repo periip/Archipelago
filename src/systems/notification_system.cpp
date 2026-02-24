@@ -8,7 +8,7 @@ void NotificationSystem::initialize(int a_priority) {
     GameSystem::initialize(a_priority, LoggerCategory::Render);
 }
 
-bool static compare_notifications(Entity a, Entity b) {
+bool NotificationSystem::compare_notifications(Entity a, Entity b) {
     return a < b;
 }
 
@@ -37,15 +37,15 @@ void NotificationSystem::step(float dt) {
     });
 }
 
-void static center_vertical(float space_height, float content_height) {
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (space_height - content_height) / 2);
-}
-
-void static reset_cursor_y() {
+void NotificationSystem::reset_cursor_y() {
     ImGui::SetCursorPosY(0);
 }
 
-void static center_horizontal(float width) {
+void NotificationSystem::center_vertical(float space_height, float content_height) {
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (space_height - content_height) / 2);
+}
+
+void NotificationSystem::center_horizontal(float width) {
     const float avail_x = ImGui::GetContentRegionAvail().x;
     ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (avail_x - width) / 2);
 }
