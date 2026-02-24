@@ -6,15 +6,13 @@
 #include "core/glad.hpp"
 #include "core/image.hpp"
 #include "glm/ext/vector_float2.hpp"
-#include "render/sprite_atlas_object.hpp"
 
 using namespace glm;
 
 class Texture {
-    vec2 size;
-
+    vec2 size;  // Size in world
     vec2 position;
-    vec2 tex_size;  // Subspace size
+    vec2 tex_size;
 
     GLuint glid;
     // TODO(Blake): Add some information to know the subspace of the image
@@ -24,15 +22,10 @@ public:
     Texture() : size(0, 0), position(0.f, 0.f), tex_size(1.f, 1.f), glid(-1) {}
 
     Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t,
-            vec2 pos = vec2(0.f, 0.f), vec2 ts = vec2(0.f, 0.f)) :
+            vec2 pos = vec2(0.f, 0.f)) :
         size(a_size),
-        position(pos) {
-        // treat 0.f,0.f as fail fallback
-        if (ts == vec2(0.f,0.f)) {
-            tex_size = a_size;
-        } else {
-            tex_size = ts;
-        }
+        position(pos),
+        tex_size(image.get_size()) {
         glGenTextures(1, &glid);
         glBindTexture(GL_TEXTURE_2D, glid);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -47,6 +40,14 @@ public:
 
     void set_id(GLuint nid) {
         glid = nid;
+    }
+
+    void set_size(vec2 a_size) {
+        size = a_size;
+    }
+
+    void set_tex_size(vec2 a_tex_size) {
+        tex_size = a_tex_size;
     }
 
     GLuint get_id() const {

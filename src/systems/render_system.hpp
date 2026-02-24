@@ -85,6 +85,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
      *
      */
     void gl_load_all_shaders();
+
+    void gl_load_texture();
     /**
      * @brief Loads all textures to OpenGL.
      *
@@ -322,5 +324,5 @@ public:
      * @return GLuint The returned textured map ID
      */
     GLuint pre_render_map(const Texture& map);
-    vec2 get_default_size(float aspect_ratio);
+    vec2 get_world_size(vec2 curr_size, float image_aspect_ratio);
 };

@@ -3,6 +3,8 @@
 #include "render/common.hpp"
 #include "systems/render_system.hpp"
 
+void RenderSystem::gl_load_texture() {}
+
 void RenderSystem::gl_load_all_textures() {
     // For now we assume that all textures are in separate files
     // Later we have to handle spritesheets
@@ -47,7 +49,7 @@ void RenderSystem::gl_load_all_textures() {
             // from GIMP Difference: the (0, 0) position are different (OpenGL: bottom left, GIMP: top left)
 
             // Default size based on config or aspect ratio if only one dimension is provided};
-            vec2 size = get_default_size(image_aspect_ratio);
+            auto size = get_world_size(vec2(-1.f), image_aspect_ratio);
             auto min_filter = default_min_filter;
             auto mag_filter = default_mag_filter;
             auto wrap_s = default_wrap_s;
@@ -63,26 +65,31 @@ void RenderSystem::gl_load_all_textures() {
                 wrap_t = sprite_config.get_optional<int>("wrapT").value_or(wrap_t);
 
                 auto is_atlas = sprite_config.get_optional<bool>("atlas");
+                // We can ignore the size for now
+                auto texture =
+                    Texture(image, vec2(-1.f), min_filter, mag_filter, wrap_s, wrap_t);  // Creates OpenGL texture
+                gl_has_errors();
                 if (is_atlas.has_value()) {
-                    auto sprite_array = sprite_config.get_optional<std::vector<SpriteAtlasObject>>("sprites");
-                    // for (auto sprite : sprite_array) {
-                    //     auto Texture(sprite.name, )
-                    // }
+                    auto sprite_array = sprite_config.get<std::vector<SpriteAtlasObject>>("sprites");
+                    for (const auto& sprite_atlas_object : sprite_array) {
+                        const float sub_image_aspect_ratio =
+                            sprite_atlas_object.image_size.x / sprite_atlas_object.image_size.y;
+                        texture.set_size(get_world_size(sprite_atlas_object.size, sub_image_aspect_ratio));
+                        texture.set_tex_size(sprite_atlas_object.image_size);
+
+                        const std::string sprite_name = texture_key + "/" + sprite_atlas_object.name;
+                        textures[sprite_name] = texture;
+                        logger.debug("Successfully added sprite '%s' from %s with size %s", sprite_atlas_object.name,
+                                     entry.path().string(), to_string(texture.get_size()));
+                    }
+                    logger.debug("Successfully loaded texture %s with %d sprite(s)", entry.path().string(),
+                                 sprite_array.size());
                 } else {
                     // Calculate default texture size
                     auto sprite_size_x = sprite_config.get_optional<float>("size", "x");
                     auto sprite_size_y = sprite_config.get_optional<float>("size", "y");
-                    if (sprite_size_x.has_value() && sprite_size_y.has_value()) {
-                        size = {sprite_size_x.value(), sprite_size_y.value()};
-                    } else if (sprite_size_x.has_value()) {
-                        size = {sprite_size_x.value(), sprite_size_x.value() / image_aspect_ratio};
-                    } else if (sprite_size_y.has_value()) {
-                        size = {sprite_size_y.value() * image_aspect_ratio, sprite_size_y.value()};
-                    }
-
-                    auto texture =
-                        Texture(image, size, min_filter, mag_filter, wrap_s, wrap_t);  // Creates OpenGL texture
-                    gl_has_errors();
+                    texture.set_size(get_world_size(vec2(sprite_size_x.value_or(-1.f), sprite_size_y.value_or(-1.f)),
+                                                    image_aspect_ratio));
 
                     textures[texture_key] = texture;  // Stores in map
                     logger.debug("Successfully loaded texture %s with size %s", entry.path().string(),

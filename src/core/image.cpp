@@ -32,8 +32,7 @@ Image::~Image() {
     if (ptr != nullptr) {
         stbi_image_free(ptr);
     } else {
-        logger.warn("Image data is already null when destructing image with path " +
-                    file_path);
+        logger.warn("Image data is already null when destructing image with path " + file_path);
     }
 }
 
@@ -57,4 +56,8 @@ int Image::get_width() {
 
 int Image::get_height() {
     return height;
+}
+
+vec2 Image::get_size() {
+    return {width, height};
 }
