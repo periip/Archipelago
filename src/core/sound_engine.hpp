@@ -48,16 +48,56 @@ class SoundEngine final : public Singleton<SoundEngine> {
 public:
     ~SoundEngine() override;
 
+    /**
+     * Initializes SDL, SDL_mix, and all sound files needed for the engine.
+     * @return true if the initialization was successful
+     */
     bool initialize();
+
+    /**
+     * Cleans up SDL, SDL_mix, and unloads sound files from memory
+     */
     void shutdown();
 
-    bool load_sound_assets();
-
+    /**
+     * Plays a sound effect
+     * @param effect The SoundEffect to play
+     * @param loops The number of times to loop it (0 by default)
+     * @param channel The channel to play in (finds an open channel by default)
+     * @return true if the sound played
+     */
     bool play_sound(SoundEffect effect, int loops = 0, int channel = -1);
+
+    /**
+     * Plays a sound effect that is panned
+     * @param effect The SoundEffect to play
+     * @param pan The left right pan of the audio (-1.f is pure left, 1.f is pure right)
+     * @param loops The number of times to loop it (0 by default)
+     * @param channel The channel to play in (finds an open channel by default)
+     * @return true if the sound played
+     */
     bool play_sound_panned(SoundEffect effect, float pan, int loops = 0, int channel = -1);
+
+    /**
+     * Plays a sound effect positionally relative to the player
+     * @param effect The SoundEffect to play
+     * @param world_position The position of the sound in the world
+     * @param max_distance The maximum distance where the sound is audible
+     * @param loops The number of times to loop it (0 by default)
+     * @param channel The channel to play in (finds an open channel by default)
+     * @return true if the sound played
+     */
     bool play_sound_positional(SoundEffect effect, const vec2& world_position, float max_distance = 600.f,
                                int loops = 0, int channel = -1);
+
+    /**
+     * Plays music
+     * @param track The MusicTrack to play
+     * @param loops The number of times to loop it (loops forever by default)
+     * @return true if the music played
+     */
     bool play_music(MusicTrack track, int loops = -1);
+
     void stop_music() const;
     void stop_all_sounds() const;
     void pause_music() const;
@@ -70,6 +110,8 @@ public:
 private:
     SoundEngine() = default;
     static int clamp_volume(int volume);
+
+    bool load_sound_assets();
 
     bool load_music(MusicTrack track);
     bool load_sound_effect(SoundEffect effect);
