@@ -43,6 +43,8 @@ int main() {
     auto sound_engine = SoundEngine::get_instance();
     sound_engine->initialize();
     sound_engine->play_music(MusicTrack::LEGACY);
+    sound_engine->play_sound_panned(SoundEffect::HIT_1, -1.f);
+    sound_engine->play_sound_panned(SoundEffect::HIT_2, 1.f);
 
     logger.info("All systems initialized, entering main loop");
 
