@@ -1,9 +1,11 @@
 #pragma once
 
 #include <glm/mat4x4.hpp>
+#include <set>
 
 #include "core/ecs/components.hpp"
 #include "ecs/entity.hpp"
+#include "ecs/item_definitions.hpp"
 #include "logger.hpp"
 
 using glm::mat4;
@@ -19,6 +21,11 @@ public:
     Entity entity();
 
     void initialize();
+
+    // a set that stores the player's has seen items (unique item)
+    std::set<ItemType> has_seen;
+    // a set that stores the player's available recipes (unique recipe)
+    std::set<ItemType> available_recipe;
 
     /**
      * Getters for player components, these are not cached as they can change

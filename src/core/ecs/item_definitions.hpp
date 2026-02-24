@@ -8,8 +8,9 @@
 
 constexpr size_t MAX_STACK = 64;
 
+// !!!DO NOT CHANGE THIS ORDER!!!
 enum ItemType {
-    TWIG,
+    TWIG, // FIRST_ITEM
     PEBBLE,
     LOG,
     SEASHELL,
@@ -30,8 +31,13 @@ enum ItemType {
     MAX_ITEMS
 };
 
+constexpr ItemType FIRST_ITEM = TWIG; // ensure that TWIG is the first item
+static_assert(FIRST_ITEM == 0);
+
+// ItemType operator++(const ItemType rhs) { return static_cast<ItemType>(rhs+1); }
+
 // The item required and the quantity required
-typedef std::pair<ItemType, int> CraftingEntry;
+typedef std::pair<ItemType, int> CraftingEntry; 
 
 // An item is something that can go inside the players inventory
 struct ItemDefinition {
