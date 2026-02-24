@@ -57,13 +57,13 @@ void RenderSystem::render_sprite(const Texture& texture, const Transform& transf
     // 4. Bind texture to shader
     bind_texture(program, "sampleTexture", texture.get_id(), 0);
 
-    float axislength = texture.get_tex_size().x / texture.get_img_size().x;
+    /*float axislength = texture.get_tex_size().x / texture.get_img_size().x;
     float origin = texture.get_img_loc().x / texture.get_img_size().x;
 
     float axislengthy = texture.get_tex_size().y / texture.get_img_size().y;
     float originy = texture.get_img_loc().y / texture.get_img_size().y;
 
-    vec2 nTex = vec2(origin + axislength, originy + axislengthy);
+    vec2 nTex = vec2(origin + axislength, originy + axislengthy);*/
 
     // temporary math test
     /*std::vector<SpriteVertex> vbo_copy = (sprite_vbo);*/
