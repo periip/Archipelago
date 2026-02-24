@@ -8,6 +8,7 @@
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
 #include "core/player.hpp"
+#include "core/sound_engine.hpp"
 #include "render/sprite_handler.hpp"
 #include "render_system.hpp"
 
@@ -169,6 +170,8 @@ void PlayerControlSystem::handle_interact() {
         // Handle rest of the logic
         const auto& item = item_definitions[type];
         logger.info("Player picked up item: %.*s", static_cast<int>(item.clean_name.size()), item.clean_name.data());
+        SoundEngine::get_instance()->play_sound_positional(SoundEffect::HIT_2,
+                                                           registry.transforms.get(nearest_entity.value()).position);
         // Remove the picked up entity
         registry.remove_all_components_of(nearest_entity.value());
         can_pickup = false;
