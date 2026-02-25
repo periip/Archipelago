@@ -168,7 +168,7 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
         // iterate through every item
         bool visited = true;
         for (int i = 0; i < MAX_ITEMS; i++) {
-            ItemType item = static_cast<ItemType>(i);
+            auto item = static_cast<ItemType>(i);
             if (item_definitions[item].recipe.empty() ||
                 available_recipe.count(item)) {  // this is not a tool OR this is already in available recipe
                 continue;
