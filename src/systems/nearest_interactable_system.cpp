@@ -83,7 +83,7 @@ void NearestInteractableSystem::step([[maybe_unused]] float dt) {
     // omitted anchor translation because we assume objects will not have anchor translation
     rs_inverse = glm::inverse(rs_inverse);
 
-    mat4 button_matrix = rs_inverse * m;
+    const mat4 button_matrix = rs_inverse * m;
 
     // Insert the correct transform
     Transform button_transform_in_item = to_transform(button_matrix);

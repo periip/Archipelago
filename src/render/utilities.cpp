@@ -42,8 +42,12 @@ Transform to_transform(const glm::mat4& model) {
     glm::vec3 translation;
     glm::vec3 skew;
     glm::vec4 perspective;
-    glm::decompose(model, scale, rotation, translation, skew, perspective);
-    float z_rad = std::atan2(2.f * (rotation.w * rotation.z + rotation.x * rotation.y),
-                             1.f - 2.f * (rotation.y * rotation.y + rotation.z * rotation.z));
-    return {vec2(translation.x, translation.y), glm::degrees(z_rad), vec2(scale.x, scale.y)};
+    const bool verdict = glm::decompose(model, scale, rotation, translation, skew, perspective);
+    if (verdict) {
+        const float z_rad = std::atan2(2.f * (rotation.w * rotation.z + rotation.x * rotation.y),
+                                       1.f - 2.f * (rotation.y * rotation.y + rotation.z * rotation.z));
+        return {vec2(translation.x, translation.y), glm::degrees(z_rad), vec2(scale.x, scale.y)};
+    }
+    logger.fatal("Cannot decompose the matrix into transform, quitting");
+    assert(false);
 }
