@@ -74,12 +74,12 @@ void RenderSystem::gl_load_all_textures() {
                     for (const auto& sprite_atlas_object : sprite_array) {
                         const float sub_image_aspect_ratio =
                             sprite_atlas_object.image_size.x / sprite_atlas_object.image_size.y;
-                        texture.set_size(get_world_size(sprite_atlas_object.size, sub_image_aspect_ratio));
-                        texture.set_tex_size(sprite_atlas_object.image_size);
-                        texture.set_img_loc(sprite_atlas_object.position, image);
+                        const Texture subtexture(texture,
+                                                 get_world_size(sprite_atlas_object.size, sub_image_aspect_ratio),
+                                                 sprite_atlas_object.image_size, sprite_atlas_object.position);
 
                         const std::string sprite_name = texture_key + "/" + sprite_atlas_object.name;
-                        textures[sprite_name] = texture;
+                        textures[sprite_name] = subtexture;
                         logger.debug("Successfully added sprite '%s' from %s with size %s", sprite_atlas_object.name,
                                      entry.path().string(), to_string(texture.get_size()));
                     }
@@ -108,4 +108,20 @@ void RenderSystem::gl_load_all_textures() {
     }
 
     logger.info("Loaded %d texture(s) from %s", textures.size(), texture_root_path);
+}
+
+GLuint RenderSystem::create_texture_from_data(const unsigned char* data, int _width, int _height, GLenum format) {
+    unsigned int texture;
+    glGenTextures(1, &texture);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glTexImage2D(GL_TEXTURE_2D, 0, static_cast<GLint>(format), _width, _height, 0, static_cast<GLint>(format),
+                 GL_UNSIGNED_BYTE, data);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    gl_has_errors();
+    return texture;
 }

@@ -41,6 +41,10 @@ endif()
 # add the executable
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 target_include_directories(${PROJECT_NAME} PUBLIC src/)
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+    $<$<CONFIG:Debug>:ARCHI_DEBUG=1>
+    $<$<NOT:$<CONFIG:Debug>>:ARCHI_DEBUG=0>
+)
 
 # clang-tidy (portable)
 option(ENABLE_CLANG_TIDY "Run clang-tidy during build" OFF)
@@ -83,6 +87,9 @@ target_sources(${PROJECT_NAME} PRIVATE
     ext/imgui/imgui_impl_opengl3.cpp
 )
 
+# FreeType
+target_include_directories(${PROJECT_NAME} PUBLIC ext/freetype/include)
+
 # Find OpenGL
 find_package(OpenGL REQUIRED)
 
@@ -111,6 +118,7 @@ if(IS_OS_LINUX OR IS_OS_MAC)
 
     pkg_search_module(SDL2 REQUIRED sdl2)
     pkg_search_module(SDL2MIXER REQUIRED SDL2_mixer)
+    pkg_search_module(FREETYPE REQUIRED freetype2)
 
     # Link Frameworks on OSX
     if(IS_OS_MAC)
@@ -124,28 +132,35 @@ if(IS_OS_LINUX OR IS_OS_MAC)
         COMPILE_OPTIONS "-Wall;-Wextra"
     )
 
-    if(ENABLE_WERROR)
+    if(ENABLE_WERROR AND CMAKE_BUILD_TYPE STREQUAL "Debug")
         set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY COMPILE_OPTIONS "-Werror")
     endif()
 elseif(IS_OS_WINDOWS)
     # https://stackoverflow.com/questions/17126860/cmake-link-precompiled-library-depending-on-os-and-architecture
     set(GLFW_FOUND TRUE)
     set(SDL2_FOUND TRUE)
+    set(FREETYPE_FOUND TRUE)
 
     # include directories
     set(GLFW_INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/ext/glfw/include")
     set(SDL2_INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/ext/sdl/include/SDL")
+    set(FREETYPE_INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/ext/freetype/include")
 
     # library files
     set(GLFW_LIBRARIES "${CMAKE_CURRENT_SOURCE_DIR}/ext/glfw/lib/glfw3dll-x64.lib")
     set(SDL2_LIBRARIES "${CMAKE_CURRENT_SOURCE_DIR}/ext/sdl/lib/SDL2-x64.lib")
     set(SDL2MIXER_LIBRARIES "${CMAKE_CURRENT_SOURCE_DIR}/ext/sdl/lib/SDL2_mixer-x64.lib")
+    set(FREETYPE_LIBRARIES "${CMAKE_CURRENT_SOURCE_DIR}/ext/freetype/lib/freetype.lib")
+    set(ASAN_LIB "${CMAKE_CURRENT_SOURCE_DIR}/ext/asan/lib/clang_rt.asan_dynamic-x86_64.lib")
+    set(ASAN_LIB_DBG "${CMAKE_CURRENT_SOURCE_DIR}/ext/asan/lib/clang_rt.asan_dbg_dynamic-x86_64.lib")
 
     # matching DLLs
     set(GLFW_DLL "${CMAKE_CURRENT_SOURCE_DIR}/ext/glfw/lib/glfw3-x64.dll")
     set(SDL_DLL "${CMAKE_CURRENT_SOURCE_DIR}/ext/sdl/lib/SDL2-x64.dll")
     set(SDLMIXER_DLL "${CMAKE_CURRENT_SOURCE_DIR}/ext/sdl/lib/SDL2_mixer-x64.dll")
-
+    set(FREETYPE_DLL "${CMAKE_CURRENT_SOURCE_DIR}/ext/freetype/lib/freetype.dll")
+    set(ASAN_DLL "${CMAKE_CURRENT_SOURCE_DIR}/ext/asan/lib/clang_rt.asan_dynamic-x86_64.dll")
+    set(ASAN_DLL_DBG "${CMAKE_CURRENT_SOURCE_DIR}/ext/asan/lib/clang_rt.asan_dbg_dynamic-x86_64.dll")
 
     # copy DLLs to build folder and remove if necessary name
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
@@ -162,6 +177,21 @@ elseif(IS_OS_WINDOWS)
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${SDLMIXER_DLL}"
         "$<TARGET_FILE_DIR:${PROJECT_NAME}>/SDL2_mixer.dll")
+
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${FREETYPE_DLL}"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/freetype.dll")
+
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${ASAN_DLL}"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/clang_rt.asan_dynamic-x86_64.dll")
+
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${ASAN_DLL_DBG}"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/clang_rt.asan_dbg_dynamic-x86_64.dll")
 
     if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         # Copy MinGW runtime DLLs beside the exe to avoid missing libs errors.
@@ -189,7 +219,7 @@ elseif(IS_OS_WINDOWS)
     # increase warning level from default 3 to 4
     add_compile_options(/w4)
 
-    if(ENABLE_WERROR)
+    if(ENABLE_WERROR AND CMAKE_BUILD_TYPE STREQUAL "Debug")
         add_compile_options(/wx)
 
         # turn warning "not all control paths return a value" into an error
@@ -201,7 +231,7 @@ elseif(IS_OS_WINDOWS)
     # https://docs.microsoft.com/en-us/cpp/build/reference/eh-exception-handling-model?view=vs-2019
     add_compile_options(/EHsc)
 
-    if(ENABLE_WERROR)
+    if(ENABLE_WERROR AND CMAKE_BUILD_TYPE STREQUAL "Debug")
         # turn warning C4239 (non-standard extension that allows temporaries to be bound to
         # non-const references, yay microsoft) into an error
         add_compile_options(/we4239)
@@ -209,18 +239,19 @@ elseif(IS_OS_WINDOWS)
 endif()
 
 # if we can't find the include and lib, then report error and quit.
-if(NOT GLFW_FOUND OR NOT SDL2_FOUND)
+if(NOT GLFW_FOUND OR NOT SDL2_FOUND OR NOT FREETYPE_FOUND)
     if(NOT GLFW_FOUND)
         message(FATAL_ERROR "Can't find GLFW.")
-    else()
+    elseif(NOT SDL2_FOUND)
         message(FATAL_ERROR "Can't find SDL.")
+    else()
+        message(FATAL_ERROR "Can't find FREETYPE.")
     endif()
 endif()
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${GLFW_INCLUDE_DIRS})
-target_include_directories(${PROJECT_NAME} PUBLIC ${SDL2_INCLUDE_DIRS})
 
-target_link_libraries(${PROJECT_NAME} PUBLIC ${GLFW_LIBRARIES} ${SDL2_LIBRARIES} ${SDL2MIXER_LIBRARIES} glm::glm)
+target_link_libraries(${PROJECT_NAME} PUBLIC ${GLFW_LIBRARIES} ${SDL2_LIBRARIES} ${SDL2MIXER_LIBRARIES} ${FREETYPE_LIBRARIES} glm::glm ${ASAN_LIB} ${ASAN_LIB_DBG})
 
 # needed to add this for Linux
 if(IS_OS_LINUX)
@@ -257,6 +288,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND EXTRA_DEBUG_INFO MATCHES "ON")
         target_link_options(${PROJECT_NAME} PRIVATE -fsanitize=address,undefined)
     elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
         set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY
+
             # COMPILE_OPTIONS "/fsanitize=address /Zi /D_DEBUG /DDEBUG"
             COMPILE_OPTIONS "/fsanitize=address;/Zi;/D_DEBUG;/DDEBUG"
         )

@@ -7,4 +7,14 @@ if ! command -v git-clang-format >/dev/null 2>&1; then
   exit 1
 fi
 
-git clang-format --staged --style=file
+# Get staged C++ files excluding ext/
+FILES=$(git diff --cached --name-only --diff-filter=ACM | \
+  grep -E '\.(c|cc|cpp|cxx|h|hpp)$' | \
+  grep -v '^ext/' || true)
+
+# Exit if nothing to format
+[ -n "$FILES" ] || exit 0
+
+# Format staged files
+git clang-format --style=file -- $FILES
+

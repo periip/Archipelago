@@ -6,10 +6,6 @@ in vec2 vTexCoord;
 uniform sampler2D sampleTexture;
 uniform vec4 spriteColor;
 
-uniform vec2 imageSize;
-uniform vec2 subspacePosition;
-uniform vec2 textureSize;
-
 void main()
 {
     vec4 textureColor = texture(sampleTexture, vTexCoord);

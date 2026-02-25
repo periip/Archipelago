@@ -47,3 +47,7 @@ inline std::string shader_path(const std::string& name) {
 inline std::string texture_path(const std::string& name) {
     return std::string(PROJECT_SOURCE_DIR) + "assets/textures/" + name;
 }
+
+inline std::string font_path(const std::string& name) {
+    return std::string(PROJECT_SOURCE_DIR) + "assets/fonts/" + name;
+}
