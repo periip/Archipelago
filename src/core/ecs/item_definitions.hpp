@@ -32,7 +32,7 @@ enum ItemType {
 
 
 // The item required and the quantity required
-typedef std::pair<ItemType, int> CraftingEntry; 
+typedef std::pair<ItemType, int> CraftingEntry;
 
 // An item is something that can go inside the players inventory
 struct ItemDefinition {
