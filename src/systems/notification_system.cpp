@@ -12,10 +12,9 @@ bool NotificationSystem::compare_notifications(Entity a, Entity b) {
     return a < b;
 }
 
-// really hacky right now
 void NotificationSystem::step(float dt) {
     int active_notifications = 0;
-    registry.notifications.sort(compare_notifications);
+    registry.notifications.sort(compare_notifications);  // enforce order in case of insertions
     registry.notifications.for_each([&](const Entity& entity, Notification& notification) {
         // Update durations
         if (active_notifications == MAX_ACTIVE_NOTIFICATIONS) {
@@ -32,7 +31,7 @@ void NotificationSystem::step(float dt) {
         if (notification.fade_duration <= 0) {
             active_notifications--;
             registry.remove_all_components_of(entity);
-            registry.notifications.sort(compare_notifications);
+            registry.notifications.sort(compare_notifications);  // enforce order after removals
         }
     });
 }
@@ -41,11 +40,11 @@ void NotificationSystem::reset_cursor_y() {
     ImGui::SetCursorPosY(0);
 }
 
-void NotificationSystem::center_vertical(float space_height, float content_height) {
+void NotificationSystem::center_relative_vertical(float space_height, float content_height) {
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (space_height - content_height) / 2);
 }
 
-void NotificationSystem::center_horizontal(float width) {
+void NotificationSystem::center_remaining_horizontal(float width) {
     const float avail_x = ImGui::GetContentRegionAvail().x;
     ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (avail_x - width) / 2);
 }
@@ -65,6 +64,7 @@ void NotificationSystem::draw_notifications() {
             return;
         }
 
+        // Set up window
         const float transparency =
             notification.display_duration < 0 ? notification.fade_duration / NOTIFICATION_FADE_DURATION : 1;
         ImGui::SetNextWindowPos(ImVec2(0, static_cast<float>(height) - notification_height * static_cast<float>(index)),
@@ -72,27 +72,25 @@ void NotificationSystem::draw_notifications() {
         ImGui::SetNextWindowSize(ImVec2(notification_width, static_cast<float>(notification_height)), ImGuiCond_Always);
         ImGui::SetNextWindowBgAlpha(transparency);
         ImGui::Begin("Notification" + index, nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs);
-        const Texture& texture = renderer->query_texture(notification.texture_name);
         const ImVec4 transparent_color = ImVec4(1, 1, 1, transparency);
+
+        // Draw image
+        const Texture& texture = renderer->query_texture(notification.texture_name);
         reset_cursor_y();
-
-        center_vertical(ImGui::GetContentRegionAvail().y, image_height);  // establishes the cursor Y
-
+        center_relative_vertical(ImGui::GetContentRegionAvail().y, image_height);
         ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(50, image_height), ImVec2(0, 1), ImVec2(1, 0),
                      transparent_color, ImVec4(0, 0, 0, 0));
         ImGui::SameLine();  // imgui returns to the same cursorY after sameline
 
+        // Draw text
         ImGui::PushStyleColor(ImGuiCol_Text, transparent_color);
         const ImVec2 text_size = ImGui::CalcTextSize(notification.text.c_str());
-
-        // center text inside the row
-        center_vertical(image_height, text_size.y);
-        center_horizontal(text_size.x);
+        center_relative_vertical(image_height, text_size.y);
+        center_remaining_horizontal(text_size.x);
         ImGui::Text(notification.text.c_str());
+        ImGui::PopStyleColor();
 
-        ImGui::PopStyleColor();  // clear color
         ImGui::End();
-
         index--;
     });
 }

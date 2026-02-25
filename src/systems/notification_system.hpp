@@ -8,18 +8,38 @@
 #include "systems/game_system.hpp"
 
 /**
- * @brief Tween system which animates basic changes of attributes.
- * Note: any tweening is just an animation. There is no physical change to the
- * world.
+ * @brief Notification system that renders item pickups
  */
 class NotificationSystem : public GameSystem<NotificationSystem> {
     friend class Singleton<NotificationSystem>;
     const int MAX_ACTIVE_NOTIFICATIONS = 5;
 
+    /**
+     * @brief compares entities to sort from low to high
+     *
+     * @param a first entity to compare
+     * @param b second entity to compare
+     */
     static bool compare_notifications(Entity a, Entity b);
+
+    // TODO: Perry - refactor methods to a imgui helper in a different PR
+    /**
+     * @brief Resets cursor position back to top of content area
+     */
     void reset_cursor_y();
-    void center_vertical(float space_height, float content_height);
-    void center_horizontal(float width);
+
+    /**
+     * @brief Centers content_height relatively within space_height
+     *
+     * @param space_height Height of the container
+     * @param content_height Height of the content
+     */
+    void center_relative_vertical(float space_height, float content_height);
+
+    /**
+     * @brief Centers content within remaining space
+     */
+    void center_remaining_horizontal(float width);
 
 public:
     using GameSystem<NotificationSystem>::initialize;
@@ -30,6 +50,10 @@ public:
      */
     void initialize(int a_priority);
     void step(float dt) override;
+
+    /**
+     * @brief used by user_interface to render any notifications
+     */
     void draw_notifications();
 
     std::string get_system_name() override;

@@ -173,8 +173,8 @@ void PlayerControlSystem::handle_interact() {
         registry.remove_all_components_of(nearest_entity.value());
         can_pickup = false;
 
-        const auto test_notification = Entity();
-        registry.notifications.emplace(test_notification, std::string(item.clean_name));
+        const auto entity = Entity();
+        registry.notifications.emplace(entity, std::string(item.clean_name));
     }
 }
 
