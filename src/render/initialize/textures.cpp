@@ -44,10 +44,6 @@ void RenderSystem::gl_load_all_textures() {
             // Attempt to load a config file if there's any
             auto config_file = texture_path(texture_key + ".json");
 
-            // TODO(Blake): Handle cases when it is being marked as an atlas
-            // Note that the image is loaded with flip to be compatible with OpenGL, but the coordinates are extracted
-            // from GIMP Difference: the (0, 0) position are different (OpenGL: bottom left, GIMP: top left)
-
             // Default size based on config or aspect ratio if only one dimension is provided};
             auto size = get_world_size(vec2(-1.f), image_aspect_ratio);
             auto min_filter = default_min_filter;
