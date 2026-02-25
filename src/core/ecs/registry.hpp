@@ -1,4 +1,5 @@
 #pragma once
+#include <stack>
 #include <vector>
 
 #include "components.hpp"
@@ -84,6 +85,27 @@ public:
 
     void remove_all_components_of(Entity e) {
         logger.info("Removing all components for entity %d...", e.id());
+        if (transforms.has(e)) {
+            // Required recursive cleaning
+            std::stack<std::pair<Entity, Transform&>> stk;
+            stk.emplace(e, transforms.get(e));
+            while (!stk.empty()) {
+                auto [entity, transform] = stk.top();
+                if (transform.children.empty()) {
+                    for (ContainerInterface* reg : registry_list) {
+                        reg->remove(entity);
+                    }
+                    stk.pop();
+                } else {
+                    auto next = transform.children.back();
+                    stk.emplace(next, transforms.get(next));
+                    transform.children.pop_back();
+                }
+            }
+            return;
+        }
+
+        // No transform case: just simply remove them...
         for (ContainerInterface* reg : registry_list) {
             reg->remove(e);
         }
