@@ -29,6 +29,7 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     creature.attack_radius = def.attack_radius;
     creature.state = CreatureState::WANDERING;
     creature.wander_cooldown = WANDER_COOLDOWN;
+    // sets the direction facing
     creature.facing_right = true;
     creature.ani_state = AnimationState::IDLE;
 
