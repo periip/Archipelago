@@ -11,6 +11,10 @@
 #include "systems/player_control_system.hpp"
 #include "systems/render_system.hpp"
 
+#include "core/map.hpp"
+#include "core/randomizer.hpp"
+#include "systems/creatures/creatures_system.hpp"
+
 inline float WANDER_COOLDOWN = 1000.0f;
 inline float WANDER_DIST = 1000.0f;
 inline float SPAWN_COOLDOWN = 1000.f;
@@ -39,7 +43,7 @@ private:
     static Logger logger;
     float spawn_countdown = SPAWN_COOLDOWN;
 
-    void ai_system();
+    void ai_system(float elapsed_ms);
     void movement_system(float elapsed_ms);
     void attack_system();
     void spawn_system(float elapsed_ms);

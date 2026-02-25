@@ -5,7 +5,6 @@
 #include "core/format.hpp"
 #include "entity.hpp"
 #include "item_definitions.hpp"
-#include "creature_definitions.hpp"
 #include "render/layers.hpp"
 #include "render/texture.hpp"
 #include "tween/easing_functions.hpp"
@@ -22,7 +21,25 @@ struct Tile {
     vec3 color;
 };
 
-enum class CreatureState { IDLE, WANDERING, ATTACKING, CHASING };
+enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING };
+
+enum class AnimationState {
+    // Shared
+    IDLE,
+    WALK,
+
+    // bunny
+    TURN,
+
+    // chicken
+    IDLE_LEFT,
+    IDLE_RIGHT,
+    EATING_LEFT,
+    EATING_RIGHT,
+    RUN_RIGHT
+};
+
+enum class CreatureType;
 
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
@@ -34,6 +51,8 @@ struct Creature {
     float attack_radius = 1.0f;
     float wander_cooldown = 0.0f;
     CreatureState state = CreatureState::IDLE;
+    AnimationState ani_state = AnimationState::IDLE;
+    bool facing_right = true;
 };
 
 // used for Entities that cause damage

@@ -8,8 +8,8 @@ void CreatureSystem::initialize() {
 }
 
 void CreatureSystem::step(float elapsed_ms) {
-    ai_system();
-    movement_system(elapsed_ms);
+    ai_system(elapsed_ms);
+    //movement_system(elapsed_ms);
     attack_system();
     spawn_system(elapsed_ms);
 }

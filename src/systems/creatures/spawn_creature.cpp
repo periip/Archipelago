@@ -13,7 +13,6 @@ void CreatureSystem::spawn_system(float elapsed_ms) {
     spawn_creature_of_type(type);
 }
 
-// TODO: refactor this to be more data driven and less hardcoded, maybe with a spawn table or something
 void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     const CreatureDefinition& def = creature_definitions[type];
     logger.info("Spawning: " + std::string(def.name));
@@ -22,13 +21,15 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     Creature& creature = registry.creatures.emplace(entity);
 
     creature.type = type;
-    
-    registry.healths.emplace(entity, Health{def.health});
-
     creature.speed = static_cast<float>(def.speed);
+    creature.detection_radius = def.detection_radius;
+    creature.attack_radius = def.attack_radius;
     creature.state = CreatureState::WANDERING;
     creature.wander_cooldown = WANDER_COOLDOWN;
-
+    creature.facing_right = true;
+    creature.ani_state = AnimationState::IDLE;
+    
+    registry.healths.emplace(entity, Health{def.health});
 
     const vec2 spawn_point = Map::get_instance()->get_random_valid_position();
     auto& motion = registry.motions.emplace(entity);
