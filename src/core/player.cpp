@@ -189,9 +189,6 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
     }
 
     auto& inventory = g_player.inventory();
-    if (inventory.used_stacks >= inventory.max_stacks) {
-        return false;
-    }
 
     const ItemDefinition& item = item_definitions[type];
     auto& inventory_items = inventory.items;
@@ -203,7 +200,7 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
             return true;
         }
     } else {
-        if (inventory.used_stacks < inventory.max_stacks) {  // ...this is always true tho
+        if (inventory.used_stacks < inventory.max_stacks) {
             if (amount <= item.max_stack) {
                 // Add this item to the players inventory
                 inventory_items[type] = amount;
