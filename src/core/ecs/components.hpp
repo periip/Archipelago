@@ -190,8 +190,8 @@ struct Sprite {
 // TODO: Perry - will expand to different types of notifications once needed
 // Right now just supporting basic item pick ups
 struct Notification {
-    std::string texture_name;
     std::string text;
+    std::string texture_name;
     float display_duration;  // duration of notification staying opaque
     float fade_duration;     // duration of notification fading
 

@@ -53,8 +53,9 @@ void NotificationSystem::draw_notifications() {
     RenderSystem* renderer = RenderSystem::get_instance();
 
     const int height = renderer->get_window_height();
-    const float notification_height = 80;
+    const float notification_height = 50;
     const float notification_width = 240;
+    const float initial_transparency = 0.7f;
     const float image_height = 50;
     const float image_width = 50;
 
@@ -66,28 +67,31 @@ void NotificationSystem::draw_notifications() {
 
         // Set up window
         const float transparency =
-            notification.display_duration < 0 ? notification.fade_duration / NOTIFICATION_FADE_DURATION : 1;
+            (notification.display_duration < 0 ? notification.fade_duration / NOTIFICATION_FADE_DURATION : 1) *
+            initial_transparency;
         ImGui::SetNextWindowPos(ImVec2(0, static_cast<float>(height) - notification_height * static_cast<float>(index)),
                                 ImGuiCond_Always);
         ImGui::SetNextWindowSize(ImVec2(notification_width, static_cast<float>(notification_height)), ImGuiCond_Always);
         ImGui::SetNextWindowBgAlpha(transparency);
-        ImGui::Begin("Notification" + index, nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs);
+        ImGui::Begin(("Notification" + std::to_string(index)).c_str(), nullptr,
+                     ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs);
         const ImVec4 transparent_color = ImVec4(1, 1, 1, transparency);
 
         // Draw image
         const Texture& texture = renderer->query_texture(notification.texture_name);
         reset_cursor_y();
         center_relative_vertical(ImGui::GetContentRegionAvail().y, image_height);
-        ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(50, image_height), ImVec2(0, 1), ImVec2(1, 0),
-                     transparent_color, ImVec4(0, 0, 0, 0));
+        ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(image_width, image_height), ImVec2(0, 1),
+                     ImVec2(1, 0), transparent_color, ImVec4(0, 0, 0, 0));
         ImGui::SameLine();  // imgui returns to the same cursorY after sameline
 
         // Draw text
+        reset_cursor_y();
         ImGui::PushStyleColor(ImGuiCol_Text, transparent_color);
         const ImVec2 text_size = ImGui::CalcTextSize(notification.text.c_str());
-        center_relative_vertical(image_height, text_size.y);
+        center_relative_vertical(notification_height, text_size.y);
         center_remaining_horizontal(text_size.x);
-        ImGui::Text(notification.text.c_str());
+        ImGui::Text("%s", notification.text.c_str());
         ImGui::PopStyleColor();
 
         ImGui::End();

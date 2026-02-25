@@ -48,7 +48,7 @@ public:
      * @brief Initialize the Render System with a config (default loads
      * configs/tween.json).
      */
-    void initialize(int a_priority);
+    void initialize(int a_priority) override;
     void step(float dt) override;
 
     /**
