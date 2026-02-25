@@ -10,6 +10,18 @@ void PhysicsSystem::initialize(const int a_priority) {
     GameSystem::initialize(a_priority);
 }
 
+void PhysicsSystem::relocate_mesh_point(MeshPoint& mp, vec2 scale, vec2 origin) {
+    mp.world_pos = origin + vec2(mp.local_pos.x * scale.x / 2.2, mp.local_pos.y * scale.y / 2.f);
+}
+
+void PhysicsSystem::update_mesh(TriangleMesh& tm, Transform& t) {
+    for (Triangle& trig : tm.trigs) {
+        for (MeshPoint& mp : trig.points) {
+            relocate_mesh_point(mp, t.scale, t.position);
+        }
+    }
+}
+
 void PhysicsSystem::step(const float dt) {
     const float step_seconds = dt / 1000.f;
 
@@ -55,6 +67,11 @@ void PhysicsSystem::step(const float dt) {
         }
         if (has_aabb && check_collisions(entity, transform.position)) {
             transform.position.y -= dy;
+        }
+
+        if (registry.trigmeshes.has(entity)) {
+            TriangleMesh& tm = registry.trigmeshes.get(entity);
+            update_mesh(tm, transform);
         }
     });
 }

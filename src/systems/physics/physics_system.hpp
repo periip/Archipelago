@@ -34,6 +34,10 @@ public:
      */
     static bool check_collisions(Entity entity, const vec2& position);
 
+    // projects all points of a and b to a line
+    // and then returns whther or not any overlap
+    static bool project_to_line(std::vector<vec2> points_a, std::vector<vec2> points_b, vec2 line);
+
     // returns true if there cannot be a line drawn between two given point clouds
     // please make sure points are ordered such that every point is neighbored to the point before and after it in the
     // list (and that first and last points are neighbors)
@@ -58,12 +62,11 @@ public:
      */
     static AABB get_world_aabb(AABB aabb, const vec2& position);
 
-    // scales a meshpoint
-    void scale_mesh_point(MeshPoint& mp, vec2 scale, vec2 origin);
-
-    // translates a meshpoint
-    void translate_mesh_point(MeshPoint& mp, vec2 translate);
+    // updates a meshpoint's location based on scale and origin of shape
+    // DOES NOT SUPPORT ROTATION
+    void relocate_mesh_point(MeshPoint& mp, vec2 scale, vec2 origin);
 
     // updates a mesh to be in sync with transform of entity
+    // DOES NOT SUPPORT ROTATION
     void update_mesh(TriangleMesh& tm, Transform& t);
 };

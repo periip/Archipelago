@@ -8,6 +8,7 @@
 #include "core/randomizer.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
+#include "systems/physics/physics_system.hpp"
 
 void DemoSystem::initialize(const int a_priority) {
     spawn();
@@ -44,8 +45,33 @@ void DemoSystem::spawn() {
         const auto tree = Entity();
         registry.interactables.emplace(tree, std::vector<ItemType>{WOODEN_AXE});
         registry.items.insert(tree, {LOG});
-        registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(1.f));
-        registry.aabbs.emplace(tree);
+        Transform& tree_t = registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(2.5f));
+        AABB& b = registry.aabbs.emplace(tree);
+        b.top_left = vec2(-2.5f, 2.5f);
+        b.top_right = vec2(2.5f, 2.5f);
+        b.bottom_left = vec2(-2.5f, -2.5f);
+        b.bottom_right = vec2(2.5f, -2.5f);
+
+        // REVIEWS: COMMENT/UNCOMMENT THIS TO COMPARE WITH AND WITHOUT TRIANGLEMESH ENABLED FOR TREE
+        // test of triangles
+        MeshPoint top_center = {vec2(0.f, 2.f)};
+        MeshPoint bottom_center = {vec2(0.f, -2.f)};
+        MeshPoint left_center = {vec2(-2.f, 0.f)};
+        MeshPoint right_center = {vec2(2.f, 0.f)};
+        Triangle t_1 = {{top_center, left_center, right_center}};
+        Triangle t_2 = {{bottom_center, left_center, right_center}};
+        TriangleMesh tm = {{t_1, t_2}};
+        TriangleMesh& tree_tm = registry.trigmeshes.insert(tree, tm);
+        PhysicsSystem::get_instance()->update_mesh(tree_tm, tree_t);
+
+        /*logger.info("Tree origin at @%f,%f", tree_t.position.x, tree_t.position.y);
+        for (Triangle& trig : tree_tm.trigs) {
+            for (MeshPoint& mp : trig.points) {
+                logger.info("LocalPos @%f,%f", mp.local_pos.x, mp.local_pos.y);
+                logger.info("WorldPos @%f,%f", mp.world_pos.x, mp.world_pos.y);
+            }
+        }*/
+
         registry.proximities.insert(tree, {5.f});
         registry.sprites.insert(tree, SpriteHandler::create_sprite("tree", LayerType::OBJECTS));
     }
