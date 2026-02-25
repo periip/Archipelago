@@ -20,7 +20,7 @@ void NearestInteractableSystem::initialize(int a_priority) {
 void NearestInteractableSystem::step([[maybe_unused]] float dt) {
     float closest_distance = std::numeric_limits<float>::max();
     Entity nearest_entity(0);
-    registry.nearbys.for_each([&closest_distance, &nearest_entity](Entity& entity, [[maybe_unused]] const auto& _) {
+    registry.nearbys.for_each([&closest_distance, &nearest_entity](Entity& entity, const auto&) {
         if (registry.interactables.has(entity)) {
             const Interactable& interactable = registry.interactables.get(entity);
             bool ok = true;
@@ -47,7 +47,7 @@ void NearestInteractableSystem::step([[maybe_unused]] float dt) {
     // For now, I just assume that nearest item will contain a UI component which indicates that it can be picked up
     // with button E Therefore, I just use a silly method of clearing and re-adding the button E sprite each time, which
     // is very inextensible
-    registry.nearests.for_each([](const Entity& entity, [[maybe_unused]] const auto& _) {
+    registry.nearests.for_each([](const Entity& entity, const auto&) {
         auto& transform = registry.transforms.get(entity);
         for (const auto& child : transform.children) {
             registry.remove_all_components_of(child);
