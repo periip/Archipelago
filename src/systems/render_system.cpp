@@ -139,7 +139,6 @@ void RenderSystem::render_sprite(const Sprite& sprite, const Transform& transfor
     bind_uniform(program, "projectionMatrix", projection_matrix);
     bind_uniform(program, "sampleTextureSize", sprite.texture.get_size());
     bind_uniform(program, "spriteColor", color);
-    bind_uniform(program, "anchor", sprite.anchor);
 
     // 6. Draw
     glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
