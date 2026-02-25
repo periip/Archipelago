@@ -38,6 +38,7 @@ void CraftingWindow::draw_recipes() {
     ImGui::Separator();
     int id = 0;
     bool any_craftable = false;
+
     for (const Recipe& recipe : recipes) {
         if (!g_player.can_craft(recipe.type)) {
             continue;
@@ -59,8 +60,8 @@ void CraftingWindow::draw_recipes() {
     ImGui::TextUnformatted("Missing Resources");
     ImGui::Separator();
     bool any_missing = false;
-    for (const Recipe& recipe : recipes) {
-        if (g_player.can_craft(recipe.type)) {
+    for (const Recipe& recipe : recipes) {  // hide the recipe that the player has not unlocked yet
+        if (g_player.can_craft(recipe.type) || !g_player.available_recipe.count(recipe.type)) {
             continue;
         }
         if (any_missing) {
