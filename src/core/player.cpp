@@ -162,18 +162,16 @@ bool GlobalPlayer::remove_items(const ItemType type, const int amount) const {
 
 bool GlobalPlayer::add_items(ItemType type, int amount) {
     // add this item to the has_seen set for the crafting flow no matter the player can or cannot pick it up
-    if (!has_seen.count(type)) {  // the player has not seen it
+    if (!has_seen.count(type)) {
         has_seen.emplace(type);
         // check if we need to update available recipe after finding this item
-        // iterate through every item
         bool visited = true;
         for (int i = 0; i < MAX_ITEMS; i++) {
             auto item = static_cast<ItemType>(i);
-            if (item_definitions[item].recipe.empty() ||
-                available_recipe.count(item)) {  // this is not a tool OR this is already in available recipe
+            if (item_definitions[item].recipe.empty() || available_recipe.count(item)) {
                 continue;
             }
-            // loop through tools
+
             for (auto& entry : item_definitions[item].recipe) {
                 // check if the all the item in that recipe has seen by the player
                 if (!has_seen.count(entry.first)) {
@@ -181,7 +179,6 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
                     break;
                 }
             }
-            // if yes, then we add this recipe into available recipe
             if (visited) {
                 available_recipe.emplace(item);
             }
