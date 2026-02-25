@@ -41,7 +41,7 @@ void CraftingWindow::draw_recipes() {
 
     // hide the recipe that the player has not unlocked yet
     for (const Recipe& recipe : recipes) {
-        if (!g_player.can_craft(recipe.type) || !g_player.available_recipe.count(recipe.type)) {
+        if (!g_player.can_craft(recipe.type)) {
             continue;
         }
         if (any_craftable) {
