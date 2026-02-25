@@ -54,13 +54,13 @@ void DemoSystem::spawn() {
 
         // REVIEWS: COMMENT/UNCOMMENT THIS TO COMPARE WITH AND WITHOUT TRIANGLEMESH ENABLED FOR TREE
         // test of triangles
-        MeshPoint top_center = {vec2(0.f, 2.f)};
-        MeshPoint bottom_center = {vec2(0.f, -2.f)};
-        MeshPoint left_center = {vec2(-2.f, 0.f)};
-        MeshPoint right_center = {vec2(2.f, 0.f)};
-        Triangle t_1 = {{top_center, left_center, right_center}};
-        Triangle t_2 = {{bottom_center, left_center, right_center}};
-        TriangleMesh tm = {{t_1, t_2}};
+        const MeshPoint top_center = {vec2(0.f, 2.f)};
+        const MeshPoint bottom_center = {vec2(0.f, -2.f)};
+        const MeshPoint left_center = {vec2(-2.f, 0.f)};
+        const MeshPoint right_center = {vec2(2.f, 0.f)};
+        const Triangle t_1 = {{top_center, left_center, right_center}};
+        const Triangle t_2 = {{bottom_center, left_center, right_center}};
+        const TriangleMesh tm = {{t_1, t_2}};
         TriangleMesh& tree_tm = registry.trigmeshes.insert(tree, tm);
         PhysicsSystem::get_instance()->update_mesh(tree_tm, tree_t);
 
