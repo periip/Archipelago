@@ -4,6 +4,7 @@
 
 // Debugging
 void RenderSystem::gl_has_errors() {
+#ifdef ARCHI_DEBUG
     GLenum error = glGetError();
 
     if (error == GL_NO_ERROR) {
@@ -37,6 +38,7 @@ void RenderSystem::gl_has_errors() {
         error = glGetError();
     }
     assert(false);
+#endif
 }
 
 // Template code from A1
@@ -47,6 +49,7 @@ void RenderSystem::gl_initialize() {
 
     logger.info("Making OpenGL window context...");
     glfwMakeContextCurrent(window);  // all OpenGL calls apply to this window
+    glfwSwapInterval(0);             // Disable vsync (must be called after context is current)
     logger.info("Made OpenGL window context");
 
     logger.info("Initializing glad...");
