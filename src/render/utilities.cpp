@@ -1,13 +1,19 @@
 #include "utilities.hpp"
 
 #include <glm/gtx/matrix_decompose.hpp>
+#include <iostream>
 
 #include "core/common.hpp"
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
+#include "core/logger.hpp"
+
+namespace {
+Logger logger("ModelMatrix", LoggerCategory::Render);
+}
 
 // Used by shaders to transform vertices
-glm::mat4 to_model_matrix(const Transform& transform, reference_optional<const Sprite> sprite) {
+glm::mat4 to_model_matrix(const Transform& transform, reference_optional<const Sprite> sprite, int debug) {
     glm::mat4 model(1.f);
     // The reason of using reference optional is to provide the possibility of having a transform without a sprite
     model = glm::translate(model, glm::vec3(transform.position, -transform.position.y));
@@ -17,10 +23,16 @@ glm::mat4 to_model_matrix(const Transform& transform, reference_optional<const S
         model = glm::scale(model, glm::vec3(sprite->get().texture.get_size(), 1.f));
         model = glm::translate(model, glm::vec3(-sprite->get().anchor, 0.f));
     }
-    return !transform.parent ? model
-                             : to_model_matrix(registry.transforms.get(transform.parent),
-                                               registry.sprites.get_const_optional(transform.parent)) *
-                                   model;
+
+    if (debug) {
+        logger.debug("Model matrix at level %d: %s", debug, std::string(to_transform(model)));
+    }
+
+    return !transform.parent
+               ? model
+               : to_model_matrix(registry.transforms.get(transform.parent),
+                                 registry.sprites.get_const_optional(transform.parent), sign(debug) * (debug + 1)) *
+                     model;
 }
 
 Transform to_transform(const glm::mat4& model) {
@@ -31,9 +43,7 @@ Transform to_transform(const glm::mat4& model) {
     glm::vec3 skew;
     glm::vec4 perspective;
     glm::decompose(model, scale, rotation, translation, skew, perspective);
-    rotation = glm::conjugate(rotation);
-    return {vec2(translation.x, translation.y),
-            std::atan2(2.f * (rotation.w * rotation.x + rotation.y * rotation.z),
-                       1.f - 2 * (rotation.x * rotation.x + rotation.y * rotation.y)),
-            vec2(scale.x, scale.y)};
+    float z_rad = std::atan2(2.f * (rotation.w * rotation.z + rotation.x * rotation.y),
+                             1.f - 2.f * (rotation.y * rotation.y + rotation.z * rotation.z));
+    return {vec2(translation.x, translation.y), glm::degrees(z_rad), vec2(scale.x, scale.y)};
 }
