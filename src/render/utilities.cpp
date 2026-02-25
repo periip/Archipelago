@@ -2,15 +2,25 @@
 
 #include <glm/gtx/matrix_decompose.hpp>
 
+#include "core/common.hpp"
+#include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 
 // Used by shaders to transform vertices
-glm::mat4 to_model_matrix(const Transform& transform) {
+glm::mat4 to_model_matrix(const Transform& transform, reference_optional<const Sprite> sprite) {
     glm::mat4 model(1.f);
+    // The reason of using reference optional is to provide the possibility of having a transform without a sprite
     model = glm::translate(model, glm::vec3(transform.position, -transform.position.y));
     model = glm::rotate(model, glm::radians(transform.rotation), glm::vec3(0.f, 0.f, 1.f));
     model = glm::scale(model, glm::vec3(transform.scale, 1.f));
-    return !transform.parent ? model : to_model_matrix(registry.transforms.get(transform.parent)) * model;
+    if (sprite.has_value()) {
+        model = glm::scale(model, glm::vec3(sprite->get().texture.get_size(), 1.f));
+        model = glm::translate(model, glm::vec3(-sprite->get().anchor, 0.f));
+    }
+    return !transform.parent ? model
+                             : to_model_matrix(registry.transforms.get(transform.parent),
+                                               registry.sprites.get_const_optional(transform.parent)) *
+                                   model;
 }
 
 Transform to_transform(const glm::mat4& model) {
