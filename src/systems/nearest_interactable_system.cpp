@@ -28,8 +28,8 @@ void NearestInteractableSystem::step([[maybe_unused]] float dt) {
                 ok &= g_player.inventory().items.count(req);
             }
             if (ok) {
-                auto& item_transform = registry.transforms.get(entity);
-                float curr_distance = glm::length2(item_transform.position - g_player.transform().position);
+                const auto& item_transform = registry.transforms.get(entity);
+                const float curr_distance = glm::length2(item_transform.position - g_player.transform().position);
                 if (curr_distance < closest_distance) {
                     closest_distance = curr_distance;
                     nearest_entity = entity;
