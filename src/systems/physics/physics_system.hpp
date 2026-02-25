@@ -34,6 +34,17 @@ public:
      */
     static bool check_collisions(Entity entity, const vec2& position);
 
+    // returns true if there cannot be a line drawn between two given point clouds
+    // please make sure points are ordered such that every point is neighbored to the point before and after it in the
+    // list (and that first and last points are neighbors)
+    static bool separate_axis_theorem_check(std::vector<vec2> points_a, std::vector<vec2> points_b);
+
+    // variant for box-trig collisions
+    static bool check_collisions_trig(TriangleMesh& t, AABB& b);
+
+    // variant for trig-trig collisions
+    static bool check_collisions_trig(TriangleMesh& t_1, TriangleMesh& t_2);
+
     /**
      * Checks if the two passed AABBs collide with each other
      */
@@ -46,4 +57,13 @@ public:
      * position
      */
     static AABB get_world_aabb(AABB aabb, const vec2& position);
+
+    // scales a meshpoint
+    void scale_mesh_point(MeshPoint& mp, vec2 scale, vec2 origin);
+
+    // translates a meshpoint
+    void translate_mesh_point(MeshPoint& mp, vec2 translate);
+
+    // updates a mesh to be in sync with transform of entity
+    void update_mesh(TriangleMesh& tm, Transform& t);
 };

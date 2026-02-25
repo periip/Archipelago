@@ -127,6 +127,26 @@ struct AABB {
     vec2 bottom_right = {1.f, -1.f};
 };
 
+struct MeshPoint {
+    vec2 local_pos;
+    vec2 world_pos;
+
+    MeshPoint(vec2 lp = vec2(0.f), vec2 wp = vec2(0.f)) : local_pos(lp), world_pos(wp) {}
+};
+
+// please keep the meshpoint to size of exactly 3
+struct Triangle {
+    std::vector<MeshPoint> points;
+
+    Triangle(std::vector<MeshPoint> p = {{}, {}, {}}) : points(p) {}
+};
+
+struct TriangleMesh {
+    std::vector<Triangle> trigs;
+
+    TriangleMesh(std::vector<Triangle> t = {}) : trigs(t) {}
+};
+
 // Keyframe struct which stores how basic attributes should be interpolated to
 struct Keyframe {
     float time;

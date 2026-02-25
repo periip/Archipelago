@@ -56,3 +56,7 @@ bool PhysicsSystem::check_collisions(Entity entity, const vec2& position) {
     // We only allow one collision per step on a given entity.
     return did_collide;
 }
+
+bool PhysicsSystem::separate_axis_theorem_check(std::vector<vec2> points_a, std::vector<vec2> points_b) {
+    return false;
+}
