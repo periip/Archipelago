@@ -29,9 +29,12 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     creature.state = CreatureState::WANDERING;
     creature.wander_cooldown = WANDER_COOLDOWN;
 
+
     const vec2 spawn_point = Map::get_instance()->get_random_valid_position();
     auto& motion = registry.motions.emplace(entity);
     auto& transform = registry.transforms.emplace(entity);
+
+    creature.target_position = spawn_point;
 
     transform.rotation = 0.f;
     motion.velocity = {0.f, 0.f};

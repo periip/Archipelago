@@ -31,6 +31,7 @@ public:
     void spawn_creature_of_type(CreatureType type);
 
     float remove_small_magnitudes(float num, float min_val);
+    vec2 pick_wander_target(const vec2& origin);
 
 private:
     CreatureSystem() = default;

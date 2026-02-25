@@ -30,11 +30,9 @@ struct Creature {
     vec2 target_position = {0, 0};
 
     float speed;
-
     float detection_radius;
     float attack_radius = 1.0f;
     float wander_cooldown = 0.0f;
-
     CreatureState state = CreatureState::IDLE;
 };
 

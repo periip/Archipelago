@@ -64,7 +64,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
 
     // Neutral
     c[CreatureType::GOOSE] =
-        CreatureDefinition{"Canada Goose",
+        CreatureDefinition{"Goose",
                            CreatureBehavior::NEUTRAL,
                            5,
                            1,
