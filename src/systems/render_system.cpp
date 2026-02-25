@@ -1,7 +1,9 @@
 #include "systems/render_system.hpp"
 
+#include <functional>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <optional>
 
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
@@ -11,6 +13,7 @@
 #include "json/common.hpp"
 #include "render/common.hpp"
 #include "render/layers.hpp"
+#include "render/utilities.hpp"
 #include "systems/time_system.hpp"
 #include "systems/world_system.hpp"
 
@@ -108,15 +111,6 @@ void RenderSystem::calculate_performance_metrics(float dt) {
     one_percent_low = 1000.0f / one_percent_low;  // convert to fps
 }
 
-// Used by shaders to transform vertices
-mat4 RenderSystem::to_model_matrix(const Transform& transform) {
-    mat4 model = mat4(1.f);
-    model = translate(model, vec3(transform.position, -transform.position.y));
-    model = rotate(model, radians(transform.rotation), vec3(0.f, 0.f, 1.f));
-    model = scale(model, vec3(transform.scale, 1.f));
-    return !transform.parent ? model : to_model_matrix(registry.transforms.get(transform.parent)) * model;
-}
-
 // Render Single Sprite (Core Drawing Function):
 void RenderSystem::render_sprite(const Sprite& sprite, const Transform& transform, const mat4& view_matrix,
                                  const mat4& projection_matrix, const vec4& color) {
@@ -138,7 +132,8 @@ void RenderSystem::render_sprite(const Sprite& sprite, const Transform& transfor
     bind_texture(program, "sampleTexture", sprite.texture.get_id(), 0);
 
     // 5. Bind uniforms (specifically modelMatrix) to shader
-    auto model_matrix = to_model_matrix(transform);
+    auto model_matrix =
+        to_model_matrix(transform, std::make_optional<std::reference_wrapper<const Sprite>>(std::cref(sprite)));
     bind_uniform(program, "modelMatrix", model_matrix);
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);

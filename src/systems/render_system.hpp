@@ -150,14 +150,6 @@ class RenderSystem : public GameSystem<RenderSystem> {
     void gl_create_layer_buffers();
 
     /**
-     * @brief Convert a Transform struct to model matrix
-     *
-     * @param transform
-     * @return mat4
-     */
-    mat4 to_model_matrix(const Transform& transform);
-
-    /**
      * @brief Creates a texture from font buffer data
      *
      * @param texture

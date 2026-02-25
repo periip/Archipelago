@@ -111,7 +111,7 @@ struct Transform {
     }
 
     operator std::string() const {
-        return format("[Transform[position=(%.2f, %.2f), rotation=%.2f, scale=(%.2f, %.2f)]]", position.x, position.y,
+        return format("[Transform[position=(%.2f, %.2f), rotation=%.4f, scale=(%.4f, %.4f)]]", position.x, position.y,
                       rotation, scale.x, scale.y);
     };
 };
