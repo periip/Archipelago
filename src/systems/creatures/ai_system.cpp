@@ -7,7 +7,7 @@ void CreatureSystem::ai_system() {
         Creature& creature = registry.creatures.get(e);
         const Transform& transform = registry.transforms.get(e);
 
-        const CreatureDefinition& def = creature_definitions[creature_type_cast(creature.type)];
+        const CreatureDefinition& def = creature_definitions[creature.type];
         const float dist = glm::length(transform.position - player_pos);
 
         switch (def.behavior) {

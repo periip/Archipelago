@@ -15,7 +15,7 @@ void CreatureSystem::spawn_system(float elapsed_ms) {
 
 // TODO: refactor this to be more data driven and less hardcoded, maybe with a spawn table or something
 void CreatureSystem::spawn_creature_of_type(CreatureType type) {
-    const CreatureDefinition& def = creature_definitions[creature_type_cast(type)];
+    const CreatureDefinition& def = creature_definitions[type];
     logger.info("Spawning: " + std::string(def.name));
 
     auto entity = Entity();
@@ -29,21 +29,6 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     creature.state = CreatureState::WANDERING;
     creature.wander_cooldown = WANDER_COOLDOWN;
 
-    switch (def.behavior) {
-        case CreatureBehavior::HOSTILE:
-            creature.detection_radius = 300.f;
-            creature.attack_radius = 40.f;
-            break;
-        case CreatureBehavior::NEUTRAL:
-            creature.detection_radius = 150.f;
-            creature.attack_radius = 40.f;
-            break;
-        case CreatureBehavior::PASSIVE:
-            creature.detection_radius = 0.f;
-            creature.attack_radius = 0.f;
-            break;
-    }
-
     const vec2 spawn_point = Map::get_instance()->get_random_valid_position();
     auto& motion = registry.motions.emplace(entity);
     auto& transform = registry.transforms.emplace(entity);
@@ -54,7 +39,6 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     logger.info("At: (" + std::to_string(spawn_point.x) + ", " + std::to_string(spawn_point.y) + ")");
 
     registry.sprites.emplace(entity, SpriteHandler::create_sprite(std::string(def.name), LayerType::OBJECTS));
-    // registry.sprites.emplace(entity, RenderSystem::get_instance()->query_texture(std::string(def.name)));
     registry.aabbs.emplace(entity);
 
     // Only hostile/neutral creatures register as deadly
