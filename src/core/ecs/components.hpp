@@ -134,9 +134,8 @@ struct MeshPoint {
     MeshPoint(vec2 lp = vec2(0.f), vec2 wp = vec2(0.f)) : local_pos(lp), world_pos(wp) {}
 };
 
-// please keep the meshpoint to size of exactly 3
 struct Triangle {
-    std::vector<MeshPoint> points;
+    std::array<MeshPoint, 3> points;
 
     Triangle(std::vector<MeshPoint> p = {{}, {}, {}}) : points(p) {}
 };
