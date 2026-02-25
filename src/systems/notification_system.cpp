@@ -59,7 +59,7 @@ void NotificationSystem::draw_notifications() {
     const float image_width = 50;
 
     int index = min(static_cast<int>(registry.notifications.size()), MAX_ACTIVE_NOTIFICATIONS);
-    registry.notifications.for_each([&](const Entity& /*entity*/, Notification& notification) {
+    for (auto& notification : registry.notifications.components) {
         if (index == 0) {
             return;
         }
@@ -92,9 +92,14 @@ void NotificationSystem::draw_notifications() {
 
         ImGui::End();
         index--;
-    });
+    }
 }
 
 std::string NotificationSystem::get_system_name() {
     return "NotificationSystem";
+}
+
+void NotificationSystem::create_notification(std::string text) {
+    auto notification_entity = Entity();
+    registry.notifications.emplace(notification_entity, text);
 }

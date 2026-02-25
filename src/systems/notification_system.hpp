@@ -57,4 +57,9 @@ public:
     void draw_notifications();
 
     std::string get_system_name() override;
+
+    /**
+     * @brief Creates notification with text
+     */
+    static void create_notification(std::string text);
 };

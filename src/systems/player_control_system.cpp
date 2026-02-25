@@ -9,6 +9,7 @@
 #include "core/event.hpp"
 #include "core/player.hpp"
 #include "core/sound_engine.hpp"
+#include "notification_system.hpp"
 #include "render/sprite_handler.hpp"
 #include "render_system.hpp"
 
@@ -176,8 +177,7 @@ void PlayerControlSystem::handle_interact() {
         registry.remove_all_components_of(nearest_entity.value());
         can_pickup = false;
 
-        const auto entity = Entity();
-        registry.notifications.emplace(entity, std::string(item.clean_name));
+        NotificationSystem::create_notification(std::string(item.clean_name));
     }
 }
 

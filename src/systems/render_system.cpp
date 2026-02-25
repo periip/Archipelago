@@ -1,5 +1,6 @@
 #include "systems/render_system.hpp"
 
+#include <algorithm>
 #include <cctype>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
@@ -282,12 +283,11 @@ GLFWwindow* RenderSystem::get_window() {
 }
 
 std::string RenderSystem::to_lower_case(const std::string& word) {
-    std::string lower;
-    for (const char c : word) {
-        lower += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    }
+    std::string result = word;
 
-    return lower;
+    std::transform(result.begin(), result.end(), result.begin(), [](unsigned char c) { return std::tolower(c); });
+
+    return result;
 }
 
 Texture& RenderSystem::query_texture(const std::string& sprite_name) {
