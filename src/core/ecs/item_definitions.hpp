@@ -30,7 +30,6 @@ enum ItemType {
     MAX_ITEMS
 };
 
-
 // The item required and the quantity required
 typedef std::pair<ItemType, int> CraftingEntry;
 
