@@ -61,5 +61,5 @@ public:
     /**
      * @brief Creates notification with text
      */
-    static void create_notification(std::string text);
+    static void create_notification(const std::string& text);
 };

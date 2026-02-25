@@ -52,7 +52,7 @@ void NotificationSystem::center_remaining_horizontal(float width) {
 void NotificationSystem::draw_notifications() {
     RenderSystem* renderer = RenderSystem::get_instance();
 
-    int height = renderer->get_window_height();
+    const int height = renderer->get_window_height();
     const float notification_height = 80;
     const float notification_width = 240;
     const float image_height = 50;
@@ -99,7 +99,7 @@ std::string NotificationSystem::get_system_name() {
     return "NotificationSystem";
 }
 
-void NotificationSystem::create_notification(std::string text) {
+void NotificationSystem::create_notification(const std::string& text) {
     auto notification_entity = Entity();
     registry.notifications.emplace(notification_entity, text);
 }
