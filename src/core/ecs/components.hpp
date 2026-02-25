@@ -137,7 +137,7 @@ struct MeshPoint {
 struct Triangle {
     std::array<MeshPoint, 3> points;
 
-    Triangle(std::vector<MeshPoint> p = {{}, {}, {}}) : points(p) {}
+    Triangle(std::array<MeshPoint, 3> p = {}) : points(p) {}
 };
 
 struct TriangleMesh {
