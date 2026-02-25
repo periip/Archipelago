@@ -89,10 +89,7 @@ struct Transform {
     Transform* parent;
     std::vector<Entity> children;
 
-    // temporary-put-here-for-now
-    vec2 sprite_grid_pos;
-
-    Transform(vec2 a_position = vec2(0.f), float a_rotation = 0.f, vec2 a_scale = vec2(1.f), vec2 sgp = vec2(0, 0)) :
+    Transform(vec2 a_position = vec2(0.f), float a_rotation = 0.f, vec2 a_scale = vec2(1.f)) :
         position(a_position),
         rotation(a_rotation),
         scale(a_scale),
