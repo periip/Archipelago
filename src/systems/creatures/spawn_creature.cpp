@@ -37,12 +37,13 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
 
     auto& transform = registry.transforms.emplace(entity, spawn_point, 0.f);
     auto& motion = registry.motions.emplace(entity);
-    motion.velocity = {0, 0};
+    registry.healths.emplace(entity, Health{def.health});
+
     logger.info("Spawning at: (%s)", glm::to_string(spawn_point));
 
     // Minimalistic health bar
     auto health_bar_entity = Entity();
-    registry.transforms.emplace(health_bar_entity, health_bar_entity, vec2(0.f, 2.f), 0.f, vec2(0.25f), &transform);
+    registry.transforms.emplace(health_bar_entity, spawn_point + vec2(0.f, 2.f), 0.f, vec2(0.25f));
     registry.sprites.insert(health_bar_entity, SpriteHandler::create_sprite("rectangle", LayerType::OBJECTS_HUD));
 
     // all of these are placeholder values, in M2 will hvae multiple
@@ -67,6 +68,7 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
 
         // Creatures have one hp
         registry.healths.insert(entity, {1});
+        registry.deadlys.emplace(entity, Deadly{def.damage});
 
         SoundEngine::get_instance()->play_sound_positional(SoundEffect::HIT_1, spawn_point);
     }

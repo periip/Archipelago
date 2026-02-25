@@ -31,10 +31,7 @@ public:
 
     void initialize();
     void step(float elapsed_ms);
-
     void spawn_creature_of_type(CreatureType type);
-
-    float remove_small_magnitudes(float num, float min_val);
     vec2 pick_wander_target(const vec2& origin);
 
 private:
@@ -44,7 +41,6 @@ private:
     float spawn_countdown = SPAWN_COOLDOWN;
 
     void ai_system(float elapsed_ms);
-    void movement_system(float elapsed_ms);
     void attack_system();
     void spawn_system(float elapsed_ms);
 };

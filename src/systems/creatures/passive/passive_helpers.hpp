@@ -48,3 +48,13 @@ inline bool tick_wander(Creature& creature, const Transform& transform, float el
     }
     return false;
 }
+
+inline float remove_small_magnitudes(float num, float min_val) {
+    if (num > -min_val && num < min_val) {
+        if (num >= 0.0f) {
+            return min_val;
+        }
+        return -min_val;
+    }
+    return num;
+};
