@@ -1,3 +1,4 @@
+#include "core/sound_engine.hpp"
 #include "creatures_system.hpp"
 #include "render/sprite_handler.hpp"
 
@@ -20,10 +21,15 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
 
         const vec2 spawn_point = Map::get_instance()->get_random_valid_position();
 
-        registry.transforms.emplace(entity, spawn_point, 0.f);
+        auto& transform = registry.transforms.emplace(entity, spawn_point, 0.f);
         auto& motion = registry.motions.emplace(entity);
         motion.velocity = {0, 0};
         logger.info("Spawning at: (%s)", glm::to_string(spawn_point));
+
+        // Minimalistic health bar
+        auto health_bar_entity = Entity();
+        registry.transforms.emplace(health_bar_entity, health_bar_entity, vec2(0.f, 2.f), 0.f, vec2(0.25f), &transform);
+        registry.sprites.insert(health_bar_entity, SpriteHandler::create_sprite("rectangle", LayerType::OBJECTS_HUD));
 
         // all of these are placeholder values, in M2 will hvae multiple
         // creatures, will need to make a libaray of them
@@ -43,5 +49,7 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
 
         // Creatures have one hp
         registry.healths.insert(entity, {1});
+
+        SoundEngine::get_instance()->play_sound_positional(SoundEffect::HIT_1, spawn_point);
     }
 }

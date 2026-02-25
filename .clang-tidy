@@ -19,7 +19,8 @@ Checks: >
   -modernize-use-using,
   -modernize-avoid-c-arrays,
   -modernize-use-transparent-functors,
-  -readability-magic-numbers
+  -readability-magic-numbers,
+  -misc-no-recursion
 
 CheckOptions:
   readability-identifier-naming.VariableCase: lower_case
@@ -42,7 +43,6 @@ CheckOptions:
   readability-identifier-naming.EnumCase: UPPER_CASE
   readability-identifier-naming.EnumConstantCase: UPPER_CASE
 
-
-WarningsAsErrors: '*'
-HeaderFilterRegex: '^(src|include)/.*'
+WarningsAsErrors: "*"
+HeaderFilterRegex: "^(src|include)/.*"
 FormatStyle: file
