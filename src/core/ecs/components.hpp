@@ -5,6 +5,7 @@
 #include "core/format.hpp"
 #include "entity.hpp"
 #include "item_definitions.hpp"
+#include "creature_definitions.hpp"
 #include "render/layers.hpp"
 #include "render/texture.hpp"
 #include "tween/easing_functions.hpp"
@@ -25,7 +26,7 @@ enum class CreatureState { IDLE, WANDERING, ATTACKING, CHASING };
 
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
-    int type;
+    CreatureType type;
     vec2 target_position = {0, 0};
 
     float speed;
@@ -172,7 +173,6 @@ struct Sprite {
 };
 
 enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
-enum class CreatureTypes { BUNNIES, YETI, WOLFS, BAT, SLIME, BUTTERFLY };
 
 const std::vector<Tile> tile_list = {{(int)TileType::WATER, false, {0, 183, 239}},
                                      {(int)TileType::GRASS, true, {34, 177, 76}},

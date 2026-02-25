@@ -15,9 +15,6 @@ void CreatureSystem::attack_system() {
 
     for (Entity& e : registry.creatures.entities) {
         const Creature& creature = registry.creatures.get(e);
-
-        const CreatureDefinition& def = creature_definitions[creature_type_cast(creature.type)];
-
         const Transform& transform = registry.transforms.get(e);
         const float dist = length(transform.position - player_transform.position);
 
