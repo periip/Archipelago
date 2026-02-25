@@ -7,6 +7,8 @@
  * the player
  */
 class NearestInteractableSystem final : public GameSystem<NearestInteractableSystem> {
+    void clear_all_nearest();
+
 public:
     void initialize(int a_priority) override;
     void step(float dt) override;
