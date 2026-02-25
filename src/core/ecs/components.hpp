@@ -4,6 +4,7 @@
 
 #include "core/format.hpp"
 #include "entity.hpp"
+#include "functional"
 #include "item_definitions.hpp"
 #include "render/layers.hpp"
 #include "render/texture.hpp"
@@ -23,21 +24,7 @@ struct Tile {
 
 enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING };
 
-enum class AnimationState {
-    // Shared
-    IDLE,
-    WALK,
-
-    // bunny
-    TURN,
-
-    // chicken
-    IDLE_LEFT,
-    IDLE_RIGHT,
-    EATING_LEFT,
-    EATING_RIGHT,
-    RUN_RIGHT
-};
+enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK };
 
 enum class CreatureType;
 
@@ -205,6 +192,17 @@ struct Sprite {
 };
 
 enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
+
+struct AIContext {
+    Creature& creature;
+    const Transform& transform;
+    Motion& motion;
+    const glm::vec2& player_pos;
+    float dist_to_player;
+    float elapsed_ms;
+};
+
+using AIUpdate = std::function<void(AIContext&)>;
 
 const std::vector<Tile> tile_list = {{(int)TileType::WATER, false, {0, 183, 239}},
                                      {(int)TileType::GRASS, true, {34, 177, 76}},

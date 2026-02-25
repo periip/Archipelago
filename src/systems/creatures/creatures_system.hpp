@@ -8,16 +8,13 @@
 #include "core/player.hpp"
 #include "core/randomizer.hpp"
 #include "render/sprite_handler.hpp"
+#include "systems/creatures/creatures_system.hpp"
 #include "systems/player_control_system.hpp"
 #include "systems/render_system.hpp"
 
-#include "core/map.hpp"
-#include "core/randomizer.hpp"
-#include "systems/creatures/creatures_system.hpp"
-
-inline float WANDER_COOLDOWN = 1000.0f;
+inline float WANDER_COOLDOWN = 10000.0f;
 inline float WANDER_DIST = 1000.0f;
-inline float SPAWN_COOLDOWN = 1000.f;
+inline float SPAWN_COOLDOWN = 5000.f;
 inline float MIN_MOVEMENT = 150.0f;
 inline float SAFE_SCREEN_WIDTH = 900.f;
 inline float SAFE_SCREEN_HEIGHT = 600.f;
@@ -32,7 +29,6 @@ public:
     void initialize();
     void step(float elapsed_ms);
     void spawn_creature_of_type(CreatureType type);
-    vec2 pick_wander_target(const vec2& origin);
 
 private:
     CreatureSystem() = default;

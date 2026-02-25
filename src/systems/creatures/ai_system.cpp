@@ -4,8 +4,7 @@ void CreatureSystem::ai_system(float elapsed_ms) {
     const vec2& player_pos = g_player.transform().position;
 
     for (const Entity& e : registry.creatures.entities) {
-
-        if (!registry.transforms.has(e) || !registry.motions.has(e)){
+        if (!registry.transforms.has(e) || !registry.motions.has(e)) {
             logger.info("Creature entity %d missing motion or tranforms", e.id());
             continue;
         }
@@ -16,10 +15,12 @@ void CreatureSystem::ai_system(float elapsed_ms) {
 
         const CreatureDefinition& def = creature_definitions[creature.type];
 
-        if (def.ai_update == nullptr){
-            continue; // for creatures without ai yet
+        if (def.ai_update == nullptr) {
+            continue;  // for creatures without ai yet
         }
-        AIContext ctx{creature, transform, motion, player_pos, elapsed_ms};
+
+        const float dist_to_player = glm::length(transform.position - player_pos);
+        AIContext ctx{creature, transform, motion, player_pos, dist_to_player, elapsed_ms};
         def.ai_update(ctx);
     }
 }

@@ -1,7 +1,9 @@
 #pragma once
 
-#include "core/ecs/ai_context.hpp"
+#include "core/ecs/components.hpp"
 
-void bunny_ai_update(AIContext &ctx);
-void cow_ai_update(AIContext &ctx);
-void chicken_ai_update(AIContext &ctx);
+namespace PassiveAI {
+void bunny_ai_update(AIContext& ctx);
+void cow_ai_update(AIContext& ctx);
+void chicken_ai_update(AIContext& ctx);
+}

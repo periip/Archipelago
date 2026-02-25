@@ -4,16 +4,11 @@
 #include <string_view>
 #include <vector>
 
-#include "core/ecs/ai_context.hpp"
 #include "item_definitions.hpp"
+#include "systems/creatures/passive/passive_ai.hpp"
 
 enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, MAX_CREATURES };
 enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE };
-
-struct AIContext;
-void bunny_ai_update(AIContext& ctx);
-void cow_ai_update(AIContext& ctx);
-void chicken_ai_update(AIContext& ctx);
 
 struct DropEntry {
     ItemType item;
@@ -49,13 +44,25 @@ struct CreatureDefinitionTable {
     }
 };
 
+inline std::string creature_texture_path(CreatureBehavior behaviour, std::string name) {
+    switch (behaviour) {
+        case CreatureBehavior::PASSIVE:
+            return "assets/textures/creatures/passive" + name;
+        case CreatureBehavior::NEUTRAL:
+            return "assets/textures/creatures/neutral" + name;
+        case CreatureBehavior::HOSTILE:
+            return "assets/textures/creatures/hostile" + name;
+    }
+    return "";
+}
+
 inline const CreatureDefinitionTable creature_definitions = [] {
     CreatureDefinitionTable c{};
 
     // Passive
     c[CreatureType::BUNNY] =
         CreatureDefinition{"Bunny",
-                           "assets/textures/creatures/passive/bunny",
+                           creature_texture_path(CreatureBehavior::PASSIVE, "Bunny"),
                            CreatureBehavior::PASSIVE,
                            1,
                            0,
@@ -63,10 +70,10 @@ inline const CreatureDefinitionTable creature_definitions = [] {
                            0.0f,
                            0.0f,
                            {{ItemType::RABBIT_FOOT, 1, 1, 0.2f}, {ItemType::RABBIT_MEAT, 1, 1, 0.8f}},
-                           bunny_ai_update};
+                           PassiveAI::bunny_ai_update};
 
     c[CreatureType::COW] = CreatureDefinition{"Cow",
-                                              "assets/textures/creatures/passive/cow",
+                                              "floater_3",
                                               CreatureBehavior::PASSIVE,
                                               4,
                                               0,
@@ -74,10 +81,10 @@ inline const CreatureDefinitionTable creature_definitions = [] {
                                               0.0f,
                                               0.0f,
                                               {{ItemType::BEEF, 1, 2, 1.0f}, {ItemType::LEATHER, 0, 1, 0.7f}},
-                                              cow_ai_update};
+                                              PassiveAI::cow_ai_update};
 
     c[CreatureType::CHICKEN] = CreatureDefinition{"Chicken",
-                                                  "assets/textures/creatures/passive/chicken",
+                                                  creature_texture_path(CreatureBehavior::PASSIVE, "Chicken"),
                                                   CreatureBehavior::PASSIVE,
                                                   3,
                                                   0,
@@ -85,12 +92,12 @@ inline const CreatureDefinitionTable creature_definitions = [] {
                                                   0.0f,
                                                   0.0f,
                                                   {{ItemType::FEATHERS, 1, 3, 1.0f}, {ItemType::CHICKEN, 1, 1, 1.0f}},
-                                                  chicken_ai_update};
+                                                  PassiveAI::chicken_ai_update};
 
     // Neutral
     c[CreatureType::GOOSE] =
         CreatureDefinition{"Goose",
-                           "assets/textures/creatures/passive/goose",
+                           creature_texture_path(CreatureBehavior::NEUTRAL, "Goose"),
                            CreatureBehavior::NEUTRAL,
                            5,
                            1,
@@ -101,7 +108,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
                            nullptr};
 
     c[CreatureType::WOLF] = CreatureDefinition{"Wolf",
-                                               "assets/textures/creatures/passive/wolf",
+                                               creature_texture_path(CreatureBehavior::NEUTRAL, "Wolf"),
                                                CreatureBehavior::NEUTRAL,
                                                7,
                                                2,
@@ -112,12 +119,18 @@ inline const CreatureDefinitionTable creature_definitions = [] {
                                                nullptr};
 
     // Hostile
-    c[CreatureType::SLIME] = CreatureDefinition{
-        "Slime", "assets/textures/creatures/passive/slime", CreatureBehavior::HOSTILE, 2, 3, 2, 100.f,
-        30.f,    {{ItemType::SLIME_BALL, 1, 2, 1.0f}}};
+    c[CreatureType::SLIME] = CreatureDefinition{"Slime",
+                                                creature_texture_path(CreatureBehavior::HOSTILE, "Slime"),
+                                                CreatureBehavior::HOSTILE,
+                                                2,
+                                                3,
+                                                2,
+                                                100.f,
+                                                30.f,
+                                                {{ItemType::SLIME_BALL, 1, 2, 1.0f}}};
 
     c[CreatureType::SKELETON] = CreatureDefinition{"Skeleton",
-                                                   "assets/textures/creatures/passive/skeleton",
+                                                   creature_texture_path(CreatureBehavior::HOSTILE, "Skeleton"),
                                                    CreatureBehavior::HOSTILE,
                                                    5,
                                                    3,
@@ -128,7 +141,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
                                                    nullptr};
 
     c[CreatureType::MIMIC] = CreatureDefinition{"Mimic",
-                                                "assets/textures/creatures/passive/mimic",
+                                                creature_texture_path(CreatureBehavior::HOSTILE, "Mimic"),
                                                 CreatureBehavior::HOSTILE,
                                                 1,
                                                 0,

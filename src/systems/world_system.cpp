@@ -32,8 +32,6 @@ void WorldSystem::step(float dt) {
             system->step(dt);
         }
     }
-
-    world_time_system.step(dt);
 }
 
 void WorldSystem::register_system(BaseSystem* system) {
