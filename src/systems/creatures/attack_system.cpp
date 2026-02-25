@@ -13,14 +13,12 @@ void CreatureSystem::attack_system() {
 
     const Transform& player_transform = g_player.transform();
 
-    for (Entity& e : registry.creatures.entities) {
-        const Creature& creature = registry.creatures.get(e);
+    registry.creatures.for_each([&](Entity& e, const Creature& creature) {
         const Transform& transform = registry.transforms.get(e);
         const float dist = length(transform.position - player_transform.position);
-
         if (dist <= creature.attack_radius && creature.state == CreatureState::ATTACKING) {
             registry.remove_all_components_of(e);
             return;
         }
-    }
+    });
 }
