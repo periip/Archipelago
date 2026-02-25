@@ -86,7 +86,7 @@ public:
     void remove_all_components_of(Entity e) {
         logger.info("Removing all components for entity %d...", e.id());
         if (transforms.has(e)) {
-            // Required recursive cleaning
+            // Requires recursive cleaning
             std::stack<std::pair<Entity, Transform&>> stk;
             stk.emplace(e, transforms.get(e));
             while (!stk.empty()) {

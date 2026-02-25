@@ -28,7 +28,8 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
 
         // Minimalistic health bar
         auto health_bar_entity = Entity();
-        registry.transforms.emplace(health_bar_entity, health_bar_entity, vec2(0.f, 2.f), 0.f, vec2(0.25f), &transform);
+        registry.transforms.emplace(health_bar_entity, health_bar_entity, entity, vec2(0.f, 2.f), 0.f, vec2(0.25f),
+                                    transform);
         registry.sprites.insert(health_bar_entity, SpriteHandler::create_sprite("rectangle", LayerType::OBJECTS_HUD));
 
         // all of these are placeholder values, in M2 will hvae multiple

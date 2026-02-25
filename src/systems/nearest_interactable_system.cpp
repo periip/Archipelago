@@ -19,33 +19,29 @@ void NearestInteractableSystem::initialize(int a_priority) {
 
 void NearestInteractableSystem::step([[maybe_unused]] float dt) {
     float closest_distance = std::numeric_limits<float>::max();
-    Entity* nearest_entity = nullptr;
-    Transform* nearest_transform = nullptr;
-    registry.nearbys.for_each(
-        [&closest_distance, &nearest_entity, &nearest_transform](Entity& entity, [[maybe_unused]] const auto& _) {
-            if (registry.interactables.has(entity)) {
-                Interactable& interactable = registry.interactables.get(entity);
-                bool ok = true;
-                for (const auto& req : interactable.a_requisites) {
-                    ok &= g_player.inventory().items.count(req);
-                }
-                if (ok) {
-                    auto& item_transform = registry.transforms.get(entity);
-                    float curr_distance = glm::length2(item_transform.position - g_player.transform().position);
-                    if (curr_distance < closest_distance) {
-                        closest_distance = curr_distance;
-                        nearest_entity = &entity;
-                        nearest_transform = &item_transform;
-                    }
+    Entity nearest_entity(0);
+    registry.nearbys.for_each([&closest_distance, &nearest_entity](Entity& entity, [[maybe_unused]] const auto& _) {
+        if (registry.interactables.has(entity)) {
+            const Interactable& interactable = registry.interactables.get(entity);
+            bool ok = true;
+            for (const auto& req : interactable.a_requisites) {
+                ok &= g_player.inventory().items.count(req);
+            }
+            if (ok) {
+                auto& item_transform = registry.transforms.get(entity);
+                float curr_distance = glm::length2(item_transform.position - g_player.transform().position);
+                if (curr_distance < closest_distance) {
+                    closest_distance = curr_distance;
+                    nearest_entity = entity;
                 }
             }
-        });
-
-    if (nearest_entity != nullptr) {
-        if (registry.nearests.entities.size() && nearest_entity->id() == registry.nearests.entities.front()) {
-            // No update
-            return;
         }
+    });
+
+    if (nearest_entity && registry.nearests.entities.size() &&
+        nearest_entity.id() == registry.nearests.entities.front()) {
+        // No update
+        return;
     }
 
     // For now, I just assume that nearest item will contain a UI component which indicates that it can be picked up
@@ -60,14 +56,16 @@ void NearestInteractableSystem::step([[maybe_unused]] float dt) {
     });
     registry.nearests.clear();
 
-    if (nearest_entity != nullptr) {
-        registry.nearests.emplace(*nearest_entity);
+    if (nearest_entity) {
+        registry.nearests.emplace(nearest_entity);
+        auto& nearest_transform = registry.transforms.get(nearest_entity);
         // Create E button
         auto e = Entity();
-        float lateral = g_player.transform().position.x - nearest_transform->position.x;
+        const float lateral = g_player.transform().position.x - nearest_transform.position.x;
         registry.sprites.insert(e, SpriteHandler::create_sprite("keys_ui/key_e", LayerType::EFFECTS,
                                                                 sign(lateral) == -1 ? Anchors::LEFT : Anchors::RIGHT));
-        registry.transforms.insert(e, {e, vec2(0.f), -nearest_transform->rotation, vec2(.025f), nearest_transform});
+        registry.transforms.emplace(e, e, nearest_entity, vec2(0.f), -nearest_transform.rotation, vec2(.025f),
+                                    nearest_transform);
     }
 }
 
