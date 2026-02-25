@@ -3,8 +3,6 @@
 #include "render/common.hpp"
 #include "systems/render_system.hpp"
 
-void RenderSystem::gl_load_texture() {}
-
 void RenderSystem::gl_load_all_textures() {
     // For now we assume that all textures are in separate files
     // Later we have to handle spritesheets
@@ -17,6 +15,7 @@ void RenderSystem::gl_load_all_textures() {
     auto default_min_filter = config.get_optional<int>("minFilter").value_or(GL_LINEAR_MIPMAP_LINEAR);
     // To maintain pixelated, nearest is used in here
     auto default_mag_filter = config.get_optional<int>("magFilter").value_or(GL_NEAREST);
+    // Defaults to repeating texture to allow repeating patterns
     auto default_wrap_s = config.get_optional<int>("wrapS").value_or(GL_REPEAT);
     auto default_wrap_t = config.get_optional<int>("wrapT").value_or(GL_REPEAT);
 
@@ -32,11 +31,12 @@ void RenderSystem::gl_load_all_textures() {
                 continue;
             }
 
-            // Prevent loading any non vertex / fragment shaders
             auto texture_key = trim_path_prefix(entry.path(), texture_directory);
             // Magic: remove x last characters (whatever extension that is)
             auto extension_length = entry.path().extension().string().size();
             texture_key.erase(texture_key.end() - static_cast<int64>(extension_length), texture_key.end());
+
+            // Load the image
             auto image = Image(entry.path().string(), true);
             const float image_aspect_ratio =
                 static_cast<float>(image.get_width()) / static_cast<float>(image.get_height());
@@ -44,7 +44,7 @@ void RenderSystem::gl_load_all_textures() {
             // Attempt to load a config file if there's any
             auto config_file = texture_path(texture_key + ".json");
 
-            // Default size based on config or aspect ratio if only one dimension is provided};
+            // Set size based on aspect ratio by default
             auto size = get_world_size(vec2(-1.f), image_aspect_ratio);
             auto min_filter = default_min_filter;
             auto mag_filter = default_mag_filter;
@@ -65,24 +65,28 @@ void RenderSystem::gl_load_all_textures() {
                 auto texture =
                     Texture(image, vec2(-1.f), min_filter, mag_filter, wrap_s, wrap_t);  // Creates OpenGL texture
                 gl_has_errors();
+
                 if (is_atlas.has_value()) {
+                    // Process the config as atlas
                     auto sprite_array = sprite_config.get<std::vector<SpriteAtlasObject>>("sprites");
                     for (const auto& sprite_atlas_object : sprite_array) {
+                        // Create a subtexture from source texture which defines our own capture region of the texture
                         const float sub_image_aspect_ratio =
                             sprite_atlas_object.image_size.x / sprite_atlas_object.image_size.y;
                         const Texture subtexture(texture,
                                                  get_world_size(sprite_atlas_object.size, sub_image_aspect_ratio),
                                                  sprite_atlas_object.image_size, sprite_atlas_object.position);
 
-                        const std::string sprite_name = texture_key + "/" + sprite_atlas_object.name;
-                        textures[sprite_name] = subtexture;
+                        // Store the subtexture to our map
+                        textures[texture_key + "/" + sprite_atlas_object.name] = subtexture;
                         logger.debug("Successfully added sprite '%s' from %s with size %s", sprite_atlas_object.name,
                                      entry.path().string(), to_string(texture.get_size()));
                     }
                     logger.debug("Successfully loaded texture %s with %d sprite(s)", entry.path().string(),
                                  sprite_array.size());
                 } else {
-                    // Calculate default texture size
+                    // Process as custom config
+                    // Calculate texture size from config
                     auto sprite_size_x = sprite_config.get_optional<float>("size", "x");
                     auto sprite_size_y = sprite_config.get_optional<float>("size", "y");
                     texture.set_size(get_world_size(vec2(sprite_size_x.value_or(-1.f), sprite_size_y.value_or(-1.f)),
@@ -93,6 +97,7 @@ void RenderSystem::gl_load_all_textures() {
                                  to_string(texture.get_size()));
                 }
             } else {
+                // Use default parameters
                 auto texture = Texture(image, size, min_filter, mag_filter, wrap_s, wrap_t);  // Creates OpenGL texture
                 gl_has_errors();
 

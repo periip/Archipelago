@@ -150,10 +150,6 @@ void RenderSystem::render_sprite(const Texture& texture, const Transform& transf
     // 6. Draw
     glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
     gl_has_errors();
-
-    // TO REVIEW i don't know if this step is needed
-    glBufferSubData(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(sizeof(SpriteVertex) * sprite_vbo.size()),
-                    sprite_vbo.data());
 }
 
 // Render all layers
@@ -367,9 +363,12 @@ int RenderSystem::get_window_height() {
 }
 
 vec2 RenderSystem::get_world_size(vec2 curr_size, float image_aspect_ratio) {
+    // If there are no given parameters, use default size loaded from config
     if (curr_size == vec2(-1.f)) {
         curr_size = default_size;
     }
+
+    // Construct the missing parameters (i.e: -1.f) based on aspect ratio
     vec2 size;
     size.x = curr_size.x == -1.f ? curr_size.y * image_aspect_ratio : curr_size.x;
     size.y = curr_size.y == -1.f ? curr_size.x / image_aspect_ratio : curr_size.y;

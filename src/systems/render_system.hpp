@@ -101,8 +101,6 @@ class RenderSystem : public GameSystem<RenderSystem> {
      *
      */
     void gl_load_all_shaders();
-
-    void gl_load_texture();
     /**
      * @brief Loads all textures to OpenGL.
      *
