@@ -15,7 +15,7 @@ AABB PhysicsSystem::get_world_aabb(AABB aabb, const vec2& position) {
 // inspired by https://stackoverflow.com/questions/4375876/separating-axis-theorem-is-driving-me-nuts
 // https://stackoverflow.com/questions/3269434/whats-the-most-efficient-way-to-test-if-two-ranges-overlap
 // assumes line is a normalized vector for simpler calculations
-bool PhysicsSystem::project_to_line(const std::vector<vec2> points_a, const std::vector<vec2> points_b, vec2 line) {
+bool PhysicsSystem::project_to_line(const std::vector<vec2>& points_a, const std::vector<vec2>& points_b, vec2 line) {
     float smallest_a = FLT_MAX;
     float largest_a = -FLT_MAX;
     float smallest_b = FLT_MAX;
@@ -112,8 +112,8 @@ bool PhysicsSystem::check_collisions_trig(TriangleMesh& t_1, TriangleMesh& t_2) 
         mesh_points_b.push_back(points_b);
     }
 
-    for (const std::vector<vec2> trigpoints_a : mesh_points_a) {
-        for (const std::vector<vec2> trigpoints_b : mesh_points_b) {
+    for (const std::vector<vec2>& trigpoints_a : mesh_points_a) {
+        for (const std::vector<vec2>& trigpoints_b : mesh_points_b) {
             if (separate_axis_theorem_check(trigpoints_a, trigpoints_b) == true) {
                 return true;
             }
@@ -167,7 +167,6 @@ bool PhysicsSystem::check_collisions(Entity entity, const vec2& position) {
                 TriangleMesh& t_other = registry.trigmeshes.get(other);
                 collided = check_collisions_trig(t_this, t_other);
             } else if (registry.trigmeshes.has(entity) || registry.trigmeshes.has(other)) {
-                bool case2 = true;
                 TriangleMesh& t = (registry.trigmeshes.has(entity)) ? registry.trigmeshes.get(entity)
                                                                     : registry.trigmeshes.get(other);
                 AABB b = (!registry.trigmeshes.has(entity)) ? aabb : other_aabb;
