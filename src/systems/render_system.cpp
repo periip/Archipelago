@@ -113,7 +113,7 @@ mat4 RenderSystem::to_model_matrix(const Transform& transform) {
     model = translate(model, vec3(transform.position, -transform.position.y));
     model = rotate(model, radians(transform.rotation), vec3(0.f, 0.f, 1.f));
     model = scale(model, vec3(transform.scale, 1.f));
-    return model;
+    return transform.parent == nullptr ? model : to_model_matrix(*transform.parent) * model;
 }
 
 // Render Single Sprite (Core Drawing Function):
@@ -271,10 +271,10 @@ void RenderSystem::draw() {
 
 // Called every frame
 void RenderSystem::step(float dt) {
-    render();                 // Render all layers to framebuffers
-    post_processing();        // Perform post-processing to any framebuffers
-    draw();                   // Composite layers to screen
-    ui.render();              // UI on top of everything
+    render();                           // Render all layers to framebuffers
+    post_processing();                  // Perform post-processing to any framebuffers
+    draw();                             // Composite layers to screen
+    ui.render();                        // UI on top of everything
     calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
     if (toggle_fps) {
         render_performance_metrics();  // Renders the metrics on top left on window

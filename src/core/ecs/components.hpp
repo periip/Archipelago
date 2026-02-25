@@ -86,6 +86,8 @@ struct Transform {
     vec2 position;
     float rotation;
     vec2 scale;
+    Transform* parent;
+    std::vector<Entity> children;
 
     // temporary-put-here-for-now
     vec2 sprite_grid_pos;
@@ -94,7 +96,19 @@ struct Transform {
         position(a_position),
         rotation(a_rotation),
         scale(a_scale),
-        sprite_grid_pos(sgp) {}
+        parent(nullptr),
+        children(0) {}
+
+    Transform(Entity self, vec2 a_position, float a_rotation, vec2 a_scale = vec2(1.f), Transform* a_parent = nullptr) :
+        position(a_position),
+        rotation(a_rotation),
+        scale(a_scale),
+        parent(a_parent),
+        children(0) {
+        if (parent != nullptr) {
+            parent->children.push_back(self);
+        }
+    }
 
     operator std::string() const {
         return format("[Transform[position=(%.2f, %.2f), rotation=%.2f, scale=(%.2f, %.2f)]]", position.x, position.y,
@@ -143,8 +157,8 @@ struct Keyframe {
         func(a_func) {}
 
     operator std::string() const {
-        return format("[Keyframe[time=%.2f, transform: %s, color=(%.2f, %.2f, %.2f, %.2f)]]", time, transform, color.r,
-                      color.g, color.b, color.a);
+        return format("[Keyframe[time=%.2f, transform: %s, color=(%.2f, %.2f, %.2f, %.2f)]]", time,
+                      std::string(transform), color.r, color.g, color.b, color.a);
     }
 };
 
