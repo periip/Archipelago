@@ -60,13 +60,13 @@ void RenderSystem::gl_load_all_textures() {
                 wrap_s = sprite_config.get_optional<int>("wrapS").value_or(wrap_s);
                 wrap_t = sprite_config.get_optional<int>("wrapT").value_or(wrap_t);
 
-                auto is_atlas = sprite_config.get_optional<bool>("atlas");
+                auto is_atlas = sprite_config.get_optional<bool>("atlas").value_or(false);
                 // We can ignore the size for now
                 auto texture =
                     Texture(image, vec2(-1.f), min_filter, mag_filter, wrap_s, wrap_t);  // Creates OpenGL texture
                 gl_has_errors();
 
-                if (is_atlas.has_value()) {
+                if (is_atlas) {
                     // Process the config as atlas
                     auto sprite_array = sprite_config.get<std::vector<SpriteAtlasObject>>("sprites");
                     for (const auto& sprite_atlas_object : sprite_array) {
