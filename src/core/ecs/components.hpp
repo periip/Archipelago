@@ -179,9 +179,7 @@ struct Tween {
 struct Sprite {
     LayerType layer;
     int channel;       // different animation track
-    int max_channels;  // maximum different animation tracks
     int frame;         // frame in the animation
-    int max_frame;     // maximum frame for that channel of animation
     glm::vec2 anchor;  // where the texture is anchored to the position of the entity
     Texture texture;
 };
