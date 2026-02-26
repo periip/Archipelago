@@ -87,10 +87,9 @@ void RenderSystem::gl_load_all_textures() {
                 } else {
                     // Process as custom config
                     // Calculate texture size from config
-                    auto sprite_size_x = sprite_config.get_optional<float>("size", "x");
-                    auto sprite_size_y = sprite_config.get_optional<float>("size", "y");
-                    texture.set_size(get_world_size(vec2(sprite_size_x.value_or(-1.f), sprite_size_y.value_or(-1.f)),
-                                                    image_aspect_ratio));
+                    auto sprite_size_x = sprite_config.get_optional<float>("size", "x").value_or(-1.f);
+                    auto sprite_size_y = sprite_config.get_optional<float>("size", "y").value_or(-1.f);
+                    texture.set_size(get_world_size(vec2(sprite_size_x, sprite_size_y), image_aspect_ratio));
 
                     textures[texture_key] = texture;  // Stores in map
                     logger.debug("Successfully loaded texture %s with size %s", entry.path().string(),
