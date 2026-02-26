@@ -48,37 +48,41 @@ public:
     /**
      * Plays a sound effect
      * @param sound_id Asset id relative to assets/sounds without extension
+     * @param volume The 0-1 normalized volume at which to play the sound
      * @param loops The number of times to loop it (0 by default)
      * @param channel The channel to play in (finds an open channel by default)
      * @return true if the sound played
      */
-    bool play_sound(std::string_view sound_id, int loops = 0, int channel = -1);
-    bool play_sound_random(std::string_view group_id, int loops = 0, int channel = -1);
+    bool play_sound(std::string_view sound_id, float volume = 1.f, int loops = 0, int channel = -1);
+    bool play_sound_random(std::string_view group_id, float volume = 1.f, int loops = 0, int channel = -1);
 
     /**
      * Plays a sound effect that is panned
      * @param sound_id Asset id relative to assets/sounds without extension
      * @param pan The left right pan of the audio (-1.f is pure left, 1.f is pure right)
+     * @param volume The 0-1 normalized volume at which to play the sound
      * @param loops The number of times to loop it (0 by default)
      * @param channel The channel to play in (finds an open channel by default)
      * @return true if the sound played
      */
-    bool play_sound_panned(std::string_view sound_id, float pan, int loops = 0, int channel = -1);
-    bool play_sound_random_panned(std::string_view group_id, float pan, int loops = 0, int channel = -1);
+    bool play_sound_panned(std::string_view sound_id, float pan, float volume = 1.f, int loops = 0, int channel = -1);
+    bool play_sound_random_panned(std::string_view group_id, float pan, float volume = 1.f, int loops = 0,
+                                  int channel = -1);
 
     /**
      * Plays a sound effect positionally relative to the player
      * @param sound_id Asset id relative to assets/sounds without extension
      * @param world_position The position of the sound in the world
      * @param max_distance The maximum distance where the sound is audible
+     * @param volume The 0-1 normalized volume at which to play the sound
      * @param loops The number of times to loop it (0 by default)
      * @param channel The channel to play in (finds an open channel by default)
      * @return true if the sound played
      */
     bool play_sound_positional(std::string_view sound_id, const vec2& world_position, float max_distance = 600.f,
-                               int loops = 0, int channel = -1);
+                               float volume = 1.f, int loops = 0, int channel = -1);
     bool play_sound_random_positional(std::string_view group_id, const vec2& world_position, float max_distance = 600.f,
-                                      int loops = 0, int channel = -1);
+                                      float volume = 1.f, int loops = 0, int channel = -1);
 
     /**
      * Plays music

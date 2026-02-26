@@ -115,50 +115,55 @@ bool SoundEngine::load_sound_assets() {
     return ok;
 }
 
-bool SoundEngine::play_sound(const std::string_view sound_id, const int loops, const int channel) {
+bool SoundEngine::play_sound(const std::string_view sound_id, const float volume, const int loops, const int channel) {
     const int played_channel = start_sound_playback(sound_id, loops, channel);
     if (played_channel < 0) {
         return false;
     }
+    Mix_Volume(played_channel, to_volume_byte(volume));
     reset_channel_spatialization(played_channel);
     return true;
 }
 
-bool SoundEngine::play_sound_random(const std::string_view group_id, const int loops, const int channel) {
+bool SoundEngine::play_sound_random(const std::string_view group_id, const float volume, const int loops,
+                                    const int channel) {
     const std::string sound_id = pick_random_sound_id(group_id);
     if (sound_id.empty()) {
         return false;
     }
-    return play_sound(sound_id, loops, channel);
+    return play_sound(sound_id, volume, loops, channel);
 }
 
-bool SoundEngine::play_sound_panned(const std::string_view sound_id, const float pan, const int loops,
-                                    const int channel) {
+bool SoundEngine::play_sound_panned(const std::string_view sound_id, const float pan, const float volume,
+                                    const int loops, const int channel) {
     const int played_channel = start_sound_playback(sound_id, loops, channel);
     if (played_channel < 0) {
         return false;
     }
+    Mix_Volume(played_channel, to_volume_byte(volume));
 
     bool ok = reset_channel_spatialization(played_channel);
     ok &= apply_channel_pan(played_channel, pan);
     return ok;
 }
 
-bool SoundEngine::play_sound_random_panned(const std::string_view group_id, const float pan, const int loops,
-                                           const int channel) {
+bool SoundEngine::play_sound_random_panned(const std::string_view group_id, const float pan, const float volume,
+                                           const int loops, const int channel) {
     const std::string sound_id = pick_random_sound_id(group_id);
     if (sound_id.empty()) {
         return false;
     }
-    return play_sound_panned(sound_id, pan, loops, channel);
+    return play_sound_panned(sound_id, pan, volume, loops, channel);
 }
 
 bool SoundEngine::play_sound_positional(const std::string_view sound_id, const vec2& world_position,
-                                        const float max_distance, const int loops, const int channel) {
+                                        const float max_distance, const float volume, const int loops,
+                                        const int channel) {
     const int played_channel = start_sound_playback(sound_id, loops, channel);
     if (played_channel < 0) {
         return false;
     }
+    Mix_Volume(played_channel, to_volume_byte(volume));
 
     const vec2 relative = world_position - g_player.transform().position;
     const float safe_max_distance = std::max(max_distance, MIN_POSITIONAL_DISTANCE);
@@ -183,12 +188,13 @@ bool SoundEngine::play_sound_positional(const std::string_view sound_id, const v
 }
 
 bool SoundEngine::play_sound_random_positional(const std::string_view group_id, const vec2& world_position,
-                                               const float max_distance, const int loops, const int channel) {
+                                               const float volume, const float max_distance, const int loops,
+                                               const int channel) {
     const std::string sound_id = pick_random_sound_id(group_id);
     if (sound_id.empty()) {
         return false;
     }
-    return play_sound_positional(sound_id, world_position, max_distance, loops, channel);
+    return play_sound_positional(sound_id, world_position, max_distance, volume, loops, channel);
 }
 
 bool SoundEngine::play_music(const std::string_view track_id, int loops) {
