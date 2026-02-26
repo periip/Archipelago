@@ -13,9 +13,9 @@ void PhysicsSystem::init_coll_meshes() {
     auto json_array = config.get_optional<std::vector<std::string>>("meshNames");
 
     if (json_array.has_value()) {
-        std::vector<std::string> mesh_names = json_array.value();
+        const std::vector<std::string> mesh_names = json_array.value();
 
-        for (std::string name : mesh_names) {
+        for (const std::string& name : mesh_names) {
             std::ifstream v_file(mesh_path(name + ".vertices.txt"));
 
             if (!v_file.is_open()) {
@@ -30,7 +30,7 @@ void PhysicsSystem::init_coll_meshes() {
             while (getline(v_file, current_line)) {
                 std::stringstream ss(current_line);
                 std::string cont;
-                char delim = ' ';
+                const char delim = ' ';
 
                 getline(ss, cont, delim);
                 if (cont != "v") {
@@ -51,7 +51,7 @@ void PhysicsSystem::init_coll_meshes() {
                     break;
                 }
 
-                MeshPoint mp = MeshPoint{vec2(std::stof(float_strs.at(0)), -1.f * std::stof(float_strs.at(2)))};
+                const MeshPoint mp = MeshPoint{vec2(std::stof(float_strs.at(0)), -1.f * std::stof(float_strs.at(2)))};
                 points.push_back(mp);
             }
 
@@ -72,7 +72,7 @@ void PhysicsSystem::init_coll_meshes() {
                 while (getline(f_file, current_line)) {
                     std::stringstream ss(current_line);
                     std::string cont;
-                    char delim = ' ';
+                    const char delim = ' ';
 
                     getline(ss, cont, delim);
                     if (cont != "f") {
@@ -85,7 +85,7 @@ void PhysicsSystem::init_coll_meshes() {
                     while (getline(ss, cont, delim)) {
                         std::stringstream ss_inner(cont);
                         std::string index_str;
-                        char del = '/';
+                        const char del = '/';
 
                         if (getline(ss_inner, index_str, del)) {
                             indices.push_back(std::stoi(index_str));
@@ -97,7 +97,7 @@ void PhysicsSystem::init_coll_meshes() {
                         continue;
                     }
 
-                    Triangle trig = {
+                    const Triangle trig = {
                         {points.at(indices.at(0) - 1), points.at(indices.at(1) - 1), points.at(indices.at(2) - 1)}};
 
                     trigs.push_back(trig);
@@ -112,7 +112,7 @@ void PhysicsSystem::init_coll_meshes() {
     }
 }
 
-TriangleMesh PhysicsSystem::get_new_coll_mesh(const std::string mesh_name) {
+TriangleMesh PhysicsSystem::get_new_coll_mesh(const std::string& mesh_name) {
     return collision_meshes[mesh_name];
 }
 

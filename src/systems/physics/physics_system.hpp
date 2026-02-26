@@ -74,7 +74,7 @@ public:
 
     void init_coll_meshes();
 
-    TriangleMesh get_new_coll_mesh(const std::string mesh_name);
+    TriangleMesh get_new_coll_mesh(const std::string& mesh_name);
 
     AABB generate_aabb_from_mesh(const TriangleMesh& tm, const vec2 scale);
 };
