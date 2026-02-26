@@ -32,7 +32,7 @@ void GlobalPlayer::initialize() {
     // use "character_no_body" for variant where torso and legs are not included in trianglemesh
     // note that "character_forward" is only accurate when the player looks at the screen;
     // other sprites will not be 100% correct
-    const TriangleMesh tm = PhysicsSystem::get_instance()->get_new_coll_mesh("character_forward");
+    const TriangleMesh tm = PhysicsSystem::get_instance()->get_new_coll_mesh("character_no_body");
     TriangleMesh& player_tm = registry.trigmeshes.insert(_entity, tm);
     PhysicsSystem::get_instance()->update_mesh(player_tm, trans);
 
