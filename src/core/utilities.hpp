@@ -59,3 +59,7 @@ inline std::string music_path(const std::string& name) {
 inline std::string font_path(const std::string& name) {
     return std::string(PROJECT_SOURCE_DIR) + "assets/fonts/" + name;
 }
+
+inline std::string mesh_path(const std::string& name) {
+    return std::string(PROJECT_SOURCE_DIR) + "assets/meshes/" + name;
+}

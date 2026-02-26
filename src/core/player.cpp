@@ -7,6 +7,7 @@
 #include "logger.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
+#include "systems/physics/physics_system.hpp"
 
 using glm::mat4;
 using glm::ortho;
@@ -21,11 +22,23 @@ void GlobalPlayer::initialize() {
     inv.max_stacks = INVENTORY_SIZE;
     inv.used_stacks = 0;
     registry.inventories.insert(_entity, inv);
-    registry.transforms.emplace(_entity, WORLD_SPAWN, 0.f, vec2(1.f));
+    // increase scale to make mesh hitbox more visible
+    Transform& trans = registry.transforms.emplace(_entity, WORLD_SPAWN, 0.f, vec2(1.f));
     registry.motions.emplace(_entity, vec2(0.f));
     registry.sprites.insert(_entity, SpriteHandler::create_sprite("character/character_backward", LayerType::OBJECTS));
     // Player has default bounding box
-    registry.aabbs.emplace(_entity);
+    // AABB& b = registry.aabbs.emplace(_entity);
+
+    // use "character_no_body" for variant where torso and legs are not included in trianglemesh
+    // note that "character_forward" is only accurate when the player looks at the screen;
+    // other sprites will not be 100% correct
+    const TriangleMesh tm = PhysicsSystem::get_instance()->get_new_coll_mesh("character_forward");
+    TriangleMesh& player_tm = registry.trigmeshes.insert(_entity, tm);
+    PhysicsSystem::get_instance()->update_mesh(player_tm, trans);
+
+    AABB b = PhysicsSystem::get_instance()->generate_aabb_from_mesh(player_tm, trans.scale);
+    registry.aabbs.insert(_entity, b);
+
     // Player has 5 hit-points
     registry.healths.insert(_entity, {5});
 

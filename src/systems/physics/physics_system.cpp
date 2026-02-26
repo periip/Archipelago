@@ -1,12 +1,144 @@
 #include "physics_system.hpp"
 
+#include <sstream>
+
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 
 constexpr float EPSILON = 1e-6;
 
+void PhysicsSystem::init_coll_meshes() {
+    Config config(config_path("physics.json"));
+    auto json_array = config.get_optional<std::vector<std::string>>("meshNames");
+
+    if (json_array.has_value()) {
+        std::vector<std::string> mesh_names = json_array.value();
+
+        for (std::string name : mesh_names) {
+            std::ifstream v_file(mesh_path(name + ".vertices.txt"));
+
+            if (!v_file.is_open()) {
+                logger.info("Could not find a vertices file for mesh of name " + name);
+                continue;
+            }
+
+            std::vector<MeshPoint> points = {};
+
+            bool read_success = true;
+            std::string current_line = "";
+            while (getline(v_file, current_line)) {
+                std::stringstream ss(current_line);
+                std::string cont;
+                char delim = ' ';
+
+                getline(ss, cont, delim);
+                if (cont != "v") {
+                    // line is not a vertex
+                    read_success = false;
+                    break;
+                }
+
+                std::vector<std::string> float_strs = {};
+
+                while (getline(ss, cont, delim)) {
+                    float_strs.push_back(cont);
+                }
+
+                if (float_strs.size() < 3) {
+                    // line didn't have enough numbers
+                    read_success = false;
+                    break;
+                }
+
+                MeshPoint mp = MeshPoint{vec2(std::stof(float_strs.at(0)), -1.f * std::stof(float_strs.at(2)))};
+                points.push_back(mp);
+            }
+
+            v_file.close();
+
+            if (read_success) {
+                std::ifstream f_file(mesh_path(name + ".faces.txt"));
+
+                if (!f_file.is_open()) {
+                    logger.info("Could not find a faces file for mesh of name " + name);
+                    continue;
+                }
+
+                std::vector<Triangle> trigs = {};
+
+                current_line = "";
+
+                while (getline(f_file, current_line)) {
+                    std::stringstream ss(current_line);
+                    std::string cont;
+                    char delim = ' ';
+
+                    getline(ss, cont, delim);
+                    if (cont != "f") {
+                        // line is not a vertex
+                        continue;
+                    }
+
+                    std::vector<int> indices = {};
+
+                    while (getline(ss, cont, delim)) {
+                        std::stringstream ss_inner(cont);
+                        std::string index_str;
+                        char del = '/';
+
+                        if (getline(ss_inner, index_str, del)) {
+                            indices.push_back(std::stoi(index_str));
+                        }
+                    }
+
+                    if (indices.size() < 3) {
+                        // line didn't have enough numbers
+                        continue;
+                    }
+
+                    Triangle trig = {
+                        {points.at(indices.at(0) - 1), points.at(indices.at(1) - 1), points.at(indices.at(2) - 1)}};
+
+                    trigs.push_back(trig);
+                }
+
+                collision_meshes[name] = {trigs};
+
+            } else {
+                logger.info("Failed to read for mesh " + name);
+            }
+        }
+    }
+}
+
+TriangleMesh PhysicsSystem::get_new_coll_mesh(const std::string mesh_name) {
+    return collision_meshes[mesh_name];
+}
+
+AABB PhysicsSystem::generate_aabb_from_mesh(const TriangleMesh& tm, const vec2 scale) {
+    float largest_y = -FLT_MAX;
+    float largest_x = -FLT_MAX;
+
+    for (const Triangle& t : tm.trigs) {
+        for (const MeshPoint& mp : t.points) {
+            if (mp.local_pos.y > largest_y) {
+                largest_y = mp.local_pos.y;
+            }
+            if (mp.local_pos.x > largest_x) {
+                largest_x = mp.local_pos.x;
+            }
+        }
+    }
+
+    const vec2 upper_right = vec2(largest_x * scale.x, largest_y * scale.y);
+
+    return {upper_right * vec2(-1.f, 1.f), upper_right, upper_right * vec2(-1.f, -1.f), upper_right * vec2(1.f, -1.f)};
+}
+
 void PhysicsSystem::initialize(const int a_priority) {
+    init_coll_meshes();
+    logger.info("Created %u meshes", collision_meshes.size());
     GameSystem::initialize(a_priority);
 }
 
