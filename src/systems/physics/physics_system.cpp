@@ -51,7 +51,7 @@ void PhysicsSystem::init_coll_meshes() {
                     break;
                 }
 
-                const MeshPoint mp = MeshPoint{vec2(std::stof(float_strs.at(0)), -1.f * std::stof(float_strs.at(2)))};
+                const MeshPoint mp = MeshPoint{vec2(std::stof(float_strs.at(0)), std::stof(float_strs.at(2)))};
                 points.push_back(mp);
             }
 
