@@ -31,6 +31,7 @@ public:
     ComponentContainer<Tween> tweens;
     ComponentContainer<Inventory> inventories;
     ComponentContainer<AABB> aabbs;
+    ComponentContainer<Notification> notifications;
     ComponentContainer<Nearest> nearests;
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
@@ -56,6 +57,7 @@ public:
         registry_list.push_back(&tweens);
         registry_list.push_back(&inventories);
         registry_list.push_back(&aabbs);
+        registry_list.push_back(&notifications);
         registry_list.push_back(&nearests);
     }
 
