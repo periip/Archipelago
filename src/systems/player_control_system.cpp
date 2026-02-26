@@ -211,6 +211,11 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             }
             logger.debug("E key %s", pressed ? "pressed" : "released");
             break;
+        case GLFW_KEY_M:
+            if (action == GLFW_RELEASE) {
+                map = !map;
+            }
+            break;
         default:
             break;
     }
