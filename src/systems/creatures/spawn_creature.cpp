@@ -27,6 +27,17 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
         motion.velocity = {0, 0};
         logger.info("Spawning at: (%s)", glm::to_string(spawn_point));
 
+        // adds a diamond-hitbox to the enemy as well
+        const MeshPoint top_center = {vec2(0.f, 1.f)};
+        const MeshPoint bottom_center = {vec2(0.f, -1.f)};
+        const MeshPoint left_center = {vec2(-1.f, 0.f)};
+        const MeshPoint right_center = {vec2(1.f, 0.f)};
+        const Triangle t_1 = {{top_center, left_center, right_center}};
+        const Triangle t_2 = {{bottom_center, left_center, right_center}};
+        const TriangleMesh tm = {{t_1, t_2}};
+        TriangleMesh& tree_tm = registry.trigmeshes.insert(entity, tm);
+        PhysicsSystem::get_instance()->update_mesh(tree_tm, transform);
+
         // Minimalistic health bar
         auto health_bar_entity = Entity();
         registry.transforms.emplace(health_bar_entity, health_bar_entity, vec2(0.f, 2.f), 0.f, vec2(0.25f), &transform);
@@ -44,17 +55,6 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
 
         registry.sprites.insert(entity, SpriteHandler::create_sprite("floater_3", LayerType::OBJECTS));
         registry.aabbs.emplace(entity);
-
-        const MeshPoint top_center = {vec2(0.f, 1.f)};
-        const MeshPoint bottom_center = {vec2(0.f, -1.f)};
-        const MeshPoint left_center = {vec2(-1.f, 0.f)};
-        const MeshPoint right_center = {vec2(1.f, 0.f)};
-        const Triangle t_1 = {{top_center, left_center, right_center}};
-        const Triangle t_2 = {{bottom_center, left_center, right_center}};
-        const TriangleMesh tm = {{t_1, t_2}};
-        TriangleMesh& c_tm = registry.trigmeshes.insert(entity, tm);
-        PhysicsSystem::get_instance()->update_mesh(c_tm, transform);
-
 
         // Creatures deal one damage on impact
         registry.deadlys.insert(entity, {1});

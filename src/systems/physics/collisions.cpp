@@ -103,30 +103,22 @@ bool PhysicsSystem::check_collisions_trig(TriangleMesh& t_1, TriangleMesh& t_2) 
     for (Triangle& trig_a : t_1.trigs) {
         const std::vector<vec2> points_a = {trig_a.points.at(0).world_pos, trig_a.points.at(1).world_pos,
                                             trig_a.points.at(2).world_pos};
-        for (Triangle& trig_b : t_2.trigs) {
-            const std::vector<vec2> points_b = {trig_b.points.at(0).world_pos, trig_b.points.at(1).world_pos,
-                                                trig_b.points.at(2).world_pos};
-            // mesh_points_b.push_back(points_b);
-            if (separate_axis_theorem_check(points_a, points_b) == true) {
-                return true;
-            }
-        }                                    
-        // mesh_points_a.push_back(points_a);
+        mesh_points_a.push_back(points_a);
     }
 
-    // for (Triangle& trig_b : t_2.trigs) {
-    //     const std::vector<vec2> points_b = {trig_b.points.at(0).world_pos, trig_b.points.at(1).world_pos,
-    //                                         trig_b.points.at(2).world_pos};
-    //     mesh_points_b.push_back(points_b);
-    // }
+    for (Triangle& trig_b : t_2.trigs) {
+        const std::vector<vec2> points_b = {trig_b.points.at(0).world_pos, trig_b.points.at(1).world_pos,
+                                            trig_b.points.at(2).world_pos};
+        mesh_points_b.push_back(points_b);
+    }
 
-    // for (const std::vector<vec2>& trigpoints_a : mesh_points_a) {
-    //     for (const std::vector<vec2>& trigpoints_b : mesh_points_b) {
-    //         if (separate_axis_theorem_check(trigpoints_a, trigpoints_b) == true) {
-    //             return true;
-    //         }
-    //     }
-    // }
+    for (const std::vector<vec2>& trigpoints_a : mesh_points_a) {
+        for (const std::vector<vec2>& trigpoints_b : mesh_points_b) {
+            if (separate_axis_theorem_check(trigpoints_a, trigpoints_b) == true) {
+                return true;
+            }
+        }
+    }
 
     return false;
 }
@@ -147,9 +139,14 @@ bool PhysicsSystem::collides(const AABB& a, const AABB& b) {
     return overlap_x && overlap_y;
 }
 
-bool PhysicsSystem::check_collisions(Entity entity, const vec2& position) {
+bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform) {
     AABB aabb = registry.aabbs.get(entity);
-    aabb = PhysicsSystem::get_world_aabb(aabb, position);
+    aabb = PhysicsSystem::get_world_aabb(aabb, transform.position);
+
+    if (registry.trigmeshes.has(entity)) {
+        TriangleMesh& tm = registry.trigmeshes.get(entity);
+        PhysicsSystem::get_instance()->update_mesh(tm, transform);
+    }
 
     bool did_collide = false;
     registry.aabbs.for_each([&](const Entity& other, const AABB& other_box) {

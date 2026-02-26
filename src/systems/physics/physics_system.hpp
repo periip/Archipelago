@@ -32,7 +32,7 @@ public:
      * @param position Its position from its motion component
      * @return true if it collides with any entity, false otherwise
      */
-    static bool check_collisions(Entity entity, const vec2& position);
+    static bool check_collisions(Entity entity, const Transform& transform);
 
     // projects all points of a and b to a line
     // and then returns whther or not any overlap
@@ -68,5 +68,5 @@ public:
 
     // updates a mesh to be in sync with transform of entity
     // DOES NOT SUPPORT ROTATION
-    void update_mesh(TriangleMesh& tm, Transform& t);
+    void update_mesh(TriangleMesh& tm, const Transform& t);
 };
