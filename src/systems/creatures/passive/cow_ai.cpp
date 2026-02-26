@@ -12,4 +12,4 @@ void cow_ai_update(AIContext& ctx) {
     tick_wander(creature, transform, ctx.elapsed_ms, COW_COOLDOWN, 300.f);
     apply_movement(creature, transform, motion, COW_COOLDOWN);
 }
-}
+}  // namespace PassiveAI

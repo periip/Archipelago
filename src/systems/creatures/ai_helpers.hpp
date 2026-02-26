@@ -3,8 +3,7 @@
 #include "core/common.hpp"
 #include "core/ecs/components.hpp"
 #include "core/randomizer.hpp"
-
-static constexpr float WANDER_COOLDOWN = 3000.f;
+#include "systems/creatures/creature_constants.hpp"
 
 inline void apply_movement(Creature& creature, const Transform& transform, Motion& motion,
                            float cool_down = WANDER_COOLDOWN) {
