@@ -184,6 +184,16 @@ struct Sprite {
     Texture texture;
 };
 
+struct Animate {
+    bool loop;
+    float timer;
+    float interval;  // In milliseconds
+
+    Animate() : loop(false), timer(1000), interval(1000) {}
+
+    Animate(float a_interval, bool a_loop) : loop(a_loop), timer(a_interval), interval(a_interval) {}
+};
+
 enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
 enum class CreatureTypes { BUNNIES, YETI, WOLFS, BAT, SLIME, BUTTERFLY };
 
