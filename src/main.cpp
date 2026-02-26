@@ -39,6 +39,7 @@ int main() {
     ProximitySystem::get_instance()->initialize(0);
     Map::get_instance()->initialize();
     TimeSystem::get_instance()->initialize(0);
+    NotificationSystem::get_instance()->initialize(0);
     DemoSystem::get_instance()->initialize(0);
     CreatureSystem::get_instance()->initialize(0);
 

@@ -36,4 +36,5 @@ using namespace glm;
 #define M_PI 3.14159265358979323846f
 #endif
 
-bool gl_has_errors();
+const float NOTIFICATION_OPAQUE_DURATION = 2000;
+const float NOTIFICATION_FADE_DURATION = 1000;
