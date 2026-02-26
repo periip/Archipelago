@@ -19,15 +19,15 @@ inline float MIN_MOVEMENT = 150.0f;
 inline float SAFE_SCREEN_WIDTH = 900.f;
 inline float SAFE_SCREEN_HEIGHT = 600.f;
 
-class CreatureSystem {
-public:
-    static CreatureSystem* get_instance() {
-        static CreatureSystem instance;
-        return &instance;
-    }
+class CreatureSystem : public GameSystem<CreatureSystem> {
+    friend class Singleton<CreatureSystem>;
 
-    void initialize();
-    void step(float elapsed_ms);
+public:
+    void initialize(int a_priority) override;
+
+    void step(float dt) override;
+
+    std::string get_system_name() override;
     void spawn_creature_of_type(CreatureType type);
 
 private:

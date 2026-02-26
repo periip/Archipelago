@@ -2,13 +2,14 @@
 
 #include "core/common.hpp"
 #include "core/ecs/components.hpp"
+#include "core/randomizer.hpp"
 
 static constexpr float WANDER_COOLDOWN = 3000.f;
 
 inline void apply_movement(Creature& creature, const Transform& transform, Motion& motion,
                            float cool_down = WANDER_COOLDOWN) {
     const vec2 delta = creature.target_position - transform.position;
-    const float dist = glm::length(delta);
+    const float dist = distance2(creature.target_position, transform.position);
 
     if (dist > 2.f) {
         motion.velocity = glm::normalize(delta) * creature.speed;
@@ -31,7 +32,7 @@ inline void tick_wander(Creature& creature, const Transform& transform, float el
     creature.wander_cooldown = cooldown_ms;
     creature.state = CreatureState::WANDERING;
 
-    const float angle = static_cast<float>(rand()) / RAND_MAX * 2.f * M_PI;
+    const float angle = Randomizer::get_random_float(0.f, 2.f * static_cast<float>(M_PI));
     const float radius = static_cast<float>(rand()) / RAND_MAX * wander_radius;
     creature.target_position = transform.position + vec2{std::cos(angle), std::sin(angle)} * radius;
 }

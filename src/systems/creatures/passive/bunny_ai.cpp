@@ -9,7 +9,7 @@ void bunny_ai_update(AIContext& ctx) {
     const Transform& transform = ctx.transform;
     Motion& motion = ctx.motion;
 
-    const float dist_to_player = glm::length(transform.position - ctx.player_pos);
+    const float dist_to_player = glm::length2(transform.position - ctx.player_pos);
     if (dist_to_player < 120.f) {
         creature.state = CreatureState::FLEEING;
         creature.target_position = transform.position + ctx.dist_to_player * 200.f;
