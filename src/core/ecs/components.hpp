@@ -40,7 +40,6 @@ struct Creature {
     float wander_cooldown = 0.0f;
     CreatureState state = CreatureState::IDLE;
     AnimationState ani_state = AnimationState::IDLE;
-    bool facing_right = true;
 };
 
 // used for Entities that cause damage

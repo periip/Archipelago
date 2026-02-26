@@ -36,6 +36,7 @@ private:
     static Logger logger;
     float spawn_countdown = SPAWN_COOLDOWN;
 
+    // Systems
     void ai_system(float elapsed_ms);
     void attack_system();
     void spawn_system(float elapsed_ms);
