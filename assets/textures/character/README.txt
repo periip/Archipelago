@@ -1,2 +1,4 @@
-Credits: these textures are from https://axulart.itch.io/small-8-direction-characters, and they are meant for prototyping our game.
-The heart sprites are from https://buddy-games.itch.io/pixelated-hearts-spritesheet.
+# Assets Credits
+
+- `pixel_16_woods.png`: https://zedpxl.itch.io/pixelart-forest-asset-pack
+- `character/*`: https://axulart.itch.io/small-8-direction-characters, https://buddy-games.itch.io/pixelated-hearts-spritesheet.
