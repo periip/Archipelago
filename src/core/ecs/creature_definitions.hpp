@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "item_definitions.hpp"
+#include "systems/creatures/creature_ai_base.hpp"
 #include "systems/creatures/passive/passive_ai.hpp"
 
 enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, MAX_CREATURES };
@@ -27,7 +28,7 @@ struct CreatureDefinition {
     float detection_radius;
     float attack_radius;
     std::vector<DropEntry> drops;
-    AIUpdate ai_update;
+    std::unique_ptr<CreatureAI> ai_update;
 };
 
 inline constexpr std::size_t MAX_CREATURE_TYPES = static_cast<std::size_t>(CreatureType::MAX_CREATURES);
@@ -70,7 +71,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         0.0f,
         0.0f,
         {{ItemType::RABBIT_FOOT, 1, 1, 0.2f}, {ItemType::RABBIT_MEAT, 1, 1, 0.8f}},
-        PassiveAI::bunny_ai_update
+        std::make_unique<BunnyAI>()
     };
 
     c[CreatureType::COW] = CreatureDefinition {
@@ -83,7 +84,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         0.0f,
         0.0f,
         {{ItemType::BEEF, 1, 2, 1.0f}, {ItemType::LEATHER, 0, 1, 0.7f}},
-        PassiveAI::cow_ai_update
+        std::make_unique<CowAI>()
     };
 
     c[CreatureType::CHICKEN] = CreatureDefinition {
@@ -96,7 +97,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         0.0f,
         0.0f,
         {{ItemType::FEATHERS, 1, 3, 1.0f}, {ItemType::CHICKEN, 1, 1, 1.0f}},
-        PassiveAI::chicken_ai_update
+        std::make_unique<ChickenAI>()
     };
 
     // ================ Neutral =============== //

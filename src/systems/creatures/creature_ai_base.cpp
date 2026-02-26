@@ -1,12 +1,13 @@
-#pragma once
+#include "creature_ai_base.hpp"
 
-#include "core/common.hpp"
-#include "core/ecs/components.hpp"
 #include "core/randomizer.hpp"
-#include "systems/creatures/creature_constants.hpp"
+#include "creature_constants.hpp"
 
-inline void apply_movement(Creature& creature, const Transform& transform, Motion& motion,
-                           float cool_down = WANDER_COOLDOWN) {
+void CreatureAI::apply_movement(AIContext& ctx, float cool_down) {
+    Creature& creature = ctx.creature;
+    const Transform& transform = ctx.transform;
+    Motion& motion = ctx.motion;
+
     const vec2 delta = creature.target_position - transform.position;
     const float dist = distance2(creature.target_position, transform.position);
 
@@ -21,9 +22,11 @@ inline void apply_movement(Creature& creature, const Transform& transform, Motio
     }
 }
 
-inline void tick_wander(Creature& creature, const Transform& transform, float elapsed_ms,
-                        float cooldown_ms = WANDER_COOLDOWN, float wander_radius = 80.f) {
-    creature.wander_cooldown -= elapsed_ms;
+void CreatureAI::tick_wander(AIContext& ctx, float cooldown_ms, float wander_radius) {
+    Creature& creature = ctx.creature;
+    const Transform& transform = ctx.transform;
+
+    creature.wander_cooldown -= ctx.elapsed_ms;
     if (creature.wander_cooldown > 0.f) {
         return;
     }
@@ -36,16 +39,16 @@ inline void tick_wander(Creature& creature, const Transform& transform, float el
     creature.target_position = transform.position + vec2{std::cos(angle), std::sin(angle)} * radius;
 }
 
-// Sets the creature fleeing directly away from origin by flee_distance.
-inline void begin_flee(Creature& creature, const Transform& transform, const vec2& origin,
-                       float flee_distance = 150.f) {
+void CreatureAI::begin_flee(AIContext& ctx, float flee_distance) {
+    Creature& creature = ctx.creature;
+    const Transform& transform = ctx.transform;
+
     creature.state = CreatureState::FLEEING;
-    const vec2 away = glm::normalize(transform.position - origin);
+    const vec2 away = glm::normalize(transform.position - ctx.player_pos);
     creature.target_position = transform.position + away * flee_distance;
 }
 
-// Points the creature toward a target (e.g. the player).
-inline void begin_chase(Creature& creature, const vec2& target_pos) {
-    creature.state = CreatureState::CHASING;
-    creature.target_position = target_pos;
+void CreatureAI::begin_chase(AIContext& ctx) {
+    ctx.creature.state = CreatureState::CHASING;
+    ctx.creature.target_position = ctx.player_pos;
 }

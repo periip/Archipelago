@@ -12,10 +12,6 @@ float WorldSystem::time_scale = 1.0f;
 Logger WorldSystem::logger("WorldSystem", LoggerCategory::System);
 std::vector<BaseSystem*> WorldSystem::systems = {};
 
-namespace {
-static TimeSystem world_time_system;
-}  // namespace
-
 void WorldSystem::initialize(float a_physical_time, float a_scale) {
     // Initialize the physical time and time scale
     physical_time = a_physical_time;
