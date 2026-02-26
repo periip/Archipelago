@@ -35,7 +35,7 @@ void CreatureAI::tick_wander(AIContext& ctx, float cooldown_ms, float wander_rad
     creature.state = CreatureState::WANDERING;
 
     const float angle = Randomizer::get_random_float(0.f, 2.f * static_cast<float>(M_PI));
-    const float radius = static_cast<float>(rand()) / RAND_MAX * wander_radius;
+    const float radius = Randomizer::get_random_float(0.f, wander_radius);
     creature.target_position = transform.position + vec2{std::cos(angle), std::sin(angle)} * radius;
 }
 
