@@ -1,14 +1,14 @@
 #pragma once
 
 #include <algorithm>
-#include <assert.h>
-#include <functional>
+#include <cassert>
 #include <iterator>
-#include <set>
+#include <optional>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
+#include "core/common.hpp"
 #include "core/logger.hpp"
 #include "entity.hpp"
 
@@ -71,6 +71,18 @@ public:
     Component& get(Entity e) {
         assert(has(e) && "Entity not contained in ECS registry");
         return components[map_entity_componentID[e]];
+    }
+
+    reference_optional<Component> get_optional(Entity e) {
+        return has(e) ? std::make_optional<std::reference_wrapper<Component>>(
+                            std::ref(components[map_entity_componentID[e]]))
+                      : std::nullopt;
+    }
+
+    reference_optional<const Component> get_const_optional(Entity e) {
+        return has(e) ? std::make_optional<std::reference_wrapper<const Component>>(
+                            std::cref(components[map_entity_componentID[e]]))
+                      : std::nullopt;
     }
 
     // Check if entity has a component of type 'Component'

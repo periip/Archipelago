@@ -5,7 +5,6 @@
 
 #include "logger.hpp"
 #include "stb_image.h"
-#include "utilities.hpp"
 
 using glm::vec4;
 
