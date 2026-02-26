@@ -3,6 +3,7 @@
 #include "../../ext/imgui/imgui.h"
 #include "../../ext/imgui/imgui_impl_glfw.h"
 #include "../../ext/imgui/imgui_impl_opengl3.h"
+#include "../../systems/notification_system.hpp"
 #include "../../systems/render_system.hpp"
 #include "core/event.hpp"
 
@@ -84,6 +85,7 @@ void UserInterface::render() {
     if (show_crafting_window) {
         crafting_window.draw(show_crafting_window);
     }
+    NotificationSystem::get_instance()->draw_notifications();
 
     // Render ImGui
     // Converts UI commands into draw data
@@ -107,12 +109,10 @@ void UserInterface::on_key(int key, int /*scancode*/, int action, int /*mods*/) 
             break;
 
         case GLFW_KEY_C:  // "C" for crafting menu
-
             // if closed, open; if opened, close
             show_crafting_window = !show_crafting_window;
             logger.info("Crafting window %s", show_crafting_window ? "opened" : "closed");
             break;
-
         default:
             // Ignore other keys for now
             break;
