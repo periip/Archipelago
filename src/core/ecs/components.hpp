@@ -2,6 +2,7 @@
 #include <glm/matrix.hpp>
 #include <vector>
 
+#include "core/common.hpp"
 #include "core/format.hpp"
 #include "entity.hpp"
 #include "item_definitions.hpp"
@@ -203,6 +204,21 @@ struct Sprite {
     int max_frame;     // maximum frame for that channel of animation
     glm::vec2 anchor;  // where the texture is anchored to the position of the entity
     Texture texture;
+};
+
+// TODO: Perry - will expand to different types of notifications once needed
+// Right now just supporting basic item pick ups
+struct Notification {
+    std::string text;
+    std::string texture_name;
+    float display_duration;  // duration of notification staying opaque
+    float fade_duration;     // duration of notification fading
+
+    Notification(std::string a_text) :
+        text(a_text),
+        texture_name(a_text),  // assuming right now that item name same as texture name
+        display_duration(NOTIFICATION_OPAQUE_DURATION),
+        fade_duration(NOTIFICATION_FADE_DURATION) {}
 };
 
 enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
