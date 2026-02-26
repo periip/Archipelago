@@ -62,15 +62,18 @@ void RenderSystem::gl_load_all_textures() {
                 logger.info("%s has its own JSON config, using it", texture_key);
                 auto sprite_config = Config(config_file);
 
-                // Calculate default texture size
-                auto sprite_size_x = sprite_config.get_optional<float>("size", "x");
-                auto sprite_size_y = sprite_config.get_optional<float>("size", "y");
-                if (sprite_size_x.has_value() && sprite_size_y.has_value()) {
-                    size = {sprite_size_x.value(), sprite_size_y.value()};
-                } else if (sprite_size_x.has_value()) {
-                    size = {sprite_size_x.value(), sprite_size_x.value() / image_aspect_ratio};
-                } else if (sprite_size_y.has_value()) {
-                    size = {sprite_size_y.value() * image_aspect_ratio, sprite_size_y.value()};
+                if (sprite_config.get_optional<bool>("useImageSize").value_or(false)) {
+                    size = {image.get_width(), image.get_height()};
+                } else {
+                    auto sprite_size_x = sprite_config.get_optional<float>("size", "x");
+                    auto sprite_size_y = sprite_config.get_optional<float>("size", "y");
+                    if (sprite_size_x.has_value() && sprite_size_y.has_value()) {
+                        size = {sprite_size_x.value(), sprite_size_y.value()};
+                    } else if (sprite_size_x.has_value()) {
+                        size = {sprite_size_x.value(), sprite_size_x.value() / image_aspect_ratio};
+                    } else if (sprite_size_y.has_value()) {
+                        size = {sprite_size_y.value() * image_aspect_ratio, sprite_size_y.value()};
+                    }
                 }
 
                 min_filter = sprite_config.get_optional<int>("minFilter").value_or(min_filter);

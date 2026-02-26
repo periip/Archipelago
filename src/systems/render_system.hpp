@@ -31,6 +31,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     // Depth test layers storing which layers perform depth test
     std::vector<int> depth_test_layers;
+    std::vector<int> flat_view_layers;
 
     // Geometry buffers
     std::vector<std::pair<GLuint, GLuint>> frame_buffers;  // FBO, texture
@@ -57,6 +58,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     // User Interface
     UserInterface ui;
+
+    const mat4 flat_view_matrix = mat4(1.f);
+    mat4 flat_projection_matrix;
 
     // Scenes
     std::unordered_map<std::string, Config> scenes;
@@ -146,14 +150,6 @@ class RenderSystem : public GameSystem<RenderSystem> {
     void gl_create_layer_buffers();
 
     /**
-     * @brief Convert a Transform struct to model matrix
-     *
-     * @param transform
-     * @return mat4
-     */
-    mat4 to_model_matrix(const Transform& transform);
-
-    /**
      * @brief Creates a texture from font buffer data
      *
      * @param texture
@@ -161,7 +157,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param view_matrix
      * @param projection_matrix
      */
-    void render_sprite(const Texture& texture, const Transform& transform, const mat4& view_matrix,
+    void render_sprite(const Sprite& sprite, const Transform& transform, const mat4& view_matrix,
                        const mat4& projection_matrix, const vec4& color = vec4(1.f));
 
     /**

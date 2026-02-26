@@ -41,7 +41,11 @@ int main() {
     TimeSystem::get_instance()->initialize(0);
     NotificationSystem::get_instance()->initialize(0);
     DemoSystem::get_instance()->initialize(0);
+
     CreatureSystem::get_instance()->initialize(0);
+
+    NearestInteractableSystem::get_instance()->initialize(-1);
+
 
     auto sound_engine = SoundEngine::get_instance();
     sound_engine->initialize();

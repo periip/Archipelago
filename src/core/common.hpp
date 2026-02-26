@@ -4,6 +4,8 @@
 
 // stlib
 #include <fstream>  // stdout, stderr..
+#include <functional>
+#include <optional>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -27,6 +29,9 @@
 #include "utilities.hpp"
 
 using namespace glm;
+
+template <class T>
+using reference_optional = std::optional<std::reference_wrapper<T>>;
 
 // Simple utility functions to avoid mistyping directory name
 // audio_path("audio.ogg") -> data/audio/audio.ogg

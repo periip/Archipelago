@@ -2,6 +2,7 @@
 
 #include "damage_system.hpp"
 #include "demo_system.hpp"
+#include "nearest_interactable_system.hpp"
 #include "notification_system.hpp"
 #include "player_control_system.hpp"
 #include "proximity_system.hpp"
