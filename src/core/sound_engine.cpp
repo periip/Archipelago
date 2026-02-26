@@ -272,7 +272,7 @@ bool SoundEngine::load_music_file(const std::filesystem::path& root, const std::
         return false;
     }
 
-    Mix_Music* music = Mix_LoadMUS(file_path.string().c_str());
+    Mix_Music* music = Mix_LoadMUS(file_path.string().c_str());  // NOLINT
     if (music == nullptr) {
         logger.warn("Failed to load music '%s' (%s): %s", id.c_str(), file_path.string().c_str(), Mix_GetError());
         return false;
@@ -294,7 +294,7 @@ bool SoundEngine::load_sound_effect_file(const std::filesystem::path& root, cons
         return false;
     }
 
-    Mix_Chunk* chunk = Mix_LoadWAV(file_path.string().c_str());
+    Mix_Chunk* chunk = Mix_LoadWAV(file_path.string().c_str());  // NOLINT
     if (chunk == nullptr) {
         logger.warn("Failed to load sound '%s' (%s): %s", id.c_str(), file_path.string().c_str(), Mix_GetError());
         return false;
@@ -412,7 +412,7 @@ Uint8 SoundEngine::to_volume_byte(const float normalized_0_to_1) const {
 
 int SoundEngine::denormalize(const float normalized_0_to_1, const int max) const {
     const float clamped = std::clamp(normalized_0_to_1, 0.f, 1.f);
-    return std::lround(clamped * static_cast<float>(max));
+    return static_cast<int>(std::lround(clamped * static_cast<float>(max)));
 }
 
 bool SoundEngine::reset_channel_spatialization(const int channel) {
