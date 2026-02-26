@@ -27,6 +27,7 @@ enum ItemType {
     SLIME_BALL,
     BONES,
     BLUE_MOON_WEED_FLOWER,
+    MAP,
     MAX_ITEMS
 };
 
@@ -220,6 +221,15 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "Himmel's Heart",
         {},
         MAX_STACK
+    };
+
+    items[MAP] = ItemDefinition {
+        "Map",
+        false,
+        false,
+        "A tattered map of the archipelago",
+        {},
+        1,
     };
 
     // clang-format on
