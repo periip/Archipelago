@@ -188,7 +188,7 @@ bool SoundEngine::play_sound_positional(const std::string_view sound_id, const v
 }
 
 bool SoundEngine::play_sound_random_positional(const std::string_view group_id, const vec2& world_position,
-                                               const float volume, const float max_distance, const int loops,
+                                               const float max_distance, const float volume, const int loops,
                                                const int channel) {
     const std::string sound_id = pick_random_sound_id(group_id);
     if (sound_id.empty()) {
