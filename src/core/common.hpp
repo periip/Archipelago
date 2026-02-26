@@ -4,6 +4,8 @@
 
 // stlib
 #include <fstream>  // stdout, stderr..
+#include <functional>
+#include <optional>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -28,6 +30,9 @@
 
 using namespace glm;
 
+template <class T>
+using reference_optional = std::optional<std::reference_wrapper<T>>;
+
 // Simple utility functions to avoid mistyping directory name
 // audio_path("audio.ogg") -> data/audio/audio.ogg
 // Get defintion of PROJECT_SOURCE_DIR from:
@@ -36,4 +41,5 @@ using namespace glm;
 #define M_PI 3.14159265358979323846f
 #endif
 
-bool gl_has_errors();
+const float NOTIFICATION_OPAQUE_DURATION = 2000;
+const float NOTIFICATION_FADE_DURATION = 1000;

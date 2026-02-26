@@ -1,5 +1,6 @@
 #include "core/sound_engine.hpp"
 #include "creatures_system.hpp"
+#include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
 
 namespace {
@@ -28,8 +29,10 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
 
         // Minimalistic health bar
         auto health_bar_entity = Entity();
-        registry.transforms.emplace(health_bar_entity, health_bar_entity, vec2(0.f, 2.f), 0.f, vec2(0.25f), &transform);
-        registry.sprites.insert(health_bar_entity, SpriteHandler::create_sprite("rectangle", LayerType::OBJECTS_HUD));
+        registry.transforms.emplace(health_bar_entity, health_bar_entity, entity, vec2(0.f, 0.5f), 0.f,
+                                    vec2(0.25f * 0.25f), transform);
+        registry.sprites.insert(health_bar_entity,
+                                SpriteHandler::create_sprite("rectangle", LayerType::OBJECTS_HUD, Anchors::BOTTOM));
 
         // all of these are placeholder values, in M2 will hvae multiple
         // creatures, will need to make a libaray of them
