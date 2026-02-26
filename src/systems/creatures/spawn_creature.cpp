@@ -1,6 +1,7 @@
 #include "core/sound_engine.hpp"
 #include "creatures_system.hpp"
 #include "render/sprite_handler.hpp"
+#include "systems/physics/physics_system.hpp"
 
 namespace {
 static Logger logger;
@@ -43,6 +44,17 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
 
         registry.sprites.insert(entity, SpriteHandler::create_sprite("floater_3", LayerType::OBJECTS));
         registry.aabbs.emplace(entity);
+
+        const MeshPoint top_center = {vec2(0.f, 1.f)};
+        const MeshPoint bottom_center = {vec2(0.f, -1.f)};
+        const MeshPoint left_center = {vec2(-1.f, 0.f)};
+        const MeshPoint right_center = {vec2(1.f, 0.f)};
+        const Triangle t_1 = {{top_center, left_center, right_center}};
+        const Triangle t_2 = {{bottom_center, left_center, right_center}};
+        const TriangleMesh tm = {{t_1, t_2}};
+        TriangleMesh& c_tm = registry.trigmeshes.insert(entity, tm);
+        PhysicsSystem::get_instance()->update_mesh(c_tm, transform);
+
 
         // Creatures deal one damage on impact
         registry.deadlys.insert(entity, {1});

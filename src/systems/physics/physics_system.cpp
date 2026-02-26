@@ -11,7 +11,7 @@ void PhysicsSystem::initialize(const int a_priority) {
 }
 
 void PhysicsSystem::relocate_mesh_point(MeshPoint& mp, vec2 scale, vec2 origin) {
-    mp.world_pos = origin + vec2(mp.local_pos.x * scale.x / 2.2, mp.local_pos.y * scale.y / 2.f);
+    mp.world_pos = origin + vec2(mp.local_pos.x * scale.x, mp.local_pos.y * scale.y);
 }
 
 void PhysicsSystem::update_mesh(TriangleMesh& tm, Transform& t) {

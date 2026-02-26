@@ -54,10 +54,10 @@ void DemoSystem::spawn() {
 
         // REVIEWS: COMMENT/UNCOMMENT THIS TO COMPARE WITH AND WITHOUT TRIANGLEMESH ENABLED FOR TREE
         // test of triangles
-        const MeshPoint top_center = {vec2(0.f, 2.f)};
-        const MeshPoint bottom_center = {vec2(0.f, -2.f)};
-        const MeshPoint left_center = {vec2(-2.f, 0.f)};
-        const MeshPoint right_center = {vec2(2.f, 0.f)};
+        const MeshPoint top_center = {vec2(0.f, 1.f)};
+        const MeshPoint bottom_center = {vec2(0.f, -1.f)};
+        const MeshPoint left_center = {vec2(-1.f, 0.f)};
+        const MeshPoint right_center = {vec2(1.f, 0.f)};
         const Triangle t_1 = {{top_center, left_center, right_center}};
         const Triangle t_2 = {{bottom_center, left_center, right_center}};
         const TriangleMesh tm = {{t_1, t_2}};
