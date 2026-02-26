@@ -13,7 +13,7 @@ void PhysicsSystem::init_coll_meshes() {
     auto json_array = config.get_optional<std::vector<std::string>>("meshNames");
 
     if (json_array.has_value()) {
-        const std::vector<std::string> mesh_names = json_array.value();
+        const std::vector<std::string>& mesh_names = json_array.value();
 
         for (const std::string& name : mesh_names) {
             std::ifstream v_file(mesh_path(name + ".vertices.txt"));
