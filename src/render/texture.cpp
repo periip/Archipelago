@@ -67,7 +67,7 @@ glm::vec2 Texture::get_size() const {
 }
 
 void Texture::set_img_loc(ivec2 pos) {
-    position = pos;
+    position = vec2(pos.x, image_size.y - (pos.y + tex_size.y));
 }
 
 bool Texture::set_img_loc(int& channel, int& frame, bool strict) {
