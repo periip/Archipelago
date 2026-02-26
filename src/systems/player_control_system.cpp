@@ -116,9 +116,9 @@ void PlayerControlSystem::handle_footstep(const float dt) {
         footstep_timer_ms = FOOTSTEP_PERIOD_MS;
 
         if (last_footstep_right) {
-            SoundEngine::get_instance()->play_sound_random_panned("footsteps/player/grass/right", 0.25f, 0.4f);
+            SoundEngine::get_instance()->play_sound_random_panned("footsteps/player/grass/right", 0.25f, 0.2f);
         } else {
-            SoundEngine::get_instance()->play_sound_random_panned("footsteps/player/grass/left", -0.25f, 0.4f);
+            SoundEngine::get_instance()->play_sound_random_panned("footsteps/player/grass/left", -0.25f, 0.2f);
         }
         last_footstep_right = !last_footstep_right;
     }

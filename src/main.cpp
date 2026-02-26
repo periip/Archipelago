@@ -43,7 +43,7 @@ int main() {
 
     auto sound_engine = SoundEngine::get_instance();
     sound_engine->initialize();
-    sound_engine->set_music_volume(0.1f);
+    sound_engine->set_music_volume(0.05f);
     sound_engine->play_music("main_theme");
 
     logger.info("All systems initialized, entering main loop");
