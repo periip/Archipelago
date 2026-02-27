@@ -5,6 +5,7 @@
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
+#include "systems/physics/load_mesh.hpp"
 
 constexpr float EPSILON = 1e-6;
 
@@ -16,97 +17,12 @@ void PhysicsSystem::init_coll_meshes() {
         const std::vector<std::string>& mesh_names = json_array.value();
 
         for (const std::string& name : mesh_names) {
-            std::ifstream v_file(mesh_path(name + ".vertices.txt"));
-
-            if (!v_file.is_open()) {
-                logger.info("Could not find a vertices file for mesh of name " + name);
-                continue;
-            }
-
-            std::vector<MeshPoint> points = {};
-
-            bool read_success = true;
-            std::string current_line = "";
-            while (getline(v_file, current_line)) {
-                std::stringstream ss(current_line);
-                std::string cont;
-                const char delim = ' ';
-
-                getline(ss, cont, delim);
-                if (cont != "v") {
-                    // line is not a vertex
-                    read_success = false;
-                    break;
-                }
-
-                std::vector<std::string> float_strs = {};
-
-                while (getline(ss, cont, delim)) {
-                    float_strs.push_back(cont);
-                }
-
-                if (float_strs.size() < 3) {
-                    // line didn't have enough numbers
-                    read_success = false;
-                    break;
-                }
-
-                const MeshPoint mp = MeshPoint{vec2(std::stof(float_strs.at(0)), std::stof(float_strs.at(2)))};
-                points.push_back(mp);
-            }
-
-            v_file.close();
-
-            if (read_success) {
-                std::ifstream f_file(mesh_path(name + ".faces.txt"));
-
-                if (!f_file.is_open()) {
-                    logger.info("Could not find a faces file for mesh of name " + name);
-                    continue;
-                }
-
-                std::vector<Triangle> trigs = {};
-
-                current_line = "";
-
-                while (getline(f_file, current_line)) {
-                    std::stringstream ss(current_line);
-                    std::string cont;
-                    const char delim = ' ';
-
-                    getline(ss, cont, delim);
-                    if (cont != "f") {
-                        // line is not a vertex
-                        continue;
-                    }
-
-                    std::vector<int> indices = {};
-
-                    while (getline(ss, cont, delim)) {
-                        std::stringstream ss_inner(cont);
-                        std::string index_str;
-                        const char del = '/';
-
-                        if (getline(ss_inner, index_str, del)) {
-                            indices.push_back(std::stoi(index_str));
-                        }
-                    }
-
-                    if (indices.size() < 3) {
-                        // line didn't have enough numbers
-                        continue;
-                    }
-
-                    const Triangle trig = {
-                        {points.at(indices.at(0) - 1), points.at(indices.at(1) - 1), points.at(indices.at(2) - 1)}};
-
-                    trigs.push_back(trig);
-                }
-
-                collision_meshes[name] = {trigs};
-
+            const std::string file_path = mesh_path(name + ".obj");
+            TriangleMesh tm = {};
+            if (loadFromObjFile(file_path, tm)) {
+                collision_meshes[name] = tm;
             } else {
-                logger.info("Failed to read for mesh " + name);
+                continue;
             }
         }
     }

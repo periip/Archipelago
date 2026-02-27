@@ -39,7 +39,7 @@ if(IS_OS_MAC)
 endif()
 
 # add the executable
-add_executable(${PROJECT_NAME} ${SOURCE_FILES})
+add_executable(${PROJECT_NAME} ${SOURCE_FILES} "src/systems/physics/load_mesh.cpp")
 target_include_directories(${PROJECT_NAME} PUBLIC src/)
 target_compile_definitions(${PROJECT_NAME} PRIVATE
     $<$<CONFIG:Debug>:ARCHI_DEBUG=1>
