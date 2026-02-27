@@ -3,14 +3,9 @@
 #include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
+#include "core/ecs/registry.hpp"
 
-namespace {
-static Logger logger;
-}  // namespace
-
-Logger Creature_Systems::logger("Creature System: Spawn", LoggerCategory::System);
-
-void Creature_Systems::spawn_creatures(float elapsed_ms) {
+void CreatureSystem::spawn_system(float elapsed_ms) {
     spawn_countdown -= elapsed_ms;
 
     if (spawn_countdown <= 0.0f) {

@@ -16,6 +16,7 @@ Sprite SpriteHandler::create_sprite(const std::string& texture_name, LayerType l
             texture_name);
         anchor = Anchors::CENTER;
     }
+
     Sprite sprite{layer, channel, frame, anchor, RenderSystem::get_instance()->query_texture(texture_name)};
     sprite.texture.set_img_loc(sprite.channel, sprite.frame);
     return sprite;
@@ -42,7 +43,6 @@ Sprite SpriteHandler::create_sprite(const Sprite& sprite, LayerType layer, Ancho
         anchor = Anchors::CENTER;
     }
 
-    // TODO(Alex): Add animation support
     return {layer, sprite.channel, sprite.frame, anchor, sprite.texture};
 }
 

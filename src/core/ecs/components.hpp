@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include <glm/matrix.hpp>
 #include <vector>
 
@@ -22,20 +23,23 @@ struct Tile {
     vec3 color;
 };
 
-enum class CreatureState { IDLE, WANDERING, ATTACKING, CHASING };
+enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING };
+
+enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK };
+
+enum class CreatureType;
 
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
-    int type;
+    CreatureType type;
     vec2 target_position = {0, 0};
 
     float speed;
-
     float detection_radius;
     float attack_radius = 1.0f;
     float wander_cooldown = 0.0f;
-
     CreatureState state = CreatureState::IDLE;
+    AnimationState anim_state = AnimationState::IDLE;
 };
 
 // used for Entities that cause damage
@@ -203,6 +207,7 @@ struct Sprite {
     LayerType layer;
     int channel;       // different animation track
     int frame;         // frame in the animation
+
     glm::vec2 anchor;  // where the texture is anchored to the position of the entity
     Texture texture;
 };
@@ -238,7 +243,17 @@ struct Animate {
 };
 
 enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
-enum class CreatureTypes { BUNNIES, YETI, WOLFS, BAT, SLIME, BUTTERFLY };
+
+struct AIContext {
+    Creature& creature;
+    const Transform& transform;
+    Motion& motion;
+    const vec2& player_pos;
+    float dist_to_player;
+    float elapsed_ms;
+};
+
+using AIUpdate = std::function<void(AIContext&)>;
 
 const std::vector<Tile> tile_list = {{(int)TileType::WATER, false, {0, 183, 239}},
                                      {(int)TileType::GRASS, true, {34, 177, 76}},
