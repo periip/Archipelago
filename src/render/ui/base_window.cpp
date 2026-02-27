@@ -1,0 +1,75 @@
+#include "base_window.hpp"
+
+#include <utility>
+
+#include "imgui.h"
+
+BaseWindow::~BaseWindow() {
+    unregister_key_listener();
+}
+
+void BaseWindow::initialize_window(const std::string_view title, const std::string_view subtitle,
+                                   const int key = GLFW_KEY_UNKNOWN) {
+    std::string logger_string(title);
+    logger_string.erase(std::remove(logger_string.begin(), logger_string.end(), ' '), logger_string.end());
+    logger = Logger(logger_string, LoggerCategory::Render);
+    window_title = title;
+    window_subtitle = subtitle;
+    toggle_key = key;
+    open = false;
+
+    // Register the toggle key if its present
+    if (key != GLFW_KEY_UNKNOWN) {
+        register_key_listener();
+    }
+}
+
+void BaseWindow::draw_default_header() const {
+    if (!window_subtitle.empty()) {
+        ImGui::TextUnformatted(window_subtitle.c_str());
+    }
+    ImGui::TextUnformatted(format("Press '%c' again to close", static_cast<char>(toggle_key)).c_str());
+    ImGui::Separator();
+}
+
+void BaseWindow::set_open(const bool should_open) {
+    open = should_open;
+}
+
+void BaseWindow::toggle_open() {
+    set_open(!is_open());
+}
+
+void BaseWindow::draw() {
+    if (!open) {
+        return;
+    }
+
+    ImGui::Begin(window_title.c_str(), &open);
+    draw_default_header();
+    draw_contents();
+    ImGui::End();
+}
+
+void BaseWindow::register_key_listener() {
+    unregister_key_listener();
+    key_listener_id = on_key_pressed.listen(this, &BaseWindow::on_key);
+    logger.info("Registered key listener with ID: %d", key_listener_id);
+}
+
+void BaseWindow::unregister_key_listener() {
+    if (key_listener_id == -1) {
+        return;
+    }
+    on_key_pressed.remove(key_listener_id);
+    key_listener_id = -1;
+}
+
+void BaseWindow::on_key(const int key, int /*scancode*/, const int action, int /*mods*/) {
+    if (action != GLFW_PRESS || key != toggle_key) {
+        return;
+    }
+
+    toggle_open();
+    logger.info("%s window %s", window_title.c_str(), open ? "opened" : "closed");
+}

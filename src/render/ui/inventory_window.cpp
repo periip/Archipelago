@@ -9,22 +9,15 @@ const ImVec4 tools_header_color = ImVec4(0.5f, 0.8f, 1.0f, 1.0f);
 }  // namespace
 
 void InventoryWindow::initialize() {
-    logger = Logger("InventoryWindow", LoggerCategory::Render);
+    initialize_window("Inventory", "This is the Inventory window!", GLFW_KEY_Q);
 }
 
-void InventoryWindow::draw(bool& open) {
+void InventoryWindow::draw_contents() {
     resources = get_resources();
     tools = get_tools();
-
-    ImGui::Begin("Inventory", &open);
-    ImGui::Text("This is the Inventory window!");
-    ImGui::Text("Press 'Q' again to close");
-    ImGui::Separator();
     draw_resources();
     ImGui::Spacing();
     draw_tools();
-
-    ImGui::End();
 }
 
 void InventoryWindow::draw_resources() {
