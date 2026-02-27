@@ -1,11 +1,12 @@
 #pragma once
 
-#include <glm/vec4.hpp>
+#include <glm/matrix.hpp>
 #include <string>
 
 #include "logger.hpp"
 #include "stb_image.h"
 
+using glm::ivec2;
 using glm::vec4;
 
 class Image {
@@ -26,4 +27,5 @@ public:
     stbi_uc* get_raw_data();
     int get_width();
     int get_height();
+    ivec2 get_size();
 };
