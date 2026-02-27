@@ -63,6 +63,8 @@ struct Proximity {
 // Assigned by the proximity system when the enemy is within its threshold (defined by Proximity)
 struct Nearby {};
 
+struct Nearest {};
+
 // Stucture to store collision information
 struct Collision {
     // Note, the first object is stored in the ECS container.entities
@@ -87,29 +89,30 @@ struct Transform {
     vec2 position;
     float rotation;
     vec2 scale;
-    Transform* parent;
+    Entity parent;
     std::vector<Entity> children;
 
     Transform(vec2 a_position = vec2(0.f), float a_rotation = 0.f, vec2 a_scale = vec2(1.f)) :
         position(a_position),
         rotation(a_rotation),
         scale(a_scale),
-        parent(nullptr),
+        parent(0),
         children(0) {}
 
-    Transform(Entity self, vec2 a_position, float a_rotation, vec2 a_scale = vec2(1.f), Transform* a_parent = nullptr) :
+    Transform(const Entity& self, const Entity& a_parent, vec2 a_position, float a_rotation, vec2 a_scale,
+              Transform& pt) :
         position(a_position),
         rotation(a_rotation),
         scale(a_scale),
         parent(a_parent),
         children(0) {
-        if (parent != nullptr) {
-            parent->children.push_back(self);
+        if (parent) {
+            pt.children.push_back(self);
         }
     }
 
     operator std::string() const {
-        return format("[Transform[position=(%.2f, %.2f), rotation=%.2f, scale=(%.2f, %.2f)]]", position.x, position.y,
+        return format("[Transform[position=(%.2f, %.2f), rotation=%.4f, scale=(%.4f, %.4f)]]", position.x, position.y,
                       rotation, scale.x, scale.y);
     };
 };

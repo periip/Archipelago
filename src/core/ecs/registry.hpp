@@ -32,6 +32,7 @@ public:
     ComponentContainer<Inventory> inventories;
     ComponentContainer<AABB> aabbs;
     ComponentContainer<Notification> notifications;
+    ComponentContainer<Nearest> nearests;
     ComponentContainer<TriangleMesh> trigmeshes;
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
@@ -59,6 +60,7 @@ public:
         registry_list.push_back(&aabbs);
         registry_list.push_back(&trigmeshes);
         registry_list.push_back(&notifications);
+        registry_list.push_back(&nearests);
     }
 
     void clear_all_components() {
@@ -88,7 +90,7 @@ public:
     void remove_all_components_of(Entity e) {
         logger.info("Removing all components for entity %d...", e.id());
         if (transforms.has(e)) {
-            // Required recursive cleaning
+            // Requires recursive cleaning
             std::stack<std::pair<Entity, Transform&>> stk;
             stk.emplace(e, transforms.get(e));
             while (!stk.empty()) {
