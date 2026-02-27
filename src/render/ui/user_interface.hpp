@@ -1,14 +1,12 @@
 #pragma once
 
+#include "base_window.hpp"
 #include "core/logger.hpp"
 #include "core/singleton.hpp"
-#include "crafting_window.hpp"
-#include "inventory_window.hpp"
 
 class UserInterface final : Singleton<UserInterface> {
     // Windows
-    CraftingWindow crafting_window;
-    InventoryWindow inventory_window;
+    std::vector<std::unique_ptr<BaseWindow>> windows;
 
 public:
     Logger logger;

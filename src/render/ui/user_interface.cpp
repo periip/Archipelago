@@ -5,14 +5,23 @@
 #include "../../ext/imgui/imgui_impl_opengl3.h"
 #include "../../systems/notification_system.hpp"
 #include "../../systems/render_system.hpp"
+#include "crafting_window.hpp"
+#include "inventory_window.hpp"
+#include "map_window.hpp"
 
 void UserInterface::initialize(GLFWwindow* window) {
     logger = Logger("ImGui", LoggerCategory::Render);
     logger.info("Initializing ImGui...");
 
     // Create windows
-    crafting_window.initialize();
-    inventory_window.initialize();
+    windows.push_back(std::make_unique<CraftingWindow>());
+    windows.push_back(std::make_unique<InventoryWindow>());
+    windows.push_back(std::make_unique<MapWindow>());
+
+    // Initialize windows
+    for (const auto& ptr : windows) {
+        ptr->initialize();
+    }
 
     // Create ImGui context
     IMGUI_CHECKVERSION();
@@ -63,8 +72,11 @@ void UserInterface::render() {
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
 
-    inventory_window.draw();
-    crafting_window.draw();
+    // Draw windows
+    for (const auto& ptr : windows) {
+        ptr->draw();
+    }
+
     NotificationSystem::get_instance()->draw_notifications();
 
     // Render ImGui
