@@ -52,7 +52,5 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
 
         // Creatures have one hp
         registry.healths.insert(entity, {1});
-
-        SoundEngine::get_instance()->play_sound_positional(SoundEffect::HIT_1, spawn_point);
     }
 }
