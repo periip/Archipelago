@@ -20,8 +20,7 @@ void CreatureSystem::ai_system(float elapsed_ms) {
 
         const float dist_to_player = glm::length(transform.position - player_pos);
         AIContext ctx{creature, transform, motion, player_pos, dist_to_player, elapsed_ms};
-        if (def.ai_update) {
-            def.ai_update->update(ctx);
-        }
+
+        def.ai_update->update(ctx);
     });
 }
