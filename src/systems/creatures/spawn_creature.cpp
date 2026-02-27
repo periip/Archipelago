@@ -4,14 +4,14 @@
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
 
-void CreatureSystem::spawn_system(float elapsed_ms) {
+void CreatureSystem::spawn_system(const float elapsed_ms) {
     spawn_countdown -= elapsed_ms;
     if (spawn_countdown > 0.0f) {
         return;
     }
 
     spawn_countdown = SPAWN_COOLDOWN;
-    const auto type = static_cast<CreatureType>(1);
+    constexpr auto type = static_cast<CreatureType>(1);
 
     spawn_creature_of_type(type);
 }

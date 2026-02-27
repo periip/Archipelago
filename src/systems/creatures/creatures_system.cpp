@@ -2,14 +2,14 @@
 
 Logger CreatureSystem::logger("Creature System", LoggerCategory::System);
 
-void CreatureSystem::initialize(int a_priority) {
+void CreatureSystem::initialize(const int a_priority) {
     GameSystem::initialize(a_priority);
 }
 
-void CreatureSystem::step(float elapsed_ms) {
-    ai_system(elapsed_ms);
+void CreatureSystem::step(const float dt) {
+    ai_system(dt);
     attack_system();
-    spawn_system(elapsed_ms);
+    spawn_system(dt);
 }
 
 std::string CreatureSystem::get_system_name() {
