@@ -5,6 +5,7 @@
 
 #include "core/common.hpp"
 #include "core/format.hpp"
+#include "core/randomizer.hpp"
 #include "entity.hpp"
 #include "item_definitions.hpp"
 #include "render/layers.hpp"
@@ -208,8 +209,8 @@ struct Tween {
 
 struct Sprite {
     LayerType layer;
-    int channel;       // different animation track
-    int frame;         // frame in the animation
+    int channel;  // different animation track
+    int frame;    // frame in the animation
 
     glm::vec2 anchor;  // where the texture is anchored to the position of the entity
     Texture texture;
@@ -261,3 +262,39 @@ using AIUpdate = std::function<void(AIContext&)>;
 const std::vector<Tile> tile_list = {{(int)TileType::WATER, false, {0, 183, 239}},
                                      {(int)TileType::GRASS, true, {34, 177, 76}},
                                      {(int)TileType::SAND, true, {0xff, 0xf2, 0x9c}}};
+
+// Puzzle-related components
+struct MusicMemoryController {
+    bool is_activated;
+    int solve_state;
+    float play_sound_timer;
+    int play_sound_idx;
+    std::vector<int> correct_sequence;
+    std::vector<Entity> children;
+
+    MusicMemoryController() :
+        is_activated(false),
+        solve_state(0),
+        play_sound_timer(0),
+        play_sound_idx(0),
+        correct_sequence({}),
+        children({}) {}
+
+    MusicMemoryController(int length) :
+        is_activated(false),
+        solve_state(0),
+        play_sound_timer(0),
+        play_sound_idx(0),
+        correct_sequence(length),
+        children({}) {
+        std::iota(correct_sequence.begin(), correct_sequence.end(), 0);
+        Randomizer::shuffle(correct_sequence);
+    }
+};
+
+struct MusicMemoryBlock {
+    int id;
+    bool has_interacted;
+
+    MusicMemoryBlock(int a_id = 0, bool a_has_interacted = false) : id(a_id), has_interacted(a_has_interacted) {}
+};

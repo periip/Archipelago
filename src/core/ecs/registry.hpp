@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "components.hpp"
+#include "core/ecs/ecs.hpp"
 #include "core/format.hpp"
 #include "core/logger.hpp"
 #include "ecs.hpp"
@@ -36,6 +37,8 @@ public:
     ComponentContainer<TriangleMesh> trigmeshes;
     ComponentContainer<Animate> animates;
     ComponentContainer<Outline> outlines;
+    ComponentContainer<MusicMemoryController> music_memory_controllers;
+    ComponentContainer<MusicMemoryBlock> music_memory_blocks;
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -65,6 +68,8 @@ public:
         registry_list.push_back(&nearests);
         registry_list.push_back(&animates);
         registry_list.push_back(&outlines);
+        registry_list.push_back(&music_memory_controllers);
+        registry_list.push_back(&music_memory_blocks);
     }
 
     void clear_all_components() {
