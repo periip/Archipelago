@@ -131,9 +131,6 @@ void RenderSystem::gl_initialize() {
 }
 
 void RenderSystem::gl_create_layer_buffers() {
-    // Stencil buffer initialization
-    glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
-
     logger.info("Creating layer buffers...");
     // Create geometry buffers
     // Create additional one layer for post processing
@@ -158,7 +155,6 @@ void RenderSystem::gl_create_layer_buffers() {
         glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, fbo_texture,
                              0);  // Attaches the texture to the framebuffer as the color output
         gl_has_errors();
-
         frame_buffers.emplace_back(fbo, fbo_texture);  // Stores the framebuffer and its texture
         logger.debug("Created frame buffer %d", i);
 
@@ -171,8 +167,8 @@ void RenderSystem::gl_create_layer_buffers() {
 
         glBindRenderbuffer(GL_RENDERBUFFER, rbo);
 
-        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT, width, height);
-        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, rbo);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);
         gl_has_errors();
         assert(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE);
         render_buffers.emplace_back(rbo);  // Each layer renders to its own texture, then they're

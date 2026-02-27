@@ -12,6 +12,7 @@
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
 #include "core/glad.hpp"
+#include "core/logger.hpp"
 #include "core/player.hpp"
 #include "json/common.hpp"
 #include "render/common.hpp"
@@ -26,6 +27,7 @@ RenderSystem::~RenderSystem() {
 }
 
 void RenderSystem::initialize(Config a_config) {
+    logger = Logger("RenderSystem", LoggerCategory::Render);
     config = std::move(a_config);
     key_listener_id = -1;
     toggle_fps = false;
@@ -217,7 +219,7 @@ void RenderSystem::render() {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[layer_idx].first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers[layer_idx]);
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
         glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
         // Check if we should do depth test for this layer
@@ -240,7 +242,8 @@ void RenderSystem::render() {
         // https://learnopengl.com/code_viewer_gh.php?code=src/4.advanced_opengl/2.stencil_testing/stencil_testing.cpp
         glEnable(GL_STENCIL_TEST);
         glStencilFunc(GL_ALWAYS, 1, 0xFF);
-        glStencilMask(0x00);
+        glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+        glStencilMask(0xFF);
         registry.sprites.for_each([&](const Entity& entity, Sprite& sprite) {
             // Check if it is our current layer target
             if (static_cast<int>(sprite.layer) != layer_idx) {
@@ -279,8 +282,11 @@ void RenderSystem::render() {
                 glStencilMask(0x00);
                 render_outline(sprite, transform, view_matrix, projection_matrix, outline);
                 glStencilFunc(GL_ALWAYS, 1, 0xFF);
+                glStencilMask(0xFF);
             }
         });
+
+        glDisable(GL_STENCIL_TEST);
     }
 }
 
