@@ -1,7 +1,10 @@
+#include "core/ecs/creature_definitions.hpp"
+#include "core/ecs/registry.hpp"
 #include "core/sound_engine.hpp"
 #include "creatures_system.hpp"
 #include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
+#include "systems/physics/physics_system.hpp"
 
 static std::unordered_map<CreatureType, int> spawn_counts;
 
@@ -40,29 +43,39 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     creature.state = CreatureState::WANDERING;
     creature.wander_cooldown = WANDER_COOLDOWN;
     creature.ani_state = AnimationState::IDLE;
+    creature.is_aggro = false;
 
     const vec2 spawn_point = Map::get_instance()->get_random_valid_position();
-    logger.info("Spawning at: (%s)", glm::to_string(spawn_point));
 
     auto& transform = registry.transforms.emplace(entity, spawn_point, 0.f);
     auto& motion = registry.motions.emplace(entity);
-    motion.velocity = {0.f, 0.f};
-    transform.rotation = 0.f;
 
+    // Single health registration using def.health
     registry.healths.emplace(entity, Health{def.health});
 
-    // Only hostile/neutral deal damage
+    // Single deadly registration for non-passive only
     if (def.behavior != CreatureBehavior::PASSIVE) {
         registry.deadlys.emplace(entity, Deadly{def.damage});
     }
 
-    registry.sprites.emplace(entity, SpriteHandler::create_sprite(def.texture_root + "/idle", LayerType::OBJECTS));
-    registry.aabbs.emplace(entity);
+    // Diamond hitbox
+    const MeshPoint top_center = {vec2(0.f, 1.f)};
+    const MeshPoint bottom_center = {vec2(0.f, -1.f)};
+    const MeshPoint left_center = {vec2(-1.f, 0.f)};
+    const MeshPoint right_center = {vec2(1.f, 0.f)};
+    const Triangle t_1 = {{top_center, left_center, right_center}};
+    const Triangle t_2 = {{bottom_center, left_center, right_center}};
+    const TriangleMesh tm = {{t_1, t_2}};
+    TriangleMesh& tree_tm = registry.trigmeshes.insert(entity, tm);
+    PhysicsSystem::get_instance()->update_mesh(tree_tm, transform);
 
     // Health bar
     auto health_bar_entity = Entity();
     registry.transforms.emplace(health_bar_entity, health_bar_entity, entity, vec2(0.f, 0.5f), 0.f, vec2(0.25f * 0.25f),
                                 transform);
-    registry.sprites.emplace(health_bar_entity,
-                             SpriteHandler::create_sprite("rectangle", LayerType::OBJECTS_HUD, Anchors::BOTTOM));
+    registry.sprites.insert(health_bar_entity,
+                            SpriteHandler::create_sprite("rectangle", LayerType::OBJECTS_HUD, Anchors::BOTTOM));
+
+    registry.sprites.emplace(entity, SpriteHandler::create_sprite(def.texture_root, LayerType::OBJECTS));
+    registry.aabbs.emplace(entity);
 }

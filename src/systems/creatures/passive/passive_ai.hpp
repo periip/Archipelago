@@ -1,7 +1,7 @@
 #pragma once
 
 #include "core/ecs/components.hpp"
-#include "systems/creatures/creature_ai_base.hpp"
+#include "systems/creatures/creature_ai.hpp"
 
 struct CreatureAIParams;
 

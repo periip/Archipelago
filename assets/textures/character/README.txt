@@ -1,1 +1,0 @@
-Credits: these textures are from https://axulart.itch.io/small-8-direction-characters, and they are meant for prototyping our game.

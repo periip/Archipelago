@@ -1,9 +1,12 @@
-#include "creature_ai_base.hpp"
+#include "creature_ai.hpp"
 
 #include "core/randomizer.hpp"
-#include "creature_constants.hpp"
 
-void CreatureAI::apply_movement(AIContext& ctx, float cool_down) {
+CreatureAI::CreatureAI(const float _wander_cooldown_ms, const float _wander_radius) :
+    wander_cooldown_ms(_wander_cooldown_ms),
+    wander_radius(_wander_radius) {}
+
+void CreatureAI::apply_movement(const AIContext& ctx) const {
     Creature& creature = ctx.creature;
     const Transform& transform = ctx.transform;
     Motion& motion = ctx.motion;
@@ -18,11 +21,11 @@ void CreatureAI::apply_movement(AIContext& ctx, float cool_down) {
         motion.velocity = {0.f, 0.f};
         creature.ani_state = AnimationState::IDLE;
         creature.state = CreatureState::IDLE;
-        creature.wander_cooldown = cool_down;
+        creature.wander_cooldown = wander_cooldown_ms;
     }
 }
 
-void CreatureAI::tick_wander(AIContext& ctx, float cooldown_ms, float wander_radius) {
+void CreatureAI::tick_wander(const AIContext& ctx) const {
     Creature& creature = ctx.creature;
     const Transform& transform = ctx.transform;
 
@@ -31,24 +34,16 @@ void CreatureAI::tick_wander(AIContext& ctx, float cooldown_ms, float wander_rad
         return;
     }
 
-    creature.wander_cooldown = cooldown_ms;
+    creature.wander_cooldown = wander_cooldown_ms;
     creature.state = CreatureState::WANDERING;
 
-    const float angle = Randomizer::get_random_float(0.f, 2.f * static_cast<float>(M_PI));
+    const float angle = Randomizer::get_random_float(0.f, 2.f * M_PI);
     const float radius = Randomizer::get_random_float(0.f, wander_radius);
     creature.target_position = transform.position + vec2{std::cos(angle), std::sin(angle)} * radius;
 }
 
-void CreatureAI::begin_flee(AIContext& ctx, float flee_distance) {
-    Creature& creature = ctx.creature;
-    const Transform& transform = ctx.transform;
-
-    creature.state = CreatureState::FLEEING;
-    const vec2 away = glm::normalize(transform.position - ctx.player_pos);
-    creature.target_position = transform.position + away * flee_distance;
-}
-
-void CreatureAI::begin_chase(AIContext& ctx) {
+// TODO(gurman): Make chase a decorator like flee
+void CreatureAI::begin_chase(const AIContext& ctx) const {
     ctx.creature.state = CreatureState::CHASING;
     ctx.creature.target_position = ctx.player_pos;
 }

@@ -1,11 +1,11 @@
 #pragma once
+#include <functional>
 #include <glm/matrix.hpp>
 #include <vector>
 
 #include "core/common.hpp"
 #include "core/format.hpp"
 #include "entity.hpp"
-#include "functional"
 #include "item_definitions.hpp"
 #include "render/layers.hpp"
 #include "render/texture.hpp"
@@ -40,6 +40,7 @@ struct Creature {
     float wander_cooldown = 0.0f;
     CreatureState state = CreatureState::IDLE;
     AnimationState ani_state = AnimationState::IDLE;
+    bool is_aggro = false;
 };
 
 // used for Entities that cause damage
@@ -135,6 +136,25 @@ struct AABB {
     vec2 bottom_right = {1.f, -1.f};
 };
 
+struct MeshPoint {
+    vec2 local_pos;
+    vec2 world_pos;
+
+    MeshPoint(vec2 lp = vec2(0.f), vec2 wp = vec2(0.f)) : local_pos(lp), world_pos(wp) {}
+};
+
+struct Triangle {
+    std::array<MeshPoint, 3> points;
+
+    Triangle(std::array<MeshPoint, 3> p = {}) : points(p) {}
+};
+
+struct TriangleMesh {
+    std::vector<Triangle> trigs;
+
+    TriangleMesh(std::vector<Triangle> t = {}) : trigs(t) {}
+};
+
 // Keyframe struct which stores how basic attributes should be interpolated to
 struct Keyframe {
     float time;
@@ -190,7 +210,7 @@ struct Sprite {
     int max_channels;  // maximum different animation tracks
     int frame;         // frame in the animation
     int max_frame;     // maximum frame for that channel of animation
-    glm::vec2 anchor;  // where the texture is anchored to the position of the entity
+    vec2 anchor;       // where the texture is anchored to the position of the entity
     Texture texture;
 };
 
@@ -215,7 +235,7 @@ struct AIContext {
     Creature& creature;
     const Transform& transform;
     Motion& motion;
-    const glm::vec2& player_pos;
+    const vec2& player_pos;
     float dist_to_player;
     float elapsed_ms;
 };

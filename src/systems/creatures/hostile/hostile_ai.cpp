@@ -11,9 +11,9 @@ void HostileAI::chase_and_attack(AIContext& ctx, const CreatureAIParams& p) {
         creature.ani_state = AnimationState::ATTACK;
     } else if (ctx.dist_to_player <= creature.detection_radius) {
         begin_chase(ctx);
-        apply_movement(ctx, p.wander_cooldown);
+        apply_movement(ctx);
     } else {
-        tick_wander(ctx, p.wander_cooldown, p.wander_radius);
-        apply_movement(ctx, p.wander_cooldown);
+        tick_wander(ctx);
+        apply_movement(ctx);
     }
 }

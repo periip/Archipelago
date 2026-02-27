@@ -1,6 +1,6 @@
 #pragma once
 
-#include "systems/creatures/creature_ai_base.hpp"
+#include "systems/creatures/creature_ai.hpp"
 
 class MimicAI : public CreatureAI {
 public:
