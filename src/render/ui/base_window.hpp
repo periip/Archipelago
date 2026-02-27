@@ -33,6 +33,11 @@ public:
     BaseWindow(const BaseWindow&) = delete;
     BaseWindow& operator=(const BaseWindow&) = delete;
 
+    /**
+     * Override this method to initialize each window.
+     */
+    virtual void initialize() = 0;
+
     void draw();
 
 private:

@@ -21,5 +21,5 @@ class CraftingWindow final : public BaseWindow {
     void draw_requirement(const CraftingEntry& requirement);
 
 public:
-    void initialize();
+    void initialize() override;
 };

@@ -29,5 +29,5 @@ class InventoryWindow final : public BaseWindow {
     std::vector<ToolItem> get_tools();
 
 public:
-    void initialize();
+    void initialize() override;
 };
