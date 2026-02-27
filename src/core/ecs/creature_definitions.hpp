@@ -5,7 +5,8 @@
 #include <vector>
 
 #include "item_definitions.hpp"
-#include "systems/creatures/creature_ai_base.hpp"
+#include "systems/creatures/creature_ai.hpp"
+#include "systems/creatures/flee_decorator.hpp"
 #include "systems/creatures/passive/passive_ai.hpp"
 
 enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, MAX_CREATURES };
@@ -70,8 +71,11 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         5,
         0.0f,
         0.0f,
-        {{ItemType::RABBIT_FOOT, 1, 1, 0.2f}, {ItemType::RABBIT_MEAT, 1, 1, 0.8f}},
-        std::make_unique<BunnyAI>()
+        {{RABBIT_FOOT, 1, 1, 0.2f}, {RABBIT_MEAT, 1, 1, 0.8f}},
+        std::make_unique<FleeDecorator>(
+            std::make_unique<PassiveAI>(WANDER_COOLDOWN, 200.f),
+            200.f,
+            120.f)
     };
 
     c[CreatureType::COW] = CreatureDefinition {
@@ -83,8 +87,8 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         1,
         0.0f,
         0.0f,
-        {{ItemType::BEEF, 1, 2, 1.0f}, {ItemType::LEATHER, 0, 1, 0.7f}},
-        std::make_unique<CowAI>()
+        {{BEEF, 1, 2, 1.0f}, {LEATHER, 0, 1, 0.7f}},
+        std::make_unique<PassiveAI>(WANDER_COOLDOWN, 300.f)
     };
 
     c[CreatureType::CHICKEN] = CreatureDefinition {
@@ -96,8 +100,11 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         4,
         0.0f,
         0.0f,
-        {{ItemType::FEATHERS, 1, 3, 1.0f}, {ItemType::CHICKEN, 1, 1, 1.0f}},
-        std::make_unique<ChickenAI>()
+        {{FEATHERS, 1, 3, 1.0f}, {CHICKEN, 1, 1, 1.0f}},
+        std::make_unique<FleeDecorator>(
+            std::make_unique<PassiveAI>(WANDER_COOLDOWN * 0.4f, 200.f),
+            200.f,
+            120.f)
     };
 
     // ================ Neutral =============== //
@@ -110,7 +117,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         3,
         150.f,
         40.f,
-        {{ItemType::BOSTON_CREAM_DOUGHNUT, 1, 1, 0.2f}, {ItemType::FEATHERS, 1, 2, 1.0f}},
+        {{BOSTON_CREAM_DOUGHNUT, 1, 1, 0.2f}, {FEATHERS, 1, 2, 1.0f}},
         nullptr
     };
 
@@ -123,7 +130,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         5,
         200.f,
         40.f,
-        {{ItemType::PELT, 1, 1, 1.0f}},
+        {{PELT, 1, 1, 1.0f}},
         nullptr
     };
 
@@ -137,7 +144,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         2,
         100.f,
         30.f,
-        {{ItemType::SLIME_BALL, 1, 2, 1.0f}},
+        {{SLIME_BALL, 1, 2, 1.0f}},
         nullptr
     };
 
@@ -150,7 +157,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         2,
         150.f,
         40.f,
-        {{ItemType::BONES, 1, 2, 1.0f}},
+        {{BONES, 1, 2, 1.0f}},
         nullptr
     };
 
@@ -163,10 +170,9 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         2,
         100.f,
         30.f,
-        {{ItemType::BLUE_MOON_WEED_FLOWER, 1, 1, 1.0f}},
+        {{BLUE_MOON_WEED_FLOWER, 1, 1, 1.0f}},
         nullptr
     };
-
     // clang-format off
 
     return c;

@@ -1,6 +1,6 @@
 #include "creatures_system.hpp"
 
-void CreatureSystem::ai_system(float elapsed_ms) {
+void CreatureSystem::ai_system(const float elapsed_ms) {
     const vec2& player_pos = g_player.transform().position;
 
     registry.creatures.for_each([&](const Entity& e, Creature& creature) {
@@ -18,7 +18,7 @@ void CreatureSystem::ai_system(float elapsed_ms) {
             return;
         }
 
-        const float dist_to_player = glm::length(transform.position - player_pos);
+        const float dist_to_player = length(transform.position - player_pos);
         AIContext ctx{creature, transform, motion, player_pos, dist_to_player, elapsed_ms};
 
         def.ai_update->update(ctx);
