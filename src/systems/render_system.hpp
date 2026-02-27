@@ -157,9 +157,11 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param transform
      * @param view_matrix
      * @param projection_matrix
+     * @param color
+     * @param shape_only If true, only the silhouette will be rendered with color `color`
      */
     void render_sprite(const Sprite& sprite, const Transform& transform, const mat4& view_matrix,
-                       const mat4& projection_matrix, const vec4& color = vec4(1.f));
+                       const mat4& projection_matrix, const vec4& color = vec4(1.f), const bool shape_only = false);
     /**
      * @brief Render outline of a sprite
      *
@@ -176,6 +178,16 @@ class RenderSystem : public GameSystem<RenderSystem> {
      *
      */
     void render();
+    /**
+     * @brief Apply daynight post-processing effect to the layers.
+     *
+     */
+    void post_processing_daynight();
+    /**
+     * @brief Add outlines to sprites and render to outline layer.
+     *
+     */
+    void post_processing_outline();
     /**
      * @brief Handles all the post-processing logic
      *

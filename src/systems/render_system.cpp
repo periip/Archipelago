@@ -18,8 +18,8 @@
 #include "render/common.hpp"
 #include "render/layers.hpp"
 #include "render/utilities.hpp"
+#include "render/vertices.hpp"
 #include "systems/time_system.hpp"
-#include "systems/world_system.hpp"
 
 // Cleans up GLFW when RenderSystem is destroyed
 RenderSystem::~RenderSystem() {
@@ -118,7 +118,7 @@ void RenderSystem::calculate_performance_metrics(float dt) {
 
 // Render Single Sprite (Core Drawing Function):
 void RenderSystem::render_sprite(const Sprite& sprite, const Transform& transform, const mat4& view_matrix,
-                                 const mat4& projection_matrix, const vec4& color) {
+                                 const mat4& projection_matrix, const vec4& color, const bool shape_only) {
     // 1. Bind buffer
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo_id);
@@ -147,6 +147,7 @@ void RenderSystem::render_sprite(const Sprite& sprite, const Transform& transfor
     bind_uniform(program, "imageSize", sprite.texture.get_tex_size());
     bind_uniform(program, "subspacePosition", sprite.texture.get_img_loc());
     bind_uniform(program, "textureSize", sprite.texture.get_img_size());
+    bind_uniform(program, "shapeOnly", shape_only);
 
     // 6. Draw
     glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
@@ -219,7 +220,7 @@ void RenderSystem::render() {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[layer_idx].first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers[layer_idx]);
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
         // Check if we should do depth test for this layer
@@ -239,11 +240,6 @@ void RenderSystem::render() {
                           scene_object.transform, view_matrix, projection_matrix);
         }
 
-        // https://learnopengl.com/code_viewer_gh.php?code=src/4.advanced_opengl/2.stencil_testing/stencil_testing.cpp
-        glEnable(GL_STENCIL_TEST);
-        glStencilFunc(GL_ALWAYS, 1, 0xFF);
-        glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
-        glStencilMask(0xFF);
         registry.sprites.for_each([&](const Entity& entity, Sprite& sprite) {
             // Check if it is our current layer target
             if (static_cast<int>(sprite.layer) != layer_idx) {
@@ -265,32 +261,12 @@ void RenderSystem::render() {
                 color = tween.curr_state.color;
             }
 
-            const bool has_outline = registry.outlines.has(entity);
-            if (has_outline) {
-                glStencilFunc(GL_ALWAYS, 1, 0xFF);
-                glStencilMask(0xFF);
-            } else {
-                glStencilMask(0x00);
-            }
-
             render_sprite(sprite, transform, view_matrix, projection_matrix, color);
-
-            if (has_outline) {
-                auto& outline = registry.outlines.get(entity);
-                transform.scale *= (1.f + outline.size);
-                glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
-                glStencilMask(0x00);
-                render_outline(sprite, transform, view_matrix, projection_matrix, outline);
-                glStencilFunc(GL_ALWAYS, 1, 0xFF);
-                glStencilMask(0xFF);
-            }
         });
-
-        glDisable(GL_STENCIL_TEST);
     }
 }
 
-void RenderSystem::post_processing() {
+void RenderSystem::post_processing_daynight() {
     for (const auto& layer_idx : daynight_layers) {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers.back());
@@ -311,7 +287,72 @@ void RenderSystem::post_processing() {
 
         std::swap(frame_buffers[layer_idx], frame_buffers.back());
     }
-    return;
+}
+
+void RenderSystem::post_processing_outline() {
+    auto game_view_matrix = g_player.get_view_matrix();                          // Camera transform
+    auto game_projection_matrix = g_player.get_projection_matrix(aspect_ratio);  // Orthographic (2D, no perspective)
+
+    // 1. Clear stencil bits, sprite -> current stencil buffer
+    glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[static_cast<int>(LayerType::EFFECTS)].first);
+    glBindRenderbuffer(GL_RENDERBUFFER, render_buffers[static_cast<int>(LayerType::EFFECTS)]);
+
+    // See https://learnopengl.com/Advanced-OpenGL/Stencil-testing for more details
+    glEnable(GL_STENCIL_TEST);
+    glDisable(GL_DEPTH_TEST);
+    glStencilFunc(GL_ALWAYS, 1, 0xFF);
+    glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+    glStencilMask(0xFF);
+    glClear(GL_STENCIL_BUFFER_BIT);
+    // Avoid drawing the sprite since we only want to write to stencil buffer
+    glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+    gl_has_errors();
+
+    registry.outlines.for_each([&](const Entity& entity, const Outline& outline) {
+        const auto& sprite = registry.sprites.get(entity);
+        auto transform = registry.transforms.get(entity);
+        if (registry.tweens.has(entity)) {
+            auto& tween = registry.tweens.get(entity);
+            transform.position += tween.curr_state.transform.position;
+            transform.scale *= tween.curr_state.transform.scale;
+            transform.rotation += tween.curr_state.transform.rotation;
+        }
+        render_sprite(sprite, transform, game_view_matrix, game_projection_matrix, outline.color, true);
+    });
+
+    // 2. Render outline with stencil mask
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    glStencilMask(0x00);
+    glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
+    glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
+    gl_has_errors();
+
+    registry.outlines.for_each([&](const Entity& entity, const Outline& outline) {
+        const auto& sprite = registry.sprites.get(entity);
+        auto transform = registry.transforms.get(entity);
+        if (registry.tweens.has(entity)) {
+            auto& tween = registry.tweens.get(entity);
+            transform.position += tween.curr_state.transform.position;
+            transform.scale *= tween.curr_state.transform.scale;
+            transform.rotation += tween.curr_state.transform.rotation;
+        }
+        transform.scale *= (1.f + outline.size);
+        const bool is_flat_view = std::find(flat_view_layers.begin(), flat_view_layers.end(),
+                                            static_cast<int>(sprite.layer)) != flat_view_layers.end();
+        const auto& view_matrix = is_flat_view ? flat_view_matrix : game_view_matrix;
+        const auto& projection_matrix = is_flat_view ? flat_view_matrix : game_projection_matrix;
+
+        render_outline(sprite, transform, view_matrix, projection_matrix, outline);
+    });
+
+    glDisable(GL_STENCIL_TEST);
+    gl_has_errors();
+}
+
+void RenderSystem::post_processing() {
+    post_processing_daynight();
+    post_processing_outline();
 }
 
 // Composite Layers to Screen
@@ -320,7 +361,7 @@ void RenderSystem::draw() {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
     glViewport(0, 0, width, height);
-    glClearColor(1.f, 1.f, 1.f, 1.f);  // Clears screen to white
+    glClearColor(0.f, 1.f, 0.f, 1.f);  // Clears screen to green
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glDisable(GL_DEPTH_TEST);
     glEnable(GL_BLEND);
