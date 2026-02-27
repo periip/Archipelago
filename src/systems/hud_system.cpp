@@ -56,7 +56,7 @@ void HUDSystem::update_hearts(int hp) {
 
         auto entity = Entity();
         registry.sprites.insert(entity, SpriteHandler::create_sprite(sprite_name, LayerType::UI, Anchors::TOP_LEFT));
-        const vec2 position = vec2(x_start + (float)(i + (i % 2)) * spacing, screen_height);
+        const vec2 position = vec2(x_start + static_cast<float>(i + (i % 2)) * spacing, screen_height);
         registry.transforms.emplace(entity, position, 0.f, vec2(scale));
 
         heart_entities.push_back(entity);
