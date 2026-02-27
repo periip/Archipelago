@@ -22,19 +22,6 @@ struct DropEntry {
     float chance = 1.0f;
 };
 
-struct CreatureAIParams {
-    // Passive AI
-    float flee_radius = 0.f;
-    float flee_distance = 0.f;
-
-    // Neutral & Hostile
-    float attack_radius = 0.f;
-
-    // All
-    float wander_cooldown = 1000.f;
-    float wander_radius = 150.f;
-};
-
 struct CreatureDefinition {
     std::string name;
     std::string texture_root;
@@ -45,7 +32,6 @@ struct CreatureDefinition {
     float detection_radius;
     float attack_radius;
     std::vector<DropEntry> drops;
-    CreatureAIParams ai_params;
     std::unique_ptr<CreatureAI> ai_update;
 };
 
@@ -88,7 +74,6 @@ inline const CreatureDefinitionTable creature_definitions = [] {
                               0.f,
                               0.f,
                               {{ItemType::RABBIT_FOOT, 1, 1, 0.2f}, {ItemType::RABBIT_MEAT, 1, 1, 0.8f}},
-                              {},  // ai_params unused — values live in decorators now
                               std::make_unique<FleeDecorator>(std::make_unique<WanderAI>(WANDER_COOLDOWN, 200.f),
                                                               /*flee_distance=*/20.f,
                                                               /*flee_radius=*/10.f)};
@@ -102,7 +87,6 @@ inline const CreatureDefinitionTable creature_definitions = [] {
                             0.f,
                             0.f,
                             {{ItemType::BEEF, 1, 2, 1.0f}, {ItemType::LEATHER, 0, 1, 0.7f}},
-                            {},
                             std::make_unique<WanderAI>(WANDER_COOLDOWN, 200.f)};
 
     c[CreatureType::CHICKEN] = {"Chicken",
@@ -114,7 +98,6 @@ inline const CreatureDefinitionTable creature_definitions = [] {
                                 0.f,
                                 0.f,
                                 {{ItemType::FEATHERS, 1, 3, 1.0f}, {ItemType::CHICKEN, 1, 1, 1.0f}},
-                                {},
                                 std::make_unique<FleeDecorator>(std::make_unique<WanderAI>(WANDER_COOLDOWN, 200.f),
                                                                 /*flee_distance=*/40.f,
                                                                 /*flee_radius=*/10.f)};
@@ -129,7 +112,6 @@ inline const CreatureDefinitionTable creature_definitions = [] {
                               150.f,
                               40.f,
                               {{ItemType::BOSTON_CREAM_DOUGHNUT, 1, 1, 0.2f}, {ItemType::FEATHERS, 1, 2, 1.0f}},
-                              {},
                               std::make_unique<ChaseAttackDecorator>(std::make_unique<WanderAI>(WANDER_COOLDOWN, 100.f),
                                                                      /*detection_radius=*/150.f,
                                                                      /*attack_radius=*/40.f)};
@@ -144,7 +126,6 @@ inline const CreatureDefinitionTable creature_definitions = [] {
                               100.f,
                               30.f,
                               {{ItemType::SLIME_BALL, 1, 2, 1.0f}},
-                              {},
                               std::make_unique<ChaseAttackDecorator>(std::make_unique<WanderAI>(WANDER_COOLDOWN, 150.f),
                                                                      /*detection_radius=*/100.f,
                                                                      /*attack_radius=*/40.f)};
@@ -159,7 +140,6 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         150.f,
         40.f,
         {{ItemType::BONES, 1, 2, 1.0f}},
-        {},
         std::make_unique<ChaseAttackDecorator>(std::make_unique<WanderAI>(WANDER_COOLDOWN, 150.f),
                                                /*detection_radius=*/150.f,
                                                /*attack_radius=*/40.f)};
@@ -174,7 +154,6 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         100.f,
         30.f,
         {{ItemType::BLUE_MOON_WEED_FLOWER, 1, 1, 1.0f}},
-        {},
         std::make_unique<MimicAI>()  // fully custom, stays as its own class
     };
 
