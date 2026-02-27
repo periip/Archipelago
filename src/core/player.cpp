@@ -14,8 +14,7 @@ using glm::translate;
 
 void GlobalPlayer::initialize() {
     _entity = Entity();
-    // Temporary value, adjustable.
-    // 45 keeps the previous apparent zoom at 1024x720 while enabling Hor+.
+    // 45 keeps the previous 1024x720 zoom
     _vfov = 45.f;
 
     Inventory inv;
