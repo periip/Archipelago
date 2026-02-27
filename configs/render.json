@@ -8,10 +8,16 @@
         "x": 4.0
     },
     "depthTestLayers": [
-        2
+        "groundObjects",
+        "objects"
     ],
     "flatViewLayers": [
-        5
+        "ui"
+    ],
+    "daynightLayers": [
+        "background",
+        "groundObjects",
+        "objects"
     ],
     "opengl": {
         "sprite": {
