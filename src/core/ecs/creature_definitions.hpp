@@ -74,11 +74,11 @@ struct CreatureDefinitionTable {
 inline std::string creature_texture_path(CreatureBehavior behaviour, std::string name) {
     switch (behaviour) {
         case CreatureBehavior::PASSIVE:
-            return "assets/textures/creatures/passive/" + name;
+            return "creatures/passive/" + name;
         case CreatureBehavior::NEUTRAL:
-            return "assets/textures/creatures/neutral/" + name;
+            return "creatures/neutral/" + name;
         case CreatureBehavior::HOSTILE:
-            return "assets/textures/creatures/hostile/" + name;
+            return "creatures/hostile/" + name;
     }
     return "";
 }
@@ -90,7 +90,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
     // ================ Passive =============== //
     c[CreatureType::BUNNY] = CreatureDefinition {
         "Bunny",
-        "bunny",
+        creature_texture_path(CreatureBehavior::PASSIVE, "bunny"),
         CreatureBehavior::PASSIVE,
         1,
         0,
@@ -98,13 +98,13 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         0.0f,
         0.0f,
         {{ItemType::RABBIT_FOOT, 1, 1, 0.2f}, {ItemType::RABBIT_MEAT, 1, 1, 0.8f}},
-        CreatureAIParams{120.f, 200.f, 0.f, WANDER_COOLDOWN, 200.f}, // flee_radius, flee_distance, attack_radius, wander_cooldown, wander_radius
+        CreatureAIParams{10.f, 20.f, 0.f, WANDER_COOLDOWN, 200.f}, // flee_radius, flee_distance, attack_radius, wander_cooldown, wander_radius
         std::make_unique<BunnyAI>()
     };
 
     c[CreatureType::COW] = CreatureDefinition {
         "Cow",
-        "cow",
+        creature_texture_path(CreatureBehavior::PASSIVE, "cow"),
         CreatureBehavior::PASSIVE,
         4,
         0,
@@ -112,13 +112,13 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         0.0f,
         0.0f,
         {{ItemType::BEEF, 1, 2, 1.0f}, {ItemType::LEATHER, 0, 1, 0.7f}},
-        CreatureAIParams{120.f, 200.f, 0.f, WANDER_COOLDOWN, 200.f}, // flee_radius, flee_distance, attack_radius, wander_cooldown, wander_radius
+        CreatureAIParams{0.f, 0.f, 0.f, WANDER_COOLDOWN, 200.f}, // flee_radius, flee_distance, attack_radius, wander_cooldown, wander_radius
         std::make_unique<CowAI>()
     };
 
     c[CreatureType::CHICKEN] = CreatureDefinition {
         "Chicken",
-        "chicken",
+        creature_texture_path(CreatureBehavior::PASSIVE, "chicken"),
         CreatureBehavior::PASSIVE,
         3,
         0,
@@ -126,14 +126,14 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         0.0f,
         0.0f,
         {{ItemType::FEATHERS, 1, 3, 1.0f}, {ItemType::CHICKEN, 1, 1, 1.0f}},
-        CreatureAIParams{120.f, 200.f, 0.f, WANDER_COOLDOWN, 200.f}, // flee_radius, flee_distance, attack_radius, wander_cooldown, wander_radius
+        CreatureAIParams{10.f, 40.f, 0.f, WANDER_COOLDOWN, 200.f}, // flee_radius, flee_distance, attack_radius, wander_cooldown, wander_radius
         std::make_unique<ChickenAI>()
     };
 
     // ================ Neutral =============== //
     c[CreatureType::GOOSE] = CreatureDefinition {
         "Goose",
-        "goose",
+        creature_texture_path(CreatureBehavior::NEUTRAL, "goose"),
         CreatureBehavior::NEUTRAL,
         5,
         1,
@@ -149,7 +149,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
     // ================ Hostile =============== //
     c[CreatureType::SLIME] = CreatureDefinition {
         "Slime",
-        "slime",
+        creature_texture_path(CreatureBehavior::HOSTILE, "lightblue_slime"),
         CreatureBehavior::HOSTILE,
         2,
         3,
@@ -163,7 +163,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
 
     c[CreatureType::SKELETON] = CreatureDefinition {
         "Skeleton",
-        "white_skeleton",
+        creature_texture_path(CreatureBehavior::HOSTILE, "skeleton"),
         CreatureBehavior::HOSTILE,
         5,
         3,
@@ -177,7 +177,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
 
     c[CreatureType::MIMIC] = CreatureDefinition {
         "Mimic",
-        "mimic",
+        creature_texture_path(CreatureBehavior::HOSTILE, "mimic"),
         CreatureBehavior::HOSTILE,
         1,
         0,

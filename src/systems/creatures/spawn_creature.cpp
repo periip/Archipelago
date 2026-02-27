@@ -56,7 +56,7 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
         registry.deadlys.emplace(entity, Deadly{def.damage});
     }
 
-    registry.sprites.emplace(entity, SpriteHandler::create_sprite(def.texture_root, LayerType::OBJECTS));
+    registry.sprites.emplace(entity, SpriteHandler::create_sprite(def.texture_root + "/idle", LayerType::OBJECTS));
     registry.aabbs.emplace(entity);
 
     // Health bar
