@@ -1,3 +1,6 @@
+#include "core/ecs/creature_definitions.hpp"
+#include "core/ecs/registry.hpp"
+#include "core/player.hpp"
 #include "creatures_system.hpp"
 
 void CreatureSystem::ai_system(const float elapsed_ms) {

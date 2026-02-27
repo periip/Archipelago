@@ -1,19 +1,12 @@
 #pragma once
 
 #include "core/common.hpp"
-#include "core/ecs/creature_definitions.hpp"
-#include "core/ecs/registry.hpp"
-#include "core/logger.hpp"
 #include "core/map.hpp"
-#include "core/player.hpp"
-#include "core/randomizer.hpp"
-#include "render/sprite_handler.hpp"
 #include "systems/creatures/creature_constants.hpp"
 #include "systems/creatures/creatures_system.hpp"
-#include "systems/player_control_system.hpp"
 #include "systems/render_system.hpp"
 
-class CreatureSystem : public GameSystem<CreatureSystem> {
+class CreatureSystem final : public GameSystem<CreatureSystem> {
     friend class Singleton<CreatureSystem>;
 
 public:
@@ -25,10 +18,9 @@ public:
     void spawn_creature_of_type(CreatureType type);
 
 private:
-    CreatureSystem() = default;
-
-    static Logger logger;
     float spawn_countdown = SPAWN_COOLDOWN;
+
+    CreatureSystem() = default;
 
     // Systems
     void ai_system(float elapsed_ms);

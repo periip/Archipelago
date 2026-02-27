@@ -1,7 +1,5 @@
 #include "creatures_system.hpp"
 
-Logger CreatureSystem::logger("Creature System", LoggerCategory::System);
-
 void CreatureSystem::initialize(const int a_priority) {
     GameSystem::initialize(a_priority);
 }
