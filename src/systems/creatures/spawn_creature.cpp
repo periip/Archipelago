@@ -15,7 +15,14 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
     spawn_countdown = SPAWN_COOLDOWN;
     constexpr auto type = static_cast<CreatureType>(1);
 
+
     spawn_creature_of_type(type);
+
+
+    registry.sprites.insert(
+        entity, SpriteHandler::create_sprite("creatures/hostile/lightblue_slime/front", LayerType::OBJECTS));
+     registry.animates.emplace(entity, 100, true);
+     registry.aabbs.emplace(entity);
 }
 
 void CreatureSystem::spawn_creature_of_type(CreatureType type) {
