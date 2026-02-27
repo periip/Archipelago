@@ -3,6 +3,7 @@
 #include "core/common.hpp"
 #include "core/ecs/item_definitions.hpp"
 #include "core/ecs/registry.hpp"
+#include "core/event.hpp"
 #include "core/map.hpp"
 #include "core/player.hpp"
 #include "core/randomizer.hpp"
@@ -12,7 +13,84 @@
 
 void DemoSystem::initialize(const int a_priority) {
     spawn();
+    tutorial();
+
+    key_listener_id = on_key_pressed.listen(this, &DemoSystem::on_key);
+    tween_keyframes = {Keyframe(), Keyframe(2000.f, vec2(0.f, 10.f), 0.f, vec3(1.f), vec4(vec3(1.f), 0.f))};
+
     GameSystem::initialize(a_priority);
+}
+
+DemoSystem::~DemoSystem() {
+    if (key_listener_id != -1) {
+        on_key_pressed.remove(key_listener_id);
+        key_listener_id = -1;
+    }
+}
+
+void DemoSystem::on_key(const int key, int, const int action, int) {
+    if (tutorial_complete) {
+        return;
+    }
+
+    // We care about the first time the key was pressed
+    if (action != GLFW_PRESS) {
+        return;
+    }
+
+    const auto handle_key = [&](const Entity& e, bool& pressed) {
+        if (pressed) {
+            return;
+        }
+        pressed = true;
+        const auto tween_entity = Entity();
+        registry.sprites.insert(tween_entity,
+                                SpriteHandler::create_sprite(registry.sprites.get(e), LayerType::EFFECTS));
+        const auto& nearest_item_transform = registry.transforms.get(e);
+        registry.transforms.emplace(tween_entity, nearest_item_transform.position, nearest_item_transform.rotation,
+                                    nearest_item_transform.scale);
+        registry.tweens.emplace(tween_entity, true, tween_keyframes);
+        registry.remove_all_components_of(e);
+    };
+
+    switch (key) {
+        case GLFW_KEY_W:
+            handle_key(w_entity, w_pressed);
+            break;
+        case GLFW_KEY_S:
+            handle_key(s_entity, s_pressed);
+            break;
+        case GLFW_KEY_A:
+            handle_key(a_entity, a_pressed);
+            break;
+        case GLFW_KEY_D:
+            handle_key(d_entity, d_pressed);
+            break;
+        default:
+            break;
+    }
+
+    if (w_pressed && a_pressed && s_pressed && d_pressed) {
+        tutorial_complete = true;
+    }
+}
+
+void DemoSystem::tutorial() {
+    constexpr vec2 scale{0.05f};
+    constexpr float offset = 7.f;
+    constexpr vec2 s_pos{GlobalPlayer::WORLD_SPAWN.x - offset * 2, GlobalPlayer::WORLD_SPAWN.y + offset / 2};
+
+    registry.transforms.emplace(w_entity, vec2(s_pos.x, s_pos.y + offset), 0.f, scale);
+    registry.sprites.emplace(w_entity, SpriteHandler::create_sprite("keys_ui/key_w", LayerType::GROUND_OBJECTS));
+
+    registry.transforms.emplace(a_entity, vec2(s_pos.x - offset, s_pos.y), 0.f, scale);
+    registry.sprites.emplace(a_entity, SpriteHandler::create_sprite("keys_ui/key_d", LayerType::GROUND_OBJECTS));
+
+    registry.transforms.emplace(s_entity, s_pos, 0.f, scale);
+    registry.sprites.emplace(s_entity, SpriteHandler::create_sprite("keys_ui/key_s", LayerType::GROUND_OBJECTS));
+
+    registry.transforms.emplace(d_entity, vec2(s_pos.x + offset, s_pos.y), 0.f, scale);
+    registry.sprites.emplace(d_entity, SpriteHandler::create_sprite("keys_ui/key_d", LayerType::GROUND_OBJECTS));
 }
 
 void DemoSystem::spawn() {
