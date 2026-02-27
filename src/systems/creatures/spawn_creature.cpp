@@ -53,11 +53,16 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     registry.sprites.emplace(entity, SpriteHandler::create_sprite(std::string(def.texture_root), LayerType::OBJECTS));
     registry.aabbs.emplace(entity);
 
+
     // Only hostile/neutral creatures register as deadly
     if (def.behavior != CreatureBehavior::PASSIVE) {
        
         registry.deadlys.emplace(entity, Deadly{def.damage});
 
         SoundEngine::get_instance()->play_sound_positional(SoundEffect::HIT_1, spawn_point);
+
+        // Creatures have one hp
+        registry.healths.insert(entity, {1});
+
     }
 }
