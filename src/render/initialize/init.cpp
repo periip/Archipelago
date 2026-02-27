@@ -1,4 +1,9 @@
+#include <algorithm>
+#include <numeric>
+#include <string>
+
 #include "core/common.hpp"
+#include "core/glad.hpp"
 #include "render/layers.hpp"
 #include "systems/render_system.hpp"
 
@@ -63,8 +68,15 @@ void RenderSystem::gl_initialize() {
     flat_projection_matrix = ortho(0.f, static_cast<float>(width), 0.f, static_cast<float>(height), -10000.f, 10000.f);
 
     max_layers = static_cast<int>(LayerType::LAYER_TYPE_COUNT);
-    depth_test_layers = config.get<std::vector<int>>("depthTestLayers");
-    flat_view_layers = config.get<std::vector<int>>("flatViewLayers");
+    const auto& depth_test_layer_names = config.get<std::vector<std::string>>("depthTestLayers");
+    const auto& flat_view_layer_names = config.get<std::vector<std::string>>("flatViewLayers");
+    const auto& daynight_layer_names = config.get<std::vector<std::string>>("daynightLayers");
+    std::transform(depth_test_layer_names.begin(), depth_test_layer_names.end(), std::back_inserter(depth_test_layers),
+                   [](const std::string& name) { return static_cast<int>(string_to_layer_type(name)); });
+    std::transform(flat_view_layer_names.begin(), flat_view_layer_names.end(), std::back_inserter(flat_view_layers),
+                   [](const std::string& name) { return static_cast<int>(string_to_layer_type(name)); });
+    std::transform(daynight_layer_names.begin(), daynight_layer_names.end(), std::back_inserter(daynight_layers),
+                   [](const std::string& name) { return static_cast<int>(string_to_layer_type(name)); });
 
     auto default_size_x = config.get_optional<float>("defaultSize", "x");
     auto default_size_y = config.get_optional<float>("defaultSize", "y");
@@ -119,6 +131,9 @@ void RenderSystem::gl_initialize() {
 }
 
 void RenderSystem::gl_create_layer_buffers() {
+    // Stencil buffer initialization
+    glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+
     logger.info("Creating layer buffers...");
     // Create geometry buffers
     // Create additional one layer for post processing

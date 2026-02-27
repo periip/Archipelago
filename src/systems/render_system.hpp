@@ -33,6 +33,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // Depth test layers storing which layers perform depth test
     std::vector<int> depth_test_layers;
     std::vector<int> flat_view_layers;
+    std::vector<int> daynight_layers;
 
     // Geometry buffers
     std::vector<std::pair<GLuint, GLuint>> frame_buffers;  // FBO, texture
@@ -149,9 +150,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * https://learnopengl.com/Advanced-OpenGL/Framebuffers
      */
     void gl_create_layer_buffers();
-
     /**
-     * @brief Creates a texture from font buffer data
+     * @brief Render a sprite to screen
      *
      * @param texture
      * @param transform
@@ -160,7 +160,17 @@ class RenderSystem : public GameSystem<RenderSystem> {
      */
     void render_sprite(const Sprite& sprite, const Transform& transform, const mat4& view_matrix,
                        const mat4& projection_matrix, const vec4& color = vec4(1.f));
-
+    /**
+     * @brief Render outline of a sprite
+     *
+     * @param sprite
+     * @param transform
+     * @param view_matrix
+     * @param projection_matrix
+     * @param outline
+     */
+    void render_outline(const Sprite& sprite, const Transform& transform, const mat4& view_matrix,
+                        const mat4& projection_matrix, const Outline& outline);
     /**
      * @brief Render all textures to their corresponding layers (frame buffers)
      *

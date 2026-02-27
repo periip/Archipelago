@@ -7,6 +7,7 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <optional>
 
+#include "core/common.hpp"
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
@@ -150,6 +151,45 @@ void RenderSystem::render_sprite(const Sprite& sprite, const Transform& transfor
     gl_has_errors();
 }
 
+void RenderSystem::render_outline(const Sprite& sprite, const Transform& transform, const mat4& view_matrix,
+                                  const mat4& projection_matrix, const Outline& outline) {
+    // 1. Bind buffer
+    glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo_id);
+
+    // 2. Choose shader
+    auto program = shaders.at("outline");
+    glUseProgram(program);
+
+    // 3. Enable position and texCoord input (tells OpenGL how to read vertex
+    // positions from the buffer)
+    bind_vertices(program, "inPosition", 3, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex), 0);
+    bind_vertices(program, "inTexCoord", 2, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex),
+                  offsetof(SpriteVertex, tex_coord));
+
+    // 4. Bind texture to shader
+    bind_texture(program, "sampleTexture", sprite.texture.get_id(), 0);
+
+    // 5. Bind uniforms (specifically modelMatrix) to shader
+    auto model_matrix =
+        to_model_matrix(transform, std::make_optional<std::reference_wrapper<const Sprite>>(std::cref(sprite)));
+
+    bind_uniform(program, "modelMatrix", model_matrix);
+    bind_uniform(program, "viewMatrix", view_matrix);
+    bind_uniform(program, "projectionMatrix", projection_matrix);
+    bind_uniform(program, "sampleTextureSize", sprite.texture.get_size());
+    bind_uniform(program, "outlineColor", outline.color);
+    bind_uniform(program, "outlineSize", outline.size);
+    bind_uniform(program, "screenResolution", vec2(width, height));
+    bind_uniform(program, "imageSize", sprite.texture.get_tex_size());
+    bind_uniform(program, "subspacePosition", sprite.texture.get_img_loc());
+    bind_uniform(program, "textureSize", sprite.texture.get_img_size());
+
+    // 6. Draw
+    glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
+    gl_has_errors();
+}
+
 // Render all layers
 void RenderSystem::render() {
     auto game_view_matrix = g_player.get_view_matrix();                          // Camera transform
@@ -197,6 +237,10 @@ void RenderSystem::render() {
                           scene_object.transform, view_matrix, projection_matrix);
         }
 
+        // https://learnopengl.com/code_viewer_gh.php?code=src/4.advanced_opengl/2.stencil_testing/stencil_testing.cpp
+        glEnable(GL_STENCIL_TEST);
+        glStencilFunc(GL_ALWAYS, 1, 0xFF);
+        glStencilMask(0x00);
         registry.sprites.for_each([&](const Entity& entity, Sprite& sprite) {
             // Check if it is our current layer target
             if (static_cast<int>(sprite.layer) != layer_idx) {
@@ -209,21 +253,39 @@ void RenderSystem::render() {
             }
 
             auto transform = registry.transforms.get(entity);
+            vec4 color(1.f);
             if (registry.tweens.has(entity)) {
                 auto& tween = registry.tweens.get(entity);
                 transform.position += tween.curr_state.transform.position;
                 transform.scale *= tween.curr_state.transform.scale;
                 transform.rotation += tween.curr_state.transform.rotation;
-                render_sprite(sprite, transform, view_matrix, projection_matrix, tween.curr_state.color);
+                color = tween.curr_state.color;
+            }
+
+            const bool has_outline = registry.outlines.has(entity);
+            if (has_outline) {
+                glStencilFunc(GL_ALWAYS, 1, 0xFF);
+                glStencilMask(0xFF);
             } else {
-                render_sprite(sprite, transform, view_matrix, projection_matrix);
+                glStencilMask(0x00);
+            }
+
+            render_sprite(sprite, transform, view_matrix, projection_matrix, color);
+
+            if (has_outline) {
+                auto& outline = registry.outlines.get(entity);
+                transform.scale *= (1.f + outline.size);
+                glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
+                glStencilMask(0x00);
+                render_outline(sprite, transform, view_matrix, projection_matrix, outline);
+                glStencilFunc(GL_ALWAYS, 1, 0xFF);
             }
         });
     }
 }
 
 void RenderSystem::post_processing() {
-    for (int i = 0; i < 3; i++) {
+    for (const auto& layer_idx : daynight_layers) {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers.back());
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
@@ -237,11 +299,11 @@ void RenderSystem::post_processing() {
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
         bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), 0);
         bind_uniform(program, "timePercentage", TimeSystem::get_instance()->get_time_percentage());
-        bind_texture(program, "screenTexture", frame_buffers[i].second, 0);
-        glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
+        bind_texture(program, "screenTexture", frame_buffers[layer_idx].second, 0);
+        glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
         gl_has_errors();
 
-        std::swap(frame_buffers[i], frame_buffers.back());
+        std::swap(frame_buffers[layer_idx], frame_buffers.back());
     }
     return;
 }
