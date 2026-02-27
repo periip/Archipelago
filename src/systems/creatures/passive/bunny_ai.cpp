@@ -1,5 +1,7 @@
+#include "core/ecs/creature_definitions.hpp"
 #include "passive_ai.hpp"
 
 void BunnyAI::update(AIContext& ctx) {
-    flee_and_wander(ctx, 120.f, 200.f, WANDER_COOLDOWN, 200.f);
+    const auto& p = creature_definitions[ctx.creature.type].ai_params;
+    flee_and_wander(ctx, p);
 }

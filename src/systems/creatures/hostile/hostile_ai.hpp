@@ -1,9 +1,12 @@
+#pragma once
+
 #include "systems/creatures/creature_ai_base.hpp"
+
+struct CreatureAIParams;
 
 class HostileAI : public CreatureAI {
 protected:
-    // Shared hostile logic: chase when in range, attack when close
-    void chase_and_attack(AIContext& ctx, float attack_radius);
+    void chase_and_attack(AIContext& ctx, const CreatureAIParams& p);
 };
 
 class SlimeAI : public HostileAI {

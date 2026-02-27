@@ -7,7 +7,6 @@ void MimicAI::update(AIContext& ctx) {
         if (ctx.dist_to_player < TRIGGER_RADIUS) {
             triggered = true;
         } else {
-            // Perfectly still  pretend to be a chest
             creature.state = CreatureState::IDLE;
             ctx.motion.velocity = {0.f, 0.f};
             creature.ani_state = AnimationState::IDLE;
@@ -15,7 +14,6 @@ void MimicAI::update(AIContext& ctx) {
         return;
     }
 
-    // Once triggered, relentlessly chase
     if (ctx.dist_to_player <= ATTACK_RADIUS) {
         creature.state = CreatureState::ATTACKING;
         ctx.motion.velocity = {0.f, 0.f};

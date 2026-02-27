@@ -1,11 +1,13 @@
+#pragma once
+
 #include "core/ecs/components.hpp"
 #include "systems/creatures/creature_ai_base.hpp"
 
+struct CreatureAIParams;
+
 class PassiveAI : public CreatureAI {
 protected:
-    // Shared helper for passive creatures  defined in passive_ai.cpp, not inline
-    void flee_and_wander(AIContext& ctx, float flee_radius, float flee_distance, float wander_cooldown,
-                         float wander_radius);
+    void flee_and_wander(AIContext& ctx, const CreatureAIParams& p);
 };
 
 class BunnyAI : public PassiveAI {
