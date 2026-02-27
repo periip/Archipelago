@@ -41,22 +41,24 @@ void main()
     vec2 axis = vec2(imageSize) / vec2(textureSize);
     // Calculate the bottom left corner in normalized coordinates
     vec2 origin = vec2(subspacePosition) / vec2(textureSize);
-    int count = 0;
-    // float count = 0.f;
+    float weight = 0.f;
     int limit = int(ceil(6 * outlineSize)) + int(int(ceil(6 * outlineSize)) % 2 == 0);
     for (int i = -limit / 2; i <= limit / 2; ++i) {
+        // Horizontal pass only
         for (int j = -limit / 2; j <= limit / 2; ++j) {
             vec2 texDelta = (screenToImage * vec2(float(i), float(j))) * axis;
             vec2 sampleCoord = vTexCoord + texDelta;
             int val = int(all(greaterThanEqual(sampleCoord, origin)) && all(lessThanEqual(sampleCoord, origin + axis))) * int(ceil(texture(sampleTexture, sampleCoord).a));
-            count += val;
-            // count += float(val) / (2.f * acos(-1.f) * pow(outlineSize, 2.f)) * exp(-(pow(float(i), 2.f) + pow(float(j), 2.f)) / (2.f * outlineSize));
+            weight += float(val) / (pow(2.f * acos(-1.f), 0.5f) * outlineSize) * exp(-(pow(float(i), 2.f) + pow(float(j), 2.f)) / (2.f * pow(outlineSize, 2.f)));
+            // weight += float(val) / pow(limit, 2.f);
         }
     }
 
-    if (count == 0) {
+    if (weight < 0.01f) {
         discard;
     }
 
-    fragColor = outlineColor;
+    // For simplicity we do not consider the alpha value
+    fragColor = vec4(outlineColor.xyz, clamp((weight - 0.1f) / 0.09f * outlineColor.a, 0.f, outlineColor.a));
 }
+
