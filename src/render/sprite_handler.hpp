@@ -2,6 +2,7 @@
 
 #include "core/ecs/components.hpp"
 #include "core/logger.hpp"
+#include "render/anchors.hpp"
 #include "render/texture.hpp"
 
 class SpriteHandler {
@@ -18,7 +19,7 @@ public:
      * @param frame
      * @return Sprite
      */
-    static Sprite create_sprite(const std::string& texture_name, LayerType layer, glm::vec2 anchor = {0.f, 0.f},
+    static Sprite create_sprite(const std::string& texture_name, LayerType layer, Anchor anchor = Anchors::CENTER,
                                 int channel = 0, int frame = 0);
     /**
      * @brief Create a sprite object based on `Texture` object
@@ -30,7 +31,7 @@ public:
      * @param frame
      * @return Sprite
      */
-    static Sprite create_sprite(Texture& texture, LayerType layer, glm::vec2 anchor = {0.f, 0.f}, int channel = 0,
+    static Sprite create_sprite(Texture& texture, LayerType layer, Anchor anchor = Anchors::CENTER, int channel = 0,
                                 int frame = 0);
     /**
      * @brief Create a sprite object based on another `Sprite` object
@@ -40,7 +41,7 @@ public:
      * @param anchor
      * @return Sprite
      */
-    static Sprite create_sprite(const Sprite& sprite, LayerType layer, glm::vec2 anchor = {0.f, 0.f});
+    static Sprite create_sprite(const Sprite& sprite, LayerType layer, Anchor anchor = Anchors::CENTER);
     /**
      * @brief Set the texture of sprite object with a texture name
      *

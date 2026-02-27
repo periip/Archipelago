@@ -11,6 +11,10 @@ public:
         m_id = id_count++;  // assign and increment
     }
 
+    Entity(unsigned int id) {
+        m_id = id;
+    }
+
     ~Entity() {}
 
     operator unsigned int() {
@@ -19,5 +23,9 @@ public:
 
     unsigned int id() const {
         return m_id;
+    }
+
+    friend bool operator!(const Entity& e) {
+        return e.id() <= 0;
     }
 };

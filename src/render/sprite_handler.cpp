@@ -7,20 +7,42 @@
 
 Logger SpriteHandler::logger("SpriteHandler", LoggerCategory::Render);
 
-Sprite SpriteHandler::create_sprite(const std::string& texture_name, LayerType layer, glm::vec2 anchor, int channel,
+Sprite SpriteHandler::create_sprite(const std::string& texture_name, LayerType layer, Anchor anchor, int channel,
                                     int frame) {
+    if (layer == LayerType::OBJECTS && anchor != Anchors::CENTER) {
+        logger.warn(
+            "Attempting to set anchor for %s which renders to objects layer. Any objects rendered to objects "
+            "layer will ignore any anchors.",
+            texture_name);
+        anchor = Anchors::CENTER;
+    }
     Sprite sprite{layer, channel, frame, anchor, RenderSystem::get_instance()->query_texture(texture_name)};
     sprite.texture.set_img_loc(sprite.channel, sprite.frame);
     return sprite;
 }
 
-Sprite SpriteHandler::create_sprite(Texture& texture, LayerType layer, glm::vec2 anchor, int channel, int frame) {
+Sprite SpriteHandler::create_sprite(Texture& texture, LayerType layer, Anchor anchor, int channel, int frame) {
+    if (layer == LayerType::OBJECTS && anchor != Anchors::CENTER) {
+        logger.warn(
+            "Attempting to set anchor for a texture which renders to objects layer. Any objects rendered to objects "
+            "layer will ignore any anchors.");
+        anchor = Anchors::CENTER;
+    }
+
     Sprite sprite{layer, channel, frame, anchor, texture};
     sprite.texture.set_img_loc(sprite.channel, sprite.frame);
     return sprite;
 }
 
-Sprite SpriteHandler::create_sprite(const Sprite& sprite, LayerType layer, glm::vec2 anchor) {
+Sprite SpriteHandler::create_sprite(const Sprite& sprite, LayerType layer, Anchor anchor) {
+    if (layer == LayerType::OBJECTS && anchor != Anchors::CENTER) {
+        logger.warn(
+            "Attempting to set anchor for a texture which renders to objects layer. Any objects rendered to objects "
+            "layer will ignore any anchors.");
+        anchor = Anchors::CENTER;
+    }
+
+    // TODO(Alex): Add animation support
     return {layer, sprite.channel, sprite.frame, anchor, sprite.texture};
 }
 

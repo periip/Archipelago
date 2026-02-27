@@ -10,6 +10,7 @@
 #include "core/event.hpp"
 #include "core/player.hpp"
 #include "core/sound_engine.hpp"
+#include "notification_system.hpp"
 #include "render/sprite_handler.hpp"
 
 void PlayerControlSystem::initialize(const int a_priority) {
@@ -39,13 +40,13 @@ std::string PlayerControlSystem::get_system_name() {
     return "PlayerControlSystem";
 }
 
-void PlayerControlSystem::step(float /*dt*/) {
-    handle_movement();
+void PlayerControlSystem::step(float dt) {
+    handle_movement(dt);
     handle_attack();
     handle_interact();
 }
 
-void PlayerControlSystem::handle_movement() {
+void PlayerControlSystem::handle_movement(float dt) {
     auto& motion = g_player.motion();
     vec2& velocity = motion.velocity;
 
@@ -91,6 +92,24 @@ void PlayerControlSystem::handle_movement() {
     } else if (glm::length2(velocity) >= 1e-6 && !registry.animates.has(g_player.entity())) {
         SpriteHandler::set_texture_of_sprite(sprite, "character/character_orange_walking");
         registry.animates.emplace(g_player.entity(), 250, true);
+    }
+
+    if (walk_state != 0) {
+        handle_footstep(dt);
+    }
+}
+
+void PlayerControlSystem::handle_footstep(const float dt) {
+    footstep_timer_ms -= dt;
+    if (footstep_timer_ms <= 0.f) {
+        footstep_timer_ms = FOOTSTEP_PERIOD_MS;
+
+        if (last_footstep_right) {
+            SoundEngine::get_instance()->play_sound_random_panned("footsteps/player/grass/right", 0.25f, 0.2f);
+        } else {
+            SoundEngine::get_instance()->play_sound_random_panned("footsteps/player/grass/left", -0.25f, 0.2f);
+        }
+        last_footstep_right = !last_footstep_right;
     }
 }
 
@@ -151,17 +170,21 @@ void PlayerControlSystem::handle_interact() {
         auto tween_entity = Entity();
         registry.sprites.insert(tween_entity, SpriteHandler::create_sprite(registry.sprites.get(nearest_entity.value()),
                                                                            LayerType::EFFECTS));
-        registry.transforms.emplace(tween_entity, registry.transforms.get(nearest_entity.value()));
+        const auto& nearest_item_transform = registry.transforms.get(nearest_entity.value());
+        registry.transforms.emplace(tween_entity, nearest_item_transform.position, nearest_item_transform.rotation,
+                                    nearest_item_transform.scale);
         registry.tweens.emplace(tween_entity, true, keyframes);
 
         // Handle rest of the logic
         const auto& item = item_definitions[type];
         logger.info("Player picked up item: %.*s", static_cast<int>(item.clean_name.size()), item.clean_name.data());
-        SoundEngine::get_instance()->play_sound_positional(SoundEffect::HIT_2,
-                                                           registry.transforms.get(nearest_entity.value()).position);
+        SoundEngine::get_instance()->play_sound_random_positional(
+            "pickup", registry.transforms.get(nearest_entity.value()).position, 50.f, 0.2f);
         // Remove the picked up entity
         registry.remove_all_components_of(nearest_entity.value());
         can_pickup = false;
+
+        NotificationSystem::create_notification(std::string(item.clean_name));
     }
 }
 

@@ -11,6 +11,7 @@ class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     friend class Singleton<PlayerControlSystem>;
 
     static constexpr float MOTION_STEP_AMOUNT = 20.f;
+    static constexpr float FOOTSTEP_PERIOD_MS = 333.f;
     int key_listener_id = -1;
     int mouse_button_listener_id = -1;
     bool forward = false;
@@ -20,6 +21,8 @@ class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     bool attack = false;
     bool interact = false;
     bool can_pickup = true;
+    float footstep_timer_ms = FOOTSTEP_PERIOD_MS;
+    bool last_footstep_right = false;
 
     ~PlayerControlSystem() override;
 
@@ -50,7 +53,8 @@ public:
     bool is_attacking() const;
 
 private:
-    void handle_movement();
+    void handle_movement(float dt);
     void handle_attack();
     void handle_interact();
+    void handle_footstep(float dt);
 };

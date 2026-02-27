@@ -1,14 +1,18 @@
 #include "sound_engine.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 
 #include "player.hpp"
+#include "randomizer.hpp"
 
 bool SoundEngine::initialize() {
     if (initialized) {
         return true;
     }
+
+    logger = Logger("SoundEngine", LoggerCategory::Core);
 
     if ((SDL_WasInit(SDL_INIT_AUDIO) & SDL_INIT_AUDIO) == 0) {
         if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) {
@@ -47,8 +51,6 @@ bool SoundEngine::initialize() {
         logger.fatal("SoundEngine initialized, but some audio assets failed to load");
     }
 
-    logger = Logger("SoundEngine", LoggerCategory::Core);
-
     return true;
 }
 
@@ -75,49 +77,93 @@ void SoundEngine::shutdown() {
 }
 
 bool SoundEngine::load_sound_assets() {
+    free_all_assets();
+
     bool ok = true;
+    const std::filesystem::path sounds_root = sound_path("");
+    const std::filesystem::path music_root = music_path("");
 
-    for (size_t i = 0; i < music_tracks.size(); ++i) {
-        if (!load_music(static_cast<MusicTrack>(i))) {
+    auto load_directory = [this, &ok](const std::filesystem::path& root, const bool is_music) {
+        if (!std::filesystem::exists(root)) {
+            logger.warn("Audio asset directory not found: %s", root.string().c_str());
+            ok = false;
+            return;
+        }
+
+        try {
+            for (const auto& entry : std::filesystem::recursive_directory_iterator(root)) {
+                if (!entry.is_regular_file() || !is_supported_audio_file(entry.path())) {
+                    continue;
+                }
+
+                const bool loaded =
+                    is_music ? load_music_file(root, entry.path()) : load_sound_effect_file(root, entry.path());
+                if (!loaded) {
+                    ok = false;
+                    logger.warn("Failed to load audio asset: %s", entry.path().c_str());
+                }
+            }
+        } catch (const std::filesystem::filesystem_error& e) {
+            logger.warn("Failed to scan audio asset directory '%s': %s", root.string().c_str(), e.what());
             ok = false;
         }
-    }
+    };
 
-    for (size_t i = 0; i < sound_effects.size(); ++i) {
-        if (!load_sound_effect(static_cast<SoundEffect>(i))) {
-            ok = false;
-        }
-    }
+    load_directory(music_root, true);
+    load_directory(sounds_root, false);
 
     return ok;
 }
 
-bool SoundEngine::play_sound(const SoundEffect effect, const int loops, const int channel) {
-    const int played_channel = start_sound_playback(effect, loops, channel);
+bool SoundEngine::play_sound(const std::string_view sound_id, const float volume, const int loops, const int channel) {
+    const int played_channel = start_sound_playback(sound_id, loops, channel);
     if (played_channel < 0) {
         return false;
     }
+    Mix_Volume(played_channel, to_volume_byte(volume));
     reset_channel_spatialization(played_channel);
     return true;
 }
 
-bool SoundEngine::play_sound_panned(const SoundEffect effect, const float pan, const int loops, const int channel) {
-    const int played_channel = start_sound_playback(effect, loops, channel);
+bool SoundEngine::play_sound_random(const std::string_view group_id, const float volume, const int loops,
+                                    const int channel) {
+    const std::string sound_id = pick_random_sound_id(group_id);
+    if (sound_id.empty()) {
+        return false;
+    }
+    return play_sound(sound_id, volume, loops, channel);
+}
+
+bool SoundEngine::play_sound_panned(const std::string_view sound_id, const float pan, const float volume,
+                                    const int loops, const int channel) {
+    const int played_channel = start_sound_playback(sound_id, loops, channel);
     if (played_channel < 0) {
         return false;
     }
+    Mix_Volume(played_channel, to_volume_byte(volume));
 
     bool ok = reset_channel_spatialization(played_channel);
     ok &= apply_channel_pan(played_channel, pan);
     return ok;
 }
 
-bool SoundEngine::play_sound_positional(const SoundEffect effect, const vec2& world_position, const float max_distance,
-                                        const int loops, const int channel) {
-    const int played_channel = start_sound_playback(effect, loops, channel);
+bool SoundEngine::play_sound_random_panned(const std::string_view group_id, const float pan, const float volume,
+                                           const int loops, const int channel) {
+    const std::string sound_id = pick_random_sound_id(group_id);
+    if (sound_id.empty()) {
+        return false;
+    }
+    return play_sound_panned(sound_id, pan, volume, loops, channel);
+}
+
+bool SoundEngine::play_sound_positional(const std::string_view sound_id, const vec2& world_position,
+                                        const float max_distance, const float volume, const int loops,
+                                        const int channel) {
+    const int played_channel = start_sound_playback(sound_id, loops, channel);
     if (played_channel < 0) {
         return false;
     }
+    Mix_Volume(played_channel, to_volume_byte(volume));
 
     const vec2 relative = world_position - g_player.transform().position;
     const float safe_max_distance = std::max(max_distance, MIN_POSITIONAL_DISTANCE);
@@ -141,17 +187,28 @@ bool SoundEngine::play_sound_positional(const SoundEffect effect, const vec2& wo
     return ok;
 }
 
-bool SoundEngine::play_music(MusicTrack track, int loops) {
+bool SoundEngine::play_sound_random_positional(const std::string_view group_id, const vec2& world_position,
+                                               const float max_distance, const float volume, const int loops,
+                                               const int channel) {
+    const std::string sound_id = pick_random_sound_id(group_id);
+    if (sound_id.empty()) {
+        return false;
+    }
+    return play_sound_positional(sound_id, world_position, max_distance, volume, loops, channel);
+}
+
+bool SoundEngine::play_music(const std::string_view track_id, int loops) {
     if (!initialized) {
         logger.warn("play_music called before SoundEngine::initialize");
         return false;
     }
 
-    Mix_Music* music = music_tracks[static_cast<size_t>(track)];
-    if (music == nullptr) {
-        logger.warn("Music track is not loaded");
+    const auto it = music_tracks.find(std::string(track_id));
+    if (it == music_tracks.end() || it->second == nullptr) {
+        logger.warn("Music track '%.*s' is not loaded", static_cast<int>(track_id.size()), track_id.data());
         return false;
     }
+    Mix_Music* music = it->second;
 
     if (Mix_PlayMusic(music, loops) != 0) {
         logger.warn("Mix_PlayMusic failed: %s", Mix_GetError());
@@ -196,66 +253,70 @@ void SoundEngine::set_master_sound_volume(const float volume) const {
     }
 }
 
-void SoundEngine::set_sound_volume(SoundEffect effect, const float volume) const {
-    Mix_Chunk* chunk = sound_effects[static_cast<size_t>(effect)];
-    if (chunk != nullptr) {
-        Mix_VolumeChunk(chunk, to_volume_byte(volume));
+void SoundEngine::set_sound_volume(const std::string_view sound_id, const float volume) const {
+    const auto it = sound_effects.find(std::string(sound_id));
+    if (it != sound_effects.end() && it->second != nullptr) {
+        Mix_VolumeChunk(it->second, to_volume_byte(volume));
     }
 }
 
-bool SoundEngine::load_music(MusicTrack track) {
-    if (!initialized) {
+bool SoundEngine::load_music_file(const std::filesystem::path& root, const std::filesystem::path& file_path) {
+    const std::string id = make_asset_id(root, file_path);
+    if (id.empty()) {
+        logger.warn("Failed to make music id for '%s'", file_path.string().c_str());
         return false;
     }
 
-    const auto index = static_cast<size_t>(track);
-    free_music(track);
-
-    const std::string& file_name = music_track_files[index];
-    if (file_name.empty()) {
-        return true;
-    }
-
-    music_tracks[index] = Mix_LoadMUS(music_path(file_name).c_str());
-    if (music_tracks[index] == nullptr) {
-        logger.warn("Failed to load music '%s': %s", file_name, Mix_GetError());
+    if (music_tracks.find(id) != music_tracks.end()) {
+        logger.warn("Duplicate music asset id '%s' (file '%s')", id.c_str(), file_path.string().c_str());
         return false;
     }
+
+    Mix_Music* music = Mix_LoadMUS(file_path.string().c_str());  // NOLINT
+    if (music == nullptr) {
+        logger.warn("Failed to load music '%s' (%s): %s", id.c_str(), file_path.string().c_str(), Mix_GetError());
+        return false;
+    }
+
+    music_tracks.emplace(id, music);
     return true;
 }
 
-bool SoundEngine::load_sound_effect(SoundEffect effect) {
-    if (!initialized) {
+bool SoundEngine::load_sound_effect_file(const std::filesystem::path& root, const std::filesystem::path& file_path) {
+    const std::string id = make_asset_id(root, file_path);
+    if (id.empty()) {
+        logger.warn("Failed to make sound id for '%s'", file_path.string().c_str());
         return false;
     }
 
-    const auto index = static_cast<size_t>(effect);
-    free_sound_effect(effect);
-
-    const std::string& file_name = sound_effect_files[index];
-    if (file_name.empty()) {
-        return true;
-    }
-
-    sound_effects[index] = Mix_LoadWAV(sound_path(file_name).c_str());
-    if (sound_effects[index] == nullptr) {
-        logger.warn("Failed to load sound '%s': %s", file_name, Mix_GetError());
+    if (sound_effects.find(id) != sound_effects.end()) {
+        logger.warn("Duplicate sound asset id '%s' (file '%s')", id.c_str(), file_path.string().c_str());
         return false;
     }
+
+    Mix_Chunk* chunk = Mix_LoadWAV(file_path.string().c_str());  // NOLINT
+    if (chunk == nullptr) {
+        logger.warn("Failed to load sound '%s' (%s): %s", id.c_str(), file_path.string().c_str(), Mix_GetError());
+        return false;
+    }
+
+    sound_effects.emplace(id, chunk);
+    index_sound_groups_for_id(id);
     return true;
 }
 
-int SoundEngine::start_sound_playback(SoundEffect effect, int loops, int channel) {
+int SoundEngine::start_sound_playback(const std::string_view sound_id, int loops, int channel) {
     if (!initialized) {
         logger.warn("play_sound called before SoundEngine::initialize");
         return -1;
     }
 
-    Mix_Chunk* chunk = sound_effects[static_cast<size_t>(effect)];
-    if (chunk == nullptr) {
-        logger.warn("Sound effect is not loaded");
+    const auto it = sound_effects.find(std::string(sound_id));
+    if (it == sound_effects.end() || it->second == nullptr) {
+        logger.warn("Sound effect '%.*s' is not loaded", static_cast<int>(sound_id.size()), sound_id.data());
         return -1;
     }
+    Mix_Chunk* chunk = it->second;
 
     const int played_channel = Mix_PlayChannel(channel, chunk, loops);
     if (played_channel < 0) {
@@ -265,29 +326,80 @@ int SoundEngine::start_sound_playback(SoundEffect effect, int loops, int channel
     return played_channel;
 }
 
-void SoundEngine::free_music(MusicTrack track) {
-    Mix_Music*& music = music_tracks[static_cast<size_t>(track)];
-    if (music != nullptr) {
-        Mix_FreeMusic(music);
-        music = nullptr;
+std::string SoundEngine::pick_random_sound_id(const std::string_view group_id) {
+    const std::string normalized_group_id = normalize_group_id(group_id);
+    const auto it = sound_groups.find(normalized_group_id);
+    if (it == sound_groups.end() || it->second.empty()) {
+        logger.warn("Sound group '%.*s' is empty or not found", static_cast<int>(group_id.size()), group_id.data());
+        return "";
     }
+
+    const int index = Randomizer::get_random_int(0, static_cast<int>(it->second.size()) - 1);
+    return it->second[static_cast<size_t>(index)];
 }
 
-void SoundEngine::free_sound_effect(SoundEffect effect) {
-    Mix_Chunk*& chunk = sound_effects[static_cast<size_t>(effect)];
-    if (chunk != nullptr) {
-        Mix_FreeChunk(chunk);
-        chunk = nullptr;
+void SoundEngine::index_sound_groups_for_id(const std::string& sound_id) {
+    sound_groups[""].push_back(sound_id);
+
+    std::string group = sound_id;
+    const auto slash = group.rfind('/');
+    if (slash == std::string::npos) {
+        return;
+    }
+    group.resize(slash);
+
+    while (!group.empty()) {
+        sound_groups[group].push_back(sound_id);
+        const auto next_slash = group.rfind('/');
+        if (next_slash == std::string::npos) {
+            break;
+        }
+        group.resize(next_slash);
     }
 }
 
 void SoundEngine::free_all_assets() {
-    for (size_t i = 0; i < sound_effects.size(); ++i) {
-        free_sound_effect(static_cast<SoundEffect>(i));
+    for (auto& [id, chunk] : sound_effects) {
+        if (chunk != nullptr) {
+            Mix_FreeChunk(chunk);
+        }
     }
-    for (size_t i = 0; i < music_tracks.size(); ++i) {
-        free_music(static_cast<MusicTrack>(i));
+    sound_effects.clear();
+    sound_groups.clear();
+
+    for (auto& [id, music] : music_tracks) {
+        if (music != nullptr) {
+            Mix_FreeMusic(music);
+        }
     }
+    music_tracks.clear();
+}
+
+bool SoundEngine::is_supported_audio_file(const std::filesystem::path& file_path) {
+    std::string extension = file_path.extension().string();
+    std::transform(extension.begin(), extension.end(), extension.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return extension == ".ogg" || extension == ".wav" || extension == ".mp3";
+}
+
+std::string SoundEngine::make_asset_id(const std::filesystem::path& root, const std::filesystem::path& file_path) {
+    std::filesystem::path relative = file_path.lexically_relative(root);
+    if (relative.empty()) {
+        return "";
+    }
+    relative.replace_extension();
+    return relative.generic_string();
+}
+
+std::string SoundEngine::normalize_group_id(const std::string_view group_id) {
+    std::string normalized(group_id);
+    while (!normalized.empty() && normalized.front() == '/') {
+        normalized.erase(normalized.begin());
+    }
+    while (!normalized.empty() && normalized.back() == '/') {
+        normalized.pop_back();
+    }
+    return normalized;
 }
 
 Uint8 SoundEngine::to_effect_byte(const float normalized_0_to_1) const {
@@ -300,7 +412,7 @@ Uint8 SoundEngine::to_volume_byte(const float normalized_0_to_1) const {
 
 int SoundEngine::denormalize(const float normalized_0_to_1, const int max) const {
     const float clamped = std::clamp(normalized_0_to_1, 0.f, 1.f);
-    return std::lround(clamped * static_cast<float>(max));
+    return static_cast<int>(std::lround(clamped * static_cast<float>(max)));
 }
 
 bool SoundEngine::reset_channel_spatialization(const int channel) {

@@ -1,7 +1,11 @@
 #include "systems/render_system.hpp"
 
+#include <algorithm>
+#include <cctype>
+#include <functional>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <optional>
 
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
@@ -9,7 +13,9 @@
 #include "core/glad.hpp"
 #include "core/player.hpp"
 #include "json/common.hpp"
-#include "render/vertices.hpp"
+#include "render/common.hpp"
+#include "render/layers.hpp"
+#include "render/utilities.hpp"
 #include "systems/time_system.hpp"
 #include "systems/world_system.hpp"
 
@@ -107,17 +113,8 @@ void RenderSystem::calculate_performance_metrics(float dt) {
     one_percent_low = 1000.0f / one_percent_low;  // convert to fps
 }
 
-// Used by shaders to transform vertices
-mat4 RenderSystem::to_model_matrix(const Transform& transform) {
-    mat4 model = mat4(1.f);
-    model = translate(model, vec3(transform.position, -transform.position.y));
-    model = rotate(model, radians(transform.rotation), vec3(0.f, 0.f, 1.f));
-    model = scale(model, vec3(transform.scale, 1.f));
-    return transform.parent == nullptr ? model : to_model_matrix(*transform.parent) * model;
-}
-
 // Render Single Sprite (Core Drawing Function):
-void RenderSystem::render_sprite(const Texture& texture, const Transform& transform, const mat4& view_matrix,
+void RenderSystem::render_sprite(const Sprite& sprite, const Transform& transform, const mat4& view_matrix,
                                  const mat4& projection_matrix, const vec4& color) {
     // 1. Bind buffer
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
@@ -134,18 +131,19 @@ void RenderSystem::render_sprite(const Texture& texture, const Transform& transf
                   offsetof(SpriteVertex, tex_coord));
 
     // 4. Bind texture to shader
-    bind_texture(program, "sampleTexture", texture.get_id(), 0);
+    bind_texture(program, "sampleTexture", sprite.texture.get_id(), 0);
 
     // 5. Bind uniforms (specifically modelMatrix) to shader
-    auto model_matrix = to_model_matrix(transform);
+    auto model_matrix =
+        to_model_matrix(transform, std::make_optional<std::reference_wrapper<const Sprite>>(std::cref(sprite)));
     bind_uniform(program, "modelMatrix", model_matrix);
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
-    bind_uniform(program, "sampleTextureSize", texture.get_size());
+    bind_uniform(program, "sampleTextureSize", sprite.texture.get_size());
     bind_uniform(program, "spriteColor", color);
-    bind_uniform(program, "imageSize", texture.get_tex_size());
-    bind_uniform(program, "subspacePosition", texture.get_img_loc());
-    bind_uniform(program, "textureSize", texture.get_img_size());
+    bind_uniform(program, "imageSize", sprite.texture.get_tex_size());
+    bind_uniform(program, "subspacePosition", sprite.texture.get_img_loc());
+    bind_uniform(program, "textureSize", sprite.texture.get_img_size());
 
     // 6. Draw
     glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
@@ -154,8 +152,8 @@ void RenderSystem::render_sprite(const Texture& texture, const Transform& transf
 
 // Render all layers
 void RenderSystem::render() {
-    auto view_matrix = g_player.get_view_matrix();                          // Camera transform
-    auto projection_matrix = g_player.get_projection_matrix(aspect_ratio);  // Orthographic (2D, no perspective)
+    auto game_view_matrix = g_player.get_view_matrix();                          // Camera transform
+    auto game_projection_matrix = g_player.get_projection_matrix(aspect_ratio);  // Orthographic (2D, no perspective)
 
     // Render static objects from scene
     auto layers = scenes.at("test_scene").get<std::vector<std::vector<SceneObject>>>("layers");
@@ -165,6 +163,16 @@ void RenderSystem::render() {
     }
 
     for (int layer_idx = 0; layer_idx < max_layers; layer_idx++) {
+        // Determine whether it should be flat projection or game projection (projection that follows camera movement)
+        mat4 view_matrix, projection_matrix;
+        if (std::find(flat_view_layers.begin(), flat_view_layers.end(), layer_idx) != flat_view_layers.end()) {
+            view_matrix = flat_view_matrix;
+            projection_matrix = flat_projection_matrix;
+        } else {
+            view_matrix = game_view_matrix;
+            projection_matrix = game_projection_matrix;
+        }
+
         // Binds layer i's framebuffer (render to texture, not screen)
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[layer_idx].first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers[layer_idx]);
@@ -184,8 +192,9 @@ void RenderSystem::render() {
         auto& scene_objects = layers[layer_idx];
         // Renders each scene object in this layer
         for (const auto& scene_object : scene_objects) {
-            render_sprite(textures.at(scene_object.sprite_name), scene_object.transform, view_matrix,
-                          projection_matrix);
+            render_sprite(SpriteHandler::create_sprite(scene_object.sprite_name, static_cast<LayerType>(layer_idx),
+                                                       Anchors::string_to_anchor(scene_object.anchor)),
+                          scene_object.transform, view_matrix, projection_matrix);
         }
 
         registry.sprites.for_each([&](const Entity& entity, Sprite& sprite) {
@@ -205,9 +214,9 @@ void RenderSystem::render() {
                 transform.position += tween.curr_state.transform.position;
                 transform.scale *= tween.curr_state.transform.scale;
                 transform.rotation += tween.curr_state.transform.rotation;
-                render_sprite(sprite.texture, transform, view_matrix, projection_matrix, tween.curr_state.color);
+                render_sprite(sprite, transform, view_matrix, projection_matrix, tween.curr_state.color);
             } else {
-                render_sprite(sprite.texture, transform, view_matrix, projection_matrix);
+                render_sprite(sprite, transform, view_matrix, projection_matrix);
             }
         });
     }
@@ -283,12 +292,20 @@ GLFWwindow* RenderSystem::get_window() {
     return window;
 }
 
+std::string RenderSystem::to_lower_case(const std::string& word) {
+    std::string result = word;
+
+    std::transform(result.begin(), result.end(), result.begin(), [](unsigned char c) { return std::tolower(c); });
+
+    return result;
+}
+
 Texture& RenderSystem::query_texture(const std::string& sprite_name) {
-    if (textures.find(sprite_name) == textures.end()) {
+    if (textures.find(to_lower_case(sprite_name)) == textures.end()) {
         logger.error("Texture name '%s' cannot be found", sprite_name);
         return textures.at("error");
     }
-    return textures.at(sprite_name);
+    return textures.at(to_lower_case(sprite_name));
 }
 
 GLuint RenderSystem::query_shader(const std::string& shader_name) {
