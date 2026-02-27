@@ -9,8 +9,6 @@ uniform mat4 viewMatrix;
 uniform mat4 projectionMatrix;
 uniform float outlineSize;
 
-uniform sampler2D sampleTexture;
-
 uniform ivec2 imageSize;
 uniform ivec2 subspacePosition;
 uniform ivec2 textureSize;
