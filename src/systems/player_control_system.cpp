@@ -91,7 +91,7 @@ void PlayerControlSystem::handle_movement(float dt) {
         SpriteHandler::set_texture_of_sprite(sprite, "character/character_orange", -1, 0);
     } else if (glm::length2(velocity) >= 1e-6 && !registry.animates.has(g_player.entity())) {
         SpriteHandler::set_texture_of_sprite(sprite, "character/character_orange_walking");
-        registry.animates.emplace(g_player.entity(), 250, true);
+        registry.animates.emplace(g_player.entity(), FOOTSTEP_PERIOD_MS, true);
     }
 
     if (walk_state != 0) {
