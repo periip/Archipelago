@@ -14,8 +14,9 @@ using glm::translate;
 
 void GlobalPlayer::initialize() {
     _entity = Entity();
-    // Temporary value, adjustable
-    _hfov = 64.f;
+    // Temporary value, adjustable.
+    // 45 keeps the previous apparent zoom at 1024x720 while enabling Hor+.
+    _vfov = 45.f;
 
     Inventory inv;
     inv.max_stacks = INVENTORY_SIZE;
@@ -60,10 +61,15 @@ mat4 GlobalPlayer::get_view_matrix() {
 }
 
 mat4 GlobalPlayer::get_projection_matrix(float aspect_ratio) {
-    // First determine the left and right boundary (since the fov is set as
-    // horizontal), then calculate vertical bound using the aspect ratio
-    return ortho(_hfov / -2.f, _hfov / 2.f, _hfov / aspect_ratio / -2.f, _hfov / aspect_ratio / 2.f,
-                 static_cast<float>(-1e4), static_cast<float>(1e4));
+    const float safe_aspect_ratio = aspect_ratio > 0.f ? aspect_ratio : 1.f;
+    const float clamped_aspect_ratio =
+        safe_aspect_ratio > MAX_CAMERA_ASPECT_RATIO ? MAX_CAMERA_ASPECT_RATIO : safe_aspect_ratio;
+    const float half_vertical = _vfov / 2.f;
+    const float half_horizontal = half_vertical * clamped_aspect_ratio;
+
+    // Hor+ impl, keep vertical aspect ratio fixed and let width change
+    return ortho(-half_horizontal, half_horizontal, -half_vertical, half_vertical, static_cast<float>(-1e4),
+                 static_cast<float>(1e4));
 }
 
 Inventory& GlobalPlayer::inventory() const {

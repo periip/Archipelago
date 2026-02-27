@@ -5,7 +5,7 @@
     "height": 720
   },
   "window": {
-    "fullscreen": true
+    "fullscreen": false
   },
   "defaultSize": {
     "x": 4.0

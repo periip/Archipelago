@@ -13,9 +13,9 @@ using glm::mat4;
 class GlobalPlayer {
     Logger logger;
     Entity _entity;
-    // Limits the view of the player, the higher the larger the view and vice
-    // versa
-    float _hfov;
+    // Vertical world span for the orthographic camera.
+    // Horizontal span is derived from this and the current aspect ratio (Hor+).
+    float _vfov;
 
 public:
     Entity entity();
@@ -91,6 +91,8 @@ public:
     bool has_items(ItemType type) const;
 
     static constexpr float MAX_VELOCITY = 20.f;
+    // Cap Hor+ expansion (at ultra-wide) so you can't just keep increasing horizontal vision.
+    static constexpr float MAX_CAMERA_ASPECT_RATIO = 21.f / 9.f;
     static constexpr vec2 WORLD_SPAWN = {512.f, 350.f};
     static constexpr size_t INVENTORY_SIZE = 10;
 };
