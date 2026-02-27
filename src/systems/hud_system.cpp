@@ -35,7 +35,7 @@ void HUDSystem::update_hearts(int hp) {
     }
     heart_entities.clear();
 
-    const float screen_height = static_cast<float>(RenderSystem::get_instance()->get_window_height());
+    auto screen_height = static_cast<float>(RenderSystem::get_instance()->get_window_height());
     const float x_start = 0.f;
     const float spacing = 25.f;
     const float scale = 3.f;
@@ -56,7 +56,7 @@ void HUDSystem::update_hearts(int hp) {
 
         auto entity = Entity();
         registry.sprites.insert(entity, SpriteHandler::create_sprite(sprite_name, LayerType::UI, Anchors::TOP_LEFT));
-        vec2 position = vec2(x_start + (i + (i % 2)) * spacing, screen_height);
+        const vec2 position = vec2(x_start + (i + (i % 2)) * spacing, screen_height);
         registry.transforms.emplace(entity, position, 0.f, vec2(scale));
 
         heart_entities.push_back(entity);
