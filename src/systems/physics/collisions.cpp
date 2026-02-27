@@ -12,6 +12,117 @@ AABB PhysicsSystem::get_world_aabb(AABB aabb, const vec2& position) {
     return aabb;
 }
 
+// inspired by https://stackoverflow.com/questions/4375876/separating-axis-theorem-is-driving-me-nuts
+// https://stackoverflow.com/questions/3269434/whats-the-most-efficient-way-to-test-if-two-ranges-overlap
+// assumes line is a normalized vector for simpler calculations
+bool PhysicsSystem::project_to_line(const std::vector<vec2>& points_a, const std::vector<vec2>& points_b, vec2 line) {
+    float smallest_a = FLT_MAX;
+    float largest_a = -FLT_MAX;
+    float smallest_b = FLT_MAX;
+    float largest_b = -FLT_MAX;
+
+    for (const vec2 point : points_a) {
+        const float line_pos = glm::dot(point, line);
+        if (line_pos < smallest_a) {
+            smallest_a = line_pos;
+        }
+        if (line_pos > largest_a) {
+            largest_a = line_pos;
+        }
+    }
+
+    for (const vec2 point : points_b) {
+        const float line_pos = glm::dot(point, line);
+        if (line_pos < smallest_b) {
+            smallest_b = line_pos;
+        }
+        if (line_pos > largest_b) {
+            largest_b = line_pos;
+        }
+    }
+
+    return (smallest_a <= largest_b && smallest_b <= largest_a);
+}
+
+bool PhysicsSystem::separate_axis_theorem_check(std::vector<vec2> points_a, std::vector<vec2> points_b) {
+    for (int i = 0; i < points_a.size(); i++) {
+        const vec2 p_current = points_a.at(i);
+        vec2 p_next = points_a.at(i);
+
+        if (i == points_a.size() - 1) {
+            p_next = points_a.at(0);
+        } else {
+            p_next = points_a.at(i + 1);
+        }
+
+        const vec2 norm = glm::normalize(vec2(p_next.x - p_current.x, p_current.y - p_next.y));
+
+        if (!project_to_line(points_a, points_b, norm)) {
+            return false;
+        }
+    }
+
+    for (int i = 0; i < points_b.size(); i++) {
+        const vec2 p_current = points_b.at(i);
+        vec2 p_next = points_b.at(i);
+
+        if (i == points_b.size() - 1) {
+            p_next = points_b.at(0);
+        } else {
+            p_next = points_b.at(i + 1);
+        }
+
+        const vec2 norm = glm::normalize(vec2(p_next.x - p_current.x, p_current.y - p_next.y));
+
+        if (!project_to_line(points_a, points_b, norm)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+bool PhysicsSystem::check_collisions_trig(TriangleMesh& t, AABB& b) {
+    const std::vector<vec2> points_b = {b.top_left, b.top_right, b.bottom_right, b.bottom_left};
+
+    for (Triangle& trig : t.trigs) {
+        const std::vector<vec2> points_a = {trig.points.at(0).world_pos, trig.points.at(1).world_pos,
+                                            trig.points.at(2).world_pos};
+        if (separate_axis_theorem_check(points_a, points_b) == true) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool PhysicsSystem::check_collisions_trig(TriangleMesh& t_1, TriangleMesh& t_2) {
+    std::vector<std::vector<vec2>> mesh_points_a = {};
+    std::vector<std::vector<vec2>> mesh_points_b = {};
+
+    for (Triangle& trig_a : t_1.trigs) {
+        const std::vector<vec2> points_a = {trig_a.points.at(0).world_pos, trig_a.points.at(1).world_pos,
+                                            trig_a.points.at(2).world_pos};
+        mesh_points_a.push_back(points_a);
+    }
+
+    for (Triangle& trig_b : t_2.trigs) {
+        const std::vector<vec2> points_b = {trig_b.points.at(0).world_pos, trig_b.points.at(1).world_pos,
+                                            trig_b.points.at(2).world_pos};
+        mesh_points_b.push_back(points_b);
+    }
+
+    for (const std::vector<vec2>& trigpoints_a : mesh_points_a) {
+        for (const std::vector<vec2>& trigpoints_b : mesh_points_b) {
+            if (separate_axis_theorem_check(trigpoints_a, trigpoints_b) == true) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
 bool PhysicsSystem::collides(const AABB& a, const AABB& b) {
     const float a_min_x = std::min({a.top_left.x, a.top_right.x, a.bottom_left.x, a.bottom_right.x});
     const float a_max_x = std::max({a.top_left.x, a.top_right.x, a.bottom_left.x, a.bottom_right.x});
@@ -28,9 +139,14 @@ bool PhysicsSystem::collides(const AABB& a, const AABB& b) {
     return overlap_x && overlap_y;
 }
 
-bool PhysicsSystem::check_collisions(Entity entity, const vec2& position) {
+bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform) {
     AABB aabb = registry.aabbs.get(entity);
-    aabb = PhysicsSystem::get_world_aabb(aabb, position);
+    aabb = PhysicsSystem::get_world_aabb(aabb, transform.position);
+
+    if (registry.trigmeshes.has(entity)) {
+        TriangleMesh& tm = registry.trigmeshes.get(entity);
+        PhysicsSystem::get_instance()->update_mesh(tm, transform);
+    }
 
     bool did_collide = false;
     registry.aabbs.for_each([&](const Entity& other, const AABB& other_box) {
@@ -46,10 +162,29 @@ bool PhysicsSystem::check_collisions(Entity entity, const vec2& position) {
             return;
         }
 
-        const AABB other_aabb = PhysicsSystem::get_world_aabb(other_box, registry.transforms.get(other).position);
+        const Transform& trans_other = registry.transforms.get(other);
+        const AABB other_aabb = PhysicsSystem::get_world_aabb(other_box, trans_other.position);
         if (PhysicsSystem::collides(aabb, other_aabb)) {
-            registry.collisions.emplace_with_duplicates(entity, other);
-            did_collide = true;
+            bool collided = false;
+
+            if (registry.trigmeshes.has(entity) && registry.trigmeshes.has(other)) {
+                TriangleMesh& t_this = registry.trigmeshes.get(entity);
+                TriangleMesh& t_other = registry.trigmeshes.get(other);
+                collided = check_collisions_trig(t_this, t_other);
+            } else if (registry.trigmeshes.has(entity) || registry.trigmeshes.has(other)) {
+                TriangleMesh& t = (registry.trigmeshes.has(entity)) ? registry.trigmeshes.get(entity)
+                                                                    : registry.trigmeshes.get(other);
+                AABB b = (!registry.trigmeshes.has(entity)) ? aabb : other_aabb;
+
+                collided = check_collisions_trig(t, b);
+            } else {
+                collided = true;
+            }
+
+            if (collided) {
+                registry.collisions.emplace_with_duplicates(entity, other);
+                did_collide = true;
+            }
         }
     });
 
