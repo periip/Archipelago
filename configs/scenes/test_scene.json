@@ -23,7 +23,7 @@
         [],
         [
             {
-                "spriteName": "keys_ui/key_d",
+                "spriteName": "keys_ui/key_a",
                 "anchor": "bottomLeft",
                 "transform": {
                     "position": {
@@ -53,82 +53,7 @@
                 }
             },
             {
-                "spriteName": "character/heart_full",
-                "anchor": "topLeft",
-                "transform": {
-                    "position": {
-                        "x": 0,
-                        "y": 720
-                    },
-                    "scale": {
-                        "x": 3,
-                        "y": 3
-                    },
-                    "rotation": 0
-                }
-            },
-            {
-                "spriteName": "character/heart_half",
-                "anchor": "topLeft",
-                "transform": {
-                    "position": {
-                        "x": 50,
-                        "y": 720
-                    },
-                    "scale": {
-                        "x": 3,
-                        "y": 3
-                    },
-                    "rotation": 0
-                }
-            },
-            {
-                "spriteName": "character/heart_empty",
-                "anchor": "topLeft",
-                "transform": {
-                    "position": {
-                        "x": 100,
-                        "y": 720
-                    },
-                    "scale": {
-                        "x": 3,
-                        "y": 3
-                    },
-                    "rotation": 0
-                }
-            },
-            {
-                "spriteName": "character/heart_empty",
-                "anchor": "topLeft",
-                "transform": {
-                    "position": {
-                        "x": 150,
-                        "y": 720
-                    },
-                    "scale": {
-                        "x": 3,
-                        "y": 3
-                    },
-                    "rotation": 0
-                }
-            },
-            {
-                "spriteName": "character/heart_empty",
-                "anchor": "topLeft",
-                "transform": {
-                    "position": {
-                        "x": 200,
-                        "y": 720
-                    },
-                    "scale": {
-                        "x": 3,
-                        "y": 3
-                    },
-                    "rotation": 0
-                }
-            },
-            {
-                "spriteName": "keys_ui/key_d",
+                "spriteName": "keys_ui/key_w",
                 "anchor": "topRight",
                 "transform": {
                     "position": {

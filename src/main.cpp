@@ -9,6 +9,7 @@
 #include "core/logger.hpp"
 #include "core/map.hpp"
 #include "core/sound_engine.hpp"
+#include "systems/hud_system.hpp"
 #include "systems/systems.hpp"
 
 int main() {
@@ -42,6 +43,7 @@ int main() {
     NotificationSystem::get_instance()->initialize(0);
     DemoSystem::get_instance()->initialize(0);
     NearestInteractableSystem::get_instance()->initialize(-1);
+    HUDSystem::get_instance()->initialize(-1);
 
     auto sound_engine = SoundEngine::get_instance();
     sound_engine->initialize();

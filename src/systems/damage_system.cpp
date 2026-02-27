@@ -34,7 +34,7 @@ void DamageSystem::step(float /*dt*/) {
                     hp - damage);
         hp -= damage;
 
-        if (hp <= 0) {
+        if (hp <= GlobalPlayer::MIN_HP) {
             to_remove.push_back(other);
         }
     });

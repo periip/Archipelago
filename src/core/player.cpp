@@ -26,8 +26,8 @@ void GlobalPlayer::initialize() {
     registry.sprites.insert(_entity, SpriteHandler::create_sprite("character/character_backward", LayerType::OBJECTS));
     // Player has default bounding box
     registry.aabbs.emplace(_entity);
-    // Player has 5 hit-points
-    registry.healths.insert(_entity, {5});
+    // When the game starts, the player only has 2 hp, 1 heart
+    registry.healths.insert(_entity, {GlobalPlayer::STARTING_HP});
 
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");
