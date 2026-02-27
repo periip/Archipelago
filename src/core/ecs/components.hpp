@@ -208,10 +208,9 @@ struct Tween {
 struct Sprite {
     LayerType layer;
     int channel;       // different animation track
-    int max_channels;  // maximum different animation tracks
     int frame;         // frame in the animation
-    int max_frame;     // maximum frame for that channel of animation
-    vec2 anchor;       // where the texture is anchored to the position of the entity
+
+    glm::vec2 anchor;  // where the texture is anchored to the position of the entity
     Texture texture;
 };
 
@@ -228,6 +227,16 @@ struct Notification {
         texture_name(a_text),  // assuming right now that item name same as texture name
         display_duration(NOTIFICATION_OPAQUE_DURATION),
         fade_duration(NOTIFICATION_FADE_DURATION) {}
+};
+
+struct Animate {
+    bool loop;
+    float timer;
+    float interval;  // In milliseconds
+
+    Animate() : loop(false), timer(1000), interval(1000) {}
+
+    Animate(float a_interval, bool a_loop) : loop(a_loop), timer(a_interval), interval(a_interval) {}
 };
 
 enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };

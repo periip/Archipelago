@@ -34,6 +34,7 @@ public:
     ComponentContainer<Notification> notifications;
     ComponentContainer<Nearest> nearests;
     ComponentContainer<TriangleMesh> trigmeshes;
+    ComponentContainer<Animate> animates;
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -61,6 +62,7 @@ public:
         registry_list.push_back(&trigmeshes);
         registry_list.push_back(&notifications);
         registry_list.push_back(&nearests);
+        registry_list.push_back(&animates);
     }
 
     void clear_all_components() {

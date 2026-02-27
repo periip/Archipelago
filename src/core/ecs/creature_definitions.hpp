@@ -66,7 +66,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
 
     // ================ Passive =============== //
     c[CreatureType::BUNNY] = {"Bunny",
-                              creature_texture_path(CreatureBehavior::PASSIVE, "bunny/idle"),
+                              creature_texture_path(CreatureBehavior::PASSIVE, "bunny/all"),
                               CreatureBehavior::PASSIVE,
                               1,
                               0,
@@ -79,7 +79,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
                                                               /*flee_radius=*/10.f)};
 
     c[CreatureType::COW] = {"Cow",
-                            creature_texture_path(CreatureBehavior::PASSIVE, "cow/idle"),
+                            creature_texture_path(CreatureBehavior::PASSIVE, "cow/all"),
                             CreatureBehavior::PASSIVE,
                             4,
                             0,
@@ -118,7 +118,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
 
     // ================ Hostile =============== //
     c[CreatureType::SLIME] = {"Slime",
-                              creature_texture_path(CreatureBehavior::HOSTILE, "lightblue_slime/idle"),
+                              creature_texture_path(CreatureBehavior::HOSTILE, "lightblue_slime/front"),
                               CreatureBehavior::HOSTILE,
                               2,
                               3,
@@ -132,7 +132,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
 
     c[CreatureType::SKELETON] = {
         "Skeleton",
-        creature_texture_path(CreatureBehavior::HOSTILE, "skeleton/idle"),
+        creature_texture_path(CreatureBehavior::HOSTILE, "skeleton/walk"),
         CreatureBehavior::HOSTILE,
         5,
         3,
@@ -146,7 +146,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
 
     c[CreatureType::MIMIC] = {
         "Mimic",
-        creature_texture_path(CreatureBehavior::HOSTILE, "mimic/idle"),
+        creature_texture_path(CreatureBehavior::HOSTILE, "mimic/lick"),
         CreatureBehavior::HOSTILE,
         1,
         0,
