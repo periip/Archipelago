@@ -31,6 +31,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     float aspect_ratio;
     int max_layers;
     bool resize_pending;
+    vec2 default_size;
 
     // Depth test layers storing which layers perform depth test
     std::vector<int> depth_test_layers;
@@ -399,4 +400,5 @@ public:
     GLuint create_texture_from_data(const unsigned char* data, int width, int height, GLenum format);
 
     std::string get_system_name() override;
+    vec2 get_world_size(vec2 curr_size, float image_aspect_ratio);
 };

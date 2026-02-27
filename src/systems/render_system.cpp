@@ -154,6 +154,9 @@ void RenderSystem::render_sprite(const Sprite& sprite, const Transform& transfor
     bind_uniform(program, "projectionMatrix", projection_matrix);
     bind_uniform(program, "sampleTextureSize", sprite.texture.get_size());
     bind_uniform(program, "spriteColor", color);
+    bind_uniform(program, "imageSize", sprite.texture.get_tex_size());
+    bind_uniform(program, "subspacePosition", sprite.texture.get_img_loc());
+    bind_uniform(program, "textureSize", sprite.texture.get_img_size());
 
     // 6. Draw
     glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
@@ -390,6 +393,7 @@ int RenderSystem::get_window_height() {
     return height;
 }
 
+
 void RenderSystem::on_framebuffer_resize(const int new_width, const int new_height) {
     if (new_width <= 0 || new_height <= 0) {
         return;
@@ -414,4 +418,17 @@ void RenderSystem::apply_pending_resize() {
     glViewport(0, 0, width, height);
     gl_create_layer_buffers();
     logger.info("Resized framebuffer to (%d, %d)", width, height);
+}
+
+vec2 RenderSystem::get_world_size(vec2 curr_size, float image_aspect_ratio) {
+    // If there are no given parameters, use default size loaded from config
+    if (curr_size == vec2(-1.f)) {
+        curr_size = default_size;
+    }
+
+    // Construct the missing parameters (i.e: -1.f) based on aspect ratio
+    vec2 size;
+    size.x = curr_size.x == -1.f ? curr_size.y * image_aspect_ratio : curr_size.x;
+    size.y = curr_size.y == -1.f ? curr_size.x / image_aspect_ratio : curr_size.y;
+    return size;
 }
