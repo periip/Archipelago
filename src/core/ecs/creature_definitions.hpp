@@ -24,7 +24,7 @@ struct DropEntry {
 
 struct CreatureDefinition {
     std::string name;
-    std::string texture_root;
+    // std::string texture_root;
     CreatureBehavior behavior;
     int health;
     int damage;
@@ -33,6 +33,7 @@ struct CreatureDefinition {
     float attack_radius;
     std::vector<DropEntry> drops;
     std::unique_ptr<CreatureAI> ai_update;
+    std::unordered_map<AnimationState, std::string> textures;
 };
 
 inline constexpr std::size_t MAX_CREATURE_TYPES = static_cast<std::size_t>(CreatureType::MAX_CREATURES);
@@ -66,7 +67,6 @@ inline const CreatureDefinitionTable creature_definitions = [] {
 
     // ================ Passive =============== //
     c[CreatureType::BUNNY] = {"Bunny",
-                              creature_texture_path(CreatureBehavior::PASSIVE, "bunny/all"),
                               CreatureBehavior::PASSIVE,
                               1,
                               0,
@@ -76,10 +76,12 @@ inline const CreatureDefinitionTable creature_definitions = [] {
                               {{ItemType::RABBIT_FOOT, 1, 1, 0.2f}, {ItemType::RABBIT_MEAT, 1, 1, 0.8f}},
                               std::make_unique<FleeDecorator>(std::make_unique<WanderAI>(WANDER_COOLDOWN, 200.f),
                                                               /*flee_distance=*/20.f,
-                                                              /*flee_radius=*/10.f)};
+                                                              /*flee_radius=*/10.f),
+                              {{AnimationState::WALK, creature_texture_path(CreatureBehavior::PASSIVE, "bunny/walk")},
+                               {AnimationState::IDLE, creature_texture_path(CreatureBehavior::PASSIVE, "bunny/idle")},
+                               {AnimationState::TURN, creature_texture_path(CreatureBehavior::PASSIVE, "bunny/turn")}}};
 
     c[CreatureType::COW] = {"Cow",
-                            creature_texture_path(CreatureBehavior::PASSIVE, "cow/all"),
                             CreatureBehavior::PASSIVE,
                             4,
                             0,
@@ -87,34 +89,46 @@ inline const CreatureDefinitionTable creature_definitions = [] {
                             0.f,
                             0.f,
                             {{ItemType::BEEF, 1, 2, 1.0f}, {ItemType::LEATHER, 0, 1, 0.7f}},
-                            std::make_unique<WanderAI>(WANDER_COOLDOWN, 200.f)};
+                            std::make_unique<WanderAI>(WANDER_COOLDOWN, 200.f),
+                            {
+                                {AnimationState::WALK, creature_texture_path(CreatureBehavior::PASSIVE, "cow/walk")},
+                                {AnimationState::IDLE, creature_texture_path(CreatureBehavior::PASSIVE, "cow/idle")},
+                            }};
 
-    c[CreatureType::CHICKEN] = {"Chicken",
-                                creature_texture_path(CreatureBehavior::PASSIVE, "chicken/idle"),
-                                CreatureBehavior::PASSIVE,
-                                3,
-                                0,
-                                4,
-                                0.f,
-                                0.f,
-                                {{ItemType::FEATHERS, 1, 3, 1.0f}, {ItemType::CHICKEN, 1, 1, 1.0f}},
-                                std::make_unique<FleeDecorator>(std::make_unique<WanderAI>(WANDER_COOLDOWN, 200.f),
-                                                                /*flee_distance=*/40.f,
-                                                                /*flee_radius=*/10.f)};
+    c[CreatureType::CHICKEN] = {
+        "Chicken",
+        CreatureBehavior::PASSIVE,
+        3,
+        0,
+        4,
+        0.f,
+        0.f,
+        {{ItemType::FEATHERS, 1, 3, 1.0f}, {ItemType::CHICKEN, 1, 1, 1.0f}},
+        std::make_unique<FleeDecorator>(std::make_unique<WanderAI>(WANDER_COOLDOWN, 200.f),
+                                        /*flee_distance=*/40.f,
+                                        /*flee_radius=*/10.f),
+        {{AnimationState::EAT, creature_texture_path(CreatureBehavior::PASSIVE, "chicken/eating_right")},
+         {AnimationState::IDLE, creature_texture_path(CreatureBehavior::PASSIVE, "chicken/idle_right")},
+         {AnimationState::WALK, creature_texture_path(CreatureBehavior::PASSIVE, "chicken/run_right")}}};
 
     // ================ Neutral =============== //
-    c[CreatureType::GOOSE] = {"Goose",
-                              creature_texture_path(CreatureBehavior::NEUTRAL, "goose/idle"),
-                              CreatureBehavior::NEUTRAL,
-                              5,
-                              1,
-                              3,
-                              150.f,
-                              40.f,
-                              {{ItemType::BOSTON_CREAM_DOUGHNUT, 1, 1, 0.2f}, {ItemType::FEATHERS, 1, 2, 1.0f}},
-                              std::make_unique<ChaseAttackDecorator>(std::make_unique<WanderAI>(WANDER_COOLDOWN, 100.f),
-                                                                     /*detection_radius=*/150.f,
-                                                                     /*attack_radius=*/40.f)};
+    c[CreatureType::GOOSE] = {
+        "Goose",
+        creature_texture_path(CreatureBehavior::NEUTRAL, "goose/idle"),
+        CreatureBehavior::NEUTRAL,
+        5,
+        1,
+        3,
+        150.f,
+        40.f,
+        {{ItemType::BOSTON_CREAM_DOUGHNUT, 1, 1, 0.2f}, {ItemType::FEATHERS, 1, 2, 1.0f}},
+        std::make_unique<ChaseAttackDecorator>(std::make_unique<WanderAI>(WANDER_COOLDOWN, 100.f),
+                                               /*detection_radius=*/150.f,
+                                               /*attack_radius=*/40.f),
+        {{AnimationState::FLAP, creature_texture_path(CreatureBehavior::PASSIVE, "goose/flap")},
+         {AnimationState::IDLE, creature_texture_path(CreatureBehavior::PASSIVE, "goose/idle")},
+         {AnimationState::WALK, creature_texture_path(CreatureBehavior::PASSIVE, "goose/run")},
+         {AnimationState::RUN, creature_texture_path(CreatureBehavior::PASSIVE, "goose/walk")}}};
 
     // ================ Hostile =============== //
     c[CreatureType::SLIME] = {"Slime",
@@ -144,18 +158,16 @@ inline const CreatureDefinitionTable creature_definitions = [] {
                                                /*detection_radius=*/150.f,
                                                /*attack_radius=*/40.f)};
 
-    c[CreatureType::MIMIC] = {
-        "Mimic",
-        creature_texture_path(CreatureBehavior::HOSTILE, "mimic/lick"),
-        CreatureBehavior::HOSTILE,
-        1,
-        0,
-        2,
-        100.f,
-        30.f,
-        {{ItemType::BLUE_MOON_WEED_FLOWER, 1, 1, 1.0f}},
-        std::make_unique<MimicAI>()
-    };
+    c[CreatureType::MIMIC] = {"Mimic",
+                              creature_texture_path(CreatureBehavior::HOSTILE, "mimic/lick"),
+                              CreatureBehavior::HOSTILE,
+                              1,
+                              0,
+                              2,
+                              100.f,
+                              30.f,
+                              {{ItemType::BLUE_MOON_WEED_FLOWER, 1, 1, 1.0f}},
+                              std::make_unique<MimicAI>()};
 
     return c;
 }();
