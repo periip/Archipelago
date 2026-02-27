@@ -19,6 +19,7 @@ uniform ivec2 textureSize;
 
 void main()
 {
+    // In a nutshell: we want conversion between texture space and screen space
     vec4 horizontalMaxPos = (projectionMatrix * viewMatrix * modelMatrix * vec4(1.f / (1.f + outlineSize), 0.f, 0.f, 1.f));
     vec4 verticalMaxPos = (projectionMatrix * viewMatrix * modelMatrix * vec4(0.f, 1.f / (1.f + outlineSize), 0.f, 1.f));
     vec4 originPos = (projectionMatrix * viewMatrix * modelMatrix * vec4(0.f, 0.f, 0.f, 1.f));
@@ -35,6 +36,7 @@ void main()
     vec2 verticalVector = screenVerticalPos - screenOriginPos;
 
     mat2 imageToScreen = mat2(horizontalVector, verticalVector);
+    // This is actuall solving system of two equations :)
     mat2 screenToImage = inverse(imageToScreen);
     
     // Calculate image size in normalized space
@@ -44,12 +46,13 @@ void main()
     float weight = 0.f;
     int limit = int(ceil(6 * outlineSize)) + int(int(ceil(6 * outlineSize)) % 2 == 0);
     for (int i = -limit / 2; i <= limit / 2; ++i) {
-        // Horizontal pass only
         for (int j = -limit / 2; j <= limit / 2; ++j) {
             vec2 texDelta = (screenToImage * vec2(float(i), float(j))) * axis;
             vec2 sampleCoord = vTexCoord + texDelta;
             int val = int(all(greaterThanEqual(sampleCoord, origin)) && all(lessThanEqual(sampleCoord, origin + axis))) * int(ceil(texture(sampleTexture, sampleCoord).a));
+            // Gaussian kernel
             weight += float(val) / (pow(2.f * acos(-1.f), 0.5f) * outlineSize) * exp(-(pow(float(i), 2.f) + pow(float(j), 2.f)) / (2.f * pow(outlineSize, 2.f)));
+            // Box kernel
             // weight += float(val) / pow(limit, 2.f);
         }
     }
@@ -58,7 +61,7 @@ void main()
         discard;
     }
 
-    // For simplicity we do not consider the alpha value
+    // Do some simple lerping to avoid too sharp outline
     fragColor = vec4(outlineColor.xyz, clamp((weight - 0.1f) / 0.09f * outlineColor.a, 0.f, outlineColor.a));
 }
 
