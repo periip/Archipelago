@@ -7,6 +7,9 @@
 #include "item_definitions.hpp"
 #include "systems/creatures/creature_ai_base.hpp"
 #include "systems/creatures/passive/passive_ai.hpp"
+#include "systems/creatures/neutral/neutral_ai.hpp"
+#include "systems/creatures/hostile/hostile_ai.hpp"
+#include "systems/creatures/hostile/mimic_ai.hpp"
 
 enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, MAX_CREATURES };
 enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE };
@@ -111,7 +114,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         150.f,
         40.f,
         {{ItemType::BOSTON_CREAM_DOUGHNUT, 1, 1, 0.2f}, {ItemType::FEATHERS, 1, 2, 1.0f}},
-        nullptr
+        std::make_unique<GooseAI>()
     };
 
     c[CreatureType::WOLF] = CreatureDefinition {
@@ -124,7 +127,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         200.f,
         40.f,
         {{ItemType::PELT, 1, 1, 1.0f}},
-        nullptr
+        std::make_unique<WolfAI>()
     };
 
     // ================ Hostile =============== //
@@ -138,7 +141,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         100.f,
         30.f,
         {{ItemType::SLIME_BALL, 1, 2, 1.0f}},
-        nullptr
+        std::make_unique<SlimeAI>()
     };
 
     c[CreatureType::SKELETON] = CreatureDefinition {
@@ -151,7 +154,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         150.f,
         40.f,
         {{ItemType::BONES, 1, 2, 1.0f}},
-        nullptr
+        std::make_unique<SkeletonAI>()
     };
 
     c[CreatureType::MIMIC] = CreatureDefinition {
@@ -164,10 +167,8 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         100.f,
         30.f,
         {{ItemType::BLUE_MOON_WEED_FLOWER, 1, 1, 1.0f}},
-        nullptr
+        std::make_unique<MimicAI>()
     };
-
-    // clang-format off
 
     return c;
 }();

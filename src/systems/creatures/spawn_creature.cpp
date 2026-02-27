@@ -3,16 +3,32 @@
 #include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
 
+static std::unordered_map<CreatureType, int> spawn_counts;
+
+static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {
+    {CreatureType::BUNNY,    4},
+    {CreatureType::COW,      3},
+    {CreatureType::CHICKEN,  3},
+    {CreatureType::GOOSE,    1},
+    {CreatureType::WOLF,     1},
+    {CreatureType::SLIME,    3},
+    {CreatureType::SKELETON, 3},
+    {CreatureType::MIMIC,    2},
+};
+
+
 void CreatureSystem::spawn_system(float elapsed_ms) {
     spawn_countdown -= elapsed_ms;
-    if (spawn_countdown > 0.0f) {
-        return;
-    }
-
+    if (spawn_countdown > 0.f) return;
     spawn_countdown = SPAWN_COOLDOWN;
-    const auto type = static_cast<CreatureType>(1);
 
-    spawn_creature_of_type(type);
+    for (const auto& [type, quota] : SPAWN_QUOTA) {
+        int current = spawn_counts[type];
+        if (current < quota) {
+            spawn_creature_of_type(type);
+            spawn_counts[type]++;
+        }
+    }
 }
 
 void CreatureSystem::spawn_creature_of_type(CreatureType type) {
@@ -59,8 +75,7 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
        
         registry.deadlys.emplace(entity, Deadly{def.damage});
 
-        SoundEngine::get_instance()->play_sound_positional(SoundEffect::HIT_1, spawn_point);
-
+       
         // Creatures have one hp
         registry.healths.insert(entity, {1});
 
