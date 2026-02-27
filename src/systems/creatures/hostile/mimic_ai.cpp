@@ -3,9 +3,9 @@
 void MimicAI::update(AIContext& ctx) {
     Creature& creature = ctx.creature;
 
-    if (!triggered) {
+    if (!creature.is_triggered) {
         if (ctx.dist_to_player < TRIGGER_RADIUS) {
-            triggered = true;
+            creature.is_triggered = true;
         } else {
             creature.state = CreatureState::IDLE;
             ctx.motion.velocity = {0.f, 0.f};

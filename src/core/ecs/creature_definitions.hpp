@@ -154,7 +154,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         100.f,
         30.f,
         {{ItemType::BLUE_MOON_WEED_FLOWER, 1, 1, 1.0f}},
-        std::make_unique<MimicAI>()  // fully custom, stays as its own class
+        std::make_unique<MimicAI>()
     };
 
     return c;

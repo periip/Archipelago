@@ -1,5 +1,4 @@
 #pragma once
-
 #include "systems/creatures/creature_ai.hpp"
 
 class MimicAI : public CreatureAI {
@@ -8,6 +7,5 @@ public:
 
 private:
     static constexpr float TRIGGER_RADIUS = 100.f;
-    static constexpr float ATTACK_RADIUS = 30.f;
-    bool triggered = false;
+    static constexpr float ATTACK_RADIUS  = 30.f;
 };
