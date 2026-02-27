@@ -4,7 +4,6 @@
 #include <string>
 
 #include "core/logger.hpp"
-#include "systems/time_system.hpp"
 
 float WorldSystem::physical_time = 0.0f;
 float WorldSystem::time_scale = 1.0f;
