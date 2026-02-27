@@ -194,6 +194,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     void render_performance_metrics();
 
     std::string to_lower_case(const std::string& word);
+    vec2 normalized_to_screen_position(const vec2& normalized_position) const;
 
 public:
     using GameSystem<RenderSystem>::initialize;

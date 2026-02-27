@@ -28,9 +28,9 @@ inline float spawn_countdown = 1000.f;
 inline float MIN_MOVEMENT = 150.0f;
 inline float YEET_VALUE = 50.0f;
 
-// hardcoded screen bounds for now
-inline float SAFE_SCREEN_WIDTH = 900.f;
-inline float SAFE_SCREEN_HEIGHT = 600.f;
+// Screen bounds as percentages of the current render size.
+inline float SAFE_SCREEN_WIDTH_PERCENT = 1.0f;
+inline float SAFE_SCREEN_HEIGHT_PERCENT = 1.0f;
 
 class Creature_Systems {
 public:

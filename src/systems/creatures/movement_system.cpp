@@ -3,6 +3,10 @@
 
 void Creature_Systems::creatures_movement_system(float elapsed_ms) {
     const vec2 player_pos = g_player.transform().position;
+    const float safe_screen_width =
+        static_cast<float>(RenderSystem::get_instance()->get_window_width()) * SAFE_SCREEN_WIDTH_PERCENT;
+    const float safe_screen_height =
+        static_cast<float>(RenderSystem::get_instance()->get_window_height()) * SAFE_SCREEN_HEIGHT_PERCENT;
 
     for (const Entity& e : registry.creatures.entities) {
         Creature& creature = registry.creatures.get(e);
@@ -36,7 +40,7 @@ void Creature_Systems::creatures_movement_system(float elapsed_ms) {
                     }
 
                     if (Map::get_instance()->is_walkable({1.f, 1.f}, candidate) && candidate.x >= 0.f &&
-                        candidate.x < SAFE_SCREEN_WIDTH && candidate.y >= 0.f && candidate.y < SAFE_SCREEN_HEIGHT) {
+                        candidate.x < safe_screen_width && candidate.y >= 0.f && candidate.y < safe_screen_height) {
                         target = candidate;
                     }
 

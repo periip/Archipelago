@@ -177,8 +177,10 @@ void RenderSystem::render() {
 
     for (int layer_idx = 0; layer_idx < max_layers; layer_idx++) {
         // Determine whether it should be flat projection or game projection (projection that follows camera movement)
+        const bool is_flat_layer =
+            std::find(flat_view_layers.begin(), flat_view_layers.end(), layer_idx) != flat_view_layers.end();
         mat4 view_matrix, projection_matrix;
-        if (std::find(flat_view_layers.begin(), flat_view_layers.end(), layer_idx) != flat_view_layers.end()) {
+        if (is_flat_layer) {
             view_matrix = flat_view_matrix;
             projection_matrix = flat_projection_matrix;
         } else {
@@ -205,9 +207,14 @@ void RenderSystem::render() {
         auto& scene_objects = layers[layer_idx];
         // Renders each scene object in this layer
         for (const auto& scene_object : scene_objects) {
+            Transform scene_transform = scene_object.transform;
+            if (is_flat_layer) {
+                scene_transform.position = normalized_to_screen_position(scene_transform.position);
+            }
+
             render_sprite(SpriteHandler::create_sprite(scene_object.sprite_name, static_cast<LayerType>(layer_idx),
                                                        Anchors::string_to_anchor(scene_object.anchor)),
-                          scene_object.transform, view_matrix, projection_matrix);
+                          scene_transform, view_matrix, projection_matrix);
         }
 
         registry.sprites.for_each([&](const Entity& entity, Sprite& sprite) {
@@ -431,4 +438,8 @@ vec2 RenderSystem::get_world_size(vec2 curr_size, float image_aspect_ratio) {
     size.x = curr_size.x == -1.f ? curr_size.y * image_aspect_ratio : curr_size.x;
     size.y = curr_size.y == -1.f ? curr_size.x / image_aspect_ratio : curr_size.y;
     return size;
+}
+
+vec2 RenderSystem::normalized_to_screen_position(const vec2& normalized_position) const {
+    return vec2(normalized_position.x * static_cast<float>(width), normalized_position.y * static_cast<float>(height));
 }
