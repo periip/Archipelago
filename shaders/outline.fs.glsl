@@ -64,4 +64,3 @@ void main()
     // Do some simple lerping to avoid too sharp outline
     fragColor = vec4(outlineColor.xyz, clamp((weight - 0.1f) / 0.09f * outlineColor.a, 0.f, outlineColor.a));
 }
-
