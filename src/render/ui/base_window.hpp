@@ -38,7 +38,7 @@ public:
      */
     virtual void initialize() = 0;
 
-    void draw();
+    virtual void draw();
 
 private:
     std::string window_title;

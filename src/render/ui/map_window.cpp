@@ -15,3 +15,10 @@ void MapWindow::initialize() {
 void MapWindow::draw_contents() {
     ImGui::Image(map_id, map_size);
 }
+
+void MapWindow::draw() {
+    if (!g_player.has_items(MAP)) {
+        return;
+    }
+    BaseWindow::draw();
+}

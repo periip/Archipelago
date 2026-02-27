@@ -12,4 +12,5 @@ class MapWindow final : public BaseWindow {
 
 public:
     void initialize() override;
+    void draw() override;
 };
