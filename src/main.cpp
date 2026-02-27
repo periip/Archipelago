@@ -42,6 +42,7 @@ int main() {
     TimeSystem::get_instance()->initialize(0);
     NotificationSystem::get_instance()->initialize(0);
     DemoSystem::get_instance()->initialize(0);
+    CreatureSystem::get_instance()->initialize(0);
     NearestInteractableSystem::get_instance()->initialize(-1);
     AnimationSystem::get_instance()->initialize(-10);
 
