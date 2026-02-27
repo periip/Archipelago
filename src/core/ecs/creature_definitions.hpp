@@ -16,12 +16,11 @@ class BunnyAI;
 class ChickenAI;
 class CowAI;
 class GooseAI;
-class WolfAI;
 class SlimeAI;
 class SkeletonAI;
 class MimicAI;
 
-enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, MAX_CREATURES };
+enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, SLIME, SKELETON, MIMIC, MAX_CREATURES };
 enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE };
 
 struct DropEntry {
@@ -105,7 +104,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
 
     c[CreatureType::COW] = CreatureDefinition {
         "Cow",
-        "floater_3",
+        "cow",
         CreatureBehavior::PASSIVE,
         4,
         0,
@@ -119,7 +118,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
 
     c[CreatureType::CHICKEN] = CreatureDefinition {
         "Chicken",
-        creature_texture_path(CreatureBehavior::PASSIVE, "chicken"),
+        "chicken",
         CreatureBehavior::PASSIVE,
         3,
         0,
@@ -134,7 +133,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
     // ================ Neutral =============== //
     c[CreatureType::GOOSE] = CreatureDefinition {
         "Goose",
-        creature_texture_path(CreatureBehavior::NEUTRAL, "goose"),
+        "goose",
         CreatureBehavior::NEUTRAL,
         5,
         1,
@@ -146,24 +145,11 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         std::make_unique<GooseAI>()
     };
 
-    c[CreatureType::WOLF] = CreatureDefinition {
-        "Wolf",
-        creature_texture_path(CreatureBehavior::NEUTRAL, "wolf"),
-        CreatureBehavior::NEUTRAL,
-        7,
-        2,
-        5,
-        200.f,
-        40.f,
-        {{ItemType::PELT, 1, 1, 1.0f}},
-        CreatureAIParams{0.f, 0.f, 40.f, WANDER_COOLDOWN, 100.f}, // attack_radius, wander
-        std::make_unique<WolfAI>()
-    };
 
     // ================ Hostile =============== //
     c[CreatureType::SLIME] = CreatureDefinition {
         "Slime",
-        creature_texture_path(CreatureBehavior::HOSTILE, "slime"),
+        "slime",
         CreatureBehavior::HOSTILE,
         2,
         3,
@@ -177,7 +163,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
 
     c[CreatureType::SKELETON] = CreatureDefinition {
         "Skeleton",
-        creature_texture_path(CreatureBehavior::HOSTILE, "skeleton"),
+        "white_skeleton",
         CreatureBehavior::HOSTILE,
         5,
         3,
@@ -191,7 +177,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
 
     c[CreatureType::MIMIC] = CreatureDefinition {
         "Mimic",
-        creature_texture_path(CreatureBehavior::HOSTILE, "mimic"),
+        "mimic",
         CreatureBehavior::HOSTILE,
         1,
         0,

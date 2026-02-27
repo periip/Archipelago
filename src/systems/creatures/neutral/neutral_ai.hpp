@@ -17,8 +17,3 @@ class GooseAI : public NeutralAI {
 public:
     void update(AIContext& ctx) override;
 };
-
-class WolfAI : public NeutralAI {
-public:
-    void update(AIContext& ctx) override;
-};

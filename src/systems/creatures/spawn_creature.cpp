@@ -6,8 +6,8 @@
 static std::unordered_map<CreatureType, int> spawn_counts;
 
 static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {
-    {CreatureType::BUNNY, 4}, {CreatureType::COW, 3},   {CreatureType::CHICKEN, 3},  {CreatureType::GOOSE, 1},
-    {CreatureType::WOLF, 1},  {CreatureType::SLIME, 3}, {CreatureType::SKELETON, 3}, {CreatureType::MIMIC, 2},
+    {CreatureType::BUNNY, 4}, {CreatureType::COW, 3},      {CreatureType::CHICKEN, 3}, {CreatureType::GOOSE, 1},
+    {CreatureType::SLIME, 3}, {CreatureType::SKELETON, 3}, {CreatureType::MIMIC, 2},
 };
 
 void CreatureSystem::spawn_system(float elapsed_ms) {
