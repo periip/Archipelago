@@ -56,7 +56,9 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
 
         creature.state = CreatureState::WANDERING;
 
-        registry.sprites.insert(entity, SpriteHandler::create_sprite("floater_3", LayerType::OBJECTS));
+        registry.sprites.insert(
+            entity, SpriteHandler::create_sprite("creatures/hostile/lightblue_slime/front", LayerType::OBJECTS));
+        registry.animates.emplace(entity, 100, true);
         registry.aabbs.emplace(entity);
 
         // Creatures deal one damage on impact

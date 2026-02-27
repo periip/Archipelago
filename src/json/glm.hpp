@@ -37,4 +37,13 @@ inline void from_json(const json& j, vec4& v) {
     j.at("z").get_to(v.z);
     j.at("w").get_to(v.w);
 }
+
+inline void to_json(json& j, const ivec2& v) {
+    j = json{{"x", v[0]}, {"y", v[1]}};
+}
+
+inline void from_json(const json& j, ivec2& v) {
+    j.at("x").get_to(v.x);
+    j.at("y").get_to(v.y);
+}
 }  // namespace glm

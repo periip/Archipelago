@@ -1,3 +1,4 @@
+#include "systems/animation_system.hpp"
 #define SDL_MAIN_HANDLED
 #include <chrono>
 
@@ -42,6 +43,7 @@ int main() {
     NotificationSystem::get_instance()->initialize(0);
     DemoSystem::get_instance()->initialize(0);
     NearestInteractableSystem::get_instance()->initialize(-1);
+    AnimationSystem::get_instance()->initialize(-10);
 
     auto sound_engine = SoundEngine::get_instance();
     sound_engine->initialize();

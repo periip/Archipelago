@@ -1,6 +1,7 @@
 #include "player_control_system.hpp"
 
 #include <optional>
+#include <unordered_map>
 #include <vector>
 
 #include "core/common.hpp"
@@ -77,33 +78,20 @@ void PlayerControlSystem::handle_movement(float dt) {
     const int walk_state = (forward << 3) | (backward << 2) | (left << 1) | right;
     const int FORWARD = 8, BACKWARD = 4, LEFT = 2, RIGHT = 1;
     auto& sprite = registry.sprites.get(g_player.entity());
-    switch (walk_state) {
-        case FORWARD:
-            SpriteHandler::change_texture_of_sprite(sprite, "character/character_forward");
-            break;
-        case FORWARD | LEFT:
-            SpriteHandler::change_texture_of_sprite(sprite, "character/character_forward_left");
-            break;
-        case FORWARD | RIGHT:
-            SpriteHandler::change_texture_of_sprite(sprite, "character/character_forward_right");
-            break;
-        case BACKWARD | LEFT:
-            SpriteHandler::change_texture_of_sprite(sprite, "character/character_backward_left");
-            break;
-        case BACKWARD | RIGHT:
-            SpriteHandler::change_texture_of_sprite(sprite, "character/character_backward_right");
-            break;
-        case LEFT:
-            SpriteHandler::change_texture_of_sprite(sprite, "character/character_left");
-            break;
-        case RIGHT:
-            SpriteHandler::change_texture_of_sprite(sprite, "character/character_right");
-            break;
-        case BACKWARD:
-            SpriteHandler::change_texture_of_sprite(sprite, "character/character_backward");
-            break;
-        default:
-            break;
+    const std::unordered_map<int, int> walk_state_to_channel{
+        {FORWARD, 0},  {FORWARD | RIGHT, 1}, {RIGHT, 2}, {BACKWARD | RIGHT, 3},
+        {BACKWARD, 4}, {BACKWARD | LEFT, 5}, {LEFT, 6},  {FORWARD | LEFT, 7}};
+
+    if (walk_state_to_channel.count(walk_state)) {
+        SpriteHandler::set_channel_of_sprite(sprite, walk_state_to_channel.at(walk_state));
+    }
+
+    if (glm::length2(velocity) < 1e-6 && registry.animates.has(g_player.entity())) {
+        registry.animates.remove(g_player.entity());
+        SpriteHandler::set_texture_of_sprite(sprite, "character/character_orange", -1, 0);
+    } else if (glm::length2(velocity) >= 1e-6 && !registry.animates.has(g_player.entity())) {
+        SpriteHandler::set_texture_of_sprite(sprite, "character/character_orange_walking");
+        registry.animates.emplace(g_player.entity(), FOOTSTEP_PERIOD_MS, true);
     }
 
     if (walk_state != 0) {
