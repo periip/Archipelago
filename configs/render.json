@@ -1,101 +1,104 @@
 {
-    "priority": -100,
-    "resolution": {
-        "width": 1024,
-        "height": 720
-    },
-    "defaultSize": {
-        "x": 4.0
-    },
-    "depthTestLayers": [
-        2
-    ],
-    "flatViewLayers": [
-        5
-    ],
-    "opengl": {
-        "sprite": {
-            "vbo": [
-                {
-                    "position": {
-                        "x": -0.5,
-                        "y": 0.5,
-                        "z": 0
-                    },
-                    "texCoord": {
-                        "x": 0,
-                        "y": 1
-                    }
-                },
-                {
-                    "position": {
-                        "x": 0.5,
-                        "y": 0.5,
-                        "z": 0
-                    },
-                    "texCoord": {
-                        "x": 1,
-                        "y": 1
-                    }
-                },
-                {
-                    "position": {
-                        "x": 0.5,
-                        "y": -0.5,
-                        "z": 0
-                    },
-                    "texCoord": {
-                        "x": 1,
-                        "y": 0
-                    }
-                },
-                {
-                    "position": {
-                        "x": -0.5,
-                        "y": -0.5,
-                        "z": 0
-                    },
-                    "texCoord": {
-                        "x": 0,
-                        "y": 0
-                    }
-                }
-            ],
-            "ibo": [
-                0,
-                3,
-                1,
-                1,
-                3,
-                2
-            ]
+  "priority": -100,
+  "resolution": {
+    "width": 1024,
+    "height": 720
+  },
+  "window": {
+    "fullscreen": true
+  },
+  "defaultSize": {
+    "x": 4.0
+  },
+  "depthTestLayers": [
+    2
+  ],
+  "flatViewLayers": [
+    5
+  ],
+  "opengl": {
+    "sprite": {
+      "vbo": [
+        {
+          "position": {
+            "x": -0.5,
+            "y": 0.5,
+            "z": 0
+          },
+          "texCoord": {
+            "x": 0,
+            "y": 1
+          }
         },
-        "screen": {
-            "vbo": [
-                {
-                    "position": {
-                        "x": -1,
-                        "y": -1
-                    }
-                },
-                {
-                    "position": {
-                        "x": 3,
-                        "y": -1
-                    }
-                },
-                {
-                    "position": {
-                        "x": -1,
-                        "y": 3
-                    }
-                }
-            ],
-            "ibo": [
-                0,
-                1,
-                2
-            ]
+        {
+          "position": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0
+          },
+          "texCoord": {
+            "x": 1,
+            "y": 1
+          }
+        },
+        {
+          "position": {
+            "x": 0.5,
+            "y": -0.5,
+            "z": 0
+          },
+          "texCoord": {
+            "x": 1,
+            "y": 0
+          }
+        },
+        {
+          "position": {
+            "x": -0.5,
+            "y": -0.5,
+            "z": 0
+          },
+          "texCoord": {
+            "x": 0,
+            "y": 0
+          }
         }
+      ],
+      "ibo": [
+        0,
+        3,
+        1,
+        1,
+        3,
+        2
+      ]
+    },
+    "screen": {
+      "vbo": [
+        {
+          "position": {
+            "x": -1,
+            "y": -1
+          }
+        },
+        {
+          "position": {
+            "x": 3,
+            "y": -1
+          }
+        },
+        {
+          "position": {
+            "x": -1,
+            "y": 3
+          }
+        }
+      ],
+      "ibo": [
+        0,
+        1,
+        2
+      ]
     }
+  }
 }

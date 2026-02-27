@@ -26,8 +26,11 @@ class RenderSystem : public GameSystem<RenderSystem> {
     GLFWwindow* window;
     int width;
     int height;
+    int pending_width;
+    int pending_height;
     float aspect_ratio;
     int max_layers;
+    bool resize_pending;
 
     // Depth test layers storing which layers perform depth test
     std::vector<int> depth_test_layers;
@@ -70,6 +73,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     // Key event listener
     int key_listener_id;
+    int resize_listener_id;
 
     // FPS variables
     bool toggle_fps;
@@ -148,6 +152,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * https://learnopengl.com/Advanced-OpenGL/Framebuffers
      */
     void gl_create_layer_buffers();
+    void gl_destroy_layer_buffers();
+    void apply_pending_resize();
 
     /**
      * @brief Creates a texture from font buffer data
@@ -244,6 +250,11 @@ public:
      * @param action The action of the key being pressed.
      */
     void on_key(const int key, int, const int action, int);
+
+    /**
+     * Handle framebuffer resize events from GLFW.
+     */
+    void on_framebuffer_resize(int new_width, int new_height);
 
     /**
      * @brief Returns window width

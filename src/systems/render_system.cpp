@@ -21,12 +21,24 @@
 
 // Cleans up GLFW when RenderSystem is destroyed
 RenderSystem::~RenderSystem() {
+    if (key_listener_id != -1) {
+        on_key_pressed.remove(key_listener_id);
+        key_listener_id = -1;
+    }
+    if (resize_listener_id != -1) {
+        on_resize.remove(resize_listener_id);
+        resize_listener_id = -1;
+    }
     glfwDestroyWindow(window);
 }
 
 void RenderSystem::initialize(Config a_config) {
     config = std::move(a_config);
     key_listener_id = -1;
+    resize_listener_id = -1;
+    resize_pending = false;
+    pending_width = 0;
+    pending_height = 0;
     toggle_fps = false;
     time_passed = 0;
     fps = -1;
@@ -44,6 +56,7 @@ void RenderSystem::initialize(Config a_config) {
     const int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
     key_listener_id = on_key_pressed.listen(this, &RenderSystem::on_key);
+    resize_listener_id = on_resize.listen(this, &RenderSystem::on_framebuffer_resize);
 }
 
 void RenderSystem::on_key(const int key, int, const int action, int) {
@@ -273,6 +286,7 @@ void RenderSystem::draw() {
 
 // Called every frame
 void RenderSystem::step(float dt) {
+    apply_pending_resize();
     render();                           // Render all layers to framebuffers
     post_processing();                  // Perform post-processing to any framebuffers
     draw();                             // Composite layers to screen
@@ -374,4 +388,30 @@ int RenderSystem::get_window_width() {
 
 int RenderSystem::get_window_height() {
     return height;
+}
+
+void RenderSystem::on_framebuffer_resize(const int new_width, const int new_height) {
+    if (new_width <= 0 || new_height <= 0) {
+        return;
+    }
+
+    pending_width = new_width;
+    pending_height = new_height;
+    resize_pending = true;
+}
+
+void RenderSystem::apply_pending_resize() {
+    if (!resize_pending) {
+        return;
+    }
+
+    resize_pending = false;
+    width = pending_width;
+    height = pending_height;
+    aspect_ratio = static_cast<float>(width) / static_cast<float>(height);
+    flat_projection_matrix = ortho(0.f, static_cast<float>(width), 0.f, static_cast<float>(height), -10000.f, 10000.f);
+
+    glViewport(0, 0, width, height);
+    gl_create_layer_buffers();
+    logger.info("Resized framebuffer to (%d, %d)", width, height);
 }
