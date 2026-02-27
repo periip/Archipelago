@@ -45,7 +45,7 @@ void DemoSystem::spawn() {
         const auto tree = Entity();
         registry.interactables.emplace(tree, std::vector<ItemType>{WOODEN_AXE});
         registry.items.insert(tree, {LOG});
-        Transform& tree_t = registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(2.5f));
+        const Transform& tree_t = registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(2.5f));
         AABB& b = registry.aabbs.emplace(tree);
         b.top_left = vec2(-2.5f, 2.5f);
         b.top_right = vec2(2.5f, 2.5f);
