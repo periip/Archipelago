@@ -9,25 +9,34 @@ CreatureAI::CreatureAI(const float _wander_cooldown_ms, const float _wander_radi
 void CreatureAI::apply_movement(const AIContext& ctx) const {
     const float dist = distance2(ctx.creature.target_position, ctx.transform.position);
 
-    if (dist > 2.f) {
-        ctx.motion.velocity = glm::normalize(ctx.creature.target_position - ctx.transform.position) * ctx.creature.speed;
+    if (dist > 0.25f) {
+        const vec2 dir = ctx.creature.target_position - ctx.transform.position;
+        if (glm::length2(dir) < 0.0001f) {
+            set_idle(ctx);
+            return;
+        }
+        ctx.motion.velocity = glm::normalize(dir) * ctx.creature.speed;
         set_walking(ctx);
     } else {
         set_idle(ctx);
-        ctx.creature.wander_cooldown = wander_cooldown_ms;
     }
 }
 
 void CreatureAI::tick_wander(const AIContext& ctx) const {
-    ctx.creature.wander_cooldown -= ctx.elapsed_ms;
-    if (ctx.creature.wander_cooldown > 0.f)
+    if (ctx.creature.state != CreatureState::IDLE) {
         return;
+    }
+
+    ctx.creature.wander_cooldown -= ctx.elapsed_ms;
+    if (ctx.creature.wander_cooldown > 0.f) {
+        return;
+    }
 
     ctx.creature.wander_cooldown = wander_cooldown_ms;
     ctx.creature.state = CreatureState::WANDERING;
 
     const float angle = Randomizer::get_random_float(0.f, 2.f * M_PI);
-    const float radius = Randomizer::get_random_float(0.f, wander_radius);
+    const float radius = Randomizer::get_random_float(1.f, wander_radius);
     ctx.creature.target_position = ctx.transform.position + vec2{std::cos(angle), std::sin(angle)} * radius;
 }
 
@@ -40,6 +49,7 @@ void CreatureAI::set_idle(const AIContext& ctx) const {
     ctx.creature.state = CreatureState::IDLE;
     ctx.creature.ani_state = AnimationState::IDLE;
     ctx.motion.velocity = {0.f, 0.f};
+    ctx.creature.wander_cooldown = wander_cooldown_ms;
 }
 
 void CreatureAI::set_walking(const AIContext& ctx) const {

@@ -17,5 +17,7 @@ void MimicAI::update(AIContext& ctx) {
     // nothing
     if (ctx.dist_to_player <= ATTACK_RADIUS) {
         set_attacking(ctx);
+    } else {
+        set_idle(ctx);
     }
 }

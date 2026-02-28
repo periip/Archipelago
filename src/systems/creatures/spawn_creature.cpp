@@ -43,8 +43,8 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     creature.speed = static_cast<float>(def.speed);
     creature.detection_radius = def.detection_radius;
     creature.attack_radius = def.attack_radius;
-    creature.state = CreatureState::WANDERING;
-    creature.wander_cooldown = WANDER_COOLDOWN;
+    creature.state = CreatureState::IDLE;
+    creature.wander_cooldown = Randomizer::get_random_float(0.f, WANDER_COOLDOWN);
     creature.ani_state = AnimationState::IDLE;
     creature.last_ani_state = AnimationState::IDLE;
     creature.is_aggro = false;
@@ -91,7 +91,7 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     // Initialize the sprite component of the entity with the texture corresponding to the IDLE animation state of the
     // creature
     registry.sprites.emplace(entity, SpriteHandler::create_sprite(idle_it->second, LayerType::OBJECTS));
-    registry.animates.emplace(entity, 100, true);
+    registry.animates.emplace(entity, def.anim_interval, true);
     registry.aabbs.emplace(entity);
 
 }

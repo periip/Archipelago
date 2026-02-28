@@ -6,6 +6,6 @@ public:
     void update(AIContext& ctx) override;
 
 private:
-    static constexpr float TRIGGER_RADIUS = 100.f;
-    static constexpr float ATTACK_RADIUS  = 30.f;
+    static constexpr float TRIGGER_RADIUS = 8.f;
+    static constexpr float ATTACK_RADIUS = 3.f;
 };
