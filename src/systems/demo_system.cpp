@@ -49,7 +49,7 @@ void DemoSystem::spawn() {
         AABB& b = registry.aabbs.emplace(tree);
 
         registry.proximities.insert(tree, {5.f});
-        Sprite& s_t = registry.sprites.insert(tree, SpriteHandler::create_sprite("tree", LayerType::OBJECTS));
+        registry.sprites.insert(tree, SpriteHandler::create_sprite("tree", LayerType::OBJECTS));
 
         TriangleMesh tree_mesh =
             PhysicsSystem::get_instance()->get_new_coll_mesh("example_tree", vec2(0.03125f, -0.0f));
