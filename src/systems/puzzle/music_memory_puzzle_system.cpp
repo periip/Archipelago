@@ -32,8 +32,10 @@ void MusicMemoryPuzzleSystem::handle_controller(float dt, const Entity& entity, 
             disable_interactions(controller);
         }
 
+        // Play the sound sequence (if needed)
         handle_play_sound_sequence(dt, controller);
         for (const auto& block_entity : controller.children) {
+            // Iterate each puzzle block to check for updates
             assert(registry.music_memory_blocks.has(block_entity));
             auto& block = registry.music_memory_blocks.get(block_entity);
             handle_puzzle_block(dt, controller, block_entity, block);
@@ -44,11 +46,14 @@ void MusicMemoryPuzzleSystem::handle_controller(float dt, const Entity& entity, 
 }
 
 Entity MusicMemoryPuzzleSystem::create_puzzle(const vec2& position) {
+    // Construct the controller
     auto controller_entity = Entity();
     auto& controller = controllers->emplace(controller_entity, MEMORY_LENGTH);
     auto& transform = registry.transforms.emplace(controller_entity, position, 0.f, vec2(1.f));
+    // Add proximity to allow triggering only within a certain distance
     registry.proximities.insert(controller_entity, {24.f});
 
+    // Construct the pillars
     for (int i = 0; i < MEMORY_LENGTH; i++) {
         auto block_entity = Entity();
         registry.music_memory_blocks.emplace(block_entity, i);
@@ -68,19 +73,21 @@ Entity MusicMemoryPuzzleSystem::create_puzzle(const vec2& position) {
 void MusicMemoryPuzzleSystem::handle_puzzle_block(float, MusicMemoryController& controller, const Entity& entity,
                                                   MusicMemoryBlock& puzzle_block) {
     if (registry.interacteds.has(entity)) {
+        // Disable interactions
         registry.interactables.remove(entity);
         registry.interacteds.remove(entity);
         trigger_puzzle_block(entity, puzzle_block);
-        logger.info("Player interacted with block %d of puzzle %d", puzzle_block.id, entity.id());
+
+        logger.debug("Player interacted with block %d of puzzle %d", puzzle_block.id, entity.id());
         if (controller.correct_sequence[controller.solve_state] == puzzle_block.id) {
             controller.solve_state++;
             if (controller.solve_state == controller.solve_stage) {
-                logger.info("Stage %d cleared!", controller.solve_stage);
+                logger.info("Player cleared stage %d in music memory puzzle", controller.solve_stage);
                 controller.solve_stage++;
                 controller.solve_state = 0;
                 disable_interactions(controller);
                 if (controller.solve_stage > controller.correct_sequence.size()) {
-                    logger.info("Puzzle solved!");
+                    logger.info("Player solved the music memory puzzle");
                     controller.is_completed = true;
                     SoundEngine::get_instance()->play_sound("bubbles_bursting", 1.f);
                 } else {
@@ -90,7 +97,7 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, MusicMemoryController& 
                 }
             }
         } else {
-            // Wrong block, reset the stage
+            // Wrong block, reset the solve state (not the stage)
             logger.info("Expected %d, %d found", controller.correct_sequence[controller.solve_state], puzzle_block.id);
             disable_interactions(controller);
             controller.solve_state = 0;
@@ -104,6 +111,7 @@ void MusicMemoryPuzzleSystem::handle_play_sound_sequence(float dt, MusicMemoryCo
     if (controller.play_sound_idx < controller.solve_stage) {
         if (controller.play_sound_timer <= 0.f) {
             controller.play_sound_timer += PLAY_SOUND_COOLDOWN;
+            // Trigger the correct block to showcase the sound to player
             for (auto& child_entity : controller.children) {
                 assert(registry.music_memory_blocks.has(child_entity));
                 auto& block = registry.music_memory_blocks.get(child_entity);
@@ -125,7 +133,6 @@ void MusicMemoryPuzzleSystem::handle_play_sound_sequence(float dt, MusicMemoryCo
 }
 
 void MusicMemoryPuzzleSystem::trigger_puzzle_block(const Entity& entity, const MusicMemoryBlock& block) {
-    logger.info("Playing sound for block %d", block.id);
     auto& parent_transform = registry.transforms.get(entity);
 
     auto note_entity = Entity();
@@ -133,11 +140,13 @@ void MusicMemoryPuzzleSystem::trigger_puzzle_block(const Entity& entity, const M
                                 parent_transform);
     registry.sprites.insert(note_entity,
                             SpriteHandler::create_sprite("musical_note", LayerType::OBJECTS_HUD, Anchors::BOTTOM));
+    // Add some tweening effect to the note
     registry.tweens.insert(
         note_entity,
         Tween(true, {Keyframe(0.f, vec2(0.f, 0.5f), 0.f, vec2(1.f), vec4(BLOCK_COLORS[block.id], 1.f)),
                      Keyframe(750.f, vec2(0.f, 0.75f), 0.f, vec2(1.f), vec4(BLOCK_COLORS[block.id], 1.f)),
                      Keyframe(100.f, vec2(0.f, 0.75f), 0.f, vec2(1.f), vec4(BLOCK_COLORS[block.id], 0.f))}));
+    // Add sound effect
     SoundEngine::get_instance()->play_sound(format("harpo/%d", block.id), 1.f);
 }
 
