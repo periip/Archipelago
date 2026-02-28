@@ -151,7 +151,6 @@ void RenderSystem::render_sprite(const Sprite& sprite, const Transform& transfor
 }
 
 void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix) {
-#ifdef ARCHI_DEBUG
     auto program = shaders.at("debug");
     glUseProgram(program);
 
@@ -181,7 +180,6 @@ void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_
 
     glDeleteBuffers(1, &debug_vbo);
     gl_has_errors();
-#endif
 }
 
 // Render all layers
@@ -254,12 +252,13 @@ void RenderSystem::render() {
             }
         });
     }
-
+#ifdef ARCHI_DEBUG
     registry.debug_meshes.for_each([&](const Entity& entity, DebugMesh&) {
         if (registry.trigmeshes.has(entity)) {
             render_debug_mesh(registry.trigmeshes.get(entity), game_view_matrix, game_projection_matrix);
         }
     });
+#endif
 }
 
 void RenderSystem::post_processing() {
