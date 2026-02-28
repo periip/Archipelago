@@ -1,17 +1,27 @@
 #include "music_memory_puzzle_system.hpp"
 
 #include "core/ecs/components.hpp"
+#include "core/ecs/registry.hpp"
 #include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
 
+MusicMemoryPuzzleSystem::MusicMemoryPuzzleSystem() {
+    initialize(0);
+}
+
 void MusicMemoryPuzzleSystem::initialize(int a_priority) {
-    logger = Logger("MusicMemoryPuzzleSystem", LoggerCategory::Puzzle);
     BasePuzzleSystem::initialize(a_priority, &registry.music_memory_controllers, &registry.music_memory_blocks);
+    logger = Logger("MusicMemoryPuzzleSystem", LoggerCategory::Puzzle);
 }
 
 void MusicMemoryPuzzleSystem::handle_controller(float dt, const Entity& entity, MusicMemoryController& controller) {
-    if (registry.proximities.has(entity)) {
+    if (controller.is_completed) {
+        return;
+    }
+
+    if (registry.nearbys.has(entity)) {
         if (!controller.is_activated) {
+            logger.debug("Player entered proximity of music memory puzzle, activating puzzle %d", entity.id());
             // Reset puzzle state when player enters proximity
             controller.is_activated = true;
             controller.solve_state = 0;
@@ -31,20 +41,22 @@ void MusicMemoryPuzzleSystem::handle_controller(float dt, const Entity& entity, 
     }
 }
 
-Entity MusicMemoryPuzzleSystem::create_puzzle(const vec3& position) {
+Entity MusicMemoryPuzzleSystem::create_puzzle(const vec2& position) {
     auto controller_entity = Entity();
-    auto controller = controllers->emplace(controller_entity, MEMORY_LENGTH);
+    auto& controller = controllers->emplace(controller_entity, MEMORY_LENGTH);
     auto& transform = registry.transforms.emplace(controller_entity, position, 0.f, vec2(1.f));
-    registry.proximities.insert(controller_entity, {100.f});
+    registry.proximities.insert(controller_entity, {32.f});
 
     for (int i = 0; i < MEMORY_LENGTH; i++) {
         auto block_entity = Entity();
         puzzle_blocks->emplace(block_entity, i);
         registry.transforms.emplace(block_entity, block_entity, controller_entity, BLOCK_POSITIONS[i], 0.f,
-                                    vec2(1.f, 2.f), transform);
+                                    vec2(1.f, 1.f), transform);
         registry.sprites.insert(block_entity,
-                                SpriteHandler::create_sprite("rectangle", LayerType::OBJECTS, Anchors::CENTER));
+                                SpriteHandler::create_sprite("error", LayerType::OBJECTS, Anchors::CENTER));
+        registry.tweens.insert(block_entity, {false, {Keyframe(0.f, Transform(), vec4(1.f, 0.f, 0.f, 1.f))}});
         registry.aabbs.emplace(block_entity);
+        registry.proximities.insert(block_entity, {5.f});
         controller.children.push_back(block_entity);
     }
 
@@ -53,20 +65,32 @@ Entity MusicMemoryPuzzleSystem::create_puzzle(const vec3& position) {
 
 void MusicMemoryPuzzleSystem::handle_puzzle_block(float, MusicMemoryController& controller, const Entity& entity,
                                                   MusicMemoryBlock& puzzle_block) {
-    if (puzzle_block.has_interacted) {
-        puzzle_block.has_interacted = false;
+    if (registry.interacteds.has(entity)) {
+        registry.interactables.remove(entity);
+        registry.interacteds.remove(entity);
+        trigger_puzzle_block(entity, puzzle_block);
+        logger.info("Player interacted with block %d of puzzle %d", puzzle_block.id, entity.id());
         if (controller.correct_sequence[controller.solve_state] == puzzle_block.id) {
             controller.solve_state++;
-            if (controller.solve_state == controller.correct_sequence.size()) {
-                logger.info("Puzzle solved!");
+            if (controller.solve_state == controller.solve_stage) {
+                logger.info("Stage %d cleared!", controller.solve_stage);
+                controller.solve_stage++;
+                controller.solve_state = 0;
                 disable_interactions(controller);
-            } else {
-                enable_interactions(controller);
-                controller.play_sound_timer = PLAY_SOUND_COOLDOWN;
-                controller.play_sound_idx = 0;
+                if (controller.solve_stage > controller.correct_sequence.size()) {
+                    logger.info("Puzzle solved!");
+                    controller.is_completed = true;
+                } else {
+                    // Play sound sequence for current stage
+                    controller.play_sound_timer = PLAY_SOUND_COOLDOWN;
+                    controller.play_sound_idx = 0;
+                }
             }
         } else {
-            enable_interactions(controller);
+            // Wrong block, reset the stage
+            logger.info("Expected %d, %d found", controller.correct_sequence[controller.solve_state], puzzle_block.id);
+            disable_interactions(controller);
+            controller.solve_state = 0;
             controller.play_sound_timer = PLAY_SOUND_COOLDOWN;
             controller.play_sound_idx = 0;
         }
@@ -74,26 +98,15 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, MusicMemoryController& 
 }
 
 void MusicMemoryPuzzleSystem::handle_play_sound_sequence(float dt, MusicMemoryController& controller) {
-    if (controller.play_sound_idx <= controller.solve_state) {
+    if (controller.play_sound_idx < controller.solve_stage) {
         if (controller.play_sound_timer <= 0.f) {
-            controller.play_sound_timer = PLAY_SOUND_COOLDOWN;
+            controller.play_sound_timer += PLAY_SOUND_COOLDOWN;
             for (auto& child_entity : controller.children) {
                 assert(registry.music_memory_blocks.has(child_entity));
                 auto& block = registry.music_memory_blocks.get(child_entity);
                 if (block.id == controller.correct_sequence[controller.play_sound_idx]) {
-                    // TODO(Alex): play sound for this block
-                    auto& parent_transform = registry.transforms.get(child_entity);
-
-                    // TODO(Alex): spawn a musical note (right now it is a rectangle)
-                    auto note_entity = Entity();
-                    registry.transforms.emplace(note_entity, note_entity, child_entity, vec2(0.f, 0.f), 0.f, vec2(1.f),
-                                                parent_transform);
-                    registry.sprites.insert(note_entity, SpriteHandler::create_sprite(
-                                                             "rectangle", LayerType::OBJECTS_HUD, Anchors::BOTTOM));
-                    registry.tweens.insert(
-                        note_entity,
-                        Tween(true, {Keyframe(), Keyframe(750.f, vec2(0.f, 0.5f), 0.f, vec2(1.f)),
-                                     Keyframe(100.f, vec2(0.f, 0.5f), 0.f, vec2(1.f), vec4(vec3(1.f), 0.f))}));
+                    trigger_puzzle_block(child_entity, block);
+                    break;
                 }
             }
             controller.play_sound_idx++;
@@ -101,10 +114,26 @@ void MusicMemoryPuzzleSystem::handle_play_sound_sequence(float dt, MusicMemoryCo
             controller.play_sound_timer -= dt;
         }
     } else {
-        if (!registry.interactables.has(controller.children.front())) {
+        assert(controller.children.size() == MEMORY_LENGTH && "Controller should have exactly MEMORY_LENGTH blocks");
+        if (controller.solve_state == 0) {
             enable_interactions(controller);
         }
     }
+}
+
+void MusicMemoryPuzzleSystem::trigger_puzzle_block(const Entity& entity, const MusicMemoryBlock& block) {
+    logger.info("Playing sound for block %d", block.id);
+    // TODO(Alex): play sound for this block
+    auto& parent_transform = registry.transforms.get(entity);
+
+    // TODO(Alex): spawn a musical note (right now it is a rectangle)
+    auto note_entity = Entity();
+    registry.transforms.emplace(note_entity, note_entity, entity, vec2(0.f, 0.f), 0.f, vec2(0.1f), parent_transform);
+    registry.sprites.insert(note_entity,
+                            SpriteHandler::create_sprite("rectangle", LayerType::OBJECTS_HUD, Anchors::BOTTOM));
+    registry.tweens.insert(note_entity,
+                           Tween(true, {Keyframe(), Keyframe(750.f, vec2(0.f, 0.5f), 0.f, vec2(1.f)),
+                                        Keyframe(100.f, vec2(0.f, 0.5f), 0.f, vec2(1.f), vec4(vec3(1.f), 0.f))}));
 }
 
 std::string MusicMemoryPuzzleSystem::get_system_name() {

@@ -3,19 +3,25 @@
 
 class MusicMemoryPuzzleSystem final
     : public BasePuzzleSystem<MusicMemoryPuzzleSystem, MusicMemoryController, MusicMemoryBlock> {
+    // friend class BasePuzzleSystem<MusicMemoryPuzzleSystem, MusicMemoryController, MusicMemoryBlock>;
+    friend class Singleton<MusicMemoryPuzzleSystem>;
+
     const float PLAY_SOUND_COOLDOWN = 1000.f;
     const float PLAY_SOUND_INITIAL_DELAY = 1000.f;
     const int MEMORY_LENGTH = 6;
-    const std::vector<vec2> BLOCK_POSITIONS = {vec2(2.f, 4.f),  vec2(-2.f, 4.f), vec2(4.f, 2.f),
-                                               vec2(4.f, -2.f), vec2(2.f, -4.f), vec2(-2.f, -4.f)};
+    const std::vector<vec2> BLOCK_POSITIONS = {vec2(4.f, 8.f),   vec2(-4.f, 8.f), vec2(-8.f, 4.f),
+                                               vec2(-8.f, -4.f), vec2(4.f, -8.f), vec2(-4.f, -8.f)};
 
     void handle_puzzle_block(float dt, MusicMemoryController& controller, const Entity& entity,
                              MusicMemoryBlock& puzzle_block) override;
     void handle_play_sound_sequence(float dt, MusicMemoryController& controller);
+    void trigger_puzzle_block(const Entity& entity, const MusicMemoryBlock& block);
+
+    MusicMemoryPuzzleSystem();
 
 public:
     void initialize(int a_priority) override;
     void handle_controller(float dt, const Entity& entity, MusicMemoryController& controller) override;
-    Entity create_puzzle(const vec3& position) override;
+    Entity create_puzzle(const vec2& position) override;
     std::string get_system_name() override;
 };
