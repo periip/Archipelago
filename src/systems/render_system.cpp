@@ -168,14 +168,14 @@ void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_
     GLuint debug_vbo;
     glGenBuffers(1, &debug_vbo);
     glBindBuffer(GL_ARRAY_BUFFER, debug_vbo);
-    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(vec2), vertices.data(), GL_STREAM_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(vec2), vertices.data(), GL_STREAM_DRAW);  // NOLINT
 
     bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(vec2), 0);
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
 
     for (size_t i = 0; i < mesh.trigs.size(); ++i) {
-        glDrawArrays(GL_LINE_LOOP, i * 3, 3);
+        glDrawArrays(GL_LINE_LOOP, static_cast<int>(i) * 3, 3);
     }
 
     glDeleteBuffers(1, &debug_vbo);
