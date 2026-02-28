@@ -19,7 +19,6 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     bool s_pressed = false;
     const Entity d_entity;
     bool d_pressed = false;
-    std::vector<Keyframe> tween_keyframes;
     bool inventory_opened = false;
     const Entity inventory_entity;
     bool crafting_opened = false;

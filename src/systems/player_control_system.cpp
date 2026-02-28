@@ -12,6 +12,7 @@
 #include "core/sound_engine.hpp"
 #include "notification_system.hpp"
 #include "render/sprite_handler.hpp"
+#include "tween/keyframes.hpp"
 
 void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::on_key);
@@ -158,15 +159,8 @@ void PlayerControlSystem::handle_interact() {
     auto& [type] = registry.items.get(nearest_entity.value());
     if (g_player.add_items(type, 1)) {
         // Create a tween animation for picking up an item
-        // Right now this is really written ugily, we should fix that
         const std::vector<Keyframe>& keyframes =
-            type != LOG
-                ? std::vector<Keyframe>{Keyframe(),
-                                        Keyframe(2000.f, vec2(0.f, 10.f), 0.f, vec3(1.f), vec4(vec3(1.f), 0.f))}
-                : std::vector<Keyframe>{
-                      Keyframe(),
-                      Keyframe(2000.f, vec2(-5.f, -2.f), 90.f, vec2(1.f), vec4(1.f), &EasingFunctions::ease_in_quad),
-                      Keyframe(2000.f, vec2(-5.f, -2.f), 90.f, vec2(1.f), vec4(vec3(1.f), 0.f))};
+            type != LOG ? TweenKeyframes::float_up_and_fade() : TweenKeyframes::rotate_and_fade();
         auto tween_entity = Entity();
         registry.sprites.insert(tween_entity, SpriteHandler::create_sprite(registry.sprites.get(nearest_entity.value()),
                                                                            LayerType::EFFECTS));

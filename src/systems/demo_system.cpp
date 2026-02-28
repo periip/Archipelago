@@ -10,13 +10,13 @@
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
+#include "tween/keyframes.hpp"
 
 void DemoSystem::initialize(const int a_priority) {
     spawn();
     tutorial();
 
     key_listener_id = on_key_pressed.listen(this, &DemoSystem::on_key);
-    tween_keyframes = {Keyframe(), Keyframe(2000.f, vec2(0.f, 10.f), 0.f, vec3(1.f), vec4(vec3(1.f), 0.f))};
 
     GameSystem::initialize(a_priority);
 }
@@ -55,7 +55,7 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
             registry.transforms.emplace(tween_entity, key_transform.position, key_transform.rotation,
                                         key_transform.scale);
         }
-        registry.tweens.emplace(tween_entity, true, tween_keyframes);
+        registry.tweens.emplace(tween_entity, true, TweenKeyframes::float_up_and_fade());
         registry.remove_all_components_of(e);
     };
 
