@@ -162,6 +162,11 @@ class RenderSystem : public GameSystem<RenderSystem> {
                        const mat4& projection_matrix, const vec4& color = vec4(1.f));
 
     /**
+     * @brief Render debug meshes for entities with DebugMesh component
+     */
+    void render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix);
+
+    /**
      * @brief Render all textures to their corresponding layers (frame buffers)
      *
      */

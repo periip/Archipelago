@@ -150,6 +150,38 @@ void RenderSystem::render_sprite(const Sprite& sprite, const Transform& transfor
     gl_has_errors();
 }
 
+void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix) {
+    auto program = shaders.at("debug");
+    glUseProgram(program);
+
+    std::vector<vec2> vertices;
+    for (const auto& triangle : mesh.trigs) {
+        for (const auto& point : triangle.points) {
+            vertices.push_back(point.world_pos);
+        }
+    }
+
+    if (vertices.empty()) {
+        return;
+    }
+
+    GLuint debug_vbo;
+    glGenBuffers(1, &debug_vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, debug_vbo);
+    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(vec2), vertices.data(), GL_STREAM_DRAW);
+
+    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(vec2), 0);
+    bind_uniform(program, "viewMatrix", view_matrix);
+    bind_uniform(program, "projectionMatrix", projection_matrix);
+
+    for (size_t i = 0; i < mesh.trigs.size(); ++i) {
+        glDrawArrays(GL_LINE_LOOP, i * 3, 3);
+    }
+
+    glDeleteBuffers(1, &debug_vbo);
+    gl_has_errors();
+}
+
 // Render all layers
 void RenderSystem::render() {
     auto game_view_matrix = g_player.get_view_matrix();                          // Camera transform
@@ -220,6 +252,12 @@ void RenderSystem::render() {
             }
         });
     }
+
+    registry.debug_meshes.for_each([&](const Entity& entity, DebugMesh&) {
+        if (registry.trigmeshes.has(entity)) {
+            render_debug_mesh(registry.trigmeshes.get(entity), game_view_matrix, game_projection_matrix);
+        }
+    });
 }
 
 void RenderSystem::post_processing() {

@@ -58,6 +58,7 @@ void DemoSystem::spawn() {
         PhysicsSystem::get_instance()->update_mesh(tree_mesh, tree_t);
         PhysicsSystem::get_instance()->update_aabb_from_mesh(tree_mesh, tree_t.scale, b);
         registry.trigmeshes.insert(tree, tree_mesh);
+        registry.debug_meshes.emplace(tree);
     }
 
     // spawn 50 bushes
