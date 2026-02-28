@@ -1,7 +1,7 @@
 #pragma once
 
 #include <glm/matrix.hpp>
-#include <map>
+#include <utility>
 
 #include "core/glad.hpp"
 #include "core/image.hpp"
@@ -10,6 +10,7 @@
 using namespace glm;
 
 class Texture {
+    bool transposed;
     vec2 size;  // Size in world
     ivec2 position;
     ivec2 tex_size;
@@ -18,81 +19,32 @@ class Texture {
     ivec2 image_size;
 
 public:
-    Texture() : size(0, 0), position(0.f, 0.f), tex_size(1, 1), glid(-1), image_size(0, 0) {}
+    Texture();
 
     Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t,
-            ivec2 pos = ivec2(-1, -1)) :
-        size(a_size),
-        position(pos),
-        tex_size(image.get_size()),
-        image_size(image.get_size()) {
-        glGenTextures(1, &glid);
-        glBindTexture(GL_TEXTURE_2D, glid);
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, image.get_width(), image.get_height(), 0, GL_RGBA, GL_UNSIGNED_BYTE,
-                     image.get_raw_data());
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap_s);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap_t);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, min_filter);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, mag_filter);
-        glGenerateMipmap(GL_TEXTURE_2D);
+            ivec2 pos = ivec2(-1, -1));
 
-        if (position == ivec2(-1, -1)) {
-            position = {0, image.get_height()};
-        }
+    Texture(const Texture& texture, vec2 a_size, ivec2 a_tex_size, ivec2 pos, bool a_transposed = false);
 
-        // Flip y
-        position = ivec2(position.x, image_size.y - (position.y + tex_size.y));
-    }
+    void set_id(GLuint nid);
 
-    Texture(const Texture& texture, vec2 a_size, ivec2 a_tex_size, ivec2 pos) :
-        size(a_size),
-        position(pos),
-        tex_size(a_tex_size),
-        glid(texture.get_id()),
-        image_size(texture.get_img_size()) {
-        // Flip y
-        position = ivec2(position.x, image_size.y - (position.y + tex_size.y));
-    }
+    void set_size(vec2 a_size);
 
-    void set_id(GLuint nid) {
-        glid = nid;
-    }
+    GLuint get_id() const;
 
-    void set_size(vec2 a_size) {
-        size = a_size;
-    }
+    float get_width() const;
 
-    // variant for init
-    /*void set_tex_size(vec2 a_tex_size, Image& image) {
-        tex_size = vec2(a_tex_size.x, image.get_height() - a_tex_size.y);
-    }*/
+    float get_height() const;
 
-    GLuint get_id() const {
-        return glid;
-    }
+    glm::vec2 get_size() const;
 
-    float get_width() const {
-        return size.x;
-    }
+    void set_img_loc(ivec2 pos);
 
-    float get_height() const {
-        return size.y;
-    }
+    bool set_img_loc(int& channel, int& frame, bool strict = false);
 
-    glm::vec2 get_size() const {
-        return size;
-    }
+    ivec2 get_img_loc() const;
 
-    ivec2 get_img_loc() const {
-        return position;
-    }
+    ivec2 get_tex_size() const;
 
-    ivec2 get_tex_size() const {
-        return tex_size;
-    }
-
-    ivec2 get_img_size() const {
-        return image_size;
-    }
+    ivec2 get_img_size() const;
 };
