@@ -11,8 +11,11 @@ class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     friend class Singleton<PlayerControlSystem>;
 
     static constexpr float MOTION_STEP_AMOUNT = 20.f;
+    static constexpr int NUM_SLOTS = 3;
+
     int key_listener_id = -1;
     int mouse_button_listener_id = -1;
+    int scroll_listener_id = -1;
     bool forward = false;
     bool left = false;
     bool backward = false;
@@ -20,6 +23,8 @@ class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     bool attack = false;
     bool interact = false;
     bool can_pickup = true;
+    // Active hotbar slot index (0-2).
+    int active_slot = 0;
 
     ~PlayerControlSystem() override;
 
@@ -45,6 +50,17 @@ public:
      * @param action The action of the key being pressed.
      */
     void on_click(int button, int action, int);
+
+    /**
+     * Handle mouse scroll to cycle the active hotbar slot.
+     * @listen on_scroll
+     * @param xoffset Horizontal scroll (unused).
+     * @param yoffset Vertical scroll: positive = scroll up, negative = scroll down.
+     */
+    void on_scroll(double xoffset, double yoffset);
+
+    // Returns the currently active hotbar slot index (0-2 for now), or -1 if none.
+    int get_active_slot() const;
 
     // returns if player is attacking
     bool is_attacking() const;

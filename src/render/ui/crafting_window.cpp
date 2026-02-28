@@ -71,9 +71,9 @@ void CraftingWindow::draw_recipes() {
         draw_recipe(recipe, id++);
         any_missing = true;
     }
-    if (!any_missing) {
-        ImGui::TextDisabled("All recipes are craftable.");
-    }
+    // if (!any_missing) {
+    //     ImGui::TextDisabled("All recipes are craftable.");
+    // }
 }
 
 void CraftingWindow::draw_recipe(const Recipe& recipe, int id) {

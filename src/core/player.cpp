@@ -204,6 +204,14 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
                 inventory.used_stacks += 1;
                 return true;
             }
+            if (item.is_equipable) {
+                // add this item to the player's hotbar
+                const bool already_in_slots =
+                    std::find(equipable_slots.begin(), equipable_slots.end(), type) != equipable_slots.end();
+                if (!already_in_slots && static_cast<int>(equipable_slots.size()) < NUM_HOTBAR_SLOTS) {
+                    equipable_slots.push_back(type);
+                }
+            }
         }
     }
 

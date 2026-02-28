@@ -58,10 +58,14 @@ void RenderSystem::create_window() {
     auto mouse_button_pressed_redirect = [](GLFWwindow* /*wnd*/, int button, int action, int mods) {
         on_mouse_button.dispatch(button, action, mods);
     };
+    auto scroll_redirect = [](GLFWwindow* /*wnd*/, double xoffset, double yoffset) {
+        on_scroll.dispatch(xoffset, yoffset);
+    };
 
     glfwSetKeyCallback(window, key_redirect);
     glfwSetCursorPosCallback(window, cursor_pos_redirect);
     glfwSetMouseButtonCallback(window, mouse_button_pressed_redirect);
+    glfwSetScrollCallback(window, scroll_redirect);
     glfwSwapInterval(0);  // Disable vsync
     logger.info("Created OpenGL window");
 }
