@@ -151,6 +151,7 @@ void RenderSystem::render_sprite(const Sprite& sprite, const Transform& transfor
 }
 
 void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix) {
+#ifdef ARCHI_DEBUG
     auto program = shaders.at("debug");
     glUseProgram(program);
 
@@ -180,6 +181,7 @@ void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_
 
     glDeleteBuffers(1, &debug_vbo);
     gl_has_errors();
+#endif
 }
 
 // Render all layers
