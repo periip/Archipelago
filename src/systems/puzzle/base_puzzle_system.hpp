@@ -8,18 +8,14 @@
 #include "core/singleton.hpp"
 #include "systems/main_puzzle_system.hpp"
 
-template <class T, typename Controller, typename PuzzleBlock>
+template <class T, typename Controller>
 class BasePuzzleSystem : public BaseSystem, public Singleton<T> {
     friend class Singleton<T>;
 
 protected:
     Logger logger;
     ComponentContainer<Controller>* controllers;
-    ComponentContainer<PuzzleBlock>* puzzle_blocks;
     ~BasePuzzleSystem() override = default;
-
-    virtual void handle_puzzle_block(float dt, Controller& controller, const Entity& entity,
-                                     PuzzleBlock& puzzle_block) = 0;
 
 public:
     /**
@@ -44,10 +40,8 @@ public:
      * @param a_controllers
      * @param a_puzzle_blocks
      */
-    void initialize(int a_priority, ComponentContainer<Controller>* a_controllers,
-                    ComponentContainer<PuzzleBlock>* a_puzzle_blocks) {
+    void initialize(int a_priority, ComponentContainer<Controller>* a_controllers) {
         controllers = a_controllers;
-        puzzle_blocks = a_puzzle_blocks;
         BasePuzzleSystem::initialize(a_priority);
     }
 
@@ -59,7 +53,6 @@ public:
     }
 
     void disable_interactions(Controller& controller) {
-        logger.info("Disabling interactions");
         for (const auto& block_entity : controller.children) {
             if (registry.interactables.has(block_entity)) {
                 registry.interactables.remove(block_entity);
@@ -68,7 +61,6 @@ public:
     }
 
     void enable_interactions(Controller& controller) {
-        logger.info("Enabling interactions");
         for (const auto& block_entity : controller.children) {
             if (!registry.interactables.has(block_entity)) {
                 registry.interactables.emplace(block_entity);
@@ -84,7 +76,6 @@ public:
     }
 
     virtual void handle_controller(float dt, const Entity& entity, Controller& controller) = 0;
-    virtual Entity create_puzzle(const vec2& position) = 0;
 
     /**
      * @brief Get the system name object

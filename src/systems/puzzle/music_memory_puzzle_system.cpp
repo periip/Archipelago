@@ -2,6 +2,7 @@
 
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
+#include "core/sound_engine.hpp"
 #include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
 
@@ -10,7 +11,7 @@ MusicMemoryPuzzleSystem::MusicMemoryPuzzleSystem() {
 }
 
 void MusicMemoryPuzzleSystem::initialize(int a_priority) {
-    BasePuzzleSystem::initialize(a_priority, &registry.music_memory_controllers, &registry.music_memory_blocks);
+    BasePuzzleSystem::initialize(a_priority, &registry.music_memory_controllers);
     logger = Logger("MusicMemoryPuzzleSystem", LoggerCategory::Puzzle);
 }
 
@@ -46,15 +47,15 @@ Entity MusicMemoryPuzzleSystem::create_puzzle(const vec2& position) {
     auto controller_entity = Entity();
     auto& controller = controllers->emplace(controller_entity, MEMORY_LENGTH);
     auto& transform = registry.transforms.emplace(controller_entity, position, 0.f, vec2(1.f));
-    registry.proximities.insert(controller_entity, {32.f});
+    registry.proximities.insert(controller_entity, {24.f});
 
     for (int i = 0; i < MEMORY_LENGTH; i++) {
         auto block_entity = Entity();
-        puzzle_blocks->emplace(block_entity, i);
+        registry.music_memory_blocks.emplace(block_entity, i);
         registry.transforms.emplace(block_entity, block_entity, controller_entity, BLOCK_POSITIONS[i], 0.f,
                                     vec2(1.f, 1.f), transform);
         registry.sprites.insert(block_entity,
-                                SpriteHandler::create_sprite("error", LayerType::OBJECTS, Anchors::CENTER));
+                                SpriteHandler::create_sprite("structure2", LayerType::OBJECTS, Anchors::CENTER));
         registry.tweens.insert(block_entity, {false, {Keyframe(0.f, Transform(), vec4(1.f, 0.f, 0.f, 1.f))}});
         registry.aabbs.emplace(block_entity);
         registry.proximities.insert(block_entity, {5.f});
@@ -81,6 +82,7 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, MusicMemoryController& 
                 if (controller.solve_stage > controller.correct_sequence.size()) {
                     logger.info("Puzzle solved!");
                     controller.is_completed = true;
+                    SoundEngine::get_instance()->play_sound("bubbles_bursting", 1.f);
                 } else {
                     // Play sound sequence for current stage
                     controller.play_sound_timer = PLAY_SOUND_COOLDOWN;
@@ -124,17 +126,19 @@ void MusicMemoryPuzzleSystem::handle_play_sound_sequence(float dt, MusicMemoryCo
 
 void MusicMemoryPuzzleSystem::trigger_puzzle_block(const Entity& entity, const MusicMemoryBlock& block) {
     logger.info("Playing sound for block %d", block.id);
-    // TODO(Alex): play sound for this block
     auto& parent_transform = registry.transforms.get(entity);
 
-    // TODO(Alex): spawn a musical note (right now it is a rectangle)
     auto note_entity = Entity();
-    registry.transforms.emplace(note_entity, note_entity, entity, vec2(0.f, 0.f), 0.f, vec2(0.1f), parent_transform);
+    registry.transforms.emplace(note_entity, note_entity, entity, vec2(0.f, 0.f), 0.f, vec2(0.2f, 0.1f),
+                                parent_transform);
     registry.sprites.insert(note_entity,
-                            SpriteHandler::create_sprite("rectangle", LayerType::OBJECTS_HUD, Anchors::BOTTOM));
-    registry.tweens.insert(note_entity,
-                           Tween(true, {Keyframe(), Keyframe(750.f, vec2(0.f, 0.5f), 0.f, vec2(1.f)),
-                                        Keyframe(100.f, vec2(0.f, 0.5f), 0.f, vec2(1.f), vec4(vec3(1.f), 0.f))}));
+                            SpriteHandler::create_sprite("musical_note", LayerType::OBJECTS_HUD, Anchors::BOTTOM));
+    registry.tweens.insert(
+        note_entity,
+        Tween(true, {Keyframe(0.f, vec2(0.f, 0.5f), 0.f, vec2(1.f), vec4(BLOCK_COLORS[block.id], 1.f)),
+                     Keyframe(750.f, vec2(0.f, 0.75f), 0.f, vec2(1.f), vec4(BLOCK_COLORS[block.id], 1.f)),
+                     Keyframe(100.f, vec2(0.f, 0.75f), 0.f, vec2(1.f), vec4(BLOCK_COLORS[block.id], 0.f))}));
+    SoundEngine::get_instance()->play_sound(format("harpo/%d", block.id), 1.f);
 }
 
 std::string MusicMemoryPuzzleSystem::get_system_name() {
