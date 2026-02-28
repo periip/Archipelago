@@ -35,7 +35,6 @@ bool loadFromObjFile(std::string obj_path, TriangleMesh& tm) {
         if (res == EOF) {
             break;  // EOF = End Of File. Quit the loop.
         }
-        printf("Read line \n");
 
         if (strcmp(lineHeader, "v") == 0) {
             MeshPoint mp = {};

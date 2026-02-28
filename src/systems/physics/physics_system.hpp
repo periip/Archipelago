@@ -70,11 +70,15 @@ public:
 
     // updates a mesh to be in sync with transform of entity
     // DOES NOT SUPPORT ROTATION
-    void update_mesh(TriangleMesh& tm, const Transform& t);
+    void update_mesh(TriangleMesh& tm, const Transform& t, const float img_factor = 1.f);
 
     void init_coll_meshes();
 
-    TriangleMesh get_new_coll_mesh(const std::string& mesh_name);
+    TriangleMesh get_new_coll_mesh(const std::string& mesh_name, const vec2 offset = vec2(0.f, 0.f));
 
     AABB generate_aabb_from_mesh(const TriangleMesh& tm, const vec2 scale);
+
+    void update_aabb_from_mesh(const TriangleMesh& tm, const vec2 scale, AABB& b);
+
+    void translate_local_points(TriangleMesh& tm, const vec2 translate);
 };
