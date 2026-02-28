@@ -84,7 +84,7 @@ void HUDSystem::update_slots() {
     // Build 3 outer slot frames along the bottom center of the screen
     for (int i = 0; i < GlobalPlayer::NUM_HOTBAR_SLOTS; i++) {
         // Slot positions: left=432, center=512, right=592
-        const float x = SLOT_CENTER_X + (i - 1) * SLOT_SPACING;
+        const float x = SLOT_CENTER_X + static_cast<float>(i - 1) * SLOT_SPACING;
         const vec2 position = vec2(x, SLOT_Y);
 
         auto entity = Entity();
@@ -104,7 +104,7 @@ void HUDSystem::update_highlight(int active_slot) {
     }
 
     // Position matches the active outer slot
-    const float x = SLOT_CENTER_X + (active_slot - 1) * SLOT_SPACING;
+    const float x = SLOT_CENTER_X + static_cast<float>(active_slot - 1) * SLOT_SPACING;
     const vec2 position = vec2(x, SLOT_Y + HIGHLIGHT_Y_OFFSET);
 
     highlight_entity = Entity();
