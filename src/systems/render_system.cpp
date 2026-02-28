@@ -381,17 +381,18 @@ GLuint RenderSystem::pre_render_map(int map_width, int map_height) {
     const std::vector<float> quad_verts = {
         -1.f, -1.f, 1.f, -1.f, 1.f, 1.f, -1.f, 1.f,
     };
-    const std::vector<unsigned short> quad_indices = {0, 1, 2, 0, 2, 3};
+    const std::vector<uint16_t> quad_indices = {0, 1, 2, 0, 2, 3};
 
     GLuint tile_vbo, tile_ibo;
     glGenBuffers(1, &tile_vbo);
     glBindBuffer(GL_ARRAY_BUFFER, tile_vbo);
-    glBufferData(GL_ARRAY_BUFFER, quad_verts.size() * sizeof(float), quad_verts.data(), GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(quad_verts.size() * sizeof(float)), quad_verts.data(),
+                 GL_STATIC_DRAW);
 
     glGenBuffers(1, &tile_ibo);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, tile_ibo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, quad_indices.size() * sizeof(unsigned short), quad_indices.data(),
-                 GL_STATIC_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLsizeiptr>(quad_indices.size() * sizeof(uint16_t)),
+                 quad_indices.data(), GL_STATIC_DRAW);
 
     // Bind your offscreen framebuffer
     glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);

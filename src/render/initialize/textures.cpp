@@ -19,7 +19,7 @@ void RenderSystem::gl_load_all_textures() {
     auto default_wrap_s = config.get_optional<int>("wrapS").value_or(GL_REPEAT);
     auto default_wrap_t = config.get_optional<int>("wrapT").value_or(GL_REPEAT);
 
-    auto pixel_size = [](float w, float h) -> vec2 { return vec2(min(w, 16.f), min(h, 16.f)); };
+    auto pixel_size = [](float w, float h) { return vec2{min(w, 16.f), min(h, 16.f)}; };
 
     for (const auto& entry : std::filesystem::recursive_directory_iterator(texture_directory)) {
         if (std::filesystem::is_regular_file(entry)) {
