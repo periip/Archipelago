@@ -52,11 +52,16 @@ void PlayerControlSystem::handle_movement(float dt) {
     // Calculate the direction based on the 4 direction information
     vec2 direction(static_cast<float>(right) + static_cast<float>(left) * -1.f,
                    static_cast<float>(forward) + static_cast<float>(backward) * -1.f);
-    last_direction = normalize(direction);
+    vec2 new_direction = normalize(direction);
+
+    // Player is moving
+    if (right || left || forward || backward) {
+        last_direction = new_direction;
+    }
 
     // Calculate max and step velocity based on the unit vector
-    const vec2 max_velocity = GlobalPlayer::MAX_VELOCITY * last_direction;
-    const vec2 step_velocity = MOTION_STEP_AMOUNT * last_direction;
+    const vec2 max_velocity = GlobalPlayer::MAX_VELOCITY * new_direction;
+    const vec2 step_velocity = MOTION_STEP_AMOUNT * new_direction;
 
     // Update velocity with clamping
     velocity.x = clamp(velocity.x + step_velocity.x, -max_velocity.x, max_velocity.x);
@@ -119,7 +124,8 @@ void PlayerControlSystem::handle_attack() {
     const Entity attack;
     registry.transforms.emplace(attack, attack_pos, 0.f, vec2(1.f));
     registry.deadlys.insert(attack, {1});
-    registry.lifespans.insert(attack, {0.f});
+    registry.lifespans.insert(attack, {1000.f});
+    registry.sprites.insert(attack, SpriteHandler::create_sprite("seashell", LayerType::EFFECTS));
     registry.aabbs.emplace(attack);
 }
 
