@@ -14,7 +14,14 @@ protected:
     float wander_cooldown_ms = WANDER_COOLDOWN;
     float wander_radius = 80.f;
 
+    // Applies the movement of the creature towards its target position. Also updates the animation state of the
+    // creature
     void apply_movement(const AIContext& ctx) const;
+
+    // Updates the target position of the creature to a random position within wander_radius of its curr position
+    // position
     void tick_wander(const AIContext& ctx) const;
+
+    // Updates the target position of the creature to the player's position
     void begin_chase(const AIContext& ctx) const;
 };

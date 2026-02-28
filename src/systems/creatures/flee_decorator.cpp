@@ -14,6 +14,7 @@ void FleeDecorator::update(AIContext& ctx) {
         const Transform& transform = ctx.transform;
 
         creature.state = CreatureState::FLEEING;
+        creature.ani_state = AnimationState::WALK;
 
         vec2 away = transform.position - ctx.player_pos;
         if (length2(away) < 0.001f) {

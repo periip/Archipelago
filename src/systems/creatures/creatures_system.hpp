@@ -24,6 +24,7 @@ private:
 
     // Systems
     void ai_system(float elapsed_ms);
+    void animation_system();
     void attack_system();
     void spawn_system(float elapsed_ms);
 };

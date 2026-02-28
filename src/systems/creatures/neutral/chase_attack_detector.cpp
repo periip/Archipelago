@@ -14,11 +14,11 @@ void ChaseAttackDecorator::update(AIContext& ctx) {
     }
 
     ctx.creature.is_aggro = true;
-
+    // If the player is within attack radius, attack. If not, chase the player
     if (ctx.dist_to_player <= attack_radius) {
         ctx.creature.state = CreatureState::ATTACKING;
-        ctx.motion.velocity = {0.f, 0.f};
         ctx.creature.ani_state = AnimationState::ATTACK;
+        ctx.motion.velocity = {0.f, 0.f};
     } else {
         begin_chase(ctx);
         apply_movement(ctx);

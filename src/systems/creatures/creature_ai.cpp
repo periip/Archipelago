@@ -8,17 +8,13 @@ CreatureAI::CreatureAI(const float _wander_cooldown_ms, const float _wander_radi
 
 void CreatureAI::apply_movement(const AIContext& ctx) const {
     Creature& creature = ctx.creature;
-    const Transform& transform = ctx.transform;
-    Motion& motion = ctx.motion;
-
-    const vec2 delta = creature.target_position - transform.position;
-    const float dist = distance2(creature.target_position, transform.position);
+    const float dist = distance2(creature.target_position, ctx.transform.position);
 
     if (dist > 2.f) {
-        motion.velocity = glm::normalize(delta) * creature.speed;
+        ctx.motion.velocity = glm::normalize(creature.target_position - ctx.transform.position) * creature.speed;
         creature.ani_state = AnimationState::WALK;
     } else {
-        motion.velocity = {0.f, 0.f};
+        ctx.motion.velocity = {0.f, 0.f};
         creature.ani_state = AnimationState::IDLE;
         creature.state = CreatureState::IDLE;
         creature.wander_cooldown = wander_cooldown_ms;
@@ -42,7 +38,6 @@ void CreatureAI::tick_wander(const AIContext& ctx) const {
     creature.target_position = transform.position + vec2{std::cos(angle), std::sin(angle)} * radius;
 }
 
-// TODO(gurman): Make chase a decorator like flee
 void CreatureAI::begin_chase(const AIContext& ctx) const {
     ctx.creature.state = CreatureState::CHASING;
     ctx.creature.target_position = ctx.player_pos;

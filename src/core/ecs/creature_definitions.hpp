@@ -24,7 +24,6 @@ struct DropEntry {
 
 struct CreatureDefinition {
     std::string name;
-    // std::string texture_root;
     CreatureBehavior behavior;
     int health;
     int damage;
@@ -112,41 +111,41 @@ inline const CreatureDefinitionTable creature_definitions = [] {
          {AnimationState::WALK, creature_texture_path(CreatureBehavior::PASSIVE, "chicken/run_right")}}};
 
     // ================ Neutral =============== //
-    c[CreatureType::GOOSE] = {
-        "Goose",
-        creature_texture_path(CreatureBehavior::NEUTRAL, "goose/idle"),
-        CreatureBehavior::NEUTRAL,
-        5,
-        1,
-        3,
-        150.f,
-        40.f,
-        {{ItemType::BOSTON_CREAM_DOUGHNUT, 1, 1, 0.2f}, {ItemType::FEATHERS, 1, 2, 1.0f}},
-        std::make_unique<ChaseAttackDecorator>(std::make_unique<WanderAI>(WANDER_COOLDOWN, 100.f),
-                                               /*detection_radius=*/150.f,
-                                               /*attack_radius=*/40.f),
-        {{AnimationState::FLAP, creature_texture_path(CreatureBehavior::PASSIVE, "goose/flap")},
-         {AnimationState::IDLE, creature_texture_path(CreatureBehavior::PASSIVE, "goose/idle")},
-         {AnimationState::WALK, creature_texture_path(CreatureBehavior::PASSIVE, "goose/run")},
-         {AnimationState::RUN, creature_texture_path(CreatureBehavior::PASSIVE, "goose/walk")}}};
+    c[CreatureType::GOOSE] = {"Goose",
+                              CreatureBehavior::NEUTRAL,
+                              5,
+                              1,
+                              3,
+                              150.f,
+                              40.f,
+                              {{ItemType::BOSTON_CREAM_DOUGHNUT, 1, 1, 0.2f}, {ItemType::FEATHERS, 1, 2, 1.0f}},
+                              std::make_unique<ChaseAttackDecorator>(std::make_unique<WanderAI>(WANDER_COOLDOWN, 100.f),
+                                                                     /*detection_radius=*/150.f,
+                                                                     /*attack_radius=*/40.f),
+                              {{AnimationState::IDLE, creature_texture_path(CreatureBehavior::NEUTRAL, "goose/idle")},
+                               {AnimationState::RUN, creature_texture_path(CreatureBehavior::NEUTRAL, "goose/run")},
+                               {AnimationState::WALK, creature_texture_path(CreatureBehavior::NEUTRAL, "goose/walk")}}};
 
     // ================ Hostile =============== //
-    c[CreatureType::SLIME] = {"Slime",
-                              creature_texture_path(CreatureBehavior::HOSTILE, "lightblue_slime/front"),
-                              CreatureBehavior::HOSTILE,
-                              2,
-                              3,
-                              2,
-                              100.f,
-                              30.f,
-                              {{ItemType::SLIME_BALL, 1, 2, 1.0f}},
-                              std::make_unique<ChaseAttackDecorator>(std::make_unique<WanderAI>(WANDER_COOLDOWN, 150.f),
-                                                                     /*detection_radius=*/100.f,
-                                                                     /*attack_radius=*/40.f)};
+    c[CreatureType::SLIME] = {
+        "Slime",
+        CreatureBehavior::HOSTILE,
+        2,
+        3,
+        2,
+        100.f,
+        30.f,
+        {{ItemType::SLIME_BALL, 1, 2, 1.0f}},
+        std::make_unique<ChaseAttackDecorator>(std::make_unique<WanderAI>(WANDER_COOLDOWN, 150.f),
+                                               /*detection_radius=*/100.f,
+                                               /*attack_radius=*/40.f),
+        {
+            {AnimationState::WALK, creature_texture_path(CreatureBehavior::HOSTILE, "lightblue_slime/front")},
+            {AnimationState::IDLE, creature_texture_path(CreatureBehavior::HOSTILE, "lightblue_slime/front")},
+        }};
 
     c[CreatureType::SKELETON] = {
         "Skeleton",
-        creature_texture_path(CreatureBehavior::HOSTILE, "skeleton/walk"),
         CreatureBehavior::HOSTILE,
         5,
         3,
@@ -156,18 +155,27 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         {{ItemType::BONES, 1, 2, 1.0f}},
         std::make_unique<ChaseAttackDecorator>(std::make_unique<WanderAI>(WANDER_COOLDOWN, 150.f),
                                                /*detection_radius=*/150.f,
-                                               /*attack_radius=*/40.f)};
+                                               /*attack_radius=*/40.f),
+        {
+            {AnimationState::WALK, creature_texture_path(CreatureBehavior::HOSTILE, "skeleton/walk")},
+            {AnimationState::IDLE, creature_texture_path(CreatureBehavior::HOSTILE, "skeleton/idle")},
+            {AnimationState::ATTACK, creature_texture_path(CreatureBehavior::HOSTILE, "skeleton/attack1")},
+        }};
 
-    c[CreatureType::MIMIC] = {"Mimic",
-                              creature_texture_path(CreatureBehavior::HOSTILE, "mimic/lick"),
-                              CreatureBehavior::HOSTILE,
-                              1,
-                              0,
-                              2,
-                              100.f,
-                              30.f,
-                              {{ItemType::BLUE_MOON_WEED_FLOWER, 1, 1, 1.0f}},
-                              std::make_unique<MimicAI>()};
+    c[CreatureType::MIMIC] = {
+        "Mimic",
+        CreatureBehavior::HOSTILE,
+        1,
+        0,
+        2,
+        100.f,
+        30.f,
+        {{ItemType::BLUE_MOON_WEED_FLOWER, 1, 1, 1.0f}},
+        std::make_unique<MimicAI>(),
+        {
+            {AnimationState::IDLE, creature_texture_path(CreatureBehavior::HOSTILE, "mimic/idle")},
+            {AnimationState::ATTACK, creature_texture_path(CreatureBehavior::HOSTILE, "mimic/attack")},
+        }};
 
     return c;
 }();

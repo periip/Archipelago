@@ -38,8 +38,10 @@ struct Creature {
     float detection_radius;
     float attack_radius = 1.0f;
     float wander_cooldown = 0.0f;
+
     CreatureState state = CreatureState::IDLE;
     AnimationState ani_state = AnimationState::IDLE;
+    AnimationState last_ani_state = AnimationState::IDLE;
     bool is_aggro = false;
     bool is_triggered = false;
 };
@@ -207,8 +209,8 @@ struct Tween {
 
 struct Sprite {
     LayerType layer;
-    int channel;       // different animation track
-    int frame;         // frame in the animation
+    int channel;  // different animation track
+    int frame;    // frame in the animation
 
     glm::vec2 anchor;  // where the texture is anchored to the position of the entity
     Texture texture;
