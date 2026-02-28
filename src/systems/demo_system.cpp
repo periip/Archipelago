@@ -38,8 +38,12 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
         return;
     }
 
-    const auto handle_key = [&](const Entity& e, bool& pressed, bool player_anchor = false) {
+    const auto handle_key = [](const Entity& e, bool& pressed, bool player_anchor = false) {
         if (pressed) {
+            return;
+        }
+        // If e doesn't have transform, the tutorial entity hasn't been created yet. Do nothing.
+        if (!registry.transforms.has(e)) {
             return;
         }
         pressed = true;
@@ -94,21 +98,29 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
 }
 
 void DemoSystem::tutorial() {
-    constexpr vec2 scale{0.05f};
+    constexpr vec2 scale{1.5f};
     constexpr float offset = 7.f;
     constexpr vec2 s_pos{GlobalPlayer::WORLD_SPAWN.x - offset * 2, GlobalPlayer::WORLD_SPAWN.y + offset / 2};
 
     registry.transforms.emplace(w_entity, vec2(s_pos.x, s_pos.y + offset), 0.f, scale);
-    registry.sprites.emplace(w_entity, SpriteHandler::create_sprite("keys_ui/key_w", LayerType::GROUND_OBJECTS));
+    auto w_sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::GROUND_OBJECTS);
+    SpriteHandler::set_channel_of_sprite(w_sprite, 4, 6);
+    registry.sprites.emplace(w_entity, w_sprite);
 
     registry.transforms.emplace(a_entity, vec2(s_pos.x - offset, s_pos.y), 0.f, scale);
-    registry.sprites.emplace(a_entity, SpriteHandler::create_sprite("keys_ui/key_d", LayerType::GROUND_OBJECTS));
+    auto a_sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::GROUND_OBJECTS);
+    SpriteHandler::set_channel_of_sprite(a_sprite, 2, 0);
+    registry.sprites.emplace(a_entity, a_sprite);
 
     registry.transforms.emplace(s_entity, s_pos, 0.f, scale);
-    registry.sprites.emplace(s_entity, SpriteHandler::create_sprite("keys_ui/key_s", LayerType::GROUND_OBJECTS));
+    auto s_sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::GROUND_OBJECTS);
+    SpriteHandler::set_channel_of_sprite(s_sprite, 4, 2);
+    registry.sprites.emplace(s_entity, s_sprite);
 
     registry.transforms.emplace(d_entity, vec2(s_pos.x + offset, s_pos.y), 0.f, scale);
-    registry.sprites.emplace(d_entity, SpriteHandler::create_sprite("keys_ui/key_d", LayerType::GROUND_OBJECTS));
+    auto d_sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::GROUND_OBJECTS);
+    SpriteHandler::set_channel_of_sprite(d_sprite, 2, 3);
+    registry.sprites.emplace(d_entity, d_sprite);
 }
 
 void DemoSystem::spawn() {
