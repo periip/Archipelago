@@ -42,7 +42,6 @@ std::string PlayerControlSystem::get_system_name() {
 
 void PlayerControlSystem::step(float dt) {
     handle_movement(dt);
-    handle_attack();
     handle_interact();
 }
 
@@ -114,16 +113,13 @@ void PlayerControlSystem::handle_footstep(const float dt) {
 }
 
 void PlayerControlSystem::handle_attack() {
-    if (!attack) {
-        return;
-    }
-
     // TODO(peyton) derive damage + can_attack from held weapon
     constexpr float ATTACK_DISTANCE = 2.f;
     const vec2 attack_pos = g_player.transform().position + last_direction * ATTACK_DISTANCE;
     const Entity attack;
     registry.transforms.emplace(attack, attack_pos, 0.f, vec2(1.f));
-    registry.deadlys.emplace(attack, 1.f);
+    registry.deadlys.insert(attack, {1});
+    registry.lifespans.insert(attack, {0.f});
     registry.aabbs.emplace(attack);
 }
 
@@ -134,7 +130,7 @@ void PlayerControlSystem::handle_interact() {
 
     std::optional<Entity> nearest_entity;
     float nearest_distance = std::numeric_limits<float>::max();
-    registry.interactables.for_each([&](const Entity& entity, Interactable& interactable) {
+    registry.interactables.for_each([&](const Entity& entity, const Interactable& interactable) {
         if (!registry.nearbys.has(entity)) {
             return;
         }
@@ -232,16 +228,11 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
 }
 
 void PlayerControlSystem::on_click(const int button, const int action, int) {
-    if (action != GLFW_PRESS && action != GLFW_RELEASE) {
+    if (action != GLFW_PRESS) {
         return;
     }
-    const bool pressed = action == GLFW_PRESS;
 
     if (button == GLFW_MOUSE_BUTTON_LEFT) {
-        attack = pressed;
+        handle_attack();
     }
-}
-
-bool PlayerControlSystem::is_attacking() const {
-    return attack;
 }

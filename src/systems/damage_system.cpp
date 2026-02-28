@@ -2,6 +2,7 @@
 
 #include "../core/ecs/registry.hpp"
 #include "../core/player.hpp"
+#include "cleanup_system.hpp"
 #include "core/event.hpp"
 
 void DamageSystem::initialize(int a_priority) {
@@ -13,9 +14,6 @@ void DamageSystem::step(float /*dt*/) {
     if (num_collisions == 0) {
         return;
     }
-    std::vector<Entity> to_remove;
-    to_remove.reserve(num_collisions);
-
     registry.collisions.for_each([&](const Entity& entity, const Collision& collision) {
         const Entity& other = collision.other;
 
@@ -35,20 +33,10 @@ void DamageSystem::step(float /*dt*/) {
         hp -= damage;
 
         if (hp <= 0) {
-            to_remove.push_back(other);
+            CleanupSystem::to_remove.insert(other);
+            logger.info(format("Entity %d has died.", other.id()));
         }
     });
-
-    // Handle the death of entities
-    for (Entity e : to_remove) {
-        // TODO(peyton): Handle death of the player
-        if (e == g_player.entity()) {
-            continue;
-        } else {
-            logger.info(format("Entity %d has died.", e.id()));
-            registry.remove_all_components_of(e);
-        }
-    }
 }
 
 std::string DamageSystem::get_system_name() {

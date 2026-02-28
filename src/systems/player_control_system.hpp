@@ -19,7 +19,6 @@ class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     bool left = false;
     bool backward = false;
     bool right = false;
-    bool attack = false;
     bool interact = false;
     bool can_pickup = true;
     float footstep_timer_ms = FOOTSTEP_PERIOD_MS;
@@ -50,9 +49,6 @@ public:
      * @param action The action of the key being pressed.
      */
     void on_click(int button, int action, int);
-
-    // returns if player is attacking
-    bool is_attacking() const;
 
 private:
     void handle_movement(float dt);

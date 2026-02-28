@@ -2,6 +2,7 @@
 
 #include <cmath>
 
+#include "cleanup_system.hpp"
 #include "core/ecs/entity.hpp"
 #include "core/ecs/registry.hpp"
 #include "systems/game_system.hpp"
@@ -26,18 +27,12 @@ void TimeSystem::step(float elapsed_ms) {
     update_tides(elapsed_ms);
 
     // Process entities with a lifespan
-    std::vector<Entity> to_remove;
-    to_remove.reserve(registry.lifespans.size());
-    registry.lifespans.for_each([elapsed_ms, &to_remove](const Entity& entity, auto& lifespan) {
+    registry.lifespans.for_each([elapsed_ms](const Entity& entity, auto& lifespan) {
         lifespan.ms -= elapsed_ms;
         if (lifespan.ms <= 0.f) {
-            to_remove.push_back(entity);
+            CleanupSystem::to_remove.insert(entity);
         }
     });
-
-    for (auto& entity : to_remove) {
-        registry.remove_all_components_of(entity);
-    }
 }
 
 void TimeSystem::new_day() {

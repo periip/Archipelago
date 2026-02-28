@@ -1,6 +1,5 @@
 #pragma once
 #include <functional>
-#include <glm/matrix.hpp>
 #include <vector>
 
 #include "core/common.hpp"

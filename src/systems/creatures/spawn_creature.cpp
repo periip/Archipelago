@@ -56,10 +56,7 @@ void CreatureSystem::spawn_system(float elapsed_ms) {
         registry.animates.emplace(entity, 100, true);
         registry.aabbs.emplace(entity);
 
-        // Creatures deal one damage on impact
-        registry.deadlys.insert(entity, {1});
-
-        // Creatures have one hp
-        registry.healths.insert(entity, {1});
+        // Creatures have three hp
+        registry.healths.insert(entity, {3});
     }
 }
