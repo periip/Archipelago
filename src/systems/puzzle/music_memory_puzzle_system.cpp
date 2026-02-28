@@ -25,6 +25,7 @@ void MusicMemoryPuzzleSystem::handle_controller(float dt, const Entity& entity, 
             // Reset puzzle state when player enters proximity
             controller.is_activated = true;
             controller.solve_state = 0;
+            controller.solve_stage = 1;
             controller.play_sound_idx = 0;
             controller.play_sound_timer = PLAY_SOUND_COOLDOWN + PLAY_SOUND_INITIAL_DELAY;
             disable_interactions(controller);
