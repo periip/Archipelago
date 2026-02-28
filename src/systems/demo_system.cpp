@@ -52,7 +52,9 @@ void DemoSystem::spawn() {
         registry.sprites.insert(tree, SpriteHandler::create_sprite("pixel_16_woods/round_tree", LayerType::OBJECTS));
 
         TriangleMesh tree_mesh =
-            PhysicsSystem::get_instance()->get_new_coll_mesh("example_tree", vec2(0.03125f, -0.0f), vec2(1.5f));
+            PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", vec2(0.0, -1.25f), vec2(1.f, 0.8f));
+        /*TriangleMesh tree_mesh =
+            PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree");*/
         PhysicsSystem::get_instance()->update_mesh(tree_mesh, tree_t);
         PhysicsSystem::get_instance()->update_aabb_from_mesh(tree_mesh, tree_t.scale, b);
         registry.trigmeshes.insert(tree, tree_mesh);
