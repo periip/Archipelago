@@ -1,47 +1,50 @@
 #pragma once
 
 #include <glm/matrix.hpp>
+#include <utility>
 
 #include "core/glad.hpp"
 #include "core/image.hpp"
+#include "glm/ext/vector_float2.hpp"
+
+using namespace glm;
 
 class Texture {
-    glm::vec2 size;
+    bool transposed;
+    vec2 size;  // Size in world
+    ivec2 position;
+    ivec2 tex_size;
     GLuint glid;
 
+    ivec2 image_size;
+
 public:
-    Texture() : size(0, 0), glid(-1) {}
+    Texture();
 
-    Texture(Image& image, glm::vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t) : size(a_size) {
-        glGenTextures(1, &glid);
-        glBindTexture(GL_TEXTURE_2D, glid);
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, image.get_width(), image.get_height(), 0, GL_RGBA, GL_UNSIGNED_BYTE,
-                     image.get_raw_data());
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap_s);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap_t);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, min_filter);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, mag_filter);
-        glGenerateMipmap(GL_TEXTURE_2D);
-    }
+    Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t,
+            ivec2 pos = ivec2(-1, -1));
 
-    void set_id(GLuint nid) {
-        glid = nid;
-    }
+    Texture(const Texture& texture, vec2 a_size, ivec2 a_tex_size, ivec2 pos, bool a_transposed = false);
 
-    GLuint get_id() const {
-        return glid;
-    }
+    void set_id(GLuint nid);
 
-    float get_width() const {
-        return size.x;
-    }
+    void set_size(vec2 a_size);
 
-    float get_height() const {
-        return size.y;
-    }
+    GLuint get_id() const;
 
-    glm::vec2 get_size() const {
-        return size;
-    }
+    float get_width() const;
+
+    float get_height() const;
+
+    glm::vec2 get_size() const;
+
+    void set_img_loc(ivec2 pos);
+
+    bool set_img_loc(int& channel, int& frame, bool strict = false);
+
+    ivec2 get_img_loc() const;
+
+    ivec2 get_tex_size() const;
+
+    ivec2 get_img_size() const;
 };

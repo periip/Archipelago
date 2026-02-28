@@ -34,6 +34,7 @@ public:
      */
     Transform& transform() const;
     Motion& motion() const;
+    Sprite& sprite() const;
     Inventory& inventory() const;
     AABB& bounding_box() const;
 

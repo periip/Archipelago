@@ -51,13 +51,21 @@ void DemoSystem::spawn() {
         registry.proximities.insert(tree, {5.f});
         Sprite& s_t = registry.sprites.insert(tree, SpriteHandler::create_sprite("tree", LayerType::OBJECTS));
 
-        TriangleMesh tree_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("example_tree", vec2(0.f, -0.125f));
+        TriangleMesh tree_mesh =
+            PhysicsSystem::get_instance()->get_new_coll_mesh("example_tree", vec2(0.03125f, -0.0f));
         PhysicsSystem::get_instance()->update_mesh(tree_mesh, tree_t, 1.5f);
         PhysicsSystem::get_instance()->update_aabb_from_mesh(tree_mesh, tree_t.scale * 1.5f, b);
         registry.trigmeshes.insert(tree, tree_mesh);
-
-        bool inspect = true;
     }
+
+    // spawn 50 bushes
+    for (int i = 0; i < 50; i++) {
+        auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
+        const auto tree = Entity();
+        registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(1.f));
+        registry.sprites.insert(tree, SpriteHandler::create_sprite("pixel_16_woods/bush", LayerType::OBJECTS));
+    }
+
     // Spawn 25 seashells
     auto& sand_tiles = Map::get_instance()->get_all_tiles(TileType::SAND);
     for (int i = 0; i < 25; i++) {
