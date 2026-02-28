@@ -66,12 +66,20 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
         case GLFW_KEY_D:
             handle_key(d_entity, d_pressed);
             break;
+        case GLFW_KEY_Q:
+            handle_key(inventory_entity, inventory_opened);
+            break;
+        case GLFW_KEY_C:
+            handle_key(crafting_entity, crafting_opened);
+            break;
+        case GLFW_KEY_M:
+            if (!g_player.has_items(MAP)) {
+                break;
+            }
+            handle_key(map_entity, map_opened);
+            break;
         default:
             break;
-    }
-
-    if (w_pressed && a_pressed && s_pressed && d_pressed) {
-        tutorial_complete = true;
     }
 }
 
@@ -179,4 +187,38 @@ std::string DemoSystem::get_system_name() {
     return "DemoSystem";
 }
 
-void DemoSystem::step([[maybe_unused]] float dt) {}
+void DemoSystem::add_player_key_hint(const Entity& entity, const int channel, const int frame, const Anchor anchor) {
+    if (!registry.transforms.has(entity)) {
+        registry.transforms.emplace(entity, entity, g_player.entity(), vec2(5.f, 0), 0.f, vec2(0.05f),
+                                    registry.transforms.get(g_player.entity()));
+        Sprite sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::EFFECTS, anchor);
+        SpriteHandler::set_channel_of_sprite(sprite, channel, frame);
+        registry.sprites.insert(entity, sprite);
+    }
+}
+
+void DemoSystem::step(float dt) {
+    if (tutorial_complete) {
+        return;
+    }
+
+    // The tutorial is complete, stop checking events
+    if (w_pressed && a_pressed && s_pressed && d_pressed && inventory_opened && crafting_opened && map_opened) {
+        tutorial_complete = true;
+    }
+
+    // The player has just picked up their first item, prompt them to open their inventory
+    if (!inventory_opened && g_player.inventory().used_stacks > 0) {
+        add_player_key_hint(inventory_entity, 4, 0, Anchors::LEFT);
+    }
+
+    // The player is able to craft, prompt them to open the crafting menu
+    if (!crafting_opened && g_player.available_recipe.size() > 0) {
+        add_player_key_hint(inventory_entity, 2, 2, Anchors::RIGHT);
+    }
+
+    // The player has picked up the map, prompt them to open it
+    if (!map_opened && g_player.has_items(MAP)) {
+        add_player_key_hint(inventory_entity, 3, 4, Anchors::LEFT);
+    }
+}
