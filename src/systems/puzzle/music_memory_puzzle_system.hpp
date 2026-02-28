@@ -7,8 +7,8 @@ class MusicMemoryPuzzleSystem final : public BasePuzzleSystem<MusicMemoryPuzzleS
     const float PLAY_SOUND_COOLDOWN = 1000.f;
     const float PLAY_SOUND_INITIAL_DELAY = 1000.f;
     const int MEMORY_LENGTH = 6;
-    const std::vector<vec2> BLOCK_POSITIONS = {vec2(4.f, 9.f),    vec2(-4.f, 9.f), vec2(-12.f, 5.f),
-                                               vec2(-12.f, -5.f), vec2(4.f, -9.f), vec2(-4.f, -9.f)};
+    const std::vector<vec2> BLOCK_POSITIONS = {vec2(0.f, 8.f),   vec2(0.f, -8.f), vec2(-6.f, 8.f),
+                                               vec2(-6.f, -8.f), vec2(6.f, 8.f),  vec2(6.f, -8.f)};
     const std::vector<vec3> BLOCK_COLORS = {vec3(0.9f, 0.5f, 0.5f), vec3(0.5f, 0.9f, 0.5f), vec3(0.5f, 0.5f, 0.9f),
                                             vec3(0.9f, 0.9f, 0.5f), vec3(0.9f, 0.5f, 0.9f), vec3(0.5f, 0.9f, 0.9f)};
 

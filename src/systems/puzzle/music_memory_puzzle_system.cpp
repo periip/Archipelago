@@ -2,6 +2,7 @@
 
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
+#include "core/randomizer.hpp"
 #include "core/sound_engine.hpp"
 #include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
@@ -51,13 +52,15 @@ Entity MusicMemoryPuzzleSystem::create_puzzle(const vec2& position) {
     auto& controller = controllers->emplace(controller_entity, MEMORY_LENGTH);
     auto& transform = registry.transforms.emplace(controller_entity, position, 0.f, vec2(1.f));
     // Add proximity to allow triggering only within a certain distance
-    registry.proximities.insert(controller_entity, {24.f});
+    registry.proximities.insert(controller_entity, {16.f});
+    auto block_positions = BLOCK_POSITIONS;
+    Randomizer::get_instance()->shuffle(block_positions);
 
     // Construct the pillars
     for (int i = 0; i < MEMORY_LENGTH; i++) {
         auto block_entity = Entity();
         registry.music_memory_blocks.emplace(block_entity, i);
-        registry.transforms.emplace(block_entity, block_entity, controller_entity, BLOCK_POSITIONS[i], 0.f,
+        registry.transforms.emplace(block_entity, block_entity, controller_entity, block_positions[i], 0.f,
                                     vec2(1.f, 1.f), transform);
         registry.sprites.insert(block_entity,
                                 SpriteHandler::create_sprite("structure2", LayerType::OBJECTS, Anchors::CENTER));
