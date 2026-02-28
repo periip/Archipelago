@@ -7,7 +7,10 @@
 // Very, VERY simple OBJ loader from https://github.com/opengl-tutorials/ogl tutorial 7
 // (modified to also read vertex color and omit uv and normals)
 // further modified from A1 template - blake
+// i don't feel like fixing this to make it comply with clang-tidy since it's predominantly code we borrowed from
+// elsewhere so i am turning off clang for this file specifically
 
+// NOLINTBEGIN
 bool loadFromObjFile(std::string obj_path, TriangleMesh& tm) {
     // disable warnings about fscanf and fopen on Windows
 #ifdef _MSC_VER
@@ -83,3 +86,5 @@ bool loadFromObjFile(std::string obj_path, TriangleMesh& tm) {
 
     return true;
 }
+
+// NOLINTEND
