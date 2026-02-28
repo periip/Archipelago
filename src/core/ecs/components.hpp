@@ -47,6 +47,10 @@ struct Deadly {
     int damage;
 };
 
+struct Lifespan {
+    float ms;
+};
+
 // used for Entities that can die
 struct Health {
     int hp;
@@ -205,8 +209,8 @@ struct Tween {
 
 struct Sprite {
     LayerType layer;
-    int channel;       // different animation track
-    int frame;         // frame in the animation
+    int channel;  // different animation track
+    int frame;    // frame in the animation
 
     glm::vec2 anchor;  // where the texture is anchored to the position of the entity
     Texture texture;

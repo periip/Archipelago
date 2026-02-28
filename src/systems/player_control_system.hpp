@@ -3,6 +3,7 @@
 #include <array>
 
 #include "game_system.hpp"
+#include "glm/vec2.hpp"
 
 /**
  * System responsible for handling inputs that control the player.
@@ -23,6 +24,7 @@ class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     bool can_pickup = true;
     float footstep_timer_ms = FOOTSTEP_PERIOD_MS;
     bool last_footstep_right = false;
+    glm::vec2 last_direction{0.f, 0.f};
 
     ~PlayerControlSystem() override;
 

@@ -53,11 +53,11 @@ void PlayerControlSystem::handle_movement(float dt) {
     // Calculate the direction based on the 4 direction information
     vec2 direction(static_cast<float>(right) + static_cast<float>(left) * -1.f,
                    static_cast<float>(forward) + static_cast<float>(backward) * -1.f);
-    direction = normalize(direction);
+    last_direction = normalize(direction);
 
     // Calculate max and step velocity based on the unit vector
-    const vec2 max_velocity = GlobalPlayer::MAX_VELOCITY * direction;
-    const vec2 step_velocity = MOTION_STEP_AMOUNT * direction;
+    const vec2 max_velocity = GlobalPlayer::MAX_VELOCITY * last_direction;
+    const vec2 step_velocity = MOTION_STEP_AMOUNT * last_direction;
 
     // Update velocity with clamping
     velocity.x = clamp(velocity.x + step_velocity.x, -max_velocity.x, max_velocity.x);
@@ -117,6 +117,14 @@ void PlayerControlSystem::handle_attack() {
     if (!attack) {
         return;
     }
+
+    // TODO(peyton) derive damage + can_attack from held weapon
+    constexpr float ATTACK_DISTANCE = 2.f;
+    const vec2 attack_pos = g_player.transform().position + last_direction * ATTACK_DISTANCE;
+    const Entity attack;
+    registry.transforms.emplace(attack, attack_pos, 0.f, vec2(1.f));
+    registry.deadlys.emplace(attack, 1.f);
+    registry.aabbs.emplace(attack);
 }
 
 void PlayerControlSystem::handle_interact() {
