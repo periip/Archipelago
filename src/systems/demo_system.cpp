@@ -7,6 +7,7 @@
 #include "core/map.hpp"
 #include "core/player.hpp"
 #include "core/randomizer.hpp"
+#include "puzzle/music_memory_puzzle_system.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/utilities.hpp"
@@ -212,6 +213,8 @@ void DemoSystem::spawn() {
     registry.transforms.emplace(map, vec2(loc), Randomizer::get_random_float(0.f, 360.f));
     registry.proximities.insert(map, {5.f});
     registry.sprites.insert(map, SpriteHandler::create_sprite("map", LayerType::GROUND_OBJECTS));
+
+    MusicMemoryPuzzleSystem::get_instance()->create_puzzle(vec2(324.f));
 }
 
 void DemoSystem::add_player_key_hint(const Entity& entity, const vec2 pos, const int channel, const int frame) {
