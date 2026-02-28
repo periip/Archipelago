@@ -3,6 +3,7 @@
 #include "core/ecs/item_definitions.hpp"
 #include "core/player.hpp"
 #include "imgui.h"
+#include "systems/render_system.hpp"
 
 namespace {
 const ImVec4 requirements_header_color = ImVec4(0.7f, 0.7f, 0.7f, 1.0f);
@@ -88,12 +89,25 @@ void CraftingWindow::draw_recipe(const Recipe& recipe, int id) {
     }
 
     if (g_player.can_craft(recipe.type)) {
+        // Draw image
+        // const Texture& texture = renderer->query_texture(notification.texture_name);
+        // reset_cursor_y();
+        // center_relative_vertical(ImGui::GetContentRegionAvail().y, image_height);
+        // ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(image_width, image_height), ImVec2(0, 1),
+        //             ImVec2(1, 0), transparent_color, ImVec4(0, 0, 0, 0));
+        // ImGui::SameLine();  // imgui returns to the same cursorY after sameline
+
         // TODO(peyton): Support holding more than one stack of an item
         // If we already have this item we cannot craft it so disable the
         // crafting button
         const bool already_has = g_player.inventory().items.find(recipe.type) != g_player.inventory().items.end();
         ImGui::BeginDisabled(already_has);
         const bool clicked = ImGui::Button("Craft");
+
+        const Texture& texture = RenderSystem::get_instance()->query_texture("icons/tool/wooden_axe");
+
+        ImGui::ImageButton("Test", static_cast<ImTextureID>(texture.get_id()), ImVec2(32, 32), ImVec2(0, 1),
+                           ImVec2(1, 0));
         if (already_has && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
             ImGui::SetTooltip("You already have this item.");
         }

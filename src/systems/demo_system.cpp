@@ -81,7 +81,7 @@ void DemoSystem::spawn() {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
         const auto tree = Entity();
         registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(1.f));
-        registry.sprites.insert(tree, SpriteHandler::create_sprite("pixel_16_woods/bush", LayerType::OBJECTS));
+        registry.sprites.insert(tree, SpriteHandler::create_sprite("icons/tool/wooden_axe", LayerType::OBJECTS));
     }
 
     // Spawn 25 seashells
