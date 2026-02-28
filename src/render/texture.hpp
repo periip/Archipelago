@@ -12,6 +12,7 @@ using namespace glm;
 class Texture {
     bool transposed;
     vec2 size;  // Size in world
+    ivec2 base_position;
     ivec2 position;
     ivec2 tex_size;
     GLuint glid;

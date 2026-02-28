@@ -2,7 +2,7 @@
 	"atlas": true,
 	"sprites": [
 		{
-			"name": "WOODEN_AXE",
+			"name": "wooden_axe",
 			"position": {
 				"x": 0,
 				"y": 0
@@ -13,7 +13,7 @@
 			}
 		},
 		{
-			"name": "SHELL_SWORD",
+			"name": "shell_sword",
 			"position": {
 				"x": 0,
 				"y": 16
@@ -24,7 +24,7 @@
 			}
 		},
 		{
-			"name": "BONE_SWORD",
+			"name": "bone_sword",
 			"position": {
 				"x": 16,
 				"y": 16

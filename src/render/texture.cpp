@@ -4,11 +4,12 @@ namespace {
 Logger logger("Texture", LoggerCategory::Render);
 };
 
-Texture::Texture() : size(0, 0), position(0.f, 0.f), tex_size(1, 1), glid(-1), image_size(0, 0) {}
+Texture::Texture() : size(0, 0), base_position(0, 0), position(0, 0), tex_size(1, 1), glid(-1), image_size(0, 0) {}
 
 Texture::Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t, ivec2 pos) :
     transposed(false),
     size(a_size),
+    base_position(pos),
     position(pos),
     tex_size(image.get_size()),
     image_size(image.get_size()) {
@@ -23,23 +24,22 @@ Texture::Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, mag_filter);
     glGenerateMipmap(GL_TEXTURE_2D);
 
-    if (position == ivec2(-1, -1)) {
-        position = {0, image.get_height()};
+    if (base_position == ivec2(-1, -1)) {
+        base_position = {0, 0};
     }
 
-    // Flip y
-    position = ivec2(position.x, image_size.y - (position.y + tex_size.y));
+    set_img_loc(ivec2(0, 0));
 }
 
 Texture::Texture(const Texture& texture, vec2 a_size, ivec2 a_tex_size, ivec2 pos, bool a_transposed) :
     transposed(a_transposed),
     size(a_size),
+    base_position(pos),
     position(pos),
     tex_size(a_tex_size),
     glid(texture.get_id()),
     image_size(texture.get_img_size()) {
-    // Flip y
-    position = ivec2(position.x, image_size.y - (position.y + tex_size.y));
+    set_img_loc(ivec2(0, 0));
 }
 
 void Texture::set_id(GLuint nid) {
@@ -67,7 +67,7 @@ glm::vec2 Texture::get_size() const {
 }
 
 void Texture::set_img_loc(ivec2 pos) {
-    position = vec2(pos.x, image_size.y - (pos.y + tex_size.y));
+    position = ivec2(base_position.x + pos.x, image_size.y - (base_position.y + pos.y + tex_size.y));
 }
 
 bool Texture::set_img_loc(int& channel, int& frame, bool strict) {
