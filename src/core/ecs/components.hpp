@@ -60,6 +60,10 @@ struct Interactable {
     Interactable(const std::vector<ItemType>& requisites = {}) : a_requisites(requisites) {}
 };
 
+struct Interacted {};
+
+struct Hint {};
+
 // Entities with this component will be tracked by the proximity system
 struct Proximity {
     float threshold_distance;
@@ -266,7 +270,9 @@ const std::vector<Tile> tile_list = {{(int)TileType::WATER, false, {0, 183, 239}
 // Puzzle-related components
 struct MusicMemoryController {
     bool is_activated;
+    bool is_completed;
     int solve_state;
+    int solve_stage;
     float play_sound_timer;
     int play_sound_idx;
     std::vector<int> correct_sequence;
@@ -274,7 +280,9 @@ struct MusicMemoryController {
 
     MusicMemoryController() :
         is_activated(false),
+        is_completed(false),
         solve_state(0),
+        solve_stage(1),
         play_sound_timer(0),
         play_sound_idx(0),
         correct_sequence({}),
@@ -282,7 +290,9 @@ struct MusicMemoryController {
 
     MusicMemoryController(int length) :
         is_activated(false),
+        is_completed(false),
         solve_state(0),
+        solve_stage(1),
         play_sound_timer(0),
         play_sound_idx(0),
         correct_sequence(length),
@@ -294,7 +304,6 @@ struct MusicMemoryController {
 
 struct MusicMemoryBlock {
     int id;
-    bool has_interacted;
 
-    MusicMemoryBlock(int a_id = 0, bool a_has_interacted = false) : id(a_id), has_interacted(a_has_interacted) {}
+    MusicMemoryBlock(int a_id = 0) : id(a_id) {}
 };
