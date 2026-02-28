@@ -8,9 +8,7 @@ void MimicAI::update(AIContext& ctx) {
         if (ctx.dist_to_player < TRIGGER_RADIUS) {
             creature.is_triggered = true;
         } else {
-            creature.state = CreatureState::IDLE;
-            ctx.motion.velocity = {0.f, 0.f};
-            creature.ani_state = AnimationState::IDLE;
+            set_idle(ctx);
         }
         return;
     }
@@ -18,8 +16,6 @@ void MimicAI::update(AIContext& ctx) {
     // If the mimic has been triggered, check if the player is within the attack radius. If so, attack. If not, do
     // nothing
     if (ctx.dist_to_player <= ATTACK_RADIUS) {
-        creature.state = CreatureState::ATTACKING;
-        ctx.motion.velocity = {0.f, 0.f};
-        creature.ani_state = AnimationState::ATTACK;
+        set_attacking(ctx);
     }
 }

@@ -33,9 +33,20 @@ void CreatureSystem::ai_system(const float elapsed_ms) {
 void CreatureSystem::animation_system() {
     // Update the animation state of all creatures
     registry.creatures.for_each([&](const Entity& e, Creature& creature) {
-        if (!registry.sprites.has(e)) {
+        if (!registry.sprites.has(e) || !registry.transforms.has(e) || !registry.motions.has(e)) {
             return;
         }
+
+        // Flip transform based on horizontal velocity
+        const auto& motion = registry.motions.get(e);
+        if (motion.velocity.x != 0.f) {
+            auto& transform = registry.transforms.get(e);
+
+            // if moving left, look left, otherwise look right
+            const float base_scale = creature_definitions[creature.type].scale;
+            transform.scale.x = base_scale * (motion.velocity.x < 0.f ? 1.f : -1.f);
+        }
+
         if (creature.ani_state == creature.last_ani_state) {
             return;
         }

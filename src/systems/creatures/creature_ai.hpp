@@ -24,4 +24,10 @@ protected:
 
     // Updates the target position of the creature to the player's position
     void begin_chase(const AIContext& ctx) const;
+
+    void set_idle(const AIContext& ctx) const;
+    void set_walking(const AIContext& ctx) const;
+    void set_chasing(const AIContext& ctx) const;
+    void set_attacking(const AIContext& ctx) const;
+    void set_fleeing(const AIContext& ctx, vec2 direction) const;
 };

@@ -11,8 +11,8 @@ static std::unordered_map<CreatureType, int> spawn_counts;
 // Quota for each creature type. Once the number of a creature type reaches the quota, no more of that type will be
 // spawned
 static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {
-    {CreatureType::BUNNY, 20}, {CreatureType::COW, 20},     {CreatureType::CHICKEN, 20}, {CreatureType::GOOSE, 1},
-    {CreatureType::SLIME, 3},  {CreatureType::SKELETON, 3}, {CreatureType::MIMIC, 2},
+    {CreatureType::BUNNY, 20}, {CreatureType::COW, 20},     {CreatureType::CHICKEN, 20}, {CreatureType::GOOSE, 10},
+    {CreatureType::SLIME, 4},  {CreatureType::SKELETON, 10}, {CreatureType::MIMIC, 5},
 };
 
 // Spawns creatures at random locations on the map at a fixed interval, until the quota for each creature type is met
@@ -53,7 +53,7 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     const vec2 spawn_point = Map::get_instance()->get_random_valid_position();
     logger.info("Spawning at: (%s)", glm::to_string(spawn_point).c_str());
 
-    auto& transform = registry.transforms.emplace(entity, spawn_point, 0.f);
+    auto& transform = registry.transforms.emplace(entity, spawn_point, 0.f, vec2(def.scale));
     auto& motion = registry.motions.emplace(entity);
     motion.velocity = {0.f, 0.f};
 

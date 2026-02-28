@@ -7,38 +7,59 @@ CreatureAI::CreatureAI(const float _wander_cooldown_ms, const float _wander_radi
     wander_radius(_wander_radius) {}
 
 void CreatureAI::apply_movement(const AIContext& ctx) const {
-    Creature& creature = ctx.creature;
-    const float dist = distance2(creature.target_position, ctx.transform.position);
+    const float dist = distance2(ctx.creature.target_position, ctx.transform.position);
 
     if (dist > 2.f) {
-        ctx.motion.velocity = glm::normalize(creature.target_position - ctx.transform.position) * creature.speed;
-        creature.ani_state = AnimationState::WALK;
+        ctx.motion.velocity = glm::normalize(ctx.creature.target_position - ctx.transform.position) * ctx.creature.speed;
+        set_walking(ctx);
     } else {
-        ctx.motion.velocity = {0.f, 0.f};
-        creature.ani_state = AnimationState::IDLE;
-        creature.state = CreatureState::IDLE;
-        creature.wander_cooldown = wander_cooldown_ms;
+        set_idle(ctx);
+        ctx.creature.wander_cooldown = wander_cooldown_ms;
     }
 }
 
 void CreatureAI::tick_wander(const AIContext& ctx) const {
-    Creature& creature = ctx.creature;
-    const Transform& transform = ctx.transform;
-
-    creature.wander_cooldown -= ctx.elapsed_ms;
-    if (creature.wander_cooldown > 0.f) {
+    ctx.creature.wander_cooldown -= ctx.elapsed_ms;
+    if (ctx.creature.wander_cooldown > 0.f)
         return;
-    }
 
-    creature.wander_cooldown = wander_cooldown_ms;
-    creature.state = CreatureState::WANDERING;
+    ctx.creature.wander_cooldown = wander_cooldown_ms;
+    ctx.creature.state = CreatureState::WANDERING;
 
     const float angle = Randomizer::get_random_float(0.f, 2.f * M_PI);
     const float radius = Randomizer::get_random_float(0.f, wander_radius);
-    creature.target_position = transform.position + vec2{std::cos(angle), std::sin(angle)} * radius;
+    ctx.creature.target_position = ctx.transform.position + vec2{std::cos(angle), std::sin(angle)} * radius;
 }
 
 void CreatureAI::begin_chase(const AIContext& ctx) const {
-    ctx.creature.state = CreatureState::CHASING;
+    set_chasing(ctx);
     ctx.creature.target_position = ctx.player_pos;
+}
+
+void CreatureAI::set_idle(const AIContext& ctx) const {
+    ctx.creature.state = CreatureState::IDLE;
+    ctx.creature.ani_state = AnimationState::IDLE;
+    ctx.motion.velocity = {0.f, 0.f};
+}
+
+void CreatureAI::set_walking(const AIContext& ctx) const {
+    ctx.creature.state = CreatureState::WANDERING;
+    ctx.creature.ani_state = AnimationState::WALK;
+}
+
+void CreatureAI::set_chasing(const AIContext& ctx) const {
+    ctx.creature.state = CreatureState::CHASING;
+    ctx.creature.ani_state = AnimationState::WALK;
+}
+
+void CreatureAI::set_attacking(const AIContext& ctx) const {
+    ctx.creature.state = CreatureState::ATTACKING;
+    ctx.creature.ani_state = AnimationState::ATTACK;
+    ctx.motion.velocity = {0.f, 0.f};
+}
+
+void CreatureAI::set_fleeing(const AIContext& ctx, const vec2 direction) const {
+    ctx.creature.state = CreatureState::FLEEING;
+    ctx.creature.ani_state = AnimationState::WALK;
+    ctx.creature.target_position = ctx.transform.position + direction;
 }
