@@ -1,0 +1,38 @@
+{
+	"atlas": true,
+	"sprites": [
+		{
+			"name": "WOODEN_AXE",
+			"position": {
+				"x": 0,
+				"y": 0
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+		{
+			"name": "SHELL_SWORD",
+			"position": {
+				"x": 0,
+				"y": 16
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+		{
+			"name": "BONE_SWORD",
+			"position": {
+				"x": 16,
+				"y": 16
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		}
+	]
+}
