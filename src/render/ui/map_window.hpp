@@ -9,6 +9,7 @@ class MapWindow final : public BaseWindow {
     ImVec2 map_size;
 
     void draw_contents() override;
+    [[nodiscard]] ImGuiWindowFlags get_window_flags() const override;
 
 public:
     void initialize() override;

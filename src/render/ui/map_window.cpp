@@ -16,6 +16,10 @@ void MapWindow::draw_contents() {
     ImGui::Image(map_id, map_size);
 }
 
+ImGuiWindowFlags MapWindow::get_window_flags() const {
+    return ImGuiWindowFlags_NoResize;
+}
+
 void MapWindow::draw() {
     if (!g_player.has_items(MAP)) {
         return;

@@ -45,10 +45,14 @@ void BaseWindow::draw() {
         return;
     }
 
-    ImGui::Begin(window_title.c_str(), &open);
+    ImGui::Begin(window_title.c_str(), &open, get_window_flags());
     draw_default_header();
     draw_contents();
     ImGui::End();
+}
+
+ImGuiWindowFlags BaseWindow::get_window_flags() const {
+    return ImGuiWindowFlags_None;
 }
 
 void BaseWindow::register_key_listener() {

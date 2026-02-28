@@ -1,5 +1,6 @@
 #pragma once
 
+#include <imgui.h>
 #include <string>
 #include <string_view>
 
@@ -25,6 +26,7 @@ protected:
      * Override this method to determine what is drawn in the window.
      */
     virtual void draw_contents() = 0;
+    [[nodiscard]] virtual ImGuiWindowFlags get_window_flags() const;
 
 public:
     BaseWindow() = default;
