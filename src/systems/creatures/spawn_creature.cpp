@@ -1,3 +1,4 @@
+
 #include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/sound_engine.hpp"
@@ -86,9 +87,11 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
         return;
     }
 
+
     // Initialize the sprite component of the entity with the texture corresponding to the IDLE animation state of the
     // creature
     registry.sprites.emplace(entity, SpriteHandler::create_sprite(idle_it->second, LayerType::OBJECTS));
     registry.animates.emplace(entity, 100, true);
     registry.aabbs.emplace(entity);
+
 }
