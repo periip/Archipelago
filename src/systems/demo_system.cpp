@@ -83,9 +83,9 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
             handle_key(crafting_entity, crafting_opened, true);
             break;
         case GLFW_KEY_M:
-            // if (!g_player.has_items(MAP)) {
-            //     break;
-            // }
+            if (!g_player.has_items(MAP)) {
+                break;
+            }
             handle_key(map_entity, map_opened, true);
             break;
         default:
@@ -233,9 +233,9 @@ void DemoSystem::step(float /*dt*/) {
     }
 
     // The player has picked up the map, prompt them to open it
-    // if (!map_opened && g_player.has_items(MAP)) {
-    //     add_player_key_hint(map_entity, vec2(0.f, 0.5f), 3, 4, Anchors::LEFT);
-    // }
+    if (!map_opened && g_player.has_items(MAP)) {
+        add_player_key_hint(map_entity, vec2(0.f, 0.75f), 3, 4);
+    }
 }
 
 std::string DemoSystem::get_system_name() {
