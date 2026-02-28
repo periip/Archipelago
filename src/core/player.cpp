@@ -23,7 +23,7 @@ void GlobalPlayer::initialize() {
     registry.inventories.insert(_entity, inv);
     registry.transforms.emplace(_entity, WORLD_SPAWN, 0.f, vec2(1.f));
     registry.motions.emplace(_entity, vec2(0.f));
-    registry.sprites.insert(_entity, SpriteHandler::create_sprite("character/character_backward", LayerType::OBJECTS));
+    registry.sprites.insert(_entity, SpriteHandler::create_sprite("character/character_orange", LayerType::OBJECTS));
     // Player has default bounding box
     registry.aabbs.emplace(_entity);
     // Player has 5 hit-points
@@ -43,6 +43,10 @@ Transform& GlobalPlayer::transform() const {
 
 Motion& GlobalPlayer::motion() const {
     return registry.motions.get(_entity);
+}
+
+Sprite& GlobalPlayer::sprite() const {
+    return registry.sprites.get(_entity);
 }
 
 AABB& GlobalPlayer::bounding_box() const {

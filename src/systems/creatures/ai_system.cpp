@@ -1,30 +1,29 @@
+#include "core/ecs/creature_definitions.hpp"
+#include "core/ecs/registry.hpp"
+#include "core/player.hpp"
 #include "creatures_system.hpp"
 
-void Creature_Systems::creatures_ai_system() {
+void CreatureSystem::ai_system(const float elapsed_ms) {
     const vec2& player_pos = g_player.transform().position;
 
-    for (const Entity& e : registry.creatures.entities) {
-        Creature& creature = registry.creatures.get(e);
-        const Transform& transform = registry.transforms.get(e);
-
-        const bool is_deadly = registry.deadlys.has(e);
-
-        const float dist = glm::length(transform.position - player_pos);
-
-        if (is_deadly) {
-            if (dist < creature.attack_radius) {
-                creature.state = CreatureState::ATTACKING;
-            } else if (dist < creature.detection_radius) {
-                creature.state = CreatureState::CHASING;
-            } else {
-                creature.state = CreatureState::WANDERING;
-            }
-        } else {
-            if (dist < WANDER_DIST) {
-                creature.state = CreatureState::WANDERING;
-            } else {
-                creature.state = CreatureState::IDLE;
-            }
+    registry.creatures.for_each([&](const Entity& e, Creature& creature) {
+        if (!registry.transforms.has(e) || !registry.motions.has(e)) {
+            logger.info("Creature entity %d missing motion or transforms", e.id());
+            return;
         }
-    }
+
+        const Transform& transform = registry.transforms.get(e);
+        Motion& motion = registry.motions.get(e);
+
+        const CreatureDefinition& def = creature_definitions[creature.type];
+
+        if (def.ai_update == nullptr) {
+            return;
+        }
+
+        const float dist_to_player = length(transform.position - player_pos);
+        AIContext ctx{creature, transform, motion, player_pos, dist_to_player, elapsed_ms};
+
+        def.ai_update->update(ctx);
+    });
 }

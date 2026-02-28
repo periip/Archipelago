@@ -1,16 +1,11 @@
+#include "core/ecs/registry.hpp"
 #include "core/sound_engine.hpp"
 #include "creatures_system.hpp"
 #include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
 
-namespace {
-static Logger logger;
-}  // namespace
-
-Logger Creature_Systems::logger("Creature System: Spawn", LoggerCategory::System);
-
-void Creature_Systems::spawn_creatures(float elapsed_ms) {
+void CreatureSystem::spawn_system(float elapsed_ms) {
     spawn_countdown -= elapsed_ms;
 
     if (spawn_countdown <= 0.0f) {
@@ -56,7 +51,9 @@ void Creature_Systems::spawn_creatures(float elapsed_ms) {
 
         creature.state = CreatureState::WANDERING;
 
-        registry.sprites.insert(entity, SpriteHandler::create_sprite("floater_3", LayerType::OBJECTS));
+        registry.sprites.insert(
+            entity, SpriteHandler::create_sprite("creatures/hostile/lightblue_slime/front", LayerType::OBJECTS));
+        registry.animates.emplace(entity, 100, true);
         registry.aabbs.emplace(entity);
 
         // Creatures deal one damage on impact
