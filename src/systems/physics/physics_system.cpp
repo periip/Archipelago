@@ -36,8 +36,17 @@ void PhysicsSystem::translate_local_points(TriangleMesh& tm, const vec2 translat
     }
 }
 
-TriangleMesh PhysicsSystem::get_new_coll_mesh(const std::string& mesh_name, const vec2 offset) {
+void PhysicsSystem::scale_local_points(TriangleMesh& tm, const vec2 scale) {
+    for (Triangle& t : tm.trigs) {
+        for (MeshPoint& mp : t.points) {
+            mp.local_pos = vec2(mp.local_pos.x * scale.x, mp.local_pos.y * scale.y);
+        }
+    }
+}
+
+TriangleMesh PhysicsSystem::get_new_coll_mesh(const std::string& mesh_name, const vec2 offset, const vec2 scale) {
     TriangleMesh col_mesh = (collision_meshes[mesh_name]);
+    scale_local_points(col_mesh, scale);
     translate_local_points(col_mesh, offset);
     return col_mesh;
 }
@@ -94,10 +103,10 @@ void PhysicsSystem::relocate_mesh_point(MeshPoint& mp, vec2 scale, vec2 origin) 
     mp.world_pos = origin + vec2(mp.local_pos.x * scale.x, mp.local_pos.y * scale.y);
 }
 
-void PhysicsSystem::update_mesh(TriangleMesh& tm, const Transform& t, const float img_factor) {
+void PhysicsSystem::update_mesh(TriangleMesh& tm, const Transform& t) {
     for (Triangle& trig : tm.trigs) {
         for (MeshPoint& mp : trig.points) {
-            relocate_mesh_point(mp, t.scale * img_factor, t.position);
+            relocate_mesh_point(mp, t.scale, t.position);
         }
     }
 }
