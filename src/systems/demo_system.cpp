@@ -55,7 +55,11 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
             registry.transforms.emplace(tween_entity, key_transform.position, key_transform.rotation,
                                         key_transform.scale);
         }
-        registry.tweens.emplace(tween_entity, true, TweenKeyframes::float_up_and_fade());
+        if (player_anchor) {
+            registry.tweens.emplace(tween_entity, true, TweenKeyframes::fade_out(500.f));
+        } else {
+            registry.tweens.emplace(tween_entity, true, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
+        }
         registry.remove_all_components_of(e);
     };
 
@@ -196,6 +200,7 @@ void DemoSystem::add_player_key_hint(const Entity& entity, const vec2 pos, const
         Sprite sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::EFFECTS);
         SpriteHandler::set_channel_of_sprite(sprite, channel, frame);
         registry.sprites.insert(entity, sprite);
+        registry.tweens.emplace(entity, false, TweenKeyframes::slow_pulse(900.f, 1.12, 0.8), true);
     }
 }
 

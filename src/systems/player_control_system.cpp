@@ -160,7 +160,7 @@ void PlayerControlSystem::handle_interact() {
     if (g_player.add_items(type, 1)) {
         // Create a tween animation for picking up an item
         const std::vector<Keyframe>& keyframes =
-            type != LOG ? TweenKeyframes::float_up_and_fade() : TweenKeyframes::rotate_and_fade();
+            type != LOG ? TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)) : TweenKeyframes::rotate_and_fade();
         auto tween_entity = Entity();
         registry.sprites.insert(tween_entity, SpriteHandler::create_sprite(registry.sprites.get(nearest_entity.value()),
                                                                            LayerType::EFFECTS));
