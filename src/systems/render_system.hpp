@@ -233,6 +233,14 @@ public:
     GLuint pre_render_map(const Texture& map);
 
     /**
+     * @brief Attach texture according to the pixel color of the map
+     *
+     * @param map
+     * @return GLuint The returned textured map ID
+     */
+    GLuint pre_render_map(int map_width, int map_height);
+
+    /**
      * @brief Check if OpenGL returns some errors after OpenGL operations.
      *
      */

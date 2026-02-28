@@ -19,6 +19,8 @@ void RenderSystem::gl_load_all_textures() {
     auto default_wrap_s = config.get_optional<int>("wrapS").value_or(GL_REPEAT);
     auto default_wrap_t = config.get_optional<int>("wrapT").value_or(GL_REPEAT);
 
+    auto pixel_size = [](float w, float h) -> vec2 { return vec2(min(w, 16.f), min(h, 16.f)); };
+
     for (const auto& entry : std::filesystem::recursive_directory_iterator(texture_directory)) {
         if (std::filesystem::is_regular_file(entry)) {
             // Prevent loading any non-png files
@@ -96,10 +98,11 @@ void RenderSystem::gl_load_all_textures() {
                         logger.error("Image size of %s is not divisible by frame size, skipping", texture_key);
                         continue;
                     }
-                    auto sprite_size_x = sprite_config.get_optional<float>("size", "x").value_or(-1.f);
-                    auto sprite_size_y = sprite_config.get_optional<float>("size", "y").value_or(-1.f);
-                    size = get_world_size(vec2(sprite_size_x, sprite_size_y),
-                                          static_cast<float>(frame_size.x) / static_cast<float>(frame_size.y));
+                    auto sprite_size_x =
+                        sprite_config.get_optional<float>("size", "x").value_or(static_cast<float>(frame_size.x));
+                    auto sprite_size_y =
+                        sprite_config.get_optional<float>("size", "y").value_or(static_cast<float>(frame_size.y));
+                    size = vec2(sprite_size_x, sprite_size_y);
                     const Texture subtexture(texture, size, frame_size, vec2(0, image.get_height()), is_transposed);
 
                     textures[texture_key] = subtexture;

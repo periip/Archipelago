@@ -8,8 +8,8 @@
 #include "core/ecs/registry.hpp"
 #include "core/format.hpp"
 #include "core/logger.hpp"
-#include "core/map.hpp"
 #include "core/sound_engine.hpp"
+#include "core/tiled_map.hpp"
 #include "systems/systems.hpp"
 
 int main() {
@@ -38,7 +38,8 @@ int main() {
     TweenSystem::get_instance()->initialize();
     PlayerControlSystem::get_instance()->initialize(0);
     ProximitySystem::get_instance()->initialize(0);
-    Map::get_instance()->initialize();
+
+    TiledMap::get_instance()->initialize();
     TimeSystem::get_instance()->initialize(0);
     NotificationSystem::get_instance()->initialize(0);
     DemoSystem::get_instance()->initialize(0);

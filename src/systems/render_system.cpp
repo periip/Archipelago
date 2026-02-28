@@ -12,6 +12,7 @@
 #include "core/event.hpp"
 #include "core/glad.hpp"
 #include "core/player.hpp"
+#include "core/tiled_map.hpp"
 #include "json/common.hpp"
 #include "render/common.hpp"
 #include "render/layers.hpp"
@@ -368,6 +369,76 @@ GLuint RenderSystem::pre_render_map(const Texture& map) {
 
     // For now, let's set the "island.png" texture to the new texture
     textures["island"].set_id(world_texture_id);
+    return world_texture_id;
+}
+
+GLuint RenderSystem::pre_render_map(int map_width, int map_height) {
+    const auto& instances = TiledMap::get_instance()->get_tile_instances();
+    logger.info("Instance count: %d", instances.size());
+    logger.info("instances[0] address: %p, dst=(%d,%d)", &instances[0], instances[0].dst_pos.x, instances[0].dst_pos.y);
+
+    // Create a unit quad [-1,1] VBO/IBO specifically for tile rendering
+    const std::vector<float> quad_verts = {
+        -1.f, -1.f, 1.f, -1.f, 1.f, 1.f, -1.f, 1.f,
+    };
+    const std::vector<unsigned short> quad_indices = {0, 1, 2, 0, 2, 3};
+
+    GLuint tile_vbo, tile_ibo;
+    glGenBuffers(1, &tile_vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, tile_vbo);
+    glBufferData(GL_ARRAY_BUFFER, quad_verts.size() * sizeof(float), quad_verts.data(), GL_STATIC_DRAW);
+
+    glGenBuffers(1, &tile_ibo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, tile_ibo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, quad_indices.size() * sizeof(unsigned short), quad_indices.data(),
+                 GL_STATIC_DRAW);
+
+    // Bind your offscreen framebuffer
+    glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
+
+    // Create a new texture to render the map into
+    GLuint world_texture_id;
+    glGenTextures(1, &world_texture_id);
+    glBindTexture(GL_TEXTURE_2D, world_texture_id);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, map_width, map_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, world_texture_id, 0);
+    gl_has_errors();
+
+    // Set viewport and clear
+    glViewport(0, 0, map_width, map_height);
+    glClearColor(0.f, 0.f, 0.f, 0.f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glDisable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    auto program = shaders.at("map");
+    glUseProgram(program);
+
+    glBindBuffer(GL_ARRAY_BUFFER, tile_vbo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, tile_ibo);
+    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), 0);
+
+    bind_uniform(program, "mapSize", vec2(map_width, map_height));
+
+    for (auto& tile : TiledMap::get_instance()->get_tile_instances()) {
+        bind_texture(program, "mapTexture", tile.texture_id, 0);
+        bind_uniform(program, "tileOffset", vec2(tile.dst_pos.x, tile.dst_pos.y));
+        bind_uniform(program, "tileSize", vec2(tile.size.x, tile.size.y));
+        bind_uniform(program, "srcOffset", vec2(tile.src_pos.x, tile.src_pos.y));
+        bind_uniform(program, "mapSize", vec2(map_width, map_height));
+        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
+    }
+
+    glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, frame_buffers.back().second, 0);
+    textures["island"].set_id(world_texture_id);
+
+    // Clean up temporary buffers
+    glDeleteBuffers(1, &tile_vbo);
+    glDeleteBuffers(1, &tile_ibo);
+
     return world_texture_id;
 }
 

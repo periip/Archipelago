@@ -11,7 +11,7 @@
 #include "systems/physics/physics_system.hpp"
 
 void DemoSystem::initialize(const int a_priority) {
-    spawn();
+    // spawn();
     GameSystem::initialize(a_priority);
 }
 

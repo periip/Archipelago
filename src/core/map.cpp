@@ -25,6 +25,7 @@ void Map::initialize() {
 }
 
 bool Map::is_walkable(vec2 hitbox_size, vec2 position) {
+    return true;
     const vec2 tl = position + vec2(-hitbox_size.x / 2.f, hitbox_size.y / 2.f);
     const vec2 tr = position + vec2(hitbox_size.x / 2.f, hitbox_size.y / 2.f);
     const vec2 bl = position + vec2(-hitbox_size.x / 2.f, -hitbox_size.y / 2.f);

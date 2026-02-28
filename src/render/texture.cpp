@@ -1,5 +1,7 @@
 #include "texture.hpp"
 
+#include "core/common.hpp"
+
 namespace {
 Logger logger("Texture", LoggerCategory::Render);
 };

@@ -91,7 +91,7 @@ public:
      */
     bool has_items(ItemType type) const;
 
-    static constexpr float MAX_VELOCITY = 20.f;
+    static constexpr float MAX_VELOCITY = 200.f;
     static constexpr vec2 WORLD_SPAWN = {512.f, 350.f};
     static constexpr size_t INVENTORY_SIZE = 10;
 };
