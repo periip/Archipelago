@@ -1,9 +1,9 @@
+#include "core/ecs/registry.hpp"
 #include "core/sound_engine.hpp"
 #include "creatures_system.hpp"
 #include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
-#include "core/ecs/registry.hpp"
 
 void CreatureSystem::spawn_system(float elapsed_ms) {
     spawn_countdown -= elapsed_ms;

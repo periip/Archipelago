@@ -62,8 +62,14 @@ void RenderSystem::gl_initialize() {
     assert(is_fine != 0);
     logger.info("Initialized glad");  // GLAD: Loads OpenGL function pointers
 
-    width = config.get<int>("resolution", "width");
-    height = config.get<int>("resolution", "height");
+    glfwGetFramebufferSize(window, &width, &height);
+    if (width <= 0 || height <= 0) {
+        width = config.get<int>("resolution", "width");
+        height = config.get<int>("resolution", "height");
+    }
+
+    pending_width = width;
+    pending_height = height;
     aspect_ratio = static_cast<float>(width) / static_cast<float>(height);
     flat_projection_matrix = ortho(0.f, static_cast<float>(width), 0.f, static_cast<float>(height), -10000.f, 10000.f);
 
@@ -88,23 +94,6 @@ void RenderSystem::gl_initialize() {
 
     glViewport(0, 0, width, height);  // rendering area
     logger.info("Initialized window with size (%d, %d)", width, height);
-
-    // For some high DPI displays (ex. Retina Display on Macbooks)
-    // https://stackoverflow.com/questions/36672935/why-retina-screen-coordinate-value-is-twice-the-value-of-pixel-value
-    int frame_buffer_width_px, frame_buffer_height_px;
-    glfwGetFramebufferSize(window, &frame_buffer_width_px,
-                           &frame_buffer_height_px);  // Note, this will be 2x the resolution given
-                                                      // to glfwCreateWindow on retina displays
-    if (frame_buffer_width_px != width) {
-        logger.warn(
-            "WARNING: retina display! "
-            "https://stackoverflow.com/questions/36672935/"
-            "why-retina-screen-coordinate-value-is-twice-the-value-of-pixel-"
-            "value");
-
-        logger.warn("glfwGetFramebufferSize = %d,%d", frame_buffer_width_px, frame_buffer_height_px);
-        logger.warn("requested window width,height = %d,%d", width, height);
-    }
 
     // Hint: Ask your TA for how to setup pretty OpenGL error callbacks.
     // This can not be done in mac os, so do not enable
@@ -131,6 +120,7 @@ void RenderSystem::gl_initialize() {
 }
 
 void RenderSystem::gl_create_layer_buffers() {
+    gl_destroy_layer_buffers();
     logger.info("Creating layer buffers...");
     // Create geometry buffers
     // Create additional one layer for post processing
@@ -177,4 +167,18 @@ void RenderSystem::gl_create_layer_buffers() {
     }
     gl_has_errors();
     logger.info("Created %d layer buffers", max_layers + 1);
+}
+
+void RenderSystem::gl_destroy_layer_buffers() {
+    for (const auto& [fbo, fbo_texture] : frame_buffers) {
+        glDeleteTextures(1, &fbo_texture);
+        glDeleteFramebuffers(1, &fbo);
+    }
+
+    for (const GLuint rbo : render_buffers) {
+        glDeleteRenderbuffers(1, &rbo);
+    }
+
+    frame_buffers.clear();
+    render_buffers.clear();
 }
