@@ -1,4 +1,5 @@
 #include "core/common.hpp"
+#include "core/glad.hpp"
 #include "json/common.hpp"
 #include "render/common.hpp"
 #include "systems/render_system.hpp"
@@ -16,8 +17,8 @@ void RenderSystem::gl_load_all_textures() {
     // To maintain pixelated, nearest is used in here
     auto default_mag_filter = config.get_optional<int>("magFilter").value_or(GL_NEAREST);
     // Defaults to repeating texture to allow repeating patterns
-    auto default_wrap_s = config.get_optional<int>("wrapS").value_or(GL_REPEAT);
-    auto default_wrap_t = config.get_optional<int>("wrapT").value_or(GL_REPEAT);
+    auto default_wrap_s = config.get_optional<int>("wrapS").value_or(GL_CLAMP_TO_EDGE);
+    auto default_wrap_t = config.get_optional<int>("wrapT").value_or(GL_CLAMP_TO_EDGE);
 
     for (const auto& entry : std::filesystem::recursive_directory_iterator(texture_directory)) {
         if (std::filesystem::is_regular_file(entry)) {
@@ -67,11 +68,7 @@ void RenderSystem::gl_load_all_textures() {
                     Texture(image, vec2(-1.f), min_filter, mag_filter, wrap_s, wrap_t);  // Creates OpenGL texture
                 gl_has_errors();
 
-                if (is_atlas && is_animated) {
-                    logger.error("Config of %s uses both atlas and animated mode, which is invalid, skipping",
-                                 texture_key);
-                    continue;
-                } else if (is_atlas) {
+                if (is_atlas) {
                     // Process the config as atlas
                     auto sprite_array = sprite_config.get<std::vector<SpriteAtlasObject>>("sprites");
                     for (const auto& sprite_atlas_object : sprite_array) {
@@ -89,7 +86,9 @@ void RenderSystem::gl_load_all_textures() {
                     }
                     logger.debug("Successfully loaded texture %s with %d sprite(s)", entry.path().string(),
                                  sprite_array.size());
-                } else if (is_animated) {
+                }
+
+                if (is_animated) {
                     auto frame_size = sprite_config.get<ivec2>("imageSize");
                     auto is_transposed = sprite_config.get_optional<bool>("transposed").value_or(false);
                     if (image.get_width() % frame_size.x != 0 || image.get_height() % frame_size.y != 0) {
@@ -100,12 +99,14 @@ void RenderSystem::gl_load_all_textures() {
                     auto sprite_size_y = sprite_config.get_optional<float>("size", "y").value_or(-1.f);
                     size = get_world_size(vec2(sprite_size_x, sprite_size_y),
                                           static_cast<float>(frame_size.x) / static_cast<float>(frame_size.y));
-                    const Texture subtexture(texture, size, frame_size, vec2(0, image.get_height()), is_transposed);
+                    const Texture subtexture(texture, size, frame_size, vec2(0, 0), is_transposed);
 
                     textures[texture_key] = subtexture;
                     logger.debug("Successfully loaded animated texture %s with size %s and frame size %s",
                                  entry.path().string(), to_string(texture.get_size()), to_string(frame_size));
-                } else {
+                }
+
+                if (!is_atlas && !is_animated) {
                     // Process as custom single frame config
                     // Calculate texture size from config
                     if (sprite_config.get_optional<bool>("useImageSize").value_or(false)) {
