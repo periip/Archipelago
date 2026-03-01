@@ -149,6 +149,8 @@ struct Motion {
     Motion(vec2 a_velocity = vec2(0.f)) : velocity(a_velocity) {}
 };
 
+enum CollisionType { MOVEMENT, ATTACK };
+
 struct AABB {
     vec2 top_left = {-1.f, 1.f};
     vec2 top_right = {1.f, 1.f};
@@ -157,17 +159,10 @@ struct AABB {
     bool block_movement = true;
 };
 
-struct MeshPoint {
-    vec2 local_pos;
-    vec2 world_pos;
-
-    MeshPoint(vec2 lp = vec2(0.f), vec2 wp = vec2(0.f)) : local_pos(lp), world_pos(wp) {}
-};
-
 struct Triangle {
-    std::array<MeshPoint, 3> points;
+    std::array<vec2, 3> points;
 
-    Triangle(std::array<MeshPoint, 3> p = {}) : points(p) {}
+    Triangle(std::array<vec2, 3> p = {}) : points(p) {}
 };
 
 struct TriangleMesh {
@@ -175,6 +170,16 @@ struct TriangleMesh {
 
     TriangleMesh(std::vector<Triangle> t = {}) : trigs(t) {}
 };
+
+// struct holds all related collisionbound(s) of the entity
+struct Collider {
+    AABB box;
+    std::unordered_map<CollisionType, TriangleMesh> mesh_bounds;
+
+    Collider(AABB b = {}, std::unordered_map<CollisionType, TriangleMesh> mb = {}) : box(b), mesh_bounds(mb) {}
+};
+
+struct DebugMesh {};
 
 // Keyframe struct which stores how basic attributes should be interpolated to
 struct Keyframe {

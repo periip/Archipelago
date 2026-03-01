@@ -5,6 +5,7 @@
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/ecs/components.hpp"
+#include "glm/ext/vector_float4.hpp"
 #include "render/common.hpp"
 #include "render/font_renderer.hpp"
 #include "render/ui/user_interface.hpp"
@@ -85,6 +86,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
     float frame_time;       // avg frame time
     float one_percent_low;  // avg of slowest 1% of fps
     std::deque<float> frame_times;
+
+    // Debug render
+    bool debug_render;
 
     ~RenderSystem() override;
     /**
@@ -181,6 +185,12 @@ class RenderSystem : public GameSystem<RenderSystem> {
      */
     void render_outline(const Sprite& sprite, const mat4& model_matrix, const mat4& view_matrix,
                         const mat4& projection_matrix, const Outline& outline);
+    /**
+     * @brief Render debug meshes for entities with DebugMesh component
+     */
+    void render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix,
+                           const vec4& color = vec4(1.f, 0.f, 0.f, 1.f));
+
     /**
      * @brief Render all textures to their corresponding layers (frame buffers)
      *
@@ -425,4 +435,7 @@ public:
 
     std::string get_system_name() override;
     vec2 get_world_size(vec2 curr_size, float image_aspect_ratio);
+
+    vec2 get_default_size();
+    void toggle_debug_render();
 };

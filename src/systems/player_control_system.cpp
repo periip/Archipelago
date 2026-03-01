@@ -137,8 +137,10 @@ void PlayerControlSystem::handle_attack() {
         // Only allow the projectile to live for one frame
         registry.lifespans.insert(attack, {0.f});
         registry.sprites.insert(attack, SpriteHandler::create_sprite("seashell", LayerType::EFFECTS));
-        auto& aabb = registry.aabbs.emplace(attack);
+        auto& collider = registry.colliders.emplace(attack);
+        auto aabb = AABB();
         aabb.block_movement = false;
+        collider.box = aabb;
         // Add a small velocity to the projectile so its physics simulated for collisions (hack)
         registry.motions.emplace(attack, vec2(1e-2f, 0.f));
 

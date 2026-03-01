@@ -68,7 +68,8 @@ Entity MusicMemoryPuzzleSystem::create_puzzle(const vec2& position) {
                                     transform);
         registry.sprites.insert(block_entity,
                                 SpriteHandler::create_sprite("structure2", LayerType::OBJECTS, Anchors::CENTER));
-        registry.aabbs.emplace(block_entity);
+        auto& collider = registry.colliders.emplace(block_entity);
+        collider.box = AABB();
         registry.proximities.insert(block_entity, {5.f});
         controller.children.push_back(block_entity);
     }

@@ -32,16 +32,17 @@ public:
     ComponentContainer<Sprite> sprites;
     ComponentContainer<Tween> tweens;
     ComponentContainer<Inventory> inventories;
-    ComponentContainer<AABB> aabbs;
     ComponentContainer<Notification> notifications;
     ComponentContainer<Nearest> nearests;
-    ComponentContainer<TriangleMesh> trigmeshes;
     ComponentContainer<Animate> animates;
     ComponentContainer<Outline> outlines;
+    ComponentContainer<DebugMesh> debug_meshes;
     ComponentContainer<Interacted> interacteds;
     ComponentContainer<MusicMemoryController> music_memory_controllers;
     ComponentContainer<MusicMemoryBlock> music_memory_blocks;
     ComponentContainer<Hint> hints;
+
+    ComponentContainer<Collider> colliders;
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -66,8 +67,6 @@ public:
         registry_list.push_back(&sprites);
         registry_list.push_back(&tweens);
         registry_list.push_back(&inventories);
-        registry_list.push_back(&aabbs);
-        registry_list.push_back(&trigmeshes);
         registry_list.push_back(&notifications);
         registry_list.push_back(&nearests);
         registry_list.push_back(&animates);
@@ -76,6 +75,9 @@ public:
         registry_list.push_back(&music_memory_controllers);
         registry_list.push_back(&music_memory_blocks);
         registry_list.push_back(&hints);
+        registry_list.push_back(&debug_meshes);
+
+        registry_list.push_back(&colliders);
     }
 
     void clear_all_components() {

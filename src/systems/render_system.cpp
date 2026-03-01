@@ -19,6 +19,7 @@
 #include "render/layers.hpp"
 #include "render/utilities.hpp"
 #include "render/vertices.hpp"
+#include "systems/physics/physics_system.hpp"
 #include "systems/time_system.hpp"
 
 // Cleans up GLFW when RenderSystem is destroyed
@@ -214,6 +215,41 @@ bool RenderSystem::distance_check(const mat4& model_matrix) {
     return distance_2 <= max_distance_2;
 }
 
+void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix,
+                                     const vec4& color) {
+    auto program = shaders.at("debug_mesh");
+    glUseProgram(program);
+
+    std::vector<vec2> vertices;
+    for (const auto& triangle : mesh.trigs) {
+        for (const auto& point : triangle.points) {
+            vertices.push_back(point);
+        }
+    }
+
+    if (vertices.empty()) {
+        return;
+    }
+
+    GLuint debug_vbo;
+    glGenBuffers(1, &debug_vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, debug_vbo);
+    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(vec2), vertices.data(), GL_STREAM_DRAW);  // NOLINT
+
+    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(vec2), 0);
+    bind_uniform(program, "viewMatrix", view_matrix);
+    bind_uniform(program, "projectionMatrix", projection_matrix);
+    bind_uniform(program, "debugColor", color);
+
+    for (size_t i = 0; i < mesh.trigs.size(); ++i) {
+        glDrawArrays(GL_LINE_LOOP, static_cast<int>(i) * 3, 3);
+    }
+    // glDrawArrays(GL_LINE_LOOP, 0, static_cast<int>(vertices.size()));
+
+    glDeleteBuffers(1, &debug_vbo);
+    gl_has_errors();
+}
+
 // Render all layers
 void RenderSystem::render() {
     auto game_view_matrix = g_player.get_view_matrix();                          // Camera transform
@@ -299,6 +335,21 @@ void RenderSystem::render() {
 
             if (!is_distance_check_layer || distance_check(model_matrix)) {
                 render_sprite(sprite, model_matrix, view_matrix, projection_matrix, color);
+            }
+        });
+    }
+
+    if (debug_render) {
+        registry.debug_meshes.for_each([&](const Entity& entity, DebugMesh&) {
+            if (registry.colliders.has(entity)) {
+                assert(registry.transforms.has(entity));
+                auto transform = registry.transforms.get(entity);
+                const Collider col = registry.colliders.get(entity);
+                for (const auto& [type, mesh] : col.mesh_bounds) {
+                    render_debug_mesh(PhysicsSystem::get_world_mesh(mesh, to_model_matrix(transform)), game_view_matrix,
+                                      game_projection_matrix,
+                                      type == CollisionType::MOVEMENT ? vec4(1, 0, 0, 1) : vec4(0, 0, 1, 0));
+                }
             }
         });
     }
@@ -562,4 +613,12 @@ vec2 RenderSystem::get_world_size(vec2 curr_size, float image_aspect_ratio) {
 
 vec2 RenderSystem::normalized_to_screen_position(const vec2& normalized_position) const {
     return {normalized_position.x * static_cast<float>(width), normalized_position.y * static_cast<float>(height)};
+}
+
+vec2 RenderSystem::get_default_size() {
+    return default_size;
+}
+
+void RenderSystem::toggle_debug_render() {
+    debug_render = !debug_render;
 }
