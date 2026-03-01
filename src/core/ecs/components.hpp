@@ -1,6 +1,5 @@
 #pragma once
 #include <functional>
-#include <glm/matrix.hpp>
 #include <vector>
 
 #include "core/common.hpp"
@@ -46,6 +45,13 @@ struct Creature {
 // used for Entities that cause damage
 struct Deadly {
     int damage;
+    std::vector<ItemType> allowed_items;
+    std::vector<CreatureType> allowed_creatures;
+    bool damage_player;
+};
+
+struct Lifespan {
+    float ms;
 };
 
 // used for Entities that can die
@@ -138,6 +144,7 @@ struct AABB {
     vec2 top_right = {1.f, 1.f};
     vec2 bottom_left = {-1.f, -1.f};
     vec2 bottom_right = {1.f, -1.f};
+    bool block_movement = true;
 };
 
 struct MeshPoint {
@@ -233,6 +240,7 @@ struct Notification {
     float display_duration;  // duration of notification staying opaque
     float fade_duration;     // duration of notification fading
 
+    // TODO(Jeanette): after Blake has linked the sprites with the tool items, need to change the following assume
     Notification(std::string a_text) :
         text(a_text),
         texture_name(a_text),  // assuming right now that item name same as texture name

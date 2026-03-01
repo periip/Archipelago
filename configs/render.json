@@ -21,6 +21,11 @@
     "groundObjects",
     "objects"
   ],
+  "distanceCheckLayers": [
+    "groundObjects",
+    "objects",
+    "objectsHud"
+  ],
   "opengl": {
     "sprite": {
       "vbo": [

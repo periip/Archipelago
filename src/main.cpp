@@ -10,6 +10,7 @@
 #include "core/logger.hpp"
 #include "core/map.hpp"
 #include "core/sound_engine.hpp"
+#include "systems/hud_system.hpp"
 #include "systems/systems.hpp"
 
 int main() {
@@ -44,7 +45,11 @@ int main() {
     MainPuzzleSystem::get_instance()->initialize(-2);
     DemoSystem::get_instance()->initialize(0);
     CreatureSystem::get_instance()->initialize(0);
+    HUDSystem::get_instance()->initialize(-1);
     AnimationSystem::get_instance()->initialize(-10);
+    /* ================ */
+    /* Cleanup system must run last */
+    CleanupSystem::get_instance()->initialize(-9999);
 
     auto sound_engine = SoundEngine::get_instance();
     sound_engine->initialize();
