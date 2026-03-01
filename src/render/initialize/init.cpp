@@ -1,4 +1,9 @@
+#include <algorithm>
+#include <numeric>
+#include <string>
+
 #include "core/common.hpp"
+#include "core/glad.hpp"
 #include "render/layers.hpp"
 #include "systems/render_system.hpp"
 
@@ -69,8 +74,15 @@ void RenderSystem::gl_initialize() {
     flat_projection_matrix = ortho(0.f, static_cast<float>(width), 0.f, static_cast<float>(height), -10000.f, 10000.f);
 
     max_layers = static_cast<int>(LayerType::LAYER_TYPE_COUNT);
-    depth_test_layers = config.get<std::vector<int>>("depthTestLayers");
-    flat_view_layers = config.get<std::vector<int>>("flatViewLayers");
+    const auto& depth_test_layer_names = config.get<std::vector<std::string>>("depthTestLayers");
+    const auto& flat_view_layer_names = config.get<std::vector<std::string>>("flatViewLayers");
+    const auto& daynight_layer_names = config.get<std::vector<std::string>>("daynightLayers");
+    std::transform(depth_test_layer_names.begin(), depth_test_layer_names.end(), std::back_inserter(depth_test_layers),
+                   [](const std::string& name) { return static_cast<int>(string_to_layer_type(name)); });
+    std::transform(flat_view_layer_names.begin(), flat_view_layer_names.end(), std::back_inserter(flat_view_layers),
+                   [](const std::string& name) { return static_cast<int>(string_to_layer_type(name)); });
+    std::transform(daynight_layer_names.begin(), daynight_layer_names.end(), std::back_inserter(daynight_layers),
+                   [](const std::string& name) { return static_cast<int>(string_to_layer_type(name)); });
 
     auto default_size_x = config.get_optional<float>("defaultSize", "x");
     auto default_size_y = config.get_optional<float>("defaultSize", "y");
@@ -133,7 +145,6 @@ void RenderSystem::gl_create_layer_buffers() {
         glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, fbo_texture,
                              0);  // Attaches the texture to the framebuffer as the color output
         gl_has_errors();
-
         frame_buffers.emplace_back(fbo, fbo_texture);  // Stores the framebuffer and its texture
         logger.debug("Created frame buffer %d", i);
 
@@ -146,8 +157,8 @@ void RenderSystem::gl_create_layer_buffers() {
 
         glBindRenderbuffer(GL_RENDERBUFFER, rbo);
 
-        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT, width, height);
-        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, rbo);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);
         gl_has_errors();
         assert(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE);
         render_buffers.emplace_back(rbo);  // Each layer renders to its own texture, then they're
