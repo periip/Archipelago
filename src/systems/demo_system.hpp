@@ -35,7 +35,7 @@ class DemoSystem final : public GameSystem<DemoSystem> {
      */
     void tutorial();
 
-    static void add_player_key_hint(const Entity& entity, vec2 pos, int channel, int frame);
+    void add_player_key_hint(const Entity& entity, vec2 pos, int channel, int frame);
 
 public:
     void initialize(int a_priority) override;

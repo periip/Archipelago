@@ -66,21 +66,19 @@ void NearestInteractableSystem::step([[maybe_unused]] float dt) {
     // Create an E button
     registry.nearests.emplace(nearest_entity);
     auto e = Entity();
-    registry.sprites.insert(e, SpriteHandler::create_sprite("keys_ui/key_e", LayerType::EFFECTS,
-                                                            sign(lateral) > 0 ? Anchors::LEFT : Anchors::RIGHT));
+    auto e_sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::EFFECTS,
+                                                 sign(lateral) > 0 ? Anchors::LEFT : Anchors::RIGHT);
+    SpriteHandler::set_channel_of_sprite(e_sprite, 2, 4);
+    registry.sprites.insert(e, e_sprite);
 
     auto& nearest_sprite = registry.sprites.get(nearest_entity);
     // Do some matrix operation
     mat4 m(1.f);
     m = glm::translate(m, vec3(sign(lateral) * vec2(-nearest_sprite.texture.get_width(), 0.f), 0.f));
-    // TODO(Alex): remove this line when spritesheet has been implemented
-    m = glm::scale(m, vec3(vec2(0.025f), 1.f));
 
     mat4 rs_inverse(1.f);
     rs_inverse = glm::rotate(rs_inverse, glm::radians(nearest_transform.rotation), vec3(0.f, 0.f, 1.f));
     rs_inverse = glm::scale(rs_inverse, vec3(nearest_transform.scale, 1.f));
-    rs_inverse = glm::scale(rs_inverse, vec3(nearest_sprite.texture.get_size(), 1.f));
-    // omitted anchor translation because we assume objects will not have anchor translation
     rs_inverse = glm::inverse(rs_inverse);
 
     const mat4 button_matrix = rs_inverse * m;

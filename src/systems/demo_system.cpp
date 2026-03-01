@@ -9,6 +9,7 @@
 #include "core/randomizer.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
+#include "render/utilities.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "tween/keyframes.hpp"
 
@@ -215,8 +216,9 @@ void DemoSystem::spawn() {
 
 void DemoSystem::add_player_key_hint(const Entity& entity, const vec2 pos, const int channel, const int frame) {
     if (!registry.transforms.has(entity)) {
-        registry.transforms.emplace(entity, entity, g_player.entity(), pos, 0.f, vec2(0.15f),
-                                    registry.transforms.get(g_player.entity()));
+        auto t = registry.transforms.emplace(entity, entity, g_player.entity(), pos, 0.f, vec2(0.8f),
+                                             registry.transforms.get(g_player.entity()));
+        logger.info(to_transform(to_model_matrix(t, true)));
         Sprite sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::EFFECTS);
         SpriteHandler::set_channel_of_sprite(sprite, channel, frame);
         registry.sprites.insert(entity, sprite);
@@ -236,17 +238,17 @@ void DemoSystem::step(float /*dt*/) {
 
     // The player has just picked up their first item, prompt them to open their inventory
     if (!inventory_opened && g_player.inventory().used_stacks > 0) {
-        add_player_key_hint(inventory_entity, vec2(0.75, 0.5), 4, 0);
+        add_player_key_hint(inventory_entity, vec2(1.5, 0.5), 4, 0);
     }
 
     // The player is able to craft, prompt them to open the crafting menu
     if (!crafting_opened && g_player.available_recipe.size() > 0) {
-        add_player_key_hint(crafting_entity, vec2(-0.75, 0.5), 2, 2);
+        add_player_key_hint(crafting_entity, vec2(-1.5, 0.5), 2, 2);
     }
 
     // The player has picked up the map, prompt them to open it
     if (!map_opened && g_player.has_items(MAP)) {
-        add_player_key_hint(map_entity, vec2(0.f, 0.75f), 3, 4);
+        add_player_key_hint(map_entity, vec2(0.f, 1.5f), 3, 4);
     }
 }
 
