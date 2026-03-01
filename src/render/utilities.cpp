@@ -20,7 +20,6 @@ glm::mat4 to_model_matrix(const Transform& transform, reference_optional<const S
     model = glm::rotate(model, glm::radians(transform.rotation), glm::vec3(0.f, 0.f, 1.f));
     model = glm::scale(model, glm::vec3(transform.scale, 1.f));
     if (sprite.has_value()) {
-        model = glm::scale(model, glm::vec3(vec2(glm::compMax(sprite->get().texture.get_size())), 1.f));
         model = glm::translate(model, glm::vec3(-sprite->get().anchor, 0.f));
     }
 
