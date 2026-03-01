@@ -17,9 +17,6 @@ constexpr float MIN_DIR_LEN_SQ = 0.0001f;
 // Minimum distance squared for fleeing creatures to consider fleeing
 constexpr float MIN_FLEE_DR_SQ = 0.001f;
 
-constexpr float FLEE_FALLBACK_X = 1.f;
-constexpr float FLEE_FALLBACK_Y = 0.f;
-
 constexpr float HEALTHBAR_SCALE = 0.25f * 0.25f;
 constexpr float HEALTHBAR_OFFSET_Y = 0.5f;
 

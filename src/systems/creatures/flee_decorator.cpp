@@ -18,7 +18,7 @@ void FleeDecorator::update(AIContext& ctx) {
 
         vec2 away = transform.position - ctx.player_pos;
         if (length2(away) < MIN_DIR_LEN_SQ) {
-            away = vec2{FLEE_FALLBACK_X, FLEE_FALLBACK_Y};
+            away = vec2{1.0f, 0.0f};
         } else {
             away = glm::normalize(away);
         }
