@@ -18,6 +18,7 @@
 void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::on_key);
     mouse_button_listener_id = on_mouse_button.listen(this, &PlayerControlSystem::on_click);
+    scroll_listener_id = ::on_scroll.listen(this, &PlayerControlSystem::on_scroll);
 
     g_player.initialize();
 
@@ -35,6 +36,10 @@ PlayerControlSystem::~PlayerControlSystem() {
     if (mouse_button_listener_id != -1) {
         on_mouse_button.remove(mouse_button_listener_id);
         mouse_button_listener_id = -1;
+    }
+    if (scroll_listener_id != -1) {
+        ::on_scroll.remove(scroll_listener_id);
+        scroll_listener_id = -1;
     }
 }
 
@@ -162,8 +167,9 @@ void PlayerControlSystem::handle_interact() {
             if (distance < nearest_distance) {
                 // Check requisites
                 bool ok = true;
+                const auto& slots = g_player.equipable_slots;
                 for (auto req : requisites) {
-                    ok &= g_player.inventory().items.count(req);
+                    ok &= (active_slot < static_cast<int>(slots.size()) && slots[active_slot] == req);
                 }
                 if (ok) {
                     nearest_distance = distance;
@@ -210,6 +216,24 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
     const bool pressed = action == GLFW_PRESS;
 
     switch (key) {
+        case GLFW_KEY_1:
+            if (pressed) {
+                active_slot = 0;
+            }
+            logger.debug("Active slot changed to 0");
+            break;
+        case GLFW_KEY_2:
+            if (pressed) {
+                active_slot = 1;
+            }
+            logger.debug("Active slot changed to 1");
+            break;
+        case GLFW_KEY_3:
+            if (pressed) {
+                active_slot = 2;
+            }
+            logger.debug("Active slot changed to 2");
+            break;
         case GLFW_KEY_W:
             forward = pressed;
             logger.debug("W key %s", pressed ? "pressed" : "released");
@@ -246,4 +270,20 @@ void PlayerControlSystem::on_click(const int button, const int action, int) {
     if (button == GLFW_MOUSE_BUTTON_LEFT) {
         handle_attack();
     }
+}
+
+void PlayerControlSystem::on_scroll(const double /*xoffset*/, const double yoffset) {
+    // yoffset > 0 means scroll up -> go to previous slot
+    // yoffset < 0 means scroll down -> go to next slot
+    if (yoffset > 0.0) {
+        active_slot = (active_slot - 1 + GlobalPlayer::NUM_HOTBAR_SLOTS) % GlobalPlayer::NUM_HOTBAR_SLOTS;
+    } else if (yoffset < 0.0) {
+        active_slot = (active_slot + 1) % GlobalPlayer::NUM_HOTBAR_SLOTS;
+    }
+
+    logger.debug("Active slot changed to %d", active_slot);
+}
+
+int PlayerControlSystem::get_active_slot() const {
+    return active_slot;
 }

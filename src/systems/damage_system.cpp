@@ -56,6 +56,7 @@ void DamageSystem::step(float /*dt*/) {
                     hp - damage);
         hp -= damage;
 
+        // The entity has died, mark it for cleanup
         if (hp <= 0) {
             CleanupSystem::to_remove.insert(other);
             logger.info(format("Entity %d has died.", other.id()));
