@@ -224,6 +224,11 @@ struct Sprite {
     Texture texture;
 };
 
+struct Outline {
+    float size;
+    vec4 color;
+};
+
 // TODO: Perry - will expand to different types of notifications once needed
 // Right now just supporting basic item pick ups
 struct Notification {

@@ -35,6 +35,7 @@ public:
     ComponentContainer<Nearest> nearests;
     ComponentContainer<TriangleMesh> trigmeshes;
     ComponentContainer<Animate> animates;
+    ComponentContainer<Outline> outlines;
     ComponentContainer<DebugMesh> debug_meshes;
 
     ComponentContainer<Collider> colliders;
@@ -66,6 +67,7 @@ public:
         registry_list.push_back(&notifications);
         registry_list.push_back(&nearests);
         registry_list.push_back(&animates);
+        registry_list.push_back(&outlines);
         registry_list.push_back(&debug_meshes);
 
         registry_list.push_back(&colliders);

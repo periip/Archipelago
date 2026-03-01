@@ -1,8 +1,10 @@
-#version 330 core
+#version 330
 
-out vec4 fragColor;
+in vec2 vTexCoord;
+
+layout(location = 0) out vec4 color;
 
 void main()
 {
-    fragColor = vec4(1.0, 0.0, 0.0, 1.0); // Red for debug
+    color = vec4(vec3(0.f), 1.f);
 }
