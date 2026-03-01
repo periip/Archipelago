@@ -29,8 +29,8 @@ void CreatureSystem::animation_system() {
         // Find texture for current state, fall back to IDLE if missing
         auto it = def.textures.find(creature.ani_state);
         if (it == def.textures.end()) {
-            logger.warn("Creature '%s' missing texture for ani_state %d, falling back to IDLE", def.name.c_str(),
-                        static_cast<int>(creature.ani_state));
+            // logger.warn("Creature '%s' missing texture for ani_state %d, falling back to IDLE", def.name.c_str(),
+            //             static_cast<int>(creature.ani_state));
             it = def.textures.find(AnimationState::IDLE);
             if (it == def.textures.end()) {
                 logger.error("Creature '%s' has no IDLE fallback texture", def.name.c_str());

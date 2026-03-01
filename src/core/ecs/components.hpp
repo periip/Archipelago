@@ -263,6 +263,18 @@ struct Animate {
     Animate(float a_interval, bool a_loop) : loop(a_loop), timer(a_interval), interval(a_interval) {}
 };
 
+struct AIContext {
+    Entity entity;
+    Creature& creature;
+    const Transform& transform;
+    Motion& motion;
+    const vec2& player_pos;
+    float dist_to_player;
+    float elapsed_ms;
+};
+
+using AIUpdate = std::function<void(AIContext&)>;
+
 enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
 
 const std::vector<Tile> tile_list = {{(int)TileType::WATER, false, {0, 183, 239}},
