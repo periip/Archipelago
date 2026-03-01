@@ -12,8 +12,8 @@ using namespace glm;
 class Texture {
     bool transposed;
     vec2 size;  // Size in world
-    ivec2 base_position;
     ivec2 position;
+    ivec2 base_position;
     ivec2 tex_size;
     GLuint glid;
 
@@ -23,8 +23,7 @@ class Texture {
 public:
     Texture();
 
-    Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t,
-            ivec2 pos = ivec2(-1, -1));
+    Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t, ivec2 pos = ivec2(0, 0));
 
     Texture(const Texture& texture, vec2 a_size, ivec2 a_tex_size, ivec2 pos, bool a_transposed = false);
 
