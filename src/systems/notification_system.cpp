@@ -81,7 +81,7 @@ void NotificationSystem::draw_notifications() {
         const ImVec4 transparent_color = ImVec4(1, 1, 1, transparency);
 
         // Draw image
-        const Texture& texture = renderer->query_texture(notification.texture_name);
+        const Texture& texture = renderer->query_texture("icons/" + to_snake_case(notification.texture_name));
         reset_cursor_y();
         center_relative_vertical(ImGui::GetContentRegionAvail().y, image_height);
         ImGui::Image(texture.get_id(), ImVec2(image_width, image_height), ImVec2(0, 1), ImVec2(1, 0), transparent_color,
@@ -106,6 +106,10 @@ std::string NotificationSystem::get_system_name() {
 }
 
 void NotificationSystem::create_notification(const std::string& text) {
+    create_notification(text, text);
+}
+
+void NotificationSystem::create_notification(const std::string& text, const std::string& texture_name) {
     auto notification_entity = Entity();
-    registry.notifications.emplace(notification_entity, text);
+    registry.notifications.emplace(notification_entity, text, texture_name);
 }

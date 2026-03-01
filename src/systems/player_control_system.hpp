@@ -66,6 +66,7 @@ public:
 
     // Returns the currently active hotbar slot index (0-2 for now), or -1 if none.
     int get_active_slot() const;
+
 private:
     void handle_movement(float dt);
     void handle_attack();

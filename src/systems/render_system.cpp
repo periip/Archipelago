@@ -442,14 +442,6 @@ GLFWwindow* RenderSystem::get_window() {
     return window;
 }
 
-std::string RenderSystem::to_lower_case(const std::string& word) {
-    std::string result = word;
-
-    std::transform(result.begin(), result.end(), result.begin(), [](unsigned char c) { return std::tolower(c); });
-
-    return result;
-}
-
 Texture& RenderSystem::query_texture(const std::string& sprite_name) {
     if (textures.find(to_lower_case(sprite_name)) == textures.end()) {
         logger.error("Texture name '%s' cannot be found", sprite_name);

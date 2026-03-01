@@ -3,6 +3,7 @@
 
 #include "core/ecs/registry.hpp"
 #include "physics_system.hpp"
+#include "render/utilities.hpp"
 
 AABB PhysicsSystem::get_world_aabb(AABB aabb, const vec2& position) {
     aabb.top_left += position;
@@ -141,7 +142,9 @@ bool PhysicsSystem::collides(const AABB& a, const AABB& b) {
 
 bool PhysicsSystem::check_collisions(const Entity& entity, const Transform& transform) {
     AABB aabb = registry.aabbs.get(entity);
-    aabb = get_world_aabb(aabb, transform.position);
+    const mat4 model_matrix = to_model_matrix(transform);
+    const vec2 self_position = vec2(model_matrix[3]);
+    aabb = PhysicsSystem::get_world_aabb(aabb, self_position);
 
     if (registry.trigmeshes.has(entity)) {
         TriangleMesh& tm = registry.trigmeshes.get(entity);
@@ -159,8 +162,10 @@ bool PhysicsSystem::check_collisions(const Entity& entity, const Transform& tran
         }
 
         const Transform& trans_other = registry.transforms.get(other);
-        const AABB other_aabb = get_world_aabb(other_box, trans_other.position);
-        if (collides(aabb, other_aabb)) {
+        const mat4 other_model_matrix = to_model_matrix(trans_other);
+        const vec2 other_position = vec2(other_model_matrix[3]);
+        const AABB other_aabb = PhysicsSystem::get_world_aabb(other_box, other_position);
+        if (PhysicsSystem::collides(aabb, other_aabb)) {
             bool collided = false;
 
             if (registry.trigmeshes.has(entity) && registry.trigmeshes.has(other)) {
