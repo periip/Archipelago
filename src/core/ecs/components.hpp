@@ -236,9 +236,15 @@ struct Notification {
     float fade_duration;     // duration of notification fading
 
     // TODO(Jeanette): after Blake has linked the sprites with the tool items, need to change the following assume
-    Notification(std::string a_text) :
+    Notification(const std::string& a_text) :
         text(a_text),
         texture_name(a_text),  // assuming right now that item name same as texture name
+        display_duration(NOTIFICATION_OPAQUE_DURATION),
+        fade_duration(NOTIFICATION_FADE_DURATION) {}
+
+    Notification(const std::string& a_text, const std::string& a_texture_name) :
+        text(a_text),
+        texture_name(a_texture_name),
         display_duration(NOTIFICATION_OPAQUE_DURATION),
         fade_duration(NOTIFICATION_FADE_DURATION) {}
 };

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cassert>
 #include <filesystem>
 #include <string>
@@ -58,4 +59,21 @@ inline std::string music_path(const std::string& name) {
 
 inline std::string font_path(const std::string& name) {
     return std::string(PROJECT_SOURCE_DIR) + "assets/fonts/" + name;
+}
+
+inline std::string to_lower_case(const std::string& word) {
+    std::string result = word;
+
+    std::transform(result.begin(), result.end(), result.begin(), [](unsigned char c) { return std::tolower(c); });
+
+    return result;
+}
+
+inline std::string to_snake_case(const std::string& word) {
+    std::string result = word;
+
+    std::transform(result.begin(), result.end(), result.begin(),
+                   [](unsigned char c) { return c == ' ' ? '_' : std::tolower(c); });
+
+    return result;
 }
