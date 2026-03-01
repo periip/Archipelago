@@ -19,6 +19,7 @@ class Texture {
 
     ivec2 image_size;
     float aspect_ratio;
+    vec4 margin;
 
 public:
     Texture();
@@ -54,4 +55,8 @@ public:
     void set_aspect_ratio(float a_ratio);
 
     void set_aspect_ratio(ivec2 tex_size);
+
+    void set_margin(const vec4& margin);
+
+    vec4 get_margin() const;
 };
