@@ -146,7 +146,7 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
     Collider& e_col = registry.colliders.get(entity);
     AABB aabb = get_world_aabb(e_col.box, transform.position);
 
-    TriangleMesh& e_tm =
+    TriangleMesh e_tm =
         (e_col.mesh_bounds.find(col_type) != e_col.mesh_bounds.end()) ? e_col.mesh_bounds[col_type] : TriangleMesh{};
     const bool e_has_tm = (e_tm.trigs.size() > 0);
 
@@ -167,8 +167,8 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
 
         const Transform& trans_other = registry.transforms.get(other);
         const AABB other_aabb = PhysicsSystem::get_world_aabb(o_col.box, trans_other.position);
-        TriangleMesh& o_tm = (o_col.mesh_bounds.find(col_type) != o_col.mesh_bounds.end()) ? o_col.mesh_bounds[col_type]
-                                                                                           : TriangleMesh{};
+        TriangleMesh o_tm = (o_col.mesh_bounds.find(col_type) != o_col.mesh_bounds.end()) ? o_col.mesh_bounds[col_type]
+                                                                                          : TriangleMesh{};
         const bool o_has_tm = {o_tm.trigs.size() > 0};
 
         if (o_has_tm) {

@@ -31,8 +31,10 @@ void GlobalPlayer::initialize() {
     registry.debug_meshes.emplace(_entity);
 
     TriangleMesh player_tm = PhysicsSystem::get_instance()->get_new_coll_mesh("character_forward", sp.texture);
-
     TriangleMesh tm_walk = PhysicsSystem::get_instance()->get_new_coll_mesh("character_forward_nohead", sp.texture);
+
+    PhysicsSystem::update_mesh(player_tm, trans);
+    PhysicsSystem::update_mesh(tm_walk, trans);
 
     const AABB b = PhysicsSystem::generate_aabb_from_mesh(player_tm, trans.scale);
 

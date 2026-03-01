@@ -46,7 +46,7 @@ void CreatureSystem::spawn_system(float elapsed_ms) {
 
         const AABB b = {};
 
-        std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
+        const std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
 
         const Collider col = {b, mesh_bounds};
         registry.colliders.insert(entity, col);
