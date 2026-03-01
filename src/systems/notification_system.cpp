@@ -54,7 +54,7 @@ void NotificationSystem::draw_notifications() {
 
     const int height = renderer->get_window_height();
     const float notification_height = 50;
-    const float notification_width = 240;
+    // const float notification_width = 240; This should be dynamic with the number of text in the notification.
     const float initial_transparency = 0.7f;
     const float image_height = 50;
     const float image_width = 50;
@@ -69,6 +69,9 @@ void NotificationSystem::draw_notifications() {
         const float transparency =
             (notification.display_duration < 0 ? notification.fade_duration / NOTIFICATION_FADE_DURATION : 1) *
             initial_transparency;
+        // notification_width is dynamic
+        const ImVec2 text_size = ImGui::CalcTextSize(notification.text.c_str());
+        const float notification_width = image_width + text_size.x + 30.f;  // 30 = spacing + margin
         ImGui::SetNextWindowPos(ImVec2(0, static_cast<float>(height) - notification_height * static_cast<float>(index)),
                                 ImGuiCond_Always);
         ImGui::SetNextWindowSize(ImVec2(notification_width, static_cast<float>(notification_height)), ImGuiCond_Always);
@@ -88,7 +91,8 @@ void NotificationSystem::draw_notifications() {
         // Draw text
         reset_cursor_y();
         ImGui::PushStyleColor(ImGuiCol_Text, transparent_color);
-        const ImVec2 text_size = ImGui::CalcTextSize(notification.text.c_str());
+        // const ImVec2 text_size = ImGui::CalcTextSize(notification.text.c_str()); Moved up to calculate the
+        // notification width
         center_relative_vertical(notification_height, text_size.y);
         center_remaining_horizontal(text_size.x);
         ImGui::Text("%s", notification.text.c_str());

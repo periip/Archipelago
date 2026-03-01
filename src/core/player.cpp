@@ -7,6 +7,7 @@
 #include "logger.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
+#include "systems/notification_system.hpp"
 
 using glm::mat4;
 using glm::ortho;
@@ -181,6 +182,8 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
             }
             if (visited) {
                 available_recipe.emplace(item);
+                NotificationSystem::create_notification("New crafting recipe available: " +
+                                                        std::string(item_definitions[item].clean_name));
             }
         }
     }
@@ -202,7 +205,6 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
                 // Add this item to the players inventory
                 inventory_items[type] = amount;
                 inventory.used_stacks += 1;
-                return true;
             }
             if (item.is_equipable) {
                 // add this item to the player's hotbar
@@ -212,6 +214,7 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
                     equipable_slots.push_back(type);
                 }
             }
+            return true;
         }
     }
 

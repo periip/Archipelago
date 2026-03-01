@@ -140,8 +140,12 @@ void PlayerControlSystem::handle_interact() {
             if (distance < nearest_distance) {
                 // Check requisites
                 bool ok = true;
+                // for (auto req : requisites) {
+                //     ok &= g_player.inventory().items.count(req);
+                // }
+                const auto& slots = g_player.equipable_slots;
                 for (auto req : requisites) {
-                    ok &= g_player.inventory().items.count(req);
+                    ok &= (active_slot < static_cast<int>(slots.size()) && slots[active_slot] == req);
                 }
                 if (ok) {
                     nearest_distance = distance;
@@ -195,6 +199,24 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
     const bool pressed = action == GLFW_PRESS;
 
     switch (key) {
+        case GLFW_KEY_1:
+            if (pressed) {
+                active_slot = 0;
+            }
+            logger.debug("Active slot changed to 0");
+            break;
+        case GLFW_KEY_2:
+            if (pressed) {
+                active_slot = 1;
+            }
+            logger.debug("Active slot changed to 1");
+            break;
+        case GLFW_KEY_3:
+            if (pressed) {
+                active_slot = 2;
+            }
+            logger.debug("Active slot changed to 2");
+            break;
         case GLFW_KEY_W:
             forward = pressed;
             logger.debug("W key %s", pressed ? "pressed" : "released");

@@ -14,6 +14,7 @@
 #include "render/sprite_handler.hpp"
 #include "render/utilities.hpp"
 #include "systems/game_system.hpp"
+#include "systems/player_control_system.hpp"
 
 void NearestInteractableSystem::initialize(int a_priority) {
     GameSystem::initialize(a_priority);
@@ -28,9 +29,15 @@ void NearestInteractableSystem::step([[maybe_unused]] float dt) {
         if (registry.interactables.has(entity)) {
             const Interactable& interactable = registry.interactables.get(entity);
             bool ok = true;
+            const auto& slots = g_player.equipable_slots;
+            const int active_slot = PlayerControlSystem::get_instance()->get_active_slot();
             for (const auto& req : interactable.a_requisites) {
-                ok &= g_player.inventory().items.count(req);
+                ok &= (active_slot < static_cast<int>(slots.size()) && slots[active_slot] == req);
             }
+            // for (const auto& req : interactable.a_requisites) {
+            //     const auto& slots = g_player.equipable_slots;
+            //     ok &= g_player.inventory().items.count(req);
+            // }
             if (ok) {
                 const auto& item_transform = registry.transforms.get(entity);
                 const float curr_distance = glm::length2(item_transform.position - g_player.transform().position);
