@@ -29,6 +29,7 @@ void NearestInteractableSystem::step([[maybe_unused]] float dt) {
         if (registry.interactables.has(entity)) {
             const Interactable& interactable = registry.interactables.get(entity);
             bool ok = true;
+            // TODO(Jeanette): this is removed
             const auto& slots = g_player.equipable_slots;
             const int active_slot = PlayerControlSystem::get_instance()->get_active_slot();
             for (const auto& req : interactable.a_requisites) {

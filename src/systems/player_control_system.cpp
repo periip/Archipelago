@@ -146,6 +146,7 @@ void PlayerControlSystem::handle_interact() {
             if (distance < nearest_distance) {
                 // Check requisites
                 bool ok = true;
+                // TODO(Jeanette): this is moved from here to the new proximity system by Alex
                 // for (auto req : requisites) {
                 //     ok &= g_player.inventory().items.count(req);
                 // }
