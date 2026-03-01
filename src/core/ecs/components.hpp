@@ -25,7 +25,7 @@ struct Tile {
 
 enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING };
 
-enum class AnimationState { IDLE, WALK, EAT, ATTACK, HURT};
+enum class AnimationState { IDLE, WALK, EAT, ATTACK, HURT };
 
 enum class CreatureType;
 
