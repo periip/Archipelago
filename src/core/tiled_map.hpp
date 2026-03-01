@@ -5,6 +5,7 @@
 #include "core/logger.hpp"
 #include "core/singleton.hpp"
 #include "cute_tiled.h"
+#include "ecs/components.hpp"
 #include "render/common.hpp"
 #include "SDL.h"
 
@@ -29,6 +30,7 @@ class TiledMap : public Singleton<TiledMap> {
     friend class Singleton<TiledMap>;
     Logger logger;
     std::vector<TileInstance> tile_instances;
+    std::vector<std::vector<TileInstance>> tile_2d_map;
 
     // Stores all tilesets
     std::vector<Tileset> tilesets;

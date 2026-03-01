@@ -1,9 +1,12 @@
 // NOLINT(clang-analyzer-optin.portability.UnixAPI)
-#define CUTE_TILED_IMPLEMENTATION
-#include "tiled_map.hpp"
+#include <filesystem>
 
+#include "core/utilities.hpp"
+
+#define CUTE_TILED_IMPLEMENTATION
 #include "core/randomizer.hpp"
 #include "systems/render_system.hpp"
+#include "tiled_map.hpp"
 
 void TiledMap::initialize() {
     logger = Logger("TiledMap", LoggerCategory::Core);
@@ -20,8 +23,8 @@ void TiledMap::prepare_tile_instances() {
             continue;
         }
 
-        for (int i = 0; i < map->height; i++) {
-            for (int j = 0; j < map->width; j++) {
+        for (int i = 0; i < map->width; i++) {
+            for (int j = 0; j < map->height; j++) {
                 const int raw_id = temp_layer->data[i * map->width + j];
                 const int tile_id = raw_id & 0x1FFFFFFF;  // strip flip flags
 
@@ -44,9 +47,11 @@ void TiledMap::prepare_tile_instances() {
                 const ivec2 src = {(tile_id - tex_to_use->firstgid) % tileset_columns * map->tilewidth,
                                    (tile_id - tex_to_use->firstgid) / tileset_columns * map->tileheight};
 
-                tile_instances.push_back(TileInstance{tex_to_use->texture.get_id(), src,
-                                                      ivec2(map->tilewidth, map->tileheight),
-                                                      ivec2(j * map->tilewidth, i * map->tileheight)});
+                const auto& tile_instance =
+                    TileInstance{tex_to_use->texture.get_id(), src, ivec2(map->tilewidth, map->tileheight),
+                                 ivec2(j * map->tilewidth, i * map->tileheight)};
+                tile_instances.push_back(tile_instance);
+                tile_2d_map[i][j] = tile_instance;
             }
         }
 
@@ -79,14 +84,18 @@ void TiledMap::init_map() {
         return;
     }
 
+    tile_2d_map.resize(map->width, std::vector<TileInstance>(map->height));
+
     layer = map->layers;
 
     cute_tiled_tileset_t* ts = map->tilesets;
     while (ts) {
-        const std::string image_path(ts->image.ptr);
-        Image image(assets_path() + image_path, false);
-        const Texture tex(image, vec2(map->tilewidth, map->tileheight), GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE,
-                          GL_CLAMP_TO_EDGE, ivec2(0, 0));
+        const auto image_path = std::filesystem::path(assets_path() + std::string(ts->image.ptr));
+        auto extension_length = image_path.extension().string().size();
+        std::string query_key = trim_path_prefix(image_path, std::filesystem::path(texture_path("")));
+        query_key.erase(query_key.end() - static_cast<int64>(extension_length), query_key.end());
+
+        const auto& tex = RenderSystem::get_instance()->query_texture(query_key);
         tilesets.push_back(Tileset{tex, ts->firstgid, ts->tilecount, ts->imagewidth, ts->imageheight});
         ts = ts->next;
     }

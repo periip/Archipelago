@@ -35,6 +35,7 @@ void RenderSystem::gl_load_all_textures() {
             // Magic: remove x last characters (whatever extension that is)
             auto extension_length = entry.path().extension().string().size();
             texture_key.erase(texture_key.end() - static_cast<int64>(extension_length), texture_key.end());
+            logger.debug("Texture Key: " + texture_key);
 
             // Load the image
             auto image = Image(entry.path().string(), true);
@@ -81,7 +82,7 @@ void RenderSystem::gl_load_all_textures() {
                                                  sprite_atlas_object.image_size, sprite_atlas_object.position);
 
                         // Store the subtexture to our map
-                        textures[texture_key + "/" + sprite_atlas_object.name] = subtexture;
+                        textures[to_lower_case(texture_key + "/" + sprite_atlas_object.name)] = subtexture;
                         logger.debug("Successfully added sprite '%s' from %s with size %s", sprite_atlas_object.name,
                                      entry.path().string(), to_string(texture.get_size()));
                     }
@@ -101,7 +102,7 @@ void RenderSystem::gl_load_all_textures() {
                     const Texture subtexture(texture, frame_size, frame_size, vec2(0, image.get_height()),
                                              is_transposed);
 
-                    textures[texture_key] = subtexture;
+                    textures[to_lower_case(texture_key)] = subtexture;
                     logger.debug("Successfully loaded animated texture %s with size %s and frame size %s",
                                  entry.path().string(), to_string(subtexture.get_size()), to_string(frame_size));
                 } else {
@@ -109,7 +110,7 @@ void RenderSystem::gl_load_all_textures() {
                     // Calculate texture size from config
                     texture.set_size(image.get_size());
 
-                    textures[texture_key] = texture;  // Stores in map
+                    textures[to_lower_case(texture_key)] = texture;  // Stores in map
                     logger.debug("Successfully loaded texture %s with size %s", entry.path().string(),
                                  to_string(texture.get_size()));
                 }
@@ -119,9 +120,9 @@ void RenderSystem::gl_load_all_textures() {
                     Texture(image, image.get_size(), min_filter, mag_filter, wrap_s, wrap_t);  // Creates OpenGL texture
                 gl_has_errors();
 
-                textures[texture_key] = texture;  // Stores in map
-                logger.debug("Successfully loaded texture %s with size %s", entry.path().string(),
-                             to_string(texture.get_size()));
+                textures[to_lower_case(texture_key)] = texture;  // Stores in map
+                logger.debug("Successfully loaded texture %s with size %s and name %s", entry.path().string(),
+                             to_string(texture.get_size()), texture_key);
             }
         }
     }
