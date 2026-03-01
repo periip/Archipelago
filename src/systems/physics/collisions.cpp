@@ -142,7 +142,7 @@ bool PhysicsSystem::collides(const AABB& a, const AABB& b) {
 
 bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform) {
     AABB aabb = registry.aabbs.get(entity);
-    const mat4 model_matrix = to_model_matrix(transform, registry.sprites.get_const_optional(entity));
+    const mat4 model_matrix = to_model_matrix(transform);
     const vec2 self_position = vec2(model_matrix[3]);
     aabb = PhysicsSystem::get_world_aabb(aabb, self_position);
 
@@ -166,7 +166,7 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform) 
         }
 
         const Transform& trans_other = registry.transforms.get(other);
-        const mat4 other_model_matrix = to_model_matrix(trans_other, registry.sprites.get_const_optional(other));
+        const mat4 other_model_matrix = to_model_matrix(trans_other);
         const vec2 other_position = vec2(other_model_matrix[3]);
         const AABB other_aabb = PhysicsSystem::get_world_aabb(other_box, other_position);
         if (PhysicsSystem::collides(aabb, other_aabb)) {
