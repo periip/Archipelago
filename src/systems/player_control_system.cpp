@@ -52,9 +52,9 @@ void PlayerControlSystem::handle_movement(float dt) {
     vec2& velocity = motion.velocity;
 
     // Calculate the direction based on the 4 direction information
-    vec2 direction(static_cast<float>(right) + static_cast<float>(left) * -1.f,
-                   static_cast<float>(forward) + static_cast<float>(backward) * -1.f);
-    vec2 new_direction = normalize(direction);
+    const vec2 direction(static_cast<float>(right) + static_cast<float>(left) * -1.f,
+                         static_cast<float>(forward) + static_cast<float>(backward) * -1.f);
+    const vec2 new_direction = normalize(direction);
 
     // Player is moving
     if (right || left || forward || backward) {
