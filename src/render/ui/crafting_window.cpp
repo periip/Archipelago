@@ -106,8 +106,8 @@ void CraftingWindow::draw_recipe(const Recipe& recipe, int id) {
 
         const Texture& texture = RenderSystem::get_instance()->query_texture("icons/tool/wooden_axe");
 
-        ImGui::ImageButton("Test", static_cast<ImTextureID>(texture.get_id()), ImVec2(32, 32), ImVec2(0, 1),
-                           ImVec2(1, 0));
+        ImGui::ImageButton("Test", static_cast<ImTextureID>(texture.get_id()), ImVec2(32, 32), ImVec2(0.0, 1.0),
+                           ImVec2(1.0, 0.0));
         if (already_has && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
             ImGui::SetTooltip("You already have this item.");
         }
