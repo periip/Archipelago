@@ -19,8 +19,6 @@ void RenderSystem::gl_load_all_textures() {
     auto default_wrap_s = config.get_optional<int>("wrapS").value_or(GL_REPEAT);
     auto default_wrap_t = config.get_optional<int>("wrapT").value_or(GL_REPEAT);
 
-    auto pixel_size = [](float w, float h) { return vec2{min(w, 16.f), min(h, 16.f)}; };
-
     for (const auto& entry : std::filesystem::recursive_directory_iterator(texture_directory)) {
         if (std::filesystem::is_regular_file(entry)) {
             // Prevent loading any non-png files
@@ -47,9 +45,6 @@ void RenderSystem::gl_load_all_textures() {
             auto config_file = texture_path(texture_key + ".json");
 
             // Set size based on aspect ratio by default
-            auto size = get_world_size(vec2(-1.f), image_aspect_ratio);
-            // auto size = get_world_size(pixel_size(static_cast<float>(image.get_width()),
-            // static_cast<float>(image.get_height())), image_aspect_ratio);
             auto min_filter = default_min_filter;
             auto mag_filter = default_mag_filter;
             auto wrap_s = default_wrap_s;
@@ -82,8 +77,7 @@ void RenderSystem::gl_load_all_textures() {
                         // Create a subtexture from source texture which defines our own capture region of the texture
                         const float sub_image_aspect_ratio =
                             sprite_atlas_object.image_size.x / sprite_atlas_object.image_size.y;
-                        const Texture subtexture(texture,
-                                                 get_world_size(sprite_atlas_object.size, sub_image_aspect_ratio),
+                        const Texture subtexture(texture, sprite_atlas_object.image_size,
                                                  sprite_atlas_object.image_size, sprite_atlas_object.position);
 
                         // Store the subtexture to our map
@@ -96,32 +90,24 @@ void RenderSystem::gl_load_all_textures() {
                 } else if (is_animated) {
                     auto frame_size = sprite_config.get<ivec2>("imageSize");
                     auto is_transposed = sprite_config.get_optional<bool>("transposed").value_or(false);
+                    float frame_aspect_ratio = static_cast<float>(frame_size.x) / static_cast<float>(frame_size.y);
                     if (image.get_width() % frame_size.x != 0 || image.get_height() % frame_size.y != 0) {
                         logger.error("Image size of %s is not divisible by frame size, skipping", texture_key);
                         continue;
                     }
-                    auto sprite_size_x =
-                        sprite_config.get_optional<float>("size", "x").value_or(static_cast<float>(frame_size.x));
-                    auto sprite_size_y =
-                        sprite_config.get_optional<float>("size", "y").value_or(static_cast<float>(frame_size.y));
-                    size = pixel_size(sprite_size_x, sprite_size_y);
-                    const Texture subtexture(texture, size, frame_size, vec2(0, image.get_height()), is_transposed);
+                    // auto sprite_size_x = sprite_config.get_optional<float>("size", "x").value_or(-1.f);
+                    // auto sprite_size_y = sprite_config.get_optional<float>("size", "y").value_or(-1.f);
+                    // const vec2 size = get_world_size(vec2(sprite_size_x, sprite_size_y), frame_aspect_ratio);
+                    const Texture subtexture(texture, frame_size, frame_size, vec2(0, image.get_height()),
+                                             is_transposed);
 
                     textures[texture_key] = subtexture;
                     logger.debug("Successfully loaded animated texture %s with size %s and frame size %s",
-                                 entry.path().string(), to_string(texture.get_size()), to_string(frame_size));
+                                 entry.path().string(), to_string(subtexture.get_size()), to_string(frame_size));
                 } else {
                     // Process as custom single frame config
                     // Calculate texture size from config
-                    if (sprite_config.get_optional<bool>("useImageSize").value_or(false)) {
-                        size = {image.get_width(), image.get_height()};
-                    } else {
-                        auto sprite_size_x = sprite_config.get_optional<float>("size", "x").value_or(-1.f);
-                        auto sprite_size_y = sprite_config.get_optional<float>("size", "y").value_or(-1.f);
-                        // size = get_world_size(pixel_size(sprite_size_x, sprite_size_y), image_aspect_ratio);
-                        size = get_world_size(vec2(sprite_size_x, sprite_size_y), image_aspect_ratio);
-                    }
-                    texture.set_size(size);
+                    texture.set_size(image.get_size());
 
                     textures[texture_key] = texture;  // Stores in map
                     logger.debug("Successfully loaded texture %s with size %s", entry.path().string(),
@@ -129,7 +115,8 @@ void RenderSystem::gl_load_all_textures() {
                 }
             } else {
                 // Use default parameters
-                auto texture = Texture(image, size, min_filter, mag_filter, wrap_s, wrap_t);  // Creates OpenGL texture
+                auto texture =
+                    Texture(image, image.get_size(), min_filter, mag_filter, wrap_s, wrap_t);  // Creates OpenGL texture
                 gl_has_errors();
 
                 textures[texture_key] = texture;  // Stores in map
