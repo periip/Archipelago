@@ -108,6 +108,10 @@ std::string NotificationSystem::get_system_name() {
 }
 
 void NotificationSystem::create_notification(const std::string& text) {
+    create_notification(text, text);
+}
+
+void NotificationSystem::create_notification(const std::string& text, const std::string& texture_name) {
     auto notification_entity = Entity();
-    registry.notifications.emplace(notification_entity, text);
+    registry.notifications.emplace(notification_entity, text, texture_name);
 }
