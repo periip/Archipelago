@@ -36,6 +36,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // Depth test layers storing which layers perform depth test
     std::vector<int> depth_test_layers;
     std::vector<int> flat_view_layers;
+    std::vector<int> daynight_layers;
+    std::vector<int> distance_check_layers;
 
     // Geometry buffers
     std::vector<std::pair<GLuint, GLuint>> frame_buffers;  // FBO, texture
@@ -155,23 +157,45 @@ class RenderSystem : public GameSystem<RenderSystem> {
     void gl_create_layer_buffers();
     void gl_destroy_layer_buffers();
     void apply_pending_resize();
-
+    bool distance_check(const mat4& model_matrix);
     /**
-     * @brief Creates a texture from font buffer data
+     * @brief Render a sprite to screen
      *
-     * @param texture
-     * @param transform
+     * @param sprite
+     * @param model_matrix
      * @param view_matrix
      * @param projection_matrix
+     * @param color
+     * @param shape_only If true, only the silhouette will be rendered with color `color`
      */
-    void render_sprite(const Sprite& sprite, const Transform& transform, const mat4& view_matrix,
-                       const mat4& projection_matrix, const vec4& color = vec4(1.f));
-
+    void render_sprite(const Sprite& sprite, const mat4& model_matrix, const mat4& view_matrix,
+                       const mat4& projection_matrix, const vec4& color = vec4(1.f), const bool shape_only = false);
+    /**
+     * @brief Render outline of a sprite
+     *
+     * @param sprite
+     * @param model_matrix
+     * @param view_matrix
+     * @param projection_matrix
+     * @param outline
+     */
+    void render_outline(const Sprite& sprite, const mat4& model_matrix, const mat4& view_matrix,
+                        const mat4& projection_matrix, const Outline& outline);
     /**
      * @brief Render all textures to their corresponding layers (frame buffers)
      *
      */
     void render();
+    /**
+     * @brief Apply daynight post-processing effect to the layers.
+     *
+     */
+    void post_processing_daynight();
+    /**
+     * @brief Add outlines to sprites and render to outline layer.
+     *
+     */
+    void post_processing_outline();
     /**
      * @brief Handles all the post-processing logic
      *

@@ -11,10 +11,20 @@
     "x": 4.0
   },
   "depthTestLayers": [
-    2
+    "objects"
   ],
   "flatViewLayers": [
-    5
+    "ui"
+  ],
+  "daynightLayers": [
+    "background",
+    "groundObjects",
+    "objects"
+  ],
+  "distanceCheckLayers": [
+    "groundObjects",
+    "objects",
+    "objectsHud"
   ],
   "opengl": {
     "sprite": {
