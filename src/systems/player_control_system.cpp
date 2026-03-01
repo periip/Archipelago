@@ -146,9 +146,6 @@ void PlayerControlSystem::handle_interact() {
             if (distance < nearest_distance) {
                 // Check requisites
                 bool ok = true;
-                // for (auto req : requisites) {
-                //     ok &= g_player.inventory().items.count(req);
-                // }
                 const auto& slots = g_player.equipable_slots;
                 for (auto req : requisites) {
                     ok &= (active_slot < static_cast<int>(slots.size()) && slots[active_slot] == req);

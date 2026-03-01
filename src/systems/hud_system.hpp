@@ -1,19 +1,11 @@
 #pragma once
 
-#include <algorithm>
 #include <vector>
 
 #include "../core/ecs/item_definitions.hpp"
-#include "../core/ecs/registry.hpp"
 #include "../core/player.hpp"
 #include "../core/world_time.hpp"
-#include "../ext/imgui/imgui.h"
 #include "game_system.hpp"
-#include "player_control_system.hpp"
-#include "render/layers.hpp"
-#include "render/sprite_handler.hpp"
-#include "systems/render_system.hpp"
-#include "systems/time_system.hpp"
 
 class HUDSystem final : public GameSystem<HUDSystem> {
     // they need Sprite and Transform
@@ -36,7 +28,6 @@ class HUDSystem final : public GameSystem<HUDSystem> {
     void update_highlight(int active_slot);
 
     static std::string get_sprite_name(ItemType type);
-    static std::string tide_to_string(TideState tide);
 
 public:
     void initialize(int a_priority) override;

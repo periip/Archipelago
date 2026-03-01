@@ -1,5 +1,11 @@
 #include "hud_system.hpp"
 
+#include "../core/common.hpp"
+#include "core/ecs/registry.hpp"
+#include "player_control_system.hpp"
+#include "render_system.hpp"
+#include "time_system.hpp"
+
 // Hotbar layout constants
 static constexpr float SLOT_CENTER_X = 512.f;     // center slot x
 static constexpr float SLOT_SPACING = 80.f;       // px between slots
@@ -15,21 +21,18 @@ static constexpr float ITEM_Y =
     20.f;  // item sprite y offset from bottom anchor (need to change this number after Blake)
 
 void HUDSystem::initialize(int a_priority) {
-    GameSystem::initialize(a_priority);
     last_hp = GlobalPlayer::STARTING_HP;
     update_hearts(GlobalPlayer::STARTING_HP);
     update_slots();
-    logger.info("HUDSystem initialized");
+    GameSystem::initialize(a_priority);
 }
 
 void HUDSystem::step(float /*dt*/) {
     // --- Heart update ---
-    if (registry.healths.has(g_player.entity())) {
-        const int current_hp = registry.healths.get(g_player.entity()).hp;
-        if (current_hp != last_hp) {
-            update_hearts(current_hp);
-            last_hp = current_hp;
-        }
+    const int current_hp = g_player.health().hp;
+    if (current_hp != last_hp) {
+        update_hearts(current_hp);
+        last_hp = current_hp;
     }
 
     // --- Highlight update ---
@@ -152,7 +155,8 @@ void HUDSystem::update_slot_items() {
 }
 
 void HUDSystem::draw_time_hud() const {
-    const WorldTime& world = TimeSystem::get_instance()->world;
+    const auto& time_system = TimeSystem::get_instance();
+    const WorldTime& world = time_system->world;
 
     // Convert day_progress_ms (0.0 - 1.0) to HH:MM
     const float total_minutes = world.day_progress_ms * 24.f * 60.f;
@@ -162,14 +166,14 @@ void HUDSystem::draw_time_hud() const {
     // Format strings
     char time_str[16];
     snprintf(time_str, sizeof(time_str), "%02d:%02d", hours, minutes);
-    const std::string tide_str = tide_to_string(world.tide);
+    const std::string tide_str = time_system->tide_to_string();
     const std::string day_str = "Day " + std::to_string(world.day);
 
     // Position time window at top right of the screen
-    const float window_width = 160.f;
-    const float window_height = 90.f;
+    constexpr float window_width = 160.f;
+    constexpr float window_height = 90.f;
     const auto screen_width = static_cast<float>(RenderSystem::get_instance()->get_window_width());
-    const float padding = 10.f;
+    constexpr float padding = 10.f;
     ImGui::SetNextWindowPos(ImVec2(screen_width - window_width - padding, padding), ImGuiCond_Always);
     ImGui::SetNextWindowSize(ImVec2(window_width, window_height), ImGuiCond_Always);
     ImGui::SetNextWindowBgAlpha(0.6f);
@@ -183,24 +187,9 @@ void HUDSystem::draw_time_hud() const {
     ImGui::End();
 }
 
-std::string HUDSystem::tide_to_string(TideState tide) {
-    switch (tide) {
-        case TideState::LOW:
-            return "Low";
-        case TideState::INCREASING:
-            return "Rising";
-        case TideState::HIGH:
-            return "High";
-        case TideState::DECREASING:
-            return "Falling";
-        default:
-            return "Unknown";
-    }
-}
-
 // temporary helper for getting the dummy sprites of the tools
 // TODO(Jeanette) need to change this after Blake finishes his sprites hunt
-std::string HUDSystem::get_sprite_name(ItemType type) {
+std::string HUDSystem::get_sprite_name(const ItemType type) {
     switch (type) {
         case WOODEN_AXE:
             return "green_dead";

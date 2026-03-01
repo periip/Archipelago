@@ -54,6 +54,10 @@ AABB& GlobalPlayer::bounding_box() const {
     return registry.aabbs.get(_entity);
 }
 
+Health& GlobalPlayer::health() const {
+    return registry.healths.get(_entity);
+}
+
 mat4 GlobalPlayer::get_view_matrix() {
     // Get player position
     auto& self_transform = registry.transforms.get(_entity);
@@ -215,6 +219,7 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
                 inventory_items[type] = amount;
                 inventory.used_stacks += 1;
             }
+            // TODO(Peyton): Eventually we will have more equipables than slots so the system will need to support that
             if (item.is_equipable) {
                 // add this item to the player's hotbar
                 const bool already_in_slots =

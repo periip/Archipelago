@@ -34,7 +34,8 @@ void DamageSystem::step(float /*dt*/) {
                     hp - damage);
         hp -= damage;
 
-        if (hp <= GlobalPlayer::MIN_HP) {
+        // The entity has died, mark it for cleanup
+        if (hp <= 0) {
             to_remove.push_back(other);
         }
     });

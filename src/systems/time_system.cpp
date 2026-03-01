@@ -82,6 +82,21 @@ void TimeSystem::randomize_weather() {
     }
 }
 
+std::string TimeSystem::tide_to_string() const {
+    switch (world.tide) {
+        case TideState::LOW:
+            return "Low";
+        case TideState::INCREASING:
+            return "Rising";
+        case TideState::HIGH:
+            return "High";
+        case TideState::DECREASING:
+            return "Falling";
+        default:
+            return "Unknown";
+    }
+}
+
 float TimeSystem::get_time_percentage() {
     return world.time_ms / world.day_duration_ms;
 }
