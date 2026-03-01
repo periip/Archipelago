@@ -6,6 +6,7 @@
 
 #include "core/common.hpp"
 #include "core/ecs/components.hpp"
+#include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
 #include "core/player.hpp"
@@ -43,8 +44,8 @@ std::string PlayerControlSystem::get_system_name() {
 
 void PlayerControlSystem::step(float dt) {
     handle_movement(dt);
-    handle_attack();
     handle_interact();
+    attack_cooldown_ms -= dt;
 }
 
 void PlayerControlSystem::handle_movement(float dt) {
@@ -52,13 +53,18 @@ void PlayerControlSystem::handle_movement(float dt) {
     vec2& velocity = motion.velocity;
 
     // Calculate the direction based on the 4 direction information
-    vec2 direction(static_cast<float>(right) + static_cast<float>(left) * -1.f,
-                   static_cast<float>(forward) + static_cast<float>(backward) * -1.f);
-    direction = normalize(direction);
+    const vec2 direction(static_cast<float>(right) + static_cast<float>(left) * -1.f,
+                         static_cast<float>(forward) + static_cast<float>(backward) * -1.f);
+    const vec2 new_direction = normalize(direction);
+
+    // Player is moving
+    if (right || left || forward || backward) {
+        last_direction = new_direction;
+    }
 
     // Calculate max and step velocity based on the unit vector
-    const vec2 max_velocity = GlobalPlayer::MAX_VELOCITY * direction;
-    const vec2 step_velocity = MOTION_STEP_AMOUNT * direction;
+    const vec2 max_velocity = GlobalPlayer::MAX_VELOCITY * new_direction;
+    const vec2 step_velocity = MOTION_STEP_AMOUNT * new_direction;
 
     // Update velocity with clamping
     velocity.x = clamp(velocity.x + step_velocity.x, -max_velocity.x, max_velocity.x);
@@ -87,15 +93,16 @@ void PlayerControlSystem::handle_movement(float dt) {
         SpriteHandler::set_channel_of_sprite(sprite, walk_state_to_channel.at(walk_state));
     }
 
-    if (glm::length2(velocity) < 1e-6 && registry.animates.has(g_player.entity())) {
+    const float velocity_mag = length2(velocity);
+    if (velocity_mag < 1e-6 && registry.animates.has(g_player.entity())) {
         registry.animates.remove(g_player.entity());
         SpriteHandler::set_texture_of_sprite(sprite, "character/character_orange", -1, 0);
-    } else if (glm::length2(velocity) >= 1e-6 && !registry.animates.has(g_player.entity())) {
+    } else if (velocity_mag >= 1e-6 && !registry.animates.has(g_player.entity())) {
         SpriteHandler::set_texture_of_sprite(sprite, "character/character_orange_walking");
         registry.animates.emplace(g_player.entity(), FOOTSTEP_PERIOD_MS, true);
     }
 
-    if (walk_state != 0) {
+    if (walk_state != 0 && velocity_mag > 0.f) {
         handle_footstep(dt);
     }
 }
@@ -115,8 +122,22 @@ void PlayerControlSystem::handle_footstep(const float dt) {
 }
 
 void PlayerControlSystem::handle_attack() {
-    if (!attack) {
-        return;
+    // TODO(peyton) derive damage + can_attack from held weapon
+    constexpr float ATTACK_DISTANCE = 4.f;
+    if (attack_cooldown_ms <= 0.f) {
+        const vec2 attack_pos = g_player.transform().position + last_direction * ATTACK_DISTANCE;
+        const Entity attack;
+        registry.transforms.emplace(attack, attack_pos, 0.f, vec2(1.f));
+        registry.deadlys.insert(attack, {1, {}, {CreatureType::SLIME}, false});
+        // Only allow the projectile to live for one frame
+        registry.lifespans.insert(attack, {0.f});
+        registry.sprites.insert(attack, SpriteHandler::create_sprite("seashell", LayerType::EFFECTS));
+        auto& aabb = registry.aabbs.emplace(attack);
+        aabb.block_movement = false;
+        // Add a small velocity to the projectile so its physics simulated for collisions (hack)
+        registry.motions.emplace(attack, vec2(1e-2f, 0.f));
+
+        attack_cooldown_ms = 1000.f;
     }
 }
 
@@ -127,7 +148,7 @@ void PlayerControlSystem::handle_interact() {
 
     std::optional<Entity> nearest_entity;
     float nearest_distance = std::numeric_limits<float>::max();
-    registry.interactables.for_each([&](const Entity& entity, Interactable& interactable) {
+    registry.interactables.for_each([&](const Entity& entity, const Interactable& interactable) {
         if (!registry.nearbys.has(entity)) {
             return;
         }
@@ -218,16 +239,11 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
 }
 
 void PlayerControlSystem::on_click(const int button, const int action, int) {
-    if (action != GLFW_PRESS && action != GLFW_RELEASE) {
+    if (action != GLFW_PRESS) {
         return;
     }
-    const bool pressed = action == GLFW_PRESS;
 
     if (button == GLFW_MOUSE_BUTTON_LEFT) {
-        attack = pressed;
+        handle_attack();
     }
-}
-
-bool PlayerControlSystem::is_attacking() const {
-    return attack;
 }
