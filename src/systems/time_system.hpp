@@ -31,6 +31,8 @@ public:
      */
     float get_time_percentage();
 
+    std::string tide_to_string() const;
+
 private:
     void randomize_weather();
 };

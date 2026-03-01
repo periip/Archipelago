@@ -19,6 +19,7 @@ public:
     ComponentContainer<Creature> creatures;
     ComponentContainer<Deadly> deadlys;
     ComponentContainer<Health> healths;
+    ComponentContainer<Lifespan> lifespans;
     ComponentContainer<Interactable> interactables;
     ComponentContainer<vec3> colors;
     ComponentContainer<Transform> transforms;
@@ -48,6 +49,7 @@ public:
         registry_list.push_back(&creatures);
         registry_list.push_back(&deadlys);
         registry_list.push_back(&healths);
+        registry_list.push_back(&lifespans);
         registry_list.push_back(&interactables);
         registry_list.push_back(&colors);
         registry_list.push_back(&transforms);
@@ -92,7 +94,7 @@ public:
     }
 
     void remove_all_components_of(Entity e) {
-        // logger.info("Removing all components for entity %d...", e.id());
+        logger.debug("Removing all components for entity %d...", e.id());
         if (transforms.has(e)) {
             // Requires recursive cleaning
             std::stack<std::pair<Entity, Transform&>> stk;

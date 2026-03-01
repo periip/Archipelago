@@ -26,6 +26,8 @@ public:
     std::unordered_set<ItemType> has_seen;
     // a set that stores the player's available recipes (unique recipe)
     std::unordered_set<ItemType> available_recipe;
+    // this gets append when add_items() is successful
+    std::vector<ItemType> equipable_slots;
 
     /**
      * Getters for player components, these are not cached as they can change
@@ -35,6 +37,7 @@ public:
     Transform& transform() const;
     Motion& motion() const;
     Sprite& sprite() const;
+    Health& health() const;
     Inventory& inventory() const;
     AABB& bounding_box() const;
 
@@ -95,8 +98,6 @@ public:
     static constexpr int MAX_HP = 10;
     static constexpr int STARTING_HP = 2;
     static constexpr int NUM_HOTBAR_SLOTS = 3;
-    // this gets append when add_items() is successful
-    std::vector<ItemType> equipable_slots;
     static constexpr float MAX_VELOCITY = 20.f;
     // Cap Hor+ expansion (at ultra-wide) so you can't just keep increasing horizontal vision.
     static constexpr float MAX_CAMERA_ASPECT_RATIO = 32.f / 9.f;

@@ -1,6 +1,5 @@
 #pragma once
 #include <functional>
-#include <glm/matrix.hpp>
 #include <vector>
 
 #include "core/common.hpp"
@@ -45,6 +44,13 @@ struct Creature {
 // used for Entities that cause damage
 struct Deadly {
     int damage;
+    std::vector<ItemType> allowed_items;
+    std::vector<CreatureType> allowed_creatures;
+    bool damage_player;
+};
+
+struct Lifespan {
+    float ms;
 };
 
 // used for Entities that can die
@@ -133,6 +139,7 @@ struct AABB {
     vec2 top_right = {1.f, 1.f};
     vec2 bottom_left = {-1.f, -1.f};
     vec2 bottom_right = {1.f, -1.f};
+    bool block_movement = true;
 };
 
 struct MeshPoint {

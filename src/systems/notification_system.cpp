@@ -54,7 +54,7 @@ void NotificationSystem::draw_notifications() {
 
     const int height = renderer->get_window_height();
     const float notification_height = 50;
-    // const float notification_width = 240; This should be dynamic with the number of text in the notification.
+    const float notification_width_margin = 30.f;
     const float initial_transparency = 0.7f;
     const float image_height = 50;
     const float image_width = 50;
@@ -71,10 +71,10 @@ void NotificationSystem::draw_notifications() {
             initial_transparency;
         // notification_width is dynamic
         const ImVec2 text_size = ImGui::CalcTextSize(notification.text.c_str());
-        const float notification_width = image_width + text_size.x + 30.f;  // 30 = spacing + margin
+        const float notification_width = image_width + text_size.x + notification_width_margin;
         ImGui::SetNextWindowPos(ImVec2(0, static_cast<float>(height) - notification_height * static_cast<float>(index)),
                                 ImGuiCond_Always);
-        ImGui::SetNextWindowSize(ImVec2(notification_width, static_cast<float>(notification_height)), ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(notification_width, notification_height), ImGuiCond_Always);
         ImGui::SetNextWindowBgAlpha(transparency);
         ImGui::Begin(("Notification" + std::to_string(index)).c_str(), nullptr,
                      ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs);
@@ -83,16 +83,14 @@ void NotificationSystem::draw_notifications() {
         // Draw image
         const Texture& texture = renderer->query_texture("icons/" + to_snake_case(notification.texture_name));
         reset_cursor_y();
-        center_relative_vertical(notification_height, image_height * 0.8f);
-        ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(image_width * 0.8f, image_height * 0.8f),
-                     ImVec2(0, 1), ImVec2(1, 0), transparent_color, ImVec4(0, 0, 0, 0));
-        ImGui::SameLine();  // imgui returns to the same cursorY after sameline
+        center_relative_vertical(ImGui::GetContentRegionAvail().y, image_height);
+        ImGui::Image(texture.get_id(), ImVec2(image_width, image_height), ImVec2(0, 1), ImVec2(1, 0), transparent_color,
+                     ImVec4(0, 0, 0, 0));
+        ImGui::SameLine();
 
         // Draw text
         reset_cursor_y();
         ImGui::PushStyleColor(ImGuiCol_Text, transparent_color);
-        // const ImVec2 text_size = ImGui::CalcTextSize(notification.text.c_str()); Moved up to calculate the
-        // notification width
         center_relative_vertical(notification_height, text_size.y);
         center_remaining_horizontal(text_size.x);
         ImGui::Text("%s", notification.text.c_str());
