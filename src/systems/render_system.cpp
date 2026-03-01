@@ -188,9 +188,7 @@ void RenderSystem::render_outline(const Sprite& sprite, const Transform& transfo
     bind_texture(program, "sampleTexture", sprite.texture.get_id(), 0);
 
     // 5. Bind uniforms (specifically modelMatrix) to shader
-    auto model_matrix =
-        to_model_matrix(transform, std::make_optional<std::reference_wrapper<const Sprite>>(std::cref(sprite)));
-
+    const auto& model_matrix = to_model_matrix(transform);
     bind_uniform(program, "modelMatrix", model_matrix);
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
