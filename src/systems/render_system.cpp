@@ -321,7 +321,6 @@ void RenderSystem::render() {
         if (registry.colliders.has(entity)) {
             const Collider col = registry.colliders.get(entity);
             for (const auto& [type, mesh] : col.mesh_bounds) {
-                logger.info("position of point x at first trig at %f", mesh.trigs.at(0).points.at(0).world_pos.x);
                 render_debug_mesh(mesh, game_view_matrix, game_projection_matrix);
             }
         }
