@@ -139,7 +139,7 @@ void HUDSystem::update_slot_items() {
             continue;
         }
 
-        const float x = SLOT_CENTER_X + (i - 1) * SLOT_SPACING;
+        const float x = SLOT_CENTER_X + static_cast<float>(i - 1) * SLOT_SPACING;
         const vec2 position = vec2(x, ITEM_Y);
 
         auto entity = Entity();
@@ -168,7 +168,7 @@ void HUDSystem::draw_time_hud() const {
     // Position time window at top right of the screen
     const float window_width = 160.f;
     const float window_height = 90.f;
-    const float screen_width = static_cast<float>(RenderSystem::get_instance()->get_window_width());
+    const auto screen_width = static_cast<float>(RenderSystem::get_instance()->get_window_width());
     const float padding = 10.f;
     ImGui::SetNextWindowPos(ImVec2(screen_width - window_width - padding, padding), ImGuiCond_Always);
     ImGui::SetNextWindowSize(ImVec2(window_width, window_height), ImGuiCond_Always);
