@@ -192,12 +192,6 @@ void HUDSystem::update_slot_items() {
     // Rebuild item sprites for each occupied slot
     const auto& slots = g_player.equipable_slots;
     for (int i = 0; i < static_cast<int>(slots.size()); i++) {
-        const std::string sprite_name = get_sprite_name(slots[i]);
-        if (sprite_name.empty()) {
-            // No sprite mapped for this item yet, skip
-            continue;
-        }
-
         const float x = slot_center_x + (static_cast<float>(i) - center_offset) * SLOT_SPACING;
         const vec2 position = vec2(x, SLOT_MARGIN_Y + ITEM_Y_OFFSET);
 
@@ -244,19 +238,6 @@ void HUDSystem::draw_time_hud() const {
     ImGui::Text("Tide: %s", tide_str.c_str());
 
     ImGui::End();
-}
-
-// temporary helper for getting the dummy sprites of the tools
-// TODO(Jeanette) need to change this after Blake finishes his sprites hunt
-std::string HUDSystem::get_sprite_name(const ItemType type) {
-    switch (type) {
-        case WOODEN_AXE:
-            return "green_dead";
-        case SHELL_SWORD:
-            return "error";
-        default:
-            return "";
-    }
 }
 
 HUDSystem::~HUDSystem() {
