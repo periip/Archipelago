@@ -19,6 +19,7 @@
 #include "render/layers.hpp"
 #include "render/utilities.hpp"
 #include "render/vertices.hpp"
+#include "systems/physics/physics_system.hpp"
 #include "systems/time_system.hpp"
 
 // Cleans up GLFW when RenderSystem is destroyed
@@ -214,14 +215,15 @@ bool RenderSystem::distance_check(const mat4& model_matrix) {
     return distance_2 <= max_distance_2;
 }
 
-void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix) {
+void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix,
+                                     const vec4& color) {
     auto program = shaders.at("debug_mesh");
     glUseProgram(program);
 
     std::vector<vec2> vertices;
     for (const auto& triangle : mesh.trigs) {
         for (const auto& point : triangle.points) {
-            vertices.push_back(point.world_pos);
+            vertices.push_back(point);
         }
     }
 
@@ -237,10 +239,12 @@ void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_
     bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(vec2), 0);
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
+    bind_uniform(program, "debugColor", color);
 
     for (size_t i = 0; i < mesh.trigs.size(); ++i) {
         glDrawArrays(GL_LINE_LOOP, static_cast<int>(i) * 3, 3);
     }
+    // glDrawArrays(GL_LINE_LOOP, 0, static_cast<int>(vertices.size()));
 
     glDeleteBuffers(1, &debug_vbo);
     gl_has_errors();
@@ -337,9 +341,13 @@ void RenderSystem::render() {
 #ifdef ARCHI_DEBUG
     registry.debug_meshes.for_each([&](const Entity& entity, DebugMesh&) {
         if (registry.colliders.has(entity)) {
+            assert(registry.transforms.has(entity));
+            auto transform = registry.transforms.get(entity);
             const Collider col = registry.colliders.get(entity);
             for (const auto& [type, mesh] : col.mesh_bounds) {
-                render_debug_mesh(mesh, game_view_matrix, game_projection_matrix);
+                render_debug_mesh(PhysicsSystem::get_world_mesh(mesh, to_model_matrix(transform)), game_view_matrix,
+                                  game_projection_matrix,
+                                  type == CollisionType::MOVEMENT ? vec4(1, 0, 0, 1) : vec4(0, 0, 1, 0));
             }
         }
     });

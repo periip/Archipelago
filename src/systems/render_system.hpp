@@ -5,6 +5,7 @@
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/ecs/components.hpp"
+#include "glm/ext/vector_float4.hpp"
 #include "render/common.hpp"
 #include "render/font_renderer.hpp"
 #include "render/ui/user_interface.hpp"
@@ -184,7 +185,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
     /**
      * @brief Render debug meshes for entities with DebugMesh component
      */
-    void render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix);
+    void render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix,
+                           const vec4& color = vec4(1.f, 0.f, 0.f, 1.f));
 
     /**
      * @brief Render all textures to their corresponding layers (frame buffers)
