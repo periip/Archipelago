@@ -53,4 +53,6 @@ public:
     float get_aspect_ratio() const;
 
     void set_aspect_ratio(float a_ratio);
+
+    void set_aspect_ratio(ivec2 tex_size);
 };

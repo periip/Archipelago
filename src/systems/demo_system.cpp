@@ -58,8 +58,6 @@ void DemoSystem::spawn() {
         registry.trigmeshes.insert(tree, tree_mesh);
         // enable the line below to render mesh to screen
         // registry.debug_meshes.emplace(tree);
-
-        bool fasle = true;
     }
 
     // spawn 50 bushes

@@ -29,7 +29,7 @@ Texture::Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int 
     }
 
     set_img_loc(ivec2(0, 0));
-    set_aspect_ratio((float)(tex_size.y) / (float)(tex_size.x));
+    set_aspect_ratio(tex_size);
 }
 
 Texture::Texture(const Texture& texture, vec2 a_size, ivec2 a_tex_size, ivec2 pos, bool a_transposed) :
@@ -42,7 +42,7 @@ Texture::Texture(const Texture& texture, vec2 a_size, ivec2 a_tex_size, ivec2 po
     image_size(texture.get_img_size()),
     aspect_ratio() {
     set_img_loc(ivec2(0, 0));
-    set_aspect_ratio((float)(tex_size.y) / (float)(tex_size.x));
+    set_aspect_ratio(tex_size);
 }
 
 void Texture::set_id(GLuint nid) {
@@ -114,4 +114,8 @@ float Texture::get_aspect_ratio() const {
 
 void Texture::set_aspect_ratio(float a_ratio) {
     aspect_ratio = a_ratio;
+}
+
+void Texture::set_aspect_ratio(ivec2 tex_size) {
+    aspect_ratio = static_cast<float>(tex_size.y) / static_cast<float>(tex_size.x);
 }
