@@ -1,5 +1,6 @@
 #include "creature_ai.hpp"
 
+#include "core/map.hpp"
 #include "core/randomizer.hpp"
 
 CreatureAI::CreatureAI(const float _wander_cooldown_ms, const float _wander_radius) :
@@ -20,6 +21,8 @@ void CreatureAI::apply_movement(const AIContext& ctx) const {
     } else {
         set_idle(ctx);
     }
+
+    check_stuckness(ctx);
 }
 
 void CreatureAI::tick_wander(const AIContext& ctx) const {
@@ -37,7 +40,8 @@ void CreatureAI::tick_wander(const AIContext& ctx) const {
 
     const float angle = Randomizer::get_random_float(0.f, 2.f * M_PI);
     const float radius = Randomizer::get_random_float(1.f, wander_radius);
-    ctx.creature.target_position = ctx.transform.position + vec2{std::cos(angle), std::sin(angle)} * radius;
+    const vec2 candidate_position = ctx.transform.position + vec2(cos(angle), sin(angle)) * radius;
+    ctx.creature.target_position = Map::get_instance()->get_closest_valid_position(candidate_position);
 }
 
 void CreatureAI::begin_chase(const AIContext& ctx) const {
@@ -72,4 +76,23 @@ void CreatureAI::set_fleeing(const AIContext& ctx, const vec2 direction) const {
     ctx.creature.state = CreatureState::FLEEING;
     ctx.creature.ani_state = AnimationState::WALK;
     ctx.creature.target_position = ctx.transform.position + direction;
+}
+
+void CreatureAI::check_stuckness(const AIContext& ctx) const {
+    ctx.creature.stuck_timer -= ctx.elapsed_ms;
+
+    if (ctx.creature.stuck_timer > 0.f) {
+        return;
+    }
+    // If the creature has been stuck for too long, reset its target position to a random position and set it to
+    // idle
+    ctx.creature.stuck_timer = STUCK_TIME_LIMIT;
+    const float dist_moved_sq = distance2(ctx.transform.position, ctx.creature.last_position);
+    if (dist_moved_sq < STUCK_THRESHOLD) {
+        const float angle = Randomizer::get_random_float(0.f, 2.f * M_PI);
+        const vec2 candidate_position = ctx.transform.position + vec2(cos(angle), sin(angle)) * wander_radius;
+        ctx.creature.target_position = Map::get_instance()->get_closest_valid_position(candidate_position);
+        set_idle(ctx);
+    }
+    ctx.creature.last_position = ctx.transform.position;
 }

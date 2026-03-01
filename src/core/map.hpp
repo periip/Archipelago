@@ -27,6 +27,7 @@ public:
 
     // get a position for a creature to walk to
     vec2 get_random_valid_position();
+    vec2 get_closest_valid_position(vec2 position);
 
     std::vector<glm::ivec2>& get_all_tiles(TileType type);
 };

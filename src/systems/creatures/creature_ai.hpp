@@ -41,4 +41,5 @@ protected:
     void set_chasing(const AIContext& ctx) const;
     void set_attacking(const AIContext& ctx) const;
     void set_fleeing(const AIContext& ctx, vec2 direction) const;
+    void check_stuckness(const AIContext& ctx) const;
 };

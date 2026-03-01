@@ -22,3 +22,8 @@ constexpr float FLEE_FALLBACK_Y = 0.f;
 
 constexpr float HEALTHBAR_SCALE = 0.25f * 0.25f;
 constexpr float HEALTHBAR_OFFSET_Y = 0.5f;
+
+// Minimum distance to consider that a creature is stuck
+constexpr float STUCK_THRESHOLD = 0.1f;
+// Time limit in milliseconds to consider a creature stuck
+constexpr float STUCK_TIME_LIMIT = 500.f;

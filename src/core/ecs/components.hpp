@@ -9,6 +9,7 @@
 #include "item_definitions.hpp"
 #include "render/layers.hpp"
 #include "render/texture.hpp"
+#include "systems/creatures/creature_constants.hpp"
 #include "tween/easing_functions.hpp"
 
 using glm::vec2;
@@ -44,6 +45,9 @@ struct Creature {
     AnimationState last_ani_state = AnimationState::IDLE;
     bool is_aggro = false;
     bool is_triggered = false;
+
+    vec2 last_position = {0, 0};
+    float stuck_timer = STUCK_TIME_LIMIT;  // Timer to track how long the creature has been stuck
 };
 
 // used for Entities that cause damage

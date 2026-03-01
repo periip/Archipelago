@@ -93,3 +93,21 @@ vec2 Map::get_random_valid_position() {
     }
     return {width * 0.5f, height * 0.5f};
 }
+
+vec2 Map::get_closest_valid_position(vec2 position) {
+    if (is_walkable(vec2(1.f, 1.f), position)) {
+        return position;
+    }
+    constexpr int MAX_RADIUS = 5;
+    for (int radius = 1; radius <= MAX_RADIUS; radius++) {
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dy = -radius; dy <= radius; dy++) {
+                vec2 candidate_position = position + vec2(dx, dy);
+                if (is_walkable(vec2(1.f, 1.f), candidate_position)) {
+                    return candidate_position;
+                }
+            }
+        }
+    }
+    return position;
+}
