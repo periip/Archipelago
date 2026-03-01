@@ -3,6 +3,7 @@
 #include <array>
 
 #include "game_system.hpp"
+#include "glm/vec2.hpp"
 
 /**
  * System responsible for handling inputs that control the player.
@@ -21,13 +22,14 @@ class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     bool left = false;
     bool backward = false;
     bool right = false;
-    bool attack = false;
     bool interact = false;
     bool can_pickup = true;
     // Active hotbar slot index (0-2).
     int active_slot = 0;
     float footstep_timer_ms = FOOTSTEP_PERIOD_MS;
     bool last_footstep_right = false;
+    glm::vec2 last_direction{0.f, 1.f};
+    float attack_cooldown_ms = 0.f;
 
     ~PlayerControlSystem() override;
 
@@ -64,10 +66,6 @@ public:
 
     // Returns the currently active hotbar slot index (0-2 for now), or -1 if none.
     int get_active_slot() const;
-
-    // returns if player is attacking
-    bool is_attacking() const;
-
 private:
     void handle_movement(float dt);
     void handle_attack();

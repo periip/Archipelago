@@ -1,5 +1,7 @@
 #pragma once
 
+#include <functional>
+
 // Unique identifier for all entities
 class Entity {
     unsigned int m_id;
@@ -28,4 +30,17 @@ public:
     friend bool operator!(const Entity& e) {
         return e.id() <= 0;
     }
+
+    bool operator==(const Entity& entity) const {
+        return m_id == entity.id();
+    }
 };
+
+namespace std {
+template <>
+struct hash<Entity> {
+    std::size_t operator()(const Entity& entity) const noexcept {
+        return std::hash<unsigned int>{}(entity.id());
+    }
+};
+}  // namespace std
