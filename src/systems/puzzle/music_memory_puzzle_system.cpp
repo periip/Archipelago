@@ -60,11 +60,10 @@ Entity MusicMemoryPuzzleSystem::create_puzzle(const vec2& position) {
     for (int i = 0; i < MEMORY_LENGTH; i++) {
         auto block_entity = Entity();
         registry.music_memory_blocks.emplace(block_entity, i);
-        registry.transforms.emplace(block_entity, block_entity, controller_entity, block_positions[i], 0.f,
-                                    vec2(1.f, 1.f), transform);
+        registry.transforms.emplace(block_entity, block_entity, controller_entity, block_positions[i], 0.f, vec2(1.f),
+                                    transform);
         registry.sprites.insert(block_entity,
                                 SpriteHandler::create_sprite("structure2", LayerType::OBJECTS, Anchors::CENTER));
-        registry.tweens.insert(block_entity, {false, {Keyframe(0.f, Transform(), vec4(1.f, 0.f, 0.f, 1.f))}});
         registry.aabbs.emplace(block_entity);
         registry.proximities.insert(block_entity, {5.f});
         controller.children.push_back(block_entity);
@@ -139,16 +138,14 @@ void MusicMemoryPuzzleSystem::trigger_puzzle_block(const Entity& entity, const M
     auto& parent_transform = registry.transforms.get(entity);
 
     auto note_entity = Entity();
-    registry.transforms.emplace(note_entity, note_entity, entity, vec2(0.f, 0.f), 0.f, vec2(0.2f, 0.1f),
-                                parent_transform);
+    registry.transforms.emplace(note_entity, note_entity, entity, vec2(0.f, 4.f), 0.f, vec2(0.5), parent_transform);
     registry.sprites.insert(note_entity,
                             SpriteHandler::create_sprite("musical_note", LayerType::OBJECTS_HUD, Anchors::BOTTOM));
     // Add some tweening effect to the note
     registry.tweens.insert(
-        note_entity,
-        Tween(true, {Keyframe(0.f, vec2(0.f, 0.5f), 0.f, vec2(1.f), vec4(BLOCK_COLORS[block.id], 1.f)),
-                     Keyframe(750.f, vec2(0.f, 0.75f), 0.f, vec2(1.f), vec4(BLOCK_COLORS[block.id], 1.f)),
-                     Keyframe(100.f, vec2(0.f, 0.75f), 0.f, vec2(1.f), vec4(BLOCK_COLORS[block.id], 0.f))}));
+        note_entity, Tween(true, {Keyframe(0.f, vec2(0.f, 0.f), 0.f, vec2(1.f), vec4(BLOCK_COLORS[block.id], 1.f)),
+                                  Keyframe(750.f, vec2(0.f, 2.f), 0.f, vec2(1.f), vec4(BLOCK_COLORS[block.id], 1.f)),
+                                  Keyframe(100.f, vec2(0.f, 2.f), 0.f, vec2(1.f), vec4(BLOCK_COLORS[block.id], 0.f))}));
     // Add sound effect
     SoundEngine::get_instance()->play_sound(format("harpo/%d", block.id), 1.f);
 }
