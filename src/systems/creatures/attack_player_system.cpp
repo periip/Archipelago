@@ -8,8 +8,8 @@ void CreatureSystem::attack_player_system(float elapsed_ms) {
 
     registry.collisions.for_each([&](const Entity& e, const Collision& collision) {
         // Only care about collisions involving the player
-        bool player_is_a = (e == player_entity);
-        bool player_is_b = (collision.other == player_entity);
+        const bool player_is_a = (e == player_entity);
+        const bool player_is_b = (collision.other == player_entity);
         if (!player_is_a && !player_is_b) {
             return;
         }
