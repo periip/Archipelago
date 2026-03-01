@@ -44,6 +44,7 @@ std::string PlayerControlSystem::get_system_name() {
 void PlayerControlSystem::step(float dt) {
     handle_movement(dt);
     handle_interact();
+    attack_cooldown_ms -= dt;
 }
 
 void PlayerControlSystem::handle_movement(float dt) {
@@ -130,7 +131,8 @@ void PlayerControlSystem::handle_attack() {
         // Only allow the projectile to live for one frame
         registry.lifespans.insert(attack, {0.f});
         registry.sprites.insert(attack, SpriteHandler::create_sprite("seashell", LayerType::EFFECTS));
-        registry.aabbs.emplace(attack);
+        auto& aabb = registry.aabbs.emplace(attack);
+        aabb.block_movement = false;
         // Add a small velocity to the projectile so its physics simulated for collisions (hack)
         registry.motions.emplace(attack, vec2(1e-2f, 0.f));
 

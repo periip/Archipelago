@@ -139,6 +139,7 @@ struct AABB {
     vec2 top_right = {1.f, 1.f};
     vec2 bottom_left = {-1.f, -1.f};
     vec2 bottom_right = {1.f, -1.f};
+    bool block_movement = true;
 };
 
 struct MeshPoint {
