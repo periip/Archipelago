@@ -165,8 +165,8 @@ void DemoSystem::spawn() {
         const Sprite& sp = registry.sprites.insert(
             tree, SpriteHandler::create_sprite("pixel_16_woods/round_tree", LayerType::OBJECTS));
 
-        TriangleMesh tree_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", sp.texture);
-        AABB b = PhysicsSystem::generate_aabb_from_mesh(tree_mesh);
+        const TriangleMesh& tree_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", sp.texture);
+        const AABB& b = PhysicsSystem::generate_aabb_from_mesh(tree_mesh);
 
         // enable the line below to render mesh to screen
         registry.debug_meshes.emplace(tree);

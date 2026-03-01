@@ -16,10 +16,10 @@ AABB PhysicsSystem::get_world_aabb(AABB aabb, const mat4& model_matrix) {
 
     // We need to reorder the points so that top_left is actually the top left point, etc. This is because the AABB may
     // be rotated and the points may not be in the correct order.
-    float min_x = std::min({aabb.top_left.x, aabb.top_right.x, aabb.bottom_left.x, aabb.bottom_right.x});
-    float max_x = std::max({aabb.top_left.x, aabb.top_right.x, aabb.bottom_left.x, aabb.bottom_right.x});
-    float min_y = std::min({aabb.top_left.y, aabb.top_right.y, aabb.bottom_left.y, aabb.bottom_right.y});
-    float max_y = std::max({aabb.top_left.y, aabb.top_right.y, aabb.bottom_left.y, aabb.bottom_right.y});
+    const float min_x = std::min({aabb.top_left.x, aabb.top_right.x, aabb.bottom_left.x, aabb.bottom_right.x});
+    const float max_x = std::max({aabb.top_left.x, aabb.top_right.x, aabb.bottom_left.x, aabb.bottom_right.x});
+    const float min_y = std::min({aabb.top_left.y, aabb.top_right.y, aabb.bottom_left.y, aabb.bottom_right.y});
+    const float max_y = std::max({aabb.top_left.y, aabb.top_right.y, aabb.bottom_left.y, aabb.bottom_right.y});
 
     aabb.top_left = vec2(min_x, max_y);
     aabb.top_right = vec2(max_x, max_y);
@@ -72,7 +72,7 @@ bool PhysicsSystem::project_to_line(const std::vector<vec2>& points_a, const std
 bool PhysicsSystem::separate_axis_theorem_check(const std::vector<vec2>& points_a, const std::vector<vec2>& points_b) {
     for (int i = 0; i < points_a.size(); i++) {
         const vec2 p_current = points_a.at(i);
-        vec2 p_next = points_a.at((i + 1) % points_a.size());
+        const vec2 p_next = points_a.at((i + 1) % points_a.size());
 
         const vec2 norm = glm::normalize(vec2(p_next.y - p_current.y, p_current.x - p_next.x));
 
@@ -84,7 +84,7 @@ bool PhysicsSystem::separate_axis_theorem_check(const std::vector<vec2>& points_
 
     for (int i = 0; i < points_b.size(); i++) {
         const vec2 p_current = points_b.at(i);
-        vec2 p_next = points_b.at((i + 1) % points_b.size());
+        const vec2 p_next = points_b.at((i + 1) % points_b.size());
 
         const vec2 norm = glm::normalize(vec2(p_next.y - p_current.y, p_current.x - p_next.x));
 
