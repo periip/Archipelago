@@ -129,4 +129,6 @@ while IFS= read -r file; do
   fi
 done < "$tmpfile"
 
+echo "test"
+
 exit "$status"
