@@ -23,8 +23,8 @@ void TiledMap::prepare_tile_instances() {
             continue;
         }
 
-        for (int i = 0; i < map->width; i++) {
-            for (int j = 0; j < map->height; j++) {
+        for (int i = 0; i < map->height; i++) {
+            for (int j = 0; j < map->width; j++) {
                 const int raw_id = temp_layer->data[i * map->width + j];
                 const int tile_id = raw_id & 0x1FFFFFFF;  // strip flip flags
 
@@ -84,7 +84,7 @@ void TiledMap::init_map() {
         return;
     }
 
-    tile_2d_map.resize(map->width, std::vector<TileInstance>(map->height));
+    tile_2d_map.resize(map->height, std::vector<TileInstance>(map->width));
 
     layer = map->layers;
 
