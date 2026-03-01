@@ -74,7 +74,7 @@ bool PhysicsSystem::separate_axis_theorem_check(const std::vector<vec2>& points_
         const vec2 p_current = points_a.at(i);
         vec2 p_next = points_a.at((i + 1) % points_a.size());
 
-        const vec2 norm = glm::normalize(vec2(p_next.x - p_current.x, p_current.y - p_next.y));
+        const vec2 norm = glm::normalize(vec2(p_next.y - p_current.y, p_current.x - p_next.x));
 
         // Form the norm of the edge of triangle A
         if (!project_to_line(points_a, points_b, norm)) {
@@ -86,7 +86,7 @@ bool PhysicsSystem::separate_axis_theorem_check(const std::vector<vec2>& points_
         const vec2 p_current = points_b.at(i);
         vec2 p_next = points_b.at((i + 1) % points_b.size());
 
-        const vec2 norm = glm::normalize(vec2(p_next.x - p_current.x, p_current.y - p_next.y));
+        const vec2 norm = glm::normalize(vec2(p_next.y - p_current.y, p_current.x - p_next.x));
 
         if (!project_to_line(points_a, points_b, norm)) {
             return false;
