@@ -190,7 +190,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         std::make_unique<MimicAI>(),
         {
             {AnimationState::IDLE, creature_texture_path(CreatureBehavior::HOSTILE, "mimic/idle")},
-            {AnimationState::ATTACK, creature_texture_path(CreatureBehavior::HOSTILE, "mimic/attack")},
+            {AnimationState::ATTACK, creature_texture_path(CreatureBehavior::HOSTILE, "mimic/chew")},
         }};
 
     return c;
