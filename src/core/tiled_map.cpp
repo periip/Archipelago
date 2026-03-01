@@ -122,7 +122,7 @@ bool TiledMap::is_tile_collidable_at(ivec2 tile_coords) const {
     for (int i = (int)all_layer_data.size() - 1; i >= 0; i--) {
         const int gid = all_layer_data[i][idx] & 0x1FFFFFFF;
         if (gid != 0) {
-            tile_coords.x, tile_coords.y, gid, i, (int)(collidable_gids.count(gid) > 0));
+            tile_coords.x, tile_coords.y, gid, i, (int)(collidable_gids.count(gid) > 0);
             return collidable_gids.count(gid) > 0;
         }
     }
