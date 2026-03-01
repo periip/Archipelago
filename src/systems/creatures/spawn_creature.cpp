@@ -31,8 +31,8 @@ void CreatureSystem::spawn_system(float elapsed_ms) {
         const Triangle t_1 = {{top_center, left_center, right_center}};
         const Triangle t_2 = {{bottom_center, left_center, right_center}};
         const TriangleMesh tm = {{t_1, t_2}};
-        TriangleMesh& tree_tm = registry.trigmeshes.insert(entity, tm);
-        PhysicsSystem::get_instance()->update_mesh(tree_tm, transform);
+        TriangleMesh& creature_tm = registry.trigmeshes.insert(entity, tm);
+        PhysicsSystem::get_instance()->update_mesh(creature_tm, transform);
 
         // Minimalistic health bar
         auto health_bar_entity = Entity();
@@ -55,6 +55,14 @@ void CreatureSystem::spawn_system(float elapsed_ms) {
             entity, SpriteHandler::create_sprite("creatures/hostile/lightblue_slime/front", LayerType::OBJECTS));
         registry.animates.emplace(entity, 100, true);
         registry.aabbs.emplace(entity);
+
+        const AABB b = {};
+
+        std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
+        mesh_bounds[CollisionType::MOVEMENT] = creature_tm;
+
+        const Collider col = {b, mesh_bounds};
+        registry.colliders.insert(entity, col);
 
         // Creatures deal one damage on impact
         registry.deadlys.insert(entity, {1});
