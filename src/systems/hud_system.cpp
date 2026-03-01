@@ -1,5 +1,8 @@
 #include "hud_system.hpp"
 
+#include "core/ecs/item_definitions.hpp"
+#include "core/utilities.hpp"
+
 // Hotbar layout constants
 static constexpr float SLOT_CENTER_X = 512.f;     // center slot x
 static constexpr float SLOT_SPACING = 80.f;       // px between slots
@@ -133,17 +136,14 @@ void HUDSystem::update_slot_items() {
     // Rebuild item sprites for each occupied slot
     const auto& slots = g_player.equipable_slots;
     for (int i = 0; i < static_cast<int>(slots.size()); i++) {
-        const std::string sprite_name = get_sprite_name(slots[i]);
-        if (sprite_name.empty()) {
-            // No sprite mapped for this item yet, skip
-            continue;
-        }
-
         const float x = SLOT_CENTER_X + static_cast<float>(i - 1) * SLOT_SPACING;
         const vec2 position = vec2(x, ITEM_Y);
 
         auto entity = Entity();
-        registry.sprites.insert(entity, SpriteHandler::create_sprite(sprite_name, LayerType::UI, Anchors::BOTTOM));
+        registry.sprites.insert(
+            entity,
+            SpriteHandler::create_sprite("icons/" + to_snake_case(std::string(item_definitions[slots[i]].clean_name)),
+                                         LayerType::UI, Anchors::BOTTOM));
         registry.transforms.emplace(entity, position, 0.f, vec2(ITEM_SCALE));
         slot_item_entities.push_back(entity);
     }

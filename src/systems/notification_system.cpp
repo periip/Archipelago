@@ -81,11 +81,11 @@ void NotificationSystem::draw_notifications() {
         const ImVec4 transparent_color = ImVec4(1, 1, 1, transparency);
 
         // Draw image
-        const Texture& texture = renderer->query_texture(notification.texture_name);
+        const Texture& texture = renderer->query_texture("icons/" + to_snake_case(notification.texture_name));
         reset_cursor_y();
-        center_relative_vertical(ImGui::GetContentRegionAvail().y, image_height);
-        ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(image_width, image_height), ImVec2(0, 1),
-                     ImVec2(1, 0), transparent_color, ImVec4(0, 0, 0, 0));
+        center_relative_vertical(notification_height, image_height * 0.8f);
+        ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(image_width * 0.8f, image_height * 0.8f),
+                     ImVec2(0, 1), ImVec2(1, 0), transparent_color, ImVec4(0, 0, 0, 0));
         ImGui::SameLine();  // imgui returns to the same cursorY after sameline
 
         // Draw text
