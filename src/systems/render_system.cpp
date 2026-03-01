@@ -19,6 +19,7 @@
 #include "render/layers.hpp"
 #include "render/utilities.hpp"
 #include "render/vertices.hpp"
+#include "systems/physics/physics_system.hpp"
 #include "systems/time_system.hpp"
 
 // Cleans up GLFW when RenderSystem is destroyed
@@ -205,14 +206,24 @@ void RenderSystem::render_outline(const Sprite& sprite, const mat4& model_matrix
     gl_has_errors();
 }
 
-void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix) {
+bool RenderSystem::distance_check(const mat4& model_matrix) {
+    const vec2 player_position = g_player.transform().position;
+    const vec2 object_position = vec2(model_matrix[3]);
+    const float distance_2 = glm::length2(player_position - object_position);
+    // Should based on the fov of the player
+    const float max_distance_2 = 128.f * 128.f;
+    return distance_2 <= max_distance_2;
+}
+
+void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix,
+                                     const vec4& color) {
     auto program = shaders.at("debug_mesh");
     glUseProgram(program);
 
     std::vector<vec2> vertices;
     for (const auto& triangle : mesh.trigs) {
         for (const auto& point : triangle.points) {
-            vertices.push_back(point.world_pos);
+            vertices.push_back(point);
         }
     }
 
@@ -228,22 +239,15 @@ void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_
     bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(vec2), 0);
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
+    bind_uniform(program, "debugColor", color);
 
     for (size_t i = 0; i < mesh.trigs.size(); ++i) {
         glDrawArrays(GL_LINE_LOOP, static_cast<int>(i) * 3, 3);
     }
+    // glDrawArrays(GL_LINE_LOOP, 0, static_cast<int>(vertices.size()));
 
     glDeleteBuffers(1, &debug_vbo);
     gl_has_errors();
-}
-
-bool RenderSystem::distance_check(const mat4& model_matrix) {
-    const vec2 player_position = g_player.transform().position;
-    const vec2 object_position = vec2(model_matrix[3]);
-    const float distance_2 = glm::length2(player_position - object_position);
-    // Should based on the fov of the player
-    const float max_distance_2 = 128.f * 128.f;
-    return distance_2 <= max_distance_2;
 }
 
 // Render all layers
@@ -334,16 +338,21 @@ void RenderSystem::render() {
             }
         });
     }
-#ifdef ARCHI_DEBUG
-    registry.debug_meshes.for_each([&](const Entity& entity, DebugMesh&) {
-        if (registry.colliders.has(entity)) {
-            const Collider col = registry.colliders.get(entity);
-            for (const auto& [type, mesh] : col.mesh_bounds) {
-                render_debug_mesh(mesh, game_view_matrix, game_projection_matrix);
+
+    if (debug_render) {
+        registry.debug_meshes.for_each([&](const Entity& entity, DebugMesh&) {
+            if (registry.colliders.has(entity)) {
+                assert(registry.transforms.has(entity));
+                auto transform = registry.transforms.get(entity);
+                const Collider col = registry.colliders.get(entity);
+                for (const auto& [type, mesh] : col.mesh_bounds) {
+                    render_debug_mesh(PhysicsSystem::get_world_mesh(mesh, to_model_matrix(transform)), game_view_matrix,
+                                      game_projection_matrix,
+                                      type == CollisionType::MOVEMENT ? vec4(1, 0, 0, 1) : vec4(0, 0, 1, 0));
+                }
             }
-        }
-    });
-#endif
+        });
+    }
 }
 
 void RenderSystem::post_processing_daynight() {
@@ -608,4 +617,8 @@ vec2 RenderSystem::normalized_to_screen_position(const vec2& normalized_position
 
 vec2 RenderSystem::get_default_size() {
     return default_size;
+}
+
+void RenderSystem::toggle_debug_render() {
+    debug_render = !debug_render;
 }

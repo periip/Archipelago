@@ -149,17 +149,10 @@ struct AABB {
     bool block_movement = true;
 };
 
-struct MeshPoint {
-    vec2 local_pos;
-    vec2 world_pos;
-
-    MeshPoint(vec2 lp = vec2(0.f), vec2 wp = vec2(0.f)) : local_pos(lp), world_pos(wp) {}
-};
-
 struct Triangle {
-    std::array<MeshPoint, 3> points;
+    std::array<vec2, 3> points;
 
-    Triangle(std::array<MeshPoint, 3> p = {}) : points(p) {}
+    Triangle(std::array<vec2, 3> p = {}) : points(p) {}
 };
 
 struct TriangleMesh {

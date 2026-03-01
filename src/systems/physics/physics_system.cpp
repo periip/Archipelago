@@ -31,16 +31,16 @@ void PhysicsSystem::init_coll_meshes() {
 
 void PhysicsSystem::translate_local_points(TriangleMesh& tm, const vec2 translate) {
     for (Triangle& t : tm.trigs) {
-        for (MeshPoint& mp : t.points) {
-            mp.local_pos += translate;
+        for (vec2& mp : t.points) {
+            mp += translate;
         }
     }
 }
 
 void PhysicsSystem::scale_local_points(TriangleMesh& tm, const vec2 scale) {
     for (Triangle& t : tm.trigs) {
-        for (MeshPoint& mp : t.points) {
-            mp.local_pos = vec2(mp.local_pos.x * scale.x, mp.local_pos.y * scale.y);
+        for (vec2& mp : t.points) {
+            mp = vec2(mp.x * scale.x, mp.y * scale.y);
         }
     }
 }
@@ -55,62 +55,42 @@ TriangleMesh PhysicsSystem::get_new_coll_mesh(const std::string& mesh_name, cons
     return col_mesh;
 }
 
-AABB PhysicsSystem::generate_aabb_from_mesh(const TriangleMesh& tm, const vec2 scale) {
+AABB PhysicsSystem::generate_aabb_from_mesh(const TriangleMesh& tm) {
     float largest_y = -FLT_MAX;
     float largest_x = -FLT_MAX;
     float smallest_x = FLT_MAX;
     float smallest_y = FLT_MAX;
 
     for (const Triangle& t : tm.trigs) {
-        for (const MeshPoint& mp : t.points) {
-            if (mp.local_pos.y < smallest_y) {
-                smallest_y = mp.local_pos.y;
+        for (const vec2& mp : t.points) {
+            if (mp.y < smallest_y) {
+                smallest_y = mp.y;
             }
-            if (mp.local_pos.y > largest_y) {
-                largest_y = mp.local_pos.y;
+            if (mp.y > largest_y) {
+                largest_y = mp.y;
             }
-            if (mp.local_pos.x < smallest_x) {
-                smallest_x = mp.local_pos.x;
+            if (mp.x < smallest_x) {
+                smallest_x = mp.x;
             }
-            if (mp.local_pos.x > largest_x) {
-                largest_x = mp.local_pos.x;
+            if (mp.x > largest_x) {
+                largest_x = mp.x;
             }
         }
     }
 
-    const float sx_scaled = smallest_x * scale.x;
-    const float sy_scaled = smallest_y * scale.y;
-    const float lx_scaled = largest_x * scale.x;
-    const float ly_scaled = largest_y * scale.y;
+    const float sx_scaled = smallest_x;
+    const float sy_scaled = smallest_y;
+    const float lx_scaled = largest_x;
+    const float ly_scaled = largest_y;
 
     return {vec2(sx_scaled, ly_scaled), vec2(lx_scaled, ly_scaled), vec2(sx_scaled, sy_scaled),
             vec2(lx_scaled, sy_scaled)};
-}
-
-void PhysicsSystem::update_aabb_from_mesh(const TriangleMesh& tm, const vec2 scale, AABB& b) {
-    const AABB temp_b = generate_aabb_from_mesh(tm, scale);
-    b.top_left = temp_b.top_left;
-    b.top_right = temp_b.top_right;
-    b.bottom_left = temp_b.bottom_left;
-    b.bottom_right = temp_b.bottom_right;
 }
 
 void PhysicsSystem::initialize(const int a_priority) {
     init_coll_meshes();
     logger.info("Created %u meshes", collision_meshes.size());
     GameSystem::initialize(a_priority);
-}
-
-void PhysicsSystem::relocate_mesh_point(MeshPoint& mp, vec2 scale, vec2 origin) {
-    mp.world_pos = origin + vec2(mp.local_pos.x * scale.x, mp.local_pos.y * scale.y);
-}
-
-void PhysicsSystem::update_mesh(TriangleMesh& tm, const Transform& t) {
-    for (Triangle& trig : tm.trigs) {
-        for (MeshPoint& mp : trig.points) {
-            relocate_mesh_point(mp, t.scale, t.position);
-        }
-    }
 }
 
 void PhysicsSystem::step(const float dt) {

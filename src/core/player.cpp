@@ -33,13 +33,11 @@ void GlobalPlayer::initialize() {
     // enable the line below to render mesh to screen
     registry.debug_meshes.emplace(_entity);
 
-    TriangleMesh player_tm = PhysicsSystem::get_instance()->get_new_coll_mesh("character_forward", sp.texture);
-    TriangleMesh tm_walk = PhysicsSystem::get_instance()->get_new_coll_mesh("character_forward_nohead", sp.texture);
+    const TriangleMesh player_tm = PhysicsSystem::get_instance()->get_new_coll_mesh("character_forward", sp.texture);
+    const TriangleMesh tm_walk =
+        PhysicsSystem::get_instance()->get_new_coll_mesh("character_forward_nohead", sp.texture);
 
-    PhysicsSystem::update_mesh(player_tm, trans);
-    PhysicsSystem::update_mesh(tm_walk, trans);
-
-    const AABB b = PhysicsSystem::generate_aabb_from_mesh(player_tm, trans.scale);
+    const AABB b = PhysicsSystem::generate_aabb_from_mesh(player_tm);
 
     std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
     mesh_bounds[CollisionType::MOVEMENT] = tm_walk;

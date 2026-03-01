@@ -1,16 +1,40 @@
 #include <algorithm>
+#include <cfloat>
 #include <set>
+#include <vector>
 
+#include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "physics_system.hpp"
 #include "render/utilities.hpp"
 
-AABB PhysicsSystem::get_world_aabb(AABB aabb, const vec2& position) {
-    aabb.top_left += position;
-    aabb.top_right += position;
-    aabb.bottom_left += position;
-    aabb.bottom_right += position;
+AABB PhysicsSystem::get_world_aabb(AABB aabb, const mat4& model_matrix) {
+    aabb.top_left = vec2(model_matrix * vec4(aabb.top_left, 0.f, 1.f));
+    aabb.top_right = vec2(model_matrix * vec4(aabb.top_right, 0.f, 1.f));
+    aabb.bottom_left = vec2(model_matrix * vec4(aabb.bottom_left, 0.f, 1.f));
+    aabb.bottom_right = vec2(model_matrix * vec4(aabb.bottom_right, 0.f, 1.f));
+
+    // We need to reorder the points so that top_left is actually the top left point, etc. This is because the AABB may
+    // be rotated and the points may not be in the correct order.
+    const float min_x = std::min({aabb.top_left.x, aabb.top_right.x, aabb.bottom_left.x, aabb.bottom_right.x});
+    const float max_x = std::max({aabb.top_left.x, aabb.top_right.x, aabb.bottom_left.x, aabb.bottom_right.x});
+    const float min_y = std::min({aabb.top_left.y, aabb.top_right.y, aabb.bottom_left.y, aabb.bottom_right.y});
+    const float max_y = std::max({aabb.top_left.y, aabb.top_right.y, aabb.bottom_left.y, aabb.bottom_right.y});
+
+    aabb.top_left = vec2(min_x, max_y);
+    aabb.top_right = vec2(max_x, max_y);
+    aabb.bottom_left = vec2(min_x, min_y);
+    aabb.bottom_right = vec2(max_x, min_y);
     return aabb;
+}
+
+TriangleMesh PhysicsSystem::get_world_mesh(TriangleMesh tm, const mat4& model_matrix) {
+    for (Triangle& t : tm.trigs) {
+        for (vec2& mp : t.points) {
+            mp = vec2(model_matrix * vec4(mp, 0.f, 1.f));
+        }
+    }
+    return tm;
 }
 
 // inspired by https://stackoverflow.com/questions/4375876/separating-axis-theorem-is-driving-me-nuts
@@ -45,19 +69,14 @@ bool PhysicsSystem::project_to_line(const std::vector<vec2>& points_a, const std
     return (smallest_a <= largest_b && smallest_b <= largest_a);
 }
 
-bool PhysicsSystem::separate_axis_theorem_check(std::vector<vec2> points_a, std::vector<vec2> points_b) {
+bool PhysicsSystem::separate_axis_theorem_check(const std::vector<vec2>& points_a, const std::vector<vec2>& points_b) {
     for (int i = 0; i < points_a.size(); i++) {
         const vec2 p_current = points_a.at(i);
-        vec2 p_next = points_a.at(i);
+        const vec2 p_next = points_a.at((i + 1) % points_a.size());
 
-        if (i == points_a.size() - 1) {
-            p_next = points_a.at(0);
-        } else {
-            p_next = points_a.at(i + 1);
-        }
+        const vec2 norm = glm::normalize(vec2(p_next.y - p_current.y, p_current.x - p_next.x));
 
-        const vec2 norm = glm::normalize(vec2(p_next.x - p_current.x, p_current.y - p_next.y));
-
+        // Form the norm of the edge of triangle A
         if (!project_to_line(points_a, points_b, norm)) {
             return false;
         }
@@ -65,15 +84,9 @@ bool PhysicsSystem::separate_axis_theorem_check(std::vector<vec2> points_a, std:
 
     for (int i = 0; i < points_b.size(); i++) {
         const vec2 p_current = points_b.at(i);
-        vec2 p_next = points_b.at(i);
+        const vec2 p_next = points_b.at((i + 1) % points_b.size());
 
-        if (i == points_b.size() - 1) {
-            p_next = points_b.at(0);
-        } else {
-            p_next = points_b.at(i + 1);
-        }
-
-        const vec2 norm = glm::normalize(vec2(p_next.x - p_current.x, p_current.y - p_next.y));
+        const vec2 norm = glm::normalize(vec2(p_next.y - p_current.y, p_current.x - p_next.x));
 
         if (!project_to_line(points_a, points_b, norm)) {
             return false;
@@ -87,8 +100,7 @@ bool PhysicsSystem::check_collisions_trig(TriangleMesh& t, AABB& b) {
     const std::vector<vec2> points_b = {b.top_left, b.top_right, b.bottom_right, b.bottom_left};
 
     for (Triangle& trig : t.trigs) {
-        const std::vector<vec2> points_a = {trig.points.at(0).world_pos, trig.points.at(1).world_pos,
-                                            trig.points.at(2).world_pos};
+        const std::vector<vec2> points_a = {trig.points.at(0), trig.points.at(1), trig.points.at(2)};
         if (separate_axis_theorem_check(points_a, points_b) == true) {
             return true;
         }
@@ -98,24 +110,12 @@ bool PhysicsSystem::check_collisions_trig(TriangleMesh& t, AABB& b) {
 }
 
 bool PhysicsSystem::check_collisions_trig(TriangleMesh& t_1, TriangleMesh& t_2) {
-    std::vector<std::vector<vec2>> mesh_points_a = {};
-    std::vector<std::vector<vec2>> mesh_points_b = {};
-
-    for (Triangle& trig_a : t_1.trigs) {
-        const std::vector<vec2> points_a = {trig_a.points.at(0).world_pos, trig_a.points.at(1).world_pos,
-                                            trig_a.points.at(2).world_pos};
-        mesh_points_a.push_back(points_a);
-    }
-
-    for (Triangle& trig_b : t_2.trigs) {
-        const std::vector<vec2> points_b = {trig_b.points.at(0).world_pos, trig_b.points.at(1).world_pos,
-                                            trig_b.points.at(2).world_pos};
-        mesh_points_b.push_back(points_b);
-    }
-
-    for (const std::vector<vec2>& trigpoints_a : mesh_points_a) {
-        for (const std::vector<vec2>& trigpoints_b : mesh_points_b) {
-            if (separate_axis_theorem_check(trigpoints_a, trigpoints_b) == true) {
+    for (const auto triangle_a : t_1.trigs) {
+        const std::vector<vec2> points_a = {triangle_a.points.at(0), triangle_a.points.at(1), triangle_a.points.at(2)};
+        for (const auto triangle_b : t_2.trigs) {
+            const std::vector<vec2> points_b = {triangle_b.points.at(0), triangle_b.points.at(1),
+                                                triangle_b.points.at(2)};
+            if (separate_axis_theorem_check(points_a, points_b) == true) {
                 return true;
             }
         }
@@ -140,20 +140,18 @@ bool PhysicsSystem::collides(const AABB& a, const AABB& b) {
     return overlap_x && overlap_y;
 }
 
-bool PhysicsSystem::check_collisions(const Entity& entity, const Transform& transform, CollisionType col_type) {
-    // AABB aabb = registry.aabbs.get(entity);
-    // aabb = get_world_aabb(aabb, transform.position);
+bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, CollisionType col_type) {
+    const mat4& model_matrix = to_model_matrix(transform);
 
     Collider& e_col = registry.colliders.get(entity);
-    AABB aabb = get_world_aabb(e_col.box, transform.position);
+    AABB aabb = get_world_aabb(e_col.box, model_matrix);
 
     TriangleMesh e_tm =
         (e_col.mesh_bounds.find(col_type) != e_col.mesh_bounds.end()) ? e_col.mesh_bounds[col_type] : TriangleMesh{};
     const bool e_has_tm = (e_tm.trigs.size() > 0);
 
     if (e_has_tm) {
-        update_mesh(e_tm, transform);
-        e_col.mesh_bounds[col_type] = e_tm;
+        e_tm = get_world_mesh(e_tm, model_matrix);
     }
 
     bool did_collide = false;
@@ -167,19 +165,18 @@ bool PhysicsSystem::check_collisions(const Entity& entity, const Transform& tran
         }
 
         const Transform& trans_other = registry.transforms.get(other);
-        const AABB other_aabb = PhysicsSystem::get_world_aabb(o_col.box, trans_other.position);
+        const mat4& model_matrix_other = to_model_matrix(trans_other);
+        const AABB other_aabb = PhysicsSystem::get_world_aabb(o_col.box, model_matrix_other);
         TriangleMesh o_tm = (o_col.mesh_bounds.find(col_type) != o_col.mesh_bounds.end()) ? o_col.mesh_bounds[col_type]
                                                                                           : TriangleMesh{};
-        const bool o_has_tm = {o_tm.trigs.size() > 0};
+        const bool o_has_tm = o_tm.trigs.size() > 0;
 
         if (o_has_tm) {
-            update_mesh(o_tm, trans_other);
-            o_col.mesh_bounds[col_type] = o_tm;
+            o_tm = get_world_mesh(o_tm, model_matrix_other);
         }
 
         if (PhysicsSystem::collides(aabb, other_aabb)) {
             bool collided = false;
-
             if (e_has_tm && o_has_tm) {
                 collided = check_collisions_trig(e_tm, o_tm);
             } else if (e_has_tm || o_has_tm) {

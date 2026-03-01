@@ -7,11 +7,13 @@
 #include "core/map.hpp"
 #include "core/player.hpp"
 #include "core/randomizer.hpp"
+#include "GLFW/glfw3.h"
 #include "puzzle/music_memory_puzzle_system.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/utilities.hpp"
 #include "systems/physics/physics_system.hpp"
+#include "systems/render_system.hpp"
 #include "tween/keyframes.hpp"
 
 void DemoSystem::initialize(const int a_priority) {
@@ -94,6 +96,9 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
             }
             handle_key(map_entity, map_opened, true);
             break;
+        case GLFW_KEY_F3:
+            RenderSystem::get_instance()->toggle_debug_render();
+            break;
         default:
             break;
     }
@@ -161,13 +166,11 @@ void DemoSystem::spawn() {
         const Sprite& sp = registry.sprites.insert(
             tree, SpriteHandler::create_sprite("pixel_16_woods/round_tree", LayerType::OBJECTS));
 
-        TriangleMesh tree_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", sp.texture);
-        AABB b = {};
-        PhysicsSystem::update_mesh(tree_mesh, tree_t);
-        PhysicsSystem::update_aabb_from_mesh(tree_mesh, tree_t.scale, b);
+        const TriangleMesh& tree_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", sp.texture);
+        const AABB& b = PhysicsSystem::generate_aabb_from_mesh(tree_mesh);
 
         // enable the line below to render mesh to screen
-        // registry.debug_meshes.emplace(tree);
+        registry.debug_meshes.emplace(tree);
 
         std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
         mesh_bounds[CollisionType::MOVEMENT] = tree_mesh;
