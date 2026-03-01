@@ -7,6 +7,7 @@
 #include "logger.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
+#include "systems/notification_system.hpp"
 
 using glm::mat4;
 using glm::ortho;
@@ -26,8 +27,8 @@ void GlobalPlayer::initialize() {
     registry.sprites.insert(_entity, SpriteHandler::create_sprite("character/character_orange", LayerType::OBJECTS));
     // Player has default bounding box
     registry.aabbs.emplace(_entity);
-    // Player has 5 hit-points
-    registry.healths.insert(_entity, {5});
+    // When the game starts, the player only has 2 hp, 1 heart
+    registry.healths.insert(_entity, {GlobalPlayer::STARTING_HP});
 
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");
@@ -51,6 +52,10 @@ Sprite& GlobalPlayer::sprite() const {
 
 AABB& GlobalPlayer::bounding_box() const {
     return registry.aabbs.get(_entity);
+}
+
+Health& GlobalPlayer::health() const {
+    return registry.healths.get(_entity);
 }
 
 mat4 GlobalPlayer::get_view_matrix() {
@@ -190,6 +195,8 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
             }
             if (visited) {
                 available_recipe.emplace(item);
+                NotificationSystem::create_notification("New crafting recipe available: " +
+                                                        std::string(item_definitions[item].clean_name));
             }
         }
     }
@@ -211,8 +218,17 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
                 // Add this item to the players inventory
                 inventory_items[type] = amount;
                 inventory.used_stacks += 1;
-                return true;
             }
+            // TODO(Peyton): Eventually we will have more equipables than slots so the system will need to support that
+            if (item.is_equipable) {
+                // add this item to the player's hotbar
+                const bool already_in_slots =
+                    std::find(equipable_slots.begin(), equipable_slots.end(), type) != equipable_slots.end();
+                if (!already_in_slots && static_cast<int>(equipable_slots.size()) < NUM_HOTBAR_SLOTS) {
+                    equipable_slots.push_back(type);
+                }
+            }
+            return true;
         }
     }
 

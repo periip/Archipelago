@@ -15,6 +15,8 @@ enum ItemType {
     SEASHELL,
     WOODEN_AXE,
     SHELL_SWORD,
+    BONE_SWORD,
+    SLEEPING_BAG,
     RABBIT_FOOT,
     RABBIT_MEAT,
     WINGS,
@@ -111,6 +113,24 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         true,
         "A sword crafted from sharpened shells.",
         {{LOG, 2}, {SEASHELL, 1}},
+        1
+    };
+
+    items[BONE_SWORD] = ItemDefinition {
+        "Bone Sword",
+        false,
+        true,
+        "A sword crafted from sharpened bones.",
+        {{BONES, 2}, {SHELL_SWORD, 1}},
+        1
+    };
+
+    items[SLEEPING_BAG] = ItemDefinition {
+        "Sleeping bag",
+        true,
+        false,
+        "A sleeping bag that let you pass time.",
+        {{FEATHERS, 10}, {PELT, 2}},
         1
     };
 
