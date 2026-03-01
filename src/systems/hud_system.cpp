@@ -202,7 +202,10 @@ void HUDSystem::update_slot_items() {
         const vec2 position = vec2(x, SLOT_MARGIN_Y + ITEM_Y_OFFSET);
 
         auto entity = Entity();
-        registry.sprites.insert(entity, SpriteHandler::create_sprite(sprite_name, LayerType::UI, Anchors::BOTTOM));
+        registry.sprites.insert(
+            entity,
+            SpriteHandler::create_sprite("icons/" + to_snake_case(std::string(item_definitions[slots[i]].clean_name)),
+                                         LayerType::UI, Anchors::BOTTOM));
         registry.transforms.emplace(entity, position, 0.f, vec2(ITEM_SCALE));
         slot_item_entities.push_back(entity);
     }

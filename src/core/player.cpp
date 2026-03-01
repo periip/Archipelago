@@ -3,11 +3,13 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/mat4x4.hpp>
 
+#include "ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
 #include "logger.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/notification_system.hpp"
+#include "utilities.hpp"
 
 using glm::mat4;
 using glm::ortho;
@@ -195,8 +197,9 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
             }
             if (visited) {
                 available_recipe.emplace(item);
-                NotificationSystem::create_notification("New crafting recipe available: " +
-                                                        std::string(item_definitions[item].clean_name));
+                NotificationSystem::create_notification(
+                    "New crafting recipe available: " + std::string(item_definitions[item].clean_name),
+                    to_snake_case(std::string(item_definitions[item].clean_name)));
             }
         }
     }
