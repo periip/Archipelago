@@ -25,7 +25,7 @@ bool loadFromObjFile(std::string obj_path, TriangleMesh& tm) {
         return false;
     }
 
-    std::vector<MeshPoint> points = {};
+    std::vector<vec2> points = {};
     std::vector<uint16_t> indices = {};
 
     while (1) {
@@ -37,11 +37,11 @@ bool loadFromObjFile(std::string obj_path, TriangleMesh& tm) {
         }
 
         if (strcmp(lineHeader, "v") == 0) {
-            MeshPoint mp = {};
+            vec2 mp = {};
             float unused_pos;
             vec3 unused_vector;
-            int matches = fscanf(file, "%f %f %f %f %f %f\n", &mp.local_pos.x, &unused_pos, &mp.local_pos.y,
-                                 &unused_vector.x, &unused_vector.y, &unused_vector.z);
+            int matches = fscanf(file, "%f %f %f %f %f %f\n", &mp.x, &unused_pos, &mp.y, &unused_vector.x,
+                                 &unused_vector.y, &unused_vector.z);
             points.push_back(mp);
         } else if (strcmp(lineHeader, "f") == 0) {
             unsigned int vertexIndex[3], normalIndex[3], uvIndex[3];

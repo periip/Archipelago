@@ -137,17 +137,10 @@ struct AABB {
     vec2 bottom_right = {1.f, -1.f};
 };
 
-struct MeshPoint {
-    vec2 local_pos;
-    vec2 world_pos;
-
-    MeshPoint(vec2 lp = vec2(0.f), vec2 wp = vec2(0.f)) : local_pos(lp), world_pos(wp) {}
-};
-
 struct Triangle {
-    std::array<MeshPoint, 3> points;
+    std::array<vec2, 3> points;
 
-    Triangle(std::array<MeshPoint, 3> p = {}) : points(p) {}
+    Triangle(std::array<vec2, 3> p = {}) : points(p) {}
 };
 
 struct TriangleMesh {
@@ -220,8 +213,8 @@ struct Tween {
 
 struct Sprite {
     LayerType layer;
-    int channel;       // different animation track
-    int frame;         // frame in the animation
+    int channel;  // different animation track
+    int frame;    // frame in the animation
 
     glm::vec2 anchor;  // where the texture is anchored to the position of the entity
     Texture texture;
