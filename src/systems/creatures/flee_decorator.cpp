@@ -17,11 +17,7 @@ void FleeDecorator::update(AIContext& ctx) {
         creature.ani_state = AnimationState::WALK;
 
         vec2 away = transform.position - ctx.player_pos;
-        if (length2(away) < MIN_DIR_LEN_SQ) {
-            away = vec2{1.0f, 0.0f};
-        } else {
-            away = glm::normalize(away);
-        }
+        away = safe_normalize(away);
 
         creature.target_position = transform.position + away * flee_distance;
         apply_movement(ctx);
@@ -31,4 +27,12 @@ void FleeDecorator::update(AIContext& ctx) {
     if (inner_ai != nullptr) {
         inner_ai->update(ctx);
     }
+}
+
+// Returns a normalized vector in the same direction as v. If v is the zero vector, returns (1, 0) instead
+vec2 FleeDecorator::safe_normalize(vec2 v) {
+    if (length2(v) < MIN_DIR_LEN_SQ) {
+        return vec2(1.0f, 0.0f);
+    }
+    return glm::normalize(v);
 }

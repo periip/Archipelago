@@ -1,6 +1,6 @@
 #include "creatures_system.hpp"
 
-void CreatureSystem::initialize(int a_priority) {
+void CreatureSystem::initialize(int a_priority) {  // NOLINT
     GameSystem::initialize(a_priority);
 }
 
