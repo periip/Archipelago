@@ -29,6 +29,10 @@ void CraftingWindow::draw(bool& draw) {
     ImGui::Text("This is the Crafting window!");
     ImGui::Text("Press 'C' again to close");
     ImGui::Separator();
+    const Texture& texture = RenderSystem::get_instance()->query_texture("icons/tool/wooden_axe");
+
+    ImGui::ImageButton("Test", static_cast<ImTextureID>(texture.get_id()), ImVec2(32, 32), ImVec2(0.0,0.0),
+                       ImVec2(0.1, 0.1));
     draw_recipes();
 
     ImGui::End();
@@ -104,10 +108,6 @@ void CraftingWindow::draw_recipe(const Recipe& recipe, int id) {
         ImGui::BeginDisabled(already_has);
         const bool clicked = ImGui::Button("Craft");
 
-        const Texture& texture = RenderSystem::get_instance()->query_texture("icons/tool/wooden_axe");
-
-        ImGui::ImageButton("Test", static_cast<ImTextureID>(texture.get_id()), ImVec2(32, 32), ImVec2(0.0, 1.0),
-                           ImVec2(1.0, 0.0));
         if (already_has && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
             ImGui::SetTooltip("You already have this item.");
         }
