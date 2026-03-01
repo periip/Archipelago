@@ -65,8 +65,9 @@ void NearestInteractableSystem::step([[maybe_unused]] float dt) {
 
     // Create an E button
     registry.nearests.emplace(nearest_entity);
+    registry.outlines.insert(nearest_entity, {2.f, vec4(1.f)});
     auto e = Entity();
-    auto e_sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::EFFECTS,
+    auto e_sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::OBJECTS_HUD,
                                                  sign(lateral) > 0 ? Anchors::LEFT : Anchors::RIGHT);
     SpriteHandler::set_channel_of_sprite(e_sprite, 2, 4);
     registry.sprites.insert(e, e_sprite);
@@ -108,6 +109,7 @@ void NearestInteractableSystem::clear_all_nearest() {
             registry.remove_all_components_of(child);
         }
         transform.children.clear();
+        registry.outlines.remove(entity);
     });
     registry.nearests.clear();
 }
