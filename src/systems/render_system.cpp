@@ -193,6 +193,8 @@ void RenderSystem::render_outline(const Sprite& sprite, const Transform& transfo
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
     bind_uniform(program, "sampleTextureSize", sprite.texture.get_size());
+    bind_uniform(program, "worldSize", sprite.texture.get_size());
+    bind_uniform(program, "anchor", sprite.anchor);
     bind_uniform(program, "outlineColor", outline.color);
     bind_uniform(program, "outlineSize", outline.size);
     bind_uniform(program, "screenResolution", vec2(width, height));
