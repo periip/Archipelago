@@ -1,6 +1,8 @@
 #include "core/map.hpp"
 
 #include "core/common.hpp"
+#include "core/ecs/registry.hpp"
+#include "core/player.hpp"
 #include "systems/render_system.hpp"
 
 Map::Map() : map_image(texture_path("island.png"), true) {}
@@ -84,11 +86,16 @@ vec2 Map::get_random_valid_position() {
             continue;
         };
 
-        const ivec2 tile_coords(static_cast<int>(glm::floor(x)), static_cast<int>(glm::floor(y)));
+        const vec2 tile_coords(static_cast<int>(glm::floor(x)), static_cast<int>(glm::floor(y)));
         const Tile t = get_tile(tile_coords);
 
-        if (t.is_walkable) {
-            return {x + 0.5f, y + 0.5f};
+        Entity player_entity = g_player.entity();
+        if (registry.transforms.has(player_entity)) {
+            Transform player_pos = registry.transforms.get(player_entity);
+
+            if (t.is_walkable && tile_coords != player_pos.position) {
+                return {x + 0.5f, y + 0.5f};
+            }
         }
     }
     return {width * 0.5f, height * 0.5f};

@@ -52,14 +52,12 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     creature.is_aggro = false;
     creature.is_triggered = false;
 
-
     const vec2 spawn_point = Map::get_instance()->get_random_valid_position();
     logger.info("Spawning at: (%s)", glm::to_string(spawn_point).c_str());
 
     auto& transform = registry.transforms.emplace(entity, spawn_point, 0.f, vec2(def.scale));
     auto& motion = registry.motions.emplace(entity);
     motion.velocity = {0.f, 0.f};
-
 
     registry.healths.emplace(entity, Health{def.health});
 
@@ -74,15 +72,12 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     registry.sprites.insert(health_bar_entity,
                             SpriteHandler::create_sprite("rectangle", LayerType::OBJECTS_HUD, Anchors::BOTTOM));
 
-        
-
     const AABB b = {};
 
     const std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
 
     const Collider col = {b, mesh_bounds};
     registry.colliders.insert(entity, col);
-
 
     auto idle_it = def.textures.find(AnimationState::IDLE);
     if (idle_it == def.textures.end()) {
