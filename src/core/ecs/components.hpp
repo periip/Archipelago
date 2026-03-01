@@ -296,10 +296,7 @@ struct MusicMemoryController {
         play_sound_timer(0),
         play_sound_idx(0),
         correct_sequence(length),
-        children({}) {
-        std::iota(correct_sequence.begin(), correct_sequence.end(), 0);
-        Randomizer::shuffle(correct_sequence);
-    }
+        children({}) {}
 };
 
 struct MusicMemoryBlock {

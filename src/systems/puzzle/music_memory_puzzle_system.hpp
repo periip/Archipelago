@@ -6,9 +6,14 @@ class MusicMemoryPuzzleSystem final : public BasePuzzleSystem<MusicMemoryPuzzleS
 
     const float PLAY_SOUND_COOLDOWN = 1000.f;
     const float PLAY_SOUND_INITIAL_DELAY = 1000.f;
-    const int MEMORY_LENGTH = 6;
-    const std::vector<vec2> BLOCK_POSITIONS = {vec2(0.f, 8.f),   vec2(0.f, -8.f), vec2(-6.f, 8.f),
-                                               vec2(-6.f, -8.f), vec2(6.f, 8.f),  vec2(6.f, -8.f)};
+    const int MEMORY_LENGTH = 7;
+    const float PUZZLE_RADIUS = 12.f;
+    const std::vector<vec2> BLOCK_POSITIONS = {vec2(cos(radians(0.f)), sin(radians(0.f))) * PUZZLE_RADIUS,
+                                               vec2(cos(radians(60.f)), sin(radians(60.f))) * PUZZLE_RADIUS,
+                                               vec2(cos(radians(120.f)), sin(radians(120.f))) * PUZZLE_RADIUS,
+                                               vec2(cos(radians(180.f)), sin(radians(180.f))) * PUZZLE_RADIUS,
+                                               vec2(cos(radians(240.f)), sin(radians(240.f))) * PUZZLE_RADIUS,
+                                               vec2(cos(radians(300.f)), sin(radians(300.f))) * PUZZLE_RADIUS};
     const std::vector<vec3> BLOCK_COLORS = {vec3(0.9f, 0.5f, 0.5f), vec3(0.5f, 0.9f, 0.5f), vec3(0.5f, 0.5f, 0.9f),
                                             vec3(0.9f, 0.9f, 0.5f), vec3(0.9f, 0.5f, 0.9f), vec3(0.5f, 0.9f, 0.9f)};
 

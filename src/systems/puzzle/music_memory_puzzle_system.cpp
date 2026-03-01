@@ -50,14 +50,18 @@ Entity MusicMemoryPuzzleSystem::create_puzzle(const vec2& position) {
     // Construct the controller
     auto controller_entity = Entity();
     auto& controller = controllers->emplace(controller_entity, MEMORY_LENGTH);
+    std::iota(controller.correct_sequence.begin(), controller.correct_sequence.end(), 0);
+    controller.correct_sequence.back() = Randomizer::get_instance()->get_random_int(0, 5);
+    Randomizer::shuffle(controller.correct_sequence);
+
     auto& transform = registry.transforms.emplace(controller_entity, position, 0.f, vec2(1.f));
     // Add proximity to allow triggering only within a certain distance
-    registry.proximities.insert(controller_entity, {16.f});
+    registry.proximities.insert(controller_entity, {PUZZLE_RADIUS * 2.f});
     auto block_positions = BLOCK_POSITIONS;
     Randomizer::get_instance()->shuffle(block_positions);
 
     // Construct the pillars
-    for (int i = 0; i < MEMORY_LENGTH; i++) {
+    for (int i = 0; i < BLOCK_POSITIONS.size(); i++) {
         auto block_entity = Entity();
         registry.music_memory_blocks.emplace(block_entity, i);
         registry.transforms.emplace(block_entity, block_entity, controller_entity, block_positions[i], 0.f, vec2(1.f),
@@ -76,7 +80,6 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, MusicMemoryController& 
                                                   MusicMemoryBlock& puzzle_block) {
     if (registry.interacteds.has(entity)) {
         // Disable interactions
-        registry.interactables.remove(entity);
         registry.interacteds.remove(entity);
         trigger_puzzle_block(entity, puzzle_block);
 
@@ -127,7 +130,6 @@ void MusicMemoryPuzzleSystem::handle_play_sound_sequence(float dt, MusicMemoryCo
             controller.play_sound_timer -= dt;
         }
     } else {
-        assert(controller.children.size() == MEMORY_LENGTH && "Controller should have exactly MEMORY_LENGTH blocks");
         if (controller.solve_state == 0) {
             enable_interactions(controller);
         }
