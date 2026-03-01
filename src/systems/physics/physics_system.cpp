@@ -3,6 +3,7 @@
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
+#include "core/player.hpp"
 #include "core/tiled_map.hpp"
 
 constexpr float EPSILON = 1e-6;
@@ -51,11 +52,15 @@ void PhysicsSystem::step(const float dt) {
 
         // TODO(Alex): if anchoring is used in normal objects, we might need to add it to ensure the location of the
         // hitbox is correct
-        const vec2& hitbox_size = registry.sprites.get(entity).texture.get_size();
+        vec2& hitbox_size = registry.sprites.get(entity).texture.get_size();
         const bool has_aabb = registry.aabbs.has(entity);
 
         const float dx = motion.velocity.x * step_seconds;
         transform.position.x += dx;
+        if (g_player.entity().id() == entity.id()) {
+            hitbox_size = {HITBOX_WIDTH, HITBOX_HEIGHT};
+        }
+
         if (TiledMap::get_instance()->is_collidable(hitbox_size, transform.position)) {
             transform.position.x -= dx;
         }

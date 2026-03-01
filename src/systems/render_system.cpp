@@ -56,6 +56,9 @@ void RenderSystem::on_key(const int key, int, const int action, int) {
         case GLFW_KEY_F:
             toggle_fps = !toggle_fps;
             break;
+        case GLFW_KEY_R:
+            debug_collision = !debug_collision;
+            break;
         default:
             break;
     }
@@ -285,6 +288,9 @@ void RenderSystem::step(float dt) {
     if (toggle_fps) {
         render_performance_metrics();  // Renders the metrics on top left on window
     }
+    if (debug_collision) {
+        render_collision_debug();
+    }
 
     glfwSwapBuffers(window);  // Present the final image to display
 }
@@ -373,6 +379,7 @@ GLuint RenderSystem::pre_render_map(const Texture& map) {
 }
 
 GLuint RenderSystem::pre_render_map(int map_width, int map_height) {
+    // textures["island"] =
     const auto& instances = TiledMap::get_instance()->get_tile_instances();
 
     // Create VBO/IBO specifically for tile rendering
@@ -458,4 +465,49 @@ vec2 RenderSystem::get_world_size(vec2 curr_size, float image_aspect_ratio) {
     size.x = curr_size.x == -1.f ? curr_size.y * image_aspect_ratio : curr_size.x;
     size.y = curr_size.y == -1.f ? curr_size.x / image_aspect_ratio : curr_size.y;
     return size;
+}
+
+void RenderSystem::render_collision_debug() {
+    auto* tmap = TiledMap::get_instance();
+    const auto tiles = tmap->get_collidable_tile_coords();
+    const int tw = tmap->get_tile_width();
+    const int th = tmap->get_tile_height();
+    const float map_h = static_cast<float>(tmap->get_map_height_px());
+
+    auto view = g_player.get_view_matrix();
+    auto proj = g_player.get_projection_matrix(aspect_ratio);
+
+    static const float verts[] = {-1.f, -1.f, 1.f, -1.f, 1.f, 1.f, -1.f, 1.f};
+    static const uint16_t idx[] = {0, 1, 2, 0, 2, 3};
+
+    GLuint vbo, ibo;
+    glGenBuffers(1, &vbo);
+    glGenBuffers(1, &ibo);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(verts), verts, GL_STREAM_DRAW);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(idx), idx, GL_STREAM_DRAW);
+
+    auto program = shaders.at("debug_collision");
+    glUseProgram(program);
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_DEPTH_TEST);
+
+    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), 0);
+    bind_uniform(program, "viewMatrix", view);
+    bind_uniform(program, "projectionMatrix", proj);
+    bind_uniform(program, "tileSize", vec2(static_cast<float>(tw), static_cast<float>(th)));
+    bind_uniform(program, "debugColor", vec4(1.f, 0.f, 0.f, 0.35f));
+
+    for (const auto& tc : tiles) {
+        const float world_x = static_cast<float>(tc.x * tw) + tw * 0.5f;
+        const float world_y = map_h - (static_cast<float>(tc.y * th) + th * 0.5f);
+        bind_uniform(program, "tileOffset", vec2(world_x, world_y));
+        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
+    }
+
+    glDeleteBuffers(1, &vbo);
+    glDeleteBuffers(1, &ibo);
 }

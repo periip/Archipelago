@@ -16,6 +16,7 @@ class GlobalPlayer {
     // Limits the view of the player, the higher the larger the view and vice
     // versa
     float _hfov;
+    vec2 world_spawn = {512.f, 500.f};  // default spawn
 
 public:
     Entity entity();
@@ -91,8 +92,10 @@ public:
      */
     bool has_items(ItemType type) const;
 
+    void set_world_spawn(float x, float y);
+    vec2 get_world_spawn();
+
     static constexpr float MAX_VELOCITY = 200.f;
-    static constexpr vec2 WORLD_SPAWN = {512.f, 350.f};
     static constexpr size_t INVENTORY_SIZE = 10;
 };
 

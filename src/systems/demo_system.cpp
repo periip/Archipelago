@@ -6,25 +6,33 @@
 #include "core/map.hpp"
 #include "core/player.hpp"
 #include "core/randomizer.hpp"
+#include "core/tiled_map.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
 
 void DemoSystem::initialize(const int a_priority) {
-    // spawn();
+    spawn();
     GameSystem::initialize(a_priority);
 }
 
 void DemoSystem::spawn() {
-    auto& grass_tiles = Map::get_instance()->get_all_tiles(TileType::GRASS);
+    constexpr float GROUND_ITEM_SCALE = 0.27f;
+    constexpr float TREE_SCALE = 8.f;
+    constexpr float PEBBLE_SCALE = 0.5;
+    auto& grass_tiles = TiledMap::get_instance()->get_valid_tiles("Grass Ground");
+    if (grass_tiles.empty()) {
+        return;
+    }
+
     // Spawn 100 twigs
     for (int i = 0; i < 100; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
         const auto twig = Entity();
         registry.interactables.emplace(twig);
         registry.items.insert(twig, {TWIG});
-        registry.transforms.emplace(twig, vec2(loc), Randomizer::get_random_float(0.f, 360.f));
-        registry.proximities.insert(twig, {5.f});
+        registry.transforms.emplace(twig, vec2(loc), Randomizer::get_random_float(0.f, 360.f), vec2(GROUND_ITEM_SCALE));
+        registry.proximities.insert(twig, {TILE_SIZE});
         registry.sprites.insert(twig, SpriteHandler::create_sprite(std::string("twig") + (i % 2 == 0 ? "" : "_2"),
                                                                    LayerType::GROUND_OBJECTS));
     }
@@ -34,10 +42,9 @@ void DemoSystem::spawn() {
         const auto pebble = Entity();
         registry.interactables.emplace(pebble);
         registry.items.insert(pebble, {PEBBLE});
-        registry.transforms.emplace(pebble, vec2(loc), 0.f);
-        registry.proximities.insert(pebble, {5.f});
-        registry.sprites.insert(pebble, SpriteHandler::create_sprite(std::string("pebble") + (i % 2 == 0 ? "" : "_2"),
-                                                                     LayerType::GROUND_OBJECTS));
+        registry.transforms.emplace(pebble, vec2(loc), 0.f, vec2(i % 2 == 0 ? 1 : GROUND_ITEM_SCALE));
+        registry.proximities.insert(pebble, {TILE_SIZE});
+        registry.sprites.insert(pebble, SpriteHandler::create_sprite("pebble", LayerType::GROUND_OBJECTS));
     }
     // Spawn 50 trees
     for (int i = 0; i < 50; i++) {
@@ -45,7 +52,7 @@ void DemoSystem::spawn() {
         const auto tree = Entity();
         registry.interactables.emplace(tree, std::vector<ItemType>{WOODEN_AXE});
         registry.items.insert(tree, {LOG});
-        const Transform& tree_t = registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(2.5f));
+        const Transform& tree_t = registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(TREE_SCALE));
         AABB& b = registry.aabbs.emplace(tree);
         b.top_left = vec2(-2.5f, 2.5f);
         b.top_right = vec2(2.5f, 2.5f);
@@ -72,7 +79,7 @@ void DemoSystem::spawn() {
             }
         }*/
 
-        registry.proximities.insert(tree, {5.f});
+        registry.proximities.insert(tree, {TILE_SIZE});
         registry.sprites.insert(tree, SpriteHandler::create_sprite("tree", LayerType::OBJECTS));
     }
 
@@ -85,14 +92,19 @@ void DemoSystem::spawn() {
     }
 
     // Spawn 25 seashells
-    auto& sand_tiles = Map::get_instance()->get_all_tiles(TileType::SAND);
+    auto& sand_tiles = TiledMap::get_instance()->get_all_tiles("Dirt Ground");
+    if (sand_tiles.empty()) {
+        return;
+    }
+
     for (int i = 0; i < 25; i++) {
         auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
         const auto seashell = Entity();
         registry.interactables.emplace(seashell);
         registry.items.insert(seashell, {SEASHELL});
-        registry.transforms.emplace(seashell, vec2(loc), Randomizer::get_random_float(0.f, 360.f));
-        registry.proximities.insert(seashell, {5.f});
+        registry.transforms.emplace(seashell, vec2(loc), Randomizer::get_random_float(0.f, 360.f),
+                                    vec2(GROUND_ITEM_SCALE));
+        registry.proximities.insert(seashell, {TILE_SIZE});
         registry.sprites.insert(seashell, SpriteHandler::create_sprite("seashell", LayerType::GROUND_OBJECTS));
     }
 }

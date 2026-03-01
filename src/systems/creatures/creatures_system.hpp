@@ -11,6 +11,7 @@
 #include "core/map.hpp"
 #include "core/player.hpp"
 #include "core/randomizer.hpp"
+#include "core/tiled_map.hpp"
 #include "systems/player_control_system.hpp"
 #include "systems/render_system.hpp"
 

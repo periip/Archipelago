@@ -12,6 +12,7 @@ enum ItemType {
     TWIG,
     PEBBLE,
     LOG,
+    APPLE,
     SEASHELL,
     WOODEN_AXE,
     SHELL_SWORD,
@@ -89,6 +90,15 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         true,
         false,
         "She sells seashells by the seashore.",
+        {},
+        MAX_STACK
+    };
+
+    items[APPLE] = ItemDefinition {
+        "Apple",
+        true,
+        false,
+        "Cosmic Crisp is my favorite type of apple",
         {},
         MAX_STACK
     };

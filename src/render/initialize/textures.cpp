@@ -19,8 +19,6 @@ void RenderSystem::gl_load_all_textures() {
     auto default_wrap_s = config.get_optional<int>("wrapS").value_or(GL_REPEAT);
     auto default_wrap_t = config.get_optional<int>("wrapT").value_or(GL_REPEAT);
 
-    auto pixel_size = [](float w, float h) { return vec2{min(w, 16.f), min(h, 16.f)}; };
-
     for (const auto& entry : std::filesystem::recursive_directory_iterator(texture_directory)) {
         if (std::filesystem::is_regular_file(entry)) {
             // Prevent loading any non-png files
@@ -47,9 +45,6 @@ void RenderSystem::gl_load_all_textures() {
             auto config_file = texture_path(texture_key + ".json");
 
             // Set size based on aspect ratio by default
-            auto size = get_world_size(vec2(-1.f), image_aspect_ratio);
-            // auto size = get_world_size(pixel_size(static_cast<float>(image.get_width()),
-            // static_cast<float>(image.get_height())), image_aspect_ratio);
             auto min_filter = default_min_filter;
             auto mag_filter = default_mag_filter;
             auto wrap_s = default_wrap_s;
@@ -100,12 +95,8 @@ void RenderSystem::gl_load_all_textures() {
                         logger.error("Image size of %s is not divisible by frame size, skipping", texture_key);
                         continue;
                     }
-                    auto sprite_size_x =
-                        sprite_config.get_optional<float>("size", "x").value_or(static_cast<float>(frame_size.x));
-                    auto sprite_size_y =
-                        sprite_config.get_optional<float>("size", "y").value_or(static_cast<float>(frame_size.y));
-                    size = pixel_size(sprite_size_x, sprite_size_y);
-                    const Texture subtexture(texture, size, frame_size, vec2(0, image.get_height()), is_transposed);
+                    const Texture subtexture(texture, vec2(frame_size.x, frame_size.y), frame_size,
+                                             vec2(0, image.get_height()), is_transposed);
 
                     textures[texture_key] = subtexture;
                     logger.debug("Successfully loaded animated texture %s with size %s and frame size %s",
@@ -113,15 +104,9 @@ void RenderSystem::gl_load_all_textures() {
                 } else {
                     // Process as custom single frame config
                     // Calculate texture size from config
-                    if (sprite_config.get_optional<bool>("useImageSize").value_or(false)) {
-                        size = {image.get_width(), image.get_height()};
-                    } else {
-                        auto sprite_size_x = sprite_config.get_optional<float>("size", "x").value_or(-1.f);
-                        auto sprite_size_y = sprite_config.get_optional<float>("size", "y").value_or(-1.f);
-                        // size = get_world_size(pixel_size(sprite_size_x, sprite_size_y), image_aspect_ratio);
-                        size = get_world_size(vec2(sprite_size_x, sprite_size_y), image_aspect_ratio);
-                    }
-                    texture.set_size(size);
+                    auto sprite_size_x = sprite_config.get_optional<float>("size", "x").value_or(-1.f);
+                    auto sprite_size_y = sprite_config.get_optional<float>("size", "y").value_or(-1.f);
+                    texture.set_size(get_world_size(vec2(sprite_size_x, sprite_size_y), image_aspect_ratio));
 
                     textures[texture_key] = texture;  // Stores in map
                     logger.debug("Successfully loaded texture %s with size %s", entry.path().string(),
@@ -129,7 +114,8 @@ void RenderSystem::gl_load_all_textures() {
                 }
             } else {
                 // Use default parameters
-                auto texture = Texture(image, size, min_filter, mag_filter, wrap_s, wrap_t);  // Creates OpenGL texture
+                auto texture = Texture(image, vec2(image.get_width(), image.get_height()), min_filter, mag_filter,
+                                       wrap_s, wrap_t);  // Creates OpenGL texture
                 gl_has_errors();
 
                 textures[texture_key] = texture;  // Stores in map

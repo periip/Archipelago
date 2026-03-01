@@ -28,27 +28,36 @@ struct TileInstance {
 class TiledMap : public Singleton<TiledMap> {
     friend class Singleton<TiledMap>;
     Logger logger;
+
+    // Stores each tile of the map (I think this could be optimized)
     std::vector<TileInstance> tile_instances;
 
     // Stores all tilesets
     std::vector<Tileset> tilesets;
 
-    // GIDs of tiles marked collidable via custom property
+    // GIDs of tiles marked collidable through the "collidable" property
     std::unordered_set<int> collidable_gids;
 
-    int collision_layer_width = 0;
-    int collision_layer_height = 0;
+    // map of layer name to list of tile positions
+    std::unordered_map<std::string, std::vector<vec2>> tile_storage;
 
-    cute_tiled_map_t* map = nullptr;
-    cute_tiled_layer_t* layer = nullptr;
+    std::vector<std::vector<int>> layer_data;
+    int map_width;
+    int map_height;
 
-    std::vector<std::vector<int>> all_layer_data;
+    cute_tiled_map_t* map;
 
+    /**
+     * @brief Checks if tile at tile coordinate is collidable
+     *
+     * @param tile_coords tile coordiantes
+     */
     bool is_tile_collidable_at(ivec2 tile_coords) const;
+
     /**
      * @brief Populates tile instances with positions and texture regions
      */
-    void prepare_tile_instances();
+    void init_tile_instances();
 
     /**
      * @brief Initialize the map and load all tilesets
@@ -58,23 +67,78 @@ class TiledMap : public Singleton<TiledMap> {
     /**
      * @brief Reads each tileset's per-tile custom properties and fills collidable_gids
      */
-    void build_collidable_set();
+    void init_collidable_set();
 
     /**
-     * @brief Returns the GID at tile-space coords, or 0 if out of bounds
+     * @brief Initializes tile storage mapping layer to collidable tile positions
      */
-    int get_tile_gid(ivec2 tile_coords) const;
+    void init_tile_storage();
+
+    /**
+     * @brief Stores all layer tile IDs in a flattened vector
+     */
+    void init_layer_data();
+
+    /**
+     * @brief Loads object data from the map
+     */
+    void load_object_layers();
+
+    /**
+     * @brief Returns all tiles from a layer
+     *
+     * @param name Name of the layer in the map.json file
+     */
+    std::vector<vec2>& get_all_tiles(const std::string& name);
+
+    /**
+     * @brief Checks if position is within bounds of map
+     *
+     * @param position position in world space
+     */
+    bool in_bounds(const vec2& position);
+
+    /**
+     * @brief Converts position to tile coordinates to check if tile is collidable
+     *
+     * @param position position in world space
+     */
+    bool is_collidable_at(vec2 position);
 
 public:
+    /**
+     * @brief Gets tile coordinates of all collidable tiles
+     */
+    std::vector<ivec2> get_collidable_tile_coords() const;
+
+    int get_tile_width() const;
+    int get_tile_height() const;
+    int get_map_height_px() const;
+
     void initialize();
 
+    /**
+     * @brief Checks if the hitbox's four corners collide with any tiles from position
+     *
+     * @param hitbox_size x and y magnitude of hitbox
+     * @param position position in world space
+     */
     bool is_collidable(vec2 hitbox_size, vec2 position);
-    bool in_bounds(const vec2& vector);
-    bool is_boundary(vec2 position);
+
+    /**
+     * @brief Returns a random non-collidable position
+     */
     vec2 get_random_valid_position();
 
     /**
      * @brief Returns list of all tile positions with corresponding textures
      */
     const std::vector<TileInstance>& get_tile_instances();
+
+    /**
+     * @brief Returns all valid (not collidable and not a path, house, or structure composited) tile from a layer
+     *
+     * @param name Name of the layer in the map.json file
+     */
+    std::vector<vec2> get_valid_tiles(const std::string& name);
 };

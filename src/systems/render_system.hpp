@@ -80,6 +80,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
     float one_percent_low;  // avg of slowest 1% of fps
     std::deque<float> frame_times;
 
+    bool debug_collision = false;
+    void render_collision_debug();
+
     ~RenderSystem() override;
     /**
      * @brief Create a window (copy from A1)

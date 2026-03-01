@@ -15,13 +15,13 @@ using glm::translate;
 void GlobalPlayer::initialize() {
     _entity = Entity();
     // Temporary value, adjustable
-    _hfov = 16.f * TILE_SIZE;  // COUNT * TILE_SIZE, can see COUNT tiles wide on screen
+    _hfov = 16.f * TILE_SIZE;  // COUNT * TILE_SIZE, can see COUNT tiles wide and high on screen
 
     Inventory inv;
     inv.max_stacks = INVENTORY_SIZE;
     inv.used_stacks = 0;
     registry.inventories.insert(_entity, inv);
-    registry.transforms.emplace(_entity, WORLD_SPAWN, 0.f, vec2(1.f));
+    registry.transforms.emplace(_entity, world_spawn, 0.f, vec2(1.f));
     registry.motions.emplace(_entity, vec2(0.f));
     registry.sprites.insert(_entity, SpriteHandler::create_sprite("character/character_orange", LayerType::OBJECTS));
     // Player has default bounding box
@@ -221,6 +221,14 @@ bool GlobalPlayer::has_items(ItemType type) const {
     const auto& items = g_player.inventory().items;
 
     return items.find(type) != items.end();
+}
+
+void GlobalPlayer::set_world_spawn(float x, float y) {
+    world_spawn = {x, y};
+}
+
+vec2 GlobalPlayer::get_world_spawn() {
+    return world_spawn;
 }
 
 GlobalPlayer g_player;
