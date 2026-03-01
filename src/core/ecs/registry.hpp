@@ -35,6 +35,7 @@ public:
     ComponentContainer<Nearest> nearests;
     ComponentContainer<TriangleMesh> trigmeshes;
     ComponentContainer<Animate> animates;
+    ComponentContainer<Outline> outlines;
     ComponentContainer<DebugMesh> debug_meshes;
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
@@ -64,6 +65,7 @@ public:
         registry_list.push_back(&notifications);
         registry_list.push_back(&nearests);
         registry_list.push_back(&animates);
+        registry_list.push_back(&outlines);
         registry_list.push_back(&debug_meshes);
     }
 
