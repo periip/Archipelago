@@ -1,3 +1,4 @@
+#include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/sound_engine.hpp"
 #include "creatures_system.hpp"
@@ -48,6 +49,7 @@ void CreatureSystem::spawn_system(float elapsed_ms) {
         creature.detection_radius = 24.0f;
         creature.attack_radius = 3.0f;
         creature.wander_cooldown = 10.0f;
+        creature.type = CreatureType::SLIME;
 
         creature.state = CreatureState::WANDERING;
 

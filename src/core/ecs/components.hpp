@@ -44,6 +44,9 @@ struct Creature {
 // used for Entities that cause damage
 struct Deadly {
     int damage;
+    std::vector<ItemType> allowed_items;
+    std::vector<CreatureType> allowed_creatures;
+    bool damage_player;
 };
 
 struct Lifespan {

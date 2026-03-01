@@ -6,6 +6,7 @@
 
 #include "core/common.hpp"
 #include "core/ecs/components.hpp"
+#include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
 #include "core/player.hpp"
@@ -90,15 +91,16 @@ void PlayerControlSystem::handle_movement(float dt) {
         SpriteHandler::set_channel_of_sprite(sprite, walk_state_to_channel.at(walk_state));
     }
 
-    if (glm::length2(velocity) < 1e-6 && registry.animates.has(g_player.entity())) {
+    const float velocity_mag = length2(velocity);
+    if (velocity_mag < 1e-6 && registry.animates.has(g_player.entity())) {
         registry.animates.remove(g_player.entity());
         SpriteHandler::set_texture_of_sprite(sprite, "character/character_orange", -1, 0);
-    } else if (glm::length2(velocity) >= 1e-6 && !registry.animates.has(g_player.entity())) {
+    } else if (velocity_mag >= 1e-6 && !registry.animates.has(g_player.entity())) {
         SpriteHandler::set_texture_of_sprite(sprite, "character/character_orange_walking");
         registry.animates.emplace(g_player.entity(), FOOTSTEP_PERIOD_MS, true);
     }
 
-    if (walk_state != 0) {
+    if (walk_state != 0 && velocity_mag > 0.f) {
         handle_footstep(dt);
     }
 }
@@ -119,14 +121,21 @@ void PlayerControlSystem::handle_footstep(const float dt) {
 
 void PlayerControlSystem::handle_attack() {
     // TODO(peyton) derive damage + can_attack from held weapon
-    constexpr float ATTACK_DISTANCE = 2.f;
-    const vec2 attack_pos = g_player.transform().position + last_direction * ATTACK_DISTANCE;
-    const Entity attack;
-    registry.transforms.emplace(attack, attack_pos, 0.f, vec2(1.f));
-    registry.deadlys.insert(attack, {1});
-    registry.lifespans.insert(attack, {1000.f});
-    registry.sprites.insert(attack, SpriteHandler::create_sprite("seashell", LayerType::EFFECTS));
-    registry.aabbs.emplace(attack);
+    constexpr float ATTACK_DISTANCE = 4.f;
+    if (attack_cooldown_ms <= 0.f) {
+        const vec2 attack_pos = g_player.transform().position + last_direction * ATTACK_DISTANCE;
+        const Entity attack;
+        registry.transforms.emplace(attack, attack_pos, 0.f, vec2(1.f));
+        registry.deadlys.insert(attack, {1, {}, {CreatureType::SLIME}, false});
+        // Only allow the projectile to live for one frame
+        registry.lifespans.insert(attack, {0.f});
+        registry.sprites.insert(attack, SpriteHandler::create_sprite("seashell", LayerType::EFFECTS));
+        registry.aabbs.emplace(attack);
+        // Add a small velocity to the projectile so its physics simulated for collisions (hack)
+        registry.motions.emplace(attack, vec2(1e-2f, 0.f));
+
+        attack_cooldown_ms = 1000.f;
+    }
 }
 
 void PlayerControlSystem::handle_interact() {

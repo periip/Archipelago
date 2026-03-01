@@ -25,7 +25,31 @@ void DamageSystem::step(float /*dt*/) {
             return;
         }
 
-        const int damage = registry.deadlys.get(entity).damage;
+        const auto& deadly = registry.deadlys.get(entity);
+
+        // Check if this deadly is allowed to damage the other item
+        if (registry.items.has(other)) {
+            if (std::find(deadly.allowed_items.begin(), deadly.allowed_items.end(), registry.items.get(other).type) ==
+                deadly.allowed_items.end()) {
+                return;
+            }
+        }
+
+        // Check if this deadly is allowed to damage the other creature
+        if (registry.creatures.has(other)) {
+            if (std::find(deadly.allowed_creatures.begin(), deadly.allowed_creatures.end(),
+                          registry.creatures.get(other).type) == deadly.allowed_creatures.end()) {
+                return;
+            }
+        }
+
+        // Check if this deadly is allowed to damage the player
+        if (other == g_player.entity() && !deadly.damage_player) {
+            return;
+        }
+
+        const int damage = deadly.damage;
+
         auto& [hp] = registry.healths.get(other);
 
         logger.info("Entity %d has inflicted %d damage on Entity %d who now has hp %d", entity.id(), damage, other.id(),
