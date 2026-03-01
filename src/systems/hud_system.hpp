@@ -21,11 +21,17 @@ class HUDSystem final : public GameSystem<HUDSystem> {
     // selected slot highlight entity
     Entity highlight_entity;
     bool highlight_active = false;
+    int last_active_slot = -1;
+
+    int resize_listener_id = -1;
+    int window_width = 0;
+    int window_height = 0;
 
     void update_hearts(int hp);
     void update_slots();
     void update_slot_items();
     void update_highlight(int active_slot);
+    void on_window_resize(int width, int height);
 
     static std::string get_sprite_name(ItemType type);
 
@@ -33,6 +39,7 @@ public:
     void initialize(int a_priority) override;
     void step(float dt) override;
     std::string get_system_name() override;
+    ~HUDSystem() override;
 
     /**
      * @brief Renders the time and tide HUD using ImGui.
