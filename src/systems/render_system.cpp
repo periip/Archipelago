@@ -164,7 +164,7 @@ void RenderSystem::render_sprite(const Sprite& sprite, const Transform& transfor
 }
 
 void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix) {
-    auto program = shaders.at("debug");
+    auto program = shaders.at("debug_mesh");
     glUseProgram(program);
 
     std::vector<vec2> vertices;

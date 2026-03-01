@@ -28,7 +28,7 @@ void GlobalPlayer::initialize() {
     const Sprite& sp = registry.sprites.insert(
         _entity, SpriteHandler::create_sprite("character/character_orange", LayerType::OBJECTS));
     // enable the line below to render mesh to screen
-    // registry.debug_meshes.emplace(_entity);
+    registry.debug_meshes.emplace(_entity);
 
     const TriangleMesh tm = PhysicsSystem::get_instance()->get_new_coll_mesh("character_forward", sp.texture);
     TriangleMesh& player_tm = registry.trigmeshes.insert(_entity, tm);
