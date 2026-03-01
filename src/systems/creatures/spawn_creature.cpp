@@ -11,7 +11,7 @@ static std::unordered_map<CreatureType, int> spawn_counts;
 // Quota for each creature type. Once the number of a creature type reaches the quota, no more of that type will be
 // spawned
 static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {
-    {CreatureType::BUNNY, 20}, {CreatureType::COW, 20},     {CreatureType::CHICKEN, 20}, {CreatureType::GOOSE, 10},
+    {CreatureType::BUNNY, 20}, {CreatureType::COW, 20},      {CreatureType::CHICKEN, 20}, {CreatureType::GOOSE, 10},
     {CreatureType::SLIME, 4},  {CreatureType::SKELETON, 10}, {CreatureType::MIMIC, 5},
 };
 
@@ -87,11 +87,9 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
         return;
     }
 
-
     // Initialize the sprite component of the entity with the texture corresponding to the IDLE animation state of the
     // creature
     registry.sprites.emplace(entity, SpriteHandler::create_sprite(idle_it->second, LayerType::OBJECTS));
     registry.animates.emplace(entity, def.anim_interval, true);
     registry.aabbs.emplace(entity);
-
 }

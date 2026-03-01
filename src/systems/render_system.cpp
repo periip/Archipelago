@@ -400,7 +400,6 @@ int RenderSystem::get_window_height() {
     return height;
 }
 
-
 void RenderSystem::on_framebuffer_resize(const int new_width, const int new_height) {
     if (new_width <= 0 || new_height <= 0) {
         return;
@@ -441,5 +440,5 @@ vec2 RenderSystem::get_world_size(vec2 curr_size, float image_aspect_ratio) {
 }
 
 vec2 RenderSystem::normalized_to_screen_position(const vec2& normalized_position) const {
-    return vec2(normalized_position.x * static_cast<float>(width), normalized_position.y * static_cast<float>(height));
+    return {normalized_position.x * static_cast<float>(width), normalized_position.y * static_cast<float>(height)};
 }
