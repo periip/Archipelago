@@ -10,6 +10,7 @@ class MapWindow final : public BaseWindow {
 
     void draw_contents() override;
     [[nodiscard]] ImGuiWindowFlags get_window_flags() const override;
+    void toggle_open() override;
 
 public:
     void initialize() override;

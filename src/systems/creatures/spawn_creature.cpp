@@ -1,4 +1,3 @@
-
 #include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/sound_engine.hpp"

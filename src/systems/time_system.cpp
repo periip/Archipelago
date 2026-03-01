@@ -2,6 +2,9 @@
 
 #include <cmath>
 
+#include "cleanup_system.hpp"
+#include "core/ecs/entity.hpp"
+#include "core/ecs/registry.hpp"
 #include "systems/game_system.hpp"
 
 void TimeSystem::initialize(int a_priority) {
@@ -22,6 +25,14 @@ void TimeSystem::step(float elapsed_ms) {
     world.day_progress_ms = world.time_ms / world.day_duration_ms;
 
     update_tides(elapsed_ms);
+
+    // Process entities with a lifespan
+    registry.lifespans.for_each([elapsed_ms](const Entity& entity, auto& lifespan) {
+        lifespan.ms -= elapsed_ms;
+        if (lifespan.ms <= 0.f) {
+            CleanupSystem::to_remove.insert(entity);
+        }
+    });
 }
 
 void TimeSystem::new_day() {

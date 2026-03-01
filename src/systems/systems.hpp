@@ -1,5 +1,6 @@
 #pragma once
 
+#include "cleanup_system.hpp"
 #include "damage_system.hpp"
 #include "demo_system.hpp"
 #include "nearest_interactable_system.hpp"

@@ -154,6 +154,8 @@ void RenderSystem::render_sprite(const Sprite& sprite, const mat4& model_matrix,
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
     bind_uniform(program, "sampleTextureSize", sprite.texture.get_size());
+    bind_uniform(program, "worldSize", sprite.texture.get_size());
+    bind_uniform(program, "anchor", sprite.anchor);
     bind_uniform(program, "spriteColor", color);
     bind_uniform(program, "imageSize", sprite.texture.get_tex_size());
     bind_uniform(program, "subspacePosition", sprite.texture.get_img_loc());
@@ -189,6 +191,8 @@ void RenderSystem::render_outline(const Sprite& sprite, const mat4& model_matrix
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
     bind_uniform(program, "sampleTextureSize", sprite.texture.get_size());
+    bind_uniform(program, "worldSize", sprite.texture.get_size());
+    bind_uniform(program, "anchor", sprite.anchor);
     bind_uniform(program, "outlineColor", outline.color);
     bind_uniform(program, "outlineSize", outline.size);
     bind_uniform(program, "screenResolution", vec2(width, height));
@@ -263,8 +267,7 @@ void RenderSystem::render() {
             const auto screen_sprite =
                 SpriteHandler::create_sprite(scene_object.sprite_name, static_cast<LayerType>(layer_idx),
                                              Anchors::string_to_anchor(scene_object.anchor));
-            const auto model_matrix = to_model_matrix(
-                scene_transform, std::make_optional<std::reference_wrapper<const Sprite>>(std::cref(screen_sprite)));
+            const auto model_matrix = to_model_matrix(scene_transform);
 
             if (!is_distance_check_layer || distance_check(model_matrix)) {
                 render_sprite(screen_sprite, model_matrix, view_matrix, projection_matrix);
@@ -292,8 +295,7 @@ void RenderSystem::render() {
                 color = tween.curr_state.color;
             }
 
-            auto model_matrix =
-                to_model_matrix(transform, std::make_optional<std::reference_wrapper<const Sprite>>(std::cref(sprite)));
+            auto model_matrix = to_model_matrix(transform);
 
             if (!is_distance_check_layer || distance_check(model_matrix)) {
                 render_sprite(sprite, model_matrix, view_matrix, projection_matrix, color);
@@ -353,8 +355,7 @@ void RenderSystem::post_processing_outline() {
             transform.scale *= tween.curr_state.transform.scale;
             transform.rotation += tween.curr_state.transform.rotation;
         }
-        const auto& model_matrix =
-            to_model_matrix(transform, std::make_optional<std::reference_wrapper<const Sprite>>(std::cref(sprite)));
+        const auto& model_matrix = to_model_matrix(transform);
         render_sprite(sprite, model_matrix, game_view_matrix, game_projection_matrix, outline.color, true);
     });
 
@@ -378,8 +379,7 @@ void RenderSystem::post_processing_outline() {
         transform.scale *= (1.f + outline.size);
         const bool is_flat_view = std::find(flat_view_layers.begin(), flat_view_layers.end(),
                                             static_cast<int>(sprite.layer)) != flat_view_layers.end();
-        const auto& model_matrix =
-            to_model_matrix(transform, std::make_optional<std::reference_wrapper<const Sprite>>(std::cref(sprite)));
+        const auto& model_matrix = to_model_matrix(transform);
         const auto& view_matrix = is_flat_view ? flat_view_matrix : game_view_matrix;
         const auto& projection_matrix = is_flat_view ? flat_view_matrix : game_projection_matrix;
 
