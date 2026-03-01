@@ -4,12 +4,9 @@
 #include <string_view>
 #include <vector>
 
-#include "core/logger.hpp"
-#include "core/singleton.hpp"
+#include "base_window.hpp"
 
-class InventoryWindow : Singleton<InventoryWindow> {
-    Logger logger;
-
+class InventoryWindow final : public BaseWindow {
     struct ResourceItem {
         std::string_view name;
         int count = 0;
@@ -24,6 +21,7 @@ class InventoryWindow : Singleton<InventoryWindow> {
     std::vector<ResourceItem> resources;
     std::vector<ToolItem> tools;
 
+    void draw_contents() override;
     void draw_resources();
     void draw_tools();
     void draw_resource_row(const ResourceItem& item, int id);
@@ -31,6 +29,5 @@ class InventoryWindow : Singleton<InventoryWindow> {
     std::vector<ToolItem> get_tools();
 
 public:
-    void initialize();
-    void draw(bool& draw);
+    void initialize() override;
 };

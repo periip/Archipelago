@@ -1,0 +1,55 @@
+#pragma once
+
+#include <imgui.h>
+#include <string>
+#include <string_view>
+
+#include "core/event.hpp"
+#include "core/glad.hpp"
+#include "core/logger.hpp"
+
+class BaseWindow {
+protected:
+    Logger logger;
+
+    void initialize_window(std::string_view title, std::string_view subtitle, int key);
+    void draw_default_header() const;
+
+    [[nodiscard]] bool is_open() const {
+        return open;
+    }
+
+    void set_open(bool should_open);
+    void toggle_open();
+
+    /**
+     * Override this method to determine what is drawn in the window.
+     */
+    virtual void draw_contents() = 0;
+    [[nodiscard]] virtual ImGuiWindowFlags get_window_flags() const;
+
+public:
+    BaseWindow() = default;
+    virtual ~BaseWindow();
+
+    BaseWindow(const BaseWindow&) = delete;
+    BaseWindow& operator=(const BaseWindow&) = delete;
+
+    /**
+     * Override this method to initialize each window.
+     */
+    virtual void initialize() = 0;
+
+    virtual void draw();
+
+private:
+    std::string window_title;
+    std::string window_subtitle;
+    int toggle_key = GLFW_KEY_UNKNOWN;
+    int key_listener_id = -1;
+    bool open = false;
+
+    void register_key_listener();
+    void unregister_key_listener();
+    void on_key(int key, int scancode, int action, int mods);
+};

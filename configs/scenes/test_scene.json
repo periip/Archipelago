@@ -6,8 +6,8 @@
                 "anchor": "bottomLeft",
                 "transform": {
                     "position": {
-                        "x": 0,
-                        "y": 0
+                        "x": 0.0,
+                        "y": 0.0
                     },
                     "scale": {
                         "x": 1,
@@ -27,8 +27,8 @@
                 "anchor": "bottomLeft",
                 "transform": {
                     "position": {
-                        "x": 0,
-                        "y": 0
+                        "x": 0.0,
+                        "y": 0.0
                     },
                     "scale": {
                         "x": 1,
@@ -42,8 +42,8 @@
                 "anchor": "bottomRight",
                 "transform": {
                     "position": {
-                        "x": 1024,
-                        "y": 0
+                        "x": 1.0,
+                        "y": 0.0
                     },
                     "scale": {
                         "x": 1,
@@ -57,8 +57,8 @@
                 "anchor": "topLeft",
                 "transform": {
                     "position": {
-                        "x": 0,
-                        "y": 720
+                        "x": 0.0,
+                        "y": 1.0
                     },
                     "scale": {
                         "x": 1,
@@ -72,8 +72,8 @@
                 "anchor": "topRight",
                 "transform": {
                     "position": {
-                        "x": 1024,
-                        "y": 720
+                        "x": 1.0,
+                        "y": 1.0
                     },
                     "scale": {
                         "x": 1,

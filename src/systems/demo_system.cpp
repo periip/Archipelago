@@ -79,6 +79,14 @@ void DemoSystem::spawn() {
         registry.proximities.insert(seashell, {5.f});
         registry.sprites.insert(seashell, SpriteHandler::create_sprite("seashell", LayerType::GROUND_OBJECTS));
     }
+    // Spawn the map
+    auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
+    const auto map = Entity();
+    registry.interactables.emplace(map);
+    registry.items.insert(map, {MAP});
+    registry.transforms.emplace(map, vec2(loc), Randomizer::get_random_float(0.f, 360.f));
+    registry.proximities.insert(map, {5.f});
+    registry.sprites.insert(map, SpriteHandler::create_sprite("map", LayerType::GROUND_OBJECTS));
 }
 
 std::string DemoSystem::get_system_name() {
