@@ -5,3 +5,20 @@ constexpr float SPAWN_COOLDOWN = 5000.f;
 
 inline float SAFE_SCREEN_WIDTH = 900.f;
 inline float SAFE_SCREEN_HEIGHT = 600.f;
+
+constexpr float CREATURE_SPAWN_MARGIN = 50.f;  // Minimum distance from the edge of the map to spawn creatures
+
+// Distance threshold to consider that a creature has arrived at its target position
+constexpr float CLOSENESS_THRESHOLD = 0.25f;
+
+// Distance threshold to consider that a creature has arrived at its target position
+constexpr float MIN_DIR_LEN_SQ = 0.0001f;
+
+// Minimum distance squared for fleeing creatures to consider fleeing
+constexpr float MIN_FLEE_DR_SQ = 0.001f;
+
+constexpr float FLEE_FALLBACK_X = 1.f;
+constexpr float FLEE_FALLBACK_Y = 0.f;
+
+constexpr float HEALTHBAR_SCALE = 0.25f * 0.25f;
+constexpr float HEALTHBAR_OFFSET_Y = 0.5f;

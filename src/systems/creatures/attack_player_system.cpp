@@ -5,7 +5,7 @@
 
 // TODO(gurman): This is not the system for the player to be
 // attacking enemies its for enemies to attack the player
-void CreatureSystem::attack_system() {
+void CreatureSystem::attack_player_system() {
     auto* pcs = PlayerControlSystem::get_instance();
     if (!pcs || !pcs->is_attacking()) {
         return;

@@ -243,17 +243,6 @@ struct Animate {
 
 enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
 
-struct AIContext {
-    Creature& creature;
-    const Transform& transform;
-    Motion& motion;
-    const vec2& player_pos;
-    float dist_to_player;
-    float elapsed_ms;
-};
-
-using AIUpdate = std::function<void(AIContext&)>;
-
 const std::vector<Tile> tile_list = {{(int)TileType::WATER, false, {0, 183, 239}},
                                      {(int)TileType::GRASS, true, {34, 177, 76}},
                                      {(int)TileType::SAND, true, {0xff, 0xf2, 0x9c}}};

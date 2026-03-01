@@ -3,6 +3,17 @@
 #include "core/ecs/components.hpp"
 #include "systems/creatures/creature_constants.hpp"
 
+struct AIContext {
+    Creature& creature;
+    const Transform& transform;
+    Motion& motion;
+    const vec2& player_pos;
+    float dist_to_player;
+    float elapsed_ms;
+};
+
+using AIUpdate = std::function<void(AIContext&)>;
+
 class CreatureAI {
 public:
     CreatureAI() = default;

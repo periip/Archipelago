@@ -8,7 +8,7 @@ void CreatureSystem::step(const float dt) {
     // Update the AI of all creatures
     ai_system(dt);
 
-    attack_system();
+    attack_player_system();
 
     // Update the animation state of all creatures
     animation_system();

@@ -9,9 +9,9 @@ CreatureAI::CreatureAI(const float _wander_cooldown_ms, const float _wander_radi
 void CreatureAI::apply_movement(const AIContext& ctx) const {
     const float dist = distance2(ctx.creature.target_position, ctx.transform.position);
 
-    if (dist > 0.25f) {
+    if (dist > CLOSENESS_THRESHOLD) {
         const vec2 dir = ctx.creature.target_position - ctx.transform.position;
-        if (glm::length2(dir) < 0.0001f) {
+        if (glm::length2(dir) < MIN_DIR_LEN_SQ) {
             set_idle(ctx);
             return;
         }
