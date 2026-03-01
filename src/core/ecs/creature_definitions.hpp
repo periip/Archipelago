@@ -109,7 +109,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         0.f,
         1.0f,
         150.0f,
-        {{ItemType::FEATHERS, 1, 3, 1.0f}, {ItemType::CHICKEN, 1, 1, 1.0f}},
+        {{ItemType::FEATHERS, 1, 3, 1.0f}, {ItemType::POULTRY, 1, 1, 1.0f}},
         std::make_unique<FleeDecorator>(std::make_unique<WanderAI>(WANDER_COOLDOWN, 200.f),
                                         /*flee_distance=*/40.f,
                                         /*flee_radius=*/10.f),

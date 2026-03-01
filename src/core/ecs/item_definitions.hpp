@@ -23,7 +23,7 @@ enum ItemType {
     BEEF,
     LEATHER,
     FEATHERS,
-    CHICKEN,
+    POULTRY,
     BOSTON_CREAM_DOUGHNUT,
     PELT,
     SLIME_BALL,
@@ -189,7 +189,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         MAX_STACK
     };
 
-    items[CHICKEN] = ItemDefinition {
+    items[POULTRY] = ItemDefinition {
         "Chicken",
         false,
         false,

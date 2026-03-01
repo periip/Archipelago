@@ -13,8 +13,8 @@ std::unordered_map<CreatureType, int> spawn_counts;
 // Quota for each creature type. Once the number of a creature type reaches the quota, no more of that type will be
 // spawned
 static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {
-    {CreatureType::BUNNY, 20}, {CreatureType::COW, 20},      {CreatureType::CHICKEN, 20}, {CreatureType::GOOSE, 10},
-    {CreatureType::SLIME, 15}, {CreatureType::SKELETON, 10}, {CreatureType::MIMIC, 5},
+    {CreatureType::BUNNY, 5}, {CreatureType::COW, 5},      {CreatureType::CHICKEN, 5}, {CreatureType::GOOSE, 2},
+    {CreatureType::SLIME, 5}, {CreatureType::SKELETON, 2}, {CreatureType::MIMIC, 2},
 };
 
 // Spawns creatures at random locations on the map at a fixed interval, until the quota for each creature type is met
@@ -67,18 +67,6 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
         registry.deadlys.emplace(entity, Deadly{def.damage});
     }
 
-    // Diamond hitbox
-    const MeshPoint top_center = {vec2(0.f, 1.f)};
-    const MeshPoint bottom_center = {vec2(0.f, -1.f)};
-    const MeshPoint left_center = {vec2(-1.f, 0.f)};
-    const MeshPoint right_center = {vec2(1.f, 0.f)};
-    const Triangle t_1 = {{top_center, left_center, right_center}};
-    const Triangle t_2 = {{bottom_center, left_center, right_center}};
-    const TriangleMesh tm = {{t_1, t_2}};
-    TriangleMesh& tree_tm = registry.trigmeshes.insert(entity, tm);
-    PhysicsSystem::get_instance()->update_mesh(tree_tm, transform);
-
-
     // Health bar
     auto health_bar_entity = Entity();
     registry.transforms.emplace(health_bar_entity, health_bar_entity, entity, vec2(0.f, HEALTHBAR_OFFSET_Y), 0.f,
@@ -105,5 +93,4 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     // Initialize component of the entity with the texture corresponding to animation state of the creature
     registry.sprites.emplace(entity, SpriteHandler::create_sprite(idle_it->second, LayerType::OBJECTS));
     registry.animates.emplace(entity, def.anim_interval, true);
-    registry.aabbs.emplace(entity);
 }
