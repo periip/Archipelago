@@ -48,6 +48,8 @@ void RenderSystem::gl_load_all_textures() {
 
             // Set size based on aspect ratio by default
             auto size = get_world_size(vec2(-1.f), image_aspect_ratio);
+            // auto size = get_world_size(pixel_size(static_cast<float>(image.get_width()),
+            // static_cast<float>(image.get_height())), image_aspect_ratio);
             auto min_filter = default_min_filter;
             auto mag_filter = default_mag_filter;
             auto wrap_s = default_wrap_s;
@@ -102,7 +104,7 @@ void RenderSystem::gl_load_all_textures() {
                         sprite_config.get_optional<float>("size", "x").value_or(static_cast<float>(frame_size.x));
                     auto sprite_size_y =
                         sprite_config.get_optional<float>("size", "y").value_or(static_cast<float>(frame_size.y));
-                    size = vec2(sprite_size_x, sprite_size_y);
+                    size = pixel_size(sprite_size_x, sprite_size_y);
                     const Texture subtexture(texture, size, frame_size, vec2(0, image.get_height()), is_transposed);
 
                     textures[texture_key] = subtexture;
@@ -116,6 +118,7 @@ void RenderSystem::gl_load_all_textures() {
                     } else {
                         auto sprite_size_x = sprite_config.get_optional<float>("size", "x").value_or(-1.f);
                         auto sprite_size_y = sprite_config.get_optional<float>("size", "y").value_or(-1.f);
+                        // size = get_world_size(pixel_size(sprite_size_x, sprite_size_y), image_aspect_ratio);
                         size = get_world_size(vec2(sprite_size_x, sprite_size_y), image_aspect_ratio);
                     }
                     texture.set_size(size);

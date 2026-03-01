@@ -374,10 +374,8 @@ GLuint RenderSystem::pre_render_map(const Texture& map) {
 
 GLuint RenderSystem::pre_render_map(int map_width, int map_height) {
     const auto& instances = TiledMap::get_instance()->get_tile_instances();
-    logger.info("Instance count: %d", instances.size());
-    logger.info("instances[0] address: %p, dst=(%d,%d)", &instances[0], instances[0].dst_pos.x, instances[0].dst_pos.y);
 
-    // Create a unit quad [-1,1] VBO/IBO specifically for tile rendering
+    // Create VBO/IBO specifically for tile rendering
     const std::vector<float> quad_verts = {
         -1.f, -1.f, 1.f, -1.f, 1.f, 1.f, -1.f, 1.f,
     };
@@ -394,10 +392,10 @@ GLuint RenderSystem::pre_render_map(int map_width, int map_height) {
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLsizeiptr>(quad_indices.size() * sizeof(uint16_t)),
                  quad_indices.data(), GL_STATIC_DRAW);
 
-    // Bind your offscreen framebuffer
+    // Bind offscreen framebuffer
     glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
 
-    // Create a new texture to render the map into
+    // Bind the frame buffer to our own rendered texture
     GLuint world_texture_id;
     glGenTextures(1, &world_texture_id);
     glBindTexture(GL_TEXTURE_2D, world_texture_id);
@@ -423,13 +421,11 @@ GLuint RenderSystem::pre_render_map(int map_width, int map_height) {
     bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), 0);
 
     bind_uniform(program, "mapSize", vec2(map_width, map_height));
-
-    for (auto& tile : TiledMap::get_instance()->get_tile_instances()) {
+    for (auto& tile : instances) {
         bind_texture(program, "mapTexture", tile.texture_id, 0);
         bind_uniform(program, "tileOffset", vec2(tile.dst_pos.x, tile.dst_pos.y));
-        bind_uniform(program, "tileSize", vec2(tile.size.x, tile.size.y));
+        bind_uniform(program, "tileSize", vec2(tile.size.x, tile.size.y));  // tile size is the same for all
         bind_uniform(program, "srcOffset", vec2(tile.src_pos.x, tile.src_pos.y));
-        bind_uniform(program, "mapSize", vec2(map_width, map_height));
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
     }
 

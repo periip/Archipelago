@@ -3,6 +3,7 @@
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
+#include "core/tiled_map.hpp"
 
 constexpr float EPSILON = 1e-6;
 
@@ -55,7 +56,7 @@ void PhysicsSystem::step(const float dt) {
 
         const float dx = motion.velocity.x * step_seconds;
         transform.position.x += dx;
-        if (!Map::get_instance()->is_walkable(hitbox_size, transform.position)) {
+        if (TiledMap::get_instance()->is_collidable(hitbox_size, transform.position)) {
             transform.position.x -= dx;
         }
         if (has_aabb && check_collisions(entity, transform)) {
@@ -64,7 +65,7 @@ void PhysicsSystem::step(const float dt) {
 
         const float dy = motion.velocity.y * step_seconds;
         transform.position.y += dy;
-        if (!Map::get_instance()->is_walkable(hitbox_size, transform.position)) {
+        if (TiledMap::get_instance()->is_collidable(hitbox_size, transform.position)) {
             transform.position.y -= dy;
         }
         if (has_aabb && check_collisions(entity, transform)) {

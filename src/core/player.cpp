@@ -68,7 +68,6 @@ mat4 GlobalPlayer::get_projection_matrix(float aspect_ratio) {
     // horizontal), then calculate vertical bound using the aspect ratio
     return ortho(_hfov / -2.f, _hfov / 2.f, _hfov / aspect_ratio / -2.f, _hfov / aspect_ratio / 2.f,
                  static_cast<float>(-1e4), static_cast<float>(1e4));
-    // return ortho(0.0f, 1024.0f, 0.0f, 720.0f, -1.0f, 1.0f);
 }
 
 Inventory& GlobalPlayer::inventory() const {

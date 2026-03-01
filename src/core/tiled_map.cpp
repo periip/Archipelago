@@ -2,6 +2,7 @@
 #define CUTE_TILED_IMPLEMENTATION
 #include "tiled_map.hpp"
 
+#include "core/randomizer.hpp"
 #include "systems/render_system.hpp"
 
 void TiledMap::initialize() {
@@ -22,40 +23,50 @@ void TiledMap::prepare_tile_instances() {
         for (int i = 0; i < map->height; i++) {
             for (int j = 0; j < map->width; j++) {
                 const int raw_id = temp_layer->data[i * map->width + j];
-
-                // Strip Tiled flip/rotation flags from top 3 bits
-                const int tile_id = raw_id & 0x1FFFFFFF;
+                const int tile_id = raw_id & 0x1FFFFFFF;  // strip flip flags
 
                 if (tile_id == 0) {
                     continue;
                 }
 
-                const TileTexture* texture_to_use = nullptr;
-
-                // Find the tileset this tile belongs to
+                const Tileset* tex_to_use = nullptr;
                 for (auto& tex : tilesets) {
                     if (tile_id >= tex.firstgid && tile_id < tex.firstgid + tex.tilecount) {
-                        texture_to_use = &tex;
+                        tex_to_use = &tex;
                         break;
                     }
                 }
-
-                if (!texture_to_use) {
+                if (!tex_to_use) {
                     continue;
                 }
 
-                const int tileset_columns = texture_to_use->tileset_width / map->tilewidth;
+                const int tileset_columns = tex_to_use->tileset_width / map->tilewidth;
+                const ivec2 src = {(tile_id - tex_to_use->firstgid) % tileset_columns * map->tilewidth,
+                                   (tile_id - tex_to_use->firstgid) / tileset_columns * map->tileheight};
 
-                const ivec2 src = {(tile_id - texture_to_use->firstgid) % tileset_columns * map->tilewidth,
-                                   (tile_id - texture_to_use->firstgid) / tileset_columns * map->tileheight};
-
-                tile_instances.push_back(TileInstance{texture_to_use->texture.get_id(), ivec2(src.x, src.y),
+                tile_instances.push_back(TileInstance{tex_to_use->texture.get_id(), src,
                                                       ivec2(map->tilewidth, map->tileheight),
                                                       ivec2(j * map->tilewidth, i * map->tileheight)});
             }
         }
 
         temp_layer = temp_layer->next;
+    }
+}
+
+void TiledMap::build_collidable_set() {
+    for (cute_tiled_tileset_t* ts = map->tilesets; ts; ts = ts->next) {
+        cute_tiled_tile_descriptor_t* tile = ts->tiles;
+        while (tile) {
+            for (int p = 0; p < tile->property_count; p++) {
+                const cute_tiled_property_t& prop = tile->properties[p];
+                if (strcmp(prop.name.ptr, "collidable") == 0 && prop.data.boolean) {
+                    collidable_gids.insert(ts->firstgid + tile->tile_index);
+                    break;
+                }
+            }
+            tile = tile->next;
+        }
     }
 }
 
@@ -69,20 +80,29 @@ void TiledMap::init_map() {
     }
 
     layer = map->layers;
-    cute_tiled_tileset_t* ts = map->tilesets;
 
+    cute_tiled_tileset_t* ts = map->tilesets;
     while (ts) {
         const std::string image_path(ts->image.ptr);
-
         Image image(assets_path() + image_path, false);
-
-        // Create Texture from Image
         const Texture tex(image, vec2(map->tilewidth, map->tileheight), GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE,
                           GL_CLAMP_TO_EDGE, ivec2(0, 0));
-
-        tilesets.push_back(TileTexture{tex, ts->firstgid, ts->tilecount, ts->imagewidth, ts->imageheight});
-
+        tilesets.push_back(Tileset{tex, ts->firstgid, ts->tilecount, ts->imagewidth, ts->imageheight});
         ts = ts->next;
+    }
+
+    // Build collidable GID lookup from tile custom properties
+    build_collidable_set();
+
+    // Cache all tile layers for collision queries
+    collision_layer_width = map->width;
+    collision_layer_height = map->height;
+    const cute_tiled_layer_t* l = map->layers;
+    while (l) {
+        if (l->data) {
+            all_layer_data.emplace_back(l->data, l->data + map->width * map->height);
+        }
+        l = l->next;
     }
 
     prepare_tile_instances();
@@ -90,4 +110,71 @@ void TiledMap::init_map() {
 
 const std::vector<TileInstance>& TiledMap::get_tile_instances() {
     return tile_instances;
+}
+
+bool TiledMap::is_tile_collidable_at(ivec2 tile_coords) const {
+    if (tile_coords.x < 0 || tile_coords.x >= collision_layer_width || tile_coords.y < 0 ||
+        tile_coords.y >= collision_layer_height) {
+        return true;
+    }
+
+    const int idx = tile_coords.y * collision_layer_width + tile_coords.x;
+    for (int i = (int)all_layer_data.size() - 1; i >= 0; i--) {
+        const int gid = all_layer_data[i][idx] & 0x1FFFFFFF;
+        if (gid != 0) {
+            tile_coords.x, tile_coords.y, gid, i, (int)(collidable_gids.count(gid) > 0));
+            return collidable_gids.count(gid) > 0;
+        }
+    }
+
+    return false;
+}
+
+bool TiledMap::in_bounds(const vec2& vector) {
+    return vector.x >= 0.f && vector.x < static_cast<float>(collision_layer_width * map->tilewidth) &&
+           vector.y >= 0.f && vector.y < static_cast<float>(collision_layer_height * map->tileheight);
+}
+
+bool TiledMap::is_boundary(vec2 position) {
+    // Flip Y: world has (0,0) at bottom-left, Tiled has (0,0) at top-left
+    const float map_height_pixels = static_cast<float>(collision_layer_height * map->tileheight);
+    const ivec2 tile_coords(
+        static_cast<int>(glm::floor(position.x / static_cast<float>(map->tilewidth))),
+        static_cast<int>(glm::floor((map_height_pixels - position.y) / static_cast<float>(map->tileheight))));
+    return is_tile_collidable_at(tile_coords);
+}
+
+bool TiledMap::is_collidable(vec2 hitbox_size, vec2 position) {
+    const vec2 tl = position + vec2(-hitbox_size.x / 2.f, hitbox_size.y / 2.f);
+    const vec2 tr = position + vec2(hitbox_size.x / 2.f, hitbox_size.y / 2.f);
+    const vec2 bl = position + vec2(-hitbox_size.x / 2.f, -hitbox_size.y / 2.f);
+    const vec2 br = position + vec2(hitbox_size.x / 2.f, -hitbox_size.y / 2.f);
+
+    if (!in_bounds(tl) || !in_bounds(tr) || !in_bounds(bl) || !in_bounds(br)) {
+        return true;
+    }
+
+    return is_boundary(tl) || is_boundary(tr) || is_boundary(bl) || is_boundary(br);
+}
+
+vec2 TiledMap::get_random_valid_position() {
+    const float world_w = static_cast<float>(collision_layer_width * map->tilewidth);
+    const float world_h = static_cast<float>(collision_layer_height * map->tileheight);
+
+    for (int i = 0; i < 25; i++) {
+        const float x = Randomizer::get_random_float(0.f, world_w - 1.f);
+        const float y = Randomizer::get_random_float(0.f, world_h - 1.f);
+
+        // Convert world pos to Tiled tile coords (flip Y)
+        const ivec2 tile_coords(static_cast<int>(glm::floor(x / static_cast<float>(map->tilewidth))),
+                                static_cast<int>(glm::floor((world_h - y) / static_cast<float>(map->tileheight))));
+
+        if (!is_tile_collidable_at(tile_coords)) {
+            // Convert tile coords back to world pos (flip Y back)
+            return {static_cast<float>(tile_coords.x * map->tilewidth) + map->tilewidth * 0.5f,
+                    world_h - (static_cast<float>(tile_coords.y * map->tileheight) + map->tileheight * 0.5f)};
+        }
+    }
+
+    return {world_w * 0.5f, world_h * 0.5f};
 }
