@@ -7,10 +7,12 @@
 #include "core/map.hpp"
 #include "core/player.hpp"
 #include "core/randomizer.hpp"
+#include "GLFW/glfw3.h"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/utilities.hpp"
 #include "systems/physics/physics_system.hpp"
+#include "systems/render_system.hpp"
 #include "tween/keyframes.hpp"
 
 void DemoSystem::initialize(const int a_priority) {
@@ -92,6 +94,9 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
                 break;
             }
             handle_key(map_entity, map_opened, true);
+            break;
+        case GLFW_KEY_F3:
+            RenderSystem::get_instance()->toggle_debug_render();
             break;
         default:
             break;

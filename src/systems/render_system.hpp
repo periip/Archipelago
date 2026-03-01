@@ -87,6 +87,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
     float one_percent_low;  // avg of slowest 1% of fps
     std::deque<float> frame_times;
 
+    // Debug render
+    bool debug_render;
+
     ~RenderSystem() override;
     /**
      * @brief Create a window (copy from A1)
@@ -435,4 +438,5 @@ public:
     vec2 get_world_size(vec2 curr_size, float image_aspect_ratio);
 
     vec2 get_default_size();
+    void toggle_debug_render();
 };

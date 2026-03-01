@@ -338,20 +338,21 @@ void RenderSystem::render() {
             }
         });
     }
-#ifdef ARCHI_DEBUG
-    registry.debug_meshes.for_each([&](const Entity& entity, DebugMesh&) {
-        if (registry.colliders.has(entity)) {
-            assert(registry.transforms.has(entity));
-            auto transform = registry.transforms.get(entity);
-            const Collider col = registry.colliders.get(entity);
-            for (const auto& [type, mesh] : col.mesh_bounds) {
-                render_debug_mesh(PhysicsSystem::get_world_mesh(mesh, to_model_matrix(transform)), game_view_matrix,
-                                  game_projection_matrix,
-                                  type == CollisionType::MOVEMENT ? vec4(1, 0, 0, 1) : vec4(0, 0, 1, 0));
+
+    if (debug_render) {
+        registry.debug_meshes.for_each([&](const Entity& entity, DebugMesh&) {
+            if (registry.colliders.has(entity)) {
+                assert(registry.transforms.has(entity));
+                auto transform = registry.transforms.get(entity);
+                const Collider col = registry.colliders.get(entity);
+                for (const auto& [type, mesh] : col.mesh_bounds) {
+                    render_debug_mesh(PhysicsSystem::get_world_mesh(mesh, to_model_matrix(transform)), game_view_matrix,
+                                      game_projection_matrix,
+                                      type == CollisionType::MOVEMENT ? vec4(1, 0, 0, 1) : vec4(0, 0, 1, 0));
+                }
             }
-        }
-    });
-#endif
+        });
+    }
 }
 
 void RenderSystem::post_processing_daynight() {
@@ -624,4 +625,8 @@ vec2 RenderSystem::normalized_to_screen_position(const vec2& normalized_position
 
 vec2 RenderSystem::get_default_size() {
     return default_size;
+}
+
+void RenderSystem::toggle_debug_render() {
+    debug_render = !debug_render;
 }
