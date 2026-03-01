@@ -20,7 +20,7 @@ protected:
     }
 
     void set_open(bool should_open);
-    void toggle_open();
+    virtual void toggle_open();
 
     /**
      * Override this method to determine what is drawn in the window.

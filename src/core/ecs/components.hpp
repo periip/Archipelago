@@ -202,13 +202,16 @@ struct Keyframe {
 // The first keyframe defines the initial state
 struct Tween {
     bool destroy_on_complete;
+    bool loop;
     float timer;
     int index;
     Keyframe curr_state;
     std::vector<Keyframe> keyframes;
 
-    Tween(bool a_destroy_on_complete = true, const std::vector<Keyframe>& a_keyframes = {Keyframe()}) :
+    Tween(bool a_destroy_on_complete = true, const std::vector<Keyframe>& a_keyframes = {Keyframe()},
+          bool a_loop = false) :
         destroy_on_complete(a_destroy_on_complete),
+        loop(a_loop),
         timer(0.f),
         index(1),
         curr_state(a_keyframes[0]),

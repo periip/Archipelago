@@ -3,16 +3,125 @@
 #include "core/common.hpp"
 #include "core/ecs/item_definitions.hpp"
 #include "core/ecs/registry.hpp"
+#include "core/event.hpp"
 #include "core/map.hpp"
 #include "core/player.hpp"
 #include "core/randomizer.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
+#include "render/utilities.hpp"
 #include "systems/physics/physics_system.hpp"
+#include "tween/keyframes.hpp"
 
 void DemoSystem::initialize(const int a_priority) {
     spawn();
+    tutorial();
+
+    key_listener_id = on_key_pressed.listen(this, &DemoSystem::on_key);
+
     GameSystem::initialize(a_priority);
+}
+
+DemoSystem::~DemoSystem() {
+    if (key_listener_id != -1) {
+        on_key_pressed.remove(key_listener_id);
+        key_listener_id = -1;
+    }
+}
+
+void DemoSystem::on_key(const int key, int, const int action, int) {
+    if (tutorial_complete) {
+        return;
+    }
+
+    // We care about the first time the key was pressed
+    if (action != GLFW_PRESS) {
+        return;
+    }
+
+    const auto handle_key = [](const Entity& e, bool& pressed, bool player_anchor = false) {
+        if (pressed) {
+            return;
+        }
+        // If e doesn't have transform, the tutorial entity hasn't been created yet. Do nothing.
+        if (!registry.transforms.has(e)) {
+            return;
+        }
+        pressed = true;
+        const auto tween_entity = Entity();
+        registry.sprites.insert(tween_entity,
+                                SpriteHandler::create_sprite(registry.sprites.get(e), LayerType::EFFECTS));
+        const auto& key_transform = registry.transforms.get(e);
+        if (player_anchor) {
+            registry.transforms.emplace(tween_entity, tween_entity, g_player.entity(), key_transform.position,
+                                        key_transform.rotation, key_transform.scale,
+                                        registry.transforms.get(g_player.entity()));
+        } else {
+            registry.transforms.emplace(tween_entity, key_transform.position, key_transform.rotation,
+                                        key_transform.scale);
+        }
+        if (player_anchor) {
+            registry.tweens.emplace(tween_entity, true, TweenKeyframes::fade_out(500.f));
+        } else {
+            registry.tweens.emplace(tween_entity, true, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
+        }
+        registry.remove_all_components_of(e);
+    };
+
+    switch (key) {
+        case GLFW_KEY_W:
+            handle_key(w_entity, w_pressed);
+            break;
+        case GLFW_KEY_S:
+            handle_key(s_entity, s_pressed);
+            break;
+        case GLFW_KEY_A:
+            handle_key(a_entity, a_pressed);
+            break;
+        case GLFW_KEY_D:
+            handle_key(d_entity, d_pressed);
+            break;
+        case GLFW_KEY_Q:
+            handle_key(inventory_entity, inventory_opened, true);
+            break;
+        case GLFW_KEY_C:
+            handle_key(crafting_entity, crafting_opened, true);
+            break;
+        case GLFW_KEY_M:
+            if (!g_player.has_items(MAP)) {
+                break;
+            }
+            handle_key(map_entity, map_opened, true);
+            break;
+        default:
+            break;
+    }
+}
+
+void DemoSystem::tutorial() {
+    constexpr vec2 scale{1.5f};
+    constexpr float offset = 7.f;
+    constexpr vec2 s_pos{GlobalPlayer::WORLD_SPAWN.x - offset * 2, GlobalPlayer::WORLD_SPAWN.y + offset / 2};
+
+    registry.transforms.emplace(w_entity, vec2(s_pos.x, s_pos.y + offset), 0.f, scale);
+    auto w_sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::GROUND_OBJECTS);
+    SpriteHandler::set_channel_of_sprite(w_sprite, 4, 6);
+    registry.sprites.emplace(w_entity, w_sprite);
+
+    registry.transforms.emplace(a_entity, vec2(s_pos.x - offset, s_pos.y), 0.f, scale);
+    auto a_sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::GROUND_OBJECTS);
+    SpriteHandler::set_channel_of_sprite(a_sprite, 2, 0);
+    registry.sprites.emplace(a_entity, a_sprite);
+
+    registry.transforms.emplace(s_entity, s_pos, 0.f, scale);
+    auto s_sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::GROUND_OBJECTS);
+    SpriteHandler::set_channel_of_sprite(s_sprite, 4, 2);
+    registry.sprites.emplace(s_entity, s_sprite);
+
+    registry.transforms.emplace(d_entity, vec2(s_pos.x + offset, s_pos.y), 0.f, scale);
+    auto d_sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::GROUND_OBJECTS);
+    SpriteHandler::set_channel_of_sprite(d_sprite, 2, 3);
+    registry.sprites.emplace(d_entity, d_sprite);
 }
 
 void DemoSystem::spawn() {
@@ -95,8 +204,43 @@ void DemoSystem::spawn() {
     registry.sprites.insert(map, SpriteHandler::create_sprite("map", LayerType::GROUND_OBJECTS));
 }
 
+void DemoSystem::add_player_key_hint(const Entity& entity, const vec2 pos, const int channel, const int frame) {
+    if (!registry.transforms.has(entity)) {
+        registry.transforms.emplace(entity, entity, g_player.entity(), pos, 0.f, vec2(0.8f),
+                                    registry.transforms.get(g_player.entity()));
+        Sprite sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::EFFECTS);
+        SpriteHandler::set_channel_of_sprite(sprite, channel, frame);
+        registry.sprites.insert(entity, sprite);
+        registry.tweens.emplace(entity, false, TweenKeyframes::slow_pulse(900.f, 1.12, 0.8), true);
+    }
+}
+
+void DemoSystem::step(float /*dt*/) {
+    if (tutorial_complete) {
+        return;
+    }
+
+    // The tutorial is complete, stop checking events
+    if (w_pressed && a_pressed && s_pressed && d_pressed && inventory_opened && crafting_opened && map_opened) {
+        tutorial_complete = true;
+    }
+
+    // The player has just picked up their first item, prompt them to open their inventory
+    if (!inventory_opened && g_player.inventory().used_stacks > 0) {
+        add_player_key_hint(inventory_entity, vec2(1.5, 0.5), 4, 0);
+    }
+
+    // The player is able to craft, prompt them to open the crafting menu
+    if (!crafting_opened && g_player.available_recipe.size() > 0) {
+        add_player_key_hint(crafting_entity, vec2(-1.5, 0.5), 2, 2);
+    }
+
+    // The player has picked up the map, prompt them to open it
+    if (!map_opened && g_player.has_items(MAP)) {
+        add_player_key_hint(map_entity, vec2(0.f, 1.5f), 3, 4);
+    }
+}
+
 std::string DemoSystem::get_system_name() {
     return "DemoSystem";
 }
-
-void DemoSystem::step([[maybe_unused]] float dt) {}
