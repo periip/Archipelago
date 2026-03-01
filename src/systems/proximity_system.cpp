@@ -110,12 +110,6 @@ void ProximitySystem::update_nearest(const Entity& nearest_entity, const vec2& n
     button_transform_in_item.parent = nearest_entity;
     nearest_transform.children.push_back(e);
     registry.transforms.insert(e, button_transform_in_item);
-
-    // logger.debug(
-    //     to_transform(to_model_matrix(registry.transforms.get(e), registry.sprites.get_const_optional(e), true)));
-    // logger.debug(to_transform(
-    //     to_model_matrix(registry.transforms.get(nearest_entity),
-    //     registry.sprites.get_const_optional(nearest_entity))));
 }
 
 void ProximitySystem::clear_all_nearest() {
