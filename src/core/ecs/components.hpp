@@ -160,6 +160,8 @@ struct TriangleMesh {
 struct Collider {
     AABB box;
     std::unordered_map<CollisionType, TriangleMesh> mesh_bounds;
+
+    Collider(AABB b = {}, std::unordered_map<CollisionType, TriangleMesh> mb = {}) : box(b), mesh_bounds(mb) {}
 };
 
 struct DebugMesh {};

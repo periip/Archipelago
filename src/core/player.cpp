@@ -37,6 +37,12 @@ void GlobalPlayer::initialize() {
     const AABB b = PhysicsSystem::get_instance()->generate_aabb_from_mesh(player_tm, trans.scale);
     registry.aabbs.insert(_entity, b);
 
+    std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
+    mesh_bounds[CollisionType::MOVEMENT] = player_tm;
+
+    const Collider col = {b, mesh_bounds};
+    registry.colliders.insert(_entity, col);
+
     // Player has 5 hit-points
     registry.healths.insert(_entity, {5});
 

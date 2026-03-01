@@ -58,6 +58,12 @@ void DemoSystem::spawn() {
         registry.trigmeshes.insert(tree, tree_mesh);
         // enable the line below to render mesh to screen
         // registry.debug_meshes.emplace(tree);
+
+        std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
+        mesh_bounds[CollisionType::MOVEMENT] = tree_mesh;
+
+        const Collider col = {b, mesh_bounds};
+        registry.colliders.insert(tree, col);
     }
 
     // spawn 50 bushes
