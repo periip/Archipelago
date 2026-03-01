@@ -205,6 +205,38 @@ void RenderSystem::render_outline(const Sprite& sprite, const mat4& model_matrix
     gl_has_errors();
 }
 
+void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix) {
+    auto program = shaders.at("debug_mesh");
+    glUseProgram(program);
+
+    std::vector<vec2> vertices;
+    for (const auto& triangle : mesh.trigs) {
+        for (const auto& point : triangle.points) {
+            vertices.push_back(point.world_pos);
+        }
+    }
+
+    if (vertices.empty()) {
+        return;
+    }
+
+    GLuint debug_vbo;
+    glGenBuffers(1, &debug_vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, debug_vbo);
+    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(vec2), vertices.data(), GL_STREAM_DRAW);  // NOLINT
+
+    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(vec2), 0);
+    bind_uniform(program, "viewMatrix", view_matrix);
+    bind_uniform(program, "projectionMatrix", projection_matrix);
+
+    for (size_t i = 0; i < mesh.trigs.size(); ++i) {
+        glDrawArrays(GL_LINE_LOOP, static_cast<int>(i) * 3, 3);
+    }
+
+    glDeleteBuffers(1, &debug_vbo);
+    gl_has_errors();
+}
+
 bool RenderSystem::distance_check(const mat4& model_matrix) {
     const vec2 player_position = g_player.transform().position;
     const vec2 object_position = vec2(model_matrix[3]);
@@ -302,6 +334,13 @@ void RenderSystem::render() {
             }
         });
     }
+#ifdef ARCHI_DEBUG
+    registry.debug_meshes.for_each([&](const Entity& entity, DebugMesh&) {
+        if (registry.trigmeshes.has(entity)) {
+            render_debug_mesh(registry.trigmeshes.get(entity), game_view_matrix, game_projection_matrix);
+        }
+    });
+#endif
 }
 
 void RenderSystem::post_processing_daynight() {
@@ -562,4 +601,8 @@ vec2 RenderSystem::get_world_size(vec2 curr_size, float image_aspect_ratio) {
 
 vec2 RenderSystem::normalized_to_screen_position(const vec2& normalized_position) const {
     return {normalized_position.x * static_cast<float>(width), normalized_position.y * static_cast<float>(height)};
+}
+
+vec2 RenderSystem::get_default_size() {
+    return default_size;
 }

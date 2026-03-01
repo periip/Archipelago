@@ -61,6 +61,10 @@ inline std::string font_path(const std::string& name) {
     return std::string(PROJECT_SOURCE_DIR) + "assets/fonts/" + name;
 }
 
+inline std::string mesh_path(const std::string& name) {
+    return std::string(PROJECT_SOURCE_DIR) + "assets/meshes/" + name;
+}
+
 inline std::string to_lower_case(const std::string& word) {
     std::string result = word;
 

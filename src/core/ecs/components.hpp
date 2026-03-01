@@ -166,6 +166,8 @@ struct TriangleMesh {
     TriangleMesh(std::vector<Triangle> t = {}) : trigs(t) {}
 };
 
+struct DebugMesh {};
+
 // Keyframe struct which stores how basic attributes should be interpolated to
 struct Keyframe {
     float time;

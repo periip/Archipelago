@@ -38,6 +38,7 @@ public:
     ComponentContainer<TriangleMesh> trigmeshes;
     ComponentContainer<Animate> animates;
     ComponentContainer<Outline> outlines;
+    ComponentContainer<DebugMesh> debug_meshes;
     ComponentContainer<Interacted> interacteds;
     ComponentContainer<MusicMemoryController> music_memory_controllers;
     ComponentContainer<MusicMemoryBlock> music_memory_blocks;
@@ -76,6 +77,7 @@ public:
         registry_list.push_back(&music_memory_controllers);
         registry_list.push_back(&music_memory_blocks);
         registry_list.push_back(&hints);
+        registry_list.push_back(&debug_meshes);
     }
 
     void clear_all_components() {

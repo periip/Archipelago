@@ -182,6 +182,11 @@ class RenderSystem : public GameSystem<RenderSystem> {
     void render_outline(const Sprite& sprite, const mat4& model_matrix, const mat4& view_matrix,
                         const mat4& projection_matrix, const Outline& outline);
     /**
+     * @brief Render debug meshes for entities with DebugMesh component
+     */
+    void render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix);
+
+    /**
      * @brief Render all textures to their corresponding layers (frame buffers)
      *
      */
@@ -425,4 +430,6 @@ public:
 
     std::string get_system_name() override;
     vec2 get_world_size(vec2 curr_size, float image_aspect_ratio);
+
+    vec2 get_default_size();
 };
