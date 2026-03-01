@@ -7,7 +7,10 @@
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
 
-static std::unordered_map<CreatureType, int> spawn_counts;
+namespace {
+std::unordered_map<CreatureType, int> spawn_counts;
+}
+
 // Quota for each creature type. Once the number of a creature type reaches the quota, no more of that type will be
 // spawned
 static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {
