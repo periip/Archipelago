@@ -32,7 +32,22 @@ public:
      * @param position Its position from its motion component
      * @return true if it collides with any entity, false otherwise
      */
-    static bool check_collisions(Entity entity, const vec2& position);
+    static bool check_collisions(Entity entity, const Transform& transform);
+
+    // projects all points of a and b to a line
+    // and then returns whther or not any overlap
+    static bool project_to_line(const std::vector<vec2>& points_a, const std::vector<vec2>& points_b, vec2 line);
+
+    // returns true if there cannot be a line drawn between two given point clouds
+    // please make sure points are ordered such that every point is neighbored to the point before and after it in the
+    // list (and that first and last points are neighbors)
+    static bool separate_axis_theorem_check(std::vector<vec2> points_a, std::vector<vec2> points_b);
+
+    // variant for box-trig collisions
+    static bool check_collisions_trig(TriangleMesh& t, AABB& b);
+
+    // variant for trig-trig collisions
+    static bool check_collisions_trig(TriangleMesh& t_1, TriangleMesh& t_2);
 
     /**
      * Checks if the two passed AABBs collide with each other
@@ -46,4 +61,12 @@ public:
      * position
      */
     static AABB get_world_aabb(AABB aabb, const vec2& position);
+
+    // updates a meshpoint's location based on scale and origin of shape
+    // DOES NOT SUPPORT ROTATION
+    void relocate_mesh_point(MeshPoint& mp, vec2 scale, vec2 origin);
+
+    // updates a mesh to be in sync with transform of entity
+    // DOES NOT SUPPORT ROTATION
+    void update_mesh(TriangleMesh& tm, const Transform& t);
 };

@@ -15,8 +15,8 @@ using glm::translate;
 
 void GlobalPlayer::initialize() {
     _entity = Entity();
-    // Temporary value, adjustable
-    _hfov = 64.f;
+    // 45 keeps the previous 1024x720 zoom
+    _vfov = 45.f;
 
     Inventory inv;
     inv.max_stacks = INVENTORY_SIZE;
@@ -24,7 +24,7 @@ void GlobalPlayer::initialize() {
     registry.inventories.insert(_entity, inv);
     registry.transforms.emplace(_entity, WORLD_SPAWN, 0.f, vec2(1.f));
     registry.motions.emplace(_entity, vec2(0.f));
-    registry.sprites.insert(_entity, SpriteHandler::create_sprite("character/character_backward", LayerType::OBJECTS));
+    registry.sprites.insert(_entity, SpriteHandler::create_sprite("character/character_orange", LayerType::OBJECTS));
     // Player has default bounding box
     registry.aabbs.emplace(_entity);
     // When the game starts, the player only has 2 hp, 1 heart
@@ -46,6 +46,10 @@ Motion& GlobalPlayer::motion() const {
     return registry.motions.get(_entity);
 }
 
+Sprite& GlobalPlayer::sprite() const {
+    return registry.sprites.get(_entity);
+}
+
 AABB& GlobalPlayer::bounding_box() const {
     return registry.aabbs.get(_entity);
 }
@@ -61,10 +65,15 @@ mat4 GlobalPlayer::get_view_matrix() {
 }
 
 mat4 GlobalPlayer::get_projection_matrix(float aspect_ratio) {
-    // First determine the left and right boundary (since the fov is set as
-    // horizontal), then calculate vertical bound using the aspect ratio
-    return ortho(_hfov / -2.f, _hfov / 2.f, _hfov / aspect_ratio / -2.f, _hfov / aspect_ratio / 2.f,
-                 static_cast<float>(-1e4), static_cast<float>(1e4));
+    const float safe_aspect_ratio = aspect_ratio > 0.f ? aspect_ratio : 1.f;
+    const float clamped_aspect_ratio =
+        safe_aspect_ratio > MAX_CAMERA_ASPECT_RATIO ? MAX_CAMERA_ASPECT_RATIO : safe_aspect_ratio;
+    const float half_vertical = _vfov / 2.f;
+    const float half_horizontal = half_vertical * clamped_aspect_ratio;
+
+    // Hor+ impl, keep vertical aspect ratio fixed and let width change
+    return ortho(-half_horizontal, half_horizontal, -half_vertical, half_vertical, static_cast<float>(-1e4),
+                 static_cast<float>(1e4));
 }
 
 Inventory& GlobalPlayer::inventory() const {

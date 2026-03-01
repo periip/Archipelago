@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include <glm/matrix.hpp>
 #include <vector>
 
@@ -22,20 +23,23 @@ struct Tile {
     vec3 color;
 };
 
-enum class CreatureState { IDLE, WANDERING, ATTACKING, CHASING };
+enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING };
+
+enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK };
+
+enum class CreatureType;
 
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
-    int type;
+    CreatureType type;
     vec2 target_position = {0, 0};
 
     float speed;
-
     float detection_radius;
     float attack_radius = 1.0f;
     float wander_cooldown = 0.0f;
-
     CreatureState state = CreatureState::IDLE;
+    AnimationState anim_state = AnimationState::IDLE;
 };
 
 // used for Entities that cause damage
@@ -131,6 +135,25 @@ struct AABB {
     vec2 bottom_right = {1.f, -1.f};
 };
 
+struct MeshPoint {
+    vec2 local_pos;
+    vec2 world_pos;
+
+    MeshPoint(vec2 lp = vec2(0.f), vec2 wp = vec2(0.f)) : local_pos(lp), world_pos(wp) {}
+};
+
+struct Triangle {
+    std::array<MeshPoint, 3> points;
+
+    Triangle(std::array<MeshPoint, 3> p = {}) : points(p) {}
+};
+
+struct TriangleMesh {
+    std::vector<Triangle> trigs;
+
+    TriangleMesh(std::vector<Triangle> t = {}) : trigs(t) {}
+};
+
 // Keyframe struct which stores how basic attributes should be interpolated to
 struct Keyframe {
     float time;
@@ -167,13 +190,16 @@ struct Keyframe {
 // The first keyframe defines the initial state
 struct Tween {
     bool destroy_on_complete;
+    bool loop;
     float timer;
     int index;
     Keyframe curr_state;
     std::vector<Keyframe> keyframes;
 
-    Tween(bool a_destroy_on_complete = true, const std::vector<Keyframe>& a_keyframes = {Keyframe()}) :
+    Tween(bool a_destroy_on_complete = true, const std::vector<Keyframe>& a_keyframes = {Keyframe()},
+          bool a_loop = false) :
         destroy_on_complete(a_destroy_on_complete),
+        loop(a_loop),
         timer(0.f),
         index(1),
         curr_state(a_keyframes[0]),
@@ -183,11 +209,15 @@ struct Tween {
 struct Sprite {
     LayerType layer;
     int channel;       // different animation track
-    int max_channels;  // maximum different animation tracks
     int frame;         // frame in the animation
-    int max_frame;     // maximum frame for that channel of animation
+
     glm::vec2 anchor;  // where the texture is anchored to the position of the entity
     Texture texture;
+};
+
+struct Outline {
+    float size;
+    vec4 color;
 };
 
 // TODO: Perry - will expand to different types of notifications once needed
@@ -206,8 +236,28 @@ struct Notification {
         fade_duration(NOTIFICATION_FADE_DURATION) {}
 };
 
+struct Animate {
+    bool loop;
+    float timer;
+    float interval;  // In milliseconds
+
+    Animate() : loop(false), timer(1000), interval(1000) {}
+
+    Animate(float a_interval, bool a_loop) : loop(a_loop), timer(a_interval), interval(a_interval) {}
+};
+
 enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
-enum class CreatureTypes { BUNNIES, YETI, WOLFS, BAT, SLIME, BUTTERFLY };
+
+struct AIContext {
+    Creature& creature;
+    const Transform& transform;
+    Motion& motion;
+    const vec2& player_pos;
+    float dist_to_player;
+    float elapsed_ms;
+};
+
+using AIUpdate = std::function<void(AIContext&)>;
 
 const std::vector<Tile> tile_list = {{(int)TileType::WATER, false, {0, 183, 239}},
                                      {(int)TileType::GRASS, true, {34, 177, 76}},

@@ -1,3 +1,4 @@
+#include "systems/animation_system.hpp"
 #define SDL_MAIN_HANDLED
 #include <chrono>
 
@@ -42,17 +43,15 @@ int main() {
     TimeSystem::get_instance()->initialize(0);
     NotificationSystem::get_instance()->initialize(0);
     DemoSystem::get_instance()->initialize(0);
+    CreatureSystem::get_instance()->initialize(0);
     NearestInteractableSystem::get_instance()->initialize(-1);
     HUDSystem::get_instance()->initialize(-1);
+    AnimationSystem::get_instance()->initialize(-10);
 
     auto sound_engine = SoundEngine::get_instance();
     sound_engine->initialize();
-    sound_engine->set_music_volume(0.1f);
-    sound_engine->play_music(MusicTrack::MAIN_THEME);
-    sound_engine->set_sound_volume(SoundEffect::HIT_1, 0.4f);
-    sound_engine->play_sound_panned(SoundEffect::HIT_1, -1.f);
-    sound_engine->set_sound_volume(SoundEffect::HIT_2, 0.2f);
-    sound_engine->play_sound_panned(SoundEffect::HIT_2, 1.f);
+    sound_engine->set_music_volume(0.05f);
+    sound_engine->play_music("main_theme");
 
     logger.info("All systems initialized, entering main loop");
 

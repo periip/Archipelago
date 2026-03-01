@@ -6,19 +6,23 @@
 #include "../../systems/hud_system.hpp"
 #include "../../systems/notification_system.hpp"
 #include "../../systems/render_system.hpp"
-#include "core/event.hpp"
+#include "crafting_window.hpp"
+#include "inventory_window.hpp"
+#include "map_window.hpp"
 
 void UserInterface::initialize(GLFWwindow* window) {
     logger = Logger("ImGui", LoggerCategory::Render);
     logger.info("Initializing ImGui...");
 
     // Create windows
-    crafting_window.initialize();
-    inventory_window.initialize();
+    windows.push_back(std::make_unique<CraftingWindow>());
+    windows.push_back(std::make_unique<InventoryWindow>());
+    windows.push_back(std::make_unique<MapWindow>());
 
-    // Initialize ImGui state
-    show_inventory_window = false;
-    show_crafting_window = false;
+    // Initialize windows
+    for (const auto& ptr : windows) {
+        ptr->initialize();
+    }
 
     // Create ImGui context
     IMGUI_CHECKVERSION();
@@ -37,20 +41,10 @@ void UserInterface::initialize(GLFWwindow* window) {
     // callbacks (ImGui will receive keyboard/mouse input)
     ImGui_ImplOpenGL3_Init("#version 330");
 
-    // Subscribe to keyboard events for UI toggling
-    key_listener_id = on_key_pressed.listen(this, &UserInterface::on_key);
-    logger.info("Registered key listener with ID: %d", key_listener_id);
-
     logger.info("ImGui initialized successfully");
 }
 
 UserInterface::~UserInterface() {
-    // Unsubscribe from events when clean up
-    if (key_listener_id != -1) {
-        on_key_pressed.remove(key_listener_id);
-        key_listener_id = -1;
-    }
-
     // shutdown ui before the window (ImGui needs the OpenGL
     // context to still be alive when it cleans up)
 
@@ -79,13 +73,11 @@ void UserInterface::render() {
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
 
-    // TODO(jeanette): UI: add UI windows here
-    if (show_inventory_window) {
-        inventory_window.draw(show_inventory_window);
+    // Draw windows
+    for (const auto& ptr : windows) {
+        ptr->draw();
     }
-    if (show_crafting_window) {
-        crafting_window.draw(show_crafting_window);
-    }
+
     NotificationSystem::get_instance()->draw_notifications();
     HUDSystem::get_instance()->draw_time_hud();
 
@@ -94,29 +86,4 @@ void UserInterface::render() {
     ImGui::Render();
     // Draws ImGui using OpenGL (must be called after game rendering is done!)
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-}
-
-// ImGui keyboard handler
-void UserInterface::on_key(int key, int /*scancode*/, int action, int /*mods*/) {
-    // Only respond to key press (not release or repeat)
-    if (action != GLFW_PRESS) {
-        return;
-    }
-
-    switch (key) {
-        case GLFW_KEY_Q:  // "Q" for inventory
-            // if closed, open; if opened, close
-            show_inventory_window = !show_inventory_window;
-            logger.info("Inventory window %s", show_inventory_window ? "opened" : "closed");
-            break;
-
-        case GLFW_KEY_C:  // "C" for crafting menu
-            // if closed, open; if opened, close
-            show_crafting_window = !show_crafting_window;
-            logger.info("Crafting window %s", show_crafting_window ? "opened" : "closed");
-            break;
-        default:
-            // Ignore other keys for now
-            break;
-    }
 }

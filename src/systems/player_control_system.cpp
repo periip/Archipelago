@@ -1,6 +1,7 @@
 #include "player_control_system.hpp"
 
 #include <optional>
+#include <unordered_map>
 #include <vector>
 
 #include "core/common.hpp"
@@ -11,7 +12,7 @@
 #include "core/sound_engine.hpp"
 #include "notification_system.hpp"
 #include "render/sprite_handler.hpp"
-#include "render_system.hpp"
+#include "tween/keyframes.hpp"
 
 void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::on_key);
@@ -45,13 +46,13 @@ std::string PlayerControlSystem::get_system_name() {
     return "PlayerControlSystem";
 }
 
-void PlayerControlSystem::step(float /*dt*/) {
-    handle_movement();
+void PlayerControlSystem::step(float dt) {
+    handle_movement(dt);
     handle_attack();
     handle_interact();
 }
 
-void PlayerControlSystem::handle_movement() {
+void PlayerControlSystem::handle_movement(float dt) {
     auto& motion = g_player.motion();
     vec2& velocity = motion.velocity;
 
@@ -83,33 +84,38 @@ void PlayerControlSystem::handle_movement() {
     const int walk_state = (forward << 3) | (backward << 2) | (left << 1) | right;
     const int FORWARD = 8, BACKWARD = 4, LEFT = 2, RIGHT = 1;
     auto& sprite = registry.sprites.get(g_player.entity());
-    switch (walk_state) {
-        case FORWARD:
-            SpriteHandler::change_texture_of_sprite(sprite, "character/character_forward");
-            break;
-        case FORWARD | LEFT:
-            SpriteHandler::change_texture_of_sprite(sprite, "character/character_forward_left");
-            break;
-        case FORWARD | RIGHT:
-            SpriteHandler::change_texture_of_sprite(sprite, "character/character_forward_right");
-            break;
-        case BACKWARD | LEFT:
-            SpriteHandler::change_texture_of_sprite(sprite, "character/character_backward_left");
-            break;
-        case BACKWARD | RIGHT:
-            SpriteHandler::change_texture_of_sprite(sprite, "character/character_backward_right");
-            break;
-        case LEFT:
-            SpriteHandler::change_texture_of_sprite(sprite, "character/character_left");
-            break;
-        case RIGHT:
-            SpriteHandler::change_texture_of_sprite(sprite, "character/character_right");
-            break;
-        case BACKWARD:
-            SpriteHandler::change_texture_of_sprite(sprite, "character/character_backward");
-            break;
-        default:
-            break;
+    const std::unordered_map<int, int> walk_state_to_channel{
+        {FORWARD, 0},  {FORWARD | RIGHT, 1}, {RIGHT, 2}, {BACKWARD | RIGHT, 3},
+        {BACKWARD, 4}, {BACKWARD | LEFT, 5}, {LEFT, 6},  {FORWARD | LEFT, 7}};
+
+    if (walk_state_to_channel.count(walk_state)) {
+        SpriteHandler::set_channel_of_sprite(sprite, walk_state_to_channel.at(walk_state));
+    }
+
+    if (glm::length2(velocity) < 1e-6 && registry.animates.has(g_player.entity())) {
+        registry.animates.remove(g_player.entity());
+        SpriteHandler::set_texture_of_sprite(sprite, "character/character_orange", -1, 0);
+    } else if (glm::length2(velocity) >= 1e-6 && !registry.animates.has(g_player.entity())) {
+        SpriteHandler::set_texture_of_sprite(sprite, "character/character_orange_walking");
+        registry.animates.emplace(g_player.entity(), FOOTSTEP_PERIOD_MS, true);
+    }
+
+    if (walk_state != 0) {
+        handle_footstep(dt);
+    }
+}
+
+void PlayerControlSystem::handle_footstep(const float dt) {
+    footstep_timer_ms -= dt;
+    if (footstep_timer_ms <= 0.f) {
+        footstep_timer_ms = FOOTSTEP_PERIOD_MS;
+
+        if (last_footstep_right) {
+            SoundEngine::get_instance()->play_sound_random_panned("footsteps/player/grass/right", 0.25f, 0.2f);
+        } else {
+            SoundEngine::get_instance()->play_sound_random_panned("footsteps/player/grass/left", -0.25f, 0.2f);
+        }
+        last_footstep_right = !last_footstep_right;
     }
 }
 
@@ -162,15 +168,8 @@ void PlayerControlSystem::handle_interact() {
     auto& [type] = registry.items.get(nearest_entity.value());
     if (g_player.add_items(type, 1)) {
         // Create a tween animation for picking up an item
-        // Right now this is really written ugily, we should fix that
         const std::vector<Keyframe>& keyframes =
-            type != LOG
-                ? std::vector<Keyframe>{Keyframe(),
-                                        Keyframe(2000.f, vec2(0.f, 10.f), 0.f, vec3(1.f), vec4(vec3(1.f), 0.f))}
-                : std::vector<Keyframe>{
-                      Keyframe(),
-                      Keyframe(2000.f, vec2(-5.f, -2.f), 90.f, vec2(1.f), vec4(1.f), &EasingFunctions::ease_in_quad),
-                      Keyframe(2000.f, vec2(-5.f, -2.f), 90.f, vec2(1.f), vec4(vec3(1.f), 0.f))};
+            type != LOG ? TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)) : TweenKeyframes::rotate_and_fade();
         auto tween_entity = Entity();
         registry.sprites.insert(tween_entity, SpriteHandler::create_sprite(registry.sprites.get(nearest_entity.value()),
                                                                            LayerType::EFFECTS));
@@ -182,8 +181,8 @@ void PlayerControlSystem::handle_interact() {
         // Handle rest of the logic
         const auto& item = item_definitions[type];
         logger.info("Player picked up item: %.*s", static_cast<int>(item.clean_name.size()), item.clean_name.data());
-        SoundEngine::get_instance()->play_sound_positional(SoundEffect::HIT_2,
-                                                           registry.transforms.get(nearest_entity.value()).position);
+        SoundEngine::get_instance()->play_sound_random_positional(
+            "pickup", registry.transforms.get(nearest_entity.value()).position, 50.f, 0.2f);
         // Remove the picked up entity
         registry.remove_all_components_of(nearest_entity.value());
         can_pickup = false;

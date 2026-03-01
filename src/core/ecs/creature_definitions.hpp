@@ -5,9 +5,11 @@
 #include <vector>
 
 #include "item_definitions.hpp"
+#include "systems/creatures/creature_ai.hpp"
+#include "systems/creatures/flee_decorator.hpp"
+#include "systems/creatures/passive/passive_ai.hpp"
 
-enum CreatureType { BUNNY, BUTTERFLY, COW, CHICKEN, CANADA_GOOSE, WOLF, SLIME, PIRATE_SKELETON, MIMIC, MAX_CREATURES };
-
+enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, MAX_CREATURES };
 enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE };
 
 struct DropEntry {
@@ -18,55 +20,160 @@ struct DropEntry {
 };
 
 struct CreatureDefinition {
-    std::string_view name;
+    std::string name;
+    std::string texture_root;
     CreatureBehavior behavior;
     int health;
+    int damage;
     int speed;
+    float detection_radius;
+    float attack_radius;
     std::vector<DropEntry> drops;
+    std::unique_ptr<CreatureAI> ai_update;
 };
 
-inline const std::array<CreatureDefinition, MAX_CREATURES> creature_definitions = [] {
-    std::array<CreatureDefinition, MAX_CREATURES> c{};
+inline constexpr std::size_t MAX_CREATURE_TYPES = static_cast<std::size_t>(CreatureType::MAX_CREATURES);
 
-    // Passive
-    c[BUNNY] = CreatureDefinition{"Bunny",
-                                  CreatureBehavior::PASSIVE,
-                                  1,
-                                  5,
-                                  {{ItemType::RABBIT_FOOT, 1, 1, 0.2f}, {ItemType::RABBIT_MEAT, 1, 1, 0.8f}}};
+struct CreatureDefinitionTable {
+    std::array<CreatureDefinition, MAX_CREATURE_TYPES> cdt;
 
-    c[BUTTERFLY] = CreatureDefinition{"Butterfly", CreatureBehavior::PASSIVE, 1, 7, {{ItemType::WINGS, 1, 1, 1.0f}}};
+    const CreatureDefinition& operator[](CreatureType t) const {
+        return cdt[static_cast<std::size_t>(t)];
+    }
 
-    c[COW] = CreatureDefinition{"Cow",
-                                CreatureBehavior::PASSIVE,
-                                4,
-                                1,
-                                {{ItemType::BEEF, 1, 2, 1.0f}, {ItemType::LEATHER, 0, 1, 0.7f}}};
+    CreatureDefinition& operator[](CreatureType t) {
+        return cdt[static_cast<std::size_t>(t)];
+    }
+};
 
-    c[CHICKEN] = CreatureDefinition{"Chicken",
-                                    CreatureBehavior::PASSIVE,
-                                    3,
-                                    4,
-                                    {{ItemType::FEATHERS, 1, 3, 1.0f}, {ItemType::CHICKEN, 1, 1, 1.0f}}};
+inline std::string creature_texture_path(CreatureBehavior behaviour, std::string name) {
+    switch (behaviour) {
+        case CreatureBehavior::PASSIVE:
+            return "assets/textures/creatures/passive" + name;
+        case CreatureBehavior::NEUTRAL:
+            return "assets/textures/creatures/neutral" + name;
+        case CreatureBehavior::HOSTILE:
+            return "assets/textures/creatures/hostile" + name;
+    }
+    return "";
+}
 
-    // Neutral
-    c[CANADA_GOOSE] =
-        CreatureDefinition{"Canada Goose",
-                           CreatureBehavior::NEUTRAL,
-                           5,
-                           3,
-                           {{ItemType::BOSTON_CREAM_DOUGHNUT, 1, 1, 0.2f}, {ItemType::FEATHERS, 1, 2, 1.0f}}};
+inline const CreatureDefinitionTable creature_definitions = [] {
+    CreatureDefinitionTable c{};
 
-    c[WOLF] = CreatureDefinition{"Wolf", CreatureBehavior::NEUTRAL, 7, 5, {{ItemType::PELT, 1, 1, 1.0f}}};
+    // clang-format off
+    // ================ Passive =============== //
+    c[CreatureType::BUNNY] = CreatureDefinition {
+        "Bunny",
+        creature_texture_path(CreatureBehavior::PASSIVE, "Bunny"),CreatureBehavior::PASSIVE,
+        1,
+        0,
+        5,
+        0.0f,
+        0.0f,
+        {{RABBIT_FOOT, 1, 1, 0.2f}, {RABBIT_MEAT, 1, 1, 0.8f}},
+        std::make_unique<FleeDecorator>(
+            std::make_unique<PassiveAI>(WANDER_COOLDOWN, 200.f),
+            200.f,
+            120.f)
+    };
 
-    // Hostile
-    c[SLIME] = CreatureDefinition{"Slime", CreatureBehavior::HOSTILE, 2, 2, {{ItemType::SLIME_BALL, 1, 2, 1.0f}}};
+    c[CreatureType::COW] = CreatureDefinition {
+        "Cow",
+        "floater_3",
+        CreatureBehavior::PASSIVE,
+        4,
+        0,
+        1,
+        0.0f,
+        0.0f,
+        {{BEEF, 1, 2, 1.0f}, {LEATHER, 0, 1, 0.7f}},
+        std::make_unique<PassiveAI>(WANDER_COOLDOWN, 300.f)
+    };
 
-    c[PIRATE_SKELETON] =
-        CreatureDefinition{"Pirate Skeleton", CreatureBehavior::HOSTILE, 5, 3, {{ItemType::BONES, 1, 2, 1.0f}}};
+    c[CreatureType::CHICKEN] = CreatureDefinition {
+        "Chicken",
+        creature_texture_path(CreatureBehavior::PASSIVE, "Chicken"),
+        CreatureBehavior::PASSIVE,
+        3,
+        0,
+        4,
+        0.0f,
+        0.0f,
+        {{FEATHERS, 1, 3, 1.0f}, {CHICKEN, 1, 1, 1.0f}},
+        std::make_unique<FleeDecorator>(
+            std::make_unique<PassiveAI>(WANDER_COOLDOWN * 0.4f, 200.f),
+            200.f,
+            120.f)
+    };
 
-    c[MIMIC] =
-        CreatureDefinition{"Mimic", CreatureBehavior::HOSTILE, 1, 0, {{ItemType::BLUE_MOON_WEED_FLOWER, 1, 1, 1.0f}}};
+    // ================ Neutral =============== //
+    c[CreatureType::GOOSE] = CreatureDefinition {
+        "Goose",
+        creature_texture_path(CreatureBehavior::NEUTRAL, "Goose"),
+        CreatureBehavior::NEUTRAL,
+        5,
+        1,
+        3,
+        150.f,
+        40.f,
+        {{BOSTON_CREAM_DOUGHNUT, 1, 1, 0.2f}, {FEATHERS, 1, 2, 1.0f}},
+        nullptr
+    };
+
+    c[CreatureType::WOLF] = CreatureDefinition {
+        "Wolf",
+        creature_texture_path(CreatureBehavior::NEUTRAL, "Wolf"),
+        CreatureBehavior::NEUTRAL,
+        7,
+        2,
+        5,
+        200.f,
+        40.f,
+        {{PELT, 1, 1, 1.0f}},
+        nullptr
+    };
+
+    // ================ Hostile =============== //
+    c[CreatureType::SLIME] = CreatureDefinition {
+        "Slime",
+        creature_texture_path(CreatureBehavior::HOSTILE, "Slime"),
+        CreatureBehavior::HOSTILE,
+        2,
+        3,
+        2,
+        100.f,
+        30.f,
+        {{SLIME_BALL, 1, 2, 1.0f}},
+        nullptr
+    };
+
+    c[CreatureType::SKELETON] = CreatureDefinition {
+        "Skeleton",
+        creature_texture_path(CreatureBehavior::HOSTILE, "Skeleton"),
+        CreatureBehavior::HOSTILE,
+        5,
+        3,
+        2,
+        150.f,
+        40.f,
+        {{BONES, 1, 2, 1.0f}},
+        nullptr
+    };
+
+    c[CreatureType::MIMIC] = CreatureDefinition {
+        "Mimic",
+        creature_texture_path(CreatureBehavior::HOSTILE, "Mimic"),
+        CreatureBehavior::HOSTILE,
+        1,
+        0,
+        2,
+        100.f,
+        30.f,
+        {{BLUE_MOON_WEED_FLOWER, 1, 1, 1.0f}},
+        nullptr
+    };
+    // clang-format off
 
     return c;
 }();

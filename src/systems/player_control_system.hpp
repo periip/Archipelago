@@ -13,6 +13,7 @@ class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     static constexpr float MOTION_STEP_AMOUNT = 20.f;
     static constexpr int NUM_SLOTS = 3;
 
+    static constexpr float FOOTSTEP_PERIOD_MS = 333.f;
     int key_listener_id = -1;
     int mouse_button_listener_id = -1;
     int scroll_listener_id = -1;
@@ -25,6 +26,8 @@ class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     bool can_pickup = true;
     // Active hotbar slot index (0-2).
     int active_slot = 0;
+    float footstep_timer_ms = FOOTSTEP_PERIOD_MS;
+    bool last_footstep_right = false;
 
     ~PlayerControlSystem() override;
 
@@ -66,7 +69,8 @@ public:
     bool is_attacking() const;
 
 private:
-    void handle_movement();
+    void handle_movement(float dt);
     void handle_attack();
     void handle_interact();
+    void handle_footstep(float dt);
 };

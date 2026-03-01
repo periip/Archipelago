@@ -7,26 +7,41 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <optional>
 
+#include "core/common.hpp"
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
 #include "core/glad.hpp"
+#include "core/logger.hpp"
 #include "core/player.hpp"
 #include "json/common.hpp"
 #include "render/common.hpp"
 #include "render/layers.hpp"
 #include "render/utilities.hpp"
+#include "render/vertices.hpp"
 #include "systems/time_system.hpp"
-#include "systems/world_system.hpp"
 
 // Cleans up GLFW when RenderSystem is destroyed
 RenderSystem::~RenderSystem() {
+    if (key_listener_id != -1) {
+        on_key_pressed.remove(key_listener_id);
+        key_listener_id = -1;
+    }
+    if (resize_listener_id != -1) {
+        on_resize.remove(resize_listener_id);
+        resize_listener_id = -1;
+    }
     glfwDestroyWindow(window);
 }
 
 void RenderSystem::initialize(Config a_config) {
+    logger = Logger("RenderSystem", LoggerCategory::Render);
     config = std::move(a_config);
     key_listener_id = -1;
+    resize_listener_id = -1;
+    resize_pending = false;
+    pending_width = 0;
+    pending_height = 0;
     toggle_fps = false;
     time_passed = 0;
     fps = -1;
@@ -44,6 +59,7 @@ void RenderSystem::initialize(Config a_config) {
     const int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
     key_listener_id = on_key_pressed.listen(this, &RenderSystem::on_key);
+    resize_listener_id = on_resize.listen(this, &RenderSystem::on_framebuffer_resize);
 }
 
 void RenderSystem::on_key(const int key, int, const int action, int) {
@@ -114,8 +130,8 @@ void RenderSystem::calculate_performance_metrics(float dt) {
 }
 
 // Render Single Sprite (Core Drawing Function):
-void RenderSystem::render_sprite(const Sprite& sprite, const Transform& transform, const mat4& view_matrix,
-                                 const mat4& projection_matrix, const vec4& color) {
+void RenderSystem::render_sprite(const Sprite& sprite, const mat4& model_matrix, const mat4& view_matrix,
+                                 const mat4& projection_matrix, const vec4& color, const bool shape_only) {
     // 1. Bind buffer
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo_id);
@@ -134,17 +150,68 @@ void RenderSystem::render_sprite(const Sprite& sprite, const Transform& transfor
     bind_texture(program, "sampleTexture", sprite.texture.get_id(), 0);
 
     // 5. Bind uniforms (specifically modelMatrix) to shader
-    auto model_matrix =
-        to_model_matrix(transform, std::make_optional<std::reference_wrapper<const Sprite>>(std::cref(sprite)));
     bind_uniform(program, "modelMatrix", model_matrix);
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
     bind_uniform(program, "sampleTextureSize", sprite.texture.get_size());
+    bind_uniform(program, "worldSize", sprite.texture.get_size());
+    bind_uniform(program, "anchor", sprite.anchor);
     bind_uniform(program, "spriteColor", color);
+    bind_uniform(program, "imageSize", sprite.texture.get_tex_size());
+    bind_uniform(program, "subspacePosition", sprite.texture.get_img_loc());
+    bind_uniform(program, "textureSize", sprite.texture.get_img_size());
+    bind_uniform(program, "shapeOnly", shape_only);
 
     // 6. Draw
     glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
     gl_has_errors();
+}
+
+void RenderSystem::render_outline(const Sprite& sprite, const mat4& model_matrix, const mat4& view_matrix,
+                                  const mat4& projection_matrix, const Outline& outline) {
+    // 1. Bind buffer
+    glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo_id);
+
+    // 2. Choose shader
+    auto program = shaders.at("outline");
+    glUseProgram(program);
+
+    // 3. Enable position and texCoord input (tells OpenGL how to read vertex
+    // positions from the buffer)
+    bind_vertices(program, "inPosition", 3, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex), 0);
+    bind_vertices(program, "inTexCoord", 2, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex),
+                  offsetof(SpriteVertex, tex_coord));
+
+    // 4. Bind texture to shader
+    bind_texture(program, "sampleTexture", sprite.texture.get_id(), 0);
+
+    // 5. Bind uniforms (specifically modelMatrix) to shader
+    bind_uniform(program, "modelMatrix", model_matrix);
+    bind_uniform(program, "viewMatrix", view_matrix);
+    bind_uniform(program, "projectionMatrix", projection_matrix);
+    bind_uniform(program, "sampleTextureSize", sprite.texture.get_size());
+    bind_uniform(program, "worldSize", sprite.texture.get_size());
+    bind_uniform(program, "anchor", sprite.anchor);
+    bind_uniform(program, "outlineColor", outline.color);
+    bind_uniform(program, "outlineSize", outline.size);
+    bind_uniform(program, "screenResolution", vec2(width, height));
+    bind_uniform(program, "imageSize", sprite.texture.get_tex_size());
+    bind_uniform(program, "subspacePosition", sprite.texture.get_img_loc());
+    bind_uniform(program, "textureSize", sprite.texture.get_img_size());
+
+    // 6. Draw
+    glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
+    gl_has_errors();
+}
+
+bool RenderSystem::distance_check(const mat4& model_matrix) {
+    const vec2 player_position = g_player.transform().position;
+    const vec2 object_position = vec2(model_matrix[3]);
+    const float distance_2 = glm::length2(player_position - object_position);
+    // Should based on the fov of the player
+    const float max_distance_2 = 128.f * 128.f;
+    return distance_2 <= max_distance_2;
 }
 
 // Render all layers
@@ -161,8 +228,12 @@ void RenderSystem::render() {
 
     for (int layer_idx = 0; layer_idx < max_layers; layer_idx++) {
         // Determine whether it should be flat projection or game projection (projection that follows camera movement)
+        const bool is_flat_layer =
+            std::find(flat_view_layers.begin(), flat_view_layers.end(), layer_idx) != flat_view_layers.end();
+        const bool is_distance_check_layer = std::find(distance_check_layers.begin(), distance_check_layers.end(),
+                                                       layer_idx) != distance_check_layers.end();
         mat4 view_matrix, projection_matrix;
-        if (std::find(flat_view_layers.begin(), flat_view_layers.end(), layer_idx) != flat_view_layers.end()) {
+        if (is_flat_layer) {
             view_matrix = flat_view_matrix;
             projection_matrix = flat_projection_matrix;
         } else {
@@ -189,12 +260,21 @@ void RenderSystem::render() {
         auto& scene_objects = layers[layer_idx];
         // Renders each scene object in this layer
         for (const auto& scene_object : scene_objects) {
-            render_sprite(SpriteHandler::create_sprite(scene_object.sprite_name, static_cast<LayerType>(layer_idx),
-                                                       Anchors::string_to_anchor(scene_object.anchor)),
-                          scene_object.transform, view_matrix, projection_matrix);
+            Transform scene_transform = scene_object.transform;
+            if (is_flat_layer) {
+                scene_transform.position = normalized_to_screen_position(scene_transform.position);
+            }
+            const auto screen_sprite =
+                SpriteHandler::create_sprite(scene_object.sprite_name, static_cast<LayerType>(layer_idx),
+                                             Anchors::string_to_anchor(scene_object.anchor));
+            const auto model_matrix = to_model_matrix(scene_transform);
+
+            if (!is_distance_check_layer || distance_check(model_matrix)) {
+                render_sprite(screen_sprite, model_matrix, view_matrix, projection_matrix);
+            }
         }
 
-        registry.sprites.for_each([&](const Entity& entity, Sprite& sprite) {
+        registry.sprites.for_each([&](const Entity& entity, const Sprite& sprite) {
             // Check if it is our current layer target
             if (static_cast<int>(sprite.layer) != layer_idx) {
                 return;
@@ -206,21 +286,26 @@ void RenderSystem::render() {
             }
 
             auto transform = registry.transforms.get(entity);
+            vec4 color(1.f);
             if (registry.tweens.has(entity)) {
                 auto& tween = registry.tweens.get(entity);
                 transform.position += tween.curr_state.transform.position;
                 transform.scale *= tween.curr_state.transform.scale;
                 transform.rotation += tween.curr_state.transform.rotation;
-                render_sprite(sprite, transform, view_matrix, projection_matrix, tween.curr_state.color);
-            } else {
-                render_sprite(sprite, transform, view_matrix, projection_matrix);
+                color = tween.curr_state.color;
+            }
+
+            auto model_matrix = to_model_matrix(transform);
+
+            if (!is_distance_check_layer || distance_check(model_matrix)) {
+                render_sprite(sprite, model_matrix, view_matrix, projection_matrix, color);
             }
         });
     }
 }
 
-void RenderSystem::post_processing() {
-    for (int i = 0; i < 3; i++) {
+void RenderSystem::post_processing_daynight() {
+    for (const auto& layer_idx : daynight_layers) {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers.back());
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
@@ -234,13 +319,80 @@ void RenderSystem::post_processing() {
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
         bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), 0);
         bind_uniform(program, "timePercentage", TimeSystem::get_instance()->get_time_percentage());
-        bind_texture(program, "screenTexture", frame_buffers[i].second, 0);
-        glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
+        bind_texture(program, "screenTexture", frame_buffers[layer_idx].second, 0);
+        glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
         gl_has_errors();
 
-        std::swap(frame_buffers[i], frame_buffers.back());
+        std::swap(frame_buffers[layer_idx], frame_buffers.back());
     }
-    return;
+}
+
+void RenderSystem::post_processing_outline() {
+    auto game_view_matrix = g_player.get_view_matrix();                          // Camera transform
+    auto game_projection_matrix = g_player.get_projection_matrix(aspect_ratio);  // Orthographic (2D, no perspective)
+
+    // 1. Clear stencil bits, sprite -> current stencil buffer
+    glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[static_cast<int>(LayerType::EFFECTS)].first);
+    glBindRenderbuffer(GL_RENDERBUFFER, render_buffers[static_cast<int>(LayerType::EFFECTS)]);
+
+    // See https://learnopengl.com/Advanced-OpenGL/Stencil-testing for more details
+    glEnable(GL_STENCIL_TEST);
+    glDisable(GL_DEPTH_TEST);
+    glStencilFunc(GL_ALWAYS, 1, 0xFF);
+    glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+    glStencilMask(0xFF);
+    glClear(GL_STENCIL_BUFFER_BIT);
+    // Avoid drawing the sprite since we only want to write to stencil buffer
+    glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+    gl_has_errors();
+
+    registry.outlines.for_each([&](const Entity& entity, const Outline& outline) {
+        const auto& sprite = registry.sprites.get(entity);
+        auto transform = registry.transforms.get(entity);
+        if (registry.tweens.has(entity)) {
+            auto& tween = registry.tweens.get(entity);
+            transform.position += tween.curr_state.transform.position;
+            transform.scale *= tween.curr_state.transform.scale;
+            transform.rotation += tween.curr_state.transform.rotation;
+        }
+        const auto& model_matrix = to_model_matrix(transform);
+        render_sprite(sprite, model_matrix, game_view_matrix, game_projection_matrix, outline.color, true);
+    });
+
+    // 2. Render outline with stencil mask
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    glStencilMask(0x00);
+    glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
+    glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
+    gl_has_errors();
+
+    registry.outlines.for_each([&](const Entity& entity, const Outline& outline) {
+        const auto& sprite = registry.sprites.get(entity);
+        auto transform = registry.transforms.get(entity);
+        if (registry.tweens.has(entity)) {
+            auto& tween = registry.tweens.get(entity);
+            transform.position += tween.curr_state.transform.position;
+            transform.scale *= tween.curr_state.transform.scale;
+            transform.rotation += tween.curr_state.transform.rotation;
+        }
+        transform.scale *= (1.f + outline.size);
+        const bool is_flat_view = std::find(flat_view_layers.begin(), flat_view_layers.end(),
+                                            static_cast<int>(sprite.layer)) != flat_view_layers.end();
+        const auto& model_matrix = to_model_matrix(transform);
+        const auto& view_matrix = is_flat_view ? flat_view_matrix : game_view_matrix;
+        const auto& projection_matrix = is_flat_view ? flat_view_matrix : game_projection_matrix;
+
+        render_outline(sprite, model_matrix, view_matrix, projection_matrix, outline);
+    });
+
+    glDisable(GL_STENCIL_TEST);
+    gl_has_errors();
+}
+
+void RenderSystem::post_processing() {
+    post_processing_daynight();
+    post_processing_outline();
 }
 
 // Composite Layers to Screen
@@ -249,7 +401,7 @@ void RenderSystem::draw() {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
     glViewport(0, 0, width, height);
-    glClearColor(1.f, 1.f, 1.f, 1.f);  // Clears screen to white
+    glClearColor(0.f, 1.f, 0.f, 1.f);  // Clears screen to green
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glDisable(GL_DEPTH_TEST);
     glEnable(GL_BLEND);
@@ -273,6 +425,7 @@ void RenderSystem::draw() {
 
 // Called every frame
 void RenderSystem::step(float dt) {
+    apply_pending_resize();
     render();                           // Render all layers to framebuffers
     post_processing();                  // Perform post-processing to any framebuffers
     draw();                             // Composite layers to screen
@@ -374,4 +527,47 @@ int RenderSystem::get_window_width() {
 
 int RenderSystem::get_window_height() {
     return height;
+}
+
+void RenderSystem::on_framebuffer_resize(const int new_width, const int new_height) {
+    if (new_width <= 0 || new_height <= 0) {
+        return;
+    }
+
+    pending_width = new_width;
+    pending_height = new_height;
+    resize_pending = true;
+}
+
+void RenderSystem::apply_pending_resize() {
+    if (!resize_pending) {
+        return;
+    }
+
+    resize_pending = false;
+    width = pending_width;
+    height = pending_height;
+    aspect_ratio = static_cast<float>(width) / static_cast<float>(height);
+    flat_projection_matrix = ortho(0.f, static_cast<float>(width), 0.f, static_cast<float>(height), -10000.f, 10000.f);
+
+    glViewport(0, 0, width, height);
+    gl_create_layer_buffers();
+    logger.info("Resized framebuffer to (%d, %d)", width, height);
+}
+
+vec2 RenderSystem::get_world_size(vec2 curr_size, float image_aspect_ratio) {
+    // If there are no given parameters, use default size loaded from config
+    if (curr_size == vec2(-1.f)) {
+        curr_size = default_size;
+    }
+
+    // Construct the missing parameters (i.e: -1.f) based on aspect ratio
+    vec2 size;
+    size.x = curr_size.x == -1.f ? curr_size.y * image_aspect_ratio : curr_size.x;
+    size.y = curr_size.y == -1.f ? curr_size.x / image_aspect_ratio : curr_size.y;
+    return size;
+}
+
+vec2 RenderSystem::normalized_to_screen_position(const vec2& normalized_position) const {
+    return {normalized_position.x * static_cast<float>(width), normalized_position.y * static_cast<float>(height)};
 }

@@ -11,7 +11,7 @@ const ImVec4 requirement_missing_color = ImVec4(0.9f, 0.4f, 0.4f, 1.0f);
 }  // namespace
 
 void CraftingWindow::initialize() {
-    logger = Logger("CraftingWindow", LoggerCategory::Render);
+    initialize_window("Crafting Menu", "This is the Crafting window!", GLFW_KEY_C);
 
     recipes.reserve(MAX_ITEMS);
     for (int i = 0; i < MAX_ITEMS; ++i) {
@@ -23,14 +23,8 @@ void CraftingWindow::initialize() {
     }
 }
 
-void CraftingWindow::draw(bool& draw) {
-    ImGui::Begin("Crafting Menu", &draw);
-    ImGui::Text("This is the Crafting window!");
-    ImGui::Text("Press 'C' again to close");
-    ImGui::Separator();
+void CraftingWindow::draw_contents() {
     draw_recipes();
-
-    ImGui::End();
 }
 
 void CraftingWindow::draw_recipes() {

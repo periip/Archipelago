@@ -33,15 +33,37 @@ void RenderSystem::create_window() {
 #if __APPLE__
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
 #endif
-    glfwWindowHint(GLFW_RESIZABLE, GL_FALSE);
+    glfwWindowHint(GLFW_RESIZABLE, GL_TRUE);
     // CK: setting GLFW_SCALE_TO_MONITOR to true will rescale window but then
     // you must handle different scalings glfwWindowHint(GLFW_SCALE_TO_MONITOR,
     // GL_TRUE);		// GLFW 3.3+
     glfwWindowHint(GLFW_SCALE_TO_MONITOR, GL_FALSE);  // GLFW 3.3+
 
+    int window_width = config.get<int>("resolution", "width");
+    int window_height = config.get<int>("resolution", "height");
+    GLFWmonitor* monitor = nullptr;
+
+    const bool launch_fullscreen = config.get_optional<bool>("window", "fullscreen").value_or(false);
+    if (launch_fullscreen) {
+        monitor = glfwGetPrimaryMonitor();
+        if (monitor == nullptr) {
+            logger.warn(
+                "Fullscreen launch requested, but primary monitor was not found. Falling back to windowed mode");
+        } else {
+            const GLFWvidmode* monitor_mode = glfwGetVideoMode(monitor);
+            if (monitor_mode == nullptr) {
+                logger.warn(
+                    "Fullscreen launch requested, but monitor mode was not available. Falling back to windowed mode");
+                monitor = nullptr;
+            } else {
+                window_width = monitor_mode->width;
+                window_height = monitor_mode->height;
+            }
+        }
+    }
+
     // Create the main window with title "Archipelago" (for rendering, keyboard, and mouse input)
-    window = glfwCreateWindow(config.get<int>("resolution", "width"), config.get<int>("resolution", "height"),
-                              "Archipelago", nullptr, nullptr);
+    window = glfwCreateWindow(window_width, window_height, "Archipelago", monitor, nullptr);
     if (window == nullptr) {
         logger.fatal("Failed to create GLFW window");
         return;
@@ -60,12 +82,16 @@ void RenderSystem::create_window() {
     };
     auto scroll_redirect = [](GLFWwindow* /*wnd*/, double xoffset, double yoffset) {
         on_scroll.dispatch(xoffset, yoffset);
-    };
+        auto framebuffer_resize_redirect = [](GLFWwindow* /*wnd*/, int fb_width, int fb_height) {
+            on_resize.dispatch(fb_width, fb_height);
+        };
 
-    glfwSetKeyCallback(window, key_redirect);
-    glfwSetCursorPosCallback(window, cursor_pos_redirect);
-    glfwSetMouseButtonCallback(window, mouse_button_pressed_redirect);
-    glfwSetScrollCallback(window, scroll_redirect);
-    glfwSwapInterval(0);  // Disable vsync
-    logger.info("Created OpenGL window");
+        glfwSetKeyCallback(window, key_redirect);
+        glfwSetCursorPosCallback(window, cursor_pos_redirect);
+        glfwSetMouseButtonCallback(window, mouse_button_pressed_redirect);
+        glfwSetScrollCallback(window, scroll_redirect);
+        glfwSetFramebufferSizeCallback(window, framebuffer_resize_redirect);
+        glfwSwapInterval(0);  // Disable vsync
+        logger.info("Created OpenGL window (%s, %dx%d)", monitor == nullptr ? "windowed" : "fullscreen", window_width,
+                    window_height);
 }
