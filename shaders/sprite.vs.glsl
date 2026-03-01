@@ -24,6 +24,18 @@ void main()
     vTexCoord = origin + axis * inTexCoord;
     // vTexCoord = vec2(originX + axisX * inTexCoord.x, originY + axisY * inTexCoord.y);
 
-    gl_Position = 
-        projectionMatrix * viewMatrix * modelMatrix * vec4((inPosition.xy - anchor) * worldSize, inPosition.z, 1.f);
+    vec4 bottomLeftPosition = modelMatrix * vec4(vec2(-0.5f) * worldSize, 0.f, 1.f);
+    vec4 bottomRightPosition = modelMatrix * vec4(vec2(0.5f, -0.5f) * worldSize, 0.f, 1.f);
+    vec4 topLeftPosition = modelMatrix * vec4(vec2(-0.5f, 0.5f) * worldSize, 0.f, 1.f);
+    vec4 topRightPosition = modelMatrix * vec4(vec2(0.5f) * worldSize, 0.f, 1.f);
+
+    vec4 worldPosition = modelMatrix * vec4((inPosition.xy - anchor) * worldSize, 0.f, 1.f);
+
+    // Choose z-value based on the lowest point of the sprite
+    worldPosition.z = -(min(bottomLeftPosition.y, min(bottomRightPosition.y, min(topLeftPosition.y, topRightPosition.y))));
+    // vec4 finalPosition = projectionMatrix * viewMatrix * worldPosition;
+
+    // gl_Position = 
+    //     projectionMatrix * viewMatrix * modelMatrix * vec4((inPosition.xy - anchor) * worldSize, inPosition.z, 1.f);
+    gl_Position = projectionMatrix * viewMatrix * worldPosition;
 }
