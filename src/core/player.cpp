@@ -33,12 +33,20 @@ void GlobalPlayer::initialize() {
     // enable the line below to render mesh to screen
     registry.debug_meshes.emplace(_entity);
 
-    const TriangleMesh tm = PhysicsSystem::get_instance()->get_new_coll_mesh("character_forward", sp.texture);
-    TriangleMesh& player_tm = registry.trigmeshes.insert(_entity, tm);
-    PhysicsSystem::get_instance()->update_mesh(player_tm, trans);
+    TriangleMesh player_tm = PhysicsSystem::get_instance()->get_new_coll_mesh("character_forward", sp.texture);
+    TriangleMesh tm_walk = PhysicsSystem::get_instance()->get_new_coll_mesh("character_forward_nohead", sp.texture);
 
-    const AABB b = PhysicsSystem::get_instance()->generate_aabb_from_mesh(player_tm, trans.scale);
-    registry.aabbs.insert(_entity, b);
+    PhysicsSystem::update_mesh(player_tm, trans);
+    PhysicsSystem::update_mesh(tm_walk, trans);
+
+    const AABB b = PhysicsSystem::generate_aabb_from_mesh(player_tm, trans.scale);
+
+    std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
+    mesh_bounds[CollisionType::MOVEMENT] = tm_walk;
+    mesh_bounds[CollisionType::ATTACK] = player_tm;
+
+    const Collider col = {b, mesh_bounds};
+    registry.colliders.insert(_entity, col);
 
     // When the game starts, the player only has 2 hp, 1 heart
     registry.healths.insert(_entity, {GlobalPlayer::STARTING_HP});
@@ -64,7 +72,7 @@ Sprite& GlobalPlayer::sprite() const {
 }
 
 AABB& GlobalPlayer::bounding_box() const {
-    return registry.aabbs.get(_entity);
+    return registry.colliders.get(_entity).box;
 }
 
 Health& GlobalPlayer::health() const {

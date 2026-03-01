@@ -139,6 +139,8 @@ struct Motion {
     Motion(vec2 a_velocity = vec2(0.f)) : velocity(a_velocity) {}
 };
 
+enum CollisionType { MOVEMENT, ATTACK };
+
 struct AABB {
     vec2 top_left = {-1.f, 1.f};
     vec2 top_right = {1.f, 1.f};
@@ -164,6 +166,14 @@ struct TriangleMesh {
     std::vector<Triangle> trigs;
 
     TriangleMesh(std::vector<Triangle> t = {}) : trigs(t) {}
+};
+
+// struct holds all related collisionbound(s) of the entity
+struct Collider {
+    AABB box;
+    std::unordered_map<CollisionType, TriangleMesh> mesh_bounds;
+
+    Collider(AABB b = {}, std::unordered_map<CollisionType, TriangleMesh> mb = {}) : box(b), mesh_bounds(mb) {}
 };
 
 struct DebugMesh {};

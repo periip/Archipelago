@@ -156,18 +156,24 @@ void DemoSystem::spawn() {
         registry.interactables.emplace(tree, std::vector<ItemType>{WOODEN_AXE});
         registry.items.insert(tree, {LOG});
         const Transform& tree_t = registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(2.5f));
-        AABB& b = registry.aabbs.emplace(tree);
 
         registry.proximities.insert(tree, {5.f});
         const Sprite& sp = registry.sprites.insert(
             tree, SpriteHandler::create_sprite("pixel_16_woods/round_tree", LayerType::OBJECTS));
 
         TriangleMesh tree_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", sp.texture);
-        PhysicsSystem::get_instance()->update_mesh(tree_mesh, tree_t);
-        PhysicsSystem::get_instance()->update_aabb_from_mesh(tree_mesh, tree_t.scale, b);
-        registry.trigmeshes.insert(tree, tree_mesh);
+        AABB b = {};
+        PhysicsSystem::update_mesh(tree_mesh, tree_t);
+        PhysicsSystem::update_aabb_from_mesh(tree_mesh, tree_t.scale, b);
+
         // enable the line below to render mesh to screen
         // registry.debug_meshes.emplace(tree);
+
+        std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
+        mesh_bounds[CollisionType::MOVEMENT] = tree_mesh;
+
+        const Collider col = {b, mesh_bounds};
+        registry.colliders.insert(tree, col);
     }
 
     // spawn 50 bushes

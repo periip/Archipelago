@@ -24,17 +24,6 @@ void CreatureSystem::spawn_system(float elapsed_ms) {
         motion.velocity = {0, 0};
         logger.info("Spawning at: (%s)", glm::to_string(spawn_point));
 
-        // adds a diamond-hitbox to the enemy as well
-        const MeshPoint top_center = {vec2(0.f, 1.f)};
-        const MeshPoint bottom_center = {vec2(0.f, -1.f)};
-        const MeshPoint left_center = {vec2(-1.f, 0.f)};
-        const MeshPoint right_center = {vec2(1.f, 0.f)};
-        const Triangle t_1 = {{top_center, left_center, right_center}};
-        const Triangle t_2 = {{bottom_center, left_center, right_center}};
-        const TriangleMesh tm = {{t_1, t_2}};
-        TriangleMesh& tree_tm = registry.trigmeshes.insert(entity, tm);
-        PhysicsSystem::get_instance()->update_mesh(tree_tm, transform);
-
         // Minimalistic health bar
         auto health_bar_entity = Entity();
         registry.transforms.emplace(health_bar_entity, health_bar_entity, entity, vec2(0.f, 0.5f), 0.f,
@@ -56,7 +45,13 @@ void CreatureSystem::spawn_system(float elapsed_ms) {
         registry.sprites.insert(
             entity, SpriteHandler::create_sprite("creatures/hostile/lightblue_slime/front", LayerType::OBJECTS));
         registry.animates.emplace(entity, 100, true);
-        registry.aabbs.emplace(entity);
+
+        const AABB b = {};
+
+        const std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
+
+        const Collider col = {b, mesh_bounds};
+        registry.colliders.insert(entity, col);
 
         // Creatures have three hp
         registry.healths.insert(entity, {3});

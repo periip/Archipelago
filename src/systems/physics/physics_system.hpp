@@ -34,7 +34,8 @@ public:
      * @param position Its position from its motion component
      * @return true if it collides with any entity, false otherwise
      */
-    static bool check_collisions(const Entity& entity, const Transform& transform);
+    static bool check_collisions(const Entity& entity, const Transform& transform,
+                                 CollisionType col_type = CollisionType::MOVEMENT);
 
     // projects all points of a and b to a line
     // and then returns whther or not any overlap
@@ -66,21 +67,21 @@ public:
 
     // updates a meshpoint's location based on scale and origin of shape
     // DOES NOT SUPPORT ROTATION
-    void relocate_mesh_point(MeshPoint& mp, vec2 scale, vec2 origin);
+    static void relocate_mesh_point(MeshPoint& mp, vec2 scale, vec2 origin);
 
     // updates a mesh to be in sync with transform of entity
     // DOES NOT SUPPORT ROTATION
-    void update_mesh(TriangleMesh& tm, const Transform& t);
+    static void update_mesh(TriangleMesh& tm, const Transform& t);
 
     void init_coll_meshes();
 
     TriangleMesh get_new_coll_mesh(const std::string& mesh_name, const Texture& t, const vec2 offset = vec2(0.f, 0.f));
 
-    AABB generate_aabb_from_mesh(const TriangleMesh& tm, const vec2 scale);
+    static AABB generate_aabb_from_mesh(const TriangleMesh& tm, const vec2 scale);
 
-    void update_aabb_from_mesh(const TriangleMesh& tm, const vec2 scale, AABB& b);
+    static void update_aabb_from_mesh(const TriangleMesh& tm, const vec2 scale, AABB& b);
 
-    void translate_local_points(TriangleMesh& tm, const vec2 translate);
+    static void translate_local_points(TriangleMesh& tm, const vec2 translate);
 
-    void scale_local_points(TriangleMesh& tm, const vec2 scale);
+    static void scale_local_points(TriangleMesh& tm, const vec2 scale);
 };

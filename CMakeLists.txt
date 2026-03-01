@@ -78,15 +78,15 @@ target_sources(${PROJECT_NAME} PRIVATE ext/glad/src/glad.c)
 # ImGui
 target_include_directories(${PROJECT_NAME} PUBLIC ext/imgui/)
 target_sources(${PROJECT_NAME} PRIVATE
-        ext/imgui/imgui.cpp
-        ext/imgui/imgui_demo.cpp
-        ext/imgui/imgui_draw.cpp
-        ext/imgui/imgui_tables.cpp
-        ext/imgui/imgui_widgets.cpp
-        ext/imgui/imgui_impl_glfw.cpp
-        ext/imgui/imgui_impl_opengl3.cpp
-)
- 
+    ext/imgui/imgui.cpp
+    ext/imgui/imgui_demo.cpp
+    ext/imgui/imgui_draw.cpp
+    ext/imgui/imgui_tables.cpp
+    ext/imgui/imgui_widgets.cpp
+    ext/imgui/imgui_impl_glfw.cpp
+    ext/imgui/imgui_impl_opengl3.cpp
+) 
+
 # FreeType
 target_include_directories(${PROJECT_NAME} PUBLIC ext/freetype/include)
 

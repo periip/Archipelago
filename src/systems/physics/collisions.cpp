@@ -140,19 +140,24 @@ bool PhysicsSystem::collides(const AABB& a, const AABB& b) {
     return overlap_x && overlap_y;
 }
 
-bool PhysicsSystem::check_collisions(const Entity& entity, const Transform& transform) {
-    AABB aabb = registry.aabbs.get(entity);
-    const mat4 model_matrix = to_model_matrix(transform);
-    const vec2 self_position = vec2(model_matrix[3]);
-    aabb = PhysicsSystem::get_world_aabb(aabb, self_position);
+bool PhysicsSystem::check_collisions(const Entity& entity, const Transform& transform, CollisionType col_type) {
+    // AABB aabb = registry.aabbs.get(entity);
+    // aabb = get_world_aabb(aabb, transform.position);
 
-    if (registry.trigmeshes.has(entity)) {
-        TriangleMesh& tm = registry.trigmeshes.get(entity);
-        get_instance()->update_mesh(tm, transform);
+    Collider& e_col = registry.colliders.get(entity);
+    AABB aabb = get_world_aabb(e_col.box, transform.position);
+
+    TriangleMesh e_tm =
+        (e_col.mesh_bounds.find(col_type) != e_col.mesh_bounds.end()) ? e_col.mesh_bounds[col_type] : TriangleMesh{};
+    const bool e_has_tm = (e_tm.trigs.size() > 0);
+
+    if (e_has_tm) {
+        update_mesh(e_tm, transform);
+        e_col.mesh_bounds[col_type] = e_tm;
     }
 
     bool did_collide = false;
-    registry.aabbs.for_each([&](const Entity& other, const AABB& other_box) {
+    registry.colliders.for_each([&](const Entity& other, Collider& o_col) {
         if (other.id() == entity.id()) {
             return;
         }
@@ -162,22 +167,26 @@ bool PhysicsSystem::check_collisions(const Entity& entity, const Transform& tran
         }
 
         const Transform& trans_other = registry.transforms.get(other);
-        const mat4 other_model_matrix = to_model_matrix(trans_other);
-        const vec2 other_position = vec2(other_model_matrix[3]);
-        const AABB other_aabb = PhysicsSystem::get_world_aabb(other_box, other_position);
+        const AABB other_aabb = PhysicsSystem::get_world_aabb(o_col.box, trans_other.position);
+        TriangleMesh o_tm = (o_col.mesh_bounds.find(col_type) != o_col.mesh_bounds.end()) ? o_col.mesh_bounds[col_type]
+                                                                                          : TriangleMesh{};
+        const bool o_has_tm = {o_tm.trigs.size() > 0};
+
+        if (o_has_tm) {
+            update_mesh(o_tm, trans_other);
+            o_col.mesh_bounds[col_type] = o_tm;
+        }
+
         if (PhysicsSystem::collides(aabb, other_aabb)) {
             bool collided = false;
 
-            if (registry.trigmeshes.has(entity) && registry.trigmeshes.has(other)) {
-                TriangleMesh& t_this = registry.trigmeshes.get(entity);
-                TriangleMesh& t_other = registry.trigmeshes.get(other);
-                collided = check_collisions_trig(t_this, t_other);
-            } else if (registry.trigmeshes.has(entity) || registry.trigmeshes.has(other)) {
-                TriangleMesh& t = (registry.trigmeshes.has(entity)) ? registry.trigmeshes.get(entity)
-                                                                    : registry.trigmeshes.get(other);
-                AABB b = (!registry.trigmeshes.has(entity)) ? aabb : other_aabb;
+            if (e_has_tm && o_has_tm) {
+                collided = check_collisions_trig(e_tm, o_tm);
+            } else if (e_has_tm || o_has_tm) {
+                TriangleMesh& tm = (e_has_tm) ? e_tm : o_tm;
+                AABB b = (!e_has_tm) ? aabb : other_aabb;
 
-                collided = check_collisions_trig(t, b);
+                collided = check_collisions_trig(tm, b);
             } else {
                 collided = true;
             }
