@@ -47,6 +47,8 @@ struct Creature {
 
     vec2 last_position = {0, 0};
     float stuck_timer = STUCK_TIME_LIMIT;  // Timer to track how long the creature has been stuck
+
+    float attack_cooldown = ATTACK_COOLDOWN;  // Timer to track attack cooldown
 };
 
 // used for Entities that cause damage

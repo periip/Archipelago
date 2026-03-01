@@ -24,3 +24,5 @@ constexpr float HEALTHBAR_OFFSET_Y = 0.5f;
 constexpr float STUCK_THRESHOLD = 0.1f;
 // Time limit in milliseconds to consider a creature stuck
 constexpr float STUCK_TIME_LIMIT = 500.f;
+
+constexpr float ATTACK_COOLDOWN = 1000.f;  // Time in milliseconds between attacks
