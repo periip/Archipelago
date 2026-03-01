@@ -96,3 +96,11 @@ void CreatureAI::check_stuckness(const AIContext& ctx) const {
     }
     ctx.creature.last_position = ctx.transform.position;
 }
+
+// Returns a normalized vector in the same direction as v. If v is the zero vector, returns (1, 0) instead
+vec2 CreatureAI::safe_normalize(vec2 v) {
+    if (length2(v) < MIN_DIR_LEN_SQ) {
+        return vec2(1.0f, 0.0f);
+    }
+    return glm::normalize(v);
+}

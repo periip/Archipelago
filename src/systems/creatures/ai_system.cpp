@@ -23,7 +23,7 @@ void CreatureSystem::ai_system(const float elapsed_ms) {
         }
         // Calculate the distance to the player and create the AI context for the creature
         const float dist_to_player = length(transform.position - player_pos);
-        AIContext ctx{creature, transform, motion, player_pos, dist_to_player, elapsed_ms};
+        AIContext ctx{e, creature, transform, motion, player_pos, dist_to_player, elapsed_ms};
 
         def.ai_update->update(ctx);
     });

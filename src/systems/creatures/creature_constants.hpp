@@ -26,3 +26,6 @@ constexpr float STUCK_THRESHOLD = 0.1f;
 constexpr float STUCK_TIME_LIMIT = 500.f;
 
 constexpr float ATTACK_COOLDOWN = 1000.f;  // Time in milliseconds between attacks
+
+constexpr float HEALTH_TO_FLEE_THRESHOLD = 1.0f;
+constexpr float FLEE_DISTANCE = 50.f;

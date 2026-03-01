@@ -4,6 +4,7 @@
 #include "systems/creatures/creature_constants.hpp"
 
 struct AIContext {
+    Entity entity;
     Creature& creature;
     const Transform& transform;
     Motion& motion;
@@ -42,4 +43,5 @@ protected:
     void set_attacking(const AIContext& ctx) const;
     void set_fleeing(const AIContext& ctx, vec2 direction) const;
     void check_stuckness(const AIContext& ctx) const;
+    vec2 safe_normalize(vec2 v);
 };
