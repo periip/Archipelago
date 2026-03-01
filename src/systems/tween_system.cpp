@@ -1,5 +1,7 @@
 #include "tween_system.hpp"
 
+#include <cmath>
+
 #include "core/ecs/registry.hpp"
 
 void TweenSystem::initialize(const Config& a_config) {
@@ -21,9 +23,31 @@ void TweenSystem::step(float dt) {
         }
 
         if (tween.index == static_cast<int>(tween.keyframes.size())) {
-            // Destroy tween component since it's done
-            clear_list.emplace_back(entity, tween.destroy_on_complete);
-            return;
+            if (tween.loop && tween.keyframes.size() > 1) {
+                // Restart from the first frame and keep any overflow time.
+                float loop_duration = 0.f;
+                for (size_t i = 1; i < tween.keyframes.size(); i++) {
+                    loop_duration += tween.keyframes[i].time;
+                }
+
+                tween.index = 1;
+                tween.curr_state = tween.keyframes[0];
+
+                if (loop_duration > 0.f) {
+                    tween.timer = std::fmod(tween.timer, loop_duration);
+                    while (tween.index < static_cast<int>(tween.keyframes.size()) &&
+                           tween.timer > tween.keyframes[tween.index].time) {
+                        tween.timer -= tween.keyframes[tween.index].time;
+                        tween.index++;
+                    }
+                } else {
+                    tween.timer = 0.f;
+                }
+            } else {
+                // Destroy tween component since it's done
+                clear_list.emplace_back(entity, tween.destroy_on_complete);
+                return;
+            }
         }
 
         update_state(tween);

@@ -1,0 +1,157 @@
+#include "music_memory_puzzle_system.hpp"
+
+#include "core/ecs/components.hpp"
+#include "core/ecs/registry.hpp"
+#include "core/randomizer.hpp"
+#include "core/sound_engine.hpp"
+#include "render/anchors.hpp"
+#include "render/sprite_handler.hpp"
+
+MusicMemoryPuzzleSystem::MusicMemoryPuzzleSystem() {
+    initialize(0);
+}
+
+void MusicMemoryPuzzleSystem::initialize(int a_priority) {
+    BasePuzzleSystem::initialize(a_priority, &registry.music_memory_controllers);
+    logger = Logger("MusicMemoryPuzzleSystem", LoggerCategory::Puzzle);
+}
+
+void MusicMemoryPuzzleSystem::handle_controller(float dt, const Entity& entity, MusicMemoryController& controller) {
+    if (controller.is_completed) {
+        return;
+    }
+
+    if (registry.nearbys.has(entity)) {
+        if (!controller.is_activated) {
+            logger.debug("Player entered proximity of music memory puzzle, activating puzzle %d", entity.id());
+            // Reset puzzle state when player enters proximity
+            controller.is_activated = true;
+            controller.solve_state = 0;
+            controller.solve_stage = 1;
+            controller.play_sound_idx = 0;
+            controller.play_sound_timer = PLAY_SOUND_COOLDOWN + PLAY_SOUND_INITIAL_DELAY;
+            disable_interactions(controller);
+        }
+
+        // Play the sound sequence (if needed)
+        handle_play_sound_sequence(dt, controller);
+        for (const auto& block_entity : controller.children) {
+            // Iterate each puzzle block to check for updates
+            assert(registry.music_memory_blocks.has(block_entity));
+            auto& block = registry.music_memory_blocks.get(block_entity);
+            handle_puzzle_block(dt, controller, block_entity, block);
+        }
+    } else {
+        controller.is_activated = false;
+    }
+}
+
+Entity MusicMemoryPuzzleSystem::create_puzzle(const vec2& position) {
+    // Construct the controller
+    auto controller_entity = Entity();
+    auto& controller = controllers->emplace(controller_entity, MEMORY_LENGTH);
+    std::iota(controller.correct_sequence.begin(), controller.correct_sequence.end(), 0);
+    controller.correct_sequence.back() = Randomizer::get_instance()->get_random_int(0, 5);
+    Randomizer::shuffle(controller.correct_sequence);
+
+    auto& transform = registry.transforms.emplace(controller_entity, position, 0.f, vec2(1.f));
+    // Add proximity to allow triggering only within a certain distance
+    registry.proximities.insert(controller_entity, {PUZZLE_RADIUS * 2.f});
+    auto block_positions = BLOCK_POSITIONS;
+    Randomizer::get_instance()->shuffle(block_positions);
+
+    // Construct the pillars
+    for (int i = 0; i < BLOCK_POSITIONS.size(); i++) {
+        auto block_entity = Entity();
+        registry.music_memory_blocks.emplace(block_entity, i);
+        registry.transforms.emplace(block_entity, block_entity, controller_entity, block_positions[i], 0.f, vec2(1.f),
+                                    transform);
+        registry.sprites.insert(block_entity,
+                                SpriteHandler::create_sprite("structure2", LayerType::OBJECTS, Anchors::CENTER));
+        registry.aabbs.emplace(block_entity);
+        registry.proximities.insert(block_entity, {5.f});
+        controller.children.push_back(block_entity);
+    }
+
+    return controller_entity;
+}
+
+void MusicMemoryPuzzleSystem::handle_puzzle_block(float, MusicMemoryController& controller, const Entity& entity,
+                                                  MusicMemoryBlock& puzzle_block) {
+    if (registry.interacteds.has(entity)) {
+        // Disable interactions
+        registry.interacteds.remove(entity);
+        trigger_puzzle_block(entity, puzzle_block);
+
+        logger.debug("Player interacted with block %d of puzzle %d", puzzle_block.id, entity.id());
+        if (controller.correct_sequence[controller.solve_state] == puzzle_block.id) {
+            controller.solve_state++;
+            if (controller.solve_state == controller.solve_stage) {
+                logger.info("Player cleared stage %d in music memory puzzle", controller.solve_stage);
+                controller.solve_stage++;
+                controller.solve_state = 0;
+                disable_interactions(controller);
+                if (controller.solve_stage > controller.correct_sequence.size()) {
+                    logger.info("Player solved the music memory puzzle");
+                    controller.is_completed = true;
+                    SoundEngine::get_instance()->play_sound("bubbles_bursting", 1.f);
+                } else {
+                    // Play sound sequence for current stage
+                    controller.play_sound_timer = PLAY_SOUND_COOLDOWN;
+                    controller.play_sound_idx = 0;
+                }
+            }
+        } else {
+            // Wrong block, reset the solve state (not the stage)
+            logger.info("Expected %d, %d found", controller.correct_sequence[controller.solve_state], puzzle_block.id);
+            disable_interactions(controller);
+            controller.solve_state = 0;
+            controller.play_sound_timer = PLAY_SOUND_COOLDOWN;
+            controller.play_sound_idx = 0;
+        }
+    }
+}
+
+void MusicMemoryPuzzleSystem::handle_play_sound_sequence(float dt, MusicMemoryController& controller) {
+    if (controller.play_sound_idx < controller.solve_stage) {
+        if (controller.play_sound_timer <= 0.f) {
+            controller.play_sound_timer += PLAY_SOUND_COOLDOWN;
+            // Trigger the correct block to showcase the sound to player
+            for (auto& child_entity : controller.children) {
+                assert(registry.music_memory_blocks.has(child_entity));
+                auto& block = registry.music_memory_blocks.get(child_entity);
+                if (block.id == controller.correct_sequence[controller.play_sound_idx]) {
+                    trigger_puzzle_block(child_entity, block);
+                    break;
+                }
+            }
+            controller.play_sound_idx++;
+        } else {
+            controller.play_sound_timer -= dt;
+        }
+    } else {
+        if (controller.solve_state == 0) {
+            enable_interactions(controller);
+        }
+    }
+}
+
+void MusicMemoryPuzzleSystem::trigger_puzzle_block(const Entity& entity, const MusicMemoryBlock& block) {
+    auto& parent_transform = registry.transforms.get(entity);
+
+    auto note_entity = Entity();
+    registry.transforms.emplace(note_entity, note_entity, entity, vec2(0.f, 4.f), 0.f, vec2(0.5), parent_transform);
+    registry.sprites.insert(note_entity,
+                            SpriteHandler::create_sprite("musical_note", LayerType::OBJECTS_HUD, Anchors::BOTTOM));
+    // Add some tweening effect to the note
+    registry.tweens.insert(
+        note_entity, Tween(true, {Keyframe(0.f, vec2(0.f, 0.f), 0.f, vec2(1.f), vec4(BLOCK_COLORS[block.id], 1.f)),
+                                  Keyframe(750.f, vec2(0.f, 2.f), 0.f, vec2(1.f), vec4(BLOCK_COLORS[block.id], 1.f)),
+                                  Keyframe(100.f, vec2(0.f, 2.f), 0.f, vec2(1.f), vec4(BLOCK_COLORS[block.id], 0.f))}));
+    // Add sound effect
+    SoundEngine::get_instance()->play_sound(format("harpo/%d", block.id), 1.f);
+}
+
+std::string MusicMemoryPuzzleSystem::get_system_name() {
+    return "MusicMemoryPuzzleSystem";
+}

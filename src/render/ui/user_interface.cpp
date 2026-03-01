@@ -3,6 +3,7 @@
 #include "../../ext/imgui/imgui.h"
 #include "../../ext/imgui/imgui_impl_glfw.h"
 #include "../../ext/imgui/imgui_impl_opengl3.h"
+#include "../../systems/hud_system.hpp"
 #include "../../systems/notification_system.hpp"
 #include "../../systems/render_system.hpp"
 #include "crafting_window.hpp"
@@ -78,6 +79,7 @@ void UserInterface::render() {
     }
 
     NotificationSystem::get_instance()->draw_notifications();
+    HUDSystem::get_instance()->draw_time_hud();
 
     // Render ImGui
     // Converts UI commands into draw data

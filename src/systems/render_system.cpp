@@ -130,7 +130,7 @@ void RenderSystem::calculate_performance_metrics(float dt) {
 }
 
 // Render Single Sprite (Core Drawing Function):
-void RenderSystem::render_sprite(const Sprite& sprite, const Transform& transform, const mat4& view_matrix,
+void RenderSystem::render_sprite(const Sprite& sprite, const mat4& model_matrix, const mat4& view_matrix,
                                  const mat4& projection_matrix, const vec4& color, const bool shape_only) {
     // 1. Bind buffer
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
@@ -150,12 +150,12 @@ void RenderSystem::render_sprite(const Sprite& sprite, const Transform& transfor
     bind_texture(program, "sampleTexture", sprite.texture.get_id(), 0);
 
     // 5. Bind uniforms (specifically modelMatrix) to shader
-    auto model_matrix =
-        to_model_matrix(transform, std::make_optional<std::reference_wrapper<const Sprite>>(std::cref(sprite)));
     bind_uniform(program, "modelMatrix", model_matrix);
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
     bind_uniform(program, "sampleTextureSize", sprite.texture.get_size());
+    bind_uniform(program, "worldSize", sprite.texture.get_size());
+    bind_uniform(program, "anchor", sprite.anchor);
     bind_uniform(program, "spriteColor", color);
     bind_uniform(program, "imageSize", sprite.texture.get_tex_size());
     bind_uniform(program, "subspacePosition", sprite.texture.get_img_loc());
@@ -167,7 +167,7 @@ void RenderSystem::render_sprite(const Sprite& sprite, const Transform& transfor
     gl_has_errors();
 }
 
-void RenderSystem::render_outline(const Sprite& sprite, const Transform& transform, const mat4& view_matrix,
+void RenderSystem::render_outline(const Sprite& sprite, const mat4& model_matrix, const mat4& view_matrix,
                                   const mat4& projection_matrix, const Outline& outline) {
     // 1. Bind buffer
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
@@ -187,13 +187,12 @@ void RenderSystem::render_outline(const Sprite& sprite, const Transform& transfo
     bind_texture(program, "sampleTexture", sprite.texture.get_id(), 0);
 
     // 5. Bind uniforms (specifically modelMatrix) to shader
-    auto model_matrix =
-        to_model_matrix(transform, std::make_optional<std::reference_wrapper<const Sprite>>(std::cref(sprite)));
-
     bind_uniform(program, "modelMatrix", model_matrix);
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
     bind_uniform(program, "sampleTextureSize", sprite.texture.get_size());
+    bind_uniform(program, "worldSize", sprite.texture.get_size());
+    bind_uniform(program, "anchor", sprite.anchor);
     bind_uniform(program, "outlineColor", outline.color);
     bind_uniform(program, "outlineSize", outline.size);
     bind_uniform(program, "screenResolution", vec2(width, height));
@@ -238,6 +237,15 @@ void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_
     gl_has_errors();
 }
 
+bool RenderSystem::distance_check(const mat4& model_matrix) {
+    const vec2 player_position = g_player.transform().position;
+    const vec2 object_position = vec2(model_matrix[3]);
+    const float distance_2 = glm::length2(player_position - object_position);
+    // Should based on the fov of the player
+    const float max_distance_2 = 128.f * 128.f;
+    return distance_2 <= max_distance_2;
+}
+
 // Render all layers
 void RenderSystem::render() {
     auto game_view_matrix = g_player.get_view_matrix();                          // Camera transform
@@ -254,6 +262,8 @@ void RenderSystem::render() {
         // Determine whether it should be flat projection or game projection (projection that follows camera movement)
         const bool is_flat_layer =
             std::find(flat_view_layers.begin(), flat_view_layers.end(), layer_idx) != flat_view_layers.end();
+        const bool is_distance_check_layer = std::find(distance_check_layers.begin(), distance_check_layers.end(),
+                                                       layer_idx) != distance_check_layers.end();
         mat4 view_matrix, projection_matrix;
         if (is_flat_layer) {
             view_matrix = flat_view_matrix;
@@ -286,13 +296,17 @@ void RenderSystem::render() {
             if (is_flat_layer) {
                 scene_transform.position = normalized_to_screen_position(scene_transform.position);
             }
+            const auto screen_sprite =
+                SpriteHandler::create_sprite(scene_object.sprite_name, static_cast<LayerType>(layer_idx),
+                                             Anchors::string_to_anchor(scene_object.anchor));
+            const auto model_matrix = to_model_matrix(scene_transform);
 
-            render_sprite(SpriteHandler::create_sprite(scene_object.sprite_name, static_cast<LayerType>(layer_idx),
-                                                       Anchors::string_to_anchor(scene_object.anchor)),
-                          scene_transform, view_matrix, projection_matrix);
+            if (!is_distance_check_layer || distance_check(model_matrix)) {
+                render_sprite(screen_sprite, model_matrix, view_matrix, projection_matrix);
+            }
         }
 
-        registry.sprites.for_each([&](const Entity& entity, Sprite& sprite) {
+        registry.sprites.for_each([&](const Entity& entity, const Sprite& sprite) {
             // Check if it is our current layer target
             if (static_cast<int>(sprite.layer) != layer_idx) {
                 return;
@@ -313,7 +327,11 @@ void RenderSystem::render() {
                 color = tween.curr_state.color;
             }
 
-            render_sprite(sprite, transform, view_matrix, projection_matrix, color);
+            auto model_matrix = to_model_matrix(transform);
+
+            if (!is_distance_check_layer || distance_check(model_matrix)) {
+                render_sprite(sprite, model_matrix, view_matrix, projection_matrix, color);
+            }
         });
     }
 #ifdef ARCHI_DEBUG
@@ -376,7 +394,8 @@ void RenderSystem::post_processing_outline() {
             transform.scale *= tween.curr_state.transform.scale;
             transform.rotation += tween.curr_state.transform.rotation;
         }
-        render_sprite(sprite, transform, game_view_matrix, game_projection_matrix, outline.color, true);
+        const auto& model_matrix = to_model_matrix(transform);
+        render_sprite(sprite, model_matrix, game_view_matrix, game_projection_matrix, outline.color, true);
     });
 
     // 2. Render outline with stencil mask
@@ -399,10 +418,11 @@ void RenderSystem::post_processing_outline() {
         transform.scale *= (1.f + outline.size);
         const bool is_flat_view = std::find(flat_view_layers.begin(), flat_view_layers.end(),
                                             static_cast<int>(sprite.layer)) != flat_view_layers.end();
+        const auto& model_matrix = to_model_matrix(transform);
         const auto& view_matrix = is_flat_view ? flat_view_matrix : game_view_matrix;
         const auto& projection_matrix = is_flat_view ? flat_view_matrix : game_projection_matrix;
 
-        render_outline(sprite, transform, view_matrix, projection_matrix, outline);
+        render_outline(sprite, model_matrix, view_matrix, projection_matrix, outline);
     });
 
     glDisable(GL_STENCIL_TEST);
@@ -459,14 +479,6 @@ void RenderSystem::step(float dt) {
 
 GLFWwindow* RenderSystem::get_window() {
     return window;
-}
-
-std::string RenderSystem::to_lower_case(const std::string& word) {
-    std::string result = word;
-
-    std::transform(result.begin(), result.end(), result.begin(), [](unsigned char c) { return std::tolower(c); });
-
-    return result;
 }
 
 Texture& RenderSystem::query_texture(const std::string& sprite_name) {

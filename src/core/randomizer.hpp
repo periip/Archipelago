@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <random>
 
 #include "core/singleton.hpp"
@@ -39,4 +40,9 @@ public:
      * @return float
      */
     static float get_random_float(float min_inclusive, float max_inclusive);
+
+    template <class T>
+    static void shuffle(std::vector<T>& vec) {
+        std::shuffle(vec.begin(), vec.end(), rng);
+    }
 };

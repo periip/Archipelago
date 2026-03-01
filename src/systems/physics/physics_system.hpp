@@ -34,7 +34,7 @@ public:
      * @param position Its position from its motion component
      * @return true if it collides with any entity, false otherwise
      */
-    static bool check_collisions(Entity entity, const Transform& transform);
+    static bool check_collisions(const Entity& entity, const Transform& transform);
 
     // projects all points of a and b to a line
     // and then returns whther or not any overlap
