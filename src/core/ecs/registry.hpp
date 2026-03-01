@@ -37,6 +37,8 @@ public:
     ComponentContainer<Animate> animates;
     ComponentContainer<DebugMesh> debug_meshes;
 
+    ComponentContainer<Collider> colliders;
+
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
     ECSRegistry& operator=(const ECSRegistry&) = delete;
@@ -65,6 +67,8 @@ public:
         registry_list.push_back(&nearests);
         registry_list.push_back(&animates);
         registry_list.push_back(&debug_meshes);
+
+        registry_list.push_back(&colliders);
     }
 
     void clear_all_components() {
