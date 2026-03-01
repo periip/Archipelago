@@ -1,3 +1,4 @@
+#include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/sound_engine.hpp"
 #include "creatures_system.hpp"
@@ -37,6 +38,7 @@ void CreatureSystem::spawn_system(float elapsed_ms) {
         creature.detection_radius = 24.0f;
         creature.attack_radius = 3.0f;
         creature.wander_cooldown = 10.0f;
+        creature.type = CreatureType::SLIME;
 
         creature.state = CreatureState::WANDERING;
 
@@ -51,10 +53,7 @@ void CreatureSystem::spawn_system(float elapsed_ms) {
         const Collider col = {b, mesh_bounds};
         registry.colliders.insert(entity, col);
 
-        // Creatures deal one damage on impact
-        registry.deadlys.insert(entity, {1});
-
-        // Creatures have one hp
-        registry.healths.insert(entity, {1});
+        // Creatures have three hp
+        registry.healths.insert(entity, {3});
     }
 }

@@ -7,6 +7,8 @@ in vec2 inTexCoord;
 uniform mat4 modelMatrix;
 uniform mat4 viewMatrix;
 uniform mat4 projectionMatrix;
+uniform vec2 worldSize;
+uniform vec2 anchor;
 uniform float outlineSize;
 
 uniform ivec2 imageSize;
@@ -24,6 +26,6 @@ void main()
     // vTexCoord = vec2(originX + axisX * inTexCoord.x, originY + axisY * inTexCoord.y);
 
     gl_Position = 
-        projectionMatrix * viewMatrix * modelMatrix * vec4(inPosition, 1.f);
+        projectionMatrix * viewMatrix * modelMatrix * vec4((inPosition.xy - anchor) * worldSize, inPosition.z, 1.f);
 }
 

@@ -80,6 +80,9 @@ void RenderSystem::create_window() {
     auto mouse_button_pressed_redirect = [](GLFWwindow* /*wnd*/, int button, int action, int mods) {
         on_mouse_button.dispatch(button, action, mods);
     };
+    auto scroll_redirect = [](GLFWwindow* /*wnd*/, double xoffset, double yoffset) {
+        on_scroll.dispatch(xoffset, yoffset);
+    };
     auto framebuffer_resize_redirect = [](GLFWwindow* /*wnd*/, int fb_width, int fb_height) {
         on_resize.dispatch(fb_width, fb_height);
     };
@@ -87,6 +90,7 @@ void RenderSystem::create_window() {
     glfwSetKeyCallback(window, key_redirect);
     glfwSetCursorPosCallback(window, cursor_pos_redirect);
     glfwSetMouseButtonCallback(window, mouse_button_pressed_redirect);
+    glfwSetScrollCallback(window, scroll_redirect);
     glfwSetFramebufferSizeCallback(window, framebuffer_resize_redirect);
     glfwSwapInterval(0);  // Disable vsync
     logger.info("Created OpenGL window (%s, %dx%d)", monitor == nullptr ? "windowed" : "fullscreen", window_width,

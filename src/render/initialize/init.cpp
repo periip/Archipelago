@@ -77,11 +77,15 @@ void RenderSystem::gl_initialize() {
     const auto& depth_test_layer_names = config.get<std::vector<std::string>>("depthTestLayers");
     const auto& flat_view_layer_names = config.get<std::vector<std::string>>("flatViewLayers");
     const auto& daynight_layer_names = config.get<std::vector<std::string>>("daynightLayers");
+    const auto& distance_check_layer_names = config.get<std::vector<std::string>>("distanceCheckLayers");
     std::transform(depth_test_layer_names.begin(), depth_test_layer_names.end(), std::back_inserter(depth_test_layers),
                    [](const std::string& name) { return static_cast<int>(string_to_layer_type(name)); });
     std::transform(flat_view_layer_names.begin(), flat_view_layer_names.end(), std::back_inserter(flat_view_layers),
                    [](const std::string& name) { return static_cast<int>(string_to_layer_type(name)); });
     std::transform(daynight_layer_names.begin(), daynight_layer_names.end(), std::back_inserter(daynight_layers),
+                   [](const std::string& name) { return static_cast<int>(string_to_layer_type(name)); });
+    std::transform(distance_check_layer_names.begin(), distance_check_layer_names.end(),
+                   std::back_inserter(distance_check_layers),
                    [](const std::string& name) { return static_cast<int>(string_to_layer_type(name)); });
 
     auto default_size_x = config.get_optional<float>("defaultSize", "x");

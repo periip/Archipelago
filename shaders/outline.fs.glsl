@@ -6,6 +6,8 @@ in vec2 vTexCoord;
 uniform mat4 modelMatrix;
 uniform mat4 viewMatrix;
 uniform mat4 projectionMatrix;
+uniform vec2 worldSize;
+uniform vec2 anchor;
 
 uniform sampler2D sampleTexture;
 uniform vec2 sampleTextureSize;
@@ -20,9 +22,9 @@ uniform ivec2 textureSize;
 void main()
 {
     // In a nutshell: we want conversion between texture space and screen space
-    vec4 horizontalMaxPos = (projectionMatrix * viewMatrix * modelMatrix * vec4(1.f / (1.f + outlineSize), 0.f, 0.f, 1.f));
-    vec4 verticalMaxPos = (projectionMatrix * viewMatrix * modelMatrix * vec4(0.f, 1.f / (1.f + outlineSize), 0.f, 1.f));
-    vec4 originPos = (projectionMatrix * viewMatrix * modelMatrix * vec4(0.f, 0.f, 0.f, 1.f));
+    vec4 horizontalMaxPos = (projectionMatrix * viewMatrix * modelMatrix * vec4((vec2(1.f / (1.f + outlineSize), 0.f) - anchor) * worldSize, 0.f, 1.f));
+    vec4 verticalMaxPos = (projectionMatrix * viewMatrix * modelMatrix * vec4((vec2(0.f, 1.f / (1.f + outlineSize)) - anchor) * worldSize, 0.f, 1.f));
+    vec4 originPos = (projectionMatrix * viewMatrix * modelMatrix * vec4((vec2(0.f) - anchor) * worldSize, 0.f, 1.f));
 
     vec2 ndcHorizontalPos = horizontalMaxPos.xy / horizontalMaxPos.w;
     vec2 ndcVerticalPos = verticalMaxPos.xy / verticalMaxPos.w;
@@ -43,7 +45,7 @@ void main()
     vec2 axis = vec2(imageSize) / vec2(textureSize);
     // Calculate the bottom left corner in normalized coordinates
     vec2 origin = vec2(subspacePosition) / vec2(textureSize);
-    vec2 epsilon = 1.f / vec2(textureSize);
+    vec2 epsilon = 0.5f / vec2(textureSize);
     float weight = 0.f;
     int limit = int(ceil(6 * outlineSize)) + int(int(ceil(6 * outlineSize)) % 2 == 0);
 

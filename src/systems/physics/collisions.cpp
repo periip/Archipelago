@@ -3,6 +3,7 @@
 
 #include "core/ecs/registry.hpp"
 #include "physics_system.hpp"
+#include "render/utilities.hpp"
 
 AABB PhysicsSystem::get_world_aabb(AABB aabb, const vec2& position) {
     aabb.top_left += position;
@@ -139,7 +140,7 @@ bool PhysicsSystem::collides(const AABB& a, const AABB& b) {
     return overlap_x && overlap_y;
 }
 
-bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, CollisionType col_type) {
+bool PhysicsSystem::check_collisions(const Entity& entity, const Transform& transform, CollisionType col_type) {
     // AABB aabb = registry.aabbs.get(entity);
     // aabb = get_world_aabb(aabb, transform.position);
 
@@ -191,12 +192,30 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
             }
 
             if (collided) {
-                registry.collisions.emplace_with_duplicates(entity, other);
+                // Check if we've already recorded this collision in this frame
+                bool already_recorded = false;
+                registry.collisions.for_each([&](const Entity& mover, const Collision& coll) {
+                    if (mover.id() == entity.id() && coll.other.id() == other.id()) {
+                        already_recorded = true;
+                    }
+                });
+
+                if (!already_recorded) {
+                    registry.collisions.emplace_with_duplicates(entity, other);
+
+                    // If the other entity is not moving, it won't have its own collision check,
+                    // so we record the collision from its perspective as well.
+                    const bool other_will_move =
+                        registry.motions.has(other) && glm::length2(registry.motions.get(other).velocity) > 1e-6;
+                    if (!other_will_move) {
+                        registry.collisions.emplace_with_duplicates(other, entity);
+                    }
+                }
+
                 did_collide = true;
             }
         }
     });
 
-    // We only allow one collision per step on a given entity.
     return did_collide;
 }

@@ -151,7 +151,9 @@ void PhysicsSystem::step(const float dt) {
             transform.position.x -= dx;
         }
         if (has_collider && check_collisions(entity, transform)) {
-            transform.position.x -= dx;
+            if (registry.colliders.get(entity).box.block_movement) {
+                transform.position.x -= dx;
+            }
         }
 
         const float dy = motion.velocity.y * step_seconds;
@@ -160,7 +162,9 @@ void PhysicsSystem::step(const float dt) {
             transform.position.y -= dy;
         }
         if (has_collider && check_collisions(entity, transform)) {
-            transform.position.y -= dy;
+            if (registry.colliders.get(entity).box.block_movement) {
+                transform.position.y -= dy;
+            }
         }
     });
 }

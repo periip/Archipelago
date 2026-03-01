@@ -54,7 +54,7 @@ void CraftingWindow::draw_recipes() {
     ImGui::TextUnformatted("Missing Resources");
     ImGui::Separator();
     bool any_missing = false;
-    for (const Recipe& recipe : recipes) {  // hide the recipe that the player has not unlocked yet
+    for (const Recipe& recipe : recipes) {
         if (g_player.can_craft(recipe.type) || !g_player.available_recipe.count(recipe.type)) {
             continue;
         }
@@ -64,9 +64,6 @@ void CraftingWindow::draw_recipes() {
         }
         draw_recipe(recipe, id++);
         any_missing = true;
-    }
-    if (!any_missing) {
-        ImGui::TextDisabled("All recipes are craftable.");
     }
 }
 
