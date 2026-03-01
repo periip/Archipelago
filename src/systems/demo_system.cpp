@@ -216,9 +216,8 @@ void DemoSystem::spawn() {
 
 void DemoSystem::add_player_key_hint(const Entity& entity, const vec2 pos, const int channel, const int frame) {
     if (!registry.transforms.has(entity)) {
-        auto t = registry.transforms.emplace(entity, entity, g_player.entity(), pos, 0.f, vec2(0.8f),
-                                             registry.transforms.get(g_player.entity()));
-        logger.info(to_transform(to_model_matrix(t, true)));
+        registry.transforms.emplace(entity, entity, g_player.entity(), pos, 0.f, vec2(0.8f),
+                                    registry.transforms.get(g_player.entity()));
         Sprite sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::EFFECTS);
         SpriteHandler::set_channel_of_sprite(sprite, channel, frame);
         registry.sprites.insert(entity, sprite);
