@@ -27,12 +27,16 @@ public:
         return m_id;
     }
 
+    operator bool() const {
+        return m_id > 0;
+    }
+
     friend bool operator!(const Entity& e) {
         return e.id() <= 0;
     }
 
-    bool operator==(const Entity& entity) const {
-        return m_id == entity.id();
+    friend bool operator==(const Entity& a, const Entity& b) {
+        return a.id() == b.id();
     }
 };
 

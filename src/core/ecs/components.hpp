@@ -4,6 +4,7 @@
 
 #include "core/common.hpp"
 #include "core/format.hpp"
+#include "core/randomizer.hpp"
 #include "entity.hpp"
 #include "item_definitions.hpp"
 #include "render/layers.hpp"
@@ -64,6 +65,10 @@ struct Interactable {
 
     Interactable(const std::vector<ItemType>& requisites = {}) : a_requisites(requisites) {}
 };
+
+struct Interacted {};
+
+struct Hint {};
 
 // Entities with this component will be tracked by the proximity system
 struct Proximity {
@@ -275,3 +280,41 @@ using AIUpdate = std::function<void(AIContext&)>;
 const std::vector<Tile> tile_list = {{(int)TileType::WATER, false, {0, 183, 239}},
                                      {(int)TileType::GRASS, true, {34, 177, 76}},
                                      {(int)TileType::SAND, true, {0xff, 0xf2, 0x9c}}};
+
+// Puzzle-related components
+struct MusicMemoryController {
+    bool is_activated;
+    bool is_completed;
+    int solve_state;
+    int solve_stage;
+    float play_sound_timer;
+    int play_sound_idx;
+    std::vector<int> correct_sequence;
+    std::vector<Entity> children;
+
+    MusicMemoryController() :
+        is_activated(false),
+        is_completed(false),
+        solve_state(0),
+        solve_stage(1),
+        play_sound_timer(0),
+        play_sound_idx(0),
+        correct_sequence({}),
+        children({}) {}
+
+    MusicMemoryController(int length) :
+        is_activated(false),
+        is_completed(false),
+        solve_state(0),
+        solve_stage(1),
+        play_sound_timer(0),
+        play_sound_idx(0),
+        correct_sequence(length),
+        children({}) {}
+};
+
+struct MusicMemoryBlock {
+    int id;
+
+    MusicMemoryBlock(int a_id = 0) : id(a_id) {}
+};

@@ -1,4 +1,5 @@
 #include "core/common.hpp"
+#include "core/glad.hpp"
 #include "json/common.hpp"
 #include "render/common.hpp"
 #include "systems/render_system.hpp"
@@ -16,8 +17,8 @@ void RenderSystem::gl_load_all_textures() {
     // To maintain pixelated, nearest is used in here
     auto default_mag_filter = config.get_optional<int>("magFilter").value_or(GL_NEAREST);
     // Defaults to repeating texture to allow repeating patterns
-    auto default_wrap_s = config.get_optional<int>("wrapS").value_or(GL_REPEAT);
-    auto default_wrap_t = config.get_optional<int>("wrapT").value_or(GL_REPEAT);
+    auto default_wrap_s = config.get_optional<int>("wrapS").value_or(GL_CLAMP_TO_EDGE);
+    auto default_wrap_t = config.get_optional<int>("wrapT").value_or(GL_CLAMP_TO_EDGE);
 
     for (const auto& entry : std::filesystem::recursive_directory_iterator(texture_directory)) {
         if (std::filesystem::is_regular_file(entry)) {
