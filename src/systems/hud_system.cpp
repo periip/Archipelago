@@ -16,7 +16,7 @@ static constexpr float HIGHLIGHT_Y_OFFSET = 8.f;  // shift highlight up to cente
 static constexpr float HEART_MARGIN = 20.f;       // px from top and left
 static constexpr float HEART_SPACING = 25.f;      // px between hearts
 static constexpr float HEART_SCALE = 3.f;         // heart scale
-static constexpr float ITEM_SCALE = 8.f;  // item sprite scale inside slot (need to change this number after Blake)
+static constexpr float ITEM_SCALE = 8.f;      // item sprite scale inside slot (need to change this number after Blake)
 static constexpr float ITEM_Y_OFFSET = 20.f;  // px from slot bottom
 
 void HUDSystem::initialize(int a_priority) {
