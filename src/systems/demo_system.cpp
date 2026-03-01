@@ -49,16 +49,17 @@ void DemoSystem::spawn() {
         AABB& b = registry.aabbs.emplace(tree);
 
         registry.proximities.insert(tree, {5.f});
-        registry.sprites.insert(tree, SpriteHandler::create_sprite("pixel_16_woods/round_tree", LayerType::OBJECTS));
+        const Sprite& sp = registry.sprites.insert(
+            tree, SpriteHandler::create_sprite("pixel_16_woods/round_tree", LayerType::OBJECTS));
 
-        TriangleMesh tree_mesh =
-            PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", vec2(0.0, -1.25f), vec2(1.f, 0.8f));
-        /*TriangleMesh tree_mesh =
-            PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree");*/
+        TriangleMesh tree_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", sp.texture);
         PhysicsSystem::get_instance()->update_mesh(tree_mesh, tree_t);
         PhysicsSystem::get_instance()->update_aabb_from_mesh(tree_mesh, tree_t.scale, b);
         registry.trigmeshes.insert(tree, tree_mesh);
-        registry.debug_meshes.emplace(tree);
+        // enable the line below to render mesh to screen
+        // registry.debug_meshes.emplace(tree);
+
+        bool fasle = true;
     }
 
     // spawn 50 bushes

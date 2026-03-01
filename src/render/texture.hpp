@@ -18,6 +18,7 @@ class Texture {
     GLuint glid;
 
     ivec2 image_size;
+    float aspect_ratio;
 
 public:
     Texture();
@@ -48,4 +49,8 @@ public:
     ivec2 get_tex_size() const;
 
     ivec2 get_img_size() const;
+
+    float get_aspect_ratio() const;
+
+    void set_aspect_ratio(float a_ratio);
 };

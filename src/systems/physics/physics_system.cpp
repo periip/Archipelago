@@ -6,6 +6,7 @@
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "systems/physics/load_mesh.hpp"
+#include "systems/render_system.hpp"
 
 constexpr float EPSILON = 1e-6;
 
@@ -44,9 +45,12 @@ void PhysicsSystem::scale_local_points(TriangleMesh& tm, const vec2 scale) {
     }
 }
 
-TriangleMesh PhysicsSystem::get_new_coll_mesh(const std::string& mesh_name, const vec2 offset, const vec2 scale) {
+TriangleMesh PhysicsSystem::get_new_coll_mesh(const std::string& mesh_name, const Texture& t, const vec2 offset) {
+    float default_size_x = RenderSystem::get_instance()->get_default_size().x;
+    vec2 base_size = vec2(default_size_x, t.get_aspect_ratio() * default_size_x);
+
     TriangleMesh col_mesh = (collision_meshes[mesh_name]);
-    scale_local_points(col_mesh, scale);
+    scale_local_points(col_mesh, t.get_size() / base_size);
     translate_local_points(col_mesh, offset);
     return col_mesh;
 }

@@ -430,3 +430,7 @@ vec2 RenderSystem::get_world_size(vec2 curr_size, float image_aspect_ratio) {
     size.y = curr_size.y == -1.f ? curr_size.x / image_aspect_ratio : curr_size.y;
     return size;
 }
+
+vec2 RenderSystem::get_default_size() {
+    return default_size;
+}

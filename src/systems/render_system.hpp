@@ -395,4 +395,6 @@ public:
 
     std::string get_system_name() override;
     vec2 get_world_size(vec2 curr_size, float image_aspect_ratio);
+
+    vec2 get_default_size();
 };

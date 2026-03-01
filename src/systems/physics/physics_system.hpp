@@ -74,8 +74,7 @@ public:
 
     void init_coll_meshes();
 
-    TriangleMesh get_new_coll_mesh(const std::string& mesh_name, const vec2 offset = vec2(0.f, 0.f),
-                                   const vec2 scale = vec2(1.f));
+    TriangleMesh get_new_coll_mesh(const std::string& mesh_name, const Texture& t, const vec2 offset = vec2(0.f, 0.f));
 
     AABB generate_aabb_from_mesh(const TriangleMesh& tm, const vec2 scale);
 
