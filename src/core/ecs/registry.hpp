@@ -30,10 +30,8 @@ public:
     ComponentContainer<Sprite> sprites;
     ComponentContainer<Tween> tweens;
     ComponentContainer<Inventory> inventories;
-    ComponentContainer<AABB> aabbs;
     ComponentContainer<Notification> notifications;
     ComponentContainer<Nearest> nearests;
-    ComponentContainer<TriangleMesh> trigmeshes;
     ComponentContainer<Animate> animates;
     ComponentContainer<Outline> outlines;
     ComponentContainer<DebugMesh> debug_meshes;
@@ -62,8 +60,6 @@ public:
         registry_list.push_back(&sprites);
         registry_list.push_back(&tweens);
         registry_list.push_back(&inventories);
-        registry_list.push_back(&aabbs);
-        registry_list.push_back(&trigmeshes);
         registry_list.push_back(&notifications);
         registry_list.push_back(&nearests);
         registry_list.push_back(&animates);

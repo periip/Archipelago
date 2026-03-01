@@ -318,8 +318,12 @@ void RenderSystem::render() {
     }
 #ifdef ARCHI_DEBUG
     registry.debug_meshes.for_each([&](const Entity& entity, DebugMesh&) {
-        if (registry.trigmeshes.has(entity)) {
-            render_debug_mesh(registry.trigmeshes.get(entity), game_view_matrix, game_projection_matrix);
+        if (registry.colliders.has(entity)) {
+            const Collider col = registry.colliders.get(entity);
+            for (const auto& [type, mesh] : col.mesh_bounds) {
+                logger.info("position of point x at first trig at %f", mesh.trigs.at(0).points.at(0).world_pos.x);
+                render_debug_mesh(mesh, game_view_matrix, game_projection_matrix);
+            }
         }
     });
 #endif

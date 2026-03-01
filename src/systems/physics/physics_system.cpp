@@ -78,8 +78,6 @@ AABB PhysicsSystem::generate_aabb_from_mesh(const TriangleMesh& tm, const vec2 s
         }
     }
 
-    logger.info("found bounds %f %f %f %f", smallest_x, largest_x, smallest_y, largest_y);
-
     const float sx_scaled = smallest_x * scale.x;
     const float sy_scaled = smallest_y * scale.y;
     const float lx_scaled = largest_x * scale.x;
@@ -144,14 +142,15 @@ void PhysicsSystem::step(const float dt) {
         // TODO(Alex): if anchoring is used in normal objects, we might need to add it to ensure the location of the
         // hitbox is correct
         const vec2& hitbox_size = registry.sprites.get(entity).texture.get_size();
-        const bool has_aabb = registry.aabbs.has(entity);
+
+        const bool has_collider = registry.colliders.has(entity);
 
         const float dx = motion.velocity.x * step_seconds;
         transform.position.x += dx;
         if (!Map::get_instance()->is_walkable(hitbox_size, transform.position)) {
             transform.position.x -= dx;
         }
-        if (has_aabb && check_collisions(entity, transform)) {
+        if (has_collider && check_collisions(entity, transform)) {
             transform.position.x -= dx;
         }
 
@@ -160,7 +159,7 @@ void PhysicsSystem::step(const float dt) {
         if (!Map::get_instance()->is_walkable(hitbox_size, transform.position)) {
             transform.position.y -= dy;
         }
-        if (has_aabb && check_collisions(entity, transform)) {
+        if (has_collider && check_collisions(entity, transform)) {
             transform.position.y -= dy;
         }
     });
