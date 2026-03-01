@@ -161,12 +161,10 @@ void DemoSystem::spawn() {
             tree, SpriteHandler::create_sprite("pixel_16_woods/round_tree", LayerType::OBJECTS));
 
         TriangleMesh tree_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", sp.texture);
-        AABB b = {};
-        PhysicsSystem::update_mesh(tree_mesh, tree_t);
-        PhysicsSystem::update_aabb_from_mesh(tree_mesh, tree_t.scale, b);
+        AABB b = PhysicsSystem::generate_aabb_from_mesh(tree_mesh);
 
         // enable the line below to render mesh to screen
-        // registry.debug_meshes.emplace(tree);
+        registry.debug_meshes.emplace(tree);
 
         std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
         mesh_bounds[CollisionType::MOVEMENT] = tree_mesh;
