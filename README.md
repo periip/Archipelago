@@ -510,29 +510,24 @@ At the beginning of the game, there are key sprites spwaning around the player, 
 
 ##### In-Game
 
-![In-game Grassland](/assets/screenshots/ScreenshotM1.png)
-
-![In-game Beach](/assets/screenshots/ScreenshotM1Seashells.png)
-
 Compared to M1, M2's map is more filled with various kinds of creatures, that are all behaving differently. 
 
 ##### Crafting Menu
 
-![Crafting Menu](/assets/screenshots/ScreenshotM1Craft.png)
+![Crafting Menu](/assets/screenshots/M2Crafting.png)
 
 In M2, the crafting menu is more graphic than the M1 crafting menu. The item name and its recipe was displayed as texts in M1, but they are now displayed as item icons.
 
 ##### Inventory Menu
 
-![Inventory Menu](/assets/screenshots/ScreenshotM1Inventory.png)
+![Inventory Menu](/assets/screenshots/M2Inventory.png)
 
 In M2, the inventory menu is more graphic than the M1 inventory menu. The item name and amount was displayed as texts in M1, but they are now displayed as item icons.
 
 ##### Game HUD
 
-![Time System Dawn](/assets/screenshots/ScreenshotM1Time1.png)
+![Game HUD](/assets/screenshots/M2HUD.png)
 
-![Time System Midnight](/assets/screenshots/ScreenshotM1Time2.png)
 
 Compared to M1, M2 now displays a Game HUD(Heads-Up Display), showing the player Health, System time/tide state, and active item slots.
 
