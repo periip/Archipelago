@@ -428,7 +428,7 @@ For M2, our core engagement criteria list is:
 
 
 
-
+TODO
 
 
 
@@ -510,6 +510,8 @@ At the beginning of the game, there are key sprites spwaning around the player, 
 
 ##### In-Game
 
+TODO
+
 Compared to M1, M2's map is more filled with various kinds of creatures, that are all behaving differently. 
 
 ##### Crafting Menu
@@ -528,7 +530,6 @@ In M2, the inventory menu is more graphic than the M1 inventory menu. The item n
 ##### Game HUD
 
 ![Game HUD](/assets/screenshots/M2HUD.png)
-
 
 Compared to M1, M2 now displays a Game HUD(Heads-Up Display), showing the player Health, System time/tide state, and active item slots.
 
