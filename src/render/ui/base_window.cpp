@@ -4,6 +4,8 @@
 
 #include "imgui.h"
 
+int BaseWindow::open_window_count = 0;
+
 BaseWindow::~BaseWindow() {
     unregister_key_listener();
     if (window_opened_listener_id != -1) {
@@ -41,6 +43,9 @@ void BaseWindow::draw_default_header() const {
 void BaseWindow::set_open(const bool should_open) {
     if (should_open && !open) {
         ::on_any_window_opened.dispatch(this);
+        open_window_count++;
+    } else if (!should_open && open) {
+        open_window_count--;
     }
     open = should_open;
 }
@@ -54,10 +59,16 @@ void BaseWindow::draw() {
         return;
     }
 
+    bool was_open = open;
     ImGui::Begin(window_title.c_str(), &open, get_window_flags());
     draw_default_header();
     draw_contents();
     ImGui::End();
+
+    // ImGui closed the window via the X button
+    if (was_open && !open) {
+        open_window_count--;
+    }
 }
 
 ImGuiWindowFlags BaseWindow::get_window_flags() const {
