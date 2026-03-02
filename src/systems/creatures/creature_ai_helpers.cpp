@@ -14,13 +14,15 @@ void apply_movement(const AIContext& ctx, float wander_cooldown_ms) {
     if (dist_sq > CLOSENESS_THRESHOLD) {
         const vec2 dir = ctx.creature.target_position - ctx.transform.position;
         if (glm::length2(dir) < MIN_DIR_LEN_SQ) {
-            set_idle(ctx, wander_cooldown_ms);
+            ctx.motion.velocity = {0.f, 0.f};
+            ctx.creature.wander_cooldown = wander_cooldown_ms;
             return;
         }
         ctx.motion.velocity = glm::normalize(dir) * ctx.creature.speed;
-        set_walking(ctx);
+
     } else {
-        set_idle(ctx, wander_cooldown_ms);
+        ctx.motion.velocity = {0.f, 0.f};
+        ctx.creature.wander_cooldown = wander_cooldown_ms;
     }
 
     check_stuckness(ctx, STUCK_SEARCH_RADIUS);

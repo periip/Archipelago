@@ -43,7 +43,6 @@ void CreatureSystem::animation_system() {
         // Set the texture of the sprite to the texture corresponding to the current animation state of the creature
         Sprite& sprite = registry.sprites.get(e);
         SpriteHandler::set_texture_of_sprite(sprite, it->second);
-        sprite.frame = 0;
         creature.last_ani_state = creature.ani_state;
     });
 }
