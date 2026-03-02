@@ -106,7 +106,7 @@ void DamageSystem::step(float /*dt*/) {
                         const float distance = Randomizer::get_random_float(1.0f, 2.5f);
                         const vec2 candidate = position + vec2(cos(angle) * distance, sin(angle) * distance);
 
-                        if (Map::get_instance()->is_walkable(vec2(0.1f), candidate)) {
+                        if (!Map::get_instance()->is_collidable(vec2(0.1f), candidate)) {
                             scatter_pos = candidate;
                             break;
                         }

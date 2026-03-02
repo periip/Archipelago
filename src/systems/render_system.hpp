@@ -165,6 +165,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     void gl_destroy_layer_buffers();
     void apply_pending_resize();
     bool distance_check(const mat4& model_matrix);
+
     /**
      * @brief Render a sprite to screen
      *

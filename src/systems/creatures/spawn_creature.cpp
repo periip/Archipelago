@@ -1,5 +1,6 @@
 #include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/registry.hpp"
+#include "core/map.hpp"
 #include "core/sound_engine.hpp"
 #include "creatures_system.hpp"
 #include "render/anchors.hpp"
@@ -17,7 +18,7 @@ void CreatureSystem::spawn_system(float elapsed_ms) {
 
         Creature& creature = registry.creatures.emplace(entity);
 
-        const vec2 spawn_point = TiledMap::get_instance()->get_random_valid_position();
+        const vec2 spawn_point = Map::get_instance()->get_random_valid_position();
 
         auto& transform = registry.transforms.emplace(entity, spawn_point, 0.f);
         auto& motion = registry.motions.emplace(entity);

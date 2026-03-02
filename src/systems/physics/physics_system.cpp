@@ -4,8 +4,8 @@
 
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
+#include "core/map.hpp"
 #include "core/player.hpp"
-#include "core/tiled_map.hpp"
 #include "systems/physics/load_mesh.hpp"
 #include "systems/render_system.hpp"
 
@@ -132,7 +132,7 @@ void PhysicsSystem::step(const float dt) {
             hitbox_size = {HITBOX_WIDTH, HITBOX_HEIGHT};
         }
 
-        if (TiledMap::get_instance()->is_collidable(hitbox_size, transform.position)) {
+        if (Map::get_instance()->is_collidable(hitbox_size, transform.position)) {
             transform.position.x -= dx;
         }
         if (has_collider && check_collisions(entity, transform)) {
@@ -143,7 +143,7 @@ void PhysicsSystem::step(const float dt) {
 
         const float dy = motion.velocity.y * step_seconds;
         transform.position.y += dy;
-        if (TiledMap::get_instance()->is_collidable(hitbox_size, transform.position)) {
+        if (Map::get_instance()->is_collidable(hitbox_size, transform.position)) {
             transform.position.y -= dy;
         }
         if (has_collider && check_collisions(entity, transform)) {

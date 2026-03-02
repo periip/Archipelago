@@ -8,8 +8,8 @@
 #include "core/ecs/registry.hpp"
 #include "core/format.hpp"
 #include "core/logger.hpp"
+#include "core/map.hpp"
 #include "core/sound_engine.hpp"
-#include "core/tiled_map.hpp"
 #include "systems/hud_system.hpp"
 #include "systems/systems.hpp"
 
@@ -36,7 +36,7 @@ int main() {
     /* Must run after PhysicsSystem */
     DamageSystem::get_instance()->initialize(-1);
     /* ================= */
-    TiledMap::get_instance()->initialize();
+    Map::get_instance()->initialize();
 
     TweenSystem::get_instance()->initialize();
     PlayerControlSystem::get_instance()->initialize(0);

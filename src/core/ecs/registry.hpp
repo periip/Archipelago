@@ -16,7 +16,6 @@ class ECSRegistry {
 
 public:
     // created list of all components this game has
-    ComponentContainer<Tile> tiles;
     ComponentContainer<Creature> creatures;
     ComponentContainer<Deadly> deadlys;
     ComponentContainer<Health> healths;
@@ -53,7 +52,6 @@ public:
     // constructor that adds all containers for looping over them
     ECSRegistry() {
         logger = Logger("ECS", LoggerCategory::Core);
-        registry_list.push_back(&tiles);
         registry_list.push_back(&creatures);
         registry_list.push_back(&deadlys);
         registry_list.push_back(&healths);

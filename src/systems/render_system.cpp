@@ -13,8 +13,8 @@
 #include "core/event.hpp"
 #include "core/glad.hpp"
 #include "core/logger.hpp"
+#include "core/map.hpp"
 #include "core/player.hpp"
-#include "core/tiled_map.hpp"
 #include "json/common.hpp"
 #include "render/common.hpp"
 #include "render/layers.hpp"
@@ -521,66 +521,8 @@ std::string RenderSystem::get_system_name() {
     return "RenderSystem";
 }
 
-GLuint RenderSystem::pre_render_map(const Texture& map) {
-    const int map_width = static_cast<int>(map.get_width()), map_height = static_cast<int>(map.get_height());
-    // Make use of the backup frame buffer for rendering textures to map
-    glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
-
-    // Bind the frame buffer to our own rendered texture
-    GLuint world_texture_id;
-    glGenTextures(1, &world_texture_id);
-    glBindTexture(GL_TEXTURE_2D, world_texture_id);
-    // Set size equal to our map size
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, map_width, map_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    // Bind the texture to the frame buffer to render to our own target
-    glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, world_texture_id, 0);
-    gl_has_errors();
-
-    // Render with map shader
-    // Initialize our frame buffer
-    glViewport(0, 0, map_width, map_height);
-    glClearColor(1.f, 1.f, 1.f, 1.f);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    glDisable(GL_DEPTH_TEST);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-    // Reuse the screen vertices
-    glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
-    auto program = shaders.at("map");
-    glUseProgram(program);
-
-    // Bind vertices
-    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), 0);
-
-    // Bind uniforms
-    bind_uniform(program, "grassTileColor", tile_list[static_cast<int>(TileType::GRASS)].color / 255.f);
-    bind_texture(program, "mapTexture", map.get_id(), 0);
-    bind_texture(program, "grassTexture", query_texture("grass_block_top").get_id(), 1);
-
-    // Render textured map
-    glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
-
-    // Restore the frame buffer texture to the original one
-    glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, frame_buffers.back().second, 0);
-
-    // For now, let's set the "island.png" texture to the new texture
-    textures["island"].set_id(world_texture_id);
-    return world_texture_id;
-}
-
 GLuint RenderSystem::pre_render_map(int map_width, int map_height) {
-    GLint max_tex_size;
-    glGetIntegerv(GL_MAX_TEXTURE_SIZE, &max_tex_size);
-    logger.info("Max texture size: %d, map size: %dx%d", max_tex_size, map_width, map_height);
-    if (map_width > max_tex_size || map_height > max_tex_size) {
-        logger.error("Map size exceeds GL_MAX_TEXTURE_SIZE (%d)!", max_tex_size);
-    }
-
-    const auto& instances = TiledMap::get_instance()->get_tile_instances();
+    const auto& instances = Map::get_instance()->get_tile_instances();
 
     const std::vector<float> quad_verts = {-1.f, -1.f, 1.f, -1.f, 1.f, 1.f, -1.f, 1.f};
     const std::vector<uint16_t> quad_indices = {0, 1, 2, 0, 2, 3};
@@ -627,6 +569,7 @@ GLuint RenderSystem::pre_render_map(int map_width, int map_height) {
     bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), 0);
 
     bind_uniform(program, "mapSize", vec2(map_width, map_height));
+
     for (const auto& tile : instances) {
         bind_texture(program, "mapTexture", tile.texture_id, 0);
         bind_uniform(program, "tileOffset", vec2(tile.dst_pos.x, tile.dst_pos.y));
@@ -693,7 +636,7 @@ vec2 RenderSystem::get_world_size(vec2 curr_size, float image_aspect_ratio) {
 }
 
 void RenderSystem::render_collision_debug() {
-    auto* tmap = TiledMap::get_instance();
+    auto* tmap = Map::get_instance();
     const auto tiles = tmap->get_collidable_tile_coords();
     const int tw = tmap->get_tile_width();
     const int th = tmap->get_tile_height();

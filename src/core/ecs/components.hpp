@@ -45,14 +45,6 @@ enum ItemType {
     MAX_ITEMS
 };
 
-// Tile component
-struct Tile {
-    int type;
-    // vec2 position = {0, 0};
-    bool is_walkable;
-    vec3 color;
-};
-
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
     CreatureType type;
@@ -312,8 +304,6 @@ struct Footstep {
         volume(a_volume) {}
 };
 
-enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
-
 struct AIContext {
     Creature& creature;
     const Transform& transform;
@@ -324,10 +314,6 @@ struct AIContext {
 };
 
 using AIUpdate = std::function<void(AIContext&)>;
-
-const std::vector<Tile> tile_list = {{(int)TileType::WATER, false, {0, 183, 239}},
-                                     {(int)TileType::GRASS, true, {34, 177, 76}},
-                                     {(int)TileType::SAND, true, {0xff, 0xf2, 0x9c}}};
 
 // Puzzle-related components
 struct MusicMemoryController {

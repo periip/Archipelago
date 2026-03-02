@@ -4,9 +4,9 @@
 #include "core/ecs/item_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
+#include "core/map.hpp"
 #include "core/player.hpp"
 #include "core/randomizer.hpp"
-#include "core/tiled_map.hpp"
 #include "core/world_init.hpp"
 #include "GLFW/glfw3.h"
 #include "puzzle/music_memory_puzzle_system.hpp"
@@ -106,8 +106,8 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
 }
 
 void DemoSystem::tutorial() {
-    constexpr vec2 scale{1.0f};
-    const float offset = 7.f + TILE_SIZE / 2.f;
+    constexpr vec2 scale{1.5f};
+    const float offset = 7.f + TILE_SIZE;
     const vec2 s_pos{g_player.get_world_spawn().x - offset * 2, g_player.get_world_spawn().y + offset / 2};
 
     registry.transforms.emplace(w_entity, vec2(s_pos.x, s_pos.y + offset), 0.f, scale);
@@ -132,7 +132,7 @@ void DemoSystem::tutorial() {
 }
 
 void DemoSystem::spawn() {
-    auto grass_tiles = TiledMap::get_instance()->get_valid_tiles("Grass Ground");
+    auto grass_tiles = Map::get_instance()->get_valid_tiles("Grass Ground");
     if (grass_tiles.empty()) {
         return;
     }
@@ -165,7 +165,7 @@ void DemoSystem::spawn() {
     }
 
     // Spawn 25 seashells
-    auto& sand_tiles = TiledMap::get_instance()->get_all_tiles("Dirt Ground");
+    auto& sand_tiles = Map::get_instance()->get_all_tiles("Dirt Ground");
     for (int i = 0; i < 25; i++) {
         auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
         create_ground_item(SEASHELL, loc, "seashell", 1, SEASHELL_SCALE);
