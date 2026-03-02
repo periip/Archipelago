@@ -126,11 +126,6 @@ struct WanderAround : BTNode {
     BTStatus tick(AIContext& ctx) override {
         AIHelpers::tick_wander(ctx, WANDER_COOLDOWN, 80.f);
         AIHelpers::apply_movement(ctx, WANDER_COOLDOWN);
-        if (glm::length2(ctx.motion.velocity) > 0.f) {
-            ctx.creature.ani_state = AnimationState::WALK;
-        } else {
-            ctx.creature.ani_state = AnimationState::IDLE;
-        }
         return BTStatus::SUCCESS;
     }
 };
