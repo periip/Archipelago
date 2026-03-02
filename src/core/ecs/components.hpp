@@ -19,7 +19,7 @@ enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK };
 enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, MAX_CREATURES };
 enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE };
 
-enum class ItemType {
+enum ItemType {
     TWIG,
     PEBBLE,
     LOG,
@@ -245,6 +245,11 @@ struct Tween {
         index(1),
         curr_state(a_keyframes[0]),
         keyframes(a_keyframes) {};
+};
+
+// A tween effect applied on death
+struct DeathTween {
+    std::vector<Keyframe> frames = {};
 };
 
 struct Sprite {

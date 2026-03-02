@@ -11,6 +11,7 @@
 #include "core/event.hpp"
 #include "core/player.hpp"
 #include "core/sound_engine.hpp"
+#include "core/world_init.hpp"
 #include "notification_system.hpp"
 #include "render/sprite_handler.hpp"
 #include "tween/keyframes.hpp"
@@ -133,7 +134,7 @@ void PlayerControlSystem::handle_attack() {
         return;
     }
 
-    ItemType item = slots[active_slot];
+    const ItemType item = slots[active_slot];
     const auto& tool = item_definitions[static_cast<size_t>(item)].tool_definition.get();
 
     if (attack_cooldown_ms <= 0.f) {
@@ -167,19 +168,11 @@ void PlayerControlSystem::handle_interact() {
     const Entity& nearest_entity = registry.nearests.entities.front();
 
     if (registry.items.has(nearest_entity)) {
-        auto& [type] = registry.items.get(nearest_entity);
+        auto& [type, count] = registry.items.get(nearest_entity);
         if (g_player.add_items(type, 1)) {
             // Create a tween animation for picking up an item
-            const std::vector<Keyframe>& keyframes = type != LOG
-                                                         ? TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f))
-                                                         : TweenKeyframes::rotate_and_fade();
-            auto tween_entity = Entity();
-            registry.sprites.insert(
-                tween_entity, SpriteHandler::create_sprite(registry.sprites.get(nearest_entity), LayerType::EFFECTS));
-            const auto& nearest_item_transform = registry.transforms.get(nearest_entity);
-            registry.transforms.emplace(tween_entity, nearest_item_transform.position, nearest_item_transform.rotation,
-                                        nearest_item_transform.scale);
-            registry.tweens.emplace(tween_entity, true, keyframes);
+            const std::vector<Keyframe>& keyframes = TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f));
+            create_tween_entity(nearest_entity, true, keyframes);
 
             // Handle rest of the logic
             const auto& item = item_definitions[type];

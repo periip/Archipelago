@@ -104,7 +104,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
             3.f,
             500.f,
             {LOG},
-            {}
+            {CreatureType::MAX_CREATURES}
         }),
         "A wooden axe, can cut down trees, eventually...",
         {{TWIG, 3}, {PEBBLE, 5}},
