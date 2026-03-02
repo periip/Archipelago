@@ -417,7 +417,7 @@ The player can be situated at dawn or midnight, for example.
 
 ## Milestone 2
 
-### Milestone Engagement Criteria
+### Milestone Engagement Criteria: Crafting, exploration, combat, puzzles
 
 For M2, our core engagement criteria list is:
 - Add an HUD for the player to see their health, the item they are holding, and the world time in real time. (satisfied)
