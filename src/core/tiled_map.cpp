@@ -1,4 +1,3 @@
-// NOLINT(clang-analyzer-optin.portability.UnixAPI)
 #define CUTE_TILED_IMPLEMENTATION
 #include "tiled_map.hpp"
 
