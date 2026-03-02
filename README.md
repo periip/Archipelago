@@ -417,6 +417,16 @@ The player can be situated at dawn or midnight, for example.
 
 ### Milestone Engagement Criteria
 
+For M2, our core engagement criteria list is:
+- Add an HUD for the player to see their health, the item they are holding, and the world time in real time. (satisfied)
+- Add various type of sound effects to enhance the gaming engagement experience. (satisfied)
+- Add more sprites instead of texts to enhance the gaming engagement experience. (satisfied)
+- Add in-game notifications to show players important changes and updates happening in-game. (satisfied)
+- Give the player an small interactive tutorial teaching them the basic control system. (satisfied)
+- Add a fun, simple puzzle for player to solve. (satisfied)
+- 
+
+
 
 
 
@@ -490,12 +500,7 @@ At the beginning of the game, there are key sprites spwaning around the player, 
 
 [23] Audio Feedback: Basic
 
-- Add audio feedback for background music, player walking sound, item pick up sound, completing puzzle sound.
-- Team member involved: Peyton Belchetz
-
-[23] Audio Feedback: Advanced
-
-- Add positional audio feedback for 
+- Add audio feedback for background music, player walking sound, item pick up sound, completing puzzle sound, tools swiping sound, map opening sound, and huring creature sound. 
 - Team member involved: Peyton Belchetz
 
 
