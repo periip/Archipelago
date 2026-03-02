@@ -224,7 +224,7 @@ void HUDSystem::draw_time_hud() const {
 
     // Position time window at top right of the screen
     constexpr float window_width_hud = 160.f;
-    constexpr float window_height_hud = 90.f;
+    constexpr float window_height_hud = 110.f;
     const auto screen_width = static_cast<float>(window_width);
     constexpr float padding = 10.f;
     ImGui::SetNextWindowPos(ImVec2(screen_width - window_width_hud - padding, padding), ImGuiCond_Always);
@@ -236,6 +236,7 @@ void HUDSystem::draw_time_hud() const {
     ImGui::Text("%s", day_str.c_str());
     ImGui::Text("%s", time_str);
     ImGui::Text("Tide: %s", tide_str.c_str());
+    ImGui::Text("%.0f, %.0f", g_player.transform().position.x, g_player.transform().position.y);
 
     ImGui::End();
 }

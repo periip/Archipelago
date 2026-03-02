@@ -34,7 +34,7 @@ void MapWindow::draw_contents() {
 }
 
 ImGuiWindowFlags MapWindow::get_window_flags() const {
-    return ImGuiWindowFlags_NoResize;
+    return ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_AlwaysAutoResize;
 }
 
 void MapWindow::draw() {

@@ -108,7 +108,7 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
 void DemoSystem::tutorial() {
     constexpr vec2 scale{1.5f};
     const float offset = 7.f + TILE_SIZE;
-    const vec2 s_pos{g_player.get_world_spawn().x - offset * 2, g_player.get_world_spawn().y + offset / 2};
+    const vec2 s_pos{g_player.get_world_spawn().x + offset * 2, g_player.get_world_spawn().y + offset / 2};
 
     registry.transforms.emplace(w_entity, vec2(s_pos.x, s_pos.y + offset), 0.f, scale);
     auto w_sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::GROUND_OBJECTS);
@@ -174,7 +174,7 @@ void DemoSystem::spawn() {
     const auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
     create_ground_item(MAP, loc, "map", 1, MAP_SCALE);
 
-    MusicMemoryPuzzleSystem::get_instance()->create_puzzle(vec2(324.f));
+    MusicMemoryPuzzleSystem::get_instance()->create_puzzle(vec2(1360.f, 1500.f));
 }
 
 void DemoSystem::add_player_key_hint(const Entity& entity, const vec2 pos, const int channel, const int frame) {
