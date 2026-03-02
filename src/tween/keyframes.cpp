@@ -34,4 +34,11 @@ const std::vector<Keyframe>& slow_pulse(const float time, const float scale, con
     };
     return keyframes;
 }
+
+const std::vector<Keyframe>& colour_flash(const float time, const vec4& colour) {
+    static const std::vector<Keyframe> keyframes = {
+        Keyframe(), Keyframe(0.f, vec2(0.f), 0.f, vec2(1.f), vec4(colour)),
+        Keyframe(time, vec2(0.f), 0.f, vec2(1.f), vec4(1.f), &EasingFunctions::ease_out_quad)};
+    return keyframes;
+}
 };  // namespace TweenKeyframes

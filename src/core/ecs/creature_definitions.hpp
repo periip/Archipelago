@@ -140,7 +140,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         100.f,
         30.f,
         {{SLIME_BALL, 1, 2, 1.0f}},
-        nullptr
+        std::make_unique<PassiveAI>(WANDER_COOLDOWN, 200.f)
     };
 
     c[CreatureType::SKELETON] = CreatureDefinition {
