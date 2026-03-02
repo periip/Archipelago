@@ -78,19 +78,21 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     const ImVec2 image_pos = ImGui::GetCursorPos();
     ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48), ImVec2(ui_coords.x, ui_coords.y),
                  ImVec2(ui_coords.z, ui_coords.w));
+    if (!item.tooltip.empty() && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenOverlapped)) {
+        ImGui::SetTooltip("%.*s", static_cast<int>(item.tooltip.size()), item.tooltip.data());
+    }
     const ImVec2 next_pos = ImGui::GetCursorPos();
     ImGui::SetCursorPos(ImVec2(image_pos.x + 24, image_pos.y + 24));
-    ImGui::GetWindowDrawList()->AddRectFilled(ImVec2(image_pos.x + 24, image_pos.y + 24),
-                                              ImVec2(image_pos.x + 48, image_pos.y + 24),
-                                              ImGui::GetColorU32(ImVec4(0.0, 0.0, 0.0, 1.0)));
-    ImGui::SetCursorPos(ImVec2(image_pos.x + 24, image_pos.y + 24));
+    ImGui::SetNextWindowBgAlpha(0.25f);
+    ImGui::SetNextWindowSize(ImVec2(32.0, 24.0));
+    ImGui::PushID(id + 1);
+    ImGui::BeginChild(id + 1, ImVec2(0.0, 0.0), false, ImGuiWindowFlags_NoScrollbar);
     ImGui::Text("x%d", item.count);
+    ImGui::EndChild();
+    ImGui::PopID();
     ImGui::SetCursorPos(next_pos);
     ImGui::SameLine();
     ImGui::Text("%.*s: %d", static_cast<int>(item.name.size()), item.name.data(), item.count);
-    if (!item.tooltip.empty() && ImGui::IsItemHovered()) {
-        ImGui::SetTooltip("%.*s", static_cast<int>(item.tooltip.size()), item.tooltip.data());
-    }
 
     // TODO(peyton): Add drop functionality and re-enable this button
     // ImGui::TableSetColumnIndex(1);
