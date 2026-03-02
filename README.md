@@ -514,7 +514,8 @@ Compared to M1, M2's map is more filled with various kinds of creatures, that ar
 
 ##### Crafting Menu
 
-![Crafting Menu](/assets/screenshots/M2Crafting.png)
+![Crafting Menu Craftable](/assets/screenshots/M2Crafting.png)
+![Crafting Menu Not Craftable](/assets/screenshots/M2Crafting2.png)
 
 In M2, the crafting menu is more graphic than the M1 crafting menu. The item name and its recipe was displayed as texts in M1, but they are now displayed as item icons.
 
