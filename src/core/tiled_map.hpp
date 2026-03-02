@@ -4,6 +4,7 @@
 #include "core/common.hpp"
 #include "core/logger.hpp"
 #include "core/singleton.hpp"
+#include "cute_tiled.h"
 #include "render/common.hpp"
 #include "SDL.h"
 
