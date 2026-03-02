@@ -41,9 +41,11 @@ scattered across the islands: the snow island, the jungle island, and the desert
 | 2   | hotbar item 2             |
 | 3   | hotbar item 3             |
 
-| Mouse      | Control |  
-|------------|---------|  
-| Left click | Attack  | 
+| Mouse      | Control            |  
+|------------|--------------------|  
+| Left click | Attack, Craft      |
+| Right click| Show Recipe        |
+
 
 ## Developer Tooling (clang-format + clang-tidy)
 
@@ -421,11 +423,26 @@ The player can be situated at dawn or midnight, for example.
 
 #### Game AI
 
+All creatures except the mimic when far away from the player will switch in between idle and wandering states, where idle means they stay in place and wandering refers to them choosing a target destination and then walking to it. The cow creature only does these two things
+
+Chicken and rabbits do the aforementioned but also flee from the player when they get too close to them. They return to their normal behaviour when farther away from the player
+
+Skeltons, Goose, and Slime all wander and idle. The slime and skeleton will attack the player should they get too close to them. The goose will agro upon taking damage. All of these will flee when their health is <= 1
+
+The mimic will stay stationary until a player comes close. When the player is very close to the mimic, it will attack
+
+#### Animation
+There are animations played when the player is walking and the creatures are walking/attacking.
+Creatures' behaviours are based on trees and react either on a timer or via interactions from the player.
+
 #### Sprite Sheets
+The game integrated some item assets sprites, shown inside game notifications, crafting window, inventory window, and the game HUD (Heads-Up Display). 
 
 #### Additional Assets
+The game also integrated some audio assets, played respectively when the player is walking sound, picking up items, and completing puzzles.
 
 #### Mesh-Based Collisions
+When the player runs into trees, that's when the player mesh collides with the tree mesh. Both player's mesh and the tree mesh is of non-trivial shape.
 
 Mehses are stored as .obj files within assets/meshes/ folder
 When game starts, physics system loads all meshes from this folder using physics.json configuration file to determine which files to look for
@@ -456,21 +473,22 @@ So finding any case where there is no overlap will immediately return false for 
 Of course this is only for when there is a mesh, as if neither shapes have an mesh, then the result of collision just depends on their original AABB check
 
 #### FPS counter
+When the player hits "F" key, the Frames-per-second (FPS) counter will be shown in the top left corner of the game, along with frame time and 1% low FPS. If the player hits "F" key again, the texts will disappear.
 
 #### Tutorial
-
+At the beginning of the game, there are key sprites spwaning around the player, guiding the player to try to hit the corresponding keys on their keyboard. After the player hits the correct key shown on the screen, the key sprites slowly disapper, and the game shows them what is going to happen after those keys are pressed.
 
 
 ### Milestone Creative Features
 
-[1] Simple rendering effects
+[1] Simple rendering effects: Basic
 
 - Outline effect on interactable items
 - Team member involved: Yik Fung Cheung
 
-[23] Audio Feedback
+[23] Audio Feedback: Basic
 
-- Add audio feedback for at least three interactions in the game: background music, item pick up sound, completing puzzle sound.
+- Add audio feedback for at least three interactions in the game: background music, player walking sound, item pick up sound, completing puzzle sound.
 - Team member involved: Peyton Belchetz
 
 
@@ -482,29 +500,27 @@ Of course this is only for when there is a mesh, as if neither shapes have an me
 
 ![In-game Beach](/assets/screenshots/ScreenshotM1Seashells.png)
 
-The player moves around with WASD keys, collecting resources with the E key including twigs, pebbles, scattered around
-the map.
+Compared to M1, M2's map is more filled with various kinds of creatures, that are all behaving differently. 
 
 ##### Crafting Menu
 
 ![Crafting Menu](/assets/screenshots/ScreenshotM1Craft.png)
 
-The player can open the Crafting Menu window by pressing the key C, and click the "Craft" button under the to-be-crafted
-item if there is enough resources collected.
+In M2, the crafting menu is more graphic than the M1 crafting menu. The item name and its recipe was displayed as texts in M1, but they are now displayed as item icons.
 
 ##### Inventory Menu
 
 ![Inventory Menu](/assets/screenshots/ScreenshotM1Inventory.png)
 
-The player can open the Inventory Menu window by pressing the key Q, and check the number of items they have.
+In M2, the inventory menu is more graphic than the M1 inventory menu. The item name and amount was displayed as texts in M1, but they are now displayed as item icons.
 
-##### Time System
+##### Game HUD
 
 ![Time System Dawn](/assets/screenshots/ScreenshotM1Time1.png)
 
 ![Time System Midnight](/assets/screenshots/ScreenshotM1Time2.png)
 
-The player can be situated at dawn or midnight, for example.
+Compared to M1, M2 now displays a Game HUD(Heads-Up Display), showing the player Health, System time/tide state, and active item slots.
 
 
 
