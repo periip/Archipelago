@@ -118,7 +118,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         std::make_unique<ToolDefinition>(ToolDefinition{
             1,
             4.f,
-            333.f,
+            250.f,
             {},
             {CreatureType::MAX_CREATURES}
         }),
@@ -134,7 +134,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         std::make_unique<ToolDefinition>(ToolDefinition{
             2,
             5.f,
-            333.f,
+            250.f,
             {},
             {CreatureType::MAX_CREATURES}
         }),
