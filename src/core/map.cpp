@@ -334,6 +334,7 @@ std::vector<vec2> Map::get_valid_tiles(const std::string& name) {
     subtract(valid_tiles, get_sorted("House Ground"));
     subtract(valid_tiles, get_sorted("Plants"));
     subtract(valid_tiles, get_sorted("Depth"));
+    subtract(valid_tiles, get_sorted("Hills"));
 
     return valid_tiles;
 }
