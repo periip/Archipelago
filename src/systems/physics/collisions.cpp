@@ -189,8 +189,6 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
             if (e_has_tm && o_has_tm) {
                 collided = check_collisions_trig(e_tm, o_tm);
             } else if (e_has_tm || o_has_tm) {
-                logger.info("Entity %d has mesh: %d, Entity %d has mesh: %d", entity.id(), e_has_tm, other.id(),
-                            o_has_tm);
                 TriangleMesh& tm = (e_has_tm) ? e_tm : o_tm;
                 AABB b = (!e_has_tm) ? aabb : other_aabb;
 
