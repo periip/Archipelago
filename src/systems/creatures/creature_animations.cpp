@@ -20,10 +20,6 @@ void CreatureSystem::animation_system() {
             transform.scale.x = base_scale * (motion.velocity.x < 0.f ? 1.f : -1.f);
         }
 
-        if (creature.ani_state == creature.last_ani_state) {
-            return;
-        }
-
         // Get the texture corresponding to the current animation state of the creature and set it to the sprite
         const CreatureDefinition& def = creature_definitions[creature.type];
         // Find texture for current state, fall back to IDLE if missing
@@ -40,10 +36,13 @@ void CreatureSystem::animation_system() {
             creature.ani_state = AnimationState::IDLE;
         }
 
+        if (creature.ani_state == creature.last_ani_state) {
+            return;
+        }
+
         // Set the texture of the sprite to the texture corresponding to the current animation state of the creature
         Sprite& sprite = registry.sprites.get(e);
-        SpriteHandler::set_texture_of_sprite(sprite, it->second);
-        sprite.frame = 0;
+        SpriteHandler::set_texture_of_sprite(sprite, it->second, 0, 0);
         creature.last_ani_state = creature.ani_state;
     });
 }
