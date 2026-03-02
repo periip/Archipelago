@@ -419,6 +419,8 @@ The player can be situated at dawn or midnight, for example.
 
 
 
+
+
 ### Milestone Required Elements
 
 #### Game AI
@@ -439,7 +441,7 @@ Creatures' behaviours are based on trees and react either on a timer or via inte
 The game integrated some item assets sprites, shown inside game notifications, crafting window, inventory window, and the game HUD (Heads-Up Display). 
 
 #### Additional Assets
-The game also integrated some audio assets, played respectively when the player is walking sound, picking up items, and completing puzzles.
+The game also integrated some audio assets, played respectively when the player is walking sound, opening the map, picking up items, attacking creatures, swiping tools, and completing puzzles.
 
 #### Mesh-Based Collisions
 When the player runs into trees, that's when the player mesh collides with the tree mesh. Both player's mesh and the tree mesh is of non-trivial shape.
@@ -488,7 +490,12 @@ At the beginning of the game, there are key sprites spwaning around the player, 
 
 [23] Audio Feedback: Basic
 
-- Add audio feedback for at least three interactions in the game: background music, player walking sound, item pick up sound, completing puzzle sound.
+- Add audio feedback for background music, player walking sound, item pick up sound, completing puzzle sound.
+- Team member involved: Peyton Belchetz
+
+[23] Audio Feedback: Advanced
+
+- Add positional audio feedback for 
 - Team member involved: Peyton Belchetz
 
 
