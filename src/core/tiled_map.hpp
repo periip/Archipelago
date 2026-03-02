@@ -4,7 +4,6 @@
 #include "core/common.hpp"
 #include "core/logger.hpp"
 #include "core/singleton.hpp"
-#include "cute_tiled.h"  // NOLINT(clang-analyzer-optin.portability.UnixAPI)
 #include "render/common.hpp"
 #include "SDL.h"
 
