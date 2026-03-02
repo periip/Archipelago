@@ -334,3 +334,5 @@ struct MusicMemoryBlock {
 
     MusicMemoryBlock(int a_id = 0) : id(a_id) {}
 };
+
+using ModelMatrix = glm::mat4;
