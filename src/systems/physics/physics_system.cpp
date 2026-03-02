@@ -1,26 +1,97 @@
 #include "physics_system.hpp"
 
+#include <sstream>
+
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/player.hpp"
 #include "core/tiled_map.hpp"
+#include "systems/physics/load_mesh.hpp"
+#include "systems/render_system.hpp"
 
 constexpr float EPSILON = 1e-6;
 
-void PhysicsSystem::initialize(const int a_priority) {
-    GameSystem::initialize(a_priority);
-}
+void PhysicsSystem::init_coll_meshes() {
+    Config config(config_path("physics.json"));
+    auto json_array = config.get_optional<std::vector<std::string>>("meshNames");
 
-void PhysicsSystem::relocate_mesh_point(MeshPoint& mp, vec2 scale, vec2 origin) {
-    mp.world_pos = origin + vec2(mp.local_pos.x * scale.x, mp.local_pos.y * scale.y);
-}
+    if (json_array.has_value()) {
+        const std::vector<std::string>& mesh_names = json_array.value();
 
-void PhysicsSystem::update_mesh(TriangleMesh& tm, const Transform& t) {
-    for (Triangle& trig : tm.trigs) {
-        for (MeshPoint& mp : trig.points) {
-            relocate_mesh_point(mp, t.scale, t.position);
+        for (const std::string& name : mesh_names) {
+            const std::string file_path = mesh_path(name + ".obj");
+            TriangleMesh tm = {};
+            if (loadFromObjFile(file_path, tm)) {
+                collision_meshes[name] = tm;
+            } else {
+                continue;
+            }
         }
     }
+}
+
+void PhysicsSystem::translate_local_points(TriangleMesh& tm, const vec2 translate) {
+    for (Triangle& t : tm.trigs) {
+        for (vec2& mp : t.points) {
+            mp += translate;
+        }
+    }
+}
+
+void PhysicsSystem::scale_local_points(TriangleMesh& tm, const vec2 scale) {
+    for (Triangle& t : tm.trigs) {
+        for (vec2& mp : t.points) {
+            mp = vec2(mp.x * scale.x, mp.y * scale.y);
+        }
+    }
+}
+
+TriangleMesh PhysicsSystem::get_new_coll_mesh(const std::string& mesh_name, const Texture& t, const vec2 offset) {
+    const float default_size_x = RenderSystem::get_instance()->get_default_size().x;
+    const vec2 base_size = vec2(default_size_x, t.get_aspect_ratio() * default_size_x);
+
+    TriangleMesh col_mesh = (collision_meshes[mesh_name]);
+    scale_local_points(col_mesh, t.get_size() / base_size);
+    translate_local_points(col_mesh, offset);
+    return col_mesh;
+}
+
+AABB PhysicsSystem::generate_aabb_from_mesh(const TriangleMesh& tm) {
+    float largest_y = -FLT_MAX;
+    float largest_x = -FLT_MAX;
+    float smallest_x = FLT_MAX;
+    float smallest_y = FLT_MAX;
+
+    for (const Triangle& t : tm.trigs) {
+        for (const vec2& mp : t.points) {
+            if (mp.y < smallest_y) {
+                smallest_y = mp.y;
+            }
+            if (mp.y > largest_y) {
+                largest_y = mp.y;
+            }
+            if (mp.x < smallest_x) {
+                smallest_x = mp.x;
+            }
+            if (mp.x > largest_x) {
+                largest_x = mp.x;
+            }
+        }
+    }
+
+    const float sx_scaled = smallest_x;
+    const float sy_scaled = smallest_y;
+    const float lx_scaled = largest_x;
+    const float ly_scaled = largest_y;
+
+    return {vec2(sx_scaled, ly_scaled), vec2(lx_scaled, ly_scaled), vec2(sx_scaled, sy_scaled),
+            vec2(lx_scaled, sy_scaled)};
+}
+
+void PhysicsSystem::initialize(const int a_priority) {
+    init_coll_meshes();
+    logger.info("Created %u meshes", collision_meshes.size());
+    GameSystem::initialize(a_priority);
 }
 
 void PhysicsSystem::step(const float dt) {
@@ -51,20 +122,23 @@ void PhysicsSystem::step(const float dt) {
 
         // TODO(Alex): if anchoring is used in normal objects, we might need to add it to ensure the location of the
         // hitbox is correct
-        vec2 hitbox_size = registry.sprites.get(entity).texture.get_size();
-        const bool has_aabb = registry.aabbs.has(entity);
+        vec2& hitbox_size = registry.sprites.get(entity).texture.get_size();
+
+        const bool has_collider = registry.colliders.has(entity);
 
         const float dx = motion.velocity.x * step_seconds;
         transform.position.x += dx;
-        if (g_player.entity().id() == entity.id()) {
+        if (g_player.entity().id() == entity.id()) {  // TODO: PERRY - VERY HACKY
             hitbox_size = {HITBOX_WIDTH, HITBOX_HEIGHT};
         }
 
         if (TiledMap::get_instance()->is_collidable(hitbox_size, transform.position)) {
             transform.position.x -= dx;
         }
-        if (has_aabb && check_collisions(entity, transform)) {
-            transform.position.x -= dx;
+        if (has_collider && check_collisions(entity, transform)) {
+            if (registry.colliders.get(entity).box.block_movement) {
+                transform.position.x -= dx;
+            }
         }
 
         const float dy = motion.velocity.y * step_seconds;
@@ -72,8 +146,10 @@ void PhysicsSystem::step(const float dt) {
         if (TiledMap::get_instance()->is_collidable(hitbox_size, transform.position)) {
             transform.position.y -= dy;
         }
-        if (has_aabb && check_collisions(entity, transform)) {
-            transform.position.y -= dy;
+        if (has_collider && check_collisions(entity, transform)) {
+            if (registry.colliders.get(entity).box.block_movement) {
+                transform.position.y -= dy;
+            }
         }
     });
 }

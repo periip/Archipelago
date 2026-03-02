@@ -1,53 +1,29 @@
 #pragma once
 
-#include <cassert>
-#include <iostream>
-#include <math.h>
-#include <typeinfo>
-
 #include "core/common.hpp"
-#include "core/ecs/registry.hpp"
-#include "core/logger.hpp"
-#include "core/player.hpp"
-#include "core/randomizer.hpp"
 #include "core/tiled_map.hpp"
-#include "systems/player_control_system.hpp"
+#include "systems/creatures/creature_constants.hpp"
+#include "systems/creatures/creatures_system.hpp"
 #include "systems/render_system.hpp"
 
-inline int WANDER_MIN = -1;
-inline int WANDER_MAX = 1;
-inline float WANDER_COOLDOWN = 1000.0f;
+class CreatureSystem final : public GameSystem<CreatureSystem> {
+    friend class Singleton<CreatureSystem>;
 
-// how close to be to a passive creasure for it to wander
-inline float WANDER_DIST = 1000.0f;
-
-inline float SPAWN_COOLDOWN = 1000.f;
-inline float spawn_countdown = 1000.f;
-
-// not have barely visable movements
-inline float MIN_MOVEMENT = 150.0f;
-inline float YEET_VALUE = 50.0f;
-
-// hardcoded screen bounds for now
-inline float SAFE_SCREEN_WIDTH = 900.f;
-inline float SAFE_SCREEN_HEIGHT = 600.f;
-
-class Creature_Systems {
 public:
-    static Logger logger;
+    void initialize(int a_priority) override;
 
-    // Determines a creatures next action
-    void creatures_ai_system();
+    void step(float dt) override;
 
-    // moves the creature based on its state
-    void creatures_movement_system(float elapsed_ms);
+    std::string get_system_name() override;
+    void spawn_creature_of_type(CreatureType type);
 
-    // handles hostiles attacks
-    void creatures_attack_system(float elapsed_ms);
+private:
+    float spawn_countdown = SPAWN_COOLDOWN;
 
-    // spawn in a creature
-    void spawn_creatures(float elapsed_ms);
+    CreatureSystem() = default;
 
-    // prevent small steps
-    float remove_small_magnitues(float num, float min_val);
+    // Systems
+    void ai_system(float elapsed_ms);
+    void attack_system();
+    void spawn_system(float elapsed_ms);
 };

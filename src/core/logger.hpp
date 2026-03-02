@@ -20,7 +20,8 @@ enum class LoggerCategory : std::uint32_t {
     Render = 1u << 2,
     Player = 1u << 3,
     Config = 1u << 4,
-    All = Core | System | Render | Player | Config
+    Puzzle = 1u << 5,
+    All = Core | System | Render | Player | Config | Puzzle
 };
 
 constexpr LoggerCategory operator|(LoggerCategory lhs, LoggerCategory rhs) {

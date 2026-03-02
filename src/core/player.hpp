@@ -13,9 +13,9 @@ using glm::mat4;
 class GlobalPlayer {
     Logger logger;
     Entity _entity;
-    // Limits the view of the player, the higher the larger the view and vice
-    // versa
-    float _hfov;
+    // Vertical world span for the orthographic camera.
+    // Horizontal span is derived from this and the current aspect ratio (Hor+).
+    float _vfov;
     vec2 world_spawn = {512.f, 500.f};  // default spawn
 
 public:
@@ -27,6 +27,8 @@ public:
     std::unordered_set<ItemType> has_seen;
     // a set that stores the player's available recipes (unique recipe)
     std::unordered_set<ItemType> available_recipe;
+    // this gets append when add_items() is successful
+    std::vector<ItemType> equipable_slots;
 
     /**
      * Getters for player components, these are not cached as they can change
@@ -36,6 +38,7 @@ public:
     Transform& transform() const;
     Motion& motion() const;
     Sprite& sprite() const;
+    Health& health() const;
     Inventory& inventory() const;
     AABB& bounding_box() const;
 
@@ -95,7 +98,13 @@ public:
     void set_world_spawn(float x, float y);
     vec2 get_world_spawn();
 
+    static constexpr int MIN_HP = 0;
+    static constexpr int MAX_HP = 10;
+    static constexpr int STARTING_HP = 2;
+    static constexpr int NUM_HOTBAR_SLOTS = 3;
     static constexpr float MAX_VELOCITY = 200.f;
+    // Cap Hor+ expansion (at ultra-wide) so you can't just keep increasing horizontal vision.
+    static constexpr float MAX_CAMERA_ASPECT_RATIO = 32.f / 9.f;
     static constexpr size_t INVENTORY_SIZE = 10;
 };
 

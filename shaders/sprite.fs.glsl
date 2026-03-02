@@ -5,14 +5,15 @@ in vec2 vTexCoord;
 
 uniform sampler2D sampleTexture;
 uniform vec4 spriteColor;
+uniform bool shapeOnly;
 
 void main()
 {
     vec4 textureColor = texture(sampleTexture, vTexCoord);
 
-    float alpha = spriteColor.a * textureColor.a;
-    if (alpha < 0.01f) {
+    float alpha = (shapeOnly ? 1.f : spriteColor.a) * textureColor.a;
+    if (alpha < 0.5f) {
         discard;
     }
-    fragColor = vec4(alpha * spriteColor.xyz * textureColor.xyz, alpha);
+    fragColor = vec4(alpha * spriteColor.xyz * (shapeOnly ? vec3(1.0) : textureColor.xyz), alpha);
 }

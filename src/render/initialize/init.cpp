@@ -1,4 +1,9 @@
+#include <algorithm>
+#include <numeric>
+#include <string>
+
 #include "core/common.hpp"
+#include "core/glad.hpp"
 #include "render/layers.hpp"
 #include "systems/render_system.hpp"
 
@@ -57,14 +62,31 @@ void RenderSystem::gl_initialize() {
     assert(is_fine != 0);
     logger.info("Initialized glad");  // GLAD: Loads OpenGL function pointers
 
-    width = config.get<int>("resolution", "width");
-    height = config.get<int>("resolution", "height");
+    glfwGetFramebufferSize(window, &width, &height);
+    if (width <= 0 || height <= 0) {
+        width = config.get<int>("resolution", "width");
+        height = config.get<int>("resolution", "height");
+    }
+
+    pending_width = width;
+    pending_height = height;
     aspect_ratio = static_cast<float>(width) / static_cast<float>(height);
     flat_projection_matrix = ortho(0.f, static_cast<float>(width), 0.f, static_cast<float>(height), -10000.f, 10000.f);
 
     max_layers = static_cast<int>(LayerType::LAYER_TYPE_COUNT);
-    depth_test_layers = config.get<std::vector<int>>("depthTestLayers");
-    flat_view_layers = config.get<std::vector<int>>("flatViewLayers");
+    const auto& depth_test_layer_names = config.get<std::vector<std::string>>("depthTestLayers");
+    const auto& flat_view_layer_names = config.get<std::vector<std::string>>("flatViewLayers");
+    const auto& daynight_layer_names = config.get<std::vector<std::string>>("daynightLayers");
+    const auto& distance_check_layer_names = config.get<std::vector<std::string>>("distanceCheckLayers");
+    std::transform(depth_test_layer_names.begin(), depth_test_layer_names.end(), std::back_inserter(depth_test_layers),
+                   [](const std::string& name) { return static_cast<int>(string_to_layer_type(name)); });
+    std::transform(flat_view_layer_names.begin(), flat_view_layer_names.end(), std::back_inserter(flat_view_layers),
+                   [](const std::string& name) { return static_cast<int>(string_to_layer_type(name)); });
+    std::transform(daynight_layer_names.begin(), daynight_layer_names.end(), std::back_inserter(daynight_layers),
+                   [](const std::string& name) { return static_cast<int>(string_to_layer_type(name)); });
+    std::transform(distance_check_layer_names.begin(), distance_check_layer_names.end(),
+                   std::back_inserter(distance_check_layers),
+                   [](const std::string& name) { return static_cast<int>(string_to_layer_type(name)); });
 
     auto default_size_x = config.get_optional<float>("defaultSize", "x");
     auto default_size_y = config.get_optional<float>("defaultSize", "y");
@@ -76,23 +98,6 @@ void RenderSystem::gl_initialize() {
 
     glViewport(0, 0, width, height);  // rendering area
     logger.info("Initialized window with size (%d, %d)", width, height);
-
-    // For some high DPI displays (ex. Retina Display on Macbooks)
-    // https://stackoverflow.com/questions/36672935/why-retina-screen-coordinate-value-is-twice-the-value-of-pixel-value
-    int frame_buffer_width_px, frame_buffer_height_px;
-    glfwGetFramebufferSize(window, &frame_buffer_width_px,
-                           &frame_buffer_height_px);  // Note, this will be 2x the resolution given
-                                                      // to glfwCreateWindow on retina displays
-    if (frame_buffer_width_px != width) {
-        logger.warn(
-            "WARNING: retina display! "
-            "https://stackoverflow.com/questions/36672935/"
-            "why-retina-screen-coordinate-value-is-twice-the-value-of-pixel-"
-            "value");
-
-        logger.warn("glfwGetFramebufferSize = %d,%d", frame_buffer_width_px, frame_buffer_height_px);
-        logger.warn("requested window width,height = %d,%d", width, height);
-    }
 
     // Hint: Ask your TA for how to setup pretty OpenGL error callbacks.
     // This can not be done in mac os, so do not enable
@@ -119,6 +124,7 @@ void RenderSystem::gl_initialize() {
 }
 
 void RenderSystem::gl_create_layer_buffers() {
+    gl_destroy_layer_buffers();
     logger.info("Creating layer buffers...");
     // Create geometry buffers
     // Create additional one layer for post processing
@@ -143,7 +149,6 @@ void RenderSystem::gl_create_layer_buffers() {
         glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, fbo_texture,
                              0);  // Attaches the texture to the framebuffer as the color output
         gl_has_errors();
-
         frame_buffers.emplace_back(fbo, fbo_texture);  // Stores the framebuffer and its texture
         logger.debug("Created frame buffer %d", i);
 
@@ -156,8 +161,8 @@ void RenderSystem::gl_create_layer_buffers() {
 
         glBindRenderbuffer(GL_RENDERBUFFER, rbo);
 
-        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT, width, height);
-        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, rbo);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);
         gl_has_errors();
         assert(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE);
         render_buffers.emplace_back(rbo);  // Each layer renders to its own texture, then they're
@@ -166,4 +171,18 @@ void RenderSystem::gl_create_layer_buffers() {
     }
     gl_has_errors();
     logger.info("Created %d layer buffers", max_layers + 1);
+}
+
+void RenderSystem::gl_destroy_layer_buffers() {
+    for (const auto& [fbo, fbo_texture] : frame_buffers) {
+        glDeleteTextures(1, &fbo_texture);
+        glDeleteFramebuffers(1, &fbo);
+    }
+
+    for (const GLuint rbo : render_buffers) {
+        glDeleteRenderbuffers(1, &rbo);
+    }
+
+    frame_buffers.clear();
+    render_buffers.clear();
 }

@@ -5,6 +5,7 @@
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/ecs/components.hpp"
+#include "glm/ext/vector_float4.hpp"
 #include "render/common.hpp"
 #include "render/font_renderer.hpp"
 #include "render/ui/user_interface.hpp"
@@ -26,13 +27,18 @@ class RenderSystem : public GameSystem<RenderSystem> {
     GLFWwindow* window;
     int width;
     int height;
+    int pending_width;
+    int pending_height;
     float aspect_ratio;
     int max_layers;
+    bool resize_pending;
     vec2 default_size;
 
     // Depth test layers storing which layers perform depth test
     std::vector<int> depth_test_layers;
     std::vector<int> flat_view_layers;
+    std::vector<int> daynight_layers;
+    std::vector<int> distance_check_layers;
 
     // Geometry buffers
     std::vector<std::pair<GLuint, GLuint>> frame_buffers;  // FBO, texture
@@ -71,6 +77,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     // Key event listener
     int key_listener_id;
+    int resize_listener_id;
 
     // FPS variables
     bool toggle_fps;
@@ -82,6 +89,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     bool debug_collision = false;
     void render_collision_debug();
+
+    // Debug render
+    bool debug_render;
 
     ~RenderSystem() override;
     /**
@@ -152,23 +162,53 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * https://learnopengl.com/Advanced-OpenGL/Framebuffers
      */
     void gl_create_layer_buffers();
-
+    void gl_destroy_layer_buffers();
+    void apply_pending_resize();
+    bool distance_check(const mat4& model_matrix);
     /**
-     * @brief Creates a texture from font buffer data
+     * @brief Render a sprite to screen
      *
-     * @param texture
-     * @param transform
+     * @param sprite
+     * @param model_matrix
      * @param view_matrix
      * @param projection_matrix
+     * @param color
+     * @param shape_only If true, only the silhouette will be rendered with color `color`
      */
-    void render_sprite(const Sprite& sprite, const Transform& transform, const mat4& view_matrix,
-                       const mat4& projection_matrix, const vec4& color = vec4(1.f));
+    void render_sprite(const Sprite& sprite, const mat4& model_matrix, const mat4& view_matrix,
+                       const mat4& projection_matrix, const vec4& color = vec4(1.f), const bool shape_only = false);
+    /**
+     * @brief Render outline of a sprite
+     *
+     * @param sprite
+     * @param model_matrix
+     * @param view_matrix
+     * @param projection_matrix
+     * @param outline
+     */
+    void render_outline(const Sprite& sprite, const mat4& model_matrix, const mat4& view_matrix,
+                        const mat4& projection_matrix, const Outline& outline);
+    /**
+     * @brief Render debug meshes for entities with DebugMesh component
+     */
+    void render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix,
+                           const vec4& color = vec4(1.f, 0.f, 0.f, 1.f));
 
     /**
      * @brief Render all textures to their corresponding layers (frame buffers)
      *
      */
     void render();
+    /**
+     * @brief Apply daynight post-processing effect to the layers.
+     *
+     */
+    void post_processing_daynight();
+    /**
+     * @brief Add outlines to sprites and render to outline layer.
+     *
+     */
+    void post_processing_outline();
     /**
      * @brief Handles all the post-processing logic
      *
@@ -190,7 +230,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      */
     void render_performance_metrics();
 
-    std::string to_lower_case(const std::string& word);
+    vec2 normalized_to_screen_position(const vec2& normalized_position) const;
 
 public:
     using GameSystem<RenderSystem>::initialize;
@@ -256,6 +296,11 @@ public:
      * @param action The action of the key being pressed.
      */
     void on_key(const int key, int, const int action, int);
+
+    /**
+     * Handle framebuffer resize events from GLFW.
+     */
+    void on_framebuffer_resize(int new_width, int new_height);
 
     /**
      * @brief Returns window width
@@ -401,4 +446,7 @@ public:
 
     std::string get_system_name() override;
     vec2 get_world_size(vec2 curr_size, float image_aspect_ratio);
+
+    vec2 get_default_size();
+    void toggle_debug_render();
 };
