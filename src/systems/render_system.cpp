@@ -83,7 +83,7 @@ void RenderSystem::render_performance_metrics() {
     constexpr float window_height_hud = 90.f;
     constexpr float padding = 10.f;
 
-    ImGui::SetNextWindowPos(ImVec2(padding, padding), ImGuiCond_Always);
+    ImGui::SetNextWindowPos(ImVec2(padding, padding + 100.0f), ImGuiCond_Always);
     ImGui::SetNextWindowSize(ImVec2(window_width_hud, window_height_hud), ImGuiCond_Always);
     ImGui::SetNextWindowBgAlpha(0.6f);
     ImGui::Begin("PerfHUD", nullptr,
