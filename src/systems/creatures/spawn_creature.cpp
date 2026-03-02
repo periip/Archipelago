@@ -64,7 +64,7 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
 
     registry.footsteps.emplace(entity, "slime", 1500.f, 0.8f);
 
-    registry.healths.emplace(entity, Health{def.health});
+    registry.healths.emplace(entity, def.health);
 
     if (def.behavior != CreatureBehavior::PASSIVE) {
         registry.deadlys.emplace(entity, Deadly{def.damage});
