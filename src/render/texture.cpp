@@ -12,7 +12,8 @@ Texture::Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int 
     position(pos),
     base_position(pos),
     tex_size(image.get_size()),
-    image_size(image.get_size()) {
+    image_size(image.get_size()),
+    margin(0.f) {
     glGenTextures(1, &glid);
     glBindTexture(GL_TEXTURE_2D, glid);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -40,7 +41,8 @@ Texture::Texture(const Texture& texture, vec2 a_size, ivec2 a_tex_size, ivec2 po
     tex_size(a_tex_size),
     glid(texture.get_id()),
     image_size(texture.get_img_size()),
-    aspect_ratio() {
+    aspect_ratio(),
+    margin(0.f) {
     set_img_loc(ivec2(0, 0));
     set_aspect_ratio(tex_size);
 }
@@ -120,10 +122,19 @@ void Texture::set_aspect_ratio(ivec2 tex_size) {
     aspect_ratio = static_cast<float>(tex_size.y) / static_cast<float>(tex_size.x);
 }
 
+
+void Texture::set_margin(const vec4& a_margin) {
+    margin = a_margin;
+}
+
+vec4 Texture::get_margin() const {
+    return margin;
+}
 vec4 Texture::ui_texcoords() const {
     const vec2 normalized_size = vec2(tex_size) / vec2(image_size);
     const vec2 normalized_pos = vec2(position) / vec2(image_size);
     const vec2 uv1 = vec2(normalized_pos.x, normalized_pos.y + normalized_size.y);
     const vec2 uv2 = vec2(normalized_pos.x + normalized_size.x, normalized_pos.y);
     return {uv1.x, uv1.y, uv2.x, uv2.y};
+
 }
