@@ -3,6 +3,7 @@
 #include "cleanup_system.hpp"
 #include "damage_system.hpp"
 #include "demo_system.hpp"
+#include "footstep_system.hpp"
 #include "hud_system.hpp"
 #include "main_puzzle_system.hpp"
 #include "notification_system.hpp"

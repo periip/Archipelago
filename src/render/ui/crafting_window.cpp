@@ -2,6 +2,7 @@
 
 #include "core/ecs/item_definitions.hpp"
 #include "core/player.hpp"
+#include "core/sound_engine.hpp"
 #include "core/utilities.hpp"
 #include "imgui.h"
 #include "systems/render_system.hpp"
@@ -88,6 +89,7 @@ void CraftingWindow::draw_recipe(const Recipe& recipe, int id) {
             ImGui::SetTooltip("You already have this item.");
         }
         if (clicked) {
+            SoundEngine::get_instance()->play_sound("ui/click");
             logger.info(std::string("Crafting ") + std::string(recipe.name) + "!");
             g_player.craft_item(recipe.type);
         }

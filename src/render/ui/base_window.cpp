@@ -6,6 +6,9 @@
 
 BaseWindow::~BaseWindow() {
     unregister_key_listener();
+    if (window_opened_listener_id != -1) {
+        ::on_any_window_opened.remove(window_opened_listener_id);
+    }
 }
 
 void BaseWindow::initialize_window(const std::string_view title, const std::string_view subtitle,
@@ -22,6 +25,9 @@ void BaseWindow::initialize_window(const std::string_view title, const std::stri
     if (key != GLFW_KEY_UNKNOWN) {
         register_key_listener();
     }
+
+    // Register listener for when any window is opened
+    window_opened_listener_id = ::on_any_window_opened.listen(this, &BaseWindow::on_any_window_opened);
 }
 
 void BaseWindow::draw_default_header() const {
@@ -33,6 +39,9 @@ void BaseWindow::draw_default_header() const {
 }
 
 void BaseWindow::set_open(const bool should_open) {
+    if (should_open && !open) {
+        ::on_any_window_opened.dispatch(this);
+    }
     open = should_open;
 }
 
@@ -76,4 +85,11 @@ void BaseWindow::on_key(const int key, int /*scancode*/, const int action, int /
 
     toggle_open();
     logger.info("%s window %s", window_title.c_str(), open ? "opened" : "closed");
+}
+
+void BaseWindow::on_any_window_opened(void* sender) {
+    if (sender != this && open) {
+        open = false;
+        logger.info("%s window auto-closed", window_title.c_str());
+    }
 }
