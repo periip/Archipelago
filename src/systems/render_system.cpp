@@ -162,6 +162,7 @@ void RenderSystem::render_sprite(const Sprite& sprite, const mat4& model_matrix,
     bind_uniform(program, "subspacePosition", sprite.texture.get_img_loc());
     bind_uniform(program, "textureSize", sprite.texture.get_img_size());
     bind_uniform(program, "shapeOnly", shape_only);
+    bind_uniform(program, "margin", sprite.texture.get_margin());
 
     // 6. Draw
     glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);

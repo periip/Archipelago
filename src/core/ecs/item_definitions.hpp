@@ -60,7 +60,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         nullptr,
         "A small twig found on the ground.",
         {},
-        MAX_STACK
+        MAX_STACK,
     };
 
     items[PEBBLE] = ItemDefinition {
@@ -70,7 +70,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         nullptr,
         "A little rock, it glistens in the sunlight.",
         {},
-        MAX_STACK
+        MAX_STACK,
     };
     
     items[LOG] = ItemDefinition {
@@ -80,7 +80,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         nullptr,
         "A sturdy, firm log, cut from the tree.",
         {},
-        MAX_STACK
+        MAX_STACK,
     };
 
     items[SEASHELL] = ItemDefinition {
@@ -90,7 +90,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         nullptr,
         "She sells seashells by the seashore.",
         {},
-        MAX_STACK
+        MAX_STACK,
     };
 
     // ================ Tools =============== //
@@ -108,7 +108,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         }),
         "A wooden axe, can cut down trees, eventually...",
         {{TWIG, 3}, {PEBBLE, 5}},
-        1
+        1,
     };
 
     items[SHELL_SWORD] = ItemDefinition {
@@ -124,7 +124,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         }),
         "A sword crafted from sharpened shells.",
         {{LOG, 2}, {SEASHELL, 4}, {TWIG, 2}},
-        1
+        1,
     };
 
     items[BONE_SWORD] = ItemDefinition {
@@ -140,7 +140,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         }),
         "A sword crafted from sharpened bones.",
         {{BONES, 2}, {SHELL_SWORD, 1}},
-        1
+        1,
     };
 
     items[SLEEPING_BAG] = ItemDefinition {
@@ -150,7 +150,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         nullptr,
         "A sleeping bag that let you pass time.",
         {{FEATHERS, 10}, {PELT, 2}},
-        1
+        1,
     };
 
     // ================ Drops =============== //
@@ -161,7 +161,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         nullptr,
         "A lucky rabbit foot, it brings good fortune.",
         {},
-        MAX_STACK
+        MAX_STACK,
     };
 
     items[RABBIT_MEAT] = ItemDefinition {
@@ -171,7 +171,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         nullptr,
         "Rabbit meat, it's a little gamey but it'll do in a pinch.",
         {},
-        MAX_STACK
+        MAX_STACK,
     };
 
     items[WINGS] = ItemDefinition {
@@ -181,7 +181,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         nullptr,
         "A pair of wings, they look like they could still fly.",
         {},
-        MAX_STACK
+        MAX_STACK,
     };
 
     items[BEEF] = ItemDefinition {
@@ -191,7 +191,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         nullptr,
         "Beef, medium rare or bust.",
         {},
-        MAX_STACK
+        MAX_STACK,
     };
 
     items[LEATHER] = ItemDefinition {
@@ -201,7 +201,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         nullptr,
         "Leather, fancyy",
         {},
-        MAX_STACK
+        MAX_STACK,
     };
 
     items[FEATHERS] = ItemDefinition {
@@ -211,7 +211,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         nullptr,
         "A handful of feathers, they tickle when you hold them.",
         {},
-        MAX_STACK
+        MAX_STACK,
     };
 
     items[CHICKEN] = ItemDefinition {
@@ -221,7 +221,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         nullptr,
         "Chicken, it's clucking delicious.",
         {},
-        MAX_STACK
+        MAX_STACK,
     };
 
     items[BOSTON_CREAM_DOUGHNUT] = ItemDefinition {
@@ -231,7 +231,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         nullptr,
         "A Boston Cream Doughnut, its chocolate glaze isn't stuck on the bag",
         {},
-        MAX_STACK
+        MAX_STACK,
     };
 
     items[PELT] = ItemDefinition {
@@ -241,7 +241,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         nullptr,
         "A pelt, it's soft and warm to the touch.",
         {},
-        MAX_STACK
+        MAX_STACK,
     };
 
     items[SLIME_BALL] = ItemDefinition {
@@ -251,7 +251,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         nullptr,
         "Squish squash bish bosh",
         {},
-        MAX_STACK
+        MAX_STACK,
     };
 
     items[BONES] = ItemDefinition {
@@ -261,7 +261,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         nullptr,
         "A bone",
         {},
-        MAX_STACK
+        MAX_STACK,
     };
 
     items[BLUE_MOON_WEED_FLOWER] = ItemDefinition {
@@ -271,7 +271,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         nullptr,
         "Himmel's Heart",
         {},
-        MAX_STACK
+        MAX_STACK,
     };
 
     items[MAP] = ItemDefinition {

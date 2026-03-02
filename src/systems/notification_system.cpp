@@ -82,10 +82,11 @@ void NotificationSystem::draw_notifications() {
 
         // Draw image
         const Texture& texture = renderer->query_texture("icons/" + to_snake_case(notification.texture_name));
+        auto uv = texture.ui_texcoords();
         reset_cursor_y();
-        center_relative_vertical(ImGui::GetContentRegionAvail().y, image_height);
-        ImGui::Image(texture.get_id(), ImVec2(image_width, image_height), ImVec2(0, 1), ImVec2(1, 0), transparent_color,
-                     ImVec4(0, 0, 0, 0));
+        center_relative_vertical(notification_height, image_height * 0.8f);
+        ImGui::Image(texture.get_id(), ImVec2(image_width * 0.8f, image_height * 0.8f), ImVec2(uv.x, uv.y),
+                     ImVec2(uv.z, uv.w), transparent_color, ImVec4(0, 0, 0, 0));
         ImGui::SameLine();
 
         // Draw text
