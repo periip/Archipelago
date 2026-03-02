@@ -127,22 +127,25 @@ void PlayerControlSystem::handle_attack() {
         registry.deadlys.insert(attack, {tool->damage, tool->allowed_items, tool->allowed_creatures, false});
         // Only allow the projectile to live for one frame
         registry.lifespans.insert(attack, {0.f});
+        attack_cooldown_ms = tool->cooldown_ms;
+
+        // Trigger sprite is required for an aabb
+        auto trigger_sprite = SpriteHandler::create_sprite("trigger", LayerType::EFFECTS, Anchors::LEFT);
+        registry.sprites.insert(attack, trigger_sprite);
+        const vec2 trigger_world_size = trigger_sprite.texture.get_size();
+
         auto& collider = registry.colliders.emplace(attack);
         auto aabb = AABB();
         aabb.block_movement = false;
-        // The trigger starts at the player (0) and stretches forward to range (1, scaled by transform)
-        aabb.top_left = {0.f, 0.5f};
-        aabb.top_right = {1.f, 0.5f};
-        aabb.bottom_left = {0.f, -0.5f};
-        aabb.bottom_right = {1.f, -0.5f};
+        // Ensure the aabb matches the trigger position
+        aabb.top_left = {0.f, trigger_world_size.y / 2.f};
+        aabb.top_right = {trigger_world_size.x, trigger_world_size.y / 2.f};
+        aabb.bottom_left = {0.f, -trigger_world_size.y / 2.f};
+        aabb.bottom_right = {trigger_world_size.x, -trigger_world_size.y / 2.f};
         collider.box = aabb;
+
         // Add a small velocity to the projectile so its physics simulated for collisions (hack)
         registry.motions.emplace(attack, vec2(1e-2f, 0.f));
-
-        attack_cooldown_ms = tool->cooldown_ms;
-
-        // Trigger sprite required for aabb to work
-        registry.sprites.insert(attack, SpriteHandler::create_sprite("debug", LayerType::EFFECTS, Anchors::LEFT));
 
         // Add attack animation
         auto slash_entity = Entity();
