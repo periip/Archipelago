@@ -1,6 +1,7 @@
 #include "core/map.hpp"
 
 #include "core/common.hpp"
+#include "core/ecs/registry.hpp"
 #include "core/player.hpp"
 #include "systems/render_system.hpp"
 
@@ -83,8 +84,24 @@ vec2 Map::get_random_valid_position() {
 
         vec2 player_pos = g_player.transform().position;
         vec2 pos = vec2(x, y);
-        const float distance_to_player = 5.0f;
+        const float distance_to_player = 2.5f;
         if (glm::distance2(pos, player_pos) < distance_to_player) {
+            continue;
+        }
+
+        bool checkAgain = false;
+        registry.transforms.for_each([&](const Entity& e, const Transform& transform) {
+            if (e == g_player.entity()) {
+                return;
+            }
+
+            float distSq = glm::distance2(transform.position, player_pos);
+            if (distSq < (distance_to_player)) {
+                checkAgain = true;
+                return;
+            }
+        });
+        if (checkAgain) {
             continue;
         }
 
