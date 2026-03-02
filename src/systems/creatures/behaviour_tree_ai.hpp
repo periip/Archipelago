@@ -2,6 +2,7 @@
 
 #include <memory>
 
+#include "behaviour_tree_nodes.hpp"
 #include "systems/creatures/behaviour_tree_nodes.hpp"
 #include "systems/creatures/creature_ai.hpp"
 
@@ -49,7 +50,70 @@ static std::unique_ptr<BehaviourTreeAI> make_passive_tree(float flee_radius) {
     return std::make_unique<BehaviourTreeAI>(std::move(root));
 }
 
-// NEUTRAL/HOSTILE: flee at low hp, attack when close, chase when spotted, wander otherwise
+// PASSIVE-2: flee when hp is being reduced, otherwise wander
+// flee if player nearby
+//      IsPlayerInRange(flee_radius)
+//      IsLowHealth
+//      FleeFromPlayer
+// else WanderAround
+static std::unique_ptr<BehaviourTreeAI> make_passive_2_tree(float flee_radius) {
+    // build the tree bottom-up for clarity, then move into a helper function if we need to create multiple trees with
+    // the same structure
+    auto root = std::make_unique<Selector>();
+    auto flee_seq = std::make_unique<Sequence>();
+    flee_seq->children.push_back(std::make_unique<IsPlayerInRange>(flee_radius));
+    flee_seq->children.push_back(std::make_unique<IsNotFullHealth>());
+    flee_seq->children.push_back(std::make_unique<FleeFromPlayer>());
+    root->children.push_back(std::move(flee_seq));
+    root->children.push_back(std::make_unique<WanderAround>());
+    return std::make_unique<BehaviourTreeAI>(std::move(root));
+}
+
+// NEUTRAL: flee at low hp, attack when close, chase when spotted, wander otherwise
+//
+//
+// flee if low hp
+//      IsLowHealth
+//      FleeFromPlayer
+// Othewise if aggro and player in attack range, attack
+//    IsAggro (if currenly aggro, stay aggro and attack if close)
+//    IsPlayerInRange(attack_radius)
+//    AttackPlayer
+// Become aggro only when not in full hp
+//    IsNotFullHealth
+//    SetAggro
+//    chasePlayer
+// WanderAround if nothing else
+static std::unique_ptr<BehaviourTreeAI> make_neutral_tree(float attack_radius) {
+    auto root = std::make_unique<Selector>();
+
+    // Branch 1: flee if low hp
+    auto flee_seq = std::make_unique<Sequence>();
+    flee_seq->children.push_back(std::make_unique<IsLowHealth>());
+    flee_seq->children.push_back(std::make_unique<FleeFromPlayer>());
+    root->children.push_back(std::move(flee_seq));
+
+    // Branch 2: attack if already aggro and close enough
+    auto attack_seq = std::make_unique<Sequence>();
+    attack_seq->children.push_back(std::make_unique<IsAggro>());
+    attack_seq->children.push_back(std::make_unique<IsPlayerInRange>(attack_radius));
+    attack_seq->children.push_back(std::make_unique<AttackPlayer>());
+    root->children.push_back(std::move(attack_seq));
+
+    // Branch 3: become aggro and chase if player in detection range
+    auto chase_seq = std::make_unique<Sequence>();
+    chase_seq->children.push_back(std::make_unique<IsNotFullHealth>());
+    chase_seq->children.push_back(std::make_unique<SetAggro>());
+    chase_seq->children.push_back(std::make_unique<ChasePlayer>());
+    root->children.push_back(std::move(chase_seq));
+
+    // Nothin else to do: wander
+    root->children.push_back(std::make_unique<WanderAround>());
+
+    return std::make_unique<BehaviourTreeAI>(std::move(root));
+}
+
+// HOSTILE: flee at low hp, attack when close, chase when spotted, wander otherwise
 //
 //
 // flee if low hp

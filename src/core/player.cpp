@@ -47,7 +47,7 @@ void GlobalPlayer::initialize() {
     registry.colliders.insert(_entity, col);
 
     // When the game starts, the player only has 2 hp, 1 heart
-    registry.healths.insert(_entity, {GlobalPlayer::STARTING_HP});
+    registry.healths.emplace(_entity, GlobalPlayer::STARTING_HP);
 
     registry.footsteps.emplace(_entity, "player/grass", 333.f, 0.3f);
 

@@ -67,7 +67,7 @@ void DamageSystem::step(float /*dt*/) {
 
         const int damage = deadly.damage;
 
-        auto& [hp] = registry.healths.get(other);
+        auto& [hp, _] = registry.healths.get(other);
 
         logger.info("Entity %d has inflicted %d damage on Entity %d who now has hp %d", entity.id(), damage, other.id(),
                     hp - damage);

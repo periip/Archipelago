@@ -21,6 +21,24 @@ struct IsLowHealth : BTNode {
     }
 };
 
+struct IsNotFullHealth : BTNode {
+    BTStatus tick(AIContext& ctx) override {
+        if (!registry.healths.has(ctx.entity)) {
+            return BTStatus::FAILURE;
+        }
+
+        auto creature_type = ctx.creature.type;
+
+        const auto& [hp, max_hp] = registry.healths.get(ctx.entity);
+
+        if (hp < max_hp) {
+            // not full health
+            return BTStatus::SUCCESS;
+        }
+        return BTStatus::FAILURE;
+    }
+};
+
 struct IsPlayerInRange : BTNode {
     float radius;
 
