@@ -85,13 +85,6 @@ class TiledMap : public Singleton<TiledMap> {
     void load_object_layers();
 
     /**
-     * @brief Returns all tiles from a layer
-     *
-     * @param name Name of the layer in the map.json file
-     */
-    std::vector<vec2>& get_all_tiles(const std::string& name);
-
-    /**
      * @brief Checks if position is within bounds of map
      *
      * @param position position in world space
@@ -141,4 +134,11 @@ public:
      * @param name Name of the layer in the map.json file
      */
     std::vector<vec2> get_valid_tiles(const std::string& name);
+
+    /**
+     * @brief Returns all tiles from a layer
+     *
+     * @param name Name of the layer in the map.json file
+     */
+    std::vector<vec2>& get_all_tiles(const std::string& name);
 };

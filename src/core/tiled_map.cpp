@@ -260,21 +260,25 @@ std::vector<vec2> TiledMap::get_valid_tiles(const std::string& name) {
     std::vector<vec2> house_tiles = get_all_tiles("House Ground");
     std::vector<vec2> valid_tiles = get_all_tiles(name);
 
-    std::sort(valid_tiles.begin(), valid_tiles.end());
-    std::sort(structure_tiles.begin(), structure_tiles.end());
-    std::sort(house_tiles.begin(), house_tiles.end());
+    auto cmp = [](const vec2& a, const vec2& b) {  // vec2 needs comparator
+        return a.x < b.x || (a.x == b.x && a.y < b.y);
+    };
+
+    std::sort(valid_tiles.begin(), valid_tiles.end(), cmp);
+    std::sort(structure_tiles.begin(), structure_tiles.end(), cmp);
+    std::sort(house_tiles.begin(), house_tiles.end(), cmp);
 
     valid_tiles = [&]() {
         std::vector<vec2> diff;
         std::set_difference(valid_tiles.begin(), valid_tiles.end(), structure_tiles.begin(), structure_tiles.end(),
-                            std::back_inserter(diff));
+                            std::back_inserter(diff), cmp);
         return diff;
     }();
 
     valid_tiles = [&]() {
         std::vector<vec2> diff;
         std::set_difference(valid_tiles.begin(), valid_tiles.end(), house_tiles.begin(), house_tiles.end(),
-                            std::back_inserter(diff));
+                            std::back_inserter(diff), cmp);
         return diff;
     }();
 
