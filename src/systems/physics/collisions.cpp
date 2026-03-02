@@ -9,10 +9,13 @@
 #include "render/utilities.hpp"
 
 AABB PhysicsSystem::get_world_aabb(AABB aabb, const mat4& model_matrix) {
-    aabb.top_left = vec2(model_matrix * vec4(aabb.top_left, 0.f, 1.f));
-    aabb.top_right = vec2(model_matrix * vec4(aabb.top_right, 0.f, 1.f));
-    aabb.bottom_left = vec2(model_matrix * vec4(aabb.bottom_left, 0.f, 1.f));
-    aabb.bottom_right = vec2(model_matrix * vec4(aabb.bottom_right, 0.f, 1.f));
+    mat4 box = {vec4(aabb.top_left, 0.f, 1.f), vec4(aabb.top_right, 0.f, 1.f), vec4(aabb.bottom_left, 0.f, 1.f),
+                vec4(aabb.bottom_right, 0.f, 1.f)};
+    mat4 transformed_box = model_matrix * box;
+    aabb.top_left = vec2(transformed_box[0]);
+    aabb.top_right = vec2(transformed_box[1]);
+    aabb.bottom_left = vec2(transformed_box[2]);
+    aabb.bottom_right = vec2(transformed_box[3]);
 
     // We need to reorder the points so that top_left is actually the top left point, etc. This is because the AABB may
     // be rotated and the points may not be in the correct order.
