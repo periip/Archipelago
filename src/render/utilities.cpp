@@ -40,7 +40,8 @@ void to_optimized_model_matrix(mat3& model, const Transform& transform, int debu
         to_optimized_model_matrix(model, registry.transforms.get(transform.parent), sign(debug) * (debug + 1));
     }
 
-    model[2] -= vec3(transform.position, 1.f);
+    model[2][0] += transform.position.x;
+    model[2][1] += transform.position.y;
     if (abs(transform.rotation) > 1e-4f) {
         model = model * mat3({cos(glm::radians(transform.rotation)), sin(glm::radians(transform.rotation)), 0.f},
                              {-sin(glm::radians(transform.rotation)), cos(glm::radians(transform.rotation)), 0.f},
