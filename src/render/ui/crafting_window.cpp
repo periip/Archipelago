@@ -102,7 +102,7 @@ void CraftingWindow::draw_requirement(const CraftingEntry& requirement, bool cut
     const ItemType required_type = requirement.first;
     const ItemDefinition& item = item_definitions[required_type];
     const Texture& item_texture = RenderSystem::get_instance()->query_texture(
-        to_snake_case(std::string(item_definitions[required_type].clean_name)));
+        "icons/" + to_snake_case(std::string(item_definitions[required_type].clean_name)));
     const vec4 ui_coords = item_texture.ui_texcoords();
 
     const int required_amount = requirement.second;

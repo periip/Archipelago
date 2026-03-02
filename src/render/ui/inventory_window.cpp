@@ -52,13 +52,15 @@ void InventoryWindow::draw_tools() {
 
         ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48), ImVec2(ui_coords.x, ui_coords.y),
                      ImVec2(ui_coords.z, ui_coords.w));
-        ImGui::SameLine();
-
-        if (tool.detail.empty()) {
-            ImGui::BulletText("%.*s", static_cast<int>(tool.name.size()), tool.name.data());
-        } else {
-            ImGui::BulletText("%.*s (%.*s)", static_cast<int>(tool.name.size()), tool.name.data(),
-                              static_cast<int>(tool.detail.size()), tool.detail.data());
+        if (ImGui::IsItemHovered()) {
+            ImGui::BeginTooltip();
+            if (tool.detail.empty()) {
+                ImGui::BulletText("%.*s", static_cast<int>(tool.name.size()), tool.name.data());
+            } else {
+                ImGui::BulletText("%.*s (%.*s)", static_cast<int>(tool.name.size()), tool.name.data(),
+                                  static_cast<int>(tool.detail.size()), tool.detail.data());
+            }
+            ImGui::EndTooltip();
         }
     }
 
@@ -78,8 +80,13 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     const ImVec2 image_pos = ImGui::GetCursorPos();
     ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48), ImVec2(ui_coords.x, ui_coords.y),
                  ImVec2(ui_coords.z, ui_coords.w));
-    if (!item.tooltip.empty() && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenOverlapped)) {
-        ImGui::SetTooltip("%.*s", static_cast<int>(item.tooltip.size()), item.tooltip.data());
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenOverlapped)) {
+        ImGui::BeginTooltip();
+        ImGui::Text("%.*s", static_cast<int>(item.name.size()), item.name.data());
+        if (!item.tooltip.empty()) {
+            ImGui::Text("%.*s", static_cast<int>(item.tooltip.size()), item.tooltip.data());
+        }
+        ImGui::EndTooltip();
     }
     const ImVec2 next_pos = ImGui::GetCursorPos();
     ImGui::SetCursorPos(ImVec2(image_pos.x + 24, image_pos.y + 24));
@@ -90,10 +97,6 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     ImGui::Text("x%d", item.count);
     ImGui::EndChild();
     ImGui::PopID();
-    ImGui::SetCursorPos(next_pos);
-    ImGui::SameLine();
-    ImGui::Text("%.*s: %d", static_cast<int>(item.name.size()), item.name.data(), item.count);
-
     // TODO(peyton): Add drop functionality and re-enable this button
     // ImGui::TableSetColumnIndex(1);
     //  if (ImGui::SmallButton("Drop")) {
@@ -115,8 +118,8 @@ std::vector<InventoryWindow::ResourceItem> InventoryWindow::get_resources() {
             continue;
         }
 
-        out.push_back(
-            ResourceItem{item_definition.clean_name, amount, item_definition.tooltip, item_definition.texture_name});
+        out.push_back(ResourceItem{item_definition.clean_name, amount, item_definition.tooltip,
+                                   "icons/" + to_snake_case(std::string(item_definition.clean_name))});
     }
 
     return out;
@@ -133,7 +136,8 @@ std::vector<InventoryWindow::ToolItem> InventoryWindow::get_tools() {
             continue;
         }
 
-        out.push_back(ToolItem{item_definition.clean_name, item_definition.tooltip, item_definition.texture_name});
+        out.push_back(ToolItem{item_definition.clean_name, item_definition.tooltip,
+                               "icons/" + to_snake_case(std::string(item_definition.clean_name))});
     }
 
     return out;
