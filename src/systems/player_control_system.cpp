@@ -48,13 +48,13 @@ std::string PlayerControlSystem::get_system_name() {
     return "PlayerControlSystem";
 }
 
-void PlayerControlSystem::step(float dt) {
-    handle_movement(dt);
+void PlayerControlSystem::step(const float dt) {
+    handle_movement();
     handle_interact();
     attack_cooldown_ms -= dt;
 }
 
-void PlayerControlSystem::handle_movement(float dt) {
+void PlayerControlSystem::handle_movement() {
     auto& motion = g_player.motion();
     vec2& velocity = motion.velocity;
 

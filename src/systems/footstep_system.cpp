@@ -5,7 +5,7 @@
 #include "core/sound_engine.hpp"
 
 void FootstepSystem::step(const float dt) {
-    for (const Entity entity : registry.footsteps.entities) {
+    for (const Entity& entity : registry.footsteps.entities) {
         if (!registry.motions.has(entity) || !registry.transforms.has(entity)) {
             continue;
         }

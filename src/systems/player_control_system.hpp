@@ -66,7 +66,7 @@ public:
     int get_active_slot() const;
 
 private:
-    void handle_movement(float dt);
+    void handle_movement();
     void handle_attack();
     void handle_interact();
 };
