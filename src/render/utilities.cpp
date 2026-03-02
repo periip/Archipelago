@@ -17,7 +17,9 @@ glm::mat4 to_model_matrix(const Transform& transform, int debug) {
     glm::mat4 model(1.f);
     // The reason of using reference optional is to provide the possibility of having a transform without a sprite
     model = glm::translate(model, glm::vec3(transform.position, -transform.position.y));
-    model = glm::rotate(model, glm::radians(transform.rotation), glm::vec3(0.f, 0.f, 1.f));
+    if (abs(transform.rotation) > 1e-4f) {
+        model = glm::rotate(model, glm::radians(transform.rotation), glm::vec3(0.f, 0.f, 1.f));
+    }
     model = glm::scale(model, glm::vec3(transform.scale, 1.f));
 
     if (debug) {
