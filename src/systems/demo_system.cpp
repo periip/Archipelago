@@ -20,7 +20,7 @@ void DemoSystem::spawn() {
     constexpr float GROUND_ITEM_SCALE = 0.27f;
     constexpr float TREE_SCALE = 8.f;
     constexpr float PEBBLE_SCALE = 0.5;
-    auto& grass_tiles = TiledMap::get_instance()->get_valid_tiles("Grass Ground");
+    auto grass_tiles = TiledMap::get_instance()->get_valid_tiles("Grass Ground");
     if (grass_tiles.empty()) {
         return;
     }

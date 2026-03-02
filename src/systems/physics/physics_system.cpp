@@ -52,7 +52,7 @@ void PhysicsSystem::step(const float dt) {
 
         // TODO(Alex): if anchoring is used in normal objects, we might need to add it to ensure the location of the
         // hitbox is correct
-        vec2& hitbox_size = registry.sprites.get(entity).texture.get_size();
+        vec2 hitbox_size = registry.sprites.get(entity).texture.get_size();
         const bool has_aabb = registry.aabbs.has(entity);
 
         const float dx = motion.velocity.x * step_seconds;
