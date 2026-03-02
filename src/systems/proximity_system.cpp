@@ -5,6 +5,7 @@
 #include "core/common.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/utilities.hpp"
+#include "systems/player_control_system.hpp"
 
 void ProximitySystem::initialize(int a_priority) {
     GameSystem::initialize(a_priority);
@@ -32,8 +33,11 @@ void ProximitySystem::step(float /*dt*/) {
             if (registry.interactables.has(entity)) {
                 const auto& interactable = registry.interactables.get(entity);
                 bool can_interact = true;
+                const auto& slots = g_player.equipable_slots;
+                const int active_slot = PlayerControlSystem::get_instance()->get_active_slot();
+                // check if the item is inside the active slot
                 for (const auto& required_item : interactable.a_requisites) {
-                    if (!g_player.inventory().items.count(required_item)) {
+                    if (active_slot >= static_cast<int>(slots.size()) || slots[active_slot] != required_item) {
                         can_interact = false;
                         break;
                     }
