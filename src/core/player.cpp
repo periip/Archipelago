@@ -3,11 +3,14 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/mat4x4.hpp>
 
+#include "ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
 #include "logger.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/notification_system.hpp"
+#include "systems/physics/physics_system.hpp"
+#include "utilities.hpp"
 
 using glm::mat4;
 using glm::ortho;
@@ -22,11 +25,27 @@ void GlobalPlayer::initialize() {
     inv.max_stacks = INVENTORY_SIZE;
     inv.used_stacks = 0;
     registry.inventories.insert(_entity, inv);
-    registry.transforms.emplace(_entity, WORLD_SPAWN, 0.f, vec2(1.f));
+    // increase scale to make mesh hitbox more visible
+    const Transform& trans = registry.transforms.emplace(_entity, WORLD_SPAWN, 0.f, vec2(1.f));
     registry.motions.emplace(_entity, vec2(0.f));
-    registry.sprites.insert(_entity, SpriteHandler::create_sprite("character/character_orange", LayerType::OBJECTS));
-    // Player has default bounding box
-    registry.aabbs.emplace(_entity);
+    const Sprite& sp = registry.sprites.insert(
+        _entity, SpriteHandler::create_sprite("character/character_orange", LayerType::OBJECTS));
+    // enable the line below to render mesh to screen
+    registry.debug_meshes.emplace(_entity);
+
+    const TriangleMesh player_tm = PhysicsSystem::get_instance()->get_new_coll_mesh("character_forward", sp.texture);
+    const TriangleMesh tm_walk =
+        PhysicsSystem::get_instance()->get_new_coll_mesh("character_forward_nohead", sp.texture);
+
+    const AABB b = PhysicsSystem::generate_aabb_from_mesh(player_tm);
+
+    std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
+    mesh_bounds[CollisionType::MOVEMENT] = tm_walk;
+    mesh_bounds[CollisionType::ATTACK] = player_tm;
+
+    const Collider col = {b, mesh_bounds};
+    registry.colliders.insert(_entity, col);
+
     // When the game starts, the player only has 2 hp, 1 heart
     registry.healths.insert(_entity, {GlobalPlayer::STARTING_HP});
 
@@ -51,7 +70,7 @@ Sprite& GlobalPlayer::sprite() const {
 }
 
 AABB& GlobalPlayer::bounding_box() const {
-    return registry.aabbs.get(_entity);
+    return registry.colliders.get(_entity).box;
 }
 
 Health& GlobalPlayer::health() const {
@@ -195,8 +214,9 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
             }
             if (visited) {
                 available_recipe.emplace(item);
-                NotificationSystem::create_notification("New crafting recipe available: " +
-                                                        std::string(item_definitions[item].clean_name));
+                NotificationSystem::create_notification(
+                    "New crafting recipe available: " + std::string(item_definitions[item].clean_name),
+                    to_snake_case(std::string(item_definitions[item].clean_name)));
             }
         }
     }

@@ -127,6 +127,11 @@ void PlayerControlSystem::handle_footstep(const float dt) {
 }
 
 void PlayerControlSystem::handle_attack() {
+    // Only attack if the active slot holds a tool
+    const auto& slots = g_player.equipable_slots;
+    if (active_slot >= static_cast<int>(slots.size())) {
+        return;
+    }
     // TODO(peyton) derive damage + can_attack from held weapon
     constexpr float ATTACK_DISTANCE = 4.f;
     if (attack_cooldown_ms <= 0.f) {
@@ -137,8 +142,10 @@ void PlayerControlSystem::handle_attack() {
         // Only allow the projectile to live for one frame
         registry.lifespans.insert(attack, {0.f});
         registry.sprites.insert(attack, SpriteHandler::create_sprite("seashell", LayerType::EFFECTS));
-        auto& aabb = registry.aabbs.emplace(attack);
+        auto& collider = registry.colliders.emplace(attack);
+        auto aabb = AABB();
         aabb.block_movement = false;
+        collider.box = aabb;
         // Add a small velocity to the projectile so its physics simulated for collisions (hack)
         registry.motions.emplace(attack, vec2(1e-2f, 0.f));
 
@@ -151,61 +158,43 @@ void PlayerControlSystem::handle_interact() {
         return;
     }
 
-    std::optional<Entity> nearest_entity;
-    float nearest_distance = std::numeric_limits<float>::max();
-    registry.interactables.for_each([&](const Entity& entity, const Interactable& interactable) {
-        if (!registry.nearbys.has(entity)) {
-            return;
-        }
-
-        const auto& requisites = interactable.a_requisites;
-
-        if (registry.items.has(entity)) {
-            // Calculate distance to player
-            auto& item_transform = registry.transforms.get(entity);
-            const float distance = distance2(g_player.transform().position, item_transform.position);
-            if (distance < nearest_distance) {
-                // Check requisites
-                bool ok = true;
-                const auto& slots = g_player.equipable_slots;
-                for (auto req : requisites) {
-                    ok &= (active_slot < static_cast<int>(slots.size()) && slots[active_slot] == req);
-                }
-                if (ok) {
-                    nearest_distance = distance;
-                    nearest_entity = entity;
-                }
-            }
-        }
-    });
-
-    if (!nearest_entity.has_value()) {
+    if (registry.nearests.size() == 0) {
         return;
     }
 
-    auto& [type] = registry.items.get(nearest_entity.value());
-    if (g_player.add_items(type, 1)) {
-        // Create a tween animation for picking up an item
-        const std::vector<Keyframe>& keyframes =
-            type != LOG ? TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)) : TweenKeyframes::rotate_and_fade();
-        auto tween_entity = Entity();
-        registry.sprites.insert(tween_entity, SpriteHandler::create_sprite(registry.sprites.get(nearest_entity.value()),
-                                                                           LayerType::EFFECTS));
-        const auto& nearest_item_transform = registry.transforms.get(nearest_entity.value());
-        registry.transforms.emplace(tween_entity, nearest_item_transform.position, nearest_item_transform.rotation,
-                                    nearest_item_transform.scale);
-        registry.tweens.emplace(tween_entity, true, keyframes);
+    const Entity& nearest_entity = registry.nearests.entities.front();
 
-        // Handle rest of the logic
-        const auto& item = item_definitions[type];
-        logger.info("Player picked up item: %.*s", static_cast<int>(item.clean_name.size()), item.clean_name.data());
-        SoundEngine::get_instance()->play_sound_random_positional(
-            "pickup", registry.transforms.get(nearest_entity.value()).position, 50.f, 0.2f);
-        // Remove the picked up entity
-        registry.remove_all_components_of(nearest_entity.value());
+    if (registry.items.has(nearest_entity)) {
+        auto& [type] = registry.items.get(nearest_entity);
+        if (g_player.add_items(type, 1)) {
+            // Create a tween animation for picking up an item
+            const std::vector<Keyframe>& keyframes = type != LOG
+                                                         ? TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f))
+                                                         : TweenKeyframes::rotate_and_fade();
+            auto tween_entity = Entity();
+            registry.sprites.insert(
+                tween_entity, SpriteHandler::create_sprite(registry.sprites.get(nearest_entity), LayerType::EFFECTS));
+            const auto& nearest_item_transform = registry.transforms.get(nearest_entity);
+            registry.transforms.emplace(tween_entity, nearest_item_transform.position, nearest_item_transform.rotation,
+                                        nearest_item_transform.scale);
+            registry.tweens.emplace(tween_entity, true, keyframes);
+
+            // Handle rest of the logic
+            const auto& item = item_definitions[type];
+            logger.info("Player picked up item: %.*s", static_cast<int>(item.clean_name.size()),
+                        item.clean_name.data());
+            SoundEngine::get_instance()->play_sound_random_positional(
+                "pickup", registry.transforms.get(nearest_entity).position, 50.f, 0.2f);
+            // Remove the picked up entity
+            registry.remove_all_components_of(nearest_entity);
+            can_pickup = false;
+
+            NotificationSystem::create_notification(std::string(item.clean_name));
+        }
+    } else {
+        logger.info("Player interacted with entity %d", nearest_entity.id());
+        registry.interacteds.emplace(nearest_entity);
         can_pickup = false;
-
-        NotificationSystem::create_notification(std::string(item.clean_name));
     }
 }
 

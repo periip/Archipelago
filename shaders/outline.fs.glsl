@@ -45,7 +45,7 @@ void main()
     vec2 axis = vec2(imageSize) / vec2(textureSize);
     // Calculate the bottom left corner in normalized coordinates
     vec2 origin = vec2(subspacePosition) / vec2(textureSize);
-    vec2 epsilon = 1.f / vec2(textureSize);
+    vec2 epsilon = 0.5f / vec2(textureSize);
     float weight = 0.f;
     int limit = int(ceil(6 * outlineSize)) + int(int(ceil(6 * outlineSize)) % 2 == 0);
 

@@ -65,17 +65,6 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
         registry.deadlys.emplace(entity, Deadly{def.damage});
     }
 
-    // Diamond hitbox
-    const MeshPoint top_center = {vec2(0.f, 1.f)};
-    const MeshPoint bottom_center = {vec2(0.f, -1.f)};
-    const MeshPoint left_center = {vec2(-1.f, 0.f)};
-    const MeshPoint right_center = {vec2(1.f, 0.f)};
-    const Triangle t_1 = {{top_center, left_center, right_center}};
-    const Triangle t_2 = {{bottom_center, left_center, right_center}};
-    const TriangleMesh tm = {{t_1, t_2}};
-    TriangleMesh& tree_tm = registry.trigmeshes.insert(entity, tm);
-    PhysicsSystem::get_instance()->update_mesh(tree_tm, transform);
-
     // Health bar
     auto health_bar_entity = Entity();
     registry.transforms.emplace(health_bar_entity, health_bar_entity, entity, vec2(0.f, HEALTHBAR_OFFSET_Y), 0.f,
@@ -92,5 +81,5 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     // Initialize component of the entity with the texture corresponding to animation state of the creature
     registry.sprites.emplace(entity, SpriteHandler::create_sprite(idle_it->second, LayerType::OBJECTS));
     registry.animates.emplace(entity, def.anim_interval, true);
-    registry.aabbs.emplace(entity);
+    //registry.aabbs.emplace(entity);
 }

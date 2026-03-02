@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "components.hpp"
+#include "core/ecs/ecs.hpp"
 #include "core/format.hpp"
 #include "core/logger.hpp"
 #include "ecs.hpp"
@@ -31,12 +32,17 @@ public:
     ComponentContainer<Sprite> sprites;
     ComponentContainer<Tween> tweens;
     ComponentContainer<Inventory> inventories;
-    ComponentContainer<AABB> aabbs;
     ComponentContainer<Notification> notifications;
     ComponentContainer<Nearest> nearests;
-    ComponentContainer<TriangleMesh> trigmeshes;
     ComponentContainer<Animate> animates;
     ComponentContainer<Outline> outlines;
+    ComponentContainer<DebugMesh> debug_meshes;
+    ComponentContainer<Interacted> interacteds;
+    ComponentContainer<MusicMemoryController> music_memory_controllers;
+    ComponentContainer<MusicMemoryBlock> music_memory_blocks;
+    ComponentContainer<Hint> hints;
+
+    ComponentContainer<Collider> colliders;
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -61,12 +67,17 @@ public:
         registry_list.push_back(&sprites);
         registry_list.push_back(&tweens);
         registry_list.push_back(&inventories);
-        registry_list.push_back(&aabbs);
-        registry_list.push_back(&trigmeshes);
         registry_list.push_back(&notifications);
         registry_list.push_back(&nearests);
         registry_list.push_back(&animates);
         registry_list.push_back(&outlines);
+        registry_list.push_back(&interacteds);
+        registry_list.push_back(&music_memory_controllers);
+        registry_list.push_back(&music_memory_blocks);
+        registry_list.push_back(&hints);
+        registry_list.push_back(&debug_meshes);
+
+        registry_list.push_back(&colliders);
     }
 
     void clear_all_components() {
@@ -96,6 +107,14 @@ public:
     void remove_all_components_of(Entity e) {
         logger.debug("Removing all components for entity %d...", e.id());
         if (transforms.has(e)) {
+            const auto& self_transform = transforms.get(e);
+            if (self_transform.parent.id() > 0) {
+                // If this entity has a parent, we need to remove the reference from the parent to avoid dangling
+                // reference
+                auto& parent_transform = transforms.get(self_transform.parent);
+                auto& siblings = parent_transform.children;
+                siblings.erase(std::find(siblings.begin(), siblings.end(), e));
+            }
             // Requires recursive cleaning
             std::stack<std::pair<Entity, Transform&>> stk;
             stk.emplace(e, transforms.get(e));

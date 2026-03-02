@@ -4,6 +4,7 @@
 
 #include "core/common.hpp"
 #include "core/format.hpp"
+#include "core/randomizer.hpp"
 #include "entity.hpp"
 #include "item_definitions.hpp"
 #include "render/layers.hpp"
@@ -75,6 +76,10 @@ struct Interactable {
     Interactable(const std::vector<ItemType>& requisites = {}) : a_requisites(requisites) {}
 };
 
+struct Interacted {};
+
+struct Hint {};
+
 // Entities with this component will be tracked by the proximity system
 struct Proximity {
     float threshold_distance;
@@ -144,6 +149,8 @@ struct Motion {
     Motion(vec2 a_velocity = vec2(0.f)) : velocity(a_velocity) {}
 };
 
+enum CollisionType { MOVEMENT, ATTACK };
+
 struct AABB {
     vec2 top_left = {-1.f, 1.f};
     vec2 top_right = {1.f, 1.f};
@@ -152,17 +159,10 @@ struct AABB {
     bool block_movement = true;
 };
 
-struct MeshPoint {
-    vec2 local_pos;
-    vec2 world_pos;
-
-    MeshPoint(vec2 lp = vec2(0.f), vec2 wp = vec2(0.f)) : local_pos(lp), world_pos(wp) {}
-};
-
 struct Triangle {
-    std::array<MeshPoint, 3> points;
+    std::array<vec2, 3> points;
 
-    Triangle(std::array<MeshPoint, 3> p = {}) : points(p) {}
+    Triangle(std::array<vec2, 3> p = {}) : points(p) {}
 };
 
 struct TriangleMesh {
@@ -170,6 +170,16 @@ struct TriangleMesh {
 
     TriangleMesh(std::vector<Triangle> t = {}) : trigs(t) {}
 };
+
+// struct holds all related collisionbound(s) of the entity
+struct Collider {
+    AABB box;
+    std::unordered_map<CollisionType, TriangleMesh> mesh_bounds;
+
+    Collider(AABB b = {}, std::unordered_map<CollisionType, TriangleMesh> mb = {}) : box(b), mesh_bounds(mb) {}
+};
+
+struct DebugMesh {};
 
 // Keyframe struct which stores how basic attributes should be interpolated to
 struct Keyframe {
@@ -246,9 +256,15 @@ struct Notification {
     float fade_duration;     // duration of notification fading
 
     // TODO(Jeanette): after Blake has linked the sprites with the tool items, need to change the following assume
-    Notification(std::string a_text) :
+    Notification(const std::string& a_text) :
         text(a_text),
         texture_name(a_text),  // assuming right now that item name same as texture name
+        display_duration(NOTIFICATION_OPAQUE_DURATION),
+        fade_duration(NOTIFICATION_FADE_DURATION) {}
+
+    Notification(const std::string& a_text, const std::string& a_texture_name) :
+        text(a_text),
+        texture_name(a_texture_name),
         display_duration(NOTIFICATION_OPAQUE_DURATION),
         fade_duration(NOTIFICATION_FADE_DURATION) {}
 };
@@ -280,3 +296,41 @@ enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
 const std::vector<Tile> tile_list = {{(int)TileType::WATER, false, {0, 183, 239}},
                                      {(int)TileType::GRASS, true, {34, 177, 76}},
                                      {(int)TileType::SAND, true, {0xff, 0xf2, 0x9c}}};
+
+// Puzzle-related components
+struct MusicMemoryController {
+    bool is_activated;
+    bool is_completed;
+    int solve_state;
+    int solve_stage;
+    float play_sound_timer;
+    int play_sound_idx;
+    std::vector<int> correct_sequence;
+    std::vector<Entity> children;
+
+    MusicMemoryController() :
+        is_activated(false),
+        is_completed(false),
+        solve_state(0),
+        solve_stage(1),
+        play_sound_timer(0),
+        play_sound_idx(0),
+        correct_sequence({}),
+        children({}) {}
+
+    MusicMemoryController(int length) :
+        is_activated(false),
+        is_completed(false),
+        solve_state(0),
+        solve_stage(1),
+        play_sound_timer(0),
+        play_sound_idx(0),
+        correct_sequence(length),
+        children({}) {}
+};
+
+struct MusicMemoryBlock {
+    int id;
+
+    MusicMemoryBlock(int a_id = 0) : id(a_id) {}
+};
