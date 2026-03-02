@@ -70,3 +70,4 @@ inline Event<double, double> on_mouse_move;
 inline Event<int, int, int> on_mouse_button;
 inline Event<int, int, int, int> on_key_pressed;
 inline Event<int, int> on_resize;
+inline Event<void*> on_any_window_opened;

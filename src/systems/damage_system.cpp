@@ -3,7 +3,14 @@
 #include "../core/ecs/registry.hpp"
 #include "../core/player.hpp"
 #include "cleanup_system.hpp"
+#include "core/ecs/creature_definitions.hpp"
 #include "core/event.hpp"
+#include "core/map.hpp"
+#include "core/randomizer.hpp"
+#include "core/sound_engine.hpp"
+#include "core/world_init.hpp"
+#include "render/sprite_handler.hpp"
+#include "tween/keyframes.hpp"
 
 void DamageSystem::initialize(int a_priority) {
     GameSystem::initialize(a_priority);
@@ -29,15 +36,25 @@ void DamageSystem::step(float /*dt*/) {
 
         // Check if this deadly is allowed to damage the other item
         if (registry.items.has(other)) {
-            if (std::find(deadly.allowed_items.begin(), deadly.allowed_items.end(), registry.items.get(other).type) ==
-                deadly.allowed_items.end()) {
+            if (deadly.allowed_items.size() == 0) {
+                return;
+            }
+            // If the first item is MAX_ITEMS they can attack all items
+            if (deadly.allowed_items.at(0) != MAX_ITEMS &&
+                std::find(deadly.allowed_items.begin(), deadly.allowed_items.end(), registry.items.get(other).type) ==
+                    deadly.allowed_items.end()) {
                 return;
             }
         }
 
         // Check if this deadly is allowed to damage the other creature
         if (registry.creatures.has(other)) {
-            if (std::find(deadly.allowed_creatures.begin(), deadly.allowed_creatures.end(),
+            if (deadly.allowed_creatures.size() == 0) {
+                return;
+            }
+            // If the first item is MAX_CREATURES they can attack all creatures
+            if (deadly.allowed_creatures.at(0) != CreatureType::MAX_CREATURES &&
+                std::find(deadly.allowed_creatures.begin(), deadly.allowed_creatures.end(),
                           registry.creatures.get(other).type) == deadly.allowed_creatures.end()) {
                 return;
             }
@@ -56,10 +73,58 @@ void DamageSystem::step(float /*dt*/) {
                     hp - damage);
         hp -= damage;
 
-        // The entity has died, mark it for cleanup
+        // Determine entity type for sounds and item drops
+        std::string sound_id = "error";
+        if (other == g_player.entity()) {
+            sound_id = "player";
+        } else if (registry.creatures.has(other)) {
+            const auto& creature = registry.creatures.get(other);
+            sound_id = to_snake_case(std::string(creature_definitions[creature.type].name));
+        } else if (registry.items.has(other)) {
+            const auto& [type, count] = registry.items.get(other);
+            sound_id = to_snake_case(std::string(item_definitions[type].clean_name));
+        }
+
+        const vec2 position = registry.transforms.get(other).position;
+
+        // The entity has died, handle death behavior
         if (hp <= 0) {
+            // Apply its tween
+            if (registry.death_tweens.has(other)) {
+                create_tween_entity(other, true, registry.death_tweens.get(other).frames);
+            }
+
+            if (registry.items.has(other)) {
+                // Drop it's item drops
+                const auto& [type, count] = registry.items.get(other);
+                for (size_t i = 0; i < count; ++i) {
+                    vec2 scatter_pos = position;
+
+                    // Try to find a safe spot nearby
+                    for (int attempt = 0; attempt < 20; ++attempt) {
+                        const float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
+                        const float distance = Randomizer::get_random_float(1.0f, 2.5f);
+                        const vec2 candidate = position + vec2(cos(angle) * distance, sin(angle) * distance);
+
+                        if (Map::get_instance()->is_walkable(vec2(0.1f), candidate)) {
+                            scatter_pos = candidate;
+                            break;
+                        }
+                    }
+                    create_ground_item(type, scatter_pos, sound_id);
+                }
+            }
+
+            // Play its death sound
+            SoundEngine::get_instance()->play_sound_random_positional("death/" + sound_id, position, 50.f, 0.5f);
+            // Mark it for cleanup
             CleanupSystem::to_remove.insert(other);
             logger.info(format("Entity %d has died.", other.id()));
+        } else {
+            // Play its hurt sound
+            SoundEngine::get_instance()->play_sound_random_positional("hurt/" + sound_id, position, 50.f, 0.3f);
+            // Apply a short red flash on hurt
+            registry.tweens.emplace(other, false, TweenKeyframes::colour_flash(250.f, vec4(1.f, 0.f, 0.f, 1.f)));
         }
     });
 }

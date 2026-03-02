@@ -42,6 +42,8 @@ void CreatureSystem::spawn_system(float elapsed_ms) {
 
         creature.state = CreatureState::WANDERING;
 
+        registry.footsteps.emplace(entity, "slime", 1500.f, 0.8f);
+
         registry.sprites.insert(
             entity, SpriteHandler::create_sprite("creatures/hostile/lightblue_slime/front", LayerType::OBJECTS));
         registry.animates.emplace(entity, 100, true);

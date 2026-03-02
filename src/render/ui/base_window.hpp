@@ -47,9 +47,11 @@ private:
     std::string window_subtitle;
     int toggle_key = GLFW_KEY_UNKNOWN;
     int key_listener_id = -1;
+    int window_opened_listener_id = -1;
     bool open = false;
 
     void register_key_listener();
     void unregister_key_listener();
     void on_key(int key, int scancode, int action, int mods);
+    void on_any_window_opened(void* sender);
 };

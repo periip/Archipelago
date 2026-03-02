@@ -86,7 +86,7 @@ target_sources(${PROJECT_NAME} PRIVATE
     ext/imgui/imgui_impl_glfw.cpp
     ext/imgui/imgui_impl_opengl3.cpp
 ) 
-
+  
 # FreeType
 target_include_directories(${PROJECT_NAME} PUBLIC ext/freetype/include)
 
