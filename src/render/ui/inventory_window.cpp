@@ -27,15 +27,8 @@ void InventoryWindow::draw_resources() {
     ImGui::BeginChild("ResourceList", ImVec2(0, 200),
                       true);  // if content exceeds 200px, scroller shows up
 
-    if (ImGui::BeginTable("ResourceTable", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_RowBg)) {
-        ImGui::TableSetupColumn("Resource", ImGuiTableColumnFlags_WidthStretch);
-        ImGui::TableSetupColumn("Action", ImGuiTableColumnFlags_WidthFixed, 60.0f);
-
-        for (size_t i = 0; i < resources.size(); ++i) {
-            draw_resource_row(resources[i], static_cast<int>(i));
-        }
-
-        ImGui::EndTable();
+    for (size_t i = 0; i < resources.size(); ++i) {
+        draw_resource_row(resources[i], static_cast<int>(i));
     }
 
     ImGui::EndChild();
@@ -62,6 +55,8 @@ void InventoryWindow::draw_tools() {
             }
             ImGui::EndTooltip();
         }
+
+        ImGui::SameLine();
     }
 
     ImGui::EndChild();
@@ -69,10 +64,6 @@ void InventoryWindow::draw_tools() {
 
 void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     ImGui::PushID(id);
-
-    ImGui::TableNextRow();
-
-    ImGui::TableSetColumnIndex(0);
 
     const Texture& texture = RenderSystem::get_instance()->query_texture(item.item_texture);
     const vec4 ui_coords = texture.ui_texcoords();
@@ -96,6 +87,9 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     ImGui::BeginChild(id + 1, ImVec2(0.0, 0.0), false, ImGuiWindowFlags_NoScrollbar);
     ImGui::Text("x%d", item.count);
     ImGui::EndChild();
+    ImGui::SetCursorPos(image_pos);
+    ImGui::Dummy(ImVec2(56, 0.0));
+    ImGui::SameLine();
     ImGui::PopID();
     // TODO(peyton): Add drop functionality and re-enable this button
     // ImGui::TableSetColumnIndex(1);
