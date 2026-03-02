@@ -26,6 +26,9 @@ void CraftingWindow::initialize() {
 }
 
 void CraftingWindow::draw_contents() {
+    // should we include this information?
+    // ImGui::Text("Left Click: Craft Item");
+    // ImGui::Text("Right Click: Open Recipe Details");
     draw_recipes();
     // stickynotes
     draw_locked_recipes();
@@ -58,7 +61,7 @@ void CraftingWindow::draw_recipe(const Recipe& recipe, int id) {
     const ItemType required_type = recipe.type;
     const ItemDefinition& item = item_definitions[required_type];
     const Texture& item_texture = RenderSystem::get_instance()->query_texture(
-        to_snake_case(std::string(item_definitions[required_type].clean_name)));
+        "icons/" + to_snake_case(std::string(item_definitions[required_type].clean_name)));
     const vec4 ui_coords = item_texture.ui_texcoords();
 
     ImGui::Image(static_cast<ImTextureID>(item_texture.get_id()), ImVec2(64, 64), ImVec2(ui_coords.x, ui_coords.y),
@@ -102,7 +105,7 @@ void CraftingWindow::draw_requirement(const CraftingEntry& requirement, bool cut
     const ItemType required_type = requirement.first;
     const ItemDefinition& item = item_definitions[required_type];
     const Texture& item_texture = RenderSystem::get_instance()->query_texture(
-        to_snake_case(std::string(item_definitions[required_type].clean_name)));
+        "icons/" + to_snake_case(std::string(item_definitions[required_type].clean_name)));
     const vec4 ui_coords = item_texture.ui_texcoords();
 
     const int required_amount = requirement.second;
@@ -119,7 +122,7 @@ void CraftingWindow::draw_requirement(const CraftingEntry& requirement, bool cut
         ImGui::Bullet();
         ImGui::SameLine();
     }
-    ImGui::Image(static_cast<ImTextureID>(item_texture.get_id()), ImVec2(16, 16), ImVec2(ui_coords.x, ui_coords.y),
+    ImGui::Image(static_cast<ImTextureID>(item_texture.get_id()), ImVec2(24, 24), ImVec2(ui_coords.x, ui_coords.y),
                  ImVec2(ui_coords.z, ui_coords.w));
     ImGui::SameLine();
     ImGui::TextColored(color, "%.*s x%d/%d", static_cast<int>(requirement_name.size()), requirement_name.data(),
@@ -148,7 +151,7 @@ void CraftingWindow::draw_button(const Recipe& recipe, bool can_craft, bool alre
         ImGui::BeginDisabled();
     }
     const bool craft_item =
-        ImGui::ImageButton(&item.clean_name.data()['\0'], static_cast<ImTextureID>(texture.get_id()), ImVec2(32, 32),
+        ImGui::ImageButton(&item.clean_name.data()['\0'], static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48),
                            ImVec2(ui_coords.x, ui_coords.y), ImVec2(ui_coords.z, ui_coords.w));
     bool stickynote = false;
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
