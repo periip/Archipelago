@@ -340,7 +340,6 @@ void RenderSystem::render() {
     }
 
     if (debug_render) {
-        logger.info("Debug Mesh: %d", registry.debug_meshes.size());
         registry.debug_meshes.for_each([&](const Entity& entity, DebugMesh&) {
             if (registry.colliders.has(entity)) {
                 assert(registry.transforms.has(entity));
