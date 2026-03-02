@@ -14,6 +14,7 @@
 #include "core/world_init.hpp"
 #include "notification_system.hpp"
 #include "render/sprite_handler.hpp"
+#include "render/ui/base_window.hpp"
 #include "tween/keyframes.hpp"
 
 void PlayerControlSystem::initialize(const int a_priority) {
@@ -261,15 +262,18 @@ void PlayerControlSystem::on_click(const int button, const int action, int) {
 }
 
 void PlayerControlSystem::on_scroll(const double /*xoffset*/, const double yoffset) {
-    // yoffset > 0 means scroll up -> go to previous slot
-    // yoffset < 0 means scroll down -> go to next slot
-    if (yoffset > 0.0) {
-        active_slot = (active_slot - 1 + GlobalPlayer::NUM_HOTBAR_SLOTS) % GlobalPlayer::NUM_HOTBAR_SLOTS;
-    } else if (yoffset < 0.0) {
-        active_slot = (active_slot + 1) % GlobalPlayer::NUM_HOTBAR_SLOTS;
-    }
+    // only allow scrolling when no window in open
+    if (!BaseWindow::any_window_open()) {
+        // yoffset > 0 means scroll up -> go to previous slot
+        // yoffset < 0 means scroll down -> go to next slot
+        if (yoffset > 0.0) {
+            active_slot = (active_slot - 1 + GlobalPlayer::NUM_HOTBAR_SLOTS) % GlobalPlayer::NUM_HOTBAR_SLOTS;
+        } else if (yoffset < 0.0) {
+            active_slot = (active_slot + 1) % GlobalPlayer::NUM_HOTBAR_SLOTS;
+        }
 
-    logger.debug("Active slot changed to %d", active_slot);
+        logger.debug("Active slot changed to %d", active_slot);
+    }
 }
 
 int PlayerControlSystem::get_active_slot() const {

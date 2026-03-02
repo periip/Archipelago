@@ -42,6 +42,10 @@ public:
 
     virtual void draw();
 
+    static bool any_window_open() {
+        return open_window_count > 0;
+    }
+
 private:
     std::string window_title;
     std::string window_subtitle;
@@ -49,6 +53,7 @@ private:
     int key_listener_id = -1;
     int window_opened_listener_id = -1;
     bool open = false;
+    static int open_window_count;
 
     void register_key_listener();
     void unregister_key_listener();
