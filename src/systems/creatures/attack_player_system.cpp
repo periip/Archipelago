@@ -1,6 +1,6 @@
 #include "core/ecs/registry.hpp"
 #include "core/player.hpp"
-#include "creatures_system.hpp"
+#include "systems/creatures/creatures_system.hpp"
 #include "systems/player_control_system.hpp"
 
 void CreatureSystem::attack_player_system(float elapsed_ms) {
