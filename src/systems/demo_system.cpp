@@ -107,8 +107,8 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
 
 void DemoSystem::tutorial() {
     constexpr vec2 scale{1.0f};
-    float offset = 7.f + TILE_SIZE / 2;
-    vec2 s_pos{g_player.get_world_spawn().x - offset * 2, g_player.get_world_spawn().y + offset / 2};
+    const float offset = 7.f + TILE_SIZE / 2.f;
+    const vec2 s_pos{g_player.get_world_spawn().x - offset * 2, g_player.get_world_spawn().y + offset / 2};
 
     registry.transforms.emplace(w_entity, vec2(s_pos.x, s_pos.y + offset), 0.f, scale);
     auto w_sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::GROUND_OBJECTS);

@@ -168,14 +168,14 @@ const Texture& Texture::get_texture_with_fallback(const std::string& texture_nam
     }
 
     // Check if variant texture (ends with _NUMBER), try icons/ + base, then just base
-    size_t last_underscore = clean_name.find_last_of('_');
+    const size_t last_underscore = clean_name.find_last_of('_');
     if (last_underscore != std::string::npos) {
         std::string suffix = clean_name.substr(last_underscore + 1);
         // Check if suffix is all digits (it's a variant)
         if (!suffix.empty() && std::all_of(suffix.begin(), suffix.end(), ::isdigit)) {
-            std::string base_name = clean_name.substr(0, last_underscore);
+            const std::string base_name = clean_name.substr(0, last_underscore);
 
-            // Check icons/ + base_name (only if original didn't have icons/)
+            // Check icons/ + base_name ( if original didn't have icons/)
             if (!had_icons_prefix) {
                 const Texture& icon_base = RenderSystem::get_instance()->query_texture("icons/" + base_name);
                 if (&icon_base != &error_texture) {
