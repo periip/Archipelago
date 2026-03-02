@@ -180,6 +180,7 @@ void RenderSystem::render() {
         // Binds layer i's framebuffer (render to texture, not screen)
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[layer_idx].first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers[layer_idx]);
+        glViewport(0, 0, framebuffer_width, framebuffer_height);
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
@@ -230,6 +231,7 @@ void RenderSystem::post_processing() {
     for (int i = 0; i < 3; i++) {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers.back());
+        glViewport(0, 0, framebuffer_width, framebuffer_height);
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
         glClear(GL_COLOR_BUFFER_BIT);
         glEnable(GL_BLEND);
@@ -255,7 +257,13 @@ void RenderSystem::draw() {
     // Bind frame buffer to default screen
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-    glViewport(0, 0, width, height);
+    glfwGetFramebufferSize(window, &framebuffer_width, &framebuffer_height);
+    if (framebuffer_width <= 0 || framebuffer_height <= 0) {
+        framebuffer_width = width;
+        framebuffer_height = height;
+    }
+
+    glViewport(0, 0, framebuffer_width, framebuffer_height);
     glClearColor(1.f, 1.f, 1.f, 1.f);  // Clears screen to white
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glDisable(GL_DEPTH_TEST);
@@ -372,6 +380,7 @@ GLuint RenderSystem::pre_render_map(const Texture& map) {
 
     // Restore the frame buffer texture to the original one
     glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, frame_buffers.back().second, 0);
+    glViewport(0, 0, framebuffer_width, framebuffer_height);
 
     // For now, let's set the "island.png" texture to the new texture
     textures["island"].set_id(world_texture_id);
@@ -443,6 +452,7 @@ GLuint RenderSystem::pre_render_map(int map_width, int map_height) {
     }
 
     glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, frame_buffers.back().second, 0);
+    glViewport(0, 0, framebuffer_width, framebuffer_height);
     textures["island"].set_id(world_texture_id);
 
     // Clean up temporary buffers

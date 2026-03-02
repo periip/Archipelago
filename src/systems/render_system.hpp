@@ -26,6 +26,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
     GLFWwindow* window;
     int width;
     int height;
+    int framebuffer_width;
+    int framebuffer_height;
     float aspect_ratio;
     int max_layers;
     vec2 default_size;
