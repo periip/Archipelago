@@ -1,6 +1,5 @@
 #include <algorithm>
 #include <cfloat>
-#include <set>
 #include <vector>
 
 #include "core/ecs/components.hpp"
@@ -101,7 +100,7 @@ bool PhysicsSystem::separate_axis_theorem_check(const std::vector<vec2>& points_
 }
 
 bool PhysicsSystem::check_collisions_trig(TriangleMesh& t, AABB& b) {
-    const std::vector<vec2> points_b = {b.top_left, b.top_right, b.bottom_right, b.bottom_left};
+    const std::vector<vec2> points_b = {b.top_left, b.top_right, b.bottom_left, b.bottom_right};
 
     for (Triangle& trig : t.trigs) {
         const std::vector<vec2> points_a = {trig.points.at(0), trig.points.at(1), trig.points.at(2)};
@@ -160,9 +159,14 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
             return;
         }
 
-        const mat3& model_matrix_other = registry.model_matrices.get(other);
+        // const mat3& model_matrix_other = registry.model_matrices.get(other);
+        const mat3& model_matrix_other = to_optimized_model_matrix(registry.transforms.get(other));
+        // logger.debug("%f %f %f %f", o_col.box.top_left.x, o_col.box.top_left.y, o_col.box.bottom_right.x,
+        //              o_col.box.bottom_right.y);
         const AABB other_aabb = PhysicsSystem::get_world_aabb(o_col.box, model_matrix_other);
         if (PhysicsSystem::collides(aabb, other_aabb)) {
+            // logger.debug("%f %f %f %f", other_aabb.top_left.x, other_aabb.top_left.y, other_aabb.bottom_right.x,
+            //              other_aabb.bottom_right.y);
             TriangleMesh e_tm = (e_col.mesh_bounds.find(col_type) != e_col.mesh_bounds.end())
                                     ? e_col.mesh_bounds[col_type]
                                     : TriangleMesh{};
@@ -185,6 +189,8 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
             if (e_has_tm && o_has_tm) {
                 collided = check_collisions_trig(e_tm, o_tm);
             } else if (e_has_tm || o_has_tm) {
+                logger.info("Entity %d has mesh: %d, Entity %d has mesh: %d", entity.id(), e_has_tm, other.id(),
+                            o_has_tm);
                 TriangleMesh& tm = (e_has_tm) ? e_tm : o_tm;
                 AABB b = (!e_has_tm) ? aabb : other_aabb;
 

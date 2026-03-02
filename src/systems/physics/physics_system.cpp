@@ -98,9 +98,9 @@ void PhysicsSystem::initialize(const int a_priority) {
 void PhysicsSystem::step(const float dt) {
     const float step_seconds = dt / 1000.f;
 
-    registry.transforms.for_each([&](const Entity& entity, const Transform& transform) {
-        registry.model_matrices.upsert(entity, to_optimized_model_matrix(transform));
-    });
+    // registry.transforms.for_each([&](const Entity& entity, const Transform& transform) {
+    //     registry.model_matrices.upsert(entity, to_optimized_model_matrix(transform));
+    // });
 
     // Clear collisions from the last step
     registry.collisions.clear();
@@ -159,7 +159,7 @@ void PhysicsSystem::step(const float dt) {
             }
         }
 
-        registry.model_matrices.upsert(entity, to_optimized_model_matrix(transform));
+        // registry.model_matrices.upsert(entity, to_optimized_model_matrix(transform));
     });
 }
 
