@@ -4,7 +4,7 @@
 #include "systems/creatures/creatures_system.hpp"
 
 void CreatureSystem::attack_player_system(float elapsed_ms) {
-    Entity player_entity = g_player.entity();
+    const Entity player_entity = g_player.entity();
 
     if (!registry.healths.has(player_entity)) {
         return;
