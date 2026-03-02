@@ -61,6 +61,13 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     logger.info("Spawning at: (%s)", glm::to_string(spawn_point).c_str());
 
     auto& transform = registry.transforms.emplace(entity, spawn_point, 0.f, vec2(def.scale));
+
+    // despawn entities that spawn on top of something else
+    if (PhysicsSystem::get_instance()->check_collisions(entity, transform, CollisionType::MOVEMENT)) {
+        registry.remove_all_components_of(entity);
+        return;
+    }
+
     auto& motion = registry.motions.emplace(entity);
     motion.velocity = {0.f, 0.f};
 
