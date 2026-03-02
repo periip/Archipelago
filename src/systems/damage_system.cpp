@@ -8,6 +8,7 @@
 #include "core/randomizer.hpp"
 #include "core/world_init.hpp"
 #include "render/sprite_handler.hpp"
+#include "tween/keyframes.hpp"
 
 void DamageSystem::initialize(int a_priority) {
     GameSystem::initialize(a_priority);
@@ -99,6 +100,9 @@ void DamageSystem::step(float /*dt*/) {
 
             CleanupSystem::to_remove.insert(other);
             logger.info(format("Entity %d has died.", other.id()));
+        } else {
+            // Apply a short red flash on hurt
+            registry.tweens.emplace(other, false, TweenKeyframes::colour_flash(250.f, vec4(1.f, 0.f, 0.f, 1.f)));
         }
     });
 }

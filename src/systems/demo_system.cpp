@@ -107,7 +107,7 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
 
 void DemoSystem::tutorial() {
     constexpr vec2 scale{1.5f};
-    constexpr float offset = 7.f;
+    constexpr float offset = 6.f;
     constexpr vec2 s_pos{GlobalPlayer::WORLD_SPAWN.x - offset * 2, GlobalPlayer::WORLD_SPAWN.y + offset / 2};
 
     registry.transforms.emplace(w_entity, vec2(s_pos.x, s_pos.y + offset), 0.f, scale);
@@ -197,17 +197,17 @@ void DemoSystem::step(float /*dt*/) {
 
     // The player has just picked up their first item, prompt them to open their inventory
     if (!inventory_opened && g_player.inventory().used_stacks > 0) {
-        add_player_key_hint(inventory_entity, vec2(1.5, 0.5), 4, 0);
+        add_player_key_hint(inventory_entity, vec2(2.0, 1.f), 4, 0);
     }
 
     // The player is able to craft, prompt them to open the crafting menu
     if (!crafting_opened && g_player.available_recipe.size() > 0) {
-        add_player_key_hint(crafting_entity, vec2(-1.5, 0.5), 2, 2);
+        add_player_key_hint(crafting_entity, vec2(-2.0, 1.f), 2, 2);
     }
 
     // The player has picked up the map, prompt them to open it
     if (!map_opened && g_player.has_items(MAP)) {
-        add_player_key_hint(map_entity, vec2(0.f, 1.5f), 3, 4);
+        add_player_key_hint(map_entity, vec2(0.f, 3.5f), 3, 4);
     }
 }
 
