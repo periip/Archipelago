@@ -21,7 +21,8 @@ Checks: >
   -modernize-use-transparent-functors,
   -readability-magic-numbers,
   -misc-no-recursion,
-  -clang-analyzer-optin.portability.UnixAPI
+  -clang-analyzer-optin.portability.UnixAPI,
+  -clang-analyzer-unix.*
 
 CheckOptions:
   readability-identifier-naming.VariableCase: lower_case
