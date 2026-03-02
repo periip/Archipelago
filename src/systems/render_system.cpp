@@ -180,7 +180,6 @@ void RenderSystem::render() {
         // Binds layer i's framebuffer (render to texture, not screen)
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers[layer_idx].first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers[layer_idx]);
-        glViewport(0, 0, framebuffer_width, framebuffer_height);
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
@@ -231,7 +230,6 @@ void RenderSystem::post_processing() {
     for (int i = 0; i < 3; i++) {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers.back());
-        glViewport(0, 0, framebuffer_width, framebuffer_height);
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
         glClear(GL_COLOR_BUFFER_BIT);
         glEnable(GL_BLEND);
@@ -257,13 +255,7 @@ void RenderSystem::draw() {
     // Bind frame buffer to default screen
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-    glfwGetFramebufferSize(window, &framebuffer_width, &framebuffer_height);
-    if (framebuffer_width <= 0 || framebuffer_height <= 0) {
-        framebuffer_width = width;
-        framebuffer_height = height;
-    }
-
-    glViewport(0, 0, framebuffer_width, framebuffer_height);
+    glViewport(0, 0, width, height);
     glClearColor(1.f, 1.f, 1.f, 1.f);  // Clears screen to white
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glDisable(GL_DEPTH_TEST);
@@ -380,7 +372,6 @@ GLuint RenderSystem::pre_render_map(const Texture& map) {
 
     // Restore the frame buffer texture to the original one
     glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, frame_buffers.back().second, 0);
-    glViewport(0, 0, framebuffer_width, framebuffer_height);
 
     // For now, let's set the "island.png" texture to the new texture
     textures["island"].set_id(world_texture_id);
@@ -397,10 +388,7 @@ GLuint RenderSystem::pre_render_map(int map_width, int map_height) {
 
     const auto& instances = TiledMap::get_instance()->get_tile_instances();
 
-    // Create VBO/IBO specifically for tile rendering
-    const std::vector<float> quad_verts = {
-        -1.f, -1.f, 1.f, -1.f, 1.f, 1.f, -1.f, 1.f,
-    };
+    const std::vector<float> quad_verts = {-1.f, -1.f, 1.f, -1.f, 1.f, 1.f, -1.f, 1.f};
     const std::vector<uint16_t> quad_indices = {0, 1, 2, 0, 2, 3};
 
     GLuint tile_vbo, tile_ibo;
@@ -408,16 +396,16 @@ GLuint RenderSystem::pre_render_map(int map_width, int map_height) {
     glBindBuffer(GL_ARRAY_BUFFER, tile_vbo);
     glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(quad_verts.size() * sizeof(float)), quad_verts.data(),
                  GL_STATIC_DRAW);
-
     glGenBuffers(1, &tile_ibo);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, tile_ibo);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLsizeiptr>(quad_indices.size() * sizeof(uint16_t)),
                  quad_indices.data(), GL_STATIC_DRAW);
 
-    // Bind offscreen framebuffer
-    glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
+    // Create dedicated FBO for map rendering
+    GLuint map_fbo;
+    glGenFramebuffers(1, &map_fbo);
+    glBindFramebuffer(GL_FRAMEBUFFER, map_fbo);
 
-    // Bind the frame buffer to our own rendered texture
     GLuint world_texture_id;
     glGenTextures(1, &world_texture_id);
     glBindTexture(GL_TEXTURE_2D, world_texture_id);
@@ -425,9 +413,12 @@ GLuint RenderSystem::pre_render_map(int map_width, int map_height) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, world_texture_id, 0);
+
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+        logger.error("Map FBO not complete");
+    }
     gl_has_errors();
 
-    // Set viewport and clear
     glViewport(0, 0, map_width, map_height);
     glClearColor(0.f, 0.f, 0.f, 0.f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -437,28 +428,26 @@ GLuint RenderSystem::pre_render_map(int map_width, int map_height) {
 
     auto program = shaders.at("map");
     glUseProgram(program);
-
     glBindBuffer(GL_ARRAY_BUFFER, tile_vbo);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, tile_ibo);
     bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), 0);
 
     bind_uniform(program, "mapSize", vec2(map_width, map_height));
-    for (auto& tile : instances) {
+    for (const auto& tile : instances) {
         bind_texture(program, "mapTexture", tile.texture_id, 0);
         bind_uniform(program, "tileOffset", vec2(tile.dst_pos.x, tile.dst_pos.y));
-        bind_uniform(program, "tileSize", vec2(tile.size.x, tile.size.y));  // tile size is the same for all
+        bind_uniform(program, "tileSize", vec2(tile.size.x, tile.size.y));
         bind_uniform(program, "srcOffset", vec2(tile.src_pos.x, tile.src_pos.y));
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
     }
 
-    glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, frame_buffers.back().second, 0);
-    glViewport(0, 0, framebuffer_width, framebuffer_height);
-    textures["island"].set_id(world_texture_id);
-
-    // Clean up temporary buffers
+    // Restore default framebuffer and clean up
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glDeleteFramebuffers(1, &map_fbo);
     glDeleteBuffers(1, &tile_vbo);
     glDeleteBuffers(1, &tile_ibo);
 
+    textures["island"].set_id(world_texture_id);
     return world_texture_id;
 }
 

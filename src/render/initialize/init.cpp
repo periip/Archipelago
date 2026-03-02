@@ -74,6 +74,7 @@ void RenderSystem::gl_initialize() {
     }
     default_size = vec2(default_size_x.value_or(-1.f), default_size_y.value_or(-1.f));
 
+    glViewport(0, 0, width, height);  // rendering area
     logger.info("Initialized window with size (%d, %d)", width, height);
 
     // For some high DPI displays (ex. Retina Display on Macbooks)
@@ -82,14 +83,6 @@ void RenderSystem::gl_initialize() {
     glfwGetFramebufferSize(window, &frame_buffer_width_px,
                            &frame_buffer_height_px);  // Note, this will be 2x the resolution given
                                                       // to glfwCreateWindow on retina displays
-    framebuffer_width = frame_buffer_width_px;
-    framebuffer_height = frame_buffer_height_px;
-    if (framebuffer_width <= 0 || framebuffer_height <= 0) {
-        framebuffer_width = width;
-        framebuffer_height = height;
-    }
-
-    glViewport(0, 0, framebuffer_width, framebuffer_height);  // rendering area (in framebuffer pixels)
     if (frame_buffer_width_px != width) {
         logger.warn(
             "WARNING: retina display! "
@@ -144,8 +137,7 @@ void RenderSystem::gl_create_layer_buffers() {
         glBindTexture(GL_TEXTURE_2D, fbo_texture);
         // Creates a texture to store the layer's
         // rendered output (Same size as window)
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, framebuffer_width, framebuffer_height, 0, GL_RGBA, GL_UNSIGNED_BYTE,
-                     nullptr);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, fbo_texture,
@@ -164,7 +156,7 @@ void RenderSystem::gl_create_layer_buffers() {
 
         glBindRenderbuffer(GL_RENDERBUFFER, rbo);
 
-        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT, framebuffer_width, framebuffer_height);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT, width, height);
         glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, rbo);
         gl_has_errors();
         assert(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE);
