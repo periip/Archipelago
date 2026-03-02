@@ -1,10 +1,10 @@
 #pragma once
 #include <functional>
-#include <glm/matrix.hpp>
 #include <vector>
 
 #include "core/common.hpp"
 #include "core/format.hpp"
+#include "core/randomizer.hpp"
 #include "entity.hpp"
 #include "item_definitions.hpp"
 #include "render/layers.hpp"
@@ -45,6 +45,13 @@ struct Creature {
 // used for Entities that cause damage
 struct Deadly {
     int damage;
+    std::vector<ItemType> allowed_items;
+    std::vector<CreatureType> allowed_creatures;
+    bool damage_player;
+};
+
+struct Lifespan {
+    float ms;
 };
 
 // used for Entities that can die
@@ -58,6 +65,10 @@ struct Interactable {
 
     Interactable(const std::vector<ItemType>& requisites = {}) : a_requisites(requisites) {}
 };
+
+struct Interacted {};
+
+struct Hint {};
 
 // Entities with this component will be tracked by the proximity system
 struct Proximity {
@@ -128,24 +139,20 @@ struct Motion {
     Motion(vec2 a_velocity = vec2(0.f)) : velocity(a_velocity) {}
 };
 
+enum CollisionType { MOVEMENT, ATTACK };
+
 struct AABB {
     vec2 top_left = {-1.f, 1.f};
     vec2 top_right = {1.f, 1.f};
     vec2 bottom_left = {-1.f, -1.f};
     vec2 bottom_right = {1.f, -1.f};
-};
-
-struct MeshPoint {
-    vec2 local_pos;
-    vec2 world_pos;
-
-    MeshPoint(vec2 lp = vec2(0.f), vec2 wp = vec2(0.f)) : local_pos(lp), world_pos(wp) {}
+    bool block_movement = true;
 };
 
 struct Triangle {
-    std::array<MeshPoint, 3> points;
+    std::array<vec2, 3> points;
 
-    Triangle(std::array<MeshPoint, 3> p = {}) : points(p) {}
+    Triangle(std::array<vec2, 3> p = {}) : points(p) {}
 };
 
 struct TriangleMesh {
@@ -153,6 +160,16 @@ struct TriangleMesh {
 
     TriangleMesh(std::vector<Triangle> t = {}) : trigs(t) {}
 };
+
+// struct holds all related collisionbound(s) of the entity
+struct Collider {
+    AABB box;
+    std::unordered_map<CollisionType, TriangleMesh> mesh_bounds;
+
+    Collider(AABB b = {}, std::unordered_map<CollisionType, TriangleMesh> mb = {}) : box(b), mesh_bounds(mb) {}
+};
+
+struct DebugMesh {};
 
 // Keyframe struct which stores how basic attributes should be interpolated to
 struct Keyframe {
@@ -190,13 +207,16 @@ struct Keyframe {
 // The first keyframe defines the initial state
 struct Tween {
     bool destroy_on_complete;
+    bool loop;
     float timer;
     int index;
     Keyframe curr_state;
     std::vector<Keyframe> keyframes;
 
-    Tween(bool a_destroy_on_complete = true, const std::vector<Keyframe>& a_keyframes = {Keyframe()}) :
+    Tween(bool a_destroy_on_complete = true, const std::vector<Keyframe>& a_keyframes = {Keyframe()},
+          bool a_loop = false) :
         destroy_on_complete(a_destroy_on_complete),
+        loop(a_loop),
         timer(0.f),
         index(1),
         curr_state(a_keyframes[0]),
@@ -205,11 +225,16 @@ struct Tween {
 
 struct Sprite {
     LayerType layer;
-    int channel;       // different animation track
-    int frame;         // frame in the animation
+    int channel;  // different animation track
+    int frame;    // frame in the animation
 
     glm::vec2 anchor;  // where the texture is anchored to the position of the entity
     Texture texture;
+};
+
+struct Outline {
+    float size;
+    vec4 color;
 };
 
 // TODO: Perry - will expand to different types of notifications once needed
@@ -220,9 +245,16 @@ struct Notification {
     float display_duration;  // duration of notification staying opaque
     float fade_duration;     // duration of notification fading
 
-    Notification(std::string a_text) :
+    // TODO(Jeanette): after Blake has linked the sprites with the tool items, need to change the following assume
+    Notification(const std::string& a_text) :
         text(a_text),
         texture_name(a_text),  // assuming right now that item name same as texture name
+        display_duration(NOTIFICATION_OPAQUE_DURATION),
+        fade_duration(NOTIFICATION_FADE_DURATION) {}
+
+    Notification(const std::string& a_text, const std::string& a_texture_name) :
+        text(a_text),
+        texture_name(a_texture_name),
         display_duration(NOTIFICATION_OPAQUE_DURATION),
         fade_duration(NOTIFICATION_FADE_DURATION) {}
 };
@@ -253,3 +285,41 @@ using AIUpdate = std::function<void(AIContext&)>;
 const std::vector<Tile> tile_list = {{(int)TileType::WATER, false, {0, 183, 239}},
                                      {(int)TileType::GRASS, true, {34, 177, 76}},
                                      {(int)TileType::SAND, true, {0xff, 0xf2, 0x9c}}};
+
+// Puzzle-related components
+struct MusicMemoryController {
+    bool is_activated;
+    bool is_completed;
+    int solve_state;
+    int solve_stage;
+    float play_sound_timer;
+    int play_sound_idx;
+    std::vector<int> correct_sequence;
+    std::vector<Entity> children;
+
+    MusicMemoryController() :
+        is_activated(false),
+        is_completed(false),
+        solve_state(0),
+        solve_stage(1),
+        play_sound_timer(0),
+        play_sound_idx(0),
+        correct_sequence({}),
+        children({}) {}
+
+    MusicMemoryController(int length) :
+        is_activated(false),
+        is_completed(false),
+        solve_state(0),
+        solve_stage(1),
+        play_sound_timer(0),
+        play_sound_idx(0),
+        correct_sequence(length),
+        children({}) {}
+};
+
+struct MusicMemoryBlock {
+    int id;
+
+    MusicMemoryBlock(int a_id = 0) : id(a_id) {}
+};

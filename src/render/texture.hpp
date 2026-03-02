@@ -12,18 +12,18 @@ using namespace glm;
 class Texture {
     bool transposed;
     vec2 size;  // Size in world
-    ivec2 base_position;
     ivec2 position;
+    ivec2 base_position;
     ivec2 tex_size;
     GLuint glid;
 
     ivec2 image_size;
+    float aspect_ratio;
 
 public:
     Texture();
 
-    Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t,
-            ivec2 pos = ivec2(-1, -1));
+    Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t, ivec2 pos = ivec2(0, 0));
 
     Texture(const Texture& texture, vec2 a_size, ivec2 a_tex_size, ivec2 pos, bool a_transposed = false);
 
@@ -48,6 +48,12 @@ public:
     ivec2 get_tex_size() const;
 
     ivec2 get_img_size() const;
+
+    float get_aspect_ratio() const;
+
+    void set_aspect_ratio(float a_ratio);
+
+    void set_aspect_ratio(ivec2 tex_size);
 
     vec4 ui_texcoords() const;
 };

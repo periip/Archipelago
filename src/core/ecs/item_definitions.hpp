@@ -15,6 +15,8 @@ enum ItemType {
     SEASHELL,
     WOODEN_AXE,
     SHELL_SWORD,
+    BONE_SWORD,
+    SLEEPING_BAG,
     RABBIT_FOOT,
     RABBIT_MEAT,
     WINGS,
@@ -27,6 +29,7 @@ enum ItemType {
     SLIME_BALL,
     BONES,
     BLUE_MOON_WEED_FLOWER,
+    MAP,
     MAX_ITEMS
 };
 
@@ -119,6 +122,26 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         {{LOG, 2}, {SEASHELL, 1}},
         1,
         "icons/tool/shell_sword"
+        {{LOG, 2}, {SEASHELL, 4}, {TWIG, 2}},
+        1
+    };
+
+    items[BONE_SWORD] = ItemDefinition {
+        "Bone Sword",
+        false,
+        true,
+        "A sword crafted from sharpened bones.",
+        {{BONES, 2}, {SHELL_SWORD, 1}},
+        1
+    };
+
+    items[SLEEPING_BAG] = ItemDefinition {
+        "Sleeping bag",
+        true,
+        false,
+        "A sleeping bag that let you pass time.",
+        {{FEATHERS, 10}, {PELT, 2}},
+        1
     };
 
     // ================ Drops =============== //
@@ -240,6 +263,15 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         {},
         MAX_STACK,
         ""
+    };
+
+    items[MAP] = ItemDefinition {
+        "Map",
+        false,
+        false,
+        "A tattered map of the archipelago",
+        {},
+        1,
     };
 
     // clang-format on

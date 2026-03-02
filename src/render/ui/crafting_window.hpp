@@ -3,9 +3,8 @@
 #include <string_view>
 #include <vector>
 
+#include "base_window.hpp"
 #include "core/ecs/item_definitions.hpp"
-#include "core/logger.hpp"
-#include "core/singleton.hpp"
 
 struct Recipe {
     ItemType type;
@@ -20,6 +19,12 @@ struct Recipe {
         return type == r.type;
     }
 };
+class CraftingWindow final : public BaseWindow {
+    struct Recipe {
+        ItemType type;
+        std::string_view name;
+        const std::vector<CraftingEntry>* requirements;
+    };
 
 template <>
 struct std::hash<Recipe> {
@@ -35,6 +40,7 @@ class CraftingWindow : Singleton<CraftingWindow> {
 
     std::unordered_map<Recipe, bool> locked_recipe;
 
+    void draw_contents() override;
     void draw_recipes();
     void draw_recipe(const Recipe& recipe, int id);
 
@@ -46,6 +52,5 @@ class CraftingWindow : Singleton<CraftingWindow> {
     void draw_tooltip(const Recipe& recipe, bool already_has = false);
 
 public:
-    void initialize();
-    void draw(bool& draw);
+    void initialize() override;
 };

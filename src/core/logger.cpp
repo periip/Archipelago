@@ -54,6 +54,8 @@ std::string Logger::logger_category_to_string(LoggerCategory logger_category) {
             return "PLAYER";
         case LoggerCategory::Config:
             return "CONFIG";
+        case LoggerCategory::Puzzle:
+            return "PUZZLE";
         case LoggerCategory::All:
             return "ALL";
     }

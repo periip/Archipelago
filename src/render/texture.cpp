@@ -4,13 +4,13 @@ namespace {
 Logger logger("Texture", LoggerCategory::Render);
 };
 
-Texture::Texture() : size(0, 0), base_position(0, 0), position(0, 0), tex_size(1, 1), glid(-1), image_size(0, 0) {}
+Texture::Texture() : size(0, 0), position(0, 0), base_position(0, 0), tex_size(1, 1), glid(-1), image_size(0, 0) {}
 
 Texture::Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int wrap_s, int wrap_t, ivec2 pos) :
     transposed(false),
     size(a_size),
-    base_position(pos),
     position(pos),
+    base_position(pos),
     tex_size(image.get_size()),
     image_size(image.get_size()) {
     glGenTextures(1, &glid);
@@ -29,17 +29,20 @@ Texture::Texture(Image& image, vec2 a_size, int min_filter, int mag_filter, int 
     }
 
     set_img_loc(ivec2(0, 0));
+    set_aspect_ratio(tex_size);
 }
 
 Texture::Texture(const Texture& texture, vec2 a_size, ivec2 a_tex_size, ivec2 pos, bool a_transposed) :
     transposed(a_transposed),
     size(a_size),
-    base_position(pos),
     position(pos),
+    base_position(pos),
     tex_size(a_tex_size),
     glid(texture.get_id()),
-    image_size(texture.get_img_size()) {
+    image_size(texture.get_img_size()),
+    aspect_ratio() {
     set_img_loc(ivec2(0, 0));
+    set_aspect_ratio(tex_size);
 }
 
 void Texture::set_id(GLuint nid) {
@@ -103,6 +106,18 @@ ivec2 Texture::get_tex_size() const {
 
 ivec2 Texture::get_img_size() const {
     return image_size;
+}
+
+float Texture::get_aspect_ratio() const {
+    return aspect_ratio;
+}
+
+void Texture::set_aspect_ratio(float a_ratio) {
+    aspect_ratio = a_ratio;
+}
+
+void Texture::set_aspect_ratio(ivec2 tex_size) {
+    aspect_ratio = static_cast<float>(tex_size.y) / static_cast<float>(tex_size.x);
 }
 
 vec4 Texture::ui_texcoords() const {
