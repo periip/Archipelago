@@ -127,7 +127,6 @@ void PlayerControlSystem::handle_footstep(const float dt) {
 }
 
 void PlayerControlSystem::handle_attack() {
-    // TODO(peyton) derive damage + can_attack from held weapon
     constexpr float ATTACK_DISTANCE = 4.f;
     if (attack_cooldown_ms <= 0.f) {
         const vec2 attack_pos = g_player.transform().position + last_direction * ATTACK_DISTANCE;
