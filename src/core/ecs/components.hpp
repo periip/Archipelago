@@ -164,6 +164,15 @@ struct AABB {
     vec2 bottom_left = {-HITBOX_WIDTH, -HITBOX_HEIGHT};
     vec2 bottom_right = {HITBOX_WIDTH, -HITBOX_HEIGHT};
     bool block_movement = true;
+
+    AABB(float top_y = HITBOX_HEIGHT, float bot_y = HITBOX_HEIGHT, float top_x = HITBOX_WIDTH,
+         float bot_x = HITBOX_WIDTH) :
+        top_left({-HITBOX_WIDTH, top_y}),
+        top_right({HITBOX_WIDTH, top_y}),
+        bottom_left({-HITBOX_WIDTH, -bot_y}),
+        bottom_right({HITBOX_WIDTH, -bot_y}) {}
+
+    AABB(vec2 tl, vec2 tr, vec2 bl, vec2 br) : top_left(tl), top_right(tr), bottom_left(bl), bottom_right(br) {}
 };
 
 struct Triangle {

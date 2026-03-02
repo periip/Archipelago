@@ -91,6 +91,11 @@ class Map : public Singleton<Map> {
      */
     bool is_collidable_at(vec2 position);
 
+    /**
+     * @brief Adds structure layer to objects
+     */
+    void add_structure_to_objects();
+
 public:
     /**
      * @brief Gets tile coordinates of all collidable tiles

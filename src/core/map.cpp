@@ -4,8 +4,11 @@
 #include <algorithm>
 #include <unordered_map>
 
+#include "core/ecs/registry.hpp"
 #include "core/randomizer.hpp"
 #include "player.hpp"
+#include "render/anchors.hpp"
+#include "render/sprite_handler.hpp"
 #include "systems/render_system.hpp"
 
 void Map::initialize() {
@@ -16,14 +19,68 @@ void Map::initialize() {
     init_tile_storage();
     init_layer_data();
     load_object_layers();
+    add_structure_to_objects();
     RenderSystem::get_instance()->pre_render_map(map->width * map->tilewidth, map->height * map->tileheight);
+}
+
+void Map::add_structure_to_objects() {
+    const cute_tiled_layer_t* layer = map->layers;
+    while (layer) {
+        if (!layer->data || strcmp(layer->name.ptr, "Depth") != 0) {
+            layer = layer->next;
+            continue;
+        }
+
+        for (int i = 0; i < map->height; i++) {
+            for (int j = 0; j < map->width; j++) {
+                const int raw_id = layer->data[i * map->width + j];
+                const int tile_id = raw_id & 0x1FFFFFFF;  // strip tile orientation flags
+
+                if (tile_id == 0) {
+                    continue;
+                }
+
+                const Tileset* tex_to_use = nullptr;
+                for (auto& tex : tilesets) {
+                    if (tile_id >= tex.firstgid && tile_id < tex.firstgid + tex.tilecount) {
+                        tex_to_use = &tex;
+                        break;
+                    }
+                }
+                if (!tex_to_use) {
+                    continue;
+                }
+
+                const int tileset_columns = tex_to_use->tileset_width / map->tilewidth;
+                const int tile_row = (tile_id - tex_to_use->firstgid) / tileset_columns;
+                const int tile_col = (tile_id - tex_to_use->firstgid) % tileset_columns;
+
+                // Flip Y coordinate: calculate from bottom instead of top
+                const ivec2 src = {tile_col * map->tilewidth,
+                                   tex_to_use->tileset_height - (tile_row + 1) * map->tileheight};
+
+                // Create a subtexture from the spritesheet for this individual sprite
+                Texture sprite_texture(tex_to_use->texture, vec2(map->tilewidth, map->tileheight),
+                                       ivec2(map->tilewidth, map->tileheight), src, false);
+
+                const auto entity = Entity();
+                const float world_x = j * map->tilewidth + map->tilewidth / 2.f;
+                const float world_y = (map_height - i - 1) * map->tileheight + map->tileheight / 2.f;
+                registry.transforms.emplace(entity, vec2(world_x, world_y), 0, vec2(1.0, -1.0));
+                registry.sprites.insert(
+                    entity, SpriteHandler::create_sprite(sprite_texture, LayerType::OBJECTS, Anchors::CENTER, 0, 0));
+            }
+        }
+
+        layer = layer->next;
+    }
 }
 
 void Map::init_tile_instances() {
     const cute_tiled_layer_t* layer = map->layers;
 
     while (layer) {
-        if (!layer->data) {
+        if (!layer->data || strcmp(layer->name.ptr, "Depth") == 0) {
             layer = layer->next;
             continue;
         }
@@ -256,35 +313,28 @@ std::vector<vec2>& Map::get_all_tiles(const std::string& name) {
 }
 
 std::vector<vec2> Map::get_valid_tiles(const std::string& name) {
-    std::vector<vec2> structure_tiles = get_all_tiles("Structures");
-    std::vector<vec2> house_tiles = get_all_tiles("House Ground");
-    std::vector<vec2> valid_tiles = get_all_tiles(name);
+    auto cmp = [](const vec2& a, const vec2& b) { return a.x < b.x || (a.x == b.x && a.y < b.y); };
 
-    auto cmp = [](const vec2& a, const vec2& b) {  // vec2 needs comparator
-        return a.x < b.x || (a.x == b.x && a.y < b.y);
+    auto get_sorted = [&](const std::string& layer) {
+        auto tiles = get_all_tiles(layer);
+        std::sort(tiles.begin(), tiles.end(), cmp);
+        return tiles;
     };
 
-    std::sort(valid_tiles.begin(), valid_tiles.end(), cmp);
-    std::sort(structure_tiles.begin(), structure_tiles.end(), cmp);
-    std::sort(house_tiles.begin(), house_tiles.end(), cmp);
-
-    valid_tiles = [&]() {
+    auto subtract = [&](std::vector<vec2>& from, const std::vector<vec2>& exclude) {
         std::vector<vec2> diff;
-        std::set_difference(valid_tiles.begin(), valid_tiles.end(), structure_tiles.begin(), structure_tiles.end(),
-                            std::back_inserter(diff), cmp);
-        return diff;
-    }();
+        std::set_difference(from.begin(), from.end(), exclude.begin(), exclude.end(), std::back_inserter(diff), cmp);
+        from = std::move(diff);
+    };
 
-    valid_tiles = [&]() {
-        std::vector<vec2> diff;
-        std::set_difference(valid_tiles.begin(), valid_tiles.end(), house_tiles.begin(), house_tiles.end(),
-                            std::back_inserter(diff), cmp);
-        return diff;
-    }();
+    auto valid_tiles = get_sorted(name);
+    subtract(valid_tiles, get_sorted("Structures"));
+    subtract(valid_tiles, get_sorted("House Ground"));
+    subtract(valid_tiles, get_sorted("Plants"));
+    subtract(valid_tiles, get_sorted("Depth"));
 
     return valid_tiles;
 }
-
 int Map::get_tile_width() const {
     return map ? map->tilewidth : 0;
 }
