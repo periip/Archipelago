@@ -379,7 +379,13 @@ GLuint RenderSystem::pre_render_map(const Texture& map) {
 }
 
 GLuint RenderSystem::pre_render_map(int map_width, int map_height) {
-    // textures["island"] =
+    GLint max_tex_size;
+    glGetIntegerv(GL_MAX_TEXTURE_SIZE, &max_tex_size);
+    logger.info("Max texture size: %d, map size: %dx%d", max_tex_size, map_width, map_height);
+    if (map_width > max_tex_size || map_height > max_tex_size) {
+        logger.error("Map size exceeds GL_MAX_TEXTURE_SIZE (%d)!", max_tex_size);
+    }
+
     const auto& instances = TiledMap::get_instance()->get_tile_instances();
 
     // Create VBO/IBO specifically for tile rendering
