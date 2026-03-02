@@ -83,7 +83,7 @@ vec2 Map::get_random_valid_position() {
 
         vec2 player_pos = g_player.transform().position;
         vec2 pos = vec2(x, y);
-        const float distance_to_player = 25.0f;
+        const float distance_to_player = 5.0f;
         if (glm::distance2(pos, player_pos) < distance_to_player) {
             continue;
         }
