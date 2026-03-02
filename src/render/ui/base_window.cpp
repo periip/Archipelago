@@ -59,7 +59,7 @@ void BaseWindow::draw() {
         return;
     }
 
-    bool was_open = open;
+    const bool was_open = open;
     ImGui::Begin(window_title.c_str(), &open, get_window_flags());
     draw_default_header();
     draw_contents();
