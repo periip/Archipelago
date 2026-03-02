@@ -7,6 +7,7 @@
 #include "core/player.hpp"
 #include "core/randomizer.hpp"
 #include "core/tiled_map.hpp"
+#include "core/world_init.hpp"
 #include "GLFW/glfw3.h"
 #include "puzzle/music_memory_puzzle_system.hpp"
 #include "render/layers.hpp"
@@ -143,47 +144,20 @@ void DemoSystem::spawn() {
     // Spawn 100 twigs
     for (int i = 0; i < 100; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
-        const auto twig = Entity();
-        registry.interactables.emplace(twig);
-        registry.items.insert(twig, {TWIG});
-        registry.transforms.emplace(twig, vec2(loc), Randomizer::get_random_float(0.f, 360.f), vec2(GROUND_ITEM_SCALE));
-        registry.proximities.insert(twig, {TILE_SIZE});
-        registry.sprites.insert(twig, SpriteHandler::create_sprite(std::string("twig") + (i % 2 == 0 ? "" : "_2"),
-                                                                   LayerType::GROUND_OBJECTS));
+        create_ground_item(TWIG, loc, "twig", 2, TWIG_SCALE);
     }
+
     // Spawn 100 pebbles
     for (int i = 0; i < 100; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
-        const auto pebble = Entity();
-        registry.interactables.emplace(pebble);
-        registry.items.insert(pebble, {PEBBLE});
-        registry.transforms.emplace(pebble, vec2(loc), 0.f, vec2(1));
-        registry.proximities.insert(pebble, {TILE_SIZE});
-        registry.sprites.insert(pebble, SpriteHandler::create_sprite("pebble", LayerType::GROUND_OBJECTS));
+        create_ground_item(PEBBLE, loc, "pebble", 2, PEBBLE_SCALE);
     }
+
     // Spawn 50 trees
     for (int i = 0; i < 50; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
-        const auto tree = Entity();
-        registry.interactables.emplace(tree, std::vector<ItemType>{WOODEN_AXE});
-        registry.items.insert(tree, {LOG});
-        const Transform& tree_t = registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(TREE_SCALE));
-
-        registry.proximities.insert(tree, {TILE_SIZE});
-        const Sprite& sp = registry.sprites.insert(
-            tree, SpriteHandler::create_sprite("pixel_16_woods/round_tree", LayerType::OBJECTS));
-
-        const TriangleMesh& tree_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", sp.texture);
-        const AABB& b = PhysicsSystem::generate_aabb_from_mesh(tree_mesh);
-
-        // enable the line below to render mesh to screen
-        registry.debug_meshes.emplace(tree);
-
-        std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
-        mesh_bounds[CollisionType::MOVEMENT] = tree_mesh;
-
-        const Collider col = {b, mesh_bounds};
-        registry.colliders.insert(tree, col);
+        create_resource_node(LOG, loc, TREE_SCALE, 2, 4, 5, "pixel_16_woods/round_tree", "arch_round_tree",
+                             TweenKeyframes::rotate_and_fade());
     }
 
     // spawn 50 bushes
@@ -196,28 +170,13 @@ void DemoSystem::spawn() {
 
     // Spawn 25 seashells
     auto& sand_tiles = TiledMap::get_instance()->get_all_tiles("Dirt Ground");
-    if (sand_tiles.empty()) {
-        return;
-    }
-
     for (int i = 0; i < 25; i++) {
         auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
-        const auto seashell = Entity();
-        registry.interactables.emplace(seashell);
-        registry.items.insert(seashell, {SEASHELL});
-        registry.transforms.emplace(seashell, vec2(loc), Randomizer::get_random_float(0.f, 360.f),
-                                    vec2(GROUND_ITEM_SCALE));
-        registry.proximities.insert(seashell, {TILE_SIZE});
-        registry.sprites.insert(seashell, SpriteHandler::create_sprite("seashell", LayerType::GROUND_OBJECTS));
+        create_ground_item(SEASHELL, loc, "seashell", 1, SEASHELL_SCALE);
     }
     // Spawn the map
-    auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
-    const auto map = Entity();
-    registry.interactables.emplace(map);
-    registry.items.insert(map, {MAP});
-    registry.transforms.emplace(map, vec2(loc), Randomizer::get_random_float(0.f, 360.f));
-    registry.proximities.insert(map, {TILE_SIZE});
-    registry.sprites.insert(map, SpriteHandler::create_sprite("map", LayerType::GROUND_OBJECTS));
+    const auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
+    create_ground_item(MAP, loc, "map", 1, MAP_SCALE);
 
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(vec2(324.f));
 }

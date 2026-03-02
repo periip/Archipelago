@@ -1,6 +1,10 @@
 #include "texture.hpp"
 
+#include <algorithm>
+#include <cctype>
+
 #include "core/common.hpp"
+#include "systems/render_system.hpp"
 
 namespace {
 Logger logger("Texture", LoggerCategory::Render);
@@ -138,4 +142,55 @@ vec4 Texture::ui_texcoords() const {
     const vec2 uv1 = vec2(normalized_pos.x, normalized_pos.y + normalized_size.y);
     const vec2 uv2 = vec2(normalized_pos.x + normalized_size.x, normalized_pos.y);
     return {uv1.x, uv1.y, uv2.x, uv2.y};
+}
+
+const Texture& Texture::get_texture_with_fallback(const std::string& texture_name) {
+    const Texture& error_texture = RenderSystem::get_instance()->query_texture("error");
+
+    // Check texture as-is
+    const Texture& texture = RenderSystem::get_instance()->query_texture(texture_name);
+    if (&texture != &error_texture) {
+        return texture;
+    }
+
+    // Strip "icons/" if present and try base name if it's a variant
+    std::string clean_name = texture_name;
+    bool had_icons_prefix = false;
+
+    if (clean_name.size() >= 6 && clean_name.substr(0, 6) == "icons/") {
+        clean_name = clean_name.substr(6);
+        had_icons_prefix = true;
+
+        const Texture& stripped_texture = RenderSystem::get_instance()->query_texture(clean_name);
+        if (&stripped_texture != &error_texture) {
+            return stripped_texture;
+        }
+    }
+
+    // Check if variant texture (ends with _NUMBER), try icons/ + base, then just base
+    size_t last_underscore = clean_name.find_last_of('_');
+    if (last_underscore != std::string::npos) {
+        std::string suffix = clean_name.substr(last_underscore + 1);
+        // Check if suffix is all digits (it's a variant)
+        if (!suffix.empty() && std::all_of(suffix.begin(), suffix.end(), ::isdigit)) {
+            std::string base_name = clean_name.substr(0, last_underscore);
+
+            // Check icons/ + base_name (only if original didn't have icons/)
+            if (!had_icons_prefix) {
+                const Texture& icon_base = RenderSystem::get_instance()->query_texture("icons/" + base_name);
+                if (&icon_base != &error_texture) {
+                    return icon_base;
+                }
+            }
+
+            // Check base name (unprefixed)
+            const Texture& unprefixed_base = RenderSystem::get_instance()->query_texture(base_name);
+            if (&unprefixed_base != &error_texture) {
+                return unprefixed_base;
+            }
+        }
+    }
+
+    // Fallback to error texture
+    return error_texture;
 }

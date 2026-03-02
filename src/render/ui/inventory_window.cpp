@@ -2,6 +2,8 @@
 
 #include "core/player.hpp"
 #include "imgui.h"
+#include "render/texture.hpp"
+#include "systems/render_system.hpp"
 
 namespace {
 const ImVec4 resources_header_color = ImVec4(1.0f, 1.0f, 0.0f, 1.0f);
@@ -26,15 +28,8 @@ void InventoryWindow::draw_resources() {
     ImGui::BeginChild("ResourceList", ImVec2(0, 200),
                       true);  // if content exceeds 200px, scroller shows up
 
-    if (ImGui::BeginTable("ResourceTable", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_RowBg)) {
-        ImGui::TableSetupColumn("Resource", ImGuiTableColumnFlags_WidthStretch);
-        ImGui::TableSetupColumn("Action", ImGuiTableColumnFlags_WidthFixed, 60.0f);
-
-        for (size_t i = 0; i < resources.size(); ++i) {
-            draw_resource_row(resources[i], static_cast<int>(i));
-        }
-
-        ImGui::EndTable();
+    for (size_t i = 0; i < resources.size(); ++i) {
+        draw_resource_row(resources[i], static_cast<int>(i));
     }
 
     ImGui::EndChild();
@@ -46,12 +41,23 @@ void InventoryWindow::draw_tools() {
     ImGui::BeginChild("ToolList", ImVec2(0, 100), true);
 
     for (const ToolItem& tool : tools) {
-        if (tool.detail.empty()) {
-            ImGui::BulletText("%.*s", static_cast<int>(tool.name.size()), tool.name.data());
-        } else {
-            ImGui::BulletText("%.*s (%.*s)", static_cast<int>(tool.name.size()), tool.name.data(),
-                              static_cast<int>(tool.detail.size()), tool.detail.data());
+        const Texture& texture = RenderSystem::get_instance()->query_texture(tool.item_texture);
+        const vec4 ui_coords = texture.ui_texcoords();
+
+        ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48), ImVec2(ui_coords.x, ui_coords.y),
+                     ImVec2(ui_coords.z, ui_coords.w));
+        if (ImGui::IsItemHovered()) {
+            ImGui::BeginTooltip();
+            if (tool.detail.empty()) {
+                ImGui::BulletText("%.*s", static_cast<int>(tool.name.size()), tool.name.data());
+            } else {
+                ImGui::BulletText("%.*s (%.*s)", static_cast<int>(tool.name.size()), tool.name.data(),
+                                  static_cast<int>(tool.detail.size()), tool.detail.data());
+            }
+            ImGui::EndTooltip();
         }
+
+        ImGui::SameLine();
     }
 
     ImGui::EndChild();
@@ -60,16 +66,31 @@ void InventoryWindow::draw_tools() {
 void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     ImGui::PushID(id);
 
-    ImGui::TableNextRow();
-    ImGui::TableSetColumnIndex(0);
-    ImGui::Bullet();
-    ImGui::SameLine();
+    const Texture& texture = Texture::get_texture_with_fallback(item.item_texture);
+    const vec4 ui_coords = texture.ui_texcoords();
 
-    ImGui::Text("%.*s: %d", static_cast<int>(item.name.size()), item.name.data(), item.count);
-    if (!item.tooltip.empty() && ImGui::IsItemHovered()) {
-        ImGui::SetTooltip("%.*s", static_cast<int>(item.tooltip.size()), item.tooltip.data());
+    const ImVec2 image_pos = ImGui::GetCursorPos();
+    ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48), ImVec2(ui_coords.x, ui_coords.y),
+                 ImVec2(ui_coords.z, ui_coords.w));
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenOverlapped)) {
+        ImGui::BeginTooltip();
+        ImGui::Text("%.*s", static_cast<int>(item.name.size()), item.name.data());
+        if (!item.tooltip.empty()) {
+            ImGui::Text("%.*s", static_cast<int>(item.tooltip.size()), item.tooltip.data());
+        }
+        ImGui::EndTooltip();
     }
-
+    ImGui::SetCursorPos(ImVec2(image_pos.x + 24, image_pos.y + 24));
+    ImGui::SetNextWindowBgAlpha(0.25f);
+    ImGui::SetNextWindowSize(ImVec2(32.0, 24.0));
+    ImGui::PushID(id + 1);
+    ImGui::BeginChild(id + 1, ImVec2(0.0, 0.0), false, ImGuiWindowFlags_NoScrollbar);
+    ImGui::Text("x%d", item.count);
+    ImGui::EndChild();
+    ImGui::SetCursorPos(image_pos);
+    ImGui::Dummy(ImVec2(56, 0.0));
+    ImGui::SameLine();
+    ImGui::PopID();
     // TODO(peyton): Add drop functionality and re-enable this button
     // ImGui::TableSetColumnIndex(1);
     //  if (ImGui::SmallButton("Drop")) {
@@ -91,11 +112,8 @@ std::vector<InventoryWindow::ResourceItem> InventoryWindow::get_resources() {
             continue;
         }
 
-        out.push_back(ResourceItem{
-            item_definition.clean_name,
-            amount,
-            item_definition.tooltip,
-        });
+        out.push_back(ResourceItem{item_definition.clean_name, amount, item_definition.tooltip,
+                                   "icons/" + to_snake_case(std::string(item_definition.clean_name))});
     }
 
     return out;
@@ -112,7 +130,8 @@ std::vector<InventoryWindow::ToolItem> InventoryWindow::get_tools() {
             continue;
         }
 
-        out.push_back(ToolItem{item_definition.clean_name, item_definition.tooltip});
+        out.push_back(ToolItem{item_definition.clean_name, item_definition.tooltip,
+                               "icons/" + to_snake_case(std::string(item_definition.clean_name))});
     }
 
     return out;
