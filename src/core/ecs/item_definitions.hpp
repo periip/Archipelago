@@ -42,7 +42,7 @@ typedef std::pair<ItemType, int> CraftingEntry;
 // A tool is an item that has a Tool Definition
 struct ToolDefinition {
     int damage;  // TODO(peyton): Differentiate damage on creatures & items
-    int range;
+    float range;
     float cooldown_ms;
     std::vector<ItemType> allowed_items;
     std::vector<CreatureType> allowed_creatures;
@@ -121,7 +121,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         true,
         std::make_unique<ToolDefinition>{
             1,
-            3,
+            3.f,
             500.f,
             {LOG},
             {}
@@ -137,7 +137,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         true,
         std::make_unique<ToolDefinition>{
             1,
-            4,
+            4.f,
             333.f,
             {},
             {CreatureType::MAX_CREATURES}
@@ -153,7 +153,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         true,
         std::make_unique<ToolDefinition>{
             2,
-            5,
+            5.f,
             333.f,
             {},
             {CreatureType::MAX_CREATURES}

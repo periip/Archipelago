@@ -132,12 +132,15 @@ void PlayerControlSystem::handle_attack() {
     if (active_slot >= static_cast<int>(slots.size())) {
         return;
     }
-    constexpr float ATTACK_DISTANCE = 4.f;
+
+    ItemType item = slots[active_slot];
+    const auto& tool = item_definitions[static_cast<size_t>(item)].tool_definition.get();
+
     if (attack_cooldown_ms <= 0.f) {
-        const vec2 attack_pos = g_player.transform().position + last_direction * ATTACK_DISTANCE;
+        const vec2 attack_pos = g_player.transform().position + last_direction * tool->range;
         const Entity attack;
         registry.transforms.emplace(attack, attack_pos, 0.f, vec2(1.f));
-        registry.deadlys.insert(attack, {1, {}, {CreatureType::SLIME}, false});
+        registry.deadlys.insert(attack, {tool->damage, tool->allowed_items, tool->allowed_creatures, false});
         // Only allow the projectile to live for one frame
         registry.lifespans.insert(attack, {0.f});
         registry.sprites.insert(attack, SpriteHandler::create_sprite("seashell", LayerType::EFFECTS));
@@ -148,7 +151,7 @@ void PlayerControlSystem::handle_attack() {
         // Add a small velocity to the projectile so its physics simulated for collisions (hack)
         registry.motions.emplace(attack, vec2(1e-2f, 0.f));
 
-        attack_cooldown_ms = 1000.f;
+        attack_cooldown_ms = tool->cooldown_ms;
     }
 }
 
