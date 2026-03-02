@@ -28,8 +28,8 @@ void HUDSystem::initialize(int a_priority) {
     window_height = RenderSystem::get_instance()->get_window_height();
 
     update_hearts(GlobalPlayer::STARTING_HP);
-    update_slots();
     update_highlight(last_active_slot);
+    update_slots();
     update_slot_items();
 
     resize_listener_id = on_resize.listen(this, &HUDSystem::on_window_resize);
@@ -68,8 +68,8 @@ void HUDSystem::on_window_resize(int width, int height) {
 
     // Reposition everything
     update_hearts(last_hp);
-    update_slots();
     update_highlight(last_active_slot);
+    update_slots();
     update_slot_items();
 }
 
