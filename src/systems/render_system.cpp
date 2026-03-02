@@ -472,7 +472,7 @@ void RenderSystem::render_collision_debug() {
     const auto tiles = tmap->get_collidable_tile_coords();
     const int tw = tmap->get_tile_width();
     const int th = tmap->get_tile_height();
-    const float map_h = static_cast<float>(tmap->get_map_height_px());
+    const auto map_h = static_cast<float>(tmap->get_map_height_px());
 
     auto view = g_player.get_view_matrix();
     auto proj = g_player.get_projection_matrix(aspect_ratio);
@@ -502,8 +502,8 @@ void RenderSystem::render_collision_debug() {
     bind_uniform(program, "debugColor", vec4(1.f, 0.f, 0.f, 0.35f));
 
     for (const auto& tile : tiles) {
-        const float world_x = static_cast<float>(tile.x * tw) + static_cast<float>(tw * 0.5f);
-        const float world_y = map_h - (static_cast<float>(tile.y * th) + static_cast<float>(th * 0.5f));
+        const float world_x = static_cast<float>(tile.x * tw) + static_cast<float>(tw) * 0.5f;
+        const float world_y = map_h - (static_cast<float>(tile.y * th) + static_cast<float>(th) * 0.5f);
         bind_uniform(program, "tileOffset", vec2(world_x, world_y));
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
     }

@@ -79,7 +79,7 @@ void TiledMap::init_tile_storage() {
                 if (tile_id != 0 && !is_tile_collidable_at(ivec2(x, y))) {
                     const int world_x = x * map->tilewidth + map->tilewidth / 2;
                     const int world_y = (map_height - y - 1) * map->tileheight + map->tileheight / 2;
-                    tile_storage[layer_name].emplace_back(vec2(world_x, world_y));
+                    tile_storage[layer_name].emplace_back(world_x, world_y);
                 }
             }
         }
@@ -188,8 +188,8 @@ bool TiledMap::is_collidable(vec2 hitbox_size, vec2 position) {
 }
 
 vec2 TiledMap::get_random_valid_position() {
-    const float world_w = static_cast<float>(map_width * map->tilewidth);
-    const float world_h = static_cast<float>(map_height * map->tileheight);
+    const auto world_w = static_cast<float>(map_width * map->tilewidth);
+    const auto world_h = static_cast<float>(map_height * map->tileheight);
 
     for (int i = 0; i < 25; i++) {
         const float x = Randomizer::get_random_float(0.f, world_w - 1.f);
@@ -201,9 +201,9 @@ vec2 TiledMap::get_random_valid_position() {
 
         if (!is_tile_collidable_at(tile_coords)) {
             // Convert tile coords back
-            return {static_cast<float>(tile_coords.x * map->tilewidth) + static_cast<float>(map->tilewidth * 0.5f),
+            return {static_cast<float>(tile_coords.x * map->tilewidth) + static_cast<float>(map->tilewidth) * 0.5f,
                     world_h - (static_cast<float>(tile_coords.y * map->tileheight) +
-                               static_cast<float>(map->tileheight * 0.5f))};
+                               static_cast<float>(map->tileheight) * 0.5f)};
         }
     }
 
@@ -215,7 +215,7 @@ std::vector<ivec2> TiledMap::get_collidable_tile_coords() const {
     for (int y = 0; y < map_height; y++) {
         for (int x = 0; x < map_width; x++) {
             if (is_tile_collidable_at({x, y})) {
-                result.push_back(ivec2(x, y));
+                result.emplace_back(x, y);
             }
         }
     }
