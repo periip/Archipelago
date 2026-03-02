@@ -8,7 +8,6 @@
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/logger.hpp"
-#include "core/map.hpp"
 #include "core/player.hpp"
 #include "core/randomizer.hpp"
 #include "core/tiled_map.hpp"

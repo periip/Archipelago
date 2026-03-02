@@ -85,13 +85,6 @@ class TiledMap : public Singleton<TiledMap> {
     void load_object_layers();
 
     /**
-     * @brief Checks if position is within bounds of map
-     *
-     * @param position position in world space
-     */
-    bool in_bounds(const vec2& position);
-
-    /**
      * @brief Converts position to tile coordinates to check if tile is collidable
      *
      * @param position position in world space
@@ -109,6 +102,13 @@ public:
     int get_map_height_px() const;
 
     void initialize();
+
+    /**
+     * @brief Checks if position is within bounds of map
+     *
+     * @param position position in world space
+     */
+    bool in_bounds(const vec2& position);
 
     /**
      * @brief Checks if the hitbox's four corners collide with any tiles from position

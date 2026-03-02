@@ -1,4 +1,4 @@
-#include "core/map.hpp"
+#include "core/tiled_map.hpp"
 #include "creatures_system.hpp"
 
 void Creature_Systems::creatures_movement_system(float elapsed_ms) {
@@ -31,11 +31,11 @@ void Creature_Systems::creatures_movement_system(float elapsed_ms) {
                     // check if we can walk there
                     const vec2 candidate = transform.position + vec2(rx, ry);
 
-                    if (!Map::get_instance()->in_bounds(candidate)) {
+                    if (!TiledMap::get_instance()->in_bounds(candidate)) {
                         break;
                     }
 
-                    if (Map::get_instance()->is_walkable({1.f, 1.f}, candidate) && candidate.x >= 0.f &&
+                    if (!TiledMap::get_instance()->is_collidable({1.f, 1.f}, candidate) && candidate.x >= 0.f &&
                         candidate.x < SAFE_SCREEN_WIDTH && candidate.y >= 0.f && candidate.y < SAFE_SCREEN_HEIGHT) {
                         target = candidate;
                     }
