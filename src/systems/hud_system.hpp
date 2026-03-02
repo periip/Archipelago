@@ -33,8 +33,6 @@ class HUDSystem final : public GameSystem<HUDSystem> {
     void update_highlight(int active_slot);
     void on_window_resize(int width, int height);
 
-    static std::string get_sprite_name(ItemType type);
-
 public:
     void initialize(int a_priority) override;
     void step(float dt) override;
