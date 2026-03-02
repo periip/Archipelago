@@ -1,6 +1,7 @@
 #include "map_window.hpp"
 
 #include "core/player.hpp"
+#include "core/sound_engine.hpp"
 #include "imgui.h"
 #include "systems/render_system.hpp"
 
@@ -21,6 +22,10 @@ void MapWindow::toggle_open() {
     if (!g_player.has_items(MAP)) {
         return;
     }
+
+    // Play the map opening sound
+    SoundEngine::get_instance()->play_sound("ui/map", 0.4);
+
     BaseWindow::toggle_open();
 }
 

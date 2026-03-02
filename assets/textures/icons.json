@@ -59,7 +59,7 @@
 		{
 			"name": "log",
 			"position": {
-				"x": 64,
+				"x": 48,
 				"y": 0
 			},
 			"imageSize": {
@@ -69,10 +69,10 @@
 		},
 				{
 			"name": "seashell",
-			"position": {
-				"x": 48,
-				"y": 0
-			},
+					"position": {
+						"x": 64,
+						"y": 0
+					},
 			"imageSize": {
 				"x": 16,
 				"y": 16

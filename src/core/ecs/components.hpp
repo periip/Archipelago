@@ -299,6 +299,19 @@ struct Animate {
     Animate(float a_interval, bool a_loop) : loop(a_loop), timer(a_interval), interval(a_interval) {}
 };
 
+struct Footstep {
+    std::string sound_group_id;
+    float frequency_ms;
+    float timer_ms;
+    float volume;
+
+    Footstep(std::string a_id = "", float a_frequency = 333.f, float a_volume = 0.2f) :
+        sound_group_id(a_id),
+        frequency_ms(a_frequency),
+        timer_ms(a_frequency),
+        volume(a_volume) {}
+};
+
 enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
 
 struct AIContext {

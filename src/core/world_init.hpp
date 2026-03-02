@@ -13,7 +13,7 @@ void create_resource_node(const ItemType& item, const vec2& pos, float scale, in
 constexpr float SMALL_ITEM_SCALE = 0.27f;
 constexpr float TWIG_SCALE = SMALL_ITEM_SCALE;
 constexpr float SEASHELL_SCALE = SMALL_ITEM_SCALE;
-constexpr float MAP_SCALE = 0.75;
+constexpr float MAP_SCALE = 0.75f;
 constexpr float TREE_SCALE = 8.f;
 constexpr float BUSH_SCALE = 4.f;
-constexpr float PEBBLE_SCALE = 0.5;
+constexpr float PEBBLE_SCALE = 1.f;

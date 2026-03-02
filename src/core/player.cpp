@@ -52,6 +52,8 @@ void GlobalPlayer::initialize() {
     // When the game starts, the player only has 2 hp, 1 heart
     registry.healths.insert(_entity, {GlobalPlayer::STARTING_HP});
 
+    registry.footsteps.emplace(_entity, "player/grass", 333.f, 0.3f);
+
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");
 }
