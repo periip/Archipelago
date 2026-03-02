@@ -48,4 +48,6 @@ public:
     ivec2 get_tex_size() const;
 
     ivec2 get_img_size() const;
+
+    vec4 ui_texcoords() const;
 };

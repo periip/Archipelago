@@ -66,7 +66,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "A small twig found on the ground.",
         {},
         MAX_STACK,
-        ""
+        "twig"
     };
 
     items[PEBBLE] = ItemDefinition {
@@ -76,7 +76,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "A little rock, it glistens in the sunlight.",
         {},
         MAX_STACK,
-        ""
+        "pebble"
     };
     
     items[LOG] = ItemDefinition {

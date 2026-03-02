@@ -26,64 +26,51 @@ void CraftingWindow::initialize() {
 
 void CraftingWindow::draw(bool& draw) {
     ImGui::Begin("Crafting Menu", &draw);
-    ImGui::Text("This is the Crafting window!");
-    ImGui::Text("Press 'C' again to close");
+    /*ImGui::Text("This is the Crafting window!");
+    ImGui::Text("Press 'C' again to close");*/
     ImGui::Separator();
-    const Texture& texture = RenderSystem::get_instance()->query_texture("icons/tool/wooden_axe");
 
-    ImGui::ImageButton("Test", static_cast<ImTextureID>(texture.get_id()), ImVec2(32, 32), ImVec2(0.0,0.0),
-                       ImVec2(0.1, 0.1));
     draw_recipes();
+    // stickynotes
+    draw_locked_recipes();
 
     ImGui::End();
 }
 
 void CraftingWindow::draw_recipes() {
-    ImGui::TextUnformatted("Craftable");
+    ImGui::TextUnformatted("Crafting Recipes");
     ImGui::Separator();
     int id = 0;
+
     bool any_craftable = false;
-
     for (const Recipe& recipe : recipes) {
-        if (!g_player.can_craft(recipe.type)) {
+        if (!g_player.available_recipe.count(recipe.type)) {
             continue;
         }
-        if (any_craftable) {
-            ImGui::Spacing();
-            ImGui::Separator();
-        }
-        draw_recipe(recipe, id++);
         any_craftable = true;
+
+        const bool already_has = g_player.inventory().items.find(recipe.type) != g_player.inventory().items.end();
+
+        draw_button(recipe, g_player.can_craft(recipe.type), already_has);
     }
+
     if (!any_craftable) {
-        ImGui::TextDisabled("No recipes are currently craftable.");
-    }
-
-    ImGui::Spacing();
-    ImGui::Spacing();
-
-    ImGui::TextUnformatted("Missing Resources");
-    ImGui::Separator();
-    bool any_missing = false;
-    for (const Recipe& recipe : recipes) {  // hide the recipe that the player has not unlocked yet
-        if (g_player.can_craft(recipe.type) || !g_player.available_recipe.count(recipe.type)) {
-            continue;
-        }
-        if (any_missing) {
-            ImGui::Spacing();
-            ImGui::Separator();
-        }
-        draw_recipe(recipe, id++);
-        any_missing = true;
-    }
-    if (!any_missing) {
-        ImGui::TextDisabled("All recipes are craftable.");
+        ImGui::TextDisabled("No known recipes.");
     }
 }
 
 void CraftingWindow::draw_recipe(const Recipe& recipe, int id) {
     ImGui::PushID(id);
 
+    const ItemType required_type = recipe.type;
+    const ItemDefinition& item = item_definitions[required_type];
+    const Texture& item_texture = RenderSystem::get_instance()->query_texture(item.texture_name);
+    const vec4 ui_coords = item_texture.ui_texcoords();
+
+    ImGui::Image(static_cast<ImTextureID>(item_texture.get_id()), ImVec2(64, 64), ImVec2(ui_coords.x, ui_coords.y),
+                 ImVec2(ui_coords.z, ui_coords.w));
+
+    ImGui::SameLine();
     ImGui::TextUnformatted(recipe.name.data(), recipe.name.data() + recipe.name.size());
     ImGui::Indent();
     ImGui::TextColored(requirements_header_color, "Requires:");
@@ -93,14 +80,6 @@ void CraftingWindow::draw_recipe(const Recipe& recipe, int id) {
     }
 
     if (g_player.can_craft(recipe.type)) {
-        // Draw image
-        // const Texture& texture = renderer->query_texture(notification.texture_name);
-        // reset_cursor_y();
-        // center_relative_vertical(ImGui::GetContentRegionAvail().y, image_height);
-        // ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(image_width, image_height), ImVec2(0, 1),
-        //             ImVec2(1, 0), transparent_color, ImVec4(0, 0, 0, 0));
-        // ImGui::SameLine();  // imgui returns to the same cursorY after sameline
-
         // TODO(peyton): Support holding more than one stack of an item
         // If we already have this item we cannot craft it so disable the
         // crafting button
@@ -123,22 +102,94 @@ void CraftingWindow::draw_recipe(const Recipe& recipe, int id) {
     ImGui::PopID();
 }
 
-void CraftingWindow::draw_requirement(const CraftingEntry& requirement) {
+void CraftingWindow::draw_requirement(const CraftingEntry& requirement, bool cut_text) {
     const auto& inventory_items = g_player.inventory().items;
+
     const ItemType required_type = requirement.first;
+    const ItemDefinition& item = item_definitions[required_type];
+    const Texture& item_texture = RenderSystem::get_instance()->query_texture(item.texture_name);
+    const vec4 ui_coords = item_texture.ui_texcoords();
+
     const int required_amount = requirement.second;
     int current_amount = 0;
-
     if (const auto it = inventory_items.find(required_type); it != inventory_items.end()) {
         current_amount = it->second;
     }
 
     const bool has_enough = current_amount >= required_amount;
     const ImVec4 color = has_enough ? requirement_ok_color : requirement_missing_color;
-    const std::string_view requirement_name = item_definitions[required_type].clean_name;
+    const std::string_view requirement_name = (cut_text) ? "" : item_definitions[required_type].clean_name;
 
-    ImGui::Bullet();
+    if (!cut_text) {
+        ImGui::Bullet();
+        ImGui::SameLine();
+    }
+    ImGui::Image(static_cast<ImTextureID>(item_texture.get_id()), ImVec2(16, 16), ImVec2(ui_coords.x, ui_coords.y),
+                 ImVec2(ui_coords.z, ui_coords.w));
     ImGui::SameLine();
     ImGui::TextColored(color, "%.*s x%d/%d", static_cast<int>(requirement_name.size()), requirement_name.data(),
                        current_amount, required_amount);
+}
+
+void CraftingWindow::draw_locked_recipes() {
+    int id = 0;
+    for (const auto& [recipe, draw] : locked_recipe) {
+        if (draw) {
+            ImGui::SetNextWindowSize(ImVec2(0.0, 0.0));
+            ImGui::Begin(recipe.name.data(), &locked_recipe[recipe]);
+            draw_recipe(recipe, id++);
+            ImGui::End();
+        }
+    }
+}
+
+void CraftingWindow::draw_button(const Recipe& recipe, bool can_craft, bool already_has) {
+    const ItemDefinition& item = item_definitions[recipe.type];
+    const Texture& texture = RenderSystem::get_instance()->query_texture(item.texture_name);
+    const vec4 ui_coords = texture.ui_texcoords();
+
+    if (!can_craft || already_has) {
+        ImGui::BeginDisabled();
+    }
+    bool craft_item =
+        ImGui::ImageButton(item.clean_name.data(), static_cast<ImTextureID>(texture.get_id()), ImVec2(32, 32),
+                           ImVec2(ui_coords.x, ui_coords.y), ImVec2(ui_coords.z, ui_coords.w));
+    bool stickynote = false;
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+        draw_tooltip(recipe, already_has);
+    }
+
+    if (ImGui::IsMouseClicked(ImGuiMouseButton_Right) && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+        stickynote = true;
+    }
+
+    if (!can_craft || already_has) {
+        ImGui::EndDisabled();
+    }
+
+    locked_recipe.try_emplace(recipe, false);
+
+    if (stickynote && !locked_recipe[recipe]) {
+        locked_recipe[recipe] = true;
+    } else if (stickynote && locked_recipe[recipe]) {
+        locked_recipe[recipe] = false;
+    }
+
+    if (craft_item) {
+        logger.info(std::string("Crafting ") + std::string(recipe.name) + "!");
+        g_player.craft_item(recipe.type);
+    }
+
+    ImGui::SameLine();
+}
+
+void CraftingWindow::draw_tooltip(const Recipe& recipe, bool already_has) {
+    ImGui::BeginTooltip();
+    if (already_has) {
+        ImGui::TextColored(requirement_missing_color, "Already Owned!");
+    }
+    for (const CraftingEntry& requirement : *recipe.requirements) {
+        draw_requirement(requirement, true);
+    }
+    ImGui::EndTooltip();
 }
