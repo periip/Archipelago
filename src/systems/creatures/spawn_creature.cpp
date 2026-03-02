@@ -47,7 +47,10 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     creature.type = type;
     creature.speed = static_cast<float>(def.speed);
     creature.detection_radius = def.detection_radius;
-    creature.attack_radius = def.attack_radius;
+    // TODO(gurman): This can't be the same as attack radius because its the size of the attack projectile
+    // TODO(gurman): Also add a config for attack cooldown
+    creature.attack_range = 1.2f;
+    creature.attack_damage = def.damage;
     creature.state = CreatureState::IDLE;
     creature.wander_cooldown = Randomizer::get_random_float(0.f, WANDER_COOLDOWN);
     creature.ani_state = AnimationState::IDLE;
@@ -65,10 +68,6 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     registry.footsteps.emplace(entity, "slime", 1500.f, 0.8f);
 
     registry.healths.emplace(entity, Health{def.health});
-
-    if (def.behavior != CreatureBehavior::PASSIVE) {
-        registry.deadlys.emplace(entity, Deadly{def.damage, {}, {}, true});
-    }
 
     // // Health bar
     // auto health_bar_entity = Entity();

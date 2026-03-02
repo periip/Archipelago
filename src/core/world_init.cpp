@@ -54,3 +54,34 @@ void create_resource_node(const ItemType& item, const vec2& pos, float scale, co
         registry.death_tweens.insert(entity, {death_frames});
     }
 }
+
+void create_attack_trigger(int damage, float range, const std::vector<ItemType>& allowed_items,
+                           const std::vector<CreatureType>& allowed_creatures, bool damage_player, const vec2& origin,
+                           const float angle) {
+    const Entity attack;
+    registry.transforms.emplace(attack, origin, angle, vec2(range, 1.0f));
+    registry.deadlys.insert(attack, {damage, allowed_items, allowed_creatures, damage_player});
+
+    // Only allow the projectile to live for one frame
+    registry.lifespans.insert(attack, {0.f});
+
+    auto trigger_sprite = SpriteHandler::create_sprite("trigger", LayerType::EFFECTS, Anchors::LEFT);
+    registry.sprites.insert(attack, trigger_sprite);
+
+    const vec2 trigger_world_size = trigger_sprite.texture.get_size();
+    auto& collider = registry.colliders.emplace(attack);
+    auto aabb = AABB();
+    aabb.block_movement = false;
+    // Ensure the aabb matches the trigger position
+    aabb.top_left = {0.f, trigger_world_size.y / 2.f};
+    aabb.top_right = {trigger_world_size.x, trigger_world_size.y / 2.f};
+    aabb.bottom_left = {0.f, -trigger_world_size.y / 2.f};
+    aabb.bottom_right = {trigger_world_size.x, -trigger_world_size.y / 2.f};
+    collider.box = aabb;
+
+    // Add a small velocity to the projectile so its physics simulated for collisions (hack)
+    registry.motions.emplace(attack, vec2(1e-2f, 0.f));
+
+    // Add a debug mesh
+    registry.debug_meshes.emplace(attack);
+}

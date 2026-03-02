@@ -60,8 +60,9 @@ struct Creature {
 
     float speed;
     float detection_radius;
-    float attack_radius = 1.0f;
-    float wander_cooldown = 0.0f;
+    float attack_range = 1.f;
+    int attack_damage = 1;
+    float wander_cooldown = 0.f;
 
     CreatureState state = CreatureState::IDLE;
     AnimationState ani_state = AnimationState::IDLE;
@@ -70,9 +71,10 @@ struct Creature {
     bool is_triggered = false;
 
     vec2 last_position = {0, 0};
-    float stuck_timer = STUCK_TIME_LIMIT;  // Timer to track how long the creature has been stuck
+    // Timer to track how long the creature has been stuck
+    float stuck_timer = STUCK_TIME_LIMIT;
 
-    float attack_cooldown = ATTACK_COOLDOWN;  // Timer to track attack cooldown
+    float attack_cooldown = 0.f;
 };
 
 // used for Entities that cause damage

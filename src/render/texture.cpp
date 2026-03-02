@@ -118,8 +118,8 @@ void Texture::set_aspect_ratio(float a_ratio) {
     aspect_ratio = a_ratio;
 }
 
-void Texture::set_aspect_ratio(ivec2 tex_size) {
-    aspect_ratio = static_cast<float>(tex_size.y) / static_cast<float>(tex_size.x);
+void Texture::set_aspect_ratio(ivec2 a_tex_size) {
+    aspect_ratio = static_cast<float>(a_tex_size.y) / static_cast<float>(a_tex_size.x);
 }
 
 void Texture::set_margin(const vec4& a_margin) {

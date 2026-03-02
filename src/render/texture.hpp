@@ -54,7 +54,7 @@ public:
 
     void set_aspect_ratio(float a_ratio);
 
-    void set_aspect_ratio(ivec2 tex_size);
+    void set_aspect_ratio(ivec2 a_tex_size);
 
     void set_margin(const vec4& margin);
     vec4 get_margin() const;
