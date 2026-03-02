@@ -4,4 +4,5 @@
 #include "core/ecs/components.hpp"
 
 glm::mat4 to_model_matrix(const Transform& transform, int debug = false);
+glm::mat3 to_optimized_model_matrix(const Transform& transform, int debug = false);
 Transform to_transform(const glm::mat4& model);

@@ -35,6 +35,30 @@ glm::mat4 to_model_matrix(const Transform& transform, int debug) {
     return model;
 }
 
+void to_optimized_model_matrix(mat3& model, const Transform& transform, int debug) {
+    if (transform.parent) {
+        to_optimized_model_matrix(model, registry.transforms.get(transform.parent), sign(debug) * (debug + 1));
+    }
+
+    model[2] -= vec3(transform.position, 1.f);
+    if (abs(transform.rotation) > 1e-4f) {
+        model = model * mat3({cos(glm::radians(transform.rotation)), sin(glm::radians(transform.rotation)), 0.f},
+                             {-sin(glm::radians(transform.rotation)), cos(glm::radians(transform.rotation)), 0.f},
+                             {0.f, 0.f, 1.f});
+    }
+    model = model * mat3({transform.scale.x, 0.f, 0.f}, {0.f, transform.scale.y, 0.f}, {0.f, 0.f, 1.f});
+
+    if (debug) {
+        logger.debug("Model matrix at level %d: %s", debug, std::string(to_transform(model)));
+    }
+}
+
+glm::mat3 to_optimized_model_matrix(const Transform& transform, int debug) {
+    mat3 model(1.f);
+    to_optimized_model_matrix(model, transform, debug);
+    return model;
+}
+
 Transform to_transform(const glm::mat4& model) {
     // https://stackoverflow.com/questions/17918033/decompose-glmmat4-into-translation-and-rotation
     glm::vec3 scale;

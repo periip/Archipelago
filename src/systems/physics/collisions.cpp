@@ -5,13 +5,14 @@
 
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
+#include "glm/fwd.hpp"
 #include "physics_system.hpp"
 #include "render/utilities.hpp"
 
-AABB PhysicsSystem::get_world_aabb(AABB aabb, const mat4& model_matrix) {
-    mat4 box = {vec4(aabb.top_left, 0.f, 1.f), vec4(aabb.top_right, 0.f, 1.f), vec4(aabb.bottom_left, 0.f, 1.f),
-                vec4(aabb.bottom_right, 0.f, 1.f)};
-    mat4 transformed_box = model_matrix * box;
+AABB PhysicsSystem::get_world_aabb(AABB aabb, const mat3& model_matrix) {
+    mat4x3 box = {vec3(aabb.top_left, 1.f), vec3(aabb.top_right, 1.f), vec3(aabb.bottom_left, 1.f),
+                  vec3(aabb.bottom_right, 1.f)};
+    mat4x3 transformed_box = model_matrix * box;
     aabb.top_left = vec2(transformed_box[0]);
     aabb.top_right = vec2(transformed_box[1]);
     aabb.bottom_left = vec2(transformed_box[2]);
@@ -31,10 +32,10 @@ AABB PhysicsSystem::get_world_aabb(AABB aabb, const mat4& model_matrix) {
     return aabb;
 }
 
-TriangleMesh PhysicsSystem::get_world_mesh(TriangleMesh tm, const mat4& model_matrix) {
+TriangleMesh PhysicsSystem::get_world_mesh(TriangleMesh tm, const mat3& model_matrix) {
     for (Triangle& t : tm.trigs) {
         for (vec2& mp : t.points) {
-            mp = vec2(model_matrix * vec4(mp, 0.f, 1.f));
+            mp = vec2(model_matrix * vec3(mp, 1.f));
         }
     }
     return tm;
@@ -144,7 +145,7 @@ bool PhysicsSystem::collides(const AABB& a, const AABB& b) {
 }
 
 bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, CollisionType col_type) {
-    const mat4& model_matrix = to_model_matrix(transform);
+    const mat3& model_matrix = to_optimized_model_matrix(transform);
 
     Collider& e_col = registry.colliders.get(entity);
     AABB aabb = get_world_aabb(e_col.box, model_matrix);
@@ -160,7 +161,7 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
         }
 
         const Transform& trans_other = registry.transforms.get(other);
-        const mat4& model_matrix_other = to_model_matrix(trans_other);
+        const mat3& model_matrix_other = to_optimized_model_matrix(trans_other);
         const AABB other_aabb = PhysicsSystem::get_world_aabb(o_col.box, model_matrix_other);
         if (PhysicsSystem::collides(aabb, other_aabb)) {
             TriangleMesh e_tm = (e_col.mesh_bounds.find(col_type) != e_col.mesh_bounds.end())
