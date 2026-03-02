@@ -91,6 +91,7 @@ struct FleeFromPlayer : BTNode {
         // set fleeing state and target position opposite of player, then apply movement immediately
         const vec2 away = AIHelpers::safe_normalize(ctx.transform.position - ctx.player_pos);
         AIHelpers::set_fleeing(ctx, away * FLEE_DISTANCE);
+        AIHelpers::apply_movement(ctx, ctx.creature.wander_cooldown);
         return BTStatus::SUCCESS;
     }
 };
@@ -100,6 +101,7 @@ struct ChasePlayer : BTNode {
         // set chasing state and target position towards player, then apply movement immediately
         ctx.creature.target_position = Map::get_instance()->get_closest_valid_position(ctx.player_pos);
         AIHelpers::set_chasing(ctx);
+        AIHelpers::apply_movement(ctx, ctx.creature.wander_cooldown);
         return BTStatus::SUCCESS;
     }
 };
