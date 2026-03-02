@@ -36,6 +36,10 @@ scattered across the islands: the snow island, the jungle island, and the desert
 | E   | Interact                  | 
 | Q   | Open/Close Inventory menu | 
 | C   | Open/Close Crafting menu  |
+| F   | FPS counter               |
+| 1   | hotbar item 1             |
+| 2   | hotbar item 2             |
+| 3   | hotbar item 3             |
 
 | Mouse      | Control |  
 |------------|---------|  
@@ -404,4 +408,77 @@ The player can open the Inventory Menu window by pressing the key Q, and check t
 ![Time System Midnight](/assets/screenshots/ScreenshotM1Time2.png)
 
 The player can be situated at dawn or midnight, for example.
+
+
+
+## Milestone 2
+
+### Milestone Engagement Criteria
+
+
+
+### Milestone Required Elements
+
+#### Game AI
+
+#### Sprite Sheets
+
+#### Additional Assets
+
+#### Mesh-Based Collisions
+
+#### FPS counter
+
+#### Tutorial
+
+
+
+### Milestone Creative Features
+
+[1] Simple rendering effects
+
+- Outline effect on interactable items
+- Team member involved: Yik Fung Cheung
+
+[23] Audio Feedback
+
+- Add audio feedback for at least three interactions in the game: background music, item pick up sound, completing puzzle sound.
+- Team member involved: Peyton Belchetz
+
+
+### Milestone Screenshots
+
+##### In-Game
+
+![In-game Grassland](/assets/screenshots/ScreenshotM1.png)
+
+![In-game Beach](/assets/screenshots/ScreenshotM1Seashells.png)
+
+The player moves around with WASD keys, collecting resources with the E key including twigs, pebbles, scattered around
+the map.
+
+##### Crafting Menu
+
+![Crafting Menu](/assets/screenshots/ScreenshotM1Craft.png)
+
+The player can open the Crafting Menu window by pressing the key C, and click the "Craft" button under the to-be-crafted
+item if there is enough resources collected.
+
+##### Inventory Menu
+
+![Inventory Menu](/assets/screenshots/ScreenshotM1Inventory.png)
+
+The player can open the Inventory Menu window by pressing the key Q, and check the number of items they have.
+
+##### Time System
+
+![Time System Dawn](/assets/screenshots/ScreenshotM1Time1.png)
+
+![Time System Midnight](/assets/screenshots/ScreenshotM1Time2.png)
+
+The player can be situated at dawn or midnight, for example.
+
+
+
+
 
