@@ -200,17 +200,17 @@ void DemoSystem::step(float /*dt*/) {
 
     // The player has just picked up their first item, prompt them to open their inventory
     if (!inventory_opened && g_player.inventory().used_stacks > 0) {
-        add_player_key_hint(inventory_entity, vec2(6.0, 0.5), 4, 0);
+        add_player_key_hint(inventory_entity, vec2(8.0, 4.0), 4, 0);
     }
 
     // The player is able to craft, prompt them to open the crafting menu
     if (!crafting_opened && g_player.available_recipe.size() > 0) {
-        add_player_key_hint(crafting_entity, vec2(-6.0, 0.5), 2, 2);
+        add_player_key_hint(crafting_entity, vec2(-8.0, 4.0), 2, 2);
     }
 
     // The player has picked up the map, prompt them to open it
     if (!map_opened && g_player.has_items(MAP)) {
-        add_player_key_hint(map_entity, vec2(0, 10), 3, 4);
+        add_player_key_hint(map_entity, vec2(0, 14), 3, 4);
     }
 }
 
