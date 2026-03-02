@@ -40,7 +40,6 @@ void CraftingWindow::draw(bool& draw) {
 void CraftingWindow::draw_recipes() {
     ImGui::TextUnformatted("Crafting Recipes");
     ImGui::Separator();
-    int id = 0;
 
     bool any_craftable = false;
     for (const Recipe& recipe : recipes) {
@@ -136,7 +135,7 @@ void CraftingWindow::draw_locked_recipes() {
     for (const auto& [recipe, draw] : locked_recipe) {
         if (draw) {
             ImGui::SetNextWindowSize(ImVec2(0.0, 0.0));
-            ImGui::Begin(recipe.name.data(), &locked_recipe[recipe]);
+            ImGui::Begin(recipe.name.data() + '\0', &locked_recipe[recipe]);
             draw_recipe(recipe, id++);
             ImGui::End();
         }
@@ -151,8 +150,8 @@ void CraftingWindow::draw_button(const Recipe& recipe, bool can_craft, bool alre
     if (!can_craft || already_has) {
         ImGui::BeginDisabled();
     }
-    bool craft_item =
-        ImGui::ImageButton(item.clean_name.data(), static_cast<ImTextureID>(texture.get_id()), ImVec2(32, 32),
+    const bool craft_item =
+        ImGui::ImageButton(item.clean_name.data() + '\0', static_cast<ImTextureID>(texture.get_id()), ImVec2(32, 32),
                            ImVec2(ui_coords.x, ui_coords.y), ImVec2(ui_coords.z, ui_coords.w));
     bool stickynote = false;
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {

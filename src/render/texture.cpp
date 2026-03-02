@@ -106,9 +106,9 @@ ivec2 Texture::get_img_size() const {
 }
 
 vec4 Texture::ui_texcoords() const {
-    const vec2 normalized_size = ((vec2)tex_size) / ((vec2)image_size);
-    const vec2 normalized_pos = ((vec2)position) / ((vec2)image_size);
+    const vec2 normalized_size = vec2(tex_size) / vec2(image_size);
+    const vec2 normalized_pos = vec2(position) / vec2(image_size);
     const vec2 uv1 = vec2(normalized_pos.x, normalized_pos.y + normalized_size.y);
     const vec2 uv2 = vec2(normalized_pos.x + normalized_size.x, normalized_pos.y);
-    return vec4(uv1.x, uv1.y, uv2.x, uv2.y);
+    return {uv1.x, uv1.y, uv2.x, uv2.y};
 }
