@@ -16,7 +16,7 @@ using glm::vec3;
 using glm::vec4;
 
 enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING };
-enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK };
+enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK, HURT };
 enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, MAX_CREATURES };
 enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE };
 
@@ -35,7 +35,7 @@ enum ItemType {
     BEEF,
     LEATHER,
     FEATHERS,
-    CHICKEN,
+    POULTRY,
     BOSTON_CREAM_DOUGHNUT,
     PELT,
     SLIME_BALL,
@@ -52,13 +52,6 @@ struct Tile {
     bool is_walkable;
     vec3 color;
 };
-
-
-enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING };
-
-enum class AnimationState { IDLE, WALK, EAT, ATTACK, HURT };
-
-enum class CreatureType;
 
 // NPCs like bunnies, Yeti, wolves
 struct Creature {

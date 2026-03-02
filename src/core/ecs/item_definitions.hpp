@@ -6,34 +6,7 @@
 
 #include "components.hpp"
 
-
-enum ItemType {
-    TWIG,
-    PEBBLE,
-    LOG,
-    SEASHELL,
-    WOODEN_AXE,
-    SHELL_SWORD,
-    BONE_SWORD,
-    SLEEPING_BAG,
-    RABBIT_FOOT,
-    RABBIT_MEAT,
-    WINGS,
-    BEEF,
-    LEATHER,
-    FEATHERS,
-    POULTRY,
-    BOSTON_CREAM_DOUGHNUT,
-    PELT,
-    SLIME_BALL,
-    BONES,
-    BLUE_MOON_WEED_FLOWER,
-    MAP,
-    MAX_ITEMS
-};
-
 constexpr size_t MAX_STACK = 64;
-
 
 // The item required and the quantity required
 typedef std::pair<ItemType, int> CraftingEntry;
