@@ -501,9 +501,9 @@ void RenderSystem::render_collision_debug() {
     bind_uniform(program, "tileSize", vec2(static_cast<float>(tw), static_cast<float>(th)));
     bind_uniform(program, "debugColor", vec4(1.f, 0.f, 0.f, 0.35f));
 
-    for (const auto& tc : tiles) {
-        const float world_x = static_cast<float>(tc.x * tw) + tw * 0.5f;
-        const float world_y = map_h - (static_cast<float>(tc.y * th) + th * 0.5f);
+    for (const auto& tile : tiles) {
+        const float world_x = static_cast<float>(tile.x * tw) + static_cast<float>(tw * 0.5f);
+        const float world_y = map_h - (static_cast<float>(tile.y * th) + static_cast<float>(th * 0.5f));
         bind_uniform(program, "tileOffset", vec2(world_x, world_y));
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
     }

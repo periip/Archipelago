@@ -71,7 +71,7 @@ void TiledMap::init_tile_storage() {
             continue;
         }
 
-        std::string layer_name(layer->name.ptr);
+        const std::string layer_name(layer->name.ptr);
         tile_storage[layer_name] = std::vector<vec2>();
         for (int y = 0; y < map->height; y++) {
             for (int x = 0; x < map->width; x++) {
@@ -79,7 +79,7 @@ void TiledMap::init_tile_storage() {
                 if (tile_id != 0 && !is_tile_collidable_at(ivec2(x, y))) {
                     const int world_x = x * map->tilewidth + map->tilewidth / 2;
                     const int world_y = (map_height - y - 1) * map->tileheight + map->tileheight / 2;
-                    tile_storage[layer_name].push_back(vec2(world_x, world_y));
+                    tile_storage[layer_name].emplace_back(vec2(world_x, world_y));
                 }
             }
         }
@@ -96,14 +96,14 @@ void TiledMap::init_layer_data() {
             continue;
         }
 
-        layer_data.emplace_back(layer->data, layer->data + map->width * map->height);
+        layer_data.emplace_back(layer->data, layer->data + static_cast<ptrdiff_t>(map->width * map->height));
         layer = layer->next;
     }
 }
 
 void TiledMap::init_collidable_set() {
-    for (cute_tiled_tileset_t* ts = map->tilesets; ts; ts = ts->next) {
-        cute_tiled_tile_descriptor_t* tile = ts->tiles;
+    for (const cute_tiled_tileset_t* ts = map->tilesets; ts; ts = ts->next) {
+        const cute_tiled_tile_descriptor_t* tile = ts->tiles;
         while (tile) {
             for (int p = 0; p < tile->property_count; p++) {
                 const cute_tiled_property_t& prop = tile->properties[p];
@@ -126,7 +126,7 @@ void TiledMap::init_map() {
         return;
     }
 
-    cute_tiled_tileset_t* ts = map->tilesets;
+    const cute_tiled_tileset_t* ts = map->tilesets;
     while (ts) {
         const std::string image_path(ts->image.ptr);
         Image image(assets_path() + image_path, false);
@@ -150,7 +150,7 @@ bool TiledMap::is_tile_collidable_at(ivec2 tile_coords) const {
     }
 
     const int idx = tile_coords.y * map_width + tile_coords.x;
-    for (int i = (int)layer_data.size() - 1; i >= 0; i--) {
+    for (int i = static_cast<int>(layer_data.size()) - 1; i >= 0; i--) {
         const int gid = layer_data[i][idx] & 0x1FFFFFFF;  // strip tile orientation flags
         if (gid != 0) {
             return collidable_gids.count(gid) > 0;
@@ -167,7 +167,7 @@ bool TiledMap::in_bounds(const vec2& position) {
 
 bool TiledMap::is_collidable_at(vec2 position) {
     // Flip Y: world has (0,0) at bottom-left, Tiled has (0,0) at top-left
-    const float map_height_pixels = static_cast<float>(map_height * map->tileheight);
+    const auto map_height_pixels = static_cast<float>(map_height * map->tileheight);
     const ivec2 tile_coords(
         static_cast<int>(glm::floor(position.x / static_cast<float>(map->tilewidth))),
         static_cast<int>(glm::floor((map_height_pixels - position.y) / static_cast<float>(map->tileheight))));
@@ -201,8 +201,9 @@ vec2 TiledMap::get_random_valid_position() {
 
         if (!is_tile_collidable_at(tile_coords)) {
             // Convert tile coords back
-            return {static_cast<float>(tile_coords.x * map->tilewidth) + map->tilewidth * 0.5f,
-                    world_h - (static_cast<float>(tile_coords.y * map->tileheight) + map->tileheight * 0.5f)};
+            return {static_cast<float>(tile_coords.x * map->tilewidth) + static_cast<float>(map->tilewidth * 0.5f),
+                    world_h - (static_cast<float>(tile_coords.y * map->tileheight) +
+                               static_cast<float>(map->tileheight * 0.5f))};
         }
     }
 
@@ -214,7 +215,7 @@ std::vector<ivec2> TiledMap::get_collidable_tile_coords() const {
     for (int y = 0; y < map_height; y++) {
         for (int x = 0; x < map_width; x++) {
             if (is_tile_collidable_at({x, y})) {
-                result.push_back({x, y});
+                result.push_back(ivec2(x, y));
             }
         }
     }
@@ -229,13 +230,13 @@ void TiledMap::load_object_layers() {
             layer = layer->next;
             continue;
         }
-        cute_tiled_object_t* obj = layer->objects;
+        const cute_tiled_object_t* obj = layer->objects;
         while (obj) {
-            std::string name(obj->name.ptr);
+            const std::string name(obj->name.ptr);
             if (name == "StartingPoint") {
                 // Tiled Y is flipped compared to world space
-                const float map_height_pixels = static_cast<float>(map->height * map->tileheight);
-                const float x = static_cast<float>(obj->x);
+                const auto map_height_pixels = static_cast<float>(map->height * map->tileheight);
+                const auto x = static_cast<float>(obj->x);
                 const float y = map_height_pixels - static_cast<float>(obj->y);
                 g_player.set_world_spawn(x, y);
                 logger.info("StartingPoint found at (%f, %f)", x, y);
