@@ -146,14 +146,6 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
     Collider& e_col = registry.colliders.get(entity);
     AABB aabb = get_world_aabb(e_col.box, model_matrix);
 
-    TriangleMesh e_tm =
-        (e_col.mesh_bounds.find(col_type) != e_col.mesh_bounds.end()) ? e_col.mesh_bounds[col_type] : TriangleMesh{};
-    const bool e_has_tm = (e_tm.trigs.size() > 0);
-
-    if (e_has_tm) {
-        e_tm = get_world_mesh(e_tm, model_matrix);
-    }
-
     bool did_collide = false;
     registry.colliders.for_each([&](const Entity& other, Collider& o_col) {
         if (other.id() == entity.id()) {
@@ -167,15 +159,25 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
         const Transform& trans_other = registry.transforms.get(other);
         const mat4& model_matrix_other = to_model_matrix(trans_other);
         const AABB other_aabb = PhysicsSystem::get_world_aabb(o_col.box, model_matrix_other);
-        TriangleMesh o_tm = (o_col.mesh_bounds.find(col_type) != o_col.mesh_bounds.end()) ? o_col.mesh_bounds[col_type]
-                                                                                          : TriangleMesh{};
-        const bool o_has_tm = o_tm.trigs.size() > 0;
-
-        if (o_has_tm) {
-            o_tm = get_world_mesh(o_tm, model_matrix_other);
-        }
-
         if (PhysicsSystem::collides(aabb, other_aabb)) {
+            TriangleMesh e_tm = (e_col.mesh_bounds.find(col_type) != e_col.mesh_bounds.end())
+                                    ? e_col.mesh_bounds[col_type]
+                                    : TriangleMesh{};
+            const bool e_has_tm = (e_tm.trigs.size() > 0);
+
+            TriangleMesh o_tm = (o_col.mesh_bounds.find(col_type) != o_col.mesh_bounds.end())
+                                    ? o_col.mesh_bounds[col_type]
+                                    : TriangleMesh{};
+            const bool o_has_tm = o_tm.trigs.size() > 0;
+
+            if (o_has_tm) {
+                o_tm = get_world_mesh(o_tm, model_matrix_other);
+            }
+
+            if (e_has_tm) {
+                e_tm = get_world_mesh(e_tm, model_matrix);
+            }
+
             bool collided = false;
             if (e_has_tm && o_has_tm) {
                 collided = check_collisions_trig(e_tm, o_tm);

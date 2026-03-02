@@ -5,6 +5,7 @@
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
+#include "core/player.hpp"
 #include "systems/physics/load_mesh.hpp"
 #include "systems/render_system.hpp"
 
@@ -118,6 +119,12 @@ void PhysicsSystem::step(const float dt) {
         }
 
         auto& transform = registry.transforms.get(entity);
+
+        const auto& p_transform = g_player.transform();
+
+        if (glm::length2(p_transform.position - transform.position) > 100.f * 100.f) {
+            return;
+        }
 
         // TODO(Alex): if anchoring is used in normal objects, we might need to add it to ensure the location of the
         // hitbox is correct
