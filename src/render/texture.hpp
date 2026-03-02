@@ -59,4 +59,7 @@ public:
     void set_margin(const vec4& margin);
     vec4 get_margin() const;
     vec4 ui_texcoords() const;
+
+    // Query a texture with fallback: tries "icons/" prefix first, falls back to unprefixed name
+    static const Texture& get_texture_with_fallback(const std::string& texture_name);
 };

@@ -7,7 +7,7 @@ class MusicMemoryPuzzleSystem final : public BasePuzzleSystem<MusicMemoryPuzzleS
     const float PLAY_SOUND_COOLDOWN = 1000.f;
     const float PLAY_SOUND_INITIAL_DELAY = 1000.f;
     const int MEMORY_LENGTH = 7;
-    const float PUZZLE_RADIUS = 12.f;
+    const float PUZZLE_RADIUS = 50.f;
     const std::vector<vec2> BLOCK_POSITIONS = {vec2(cos(radians(0.f)), sin(radians(0.f))) * PUZZLE_RADIUS,
                                                vec2(cos(radians(60.f)), sin(radians(60.f))) * PUZZLE_RADIUS,
                                                vec2(cos(radians(120.f)), sin(radians(120.f))) * PUZZLE_RADIUS,

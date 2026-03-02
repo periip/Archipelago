@@ -99,7 +99,7 @@ void ProximitySystem::update_nearest(const Entity& nearest_entity, const vec2& n
     auto& nearest_sprite = registry.sprites.get(nearest_entity);
     // Do some matrix operation
     mat4 m(1.f);
-    m = glm::translate(m, vec3(sign(lateral) * vec2(-nearest_sprite.texture.get_width(), 0.f), 0.f));
+    m = glm::translate(m, vec3(sign(lateral) * vec2(-nearest_sprite.texture.get_width() * 0.3f, 0.f), 0.f));
 
     auto& nearest_transform = registry.transforms.get(nearest_entity);
     mat4 rs_inverse(1.f);

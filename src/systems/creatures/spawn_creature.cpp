@@ -1,5 +1,6 @@
 #include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/registry.hpp"
+#include "core/map.hpp"
 #include "core/sound_engine.hpp"
 #include "creatures_system.hpp"
 #include "render/anchors.hpp"
@@ -27,7 +28,7 @@ void CreatureSystem::spawn_system(float elapsed_ms) {
         // Minimalistic health bar
         auto health_bar_entity = Entity();
         registry.transforms.emplace(health_bar_entity, health_bar_entity, entity, vec2(0.f, 0.5f), 0.f,
-                                    vec2(0.25f * 0.25f), transform);
+                                    vec2(0.25f * 0.25f * TILE_SIZE * 2), transform);
         registry.sprites.insert(health_bar_entity,
                                 SpriteHandler::create_sprite("rectangle", LayerType::OBJECTS_HUD, Anchors::BOTTOM));
 

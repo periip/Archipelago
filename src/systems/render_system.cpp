@@ -13,6 +13,7 @@
 #include "core/event.hpp"
 #include "core/glad.hpp"
 #include "core/logger.hpp"
+#include "core/map.hpp"
 #include "core/player.hpp"
 #include "json/common.hpp"
 #include "render/common.hpp"
@@ -71,6 +72,9 @@ void RenderSystem::on_key(const int key, int, const int action, int) {
     switch (key) {
         case GLFW_KEY_F:
             toggle_fps = !toggle_fps;
+            break;
+        case GLFW_KEY_F2:
+            debug_collision = !debug_collision;
             break;
         default:
             break;
@@ -212,7 +216,7 @@ bool RenderSystem::distance_check(const mat4& model_matrix) {
     const vec2 object_position = vec2(model_matrix[3]);
     const float distance_2 = glm::length2(player_position - object_position);
     // Should based on the fov of the player
-    const float max_distance_2 = 128.f * 128.f;
+    const float max_distance_2 = 170.f * 170.f;
     return distance_2 <= max_distance_2;
 }
 
@@ -486,6 +490,9 @@ void RenderSystem::step(float dt) {
     if (toggle_fps) {
         render_performance_metrics();  // Renders the metrics on top left on window
     }
+    if (debug_collision) {
+        render_collision_debug();
+    }
 
     glfwSwapBuffers(window);  // Present the final image to display
 }
@@ -514,53 +521,69 @@ std::string RenderSystem::get_system_name() {
     return "RenderSystem";
 }
 
-GLuint RenderSystem::pre_render_map(const Texture& map) {
-    const int map_width = static_cast<int>(map.get_width()), map_height = static_cast<int>(map.get_height());
-    // Make use of the backup frame buffer for rendering textures to map
-    glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
+GLuint RenderSystem::pre_render_map(int map_width, int map_height) {
+    const auto& instances = Map::get_instance()->get_tile_instances();
 
-    // Bind the frame buffer to our own rendered texture
+    const std::vector<float> quad_verts = {-1.f, -1.f, 1.f, -1.f, 1.f, 1.f, -1.f, 1.f};
+    const std::vector<uint16_t> quad_indices = {0, 1, 2, 0, 2, 3};
+
+    GLuint tile_vbo, tile_ibo;
+    glGenBuffers(1, &tile_vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, tile_vbo);
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(quad_verts.size() * sizeof(float)), quad_verts.data(),
+                 GL_STATIC_DRAW);
+    glGenBuffers(1, &tile_ibo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, tile_ibo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLsizeiptr>(quad_indices.size() * sizeof(uint16_t)),
+                 quad_indices.data(), GL_STATIC_DRAW);
+
+    // Create dedicated FBO for map rendering
+    GLuint map_fbo;
+    glGenFramebuffers(1, &map_fbo);
+    glBindFramebuffer(GL_FRAMEBUFFER, map_fbo);
+
     GLuint world_texture_id;
     glGenTextures(1, &world_texture_id);
     glBindTexture(GL_TEXTURE_2D, world_texture_id);
-    // Set size equal to our map size
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, map_width, map_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    // Bind the texture to the frame buffer to render to our own target
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, world_texture_id, 0);
+
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+        logger.error("Map FBO not complete");
+    }
     gl_has_errors();
 
-    // Render with map shader
-    // Initialize our frame buffer
     glViewport(0, 0, map_width, map_height);
-    glClearColor(1.f, 1.f, 1.f, 1.f);
+    glClearColor(0.f, 0.f, 0.f, 0.f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glDisable(GL_DEPTH_TEST);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    // Reuse the screen vertices
-    glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
     auto program = shaders.at("map");
     glUseProgram(program);
+    glBindBuffer(GL_ARRAY_BUFFER, tile_vbo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, tile_ibo);
+    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), 0);
 
-    // Bind vertices
-    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), 0);
+    bind_uniform(program, "mapSize", vec2(map_width, map_height));
 
-    // Bind uniforms
-    bind_uniform(program, "grassTileColor", tile_list[static_cast<int>(TileType::GRASS)].color / 255.f);
-    bind_texture(program, "mapTexture", map.get_id(), 0);
-    bind_texture(program, "grassTexture", query_texture("grass_block_top").get_id(), 1);
+    for (const auto& tile : instances) {
+        bind_texture(program, "mapTexture", tile.texture_id, 0);
+        bind_uniform(program, "tileOffset", vec2(tile.dst_pos.x, tile.dst_pos.y));
+        bind_uniform(program, "tileSize", vec2(tile.size.x, tile.size.y));
+        bind_uniform(program, "srcOffset", vec2(tile.src_pos.x, tile.src_pos.y));
+        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
+    }
 
-    // Render textured map
-    glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
+    // Restore default framebuffer and clean up
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glDeleteFramebuffers(1, &map_fbo);
+    glDeleteBuffers(1, &tile_vbo);
+    glDeleteBuffers(1, &tile_ibo);
 
-    // Restore the frame buffer texture to the original one
-    glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, frame_buffers.back().second, 0);
-
-    // For now, let's set the "island.png" texture to the new texture
     textures["island"].set_id(world_texture_id);
     return world_texture_id;
 }
@@ -610,6 +633,51 @@ vec2 RenderSystem::get_world_size(vec2 curr_size, float image_aspect_ratio) {
     size.x = curr_size.x == -1.f ? curr_size.y * image_aspect_ratio : curr_size.x;
     size.y = curr_size.y == -1.f ? curr_size.x / image_aspect_ratio : curr_size.y;
     return size;
+}
+
+void RenderSystem::render_collision_debug() {
+    auto* tmap = Map::get_instance();
+    const auto tiles = tmap->get_collidable_tile_coords();
+    const int tw = tmap->get_tile_width();
+    const int th = tmap->get_tile_height();
+    const auto map_h = static_cast<float>(tmap->get_map_height_px());
+
+    auto view = g_player.get_view_matrix();
+    auto proj = g_player.get_projection_matrix(aspect_ratio);
+
+    static const float verts[] = {-1.f, -1.f, 1.f, -1.f, 1.f, 1.f, -1.f, 1.f};
+    static const uint16_t idx[] = {0, 1, 2, 0, 2, 3};
+
+    GLuint vbo, ibo;
+    glGenBuffers(1, &vbo);
+    glGenBuffers(1, &ibo);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(verts), verts, GL_STREAM_DRAW);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(idx), idx, GL_STREAM_DRAW);
+
+    auto program = shaders.at("debug_collision");
+    glUseProgram(program);
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_DEPTH_TEST);
+
+    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), 0);
+    bind_uniform(program, "viewMatrix", view);
+    bind_uniform(program, "projectionMatrix", proj);
+    bind_uniform(program, "tileSize", vec2(static_cast<float>(tw), static_cast<float>(th)));
+    bind_uniform(program, "debugColor", vec4(1.f, 0.f, 0.f, 0.35f));
+
+    for (const auto& tile : tiles) {
+        const float world_x = static_cast<float>(tile.x * tw) + static_cast<float>(tw) * 0.5f;
+        const float world_y = map_h - (static_cast<float>(tile.y * th) + static_cast<float>(th) * 0.5f);
+        bind_uniform(program, "tileOffset", vec2(world_x, world_y));
+        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
+    }
+
+    glDeleteBuffers(1, &vbo);
+    glDeleteBuffers(1, &ibo);
 }
 
 vec2 RenderSystem::normalized_to_screen_position(const vec2& normalized_position) const {

@@ -2,6 +2,7 @@
 
 #include "../../ext/imgui/imgui.h"
 #include "core/ecs/registry.hpp"
+#include "render/texture.hpp"
 #include "render_system.hpp"
 
 void NotificationSystem::initialize(int a_priority) {
@@ -81,11 +82,12 @@ void NotificationSystem::draw_notifications() {
         const ImVec4 transparent_color = ImVec4(1, 1, 1, transparency);
 
         // Draw image
-        const Texture& texture = renderer->query_texture("icons/" + to_snake_case(notification.texture_name));
-        auto uv = texture.ui_texcoords();
+        const std::string icon_name = "icons/" + to_snake_case(notification.texture_name);
+        const Texture& final_texture = Texture::get_texture_with_fallback(icon_name);
+        auto uv = final_texture.ui_texcoords();
         reset_cursor_y();
         center_relative_vertical(notification_height, image_height * 0.8f);
-        ImGui::Image(texture.get_id(), ImVec2(image_width * 0.8f, image_height * 0.8f), ImVec2(uv.x, uv.y),
+        ImGui::Image(final_texture.get_id(), ImVec2(image_width * 0.8f, image_height * 0.8f), ImVec2(uv.x, uv.y),
                      ImVec2(uv.z, uv.w), transparent_color, ImVec4(0, 0, 0, 0));
         ImGui::SameLine();
 

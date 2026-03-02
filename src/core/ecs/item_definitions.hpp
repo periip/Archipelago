@@ -93,6 +93,16 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         MAX_STACK,
     };
 
+    items[APPLE] = ItemDefinition {
+        "Apple",
+        true,
+        false,
+        nullptr,
+        "Cosmic Crisp is my favorite type of apple.",
+        {},
+        MAX_STACK
+    };
+
     // ================ Tools =============== //
 
     items[WOODEN_AXE] = ItemDefinition {

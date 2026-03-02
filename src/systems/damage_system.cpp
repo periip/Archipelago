@@ -106,7 +106,7 @@ void DamageSystem::step(float /*dt*/) {
                         const float distance = Randomizer::get_random_float(1.0f, 2.5f);
                         const vec2 candidate = position + vec2(cos(angle) * distance, sin(angle) * distance);
 
-                        if (Map::get_instance()->is_walkable(vec2(0.1f), candidate)) {
+                        if (!Map::get_instance()->is_collidable(vec2(0.1f), candidate)) {
                             scatter_pos = candidate;
                             break;
                         }
@@ -116,13 +116,13 @@ void DamageSystem::step(float /*dt*/) {
             }
 
             // Play its death sound
-            SoundEngine::get_instance()->play_sound_random_positional("death/" + sound_id, position, 50.f, 0.5f);
+            SoundEngine::get_instance()->play_sound_random_positional("death/" + sound_id, position, 50.f, 0.8f);
             // Mark it for cleanup
             CleanupSystem::to_remove.insert(other);
             logger.info(format("Entity %d has died.", other.id()));
         } else {
             // Play its hurt sound
-            SoundEngine::get_instance()->play_sound_random_positional("hurt/" + sound_id, position, 50.f, 0.3f);
+            SoundEngine::get_instance()->play_sound_random_positional("hurt/" + sound_id, position, 50.f, 0.4f);
             // Apply a short red flash on hurt
             registry.tweens.emplace(other, false, TweenKeyframes::colour_flash(250.f, vec4(1.f, 0.f, 0.f, 1.f)));
         }

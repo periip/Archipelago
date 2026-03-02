@@ -87,6 +87,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
     float one_percent_low;  // avg of slowest 1% of fps
     std::deque<float> frame_times;
 
+    bool debug_collision = false;
+    void render_collision_debug();
+
     // Debug render
     bool debug_render;
 
@@ -162,6 +165,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     void gl_destroy_layer_buffers();
     void apply_pending_resize();
     bool distance_check(const mat4& model_matrix);
+
     /**
      * @brief Render a sprite to screen
      *
@@ -271,6 +275,14 @@ public:
      * @return GLuint The returned textured map ID
      */
     GLuint pre_render_map(const Texture& map);
+
+    /**
+     * @brief Attach texture according to the pixel color of the map
+     *
+     * @param map
+     * @return GLuint The returned textured map ID
+     */
+    GLuint pre_render_map(int map_width, int map_height);
 
     /**
      * @brief Check if OpenGL returns some errors after OpenGL operations.

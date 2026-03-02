@@ -36,11 +36,13 @@ int main() {
     /* Must run after PhysicsSystem */
     DamageSystem::get_instance()->initialize(-1);
     /* ================= */
+    Map::get_instance()->initialize();
+
     TweenSystem::get_instance()->initialize();
     PlayerControlSystem::get_instance()->initialize(0);
     FootstepSystem::get_instance()->initialize(0);
     ProximitySystem::get_instance()->initialize(0);
-    Map::get_instance()->initialize();
+
     TimeSystem::get_instance()->initialize(0);
     NotificationSystem::get_instance()->initialize(0);
     MainPuzzleSystem::get_instance()->initialize(-2);

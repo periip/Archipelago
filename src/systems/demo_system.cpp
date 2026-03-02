@@ -107,8 +107,8 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
 
 void DemoSystem::tutorial() {
     constexpr vec2 scale{1.5f};
-    constexpr float offset = 6.f;
-    constexpr vec2 s_pos{GlobalPlayer::WORLD_SPAWN.x - offset * 2, GlobalPlayer::WORLD_SPAWN.y + offset / 2};
+    const float offset = 7.f + TILE_SIZE;
+    const vec2 s_pos{g_player.get_world_spawn().x + offset * 2, g_player.get_world_spawn().y + offset / 2};
 
     registry.transforms.emplace(w_entity, vec2(s_pos.x, s_pos.y + offset), 0.f, scale);
     auto w_sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::GROUND_OBJECTS);
@@ -132,24 +132,27 @@ void DemoSystem::tutorial() {
 }
 
 void DemoSystem::spawn() {
-    const auto& grass_tiles = Map::get_instance()->get_all_tiles(TileType::GRASS);
+    auto grass_tiles = Map::get_instance()->get_valid_tiles("Grass Ground");
+    if (grass_tiles.empty()) {
+        return;
+    }
 
     // Spawn 100 twigs
     for (int i = 0; i < 100; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
-        create_ground_item(TWIG, loc, "twig", 2);
+        create_ground_item(TWIG, loc, "twig", 2, TWIG_SCALE);
     }
 
     // Spawn 100 pebbles
     for (int i = 0; i < 100; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
-        create_ground_item(PEBBLE, loc, "pebble", 2);
+        create_ground_item(PEBBLE, loc, "pebble", 2, PEBBLE_SCALE);
     }
 
     // Spawn 50 trees
     for (int i = 0; i < 50; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
-        create_resource_node(LOG, loc, 2.5, 2, 4, 5, "pixel_16_woods/round_tree", "arch_round_tree",
+        create_resource_node(LOG, loc, TREE_SCALE, 2, 4, 5, "pixel_16_woods/round_tree", "arch_round_tree",
                              TweenKeyframes::rotate_and_fade());
     }
 
@@ -157,21 +160,21 @@ void DemoSystem::spawn() {
     for (int i = 0; i < 50; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
         const auto tree = Entity();
-        registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(1.f));
+        registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(BUSH_SCALE));
         registry.sprites.insert(tree, SpriteHandler::create_sprite("pixel_16_woods/bush", LayerType::OBJECTS));
     }
 
     // Spawn 25 seashells
-    const auto& sand_tiles = Map::get_instance()->get_all_tiles(TileType::SAND);
+    auto& sand_tiles = Map::get_instance()->get_all_tiles("Dirt Ground");
     for (int i = 0; i < 25; i++) {
         auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
-        create_ground_item(SEASHELL, loc, "seashell", 1);
+        create_ground_item(SEASHELL, loc, "seashell", 1, SEASHELL_SCALE);
     }
     // Spawn the map
     const auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
-    create_ground_item(MAP, loc, "map", 1);
+    create_ground_item(MAP, loc, "map", 1, MAP_SCALE);
 
-    MusicMemoryPuzzleSystem::get_instance()->create_puzzle(vec2(324.f));
+    MusicMemoryPuzzleSystem::get_instance()->create_puzzle(vec2(1360.f, 1500.f));
 }
 
 void DemoSystem::add_player_key_hint(const Entity& entity, const vec2 pos, const int channel, const int frame) {
@@ -197,17 +200,17 @@ void DemoSystem::step(float /*dt*/) {
 
     // The player has just picked up their first item, prompt them to open their inventory
     if (!inventory_opened && g_player.inventory().used_stacks > 0) {
-        add_player_key_hint(inventory_entity, vec2(2.0, 1.f), 4, 0);
+        add_player_key_hint(inventory_entity, vec2(8.0, 4.0), 4, 0);
     }
 
     // The player is able to craft, prompt them to open the crafting menu
     if (!crafting_opened && g_player.available_recipe.size() > 0) {
-        add_player_key_hint(crafting_entity, vec2(-2.0, 1.f), 2, 2);
+        add_player_key_hint(crafting_entity, vec2(-8.0, 4.0), 2, 2);
     }
 
     // The player has picked up the map, prompt them to open it
     if (!map_opened && g_player.has_items(MAP)) {
-        add_player_key_hint(map_entity, vec2(0.f, 3.5f), 3, 4);
+        add_player_key_hint(map_entity, vec2(0, 14), 3, 4);
     }
 }
 
