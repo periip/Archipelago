@@ -110,7 +110,7 @@ void set_fleeing(const AIContext& ctx, const vec2 direction) {
 // If the vector is very small, return a default direction to avoid instability in movement logic
 vec2 safe_normalize(vec2 v) {
     if (glm::length2(v) < MIN_DIR_LEN_SQ) {
-        return vec2(1.0f, 0.0f);
+        return {1.0f, 0.0f};
     }
     return glm::normalize(v);
 }

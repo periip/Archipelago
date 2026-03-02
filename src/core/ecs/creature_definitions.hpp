@@ -143,9 +143,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
             {AnimationState::HURT, creature_texture_path(CreatureBehavior::HOSTILE, "lightblue_slime/hurt")},
         }};
 
-  
-
-    c[CreatureType::SKELETON] = CreatureDefinition {
+    c[CreatureType::SKELETON] = CreatureDefinition{
         "Skeleton",
         CreatureBehavior::HOSTILE,
         5,

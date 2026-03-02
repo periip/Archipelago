@@ -36,7 +36,7 @@ void CreatureSystem::attack_player_system(float elapsed_ms) {
             return;
         }
 
-        Deadly& deadly = registry.deadlys.get(creature);
+        const Deadly& deadly = registry.deadlys.get(creature);
         Health& player_health = registry.healths.get(player_entity);
         player_health.hp = std::max(0, player_health.hp - deadly.damage);
         c.attack_cooldown = ATTACK_COOLDOWN;

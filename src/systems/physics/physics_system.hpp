@@ -63,8 +63,8 @@ public:
      * @return the absolute world position of the aabb relative to the entities
      * position
      */
-    static AABB get_world_aabb(AABB aabb, const mat4& model_matrix);
-    static TriangleMesh get_world_mesh(TriangleMesh tm, const mat4& model_matrix);
+    static AABB get_world_aabb(AABB aabb, const mat3& model_matrix);
+    static TriangleMesh get_world_mesh(TriangleMesh tm, const mat3& model_matrix);
 
     void init_coll_meshes();
 

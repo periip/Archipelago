@@ -308,7 +308,6 @@ struct Animate {
     Animate(float a_interval, bool a_loop) : loop(a_loop), timer(a_interval), interval(a_interval) {}
 };
 
-
 struct Footstep {
     std::string sound_group_id;
     float frequency_ms;
@@ -323,7 +322,6 @@ struct Footstep {
 };
 
 enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
-
 
 struct AIContext {
     Entity entity;
@@ -378,3 +376,5 @@ struct MusicMemoryBlock {
 
     MusicMemoryBlock(int a_id = 0) : id(a_id) {}
 };
+
+using ModelMatrix = glm::mat3;

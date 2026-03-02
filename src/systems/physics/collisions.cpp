@@ -1,18 +1,21 @@
 #include <algorithm>
 #include <cfloat>
-#include <set>
 #include <vector>
 
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
+#include "glm/fwd.hpp"
 #include "physics_system.hpp"
 #include "render/utilities.hpp"
 
-AABB PhysicsSystem::get_world_aabb(AABB aabb, const mat4& model_matrix) {
-    aabb.top_left = vec2(model_matrix * vec4(aabb.top_left, 0.f, 1.f));
-    aabb.top_right = vec2(model_matrix * vec4(aabb.top_right, 0.f, 1.f));
-    aabb.bottom_left = vec2(model_matrix * vec4(aabb.bottom_left, 0.f, 1.f));
-    aabb.bottom_right = vec2(model_matrix * vec4(aabb.bottom_right, 0.f, 1.f));
+AABB PhysicsSystem::get_world_aabb(AABB aabb, const mat3& model_matrix) {
+    const mat4x3 box = {vec3(aabb.top_left, 1.f), vec3(aabb.top_right, 1.f), vec3(aabb.bottom_left, 1.f),
+                        vec3(aabb.bottom_right, 1.f)};
+    mat4x3 transformed_box = model_matrix * box;
+    aabb.top_left = vec2(transformed_box[0]);
+    aabb.top_right = vec2(transformed_box[1]);
+    aabb.bottom_left = vec2(transformed_box[2]);
+    aabb.bottom_right = vec2(transformed_box[3]);
 
     // We need to reorder the points so that top_left is actually the top left point, etc. This is because the AABB may
     // be rotated and the points may not be in the correct order.
@@ -28,10 +31,10 @@ AABB PhysicsSystem::get_world_aabb(AABB aabb, const mat4& model_matrix) {
     return aabb;
 }
 
-TriangleMesh PhysicsSystem::get_world_mesh(TriangleMesh tm, const mat4& model_matrix) {
+TriangleMesh PhysicsSystem::get_world_mesh(TriangleMesh tm, const mat3& model_matrix) {
     for (Triangle& t : tm.trigs) {
         for (vec2& mp : t.points) {
-            mp = vec2(model_matrix * vec4(mp, 0.f, 1.f));
+            mp = vec2(model_matrix * vec3(mp, 1.f));
         }
     }
     return tm;
@@ -97,7 +100,7 @@ bool PhysicsSystem::separate_axis_theorem_check(const std::vector<vec2>& points_
 }
 
 bool PhysicsSystem::check_collisions_trig(TriangleMesh& t, AABB& b) {
-    const std::vector<vec2> points_b = {b.top_left, b.top_right, b.bottom_right, b.bottom_left};
+    const std::vector<vec2> points_b = {b.top_left, b.top_right, b.bottom_left, b.bottom_right};
 
     for (Triangle& trig : t.trigs) {
         const std::vector<vec2> points_a = {trig.points.at(0), trig.points.at(1), trig.points.at(2)};
@@ -141,18 +144,10 @@ bool PhysicsSystem::collides(const AABB& a, const AABB& b) {
 }
 
 bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, CollisionType col_type) {
-    const mat4& model_matrix = to_model_matrix(transform);
+    const mat3& model_matrix = to_optimized_model_matrix(transform);
 
     Collider& e_col = registry.colliders.get(entity);
     AABB aabb = get_world_aabb(e_col.box, model_matrix);
-
-    TriangleMesh e_tm =
-        (e_col.mesh_bounds.find(col_type) != e_col.mesh_bounds.end()) ? e_col.mesh_bounds[col_type] : TriangleMesh{};
-    const bool e_has_tm = (e_tm.trigs.size() > 0);
-
-    if (e_has_tm) {
-        e_tm = get_world_mesh(e_tm, model_matrix);
-    }
 
     bool did_collide = false;
     registry.colliders.for_each([&](const Entity& other, Collider& o_col) {
@@ -164,18 +159,32 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
             return;
         }
 
-        const Transform& trans_other = registry.transforms.get(other);
-        const mat4& model_matrix_other = to_model_matrix(trans_other);
+        // const mat3& model_matrix_other = registry.model_matrices.get(other);
+        const mat3& model_matrix_other = to_optimized_model_matrix(registry.transforms.get(other));
+        // logger.debug("%f %f %f %f", o_col.box.top_left.x, o_col.box.top_left.y, o_col.box.bottom_right.x,
+        //              o_col.box.bottom_right.y);
         const AABB other_aabb = PhysicsSystem::get_world_aabb(o_col.box, model_matrix_other);
-        TriangleMesh o_tm = (o_col.mesh_bounds.find(col_type) != o_col.mesh_bounds.end()) ? o_col.mesh_bounds[col_type]
-                                                                                          : TriangleMesh{};
-        const bool o_has_tm = o_tm.trigs.size() > 0;
-
-        if (o_has_tm) {
-            o_tm = get_world_mesh(o_tm, model_matrix_other);
-        }
-
         if (PhysicsSystem::collides(aabb, other_aabb)) {
+            // logger.debug("%f %f %f %f", other_aabb.top_left.x, other_aabb.top_left.y, other_aabb.bottom_right.x,
+            //              other_aabb.bottom_right.y);
+            TriangleMesh e_tm = (e_col.mesh_bounds.find(col_type) != e_col.mesh_bounds.end())
+                                    ? e_col.mesh_bounds[col_type]
+                                    : TriangleMesh{};
+            const bool e_has_tm = (e_tm.trigs.size() > 0);
+
+            TriangleMesh o_tm = (o_col.mesh_bounds.find(col_type) != o_col.mesh_bounds.end())
+                                    ? o_col.mesh_bounds[col_type]
+                                    : TriangleMesh{};
+            const bool o_has_tm = o_tm.trigs.size() > 0;
+
+            if (o_has_tm) {
+                o_tm = get_world_mesh(o_tm, model_matrix_other);
+            }
+
+            if (e_has_tm) {
+                e_tm = get_world_mesh(e_tm, model_matrix);
+            }
+
             bool collided = false;
             if (e_has_tm && o_has_tm) {
                 collided = check_collisions_trig(e_tm, o_tm);

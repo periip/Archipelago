@@ -12,21 +12,52 @@ namespace {
 Logger logger("ModelMatrix", LoggerCategory::Render);
 }
 
-// Used by shaders to transform vertices
-glm::mat4 to_model_matrix(const Transform& transform, int debug) {
-    glm::mat4 model(1.f);
-    // The reason of using reference optional is to provide the possibility of having a transform without a sprite
+void to_model_matrix(mat4& model, const Transform& transform, int debug) {
+    if (transform.parent) {
+        to_model_matrix(model, registry.transforms.get(transform.parent), sign(debug) * (debug + 1));
+    }
+
     model = glm::translate(model, glm::vec3(transform.position, 0.f));
-    model = glm::rotate(model, glm::radians(transform.rotation), glm::vec3(0.f, 0.f, 1.f));
+    if (abs(transform.rotation) > 1e-4f) {
+        model = glm::rotate(model, glm::radians(transform.rotation), glm::vec3(0.f, 0.f, 1.f));
+    }
     model = glm::scale(model, glm::vec3(transform.scale, 1.f));
 
     if (debug) {
         logger.debug("Model matrix at level %d: %s", debug, std::string(to_transform(model)));
     }
+}
 
-    return !transform.parent
-               ? model
-               : to_model_matrix(registry.transforms.get(transform.parent), sign(debug) * (debug + 1)) * model;
+// Used by shaders to transform vertices
+glm::mat4 to_model_matrix(const Transform& transform, int debug) {
+    mat4 model(1.f);
+    to_model_matrix(model, transform, debug);
+    return model;
+}
+
+void to_optimized_model_matrix(mat3& model, const Transform& transform, int debug) {
+    if (transform.parent) {
+        to_optimized_model_matrix(model, registry.transforms.get(transform.parent), sign(debug) * (debug + 1));
+    }
+
+    model[2][0] += transform.position.x;
+    model[2][1] += transform.position.y;
+    if (abs(transform.rotation) > 1e-4f) {
+        model = model * mat3({cos(glm::radians(transform.rotation)), sin(glm::radians(transform.rotation)), 0.f},
+                             {-sin(glm::radians(transform.rotation)), cos(glm::radians(transform.rotation)), 0.f},
+                             {0.f, 0.f, 1.f});
+    }
+    model = model * mat3({transform.scale.x, 0.f, 0.f}, {0.f, transform.scale.y, 0.f}, {0.f, 0.f, 1.f});
+
+    if (debug) {
+        logger.debug("Model matrix at level %d: %s", debug, std::string(to_transform(model)));
+    }
+}
+
+glm::mat3 to_optimized_model_matrix(const Transform& transform, int debug) {
+    mat3 model(1.f);
+    to_optimized_model_matrix(model, transform, debug);
+    return model;
 }
 
 Transform to_transform(const glm::mat4& model) {
