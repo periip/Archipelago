@@ -1,16 +1,12 @@
 #pragma once
 
 #include <array>
-#include <string_view>
 #include <vector>
 
 #include "item_definitions.hpp"
 #include "systems/creatures/behaviour_tree_ai.hpp"
 #include "systems/creatures/creature_ai.hpp"
 #include "systems/creatures/creature_constants.hpp"
-
-enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, SLIME, SKELETON, MIMIC, MAX_CREATURES };
-enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE };
 
 struct DropEntry {
     ItemType item;
@@ -134,6 +130,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         2,
         3,
         2,
+
         5.0f,
         1.0f,
         0.5f,
@@ -146,7 +143,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
             {AnimationState::HURT, creature_texture_path(CreatureBehavior::HOSTILE, "lightblue_slime/hurt")},
         }};
 
-    c[CreatureType::SKELETON] = {
+    c[CreatureType::SKELETON] = CreatureDefinition{
         "Skeleton",
         CreatureBehavior::HOSTILE,
         5,

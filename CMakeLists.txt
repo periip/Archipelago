@@ -13,7 +13,7 @@ configure_file("${CMAKE_CURRENT_SOURCE_DIR}/ext/project_path.hpp.in" "${CMAKE_CU
 
 # nice hierarchichal structure in MSVC
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
-
+ 
 # detect OS
 if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
     set(IS_OS_MAC 1)
@@ -86,7 +86,7 @@ target_sources(${PROJECT_NAME} PRIVATE
     ext/imgui/imgui_impl_glfw.cpp
     ext/imgui/imgui_impl_opengl3.cpp
 ) 
- 
+  
 # FreeType
 target_include_directories(${PROJECT_NAME} PUBLIC ext/freetype/include)
 

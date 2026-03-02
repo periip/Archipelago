@@ -6,7 +6,6 @@
 #include "core/format.hpp"
 #include "core/randomizer.hpp"
 #include "entity.hpp"
-#include "item_definitions.hpp"
 #include "render/layers.hpp"
 #include "render/texture.hpp"
 #include "systems/creatures/creature_constants.hpp"
@@ -16,6 +15,36 @@ using glm::vec2;
 using glm::vec3;
 using glm::vec4;
 
+enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING };
+enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK, HURT };
+enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, MAX_CREATURES };
+enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE };
+
+enum ItemType {
+    TWIG,
+    PEBBLE,
+    LOG,
+    SEASHELL,
+    WOODEN_AXE,
+    SHELL_SWORD,
+    BONE_SWORD,
+    SLEEPING_BAG,
+    RABBIT_FOOT,
+    RABBIT_MEAT,
+    WINGS,
+    BEEF,
+    LEATHER,
+    FEATHERS,
+    POULTRY,
+    BOSTON_CREAM_DOUGHNUT,
+    PELT,
+    SLIME_BALL,
+    BONES,
+    BLUE_MOON_WEED_FLOWER,
+    MAP,
+    MAX_ITEMS
+};
+
 // Tile component
 struct Tile {
     int type;
@@ -23,12 +52,6 @@ struct Tile {
     bool is_walkable;
     vec3 color;
 };
-
-enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING };
-
-enum class AnimationState { IDLE, WALK, EAT, ATTACK, HURT };
-
-enum class CreatureType;
 
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
@@ -108,6 +131,7 @@ struct Inventory {
 
 struct Item {
     ItemType type;
+    int count = 1;
 };
 
 struct Transform {
@@ -233,6 +257,11 @@ struct Tween {
         keyframes(a_keyframes) {};
 };
 
+// A tween effect applied on death
+struct DeathTween {
+    std::vector<Keyframe> frames = {};
+};
+
 struct Sprite {
     LayerType layer;
     int channel;  // different animation track
@@ -279,6 +308,21 @@ struct Animate {
     Animate(float a_interval, bool a_loop) : loop(a_loop), timer(a_interval), interval(a_interval) {}
 };
 
+struct Footstep {
+    std::string sound_group_id;
+    float frequency_ms;
+    float timer_ms;
+    float volume;
+
+    Footstep(std::string a_id = "", float a_frequency = 333.f, float a_volume = 0.2f) :
+        sound_group_id(a_id),
+        frequency_ms(a_frequency),
+        timer_ms(a_frequency),
+        volume(a_volume) {}
+};
+
+enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
+
 struct AIContext {
     Entity entity;
     Creature& creature;
@@ -290,8 +334,6 @@ struct AIContext {
 };
 
 using AIUpdate = std::function<void(AIContext&)>;
-
-enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
 
 const std::vector<Tile> tile_list = {{(int)TileType::WATER, false, {0, 183, 239}},
                                      {(int)TileType::GRASS, true, {34, 177, 76}},

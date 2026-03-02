@@ -64,6 +64,8 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     auto& motion = registry.motions.emplace(entity);
     motion.velocity = {0.f, 0.f};
 
+    registry.footsteps.emplace(entity, "slime", 1500.f, 0.8f);
+
     registry.healths.emplace(entity, Health{def.health});
 
     if (def.behavior != CreatureBehavior::PASSIVE) {

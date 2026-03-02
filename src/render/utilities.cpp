@@ -17,7 +17,7 @@ void to_model_matrix(mat4& model, const Transform& transform, int debug) {
         to_model_matrix(model, registry.transforms.get(transform.parent), sign(debug) * (debug + 1));
     }
 
-    model = glm::translate(model, glm::vec3(transform.position, -transform.position.y));
+    model = glm::translate(model, glm::vec3(transform.position, 0.f));
     if (abs(transform.rotation) > 1e-4f) {
         model = glm::rotate(model, glm::radians(transform.rotation), glm::vec3(0.f, 0.f, 1.f));
     }

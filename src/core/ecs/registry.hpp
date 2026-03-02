@@ -41,6 +41,8 @@ public:
     ComponentContainer<MusicMemoryController> music_memory_controllers;
     ComponentContainer<MusicMemoryBlock> music_memory_blocks;
     ComponentContainer<Hint> hints;
+    ComponentContainer<DeathTween> death_tweens;
+    ComponentContainer<Footstep> footsteps;
     ComponentContainer<ModelMatrix> model_matrices;
     ComponentContainer<Collider> colliders;
 
@@ -76,6 +78,8 @@ public:
         registry_list.push_back(&music_memory_blocks);
         registry_list.push_back(&hints);
         registry_list.push_back(&debug_meshes);
+        registry_list.push_back(&death_tweens);
+        registry_list.push_back(&footsteps);
         registry_list.push_back(&model_matrices);
         registry_list.push_back(&colliders);
     }
