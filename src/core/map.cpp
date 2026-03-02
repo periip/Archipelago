@@ -1,6 +1,7 @@
 #include "core/map.hpp"
 
 #include "core/common.hpp"
+#include "core/player.hpp"
 #include "systems/render_system.hpp"
 
 Map::Map() : map_image(texture_path("island.png"), true) {}
@@ -80,9 +81,12 @@ vec2 Map::get_random_valid_position() {
         const float x = Randomizer::get_random_float(0, width - 1);
         const float y = Randomizer::get_random_float(0, height - 1);
 
-        if (x < 0 || x >= width || y < 0 || y >= height) {
+        vec2 player_pos = g_player.transform().position;
+        vec2 pos = vec2(x, y);
+        const float distance_to_player = 25.0f;
+        if (glm::distance2(pos, player_pos) < distance_to_player) {
             continue;
-        };
+        }
 
         const ivec2 tile_coords(static_cast<int>(glm::floor(x)), static_cast<int>(glm::floor(y)));
         const Tile t = get_tile(tile_coords);
