@@ -107,24 +107,6 @@ void PlayerControlSystem::handle_movement(float dt) {
         SpriteHandler::set_texture_of_sprite(sprite, "character/character_orange_walking");
         registry.animates.emplace(g_player.entity(), FOOTSTEP_PERIOD_MS, true);
     }
-
-    if (walk_state != 0 && velocity_mag > 0.f) {
-        handle_footstep(dt);
-    }
-}
-
-void PlayerControlSystem::handle_footstep(const float dt) {
-    footstep_timer_ms -= dt;
-    if (footstep_timer_ms <= 0.f) {
-        footstep_timer_ms = FOOTSTEP_PERIOD_MS;
-
-        if (last_footstep_right) {
-            SoundEngine::get_instance()->play_sound_random_panned("footsteps/player/grass/right", 0.25f, 0.2f);
-        } else {
-            SoundEngine::get_instance()->play_sound_random_panned("footsteps/player/grass/left", -0.25f, 0.2f);
-        }
-        last_footstep_right = !last_footstep_right;
-    }
 }
 
 void PlayerControlSystem::handle_attack() {

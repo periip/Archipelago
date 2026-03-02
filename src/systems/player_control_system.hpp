@@ -26,8 +26,6 @@ class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     bool can_pickup = true;
     // Active hotbar slot index (0-2).
     int active_slot = 0;
-    float footstep_timer_ms = FOOTSTEP_PERIOD_MS;
-    bool last_footstep_right = false;
     glm::vec2 last_direction{0.f, 1.f};
     float attack_cooldown_ms = 0.f;
 
@@ -71,5 +69,4 @@ private:
     void handle_movement(float dt);
     void handle_attack();
     void handle_interact();
-    void handle_footstep(float dt);
 };
