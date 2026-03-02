@@ -84,7 +84,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
                             3.0f,
                             100.0f,
                             {{ItemType::BEEF, 1, 2, 1.0f}, {ItemType::LEATHER, 0, 1, 0.7f}},
-                            make_passive_tree(/*flee_radius=*/0.f),
+                            make_passive_2_tree(/*flee_radius=*/10.f),
                             {
                                 {AnimationState::WALK, creature_texture_path(CreatureBehavior::PASSIVE, "cow/walk")},
                                 {AnimationState::IDLE, creature_texture_path(CreatureBehavior::PASSIVE, "cow/idle")},
