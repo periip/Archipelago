@@ -175,8 +175,7 @@ void PlayerControlSystem::handle_interact() {
         auto& [type, count] = registry.items.get(nearest_entity);
         if (g_player.add_items(type, 1)) {
             // Create a tween animation for picking up an item
-            const std::vector<Keyframe>& keyframes = TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f));
-            create_tween_entity(nearest_entity, true, keyframes);
+            create_tween_entity(nearest_entity, true, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
 
             // Handle rest of the logic
             const auto& item = item_definitions[type];

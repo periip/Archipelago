@@ -73,7 +73,7 @@ bool PhysicsSystem::project_to_line(const std::vector<vec2>& points_a, const std
 }
 
 bool PhysicsSystem::separate_axis_theorem_check(const std::vector<vec2>& points_a, const std::vector<vec2>& points_b) {
-    for (int i = 0; i < points_a.size(); i++) {
+    for (size_t i = 0; i < points_a.size(); i++) {
         const vec2 p_current = points_a.at(i);
         const vec2 p_next = points_a.at((i + 1) % points_a.size());
 
@@ -85,7 +85,7 @@ bool PhysicsSystem::separate_axis_theorem_check(const std::vector<vec2>& points_
         }
     }
 
-    for (int i = 0; i < points_b.size(); i++) {
+    for (size_t i = 0; i < points_b.size(); i++) {
         const vec2 p_current = points_b.at(i);
         const vec2 p_next = points_b.at((i + 1) % points_b.size());
 

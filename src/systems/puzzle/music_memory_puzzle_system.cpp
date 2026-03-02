@@ -61,7 +61,7 @@ Entity MusicMemoryPuzzleSystem::create_puzzle(const vec2& position) {
     Randomizer::get_instance()->shuffle(block_positions);
 
     // Construct the pillars
-    for (int i = 0; i < BLOCK_POSITIONS.size(); i++) {
+    for (size_t i = 0; i < BLOCK_POSITIONS.size(); i++) {
         auto block_entity = Entity();
         registry.music_memory_blocks.emplace(block_entity, i);
         registry.transforms.emplace(block_entity, block_entity, controller_entity, block_positions[i], 0.f, vec2(1.f),
@@ -92,7 +92,7 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, MusicMemoryController& 
                 controller.solve_stage++;
                 controller.solve_state = 0;
                 disable_interactions(controller);
-                if (controller.solve_stage > controller.correct_sequence.size()) {
+                if (static_cast<size_t>(controller.solve_stage) > controller.correct_sequence.size()) {
                     logger.info("Player solved the music memory puzzle");
                     controller.is_completed = true;
                     SoundEngine::get_instance()->play_sound("bubbles_bursting", 1.f);

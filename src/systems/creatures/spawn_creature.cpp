@@ -58,7 +58,7 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     const vec2 spawn_point = Map::get_instance()->get_random_valid_position();
     logger.info("Spawning at: (%s)", glm::to_string(spawn_point).c_str());
 
-    auto& transform = registry.transforms.emplace(entity, spawn_point, 0.f, vec2(def.scale));
+    registry.transforms.emplace(entity, spawn_point, 0.f, vec2(def.scale));
     auto& motion = registry.motions.emplace(entity);
     motion.velocity = {0.f, 0.f};
 
@@ -67,7 +67,7 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     registry.healths.emplace(entity, Health{def.health});
 
     if (def.behavior != CreatureBehavior::PASSIVE) {
-        registry.deadlys.emplace(entity, Deadly{def.damage});
+        registry.deadlys.emplace(entity, Deadly{def.damage, {}, {}, true});
     }
 
     // // Health bar
