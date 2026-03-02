@@ -141,13 +141,24 @@ void PlayerControlSystem::handle_attack() {
         registry.deadlys.insert(attack, {1, {}, {CreatureType::SLIME}, false});
         // Only allow the projectile to live for one frame
         registry.lifespans.insert(attack, {0.f});
-        registry.sprites.insert(attack, SpriteHandler::create_sprite("seashell", LayerType::EFFECTS));
+        registry.sprites.insert(attack, SpriteHandler::create_sprite("seashell", LayerType::OBJECTS));
         auto& collider = registry.colliders.emplace(attack);
         auto aabb = AABB();
         aabb.block_movement = false;
         collider.box = aabb;
         // Add a small velocity to the projectile so its physics simulated for collisions (hack)
         registry.motions.emplace(attack, vec2(1e-2f, 0.f));
+
+        // Add attack animation
+        auto slash_entity = Entity();
+        registry.sprites.insert(slash_entity, SpriteHandler::create_sprite("slash", LayerType::EFFECTS));
+        // Calculate euler angle based on g_player last direction
+        const float attack_angle = glm::atan(last_direction.y, last_direction.x);
+        registry.transforms.emplace(slash_entity, slash_entity, g_player.entity(),
+                                    last_direction * ATTACK_DISTANCE / 2.f, degrees(attack_angle) - 90.f, vec2(1.f),
+                                    g_player.transform());
+        registry.animates.emplace(slash_entity, 25.f, false);
+        registry.tweens.emplace(slash_entity, true, std::vector<Keyframe>{Keyframe(), Keyframe(200.f)});
 
         attack_cooldown_ms = 1000.f;
     }

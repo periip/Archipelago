@@ -11,11 +11,13 @@ class InventoryWindow final : public BaseWindow {
         std::string_view name;
         int count = 0;
         std::string_view tooltip;
+        std::string item_texture;
     };
 
     struct ToolItem {
         std::string_view name;
         std::string_view detail;
+        std::string item_texture;
     };
 
     std::vector<ResourceItem> resources;

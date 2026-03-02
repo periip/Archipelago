@@ -45,7 +45,6 @@ void main()
     vec2 axis = vec2(imageSize) / vec2(textureSize);
     // Calculate the bottom left corner in normalized coordinates
     vec2 origin = vec2(subspacePosition) / vec2(textureSize);
-    vec2 epsilon = 0.5f / vec2(textureSize);
     float weight = 0.f;
     int limit = int(ceil(6 * outlineSize)) + int(int(ceil(6 * outlineSize)) % 2 == 0);
 
@@ -53,7 +52,7 @@ void main()
         for (int j = -limit / 2; j <= limit / 2; ++j) {
             vec2 texDelta = (screenToImage * vec2(float(i), float(j))) * axis;
             vec2 sampleCoord = vTexCoord + texDelta;
-            int val = int(all(greaterThanEqual(sampleCoord, origin + epsilon)) && all(lessThanEqual(sampleCoord, origin + axis - epsilon))) * int(ceil(texture(sampleTexture, sampleCoord).a));
+            int val = int(all(greaterThanEqual(sampleCoord, origin)) && all(lessThanEqual(sampleCoord, origin + axis))) * int(round(texture(sampleTexture, sampleCoord).a));
             // Gaussian kernel
             weight += float(val) / (sqrt(2.f * acos(-1.f)) * outlineSize) * exp(-(pow(float(i), 2.f) + pow(float(j), 2.f)) / (2.f * pow(outlineSize, 2.f)));
             // Box kernel
@@ -66,5 +65,6 @@ void main()
     }
 
     // Do some simple lerping to avoid too sharp outline
-    fragColor = vec4(outlineColor.xyz, clamp((weight - 0.1f) / 0.09f * outlineColor.a, 0.f, outlineColor.a));
+    // fragColor = vec4(outlineColor.xyz, clamp((weight - 0.1f) / 0.09f * outlineColor.a, 0.f, outlineColor.a));
+    fragColor = vec4(1.f);
 }
