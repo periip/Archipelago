@@ -1,5 +1,7 @@
 # Team07
 
+NOTE: WE ARE USING 1 LATE DAY for M2！！
+
 ## Proposal
 
 [Link to proposal](doc/proposal.pdf)
@@ -36,10 +38,16 @@ scattered across the islands: the snow island, the jungle island, and the desert
 | E   | Interact                  | 
 | Q   | Open/Close Inventory menu | 
 | C   | Open/Close Crafting menu  |
+| F   | FPS counter               |
+| 1   | hotbar item 1             |
+| 2   | hotbar item 2             |
+| 3   | hotbar item 3             |
 
-| Mouse      | Control |  
-|------------|---------|  
-| Left click | Attack  | 
+| Mouse      | Control            |  
+|------------|--------------------|  
+| Left click | Attack, Craft      |
+| Right click| Show Recipe        |
+
 
 ## Developer Tooling (clang-format + clang-tidy)
 
@@ -404,4 +412,130 @@ The player can open the Inventory Menu window by pressing the key Q, and check t
 ![Time System Midnight](/assets/screenshots/ScreenshotM1Time2.png)
 
 The player can be situated at dawn or midnight, for example.
+
+
+
+## Milestone 2
+
+### Milestone Engagement Criteria
+
+For M2, our core engagement criteria list is:
+- Add an HUD for the player to see their health, the item they are holding, and the world time in real time. (satisfied)
+- Add various type of sound effects to enhance the gaming engagement experience. (satisfied)
+- Add more sprites instead of texts to enhance the gaming engagement experience. (satisfied)
+- Add in-game notifications to show players important changes and updates happening in-game. (satisfied)
+- Give the player an small interactive tutorial teaching them the basic control system. (satisfied)
+- Add a fun, simple puzzle for player to solve. (satisfied)
+- Add cute sprites and animations for various type of creatures, moving around the map. (satisfied)
+
+
+
+TODO
+
+
+
+
+### Milestone Required Elements
+
+#### Game AI
+
+All creatures except the mimic when far away from the player will switch in between idle and wandering states, where idle means they stay in place and wandering refers to them choosing a target destination and then walking to it. The cow creature only does these two things
+
+Chicken and rabbits do the aforementioned but also flee from the player when they get too close to them. They return to their normal behaviour when farther away from the player
+
+Skeltons, Goose, and Slime all wander and idle. The slime and skeleton will attack the player should they get too close to them. The goose will agro upon taking damage. All of these will flee when their health is <= 1
+
+The mimic will stay stationary until a player comes close. When the player is very close to the mimic, it will attack
+
+#### Animation
+There are animations played when the player is walking and the creatures are walking/attacking.
+Creatures' behaviours are based on trees and react either on a timer or via interactions from the player.
+
+#### Sprite Sheets
+The game integrated some item assets sprites, shown inside game notifications, crafting window, inventory window, and the game HUD (Heads-Up Display). 
+
+#### Additional Assets
+The game also integrated some audio assets, played respectively when the player is walking sound, opening the map, picking up items, attacking creatures, swiping tools, and completing puzzles.
+
+#### Mesh-Based Collisions
+When the player runs into trees, that's when the player mesh collides with the tree mesh. Both player's mesh and the tree mesh is of non-trivial shape.
+
+Mehses are stored as .obj files within assets/meshes/ folder
+When game starts, physics system loads all meshes from this folder using physics.json configuration file to determine which files to look for
+Each .obj file is read and converted into a trianglemesh (essentially a vector of size-3 arrays of points). Only uses v- information and f- information from .obj file
+Each entry is stored in a string-trianglemeh map to fetch
+
+When an entity that wants meshcollision is to be created, it will fetch a copy of a trianglemesh from this map
+And append it to its Collider which stores both the AABB and trianglemesh(es) associated with an entity
+This associated trianglemesh(es) will be updated as the object moves
+
+During collision checking, if two AABBs are colliding, the collision system will check if they have trianglemeshes as well
+If one or more have a mesh, then the collision system will move onto mesh-involved collision checking
+
+For the purposes of this system, there is little different between a trianglemesh and an AABB
+So even if there's only one mesh, the system will essentially convert the other entity's AABB into a mesh
+Each 'Mesh' is simply a collection of vectors that share edges; A triangle has the advantage of each point always sharing an edge with another point
+while the converted AABB mesh is ordered in a way to ensure that each point shares an edge with the point before and after it (as well as first sharing with last)
+So the system begins to perform Separating Axis Theorem (SAT) between every triangle combination of the first and second mesh, or all triangles on the mesh against the AABB mesh quad
+
+Given two collections of points, the system now simply loops over each point in each collection, forming a pair between the current and the next point (or last & first)
+and then getting the normal vector between these two points; 
+Every point of both collections is then projected onto the normal line, and the collision system finds the 'bounding points' (relative to the line) of each collection,
+checking if there is overlap. If there is an overlap, this means that on this axis the two shapes are in fact overlapping
+
+As according to SAT, two shapes only collide when it is impossible to draw any line between them (i.e. every single normal line that is projected to has an overlap between the two shapes)
+So finding any case where there is no overlap will immediately return false for whether or not they collide, but otherwise returns true once all combinations have been iterated through
+
+Of course this is only for when there is a mesh, as if neither shapes have an mesh, then the result of collision just depends on their original AABB check
+
+#### FPS counter
+When the player hits "F" key, the Frames-per-second (FPS) counter will be shown in the top left corner of the game, along with frame time and 1% low FPS. If the player hits "F" key again, the texts will disappear.
+
+#### Tutorial
+At the beginning of the game, there are key sprites spwaning around the player, guiding the player to try to hit the corresponding keys on their keyboard. After the player hits the correct key shown on the screen, the key sprites slowly disapper, and the game shows them what is going to happen after those keys are pressed.
+
+
+### Milestone Creative Features
+
+[1] Simple rendering effects: Basic
+
+- Outline effect on interactable items
+- Team member involved: Yik Fung Cheung
+
+[23] Audio Feedback: Basic
+
+- Add audio feedback for background music, player walking sound, item pick up sound, completing puzzle sound, tools swiping sound, map opening sound, and huring creature sound. 
+- Team member involved: Peyton Belchetz
+
+
+### Milestone Screenshots
+
+##### In-Game
+
+TODO
+
+Compared to M1, M2's map is more filled with various kinds of creatures, that are all behaving differently. 
+
+##### Crafting Menu
+
+![Crafting Menu Craftable](/assets/screenshots/M2Crafting.png)
+![Crafting Menu Not Craftable](/assets/screenshots/M2Crafting2.png)
+
+In M2, the crafting menu is more graphic than the M1 crafting menu. The item name and its recipe was displayed as texts in M1, but they are now displayed as item icons.
+
+##### Inventory Menu
+
+![Inventory Menu](/assets/screenshots/M2Inventory.png)
+
+In M2, the inventory menu is more graphic than the M1 inventory menu. The item name and amount was displayed as texts in M1, but they are now displayed as item icons.
+
+##### Game HUD
+
+![Game HUD](/assets/screenshots/M2HUD.png)
+
+Compared to M1, M2 now displays a Game HUD(Heads-Up Display), showing the player Health, System time/tide state, and active item slots.
+
+
+
+
 
