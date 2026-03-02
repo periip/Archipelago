@@ -129,7 +129,7 @@ void Texture::set_margin(const vec4& a_margin) {
 
 vec4 Texture::get_margin() const {
     return margin;
-
+}
 vec4 Texture::ui_texcoords() const {
     const vec2 normalized_size = vec2(tex_size) / vec2(image_size);
     const vec2 normalized_pos = vec2(position) / vec2(image_size);
