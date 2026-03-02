@@ -427,6 +427,34 @@ The player can be situated at dawn or midnight, for example.
 
 #### Mesh-Based Collisions
 
+Mehses are stored as .obj files within assets/meshes/ folder
+When game starts, physics system loads all meshes from this folder using physics.json configuration file to determine which files to look for
+Each .obj file is read and converted into a trianglemesh (essentially a vector of size-3 arrays of points). Only uses v- information and f- information from .obj file
+Each entry is stored in a string-trianglemeh map to fetch
+
+When an entity that wants meshcollision is to be created, it will fetch a copy of a trianglemesh from this map
+And append it to its Collider which stores both the AABB and trianglemesh(es) associated with an entity
+This associated trianglemesh(es) will be updated as the object moves
+
+During collision checking, if two AABBs are colliding, the collision system will check if they have trianglemeshes as well
+If one or more have a mesh, then the collision system will move onto mesh-involved collision checking
+
+For the purposes of this system, there is little different between a trianglemesh and an AABB
+So even if there's only one mesh, the system will essentially convert the other entity's AABB into a mesh
+Each 'Mesh' is simply a collection of vectors that share edges; A triangle has the advantage of each point always sharing an edge with another point
+while the converted AABB mesh is ordered in a way to ensure that each point shares an edge with the point before and after it (as well as first sharing with last)
+So the system begins to perform Separating Axis Theorem (SAT) between every triangle combination of the first and second mesh, or all triangles on the mesh against the AABB mesh quad
+
+Given two collections of points, the system now simply loops over each point in each collection, forming a pair between the current and the next point (or last & first)
+and then getting the normal vector between these two points; 
+Every point of both collections is then projected onto the normal line, and the collision system finds the 'bounding points' (relative to the line) of each collection,
+checking if there is overlap. If there is an overlap, this means that on this axis the two shapes are in fact overlapping
+
+As according to SAT, two shapes only collide when it is impossible to draw any line between them (i.e. every single normal line that is projected to has an overlap between the two shapes)
+So finding any case where there is no overlap will immediately return false for whether or not they collide, but otherwise returns true once all combinations have been iterated through
+
+Of course this is only for when there is a mesh, as if neither shapes have an mesh, then the result of collision just depends on their original AABB check
+
 #### FPS counter
 
 #### Tutorial
