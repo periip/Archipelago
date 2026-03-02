@@ -12,10 +12,11 @@ namespace {
 Logger logger("ModelMatrix", LoggerCategory::Render);
 }
 
-// Used by shaders to transform vertices
-glm::mat4 to_model_matrix(const Transform& transform, int debug) {
-    glm::mat4 model(1.f);
-    // The reason of using reference optional is to provide the possibility of having a transform without a sprite
+void to_model_matrix(mat4& model, const Transform& transform, int debug) {
+    if (transform.parent) {
+        to_model_matrix(model, registry.transforms.get(transform.parent), sign(debug) * (debug + 1));
+    }
+
     model = glm::translate(model, glm::vec3(transform.position, -transform.position.y));
     if (abs(transform.rotation) > 1e-4f) {
         model = glm::rotate(model, glm::radians(transform.rotation), glm::vec3(0.f, 0.f, 1.f));
@@ -25,10 +26,13 @@ glm::mat4 to_model_matrix(const Transform& transform, int debug) {
     if (debug) {
         logger.debug("Model matrix at level %d: %s", debug, std::string(to_transform(model)));
     }
+}
 
-    return !transform.parent
-               ? model
-               : to_model_matrix(registry.transforms.get(transform.parent), sign(debug) * (debug + 1)) * model;
+// Used by shaders to transform vertices
+glm::mat4 to_model_matrix(const Transform& transform, int debug) {
+    mat4 model(1.f);
+    to_model_matrix(model, transform, debug);
+    return model;
 }
 
 Transform to_transform(const glm::mat4& model) {
