@@ -64,8 +64,10 @@ void Map::add_structure_to_objects() {
                                        ivec2(map->tilewidth, map->tileheight), src, false);
 
                 const auto entity = Entity();
-                const float world_x = j * map->tilewidth + map->tilewidth / 2.f;
-                const float world_y = (map_height - i - 1) * map->tileheight + map->tileheight / 2.f;
+                const float world_x = static_cast<float>(j * map->tilewidth) + static_cast<float>(map->tilewidth) / 2.f;
+                const float world_y = static_cast<float>((map_height - i - 1) * map->tileheight) +
+                                      static_cast<float>(map->tileheight) / 2.f;
+                ;
                 registry.transforms.emplace(entity, vec2(world_x, world_y), 0, vec2(1.0, -1.0));
                 registry.sprites.insert(
                     entity, SpriteHandler::create_sprite(sprite_texture, LayerType::OBJECTS, Anchors::CENTER, 0, 0));
