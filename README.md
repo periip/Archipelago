@@ -1,5 +1,7 @@
 # Team07
 
+NOTE: WE ARE USING 1 LATE DAY for M2！！
+
 ## Proposal
 
 [Link to proposal](doc/proposal.pdf)
