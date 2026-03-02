@@ -99,7 +99,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "She sells seashells by the seashore.",
         {},
         MAX_STACK,
-        ""
+        "seashell"
     };
 
     // ================ Tools =============== //
@@ -109,7 +109,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         false,
         true,
         "A wooden axe, can cut down trees, eventually...",
-        {{TWIG, 2}, {PEBBLE, 5}},
+        {{TWIG, 3}, {PEBBLE, 5}},
         1,
         "icons/tool/wooden_axe"
     };
@@ -119,11 +119,9 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         false,
         true,
         "A sword crafted from sharpened shells.",
-        {{LOG, 2}, {SEASHELL, 1}},
+        {{LOG, 2}, {SEASHELL, 4}, {TWIG, 2}},
         1,
         "icons/tool/shell_sword"
-        {{LOG, 2}, {SEASHELL, 4}, {TWIG, 2}},
-        1
     };
 
     items[BONE_SWORD] = ItemDefinition {
@@ -132,7 +130,8 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         true,
         "A sword crafted from sharpened bones.",
         {{BONES, 2}, {SHELL_SWORD, 1}},
-        1
+        1,
+        "icons/tool/bone_sword"
     };
 
     items[SLEEPING_BAG] = ItemDefinition {
@@ -141,7 +140,8 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         false,
         "A sleeping bag that let you pass time.",
         {{FEATHERS, 10}, {PELT, 2}},
-        1
+        1,
+        ""
     };
 
     // ================ Drops =============== //
@@ -272,6 +272,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "A tattered map of the archipelago",
         {},
         1,
+        ""
     };
 
     // clang-format on
