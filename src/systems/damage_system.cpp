@@ -29,15 +29,19 @@ void DamageSystem::step(float /*dt*/) {
 
         // Check if this deadly is allowed to damage the other item
         if (registry.items.has(other)) {
-            if (std::find(deadly.allowed_items.begin(), deadly.allowed_items.end(), registry.items.get(other).type) ==
-                deadly.allowed_items.end()) {
+            // If the first item is MAX_ITEMS they can attack all items
+            if (deadly.allowed_items.at(0) != ItemType::MAX_ITEMS &&
+                std::find(deadly.allowed_items.begin(), deadly.allowed_items.end(), registry.items.get(other).type) ==
+                    deadly.allowed_items.end()) {
                 return;
             }
         }
 
         // Check if this deadly is allowed to damage the other creature
         if (registry.creatures.has(other)) {
-            if (std::find(deadly.allowed_creatures.begin(), deadly.allowed_creatures.end(),
+            // If the first item is MAX_CREATURES they can attack all creatures
+            if (deadly.allowed_creatures.at(0) != CreatureType::MAX_CREATURES &&
+                std::find(deadly.allowed_creatures.begin(), deadly.allowed_creatures.end(),
                           registry.creatures.get(other).type) == deadly.allowed_creatures.end()) {
                 return;
             }

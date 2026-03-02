@@ -91,7 +91,7 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
             handle_key(crafting_entity, crafting_opened, true);
             break;
         case GLFW_KEY_M:
-            if (!g_player.has_items(MAP)) {
+            if (!g_player.has_items(ItemType::MAP)) {
                 break;
             }
             handle_key(map_entity, map_opened, true);
@@ -137,7 +137,7 @@ void DemoSystem::spawn() {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
         const auto twig = Entity();
         registry.interactables.emplace(twig);
-        registry.items.insert(twig, {TWIG});
+        registry.items.insert(twig, {ItemType::TWIG});
         registry.transforms.emplace(twig, vec2(loc), Randomizer::get_random_float(0.f, 360.f));
         registry.proximities.insert(twig, {5.f});
         registry.sprites.insert(twig, SpriteHandler::create_sprite(std::string("twig") + (i % 2 == 0 ? "" : "_2"),
@@ -148,7 +148,7 @@ void DemoSystem::spawn() {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
         const auto pebble = Entity();
         registry.interactables.emplace(pebble);
-        registry.items.insert(pebble, {PEBBLE});
+        registry.items.insert(pebble, {ItemType::PEBBLE});
         registry.transforms.emplace(pebble, vec2(loc), 0.f);
         registry.proximities.insert(pebble, {5.f});
         registry.sprites.insert(pebble, SpriteHandler::create_sprite(std::string("pebble") + (i % 2 == 0 ? "" : "_2"),
@@ -158,8 +158,10 @@ void DemoSystem::spawn() {
     for (int i = 0; i < 50; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
         const auto tree = Entity();
-        registry.interactables.emplace(tree, std::vector<ItemType>{WOODEN_AXE});
-        registry.items.insert(tree, {LOG});
+        registry.interactables.emplace(tree, std::vector<ItemType>{ItemType::WOODEN_AXE});
+        registry.items.insert(tree, {ItemType::LOG, Randomizer::get_random_int(2, 4)});
+        // A tree will take 5 chops to chop
+        registry.healths.insert(tree, {5});
         const Transform& tree_t = registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(2.5f));
 
         registry.proximities.insert(tree, {5.f});
@@ -193,7 +195,7 @@ void DemoSystem::spawn() {
         auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
         const auto seashell = Entity();
         registry.interactables.emplace(seashell);
-        registry.items.insert(seashell, {SEASHELL});
+        registry.items.insert(seashell, {ItemType::SEASHELL});
         registry.transforms.emplace(seashell, vec2(loc), Randomizer::get_random_float(0.f, 360.f));
         registry.proximities.insert(seashell, {5.f});
         registry.sprites.insert(seashell, SpriteHandler::create_sprite("seashell", LayerType::GROUND_OBJECTS));
@@ -202,7 +204,7 @@ void DemoSystem::spawn() {
     auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
     const auto map = Entity();
     registry.interactables.emplace(map);
-    registry.items.insert(map, {MAP});
+    registry.items.insert(map, {ItemType::MAP});
     registry.transforms.emplace(map, vec2(loc), Randomizer::get_random_float(0.f, 360.f));
     registry.proximities.insert(map, {5.f});
     registry.sprites.insert(map, SpriteHandler::create_sprite("map", LayerType::GROUND_OBJECTS));
@@ -242,7 +244,7 @@ void DemoSystem::step(float /*dt*/) {
     }
 
     // The player has picked up the map, prompt them to open it
-    if (!map_opened && g_player.has_items(MAP)) {
+    if (!map_opened && g_player.has_items(ItemType::MAP)) {
         add_player_key_hint(map_entity, vec2(0.f, 1.5f), 3, 4);
     }
 }

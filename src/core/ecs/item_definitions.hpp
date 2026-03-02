@@ -1,40 +1,12 @@
 #pragma once
 
 #include <array>
-#include <string>
 #include <string_view>
-#include <unordered_map>
 #include <vector>
 
-#include "creature_definitions.hpp"
+#include "components.hpp"
 
-enum class CreatureType;
 constexpr size_t MAX_STACK = 64;
-
-enum ItemType {
-    TWIG,
-    PEBBLE,
-    LOG,
-    SEASHELL,
-    WOODEN_AXE,
-    SHELL_SWORD,
-    BONE_SWORD,
-    SLEEPING_BAG,
-    RABBIT_FOOT,
-    RABBIT_MEAT,
-    WINGS,
-    BEEF,
-    LEATHER,
-    FEATHERS,
-    CHICKEN,
-    BOSTON_CREAM_DOUGHNUT,
-    PELT,
-    SLIME_BALL,
-    BONES,
-    BLUE_MOON_WEED_FLOWER,
-    MAP,
-    MAX_ITEMS
-};
 
 // The item required and the quantity required
 typedef std::pair<ItemType, int> CraftingEntry;
@@ -46,6 +18,14 @@ struct ToolDefinition {
     float cooldown_ms;
     std::vector<ItemType> allowed_items;
     std::vector<CreatureType> allowed_creatures;
+
+    ToolDefinition(const int a_damage, const float a_range, const float a_cooldown_ms,
+                   const std::vector<ItemType>& a_allowed_items, const std::vector<CreatureType>& a_allowed_creatures) :
+        damage(a_damage),
+        range(a_range),
+        cooldown_ms(a_cooldown_ms),
+        allowed_items(a_allowed_items),
+        allowed_creatures(a_allowed_creatures) {}
 };
 
 // An item is something that can go inside the players inventory
@@ -119,13 +99,13 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "Wooden Axe",
         false,
         true,
-        std::make_unique<ToolDefinition>{
+        std::make_unique<ToolDefinition>(ToolDefinition{
             1,
             3.f,
             500.f,
             {LOG},
             {}
-        },
+        }),
         "A wooden axe, can cut down trees, eventually...",
         {{TWIG, 3}, {PEBBLE, 5}},
         1
@@ -135,13 +115,13 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "Shell Sword",
         false,
         true,
-        std::make_unique<ToolDefinition>{
+        std::make_unique<ToolDefinition>(ToolDefinition{
             1,
             4.f,
             333.f,
             {},
             {CreatureType::MAX_CREATURES}
-        },
+        }),
         "A sword crafted from sharpened shells.",
         {{LOG, 2}, {SEASHELL, 4}, {TWIG, 2}},
         1
@@ -151,13 +131,13 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "Bone Sword",
         false,
         true,
-        std::make_unique<ToolDefinition>{
+        std::make_unique<ToolDefinition>(ToolDefinition{
             2,
             5.f,
             333.f,
             {},
             {CreatureType::MAX_CREATURES}
-        },
+        }),
         "A sword crafted from sharpened bones.",
         {{BONES, 2}, {SHELL_SWORD, 1}},
         1
