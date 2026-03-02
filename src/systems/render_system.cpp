@@ -350,6 +350,11 @@ void RenderSystem::render() {
                                       game_projection_matrix,
                                       type == CollisionType::MOVEMENT ? vec4(1, 0, 0, 1) : vec4(0, 0, 1, 0));
                 }
+                TriangleMesh aabb_mesh{
+                    std::vector{Triangle({col.box.top_left, col.box.top_right, col.box.bottom_left}),
+                                Triangle({col.box.top_right, col.box.bottom_left, col.box.bottom_right})}};
+                render_debug_mesh(PhysicsSystem::get_world_mesh(aabb_mesh, to_model_matrix(transform)),
+                                  game_view_matrix, game_projection_matrix, vec4(1, 1, 0, 1));
             }
         });
     }
