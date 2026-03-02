@@ -6,7 +6,6 @@
 #include "core/format.hpp"
 #include "core/randomizer.hpp"
 #include "entity.hpp"
-#include "item_definitions.hpp"
 #include "render/layers.hpp"
 #include "render/texture.hpp"
 #include "systems/creatures/creature_constants.hpp"
@@ -16,6 +15,36 @@ using glm::vec2;
 using glm::vec3;
 using glm::vec4;
 
+enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING };
+enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK };
+enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, MAX_CREATURES };
+enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE };
+
+enum ItemType {
+    TWIG,
+    PEBBLE,
+    LOG,
+    SEASHELL,
+    WOODEN_AXE,
+    SHELL_SWORD,
+    BONE_SWORD,
+    SLEEPING_BAG,
+    RABBIT_FOOT,
+    RABBIT_MEAT,
+    WINGS,
+    BEEF,
+    LEATHER,
+    FEATHERS,
+    CHICKEN,
+    BOSTON_CREAM_DOUGHNUT,
+    PELT,
+    SLIME_BALL,
+    BONES,
+    BLUE_MOON_WEED_FLOWER,
+    MAP,
+    MAX_ITEMS
+};
+
 // Tile component
 struct Tile {
     int type;
@@ -23,6 +52,7 @@ struct Tile {
     bool is_walkable;
     vec3 color;
 };
+
 
 enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING };
 
@@ -108,6 +138,7 @@ struct Inventory {
 
 struct Item {
     ItemType type;
+    int count = 1;
 };
 
 struct Transform {
@@ -231,6 +262,11 @@ struct Tween {
         index(1),
         curr_state(a_keyframes[0]),
         keyframes(a_keyframes) {};
+};
+
+// A tween effect applied on death
+struct DeathTween {
+    std::vector<Keyframe> frames = {};
 };
 
 struct Sprite {

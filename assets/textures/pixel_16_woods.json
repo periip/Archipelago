@@ -81,30 +81,36 @@
                 "y": 16
             }
         },
-      {
-        "name": "blue_mushroom",
-        "position": {
-          "x": 240,
-          "y": 64
+        {
+            "name": "blue_mushroom",
+            "position": {
+                "x": 240,
+                "y": 64
+            },
+            "imageSize": {
+                "x": 16,
+                "y": 16
+            }
         },
-        "imageSize": {
-          "x": 16,
-          "y": 16
+        {
+            "name": "round_tree",
+            "position": {
+                "x": 275,
+                "y": 92
+            },
+            "imageSize": {
+                "x": 28,
+                "y": 36
+            },
+            "size": {
+                "x": 8
+            },
+            "margin": {
+                "x": 0,
+                "y": 5,
+                "z": 0,
+                "w": 0
+            }
         }
-      },
-      {
-        "name": "round_tree",
-        "position": {
-          "x": 275,
-          "y": 92
-        },
-        "imageSize": {
-          "x": 28,
-          "y": 36
-        },
-        "size": {
-          "x":  8
-        }
-      }
     ]
 }

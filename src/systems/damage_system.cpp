@@ -4,6 +4,10 @@
 #include "../core/player.hpp"
 #include "cleanup_system.hpp"
 #include "core/event.hpp"
+#include "core/map.hpp"
+#include "core/randomizer.hpp"
+#include "core/world_init.hpp"
+#include "render/sprite_handler.hpp"
 
 void DamageSystem::initialize(int a_priority) {
     GameSystem::initialize(a_priority);
@@ -29,15 +33,25 @@ void DamageSystem::step(float /*dt*/) {
 
         // Check if this deadly is allowed to damage the other item
         if (registry.items.has(other)) {
-            if (std::find(deadly.allowed_items.begin(), deadly.allowed_items.end(), registry.items.get(other).type) ==
-                deadly.allowed_items.end()) {
+            if (deadly.allowed_items.size() == 0) {
+                return;
+            }
+            // If the first item is MAX_ITEMS they can attack all items
+            if (deadly.allowed_items.at(0) != MAX_ITEMS &&
+                std::find(deadly.allowed_items.begin(), deadly.allowed_items.end(), registry.items.get(other).type) ==
+                    deadly.allowed_items.end()) {
                 return;
             }
         }
 
         // Check if this deadly is allowed to damage the other creature
         if (registry.creatures.has(other)) {
-            if (std::find(deadly.allowed_creatures.begin(), deadly.allowed_creatures.end(),
+            if (deadly.allowed_creatures.size() == 0) {
+                return;
+            }
+            // If the first item is MAX_CREATURES they can attack all creatures
+            if (deadly.allowed_creatures.at(0) != CreatureType::MAX_CREATURES &&
+                std::find(deadly.allowed_creatures.begin(), deadly.allowed_creatures.end(),
                           registry.creatures.get(other).type) == deadly.allowed_creatures.end()) {
                 return;
             }
@@ -58,6 +72,31 @@ void DamageSystem::step(float /*dt*/) {
 
         // The entity has died, mark it for cleanup
         if (hp <= 0) {
+            if (registry.death_tweens.has(other)) {
+                create_tween_entity(other, true, registry.death_tweens.get(other).frames);
+            }
+
+            if (registry.items.has(other)) {
+                const auto& [type, count] = registry.items.get(other);
+                const vec2 death_pos = registry.transforms.get(other).position;
+                for (size_t i = 0; i < count; ++i) {
+                    vec2 scatter_pos = death_pos;
+                    // Try to find a safe spot nearby
+                    for (int attempt = 0; attempt < 20; ++attempt) {
+                        const float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
+                        const float distance = Randomizer::get_random_float(1.0f, 2.5f);
+                        const vec2 candidate = death_pos + vec2(cos(angle) * distance, sin(angle) * distance);
+
+                        if (Map::get_instance()->is_walkable(vec2(0.1f), candidate)) {
+                            scatter_pos = candidate;
+                            break;
+                        }
+                    }
+                    create_ground_item(type, scatter_pos,
+                                       to_snake_case(std::string(item_definitions[type].clean_name)));
+                }
+            }
+
             CleanupSystem::to_remove.insert(other);
             logger.info(format("Entity %d has died.", other.id()));
         }

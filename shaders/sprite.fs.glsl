@@ -12,7 +12,7 @@ void main()
     vec4 textureColor = texture(sampleTexture, vTexCoord);
 
     float alpha = (shapeOnly ? 1.f : spriteColor.a) * textureColor.a;
-    if (alpha < 0.01f) {
+    if (alpha < 0.5f) {
         discard;
     }
     fragColor = vec4(alpha * spriteColor.xyz * (shapeOnly ? vec3(1.0) : textureColor.xyz), alpha);

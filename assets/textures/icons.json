@@ -1,0 +1,82 @@
+{
+	"atlas": true,
+	"sprites": [
+		{
+			"name": "wooden_axe",
+			"position": {
+				"x": 0,
+				"y": 0
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+		{
+			"name": "shell_sword",
+			"position": {
+				"x": 0,
+				"y": 16
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+		{
+			"name": "bone_sword",
+			"position": {
+				"x": 16,
+				"y": 16
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+		{
+			"name": "twig",
+			"position": {
+				"x": 16,
+				"y": 0
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+		{
+			"name": "pebble",
+			"position": {
+				"x": 32,
+				"y": 0
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+		{
+			"name": "log",
+			"position": {
+				"x": 64,
+				"y": 0
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+				{
+			"name": "seashell",
+			"position": {
+				"x": 48,
+				"y": 0
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		}
+	]
+}
