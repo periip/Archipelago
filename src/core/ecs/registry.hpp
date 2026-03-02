@@ -76,7 +76,7 @@ public:
         registry_list.push_back(&music_memory_blocks);
         registry_list.push_back(&hints);
         registry_list.push_back(&debug_meshes);
-
+        registry_list.push_back(&model_matrices);
         registry_list.push_back(&colliders);
     }
 
