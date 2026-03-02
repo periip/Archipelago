@@ -11,6 +11,7 @@
 #include "core/event.hpp"
 #include "core/player.hpp"
 #include "core/sound_engine.hpp"
+#include "core/world_init.hpp"
 #include "notification_system.hpp"
 #include "render/sprite_handler.hpp"
 #include "tween/keyframes.hpp"
@@ -132,16 +133,17 @@ void PlayerControlSystem::handle_attack() {
     if (active_slot >= static_cast<int>(slots.size())) {
         return;
     }
-    // TODO(peyton) derive damage + can_attack from held weapon
-    constexpr float ATTACK_DISTANCE = 4.f;
+
+    const ItemType item = slots[active_slot];
+    const auto& tool = item_definitions[static_cast<size_t>(item)].tool_definition.get();
+
     if (attack_cooldown_ms <= 0.f) {
-        const vec2 attack_pos = g_player.transform().position + last_direction * ATTACK_DISTANCE;
+        const vec2 attack_pos = g_player.transform().position + last_direction * tool->range;
         const Entity attack;
         registry.transforms.emplace(attack, attack_pos, 0.f, vec2(1.f));
-        registry.deadlys.insert(attack, {1, {}, {CreatureType::SLIME}, false});
+        registry.deadlys.insert(attack, {tool->damage, tool->allowed_items, tool->allowed_creatures, false});
         // Only allow the projectile to live for one frame
         registry.lifespans.insert(attack, {0.f});
-        registry.sprites.insert(attack, SpriteHandler::create_sprite("seashell", LayerType::OBJECTS));
         auto& collider = registry.colliders.emplace(attack);
         auto aabb = AABB();
         aabb.block_movement = false;
@@ -149,18 +151,18 @@ void PlayerControlSystem::handle_attack() {
         // Add a small velocity to the projectile so its physics simulated for collisions (hack)
         registry.motions.emplace(attack, vec2(1e-2f, 0.f));
 
+        attack_cooldown_ms = tool->cooldown_ms;
+
+        registry.sprites.insert(attack, SpriteHandler::create_sprite("trigger", LayerType::EFFECTS));
         // Add attack animation
         auto slash_entity = Entity();
         registry.sprites.insert(slash_entity, SpriteHandler::create_sprite("slash", LayerType::EFFECTS));
         // Calculate euler angle based on g_player last direction
         const float attack_angle = glm::atan(last_direction.y, last_direction.x);
-        registry.transforms.emplace(slash_entity, slash_entity, g_player.entity(),
-                                    last_direction * ATTACK_DISTANCE / 2.f, degrees(attack_angle) - 90.f, vec2(1.f),
-                                    g_player.transform());
+        registry.transforms.emplace(slash_entity, slash_entity, g_player.entity(), last_direction * tool->range / 2.f,
+                                    degrees(attack_angle) - 90.f, vec2(1.f), g_player.transform());
         registry.animates.emplace(slash_entity, 25.f, false);
-        registry.tweens.emplace(slash_entity, true, std::vector<Keyframe>{Keyframe(), Keyframe(200.f)});
-
-        attack_cooldown_ms = 1000.f;
+        registry.lifespans.insert(slash_entity, {200.f});
     }
 }
 
@@ -176,19 +178,11 @@ void PlayerControlSystem::handle_interact() {
     const Entity& nearest_entity = registry.nearests.entities.front();
 
     if (registry.items.has(nearest_entity)) {
-        auto& [type] = registry.items.get(nearest_entity);
+        auto& [type, count] = registry.items.get(nearest_entity);
         if (g_player.add_items(type, 1)) {
             // Create a tween animation for picking up an item
-            const std::vector<Keyframe>& keyframes = type != LOG
-                                                         ? TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f))
-                                                         : TweenKeyframes::rotate_and_fade();
-            auto tween_entity = Entity();
-            registry.sprites.insert(
-                tween_entity, SpriteHandler::create_sprite(registry.sprites.get(nearest_entity), LayerType::EFFECTS));
-            const auto& nearest_item_transform = registry.transforms.get(nearest_entity);
-            registry.transforms.emplace(tween_entity, nearest_item_transform.position, nearest_item_transform.rotation,
-                                        nearest_item_transform.scale);
-            registry.tweens.emplace(tween_entity, true, keyframes);
+            const std::vector<Keyframe>& keyframes = TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f));
+            create_tween_entity(nearest_entity, true, keyframes);
 
             // Handle rest of the logic
             const auto& item = item_definitions[type];

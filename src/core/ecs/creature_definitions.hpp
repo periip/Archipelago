@@ -1,16 +1,11 @@
 #pragma once
 
 #include <array>
-#include <string_view>
 #include <vector>
 
-#include "item_definitions.hpp"
 #include "systems/creatures/creature_ai.hpp"
 #include "systems/creatures/flee_decorator.hpp"
 #include "systems/creatures/passive/passive_ai.hpp"
-
-enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, MAX_CREATURES };
-enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE };
 
 struct DropEntry {
     ItemType item;

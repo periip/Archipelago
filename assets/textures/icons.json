@@ -57,7 +57,7 @@
 			}
 		},
 		{
-			"name": "seashell",
+			"name": "log",
 			"position": {
 				"x": 64,
 				"y": 0
@@ -67,8 +67,8 @@
 				"y": 16
 			}
 		},
-		{
-			"name": "log",
+				{
+			"name": "seashell",
 			"position": {
 				"x": 48,
 				"y": 0
