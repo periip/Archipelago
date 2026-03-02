@@ -160,8 +160,7 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
             return;
         }
 
-        const Transform& trans_other = registry.transforms.get(other);
-        const mat3& model_matrix_other = to_optimized_model_matrix(trans_other);
+        const mat3& model_matrix_other = registry.model_matrices.get(other);
         const AABB other_aabb = PhysicsSystem::get_world_aabb(o_col.box, model_matrix_other);
         if (PhysicsSystem::collides(aabb, other_aabb)) {
             TriangleMesh e_tm = (e_col.mesh_bounds.find(col_type) != e_col.mesh_bounds.end())

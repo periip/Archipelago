@@ -41,7 +41,7 @@ public:
     ComponentContainer<MusicMemoryController> music_memory_controllers;
     ComponentContainer<MusicMemoryBlock> music_memory_blocks;
     ComponentContainer<Hint> hints;
-
+    ComponentContainer<ModelMatrix> model_matrices;
     ComponentContainer<Collider> colliders;
 
     // Prevent copying of ECSRegistry to prevent dangling pointers

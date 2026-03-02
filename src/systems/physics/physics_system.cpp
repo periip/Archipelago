@@ -6,6 +6,7 @@
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "core/player.hpp"
+#include "render/utilities.hpp"
 #include "systems/physics/load_mesh.hpp"
 #include "systems/render_system.hpp"
 
@@ -97,6 +98,10 @@ void PhysicsSystem::initialize(const int a_priority) {
 void PhysicsSystem::step(const float dt) {
     const float step_seconds = dt / 1000.f;
 
+    registry.transforms.for_each([&](const Entity& entity, const Transform& transform) {
+        registry.model_matrices.upsert(entity, to_optimized_model_matrix(transform));
+    });
+
     // Clear collisions from the last step
     registry.collisions.clear();
 
@@ -153,6 +158,8 @@ void PhysicsSystem::step(const float dt) {
                 transform.position.y -= dy;
             }
         }
+
+        registry.model_matrices.upsert(entity, to_optimized_model_matrix(transform));
     });
 }
 
