@@ -2,6 +2,7 @@
 
 #include "core/player.hpp"
 #include "imgui.h"
+#include "systems/render_system.hpp"
 
 namespace {
 const ImVec4 resources_header_color = ImVec4(1.0f, 1.0f, 0.0f, 1.0f);
@@ -46,6 +47,13 @@ void InventoryWindow::draw_tools() {
     ImGui::BeginChild("ToolList", ImVec2(0, 100), true);
 
     for (const ToolItem& tool : tools) {
+        const Texture& texture = RenderSystem::get_instance()->query_texture(tool.item_texture);
+        const vec4 ui_coords = texture.ui_texcoords();
+
+        ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(32, 32), ImVec2(ui_coords.x, ui_coords.y),
+                     ImVec2(ui_coords.z, ui_coords.w));
+        ImGui::SameLine();
+
         if (tool.detail.empty()) {
             ImGui::BulletText("%.*s", static_cast<int>(tool.name.size()), tool.name.data());
         } else {
@@ -61,10 +69,16 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     ImGui::PushID(id);
 
     ImGui::TableNextRow();
-    ImGui::TableSetColumnIndex(0);
-    ImGui::Bullet();
-    ImGui::SameLine();
 
+    ImGui::TableSetColumnIndex(0);
+
+    const Texture& texture = RenderSystem::get_instance()->query_texture(item.item_texture);
+    const vec4 ui_coords = texture.ui_texcoords();
+
+    ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(32, 32), ImVec2(ui_coords.x, ui_coords.y),
+                 ImVec2(ui_coords.z, ui_coords.w));
+
+    ImGui::SameLine();
     ImGui::Text("%.*s: %d", static_cast<int>(item.name.size()), item.name.data(), item.count);
     if (!item.tooltip.empty() && ImGui::IsItemHovered()) {
         ImGui::SetTooltip("%.*s", static_cast<int>(item.tooltip.size()), item.tooltip.data());
@@ -91,11 +105,8 @@ std::vector<InventoryWindow::ResourceItem> InventoryWindow::get_resources() {
             continue;
         }
 
-        out.push_back(ResourceItem{
-            item_definition.clean_name,
-            amount,
-            item_definition.tooltip,
-        });
+        out.push_back(
+            ResourceItem{item_definition.clean_name, amount, item_definition.tooltip, item_definition.texture_name});
     }
 
     return out;
@@ -112,7 +123,7 @@ std::vector<InventoryWindow::ToolItem> InventoryWindow::get_tools() {
             continue;
         }
 
-        out.push_back(ToolItem{item_definition.clean_name, item_definition.tooltip});
+        out.push_back(ToolItem{item_definition.clean_name, item_definition.tooltip, item_definition.texture_name});
     }
 
     return out;
