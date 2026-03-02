@@ -340,20 +340,21 @@ void RenderSystem::render() {
     }
 
     if (debug_render) {
+        logger.info("Debug Mesh: %d", registry.debug_meshes.size());
         registry.debug_meshes.for_each([&](const Entity& entity, DebugMesh&) {
             if (registry.colliders.has(entity)) {
                 assert(registry.transforms.has(entity));
                 auto transform = registry.transforms.get(entity);
                 const Collider col = registry.colliders.get(entity);
                 for (const auto& [type, mesh] : col.mesh_bounds) {
-                    render_debug_mesh(PhysicsSystem::get_world_mesh(mesh, to_model_matrix(transform)), game_view_matrix,
-                                      game_projection_matrix,
+                    render_debug_mesh(PhysicsSystem::get_world_mesh(mesh, to_optimized_model_matrix(transform)),
+                                      game_view_matrix, game_projection_matrix,
                                       type == CollisionType::MOVEMENT ? vec4(1, 0, 0, 1) : vec4(0, 0, 1, 0));
                 }
                 const TriangleMesh aabb_mesh{
                     std::vector{Triangle({col.box.top_left, col.box.top_right, col.box.bottom_left}),
                                 Triangle({col.box.top_right, col.box.bottom_left, col.box.bottom_right})}};
-                render_debug_mesh(PhysicsSystem::get_world_mesh(aabb_mesh, to_model_matrix(transform)),
+                render_debug_mesh(PhysicsSystem::get_world_mesh(aabb_mesh, to_optimized_model_matrix(transform)),
                                   game_view_matrix, game_projection_matrix, vec4(1, 1, 0, 1));
             }
         });
