@@ -58,7 +58,7 @@ void CraftingWindow::draw_recipe(const Recipe& recipe, int id) {
     const ItemType required_type = recipe.type;
     const ItemDefinition& item = item_definitions[required_type];
     const Texture& item_texture = RenderSystem::get_instance()->query_texture(
-        to_snake_case(std::string(item_definitions[required_type].clean_name)));
+        "icons/" + to_snake_case(std::string(item_definitions[required_type].clean_name)));
     const vec4 ui_coords = item_texture.ui_texcoords();
 
     ImGui::Image(static_cast<ImTextureID>(item_texture.get_id()), ImVec2(64, 64), ImVec2(ui_coords.x, ui_coords.y),
