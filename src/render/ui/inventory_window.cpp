@@ -50,7 +50,7 @@ void InventoryWindow::draw_tools() {
         const Texture& texture = RenderSystem::get_instance()->query_texture(tool.item_texture);
         const vec4 ui_coords = texture.ui_texcoords();
 
-        ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(32, 32), ImVec2(ui_coords.x, ui_coords.y),
+        ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48), ImVec2(ui_coords.x, ui_coords.y),
                      ImVec2(ui_coords.z, ui_coords.w));
         ImGui::SameLine();
 
@@ -75,9 +75,17 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     const Texture& texture = RenderSystem::get_instance()->query_texture(item.item_texture);
     const vec4 ui_coords = texture.ui_texcoords();
 
-    ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(32, 32), ImVec2(ui_coords.x, ui_coords.y),
+    const ImVec2 image_pos = ImGui::GetCursorPos();
+    ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48), ImVec2(ui_coords.x, ui_coords.y),
                  ImVec2(ui_coords.z, ui_coords.w));
-
+    const ImVec2 next_pos = ImGui::GetCursorPos();
+    ImGui::SetCursorPos(ImVec2(image_pos.x + 24, image_pos.y + 24));
+    ImGui::GetWindowDrawList()->AddRectFilled(ImVec2(image_pos.x + 24, image_pos.y + 24),
+                                              ImVec2(image_pos.x + 48, image_pos.y + 24),
+                                              ImGui::GetColorU32(ImVec4(0.0, 0.0, 0.0, 1.0)));
+    ImGui::SetCursorPos(ImVec2(image_pos.x + 24, image_pos.y + 24));
+    ImGui::Text("x%d", item.count);
+    ImGui::SetCursorPos(next_pos);
     ImGui::SameLine();
     ImGui::Text("%.*s: %d", static_cast<int>(item.name.size()), item.name.data(), item.count);
     if (!item.tooltip.empty() && ImGui::IsItemHovered()) {
