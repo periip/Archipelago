@@ -135,7 +135,9 @@ void PlayerControlSystem::handle_attack() {
 
         attack_cooldown_ms = tool->cooldown_ms;
 
+        // Trigger sprite required for aabb to work
         registry.sprites.insert(attack, SpriteHandler::create_sprite("trigger", LayerType::EFFECTS));
+
         // Add attack animation
         auto slash_entity = Entity();
         registry.sprites.insert(slash_entity, SpriteHandler::create_sprite("slash", LayerType::EFFECTS));
@@ -145,6 +147,9 @@ void PlayerControlSystem::handle_attack() {
                                     degrees(attack_angle) - 90.f, vec2(1.f), g_player.transform());
         registry.animates.emplace(slash_entity, 25.f, false);
         registry.lifespans.insert(slash_entity, {200.f});
+
+        // Play the swipe sound
+        SoundEngine::get_instance()->play_sound_random("attack/swipe", 0.4);
     }
 }
 
