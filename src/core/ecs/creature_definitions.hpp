@@ -118,7 +118,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         2.0f,
         100.0f,
         {{ItemType::BOSTON_CREAM_DOUGHNUT, 1, 1, 0.2f}, {ItemType::FEATHERS, 1, 2, 1.0f}},
-        make_chase_attack_tree(/*detection_radius=*/10.f, /*attack_radius=*/5.0f),
+        make_neutral_tree(/*attack_radius=*/5.0f),
         {{AnimationState::IDLE, creature_texture_path(CreatureBehavior::NEUTRAL, "goose/idle")},
          {AnimationState::ATTACK, creature_texture_path(CreatureBehavior::NEUTRAL, "goose/attack")},
          {AnimationState::WALK, creature_texture_path(CreatureBehavior::NEUTRAL, "goose/walk")}}};
