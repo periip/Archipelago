@@ -33,7 +33,7 @@ void create_resource_node(const ItemType& item, const vec2& pos, float scale, co
                           const std::vector<Keyframe>& death_frames) {
     const auto entity = Entity();
     registry.items.insert(entity, {item, Randomizer::get_random_int(min_drops, max_drops)});
-    registry.healths.insert(entity, {hp});
+    registry.healths.emplace(entity, hp);
     registry.transforms.emplace(entity, vec2(pos), 0.f, vec2(scale));
 
     const Sprite& sp = registry.sprites.insert(entity, SpriteHandler::create_sprite(texture, LayerType::OBJECTS));

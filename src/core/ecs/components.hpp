@@ -90,6 +90,11 @@ struct Lifespan {
 // used for Entities that can die
 struct Health {
     int hp;
+    int max_hp;
+
+    Health() : hp(0), max_hp(0) {}
+
+    Health(int a_hp) : hp(a_hp), max_hp(a_hp) {}
 };
 
 // Entities that can be interacted with by the player

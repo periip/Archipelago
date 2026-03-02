@@ -49,6 +49,25 @@ static std::unique_ptr<BehaviourTreeAI> make_passive_tree(float flee_radius) {
     return std::make_unique<BehaviourTreeAI>(std::move(root));
 }
 
+// PASSIVE-2: flee when hp is being reduced, otherwise wander
+// flee if player nearby
+//      IsPlayerInRange(flee_radius)
+//      IsLowHealth
+//      FleeFromPlayer
+// else WanderAround
+static std::unique_ptr<BehaviourTreeAI> make_passive_2_tree(float flee_radius) {
+    // build the tree bottom-up for clarity, then move into a helper function if we need to create multiple trees with
+    // the same structure
+    auto root = std::make_unique<Selector>();
+    auto flee_seq = std::make_unique<Sequence>();
+    flee_seq->children.push_back(std::make_unique<IsPlayerInRange>(flee_radius));
+    flee_seq->children.push_back(std::make_unique<IsNotFullHealth>());
+    flee_seq->children.push_back(std::make_unique<FleeFromPlayer>());
+    root->children.push_back(std::move(flee_seq));
+    root->children.push_back(std::make_unique<WanderAround>());
+    return std::make_unique<BehaviourTreeAI>(std::move(root));
+}
+
 // NEUTRAL/HOSTILE: flee at low hp, attack when close, chase when spotted, wander otherwise
 //
 //

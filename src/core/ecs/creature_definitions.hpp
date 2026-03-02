@@ -84,7 +84,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
                             3.0f,
                             100.0f,
                             {{ItemType::BEEF, 1, 2, 1.0f}, {ItemType::LEATHER, 0, 1, 0.7f}},
-                            make_passive_tree(/*flee_radius=*/0.f),
+                            make_passive_2_tree(/*flee_radius=*/10.f),
                             {
                                 {AnimationState::WALK, creature_texture_path(CreatureBehavior::PASSIVE, "cow/walk")},
                                 {AnimationState::IDLE, creature_texture_path(CreatureBehavior::PASSIVE, "cow/idle")},
@@ -101,7 +101,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         1.0f,
         150.0f,
         {{ItemType::FEATHERS, 1, 3, 1.0f}, {ItemType::POULTRY, 1, 1, 1.0f}},
-        make_passive_tree(/*flee_radius=*/10.f),
+        make_passive_2_tree(/*flee_radius=*/10.f),
         {{AnimationState::EAT, creature_texture_path(CreatureBehavior::PASSIVE, "chicken/eat")},
          {AnimationState::IDLE, creature_texture_path(CreatureBehavior::PASSIVE, "chicken/idle")},
          {AnimationState::WALK, creature_texture_path(CreatureBehavior::PASSIVE, "chicken/walk")}}};
