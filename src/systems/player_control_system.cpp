@@ -120,15 +120,21 @@ void PlayerControlSystem::handle_attack() {
     const auto& tool = item_definitions[static_cast<size_t>(item)].tool_definition.get();
 
     if (attack_cooldown_ms <= 0.f) {
-        const vec2 attack_pos = g_player.transform().position + last_direction * tool->range;
+        const float attack_angle_deg = degrees(atan(last_direction.y, last_direction.x));
+        const vec2 attack_pos = g_player.transform().position;
         const Entity attack;
-        registry.transforms.emplace(attack, attack_pos, 0.f, vec2(1.f));
+        registry.transforms.emplace(attack, attack_pos, attack_angle_deg, vec2(tool->range, 1.0f));
         registry.deadlys.insert(attack, {tool->damage, tool->allowed_items, tool->allowed_creatures, false});
         // Only allow the projectile to live for one frame
         registry.lifespans.insert(attack, {0.f});
         auto& collider = registry.colliders.emplace(attack);
         auto aabb = AABB();
         aabb.block_movement = false;
+        // The trigger starts at the player (0) and stretches forward to range (1, scaled by transform)
+        aabb.top_left = {0.f, 0.5f};
+        aabb.top_right = {1.f, 0.5f};
+        aabb.bottom_left = {0.f, -0.5f};
+        aabb.bottom_right = {1.f, -0.5f};
         collider.box = aabb;
         // Add a small velocity to the projectile so its physics simulated for collisions (hack)
         registry.motions.emplace(attack, vec2(1e-2f, 0.f));
@@ -136,15 +142,13 @@ void PlayerControlSystem::handle_attack() {
         attack_cooldown_ms = tool->cooldown_ms;
 
         // Trigger sprite required for aabb to work
-        registry.sprites.insert(attack, SpriteHandler::create_sprite("trigger", LayerType::EFFECTS));
+        registry.sprites.insert(attack, SpriteHandler::create_sprite("debug", LayerType::EFFECTS, Anchors::LEFT));
 
         // Add attack animation
         auto slash_entity = Entity();
         registry.sprites.insert(slash_entity, SpriteHandler::create_sprite("slash", LayerType::EFFECTS));
-        // Calculate euler angle based on g_player last direction
-        const float attack_angle = glm::atan(last_direction.y, last_direction.x);
         registry.transforms.emplace(slash_entity, slash_entity, g_player.entity(), last_direction * tool->range / 2.f,
-                                    degrees(attack_angle) - 90.f, vec2(1.f), g_player.transform());
+                                    degrees(attack_angle_deg) - 90.f, vec2(1.f), g_player.transform());
         registry.animates.emplace(slash_entity, 25.f, false);
         registry.lifespans.insert(slash_entity, {200.f});
 
