@@ -70,12 +70,12 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
         registry.deadlys.emplace(entity, Deadly{def.damage});
     }
 
-    // Health bar
-    auto health_bar_entity = Entity();
-    registry.transforms.emplace(health_bar_entity, health_bar_entity, entity, vec2(0.f, HEALTHBAR_OFFSET_Y), 0.f,
-                                vec2(HEALTHBAR_SCALE), transform);
-    registry.sprites.insert(health_bar_entity,
-                            SpriteHandler::create_sprite("rectangle", LayerType::OBJECTS_HUD, Anchors::BOTTOM));
+    // // Health bar
+    // auto health_bar_entity = Entity();
+    // registry.transforms.emplace(health_bar_entity, health_bar_entity, entity, vec2(0.f, HEALTHBAR_OFFSET_Y), 0.f,
+    //                             vec2(HEALTHBAR_SCALE), transform);
+    // registry.sprites.insert(health_bar_entity,
+    //                         SpriteHandler::create_sprite("rectangle", LayerType::OBJECTS_HUD, Anchors::BOTTOM));
 
     auto idle_it = def.textures.find(AnimationState::IDLE);
     if (idle_it == def.textures.end()) {
