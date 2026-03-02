@@ -19,12 +19,6 @@ struct Recipe {
         return type == r.type;
     }
 };
-class CraftingWindow final : public BaseWindow {
-    struct Recipe {
-        ItemType type;
-        std::string_view name;
-        const std::vector<CraftingEntry>* requirements;
-    };
 
 template <>
 struct std::hash<Recipe> {
@@ -33,7 +27,7 @@ struct std::hash<Recipe> {
     }
 };
 
-class CraftingWindow : Singleton<CraftingWindow> {
+class CraftingWindow final : public BaseWindow {
     Logger logger;
 
     std::vector<Recipe> recipes;

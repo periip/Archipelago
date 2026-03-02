@@ -24,17 +24,10 @@ void CraftingWindow::initialize() {
     }
 }
 
-void CraftingWindow::draw(bool& draw) {
-    ImGui::Begin("Crafting Menu", &draw);
-    /*ImGui::Text("This is the Crafting window!");
-    ImGui::Text("Press 'C' again to close");*/
-    ImGui::Separator();
-
+void CraftingWindow::draw_contents() {
     draw_recipes();
     // stickynotes
     draw_locked_recipes();
-
-    ImGui::End();
 }
 
 void CraftingWindow::draw_recipes() {
