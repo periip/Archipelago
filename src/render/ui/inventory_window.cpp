@@ -79,7 +79,6 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
         }
         ImGui::EndTooltip();
     }
-    const ImVec2 next_pos = ImGui::GetCursorPos();
     ImGui::SetCursorPos(ImVec2(image_pos.x + 24, image_pos.y + 24));
     ImGui::SetNextWindowBgAlpha(0.25f);
     ImGui::SetNextWindowSize(ImVec2(32.0, 24.0));
