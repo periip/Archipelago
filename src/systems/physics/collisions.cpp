@@ -10,8 +10,8 @@
 #include "render/utilities.hpp"
 
 AABB PhysicsSystem::get_world_aabb(AABB aabb, const mat3& model_matrix) {
-    mat4x3 box = {vec3(aabb.top_left, 1.f), vec3(aabb.top_right, 1.f), vec3(aabb.bottom_left, 1.f),
-                  vec3(aabb.bottom_right, 1.f)};
+    const mat4x3 box = {vec3(aabb.top_left, 1.f), vec3(aabb.top_right, 1.f), vec3(aabb.bottom_left, 1.f),
+                        vec3(aabb.bottom_right, 1.f)};
     mat4x3 transformed_box = model_matrix * box;
     aabb.top_left = vec2(transformed_box[0]);
     aabb.top_right = vec2(transformed_box[1]);

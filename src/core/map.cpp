@@ -102,7 +102,7 @@ vec2 Map::get_closest_valid_position(vec2 position) {
     for (int radius = 1; radius <= MAX_RADIUS; radius++) {
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dy = -radius; dy <= radius; dy++) {
-                vec2 candidate_position = position + vec2(dx, dy);
+                const vec2 candidate_position = position + vec2(dx, dy);
                 if (is_walkable(vec2(1.f, 1.f), candidate_position)) {
                     return candidate_position;
                 }
