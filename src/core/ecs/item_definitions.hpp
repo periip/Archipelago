@@ -51,8 +51,6 @@ struct ItemDefinition {
     std::vector<CraftingEntry> recipe;
     // how many of this item can live in a single stack of the players inventory
     int max_stack = MAX_STACK;
-    // name of the texture icon to use for this item
-    std::string texture_name;
 };
 
 // Lookup table for items and their definitions, this should always be
@@ -69,7 +67,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "A small twig found on the ground.",
         {},
         MAX_STACK,
-        "twig"
     };
 
     items[PEBBLE] = ItemDefinition {
@@ -79,7 +76,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "A little rock, it glistens in the sunlight.",
         {},
         MAX_STACK,
-        "pebble"
     };
     
     items[LOG] = ItemDefinition {
@@ -89,7 +85,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "A sturdy, firm log, cut from the tree.",
         {},
         MAX_STACK,
-        ""
     };
 
     items[SEASHELL] = ItemDefinition {
@@ -99,7 +94,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "She sells seashells by the seashore.",
         {},
         MAX_STACK,
-        "seashell"
     };
 
     // ================ Tools =============== //
@@ -111,7 +105,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "A wooden axe, can cut down trees, eventually...",
         {{TWIG, 3}, {PEBBLE, 5}},
         1,
-        "icons/tool/wooden_axe"
     };
 
     items[SHELL_SWORD] = ItemDefinition {
@@ -121,7 +114,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "A sword crafted from sharpened shells.",
         {{LOG, 2}, {SEASHELL, 4}, {TWIG, 2}},
         1,
-        "icons/tool/shell_sword"
     };
 
     items[BONE_SWORD] = ItemDefinition {
@@ -131,7 +123,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "A sword crafted from sharpened bones.",
         {{BONES, 2}, {SHELL_SWORD, 1}},
         1,
-        "icons/tool/bone_sword"
     };
 
     items[SLEEPING_BAG] = ItemDefinition {
@@ -141,7 +132,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "A sleeping bag that let you pass time.",
         {{FEATHERS, 10}, {PELT, 2}},
         1,
-        ""
     };
 
     // ================ Drops =============== //
@@ -152,7 +142,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "A lucky rabbit foot, it brings good fortune.",
         {},
         MAX_STACK,
-        ""
     };
 
     items[RABBIT_MEAT] = ItemDefinition {
@@ -162,7 +151,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "Rabbit meat, it's a little gamey but it'll do in a pinch.",
         {},
         MAX_STACK,
-        ""
     };
 
     items[WINGS] = ItemDefinition {
@@ -172,7 +160,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "A pair of wings, they look like they could still fly.",
         {},
         MAX_STACK,
-        ""
     };
 
     items[BEEF] = ItemDefinition {
@@ -182,7 +169,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "Beef, medium rare or bust.",
         {},
         MAX_STACK,
-        ""
     };
 
     items[LEATHER] = ItemDefinition {
@@ -192,7 +178,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "Leather, fancyy",
         {},
         MAX_STACK,
-        ""
     };
 
     items[FEATHERS] = ItemDefinition {
@@ -202,7 +187,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "A handful of feathers, they tickle when you hold them.",
         {},
         MAX_STACK,
-        ""
     };
 
     items[CHICKEN] = ItemDefinition {
@@ -212,7 +196,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "Chicken, it's clucking delicious.",
         {},
         MAX_STACK,
-        ""
     };
 
     items[BOSTON_CREAM_DOUGHNUT] = ItemDefinition {
@@ -222,7 +205,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "A Boston Cream Doughnut, its chocolate glaze isn't stuck on the bag",
         {},
         MAX_STACK,
-        ""
     };
 
     items[PELT] = ItemDefinition {
@@ -232,7 +214,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "A pelt, it's soft and warm to the touch.",
         {},
         MAX_STACK,
-        ""
     };
 
     items[SLIME_BALL] = ItemDefinition {
@@ -242,7 +223,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "Squish squash bish bosh",
         {},
         MAX_STACK,
-        ""
     };
 
     items[BONES] = ItemDefinition {
@@ -252,7 +232,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "A bone",
         {},
         MAX_STACK,
-        ""
     };
 
     items[BLUE_MOON_WEED_FLOWER] = ItemDefinition {
@@ -262,7 +241,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "Himmel's Heart",
         {},
         MAX_STACK,
-        ""
     };
 
     items[MAP] = ItemDefinition {
@@ -272,7 +250,6 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         "A tattered map of the archipelago",
         {},
         1,
-        ""
     };
 
     // clang-format on
