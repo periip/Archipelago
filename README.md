@@ -424,7 +424,9 @@ For M2, our core engagement criteria list is:
 - Add in-game notifications to show players important changes and updates happening in-game. (satisfied)
 - Give the player an small interactive tutorial teaching them the basic control system. (satisfied)
 - Add a fun, simple puzzle for player to solve. (satisfied)
-- 
+- Add cute sprites and animations for various type of creatures, moving around the map. (satisfied)
+
+
 
 
 
