@@ -18,16 +18,8 @@ public:
         // Check if the creature is stuck after applying the behaviour tree logic, and if so, reset its target position
         // to
         check_stuckness(ctx);
-        const float walk_threshold = 0.5f;
-        const float velocity_sq = glm::length2(ctx.motion.velocity);
-
         if (ctx.creature.state == CreatureState::ATTACKING) {
             ctx.creature.ani_state = AnimationState::ATTACK;
-        } else if (velocity_sq > (walk_threshold * walk_threshold)) {
-            ctx.creature.ani_state = AnimationState::WALK;
-        } else {
-            // Only set to IDLE if we are significantly slowed down
-            ctx.creature.ani_state = AnimationState::IDLE;
         }
     }
 };

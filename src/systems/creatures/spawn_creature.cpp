@@ -19,8 +19,6 @@ static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {
     {CreatureType::BUNNY, 20}, {CreatureType::COW, 20},      {CreatureType::CHICKEN, 20}, {CreatureType::GOOSE, 10},
     {CreatureType::SLIME, 15}, {CreatureType::SKELETON, 10}, {CreatureType::MIMIC, 5}};
 
-// {CreatureType::BUNNY, 100}};
-
 // Spawns creatures at random locations on the map at a fixed interval, until the quota for each creature type is
 // met
 void CreatureSystem::spawn_system(float elapsed_ms) {

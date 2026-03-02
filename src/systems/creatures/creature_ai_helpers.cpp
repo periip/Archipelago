@@ -19,13 +19,12 @@ void apply_movement(const AIContext& ctx, float wander_cooldown_ms) {
             return;
         }
         ctx.motion.velocity = glm::normalize(dir) * ctx.creature.speed;
+        ctx.creature.ani_state = AnimationState::WALK;
 
     } else {
         ctx.motion.velocity = {0.f, 0.f};
         ctx.creature.wander_cooldown = wander_cooldown_ms;
     }
-
-    check_stuckness(ctx, STUCK_SEARCH_RADIUS);
 }
 
 // If wander cooldown is up, pick a new random target position within wander radius
