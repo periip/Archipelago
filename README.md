@@ -443,16 +443,14 @@ For M2, our core engagement criteria list is:
 
 #### Game AI
 
-All creatures except the mimic when far away from the player will switch in between idle and wandering states, where idle means they stay in place and wandering refers to them choosing a target destination and then walking to it. The cow creature only does these two things
+All creatures except the mimic when far away from the player will switch in between idle and wandering states, where idle means they stay in place and wandering refers to them choosing a target destination and then walking to it. The cow creature only does these two things.
 
-Chicken and rabbits do the aforementioned but also flee from the player when they get too close to them. They return to their normal behaviour when farther away from the player
+Chicken and rabbits do the aforementioned but also flee from the player when they get too close to them. They return to their normal behaviour when farther away from the player.
 
-Skeltons, Goose, and Slime all wander and idle. The slime and skeleton will attack the player should they get too close to them. The goose will agro upon taking damage. All of these will flee when their health is <= 1
-
-The mimic will stay stationary until a player comes close. When the player is very close to the mimic, it will attack
+Skeltons, Goose, and Slime all wander and idle. The slime and skeleton will attack the player should they get too close to them. The goose will agro upon taking damage. All of these will flee when their health is <= 1.
 
 #### Animation
-There are animations played when the player is walking and when the creatures are walking.
+There are animations played when the player and the creature is walking.
 
 #### Sprite Sheets
 The game integrated some item assets sprites, shown inside game notifications, crafting window, inventory window, and the game HUD (Heads-Up Display). 
@@ -461,35 +459,19 @@ The game integrated some item assets sprites, shown inside game notifications, c
 The game also integrated some audio assets, played respectively when the player is walking sound, opening the map, picking up items, attacking creatures, swiping tools, and completing puzzles. There are also audios played positionally for as creature sounds.
 
 #### Mesh-Based Collisions
-When the player runs into trees, that's when the player mesh collides with the tree mesh. Both player's mesh and the tree mesh is of non-trivial shape.
+Mehses are stored as .obj files within assets/meshes/ folder. When game starts, physics system loads all meshes from this folder using physics.json configuration file to determine which files to look for. Each .obj file is read and converted into a trianglemesh (essentially a vector of size-3 arrays of points). Only uses v- information and f- information from .obj file. Each entry is stored in a string-trianglemeh map to fetch.
 
-Mehses are stored as .obj files within assets/meshes/ folder
-When game starts, physics system loads all meshes from this folder using physics.json configuration file to determine which files to look for
-Each .obj file is read and converted into a trianglemesh (essentially a vector of size-3 arrays of points). Only uses v- information and f- information from .obj file
-Each entry is stored in a string-trianglemeh map to fetch
+When an entity that wants meshcollision is to be created, it will fetch a copy of a trianglemesh from this map, and append it to its Collider which stores both the AABB and trianglemesh(es) associated with an entity. This associated trianglemesh(es) will be updated as the object moves.
 
-When an entity that wants meshcollision is to be created, it will fetch a copy of a trianglemesh from this map
-And append it to its Collider which stores both the AABB and trianglemesh(es) associated with an entity
-This associated trianglemesh(es) will be updated as the object moves
+During collision checking, if two AABBs are colliding, the collision system will check if they have trianglemeshes as well. If one or more have a mesh, then the collision system will move onto mesh-involved collision checking.
 
-During collision checking, if two AABBs are colliding, the collision system will check if they have trianglemeshes as well
-If one or more have a mesh, then the collision system will move onto mesh-involved collision checking
+For the purposes of this system, there is little difference between a trianglemesh and an AABB. So even if there's only one mesh, the system will essentially convert the other entity's AABB into a mesh. Each 'Mesh' is simply a collection of vectors that share edges; A triangle has the advantage of each point always sharing an edge with another point
+while the converted AABB mesh is ordered in a way to ensure that each point shares an edge with the point before and after it (as well as first sharing with last). So the system begins to perform Separating Axis Theorem (SAT) between every triangle combination of the first and second mesh, or all triangles on the mesh against the AABB mesh quad.
 
-For the purposes of this system, there is little different between a trianglemesh and an AABB
-So even if there's only one mesh, the system will essentially convert the other entity's AABB into a mesh
-Each 'Mesh' is simply a collection of vectors that share edges; A triangle has the advantage of each point always sharing an edge with another point
-while the converted AABB mesh is ordered in a way to ensure that each point shares an edge with the point before and after it (as well as first sharing with last)
-So the system begins to perform Separating Axis Theorem (SAT) between every triangle combination of the first and second mesh, or all triangles on the mesh against the AABB mesh quad
+Given two collections of points, the system now simply loops over each point in each collection, forming a pair between the current and the next point (or last & first), and then getting the normal vector between these two points; Every point of both collections is then projected onto the normal line, and the collision system finds the 'bounding points' (relative to the line) of each collection,
+checking if there is overlap. If there is an overlap, this means that on this axis the two shapes are in fact overlapping.
 
-Given two collections of points, the system now simply loops over each point in each collection, forming a pair between the current and the next point (or last & first)
-and then getting the normal vector between these two points; 
-Every point of both collections is then projected onto the normal line, and the collision system finds the 'bounding points' (relative to the line) of each collection,
-checking if there is overlap. If there is an overlap, this means that on this axis the two shapes are in fact overlapping
-
-As according to SAT, two shapes only collide when it is impossible to draw any line between them (i.e. every single normal line that is projected to has an overlap between the two shapes)
-So finding any case where there is no overlap will immediately return false for whether or not they collide, but otherwise returns true once all combinations have been iterated through
-
-Of course this is only for when there is a mesh, as if neither shapes have an mesh, then the result of collision just depends on their original AABB check
+As according to SAT, two shapes only collide when it is impossible to draw any line between them (i.e. every single normal line that is projected to has an overlap between the two shapes). So finding any case where there is no overlap will immediately return false for whether or not they collide, but otherwise returns true once all combinations have been iterated through. Of course, this is only for when there is a mesh, as if neither shapes have an mesh, then the result of collision just depends on their original AABB check.
 
 #### FPS counter
 When the player hits "F" key, the Frames-per-second (FPS) counter will be shown in the top left corner of the game, along with frame time and 1% low FPS. If the player hits "F" key again, the texts will disappear.
