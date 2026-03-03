@@ -159,15 +159,21 @@ bool SoundEngine::play_sound_random_panned(const std::string_view group_id, cons
 bool SoundEngine::play_sound_positional(const std::string_view sound_id, const vec2& world_position,
                                         const float max_distance, const float volume, const int loops,
                                         const int channel) {
+    const vec2 relative = world_position - g_player.transform().position;
+    const float safe_max_distance = std::max(max_distance, MIN_POSITIONAL_DISTANCE);
+    const float distance = std::sqrt(length2(relative));
+
+    // Skip inaudible one-shot sounds so distant entities don't consume mixer channels.
+    if (loops == 0 && distance >= safe_max_distance) {
+        return false;
+    }
+
     const int played_channel = start_sound_playback(sound_id, loops, channel);
     if (played_channel < 0) {
         return false;
     }
     Mix_Volume(played_channel, to_volume_byte(volume));
 
-    const vec2 relative = world_position - g_player.transform().position;
-    const float safe_max_distance = std::max(max_distance, MIN_POSITIONAL_DISTANCE);
-    const float distance = std::sqrt(length2(relative));
     const float normalized_distance = std::clamp(distance / safe_max_distance, 0.f, 1.f);
     const Uint8 distance_effect = to_effect_byte(normalized_distance);
 

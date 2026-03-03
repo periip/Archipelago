@@ -14,10 +14,10 @@ void create_attack_trigger(int damage, float range, const std::vector<ItemType>&
                            const float angle);
 
 // TODO(Perry): This is not a sustainable system
-constexpr float SMALL_ITEM_SCALE = 0.27f;
+constexpr float SMALL_ITEM_SCALE = 0.75f;
 constexpr float TWIG_SCALE = SMALL_ITEM_SCALE;
 constexpr float SEASHELL_SCALE = SMALL_ITEM_SCALE;
-constexpr float MAP_SCALE = 0.75f;
-constexpr float TREE_SCALE = 8.f;
-constexpr float BUSH_SCALE = 4.f;
-constexpr float PEBBLE_SCALE = 1.f;
+constexpr float MAP_SCALE = 1.0f;
+constexpr float TREE_SCALE = 4.f;
+constexpr float BUSH_SCALE = SMALL_ITEM_SCALE;
+constexpr float PEBBLE_SCALE = SMALL_ITEM_SCALE * 2;

@@ -184,10 +184,18 @@ struct AABB {
 
     AABB(float top_y = HITBOX_HEIGHT, float bot_y = HITBOX_HEIGHT, float top_x = HITBOX_WIDTH,
          float bot_x = HITBOX_WIDTH) :
-        top_left({-HITBOX_WIDTH, top_y}),
-        top_right({HITBOX_WIDTH, top_y}),
-        bottom_left({-HITBOX_WIDTH, -bot_y}),
-        bottom_right({HITBOX_WIDTH, -bot_y}) {}
+        top_left({-top_x, top_y}),
+        top_right({top_x, top_y}),
+        bottom_left({-bot_x, -bot_y}),
+        bottom_right({bot_x, -bot_y}) {}
+
+    explicit AABB(vec2 texture_size, bool blocks_movement = true) : block_movement(blocks_movement) {
+        const vec2 half_size = glm::abs(texture_size) * 0.5f;
+        top_left = {-half_size.x, half_size.y};
+        top_right = {half_size.x, half_size.y};
+        bottom_left = {-half_size.x, -half_size.y};
+        bottom_right = {half_size.x, -half_size.y};
+    }
 
     AABB(vec2 tl, vec2 tr, vec2 bl, vec2 br) : top_left(tl), top_right(tr), bottom_left(bl), bottom_right(br) {}
 };

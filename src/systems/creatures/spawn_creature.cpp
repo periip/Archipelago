@@ -65,11 +65,9 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     auto& motion = registry.motions.emplace(entity);
     motion.velocity = {0.f, 0.f};
 
-    registry.footsteps.emplace(entity, "slime", 1500.f, 0.8f);
+    registry.footsteps.emplace(entity, to_snake_case(def.name), 400.f, 0.6f);
 
     registry.healths.emplace(entity, def.health);
-
-    const AABB b = {};
 
     auto idle_it = def.textures.find(AnimationState::IDLE);
     if (idle_it == def.textures.end()) {
@@ -80,7 +78,7 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     // Initialize component of the entity with the texture corresponding to animation state of the creature
     registry.sprites.emplace(entity, SpriteHandler::create_sprite(idle_it->second, LayerType::OBJECTS));
     registry.animates.emplace(entity, def.anim_interval, true);
-    const Collider col = {{vec2(-0.5, 0.5f), vec2(0.5, 0.5f), vec2(-0.5, -0.5f), vec2(0.5, -0.5f)}, {}};
+    const Collider col = {def.aabb, {}};
     registry.debug_meshes.emplace(entity);
 
     registry.colliders.emplace(entity, col);

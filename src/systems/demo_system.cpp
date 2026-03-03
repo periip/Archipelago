@@ -146,7 +146,7 @@ void DemoSystem::spawn() {
     // Spawn 100 pebbles
     for (int i = 0; i < 100; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
-        create_ground_item(PEBBLE, loc, "pebble", 2, PEBBLE_SCALE);
+        create_ground_item(PEBBLE, loc, "pebble", 1, PEBBLE_SCALE);
     }
 
     // Spawn 50 trees
@@ -170,9 +170,8 @@ void DemoSystem::spawn() {
         auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
         create_ground_item(SEASHELL, loc, "seashell", 1, SEASHELL_SCALE);
     }
-    // Spawn the map
-    const auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
-    create_ground_item(MAP, loc, "map", 1, MAP_SCALE);
+    // Spawn the map, in the house
+    create_ground_item(MAP, vec2(888, 1277), "map", 1, MAP_SCALE);
 
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(vec2(1360.f, 1500.f));
 }
