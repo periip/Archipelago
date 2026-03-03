@@ -115,7 +115,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         150.0f,
         make_creature_aabb(6.5f, 8.0f),
         {{FEATHERS, 1, 3, 1.0f}, {POULTRY, 1, 1, 1.0f}},
-        make_passive_2_tree(/*flee_radius=*/10.f),
+        make_passive_2_tree(/*flee_radius=*/50.f),
         {
             {AnimationState::EAT, creature_texture_path(CreatureBehavior::PASSIVE, "chicken/eat")},
             {AnimationState::IDLE, creature_texture_path(CreatureBehavior::PASSIVE, "chicken/idle")},

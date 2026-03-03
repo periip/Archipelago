@@ -245,7 +245,7 @@ bool Map::is_collidable(vec2 hitbox_size, vec2 position) {
     return is_collidable_at(tl) || is_collidable_at(tr) || is_collidable_at(bl) || is_collidable_at(br);
 }
 
-vec2 Map::get_random_valid_position() {
+vec2 Map::get_random_valid_position(vec2 hitbox_size) {
     std::unordered_set<vec2, Vec2Hash> valid_set;
 
     // Valid tiles are only grass ground and dirt ground, subject to change
@@ -258,7 +258,27 @@ vec2 Map::get_random_valid_position() {
 
     // Turn back into vector to access by index
     std::vector<vec2> valid_pos(valid_set.begin(), valid_set.end());
-    return valid_pos[Randomizer::get_random_int(0, static_cast<int>(valid_pos.size()) - 1)];
+    for (int i = 0; i < 25; i++) {
+        auto test = valid_pos[Randomizer::get_random_int(0, static_cast<int>(valid_pos.size()) - 1)];
+        if (is_collidable(hitbox_size, test)) {
+            continue;
+        }
+        bool may_collide = false;
+        registry.colliders.for_each([&](const auto& entity, const auto&) {
+            if (registry.transforms.has(entity)) {
+                const auto& transform = registry.transforms.get(entity);
+                if (glm::length2(transform.position - test) < 128.f * 128.f) {
+                    may_collide = true;
+                    return;
+                }
+            }
+        });
+        if (!may_collide) {
+            return test;
+        }
+    }
+
+    return {-1, -1};
 }
 
 std::vector<ivec2> Map::get_collidable_tile_coords() const {
