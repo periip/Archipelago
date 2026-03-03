@@ -91,7 +91,8 @@ void RenderSystem::render_performance_metrics() {
     ImGui::SetNextWindowSize(ImVec2(window_width_hud, window_height_hud), ImGuiCond_Always);
     ImGui::SetNextWindowBgAlpha(0.6f);
     ImGui::Begin("PerfHUD", nullptr,
-                 ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoMove);
+                 ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs |
+                     ImGuiWindowFlags_NoMove);
     ImGui::Text("FPS: %d", fps);
     ImGui::Text("Frame time: %dms", static_cast<int>(frame_time));
     ImGui::Text("1%% low FPS: %d", static_cast<int>(one_percent_low));
@@ -495,15 +496,8 @@ void RenderSystem::step(float dt) {
     render();                           // Render all layers to framebuffers
     post_processing();                  // Perform post-processing to any framebuffers
     draw();                             // Composite layers to screen
-    ui.render();                        // UI on top of everything
     calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
-    if (toggle_fps) {
-        ImGui::NewFrame();
-        render_performance_metrics();
-        ImGui::Render();
-        ImDrawData* draw_data = ImGui::GetDrawData();
-        ImGui_ImplOpenGL3_RenderDrawData(draw_data);
-    }
+    ui.render();                        // UI on top of everything
     if (debug_collision) {
         render_collision_debug();
     }
