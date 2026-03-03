@@ -523,7 +523,7 @@ In M2, the player can left click to attack various types of creatures. There are
 ##### Game Tutorial
 ![Tutorial Keys](/assets/screenshots/M2TutorialWASD.png)
 ![Tutorial Open window](/assets/screenshots/M2TutorialOpenWindow.png)
-![Tutorial Cut trees](/assets/screenshots/M2TutorialCutTree.png)
+![Tutorial Cut trees](/assets/screenshots/M2TutorialCutTrees.png)
 
 In M2, when the game starts, there are simple tutorial sprites around the player as they proceed in game, showing them what to do next. The tutorial sprites disappear once the player pressed the corresponding keys.
 
