@@ -417,22 +417,26 @@ The player can be situated at dawn or midnight, for example.
 
 ## Milestone 2
 
-### Milestone Engagement Criteria: Crafting, exploration, combat, puzzles
+### Milestone Engagement Criteria: 
+#### Crafting, exploration, combat, puzzles
 
 For M2, our core engagement criteria list is:
-- Add an HUD for the player to see their health, the item they are holding, and the world time in real time. (satisfied)
-- Add various type of sound effects to enhance the gaming engagement experience. (satisfied)
-- Add more sprites instead of texts to enhance the gaming engagement experience. (satisfied)
-- Add in-game notifications to show players important changes and updates happening in-game. (satisfied)
-- Give the player an small interactive tutorial teaching them the basic control system. (satisfied)
-- Add a fun, simple puzzle for player to solve. (satisfied)
-- Add cute sprites and animations for various type of creatures, moving around the map. (satisfied)
+- Crafting: 
+    - Add more item sprites instead of texts inside inventory and crafting windows to enhance the gaming engagement experience. (satisfied)
+- Exploration:
+    - Redesign the map and make the visual more appealing. (satisfied)
+    - Add cute sprites, animations, and sound for various type of creatures, moving around the map. (satisfied)
+    - Add various type of sound effects for creatures to enhance gaming engagement experience. (satisfied)
+- Combat:
+    - Add simple player attack effect and simpple enemy getting hurt effect to make the game visual more engaging. (satisfied)
 
+- Puzzles: 
+    - Add a fun, simple music puzzle for player to solve. (satisfied)
 
-
-TODO
-
-
+- Others: 
+    - Add an HUD for the player to see their health, the item they are holding, and the world time in real time. (satisfied)
+    - Add in-game notifications to show players important changes and updates happening in-game. (satisfied)
+    - Give the player an small interactive tutorial teaching them the basic control system. (satisfied)
 
 
 ### Milestone Required Elements
@@ -448,14 +452,13 @@ Skeltons, Goose, and Slime all wander and idle. The slime and skeleton will atta
 The mimic will stay stationary until a player comes close. When the player is very close to the mimic, it will attack
 
 #### Animation
-There are animations played when the player is walking and the creatures are walking/attacking.
-Creatures' behaviours are based on trees and react either on a timer or via interactions from the player.
+There are animations played when the player is walking and when the creatures are walking.
 
 #### Sprite Sheets
 The game integrated some item assets sprites, shown inside game notifications, crafting window, inventory window, and the game HUD (Heads-Up Display). 
 
 #### Additional Assets
-The game also integrated some audio assets, played respectively when the player is walking sound, opening the map, picking up items, attacking creatures, swiping tools, and completing puzzles.
+The game also integrated some audio assets, played respectively when the player is walking sound, opening the map, picking up items, attacking creatures, swiping tools, and completing puzzles. There are also audios played positionally for as creature sounds.
 
 #### Mesh-Based Collisions
 When the player runs into trees, that's when the player mesh collides with the tree mesh. Both player's mesh and the tree mesh is of non-trivial shape.
@@ -512,9 +515,11 @@ At the beginning of the game, there are key sprites spwaning around the player, 
 
 ##### In-Game
 
-TODO
+![In Game](/assets/screenshots/M2InGame.png)
 
-Compared to M1, M2's map is more filled with various kinds of creatures, that are all behaving differently. 
+Compared to M1, M2's map is redesigned. It is using new tile assets, and filled with various kinds of creatures, that are all behaving differently. 
+
+Compared to M1, M2 now displays a Game HUD(Heads-Up Display), showing the player Health, System time/tide state, and active item slots.
 
 ##### Crafting Menu
 
@@ -529,11 +534,19 @@ In M2, the crafting menu is more graphic than the M1 crafting menu. The item nam
 
 In M2, the inventory menu is more graphic than the M1 inventory menu. The item name and amount was displayed as texts in M1, but they are now displayed as item icons.
 
-##### Game HUD
+#### Attacking
 
-![Game HUD](/assets/screenshots/M2HUD.png)
+![Attacking Skeleton](/assets/screenshots/M2Attack.png)
 
-Compared to M1, M2 now displays a Game HUD(Heads-Up Display), showing the player Health, System time/tide state, and active item slots.
+In M2, the player can left click to attack various types of creatures. There are simple attacking effects showing when the player is attacking the creature.
+
+
+##### Game Tutorial
+![Tutorial Keys](/assets/screenshots/M2TutorialWASD.png)
+![Tutorial Open window](/assets/screenshots/M2TutorialOpenWindow.png)
+![Tutorial Cut trees](/assets/screenshots/M2TutorialCutTree.png)
+
+In M2, when the game starts, there are simple tutorial sprites around the player as they proceed in game, showing them what to do next. The tutorial sprites disappear once the player pressed the corresponding keys.
 
 
 
