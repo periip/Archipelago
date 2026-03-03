@@ -78,7 +78,7 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     // Initialize component of the entity with the texture corresponding to animation state of the creature
     registry.sprites.emplace(entity, SpriteHandler::create_sprite(idle_it->second, LayerType::OBJECTS));
     registry.animates.emplace(entity, def.anim_interval, true);
-    const Collider col = {AABB(registry.sprites.get(entity).texture.get_size()), {}};
+    const Collider col = {def.aabb, {}};
     registry.debug_meshes.emplace(entity);
 
     registry.colliders.emplace(entity, col);

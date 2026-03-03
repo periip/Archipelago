@@ -1,5 +1,6 @@
 #include "physics_system.hpp"
 
+#include <algorithm>
 #include <sstream>
 
 #include "core/common.hpp"
@@ -10,6 +11,16 @@
 #include "systems/render_system.hpp"
 
 constexpr float EPSILON = 1e-6;
+
+namespace {
+vec2 get_local_aabb_size(const AABB& aabb) {
+    const float min_x = std::min({aabb.top_left.x, aabb.top_right.x, aabb.bottom_left.x, aabb.bottom_right.x});
+    const float max_x = std::max({aabb.top_left.x, aabb.top_right.x, aabb.bottom_left.x, aabb.bottom_right.x});
+    const float min_y = std::min({aabb.top_left.y, aabb.top_right.y, aabb.bottom_left.y, aabb.bottom_right.y});
+    const float max_y = std::max({aabb.top_left.y, aabb.top_right.y, aabb.bottom_left.y, aabb.bottom_right.y});
+    return vec2(max_x - min_x, max_y - min_y);
+}
+}  // namespace
 
 void PhysicsSystem::init_coll_meshes() {
     Config config(config_path("physics.json"));
@@ -126,11 +137,11 @@ void PhysicsSystem::step(const float dt) {
             return;
         }
 
-        // TODO(Alex): if anchoring is used in normal objects, we might need to add it to ensure the location of the
-        // hitbox is correct
-        vec2 hitbox_size = registry.sprites.get(entity).texture.get_size() * glm::abs(transform.scale);
-
         const bool has_collider = registry.colliders.has(entity);
+        vec2 hitbox_size = registry.sprites.get(entity).texture.get_size() * glm::abs(transform.scale);
+        if (has_collider) {
+            hitbox_size = get_local_aabb_size(registry.colliders.get(entity).box) * glm::abs(transform.scale);
+        }
 
         const float dx = motion.velocity.x * step_seconds;
         transform.position.x += dx;
