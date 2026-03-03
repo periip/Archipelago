@@ -19,12 +19,22 @@
 #include "systems/render_system.hpp"
 #include "tween/keyframes.hpp"
 
+namespace {
+constexpr float HOTBAR_SLOT_SPACING = 75.f;
+constexpr float HOTBAR_SLOT_MARGIN_Y = 20.f;
+constexpr float HOTBAR_HINT_OFFSET_X = 75.f;
+constexpr float HOTBAR_HINT_Y = 26.f;
+constexpr float HOTBAR_HINT_SCALE = 3.f;
+constexpr float HOTBAR_HINT_ANIMATION_MS = 200.f;
+}  // namespace
+
 void DemoSystem::initialize(const int a_priority) {
     spawn();
     tutorial();
 
     key_listener_id = on_key_pressed.listen(this, &DemoSystem::on_key);
     mouse_button_listener_id = on_mouse_button.listen(this, &DemoSystem::on_click);
+    scroll_listener_id = ::on_scroll.listen(this, &DemoSystem::on_scroll);
 
     GameSystem::initialize(a_priority);
 }
@@ -37,6 +47,10 @@ DemoSystem::~DemoSystem() {
     if (mouse_button_listener_id != -1) {
         on_mouse_button.remove(mouse_button_listener_id);
         mouse_button_listener_id = -1;
+    }
+    if (scroll_listener_id != -1) {
+        ::on_scroll.remove(scroll_listener_id);
+        scroll_listener_id = -1;
     }
 }
 
@@ -123,6 +137,13 @@ void DemoSystem::on_click(const int button, const int action, int) {
 
     axe_attacked = true;
     clear_axe_attack_hints(true);
+}
+
+void DemoSystem::on_scroll(const double /*xoffset*/, const double yoffset) {
+    if (tutorial_complete || yoffset == 0.0) {
+        return;
+    }
+    dismiss_hotbar_scroll_hint(true);
 }
 
 void DemoSystem::tutorial() {
@@ -244,7 +265,7 @@ void DemoSystem::try_spawn_axe_attack_hints() {
     }
 
     axe_attack_entities.clear();
-    for (const Entity tree : nearest_trees) {
+    for (const Entity& tree : nearest_trees) {
         const vec2 tree_pos = registry.transforms.get(tree).position;
         const float side = sign(g_player.transform().position.x - tree_pos.x);
         const float horizontal_dir = side == 0.f ? 1.f : side;
@@ -253,28 +274,31 @@ void DemoSystem::try_spawn_axe_attack_hints() {
         const Entity hint_entity = Entity();
         registry.transforms.emplace(hint_entity, hint_entity, tree, hint_offset, 0.f, vec2(0.35f),
                                     registry.transforms.get(tree));
-        registry.sprites.insert(hint_entity,
-                                SpriteHandler::create_sprite("keys_ui/tool_axe_single", LayerType::EFFECTS));
-        registry.tweens.emplace(hint_entity, false, TweenKeyframes::slow_pulse(200.f, 1.12f, 1.f), true);
+        auto sprite = SpriteHandler::create_sprite("keys_ui/mouse_animated", LayerType::EFFECTS);
+        SpriteHandler::set_channel_of_sprite(sprite, 1);
+        registry.sprites.insert(hint_entity, sprite);
+        registry.animates.emplace(hint_entity, 400.f, true);
         axe_attack_entities.push_back(hint_entity);
     }
 
     axe_attack_hints_spawned = true;
+    show_hotbar_scroll_hint();
 }
 
 void DemoSystem::clear_axe_attack_hints(const bool with_tween) {
-    for (const Entity hint_entity : axe_attack_entities) {
+    for (const Entity& hint_entity : axe_attack_entities) {
         if (!registry.transforms.has(hint_entity)) {
             continue;
         }
 
         if (with_tween && registry.sprites.has(hint_entity)) {
+            const auto world_hint_transform = to_transform(to_model_matrix(registry.transforms.get(hint_entity)));
+            const auto& hint_sprite = registry.sprites.get(hint_entity);
             const auto tween_entity = Entity();
-            registry.sprites.insert(
-                tween_entity, SpriteHandler::create_sprite(registry.sprites.get(hint_entity), LayerType::EFFECTS));
-            const auto& hint_transform = registry.transforms.get(hint_entity);
-            registry.transforms.emplace(tween_entity, hint_transform.position, hint_transform.rotation,
-                                        hint_transform.scale);
+            registry.sprites.insert(tween_entity,
+                                    SpriteHandler::create_sprite(hint_sprite, LayerType::EFFECTS, hint_sprite.anchor));
+            registry.transforms.emplace(tween_entity, world_hint_transform.position, world_hint_transform.rotation,
+                                        world_hint_transform.scale);
             registry.tweens.emplace(tween_entity, true, TweenKeyframes::float_and_fade(1200.f, vec2(0.f, 8.f)));
         }
 
@@ -283,6 +307,62 @@ void DemoSystem::clear_axe_attack_hints(const bool with_tween) {
 
     axe_attack_entities.clear();
     axe_attack_hints_spawned = false;
+}
+
+void DemoSystem::show_hotbar_scroll_hint() {
+    if (hotbar_scroll_hint_dismissed || registry.transforms.has(hotbar_scroll_hint_entity)) {
+        hotbar_scroll_hint_visible = registry.transforms.has(hotbar_scroll_hint_entity);
+        return;
+    }
+
+    const int window_width = RenderSystem::get_instance()->get_window_width();
+    const float hotbar_center_x = static_cast<float>(window_width) / 2.f;
+    constexpr float center_offset = (static_cast<float>(GlobalPlayer::NUM_HOTBAR_SLOTS) - 1.f) / 2.f;
+    const float rightmost_slot_x = hotbar_center_x + center_offset * HOTBAR_SLOT_SPACING;
+    const vec2 position{rightmost_slot_x + HOTBAR_HINT_OFFSET_X, HOTBAR_SLOT_MARGIN_Y + HOTBAR_HINT_Y};
+
+    auto sprite = SpriteHandler::create_sprite("keys_ui/mouse_animated", LayerType::UI, Anchors::BOTTOM);
+    SpriteHandler::set_channel_of_sprite(sprite, 3);
+    registry.transforms.emplace(hotbar_scroll_hint_entity, position, 0.f, vec2(HOTBAR_HINT_SCALE));
+    registry.sprites.insert(hotbar_scroll_hint_entity, sprite);
+    registry.animates.emplace(hotbar_scroll_hint_entity, HOTBAR_HINT_ANIMATION_MS, true);
+
+    hotbar_scroll_hint_visible = true;
+}
+
+void DemoSystem::dismiss_hotbar_scroll_hint(const bool with_tween) {
+    if (hotbar_scroll_hint_dismissed || !registry.transforms.has(hotbar_scroll_hint_entity)) {
+        hotbar_scroll_hint_visible = false;
+        return;
+    }
+
+    if (with_tween && registry.sprites.has(hotbar_scroll_hint_entity)) {
+        const auto& hint_sprite = registry.sprites.get(hotbar_scroll_hint_entity);
+        const auto tween_entity = Entity();
+        registry.sprites.insert(tween_entity,
+                                SpriteHandler::create_sprite(hint_sprite, hint_sprite.layer, hint_sprite.anchor));
+        const auto& hint_transform = registry.transforms.get(hotbar_scroll_hint_entity);
+        registry.transforms.emplace(tween_entity, hint_transform.position, hint_transform.rotation,
+                                    hint_transform.scale);
+        registry.tweens.emplace(tween_entity, true, TweenKeyframes::float_and_fade(600.f, vec2(0.f, 6.f)));
+    }
+
+    registry.remove_all_components_of(hotbar_scroll_hint_entity);
+    hotbar_scroll_hint_visible = false;
+    hotbar_scroll_hint_dismissed = true;
+}
+
+void DemoSystem::update_hotbar_scroll_hint_position() const {
+    if (!registry.transforms.has(hotbar_scroll_hint_entity)) {
+        return;
+    }
+
+    const int window_width = RenderSystem::get_instance()->get_window_width();
+    const float hotbar_center_x = static_cast<float>(window_width) / 2.f;
+    const float center_offset = (static_cast<float>(GlobalPlayer::NUM_HOTBAR_SLOTS) - 1.f) / 2.f;
+    const float rightmost_slot_x = hotbar_center_x + center_offset * HOTBAR_SLOT_SPACING;
+    auto& transform = registry.transforms.get(hotbar_scroll_hint_entity);
+    transform.position = vec2(rightmost_slot_x + HOTBAR_HINT_OFFSET_X, HOTBAR_SLOT_MARGIN_Y + HOTBAR_HINT_Y);
 }
 
 void DemoSystem::step(float /*dt*/) {
@@ -294,6 +374,7 @@ void DemoSystem::step(float /*dt*/) {
     if (w_pressed && a_pressed && s_pressed && d_pressed && inventory_opened && crafting_opened && map_opened &&
         axe_attacked) {
         tutorial_complete = true;
+        dismiss_hotbar_scroll_hint(true);
     }
 
     // The player has just picked up their first item, prompt them to open their inventory
@@ -314,6 +395,16 @@ void DemoSystem::step(float /*dt*/) {
     // The player has crafted their first wooden axe, prompt them to attack with M1 (temporary key_w texture).
     if (!axe_crafted && g_player.has_items(WOODEN_AXE)) {
         axe_crafted = true;
+    }
+    if (axe_crafted && !hotbar_scroll_hint_dismissed && registry.transforms.has(hotbar_scroll_hint_entity)) {
+        hotbar_scroll_hint_visible = true;
+        update_hotbar_scroll_hint_position();
+    } else if (!registry.transforms.has(hotbar_scroll_hint_entity)) {
+        hotbar_scroll_hint_visible = false;
+    }
+    if (axe_attack_hints_spawned && !hotbar_scroll_hint_dismissed &&
+        !registry.transforms.has(hotbar_scroll_hint_entity)) {
+        show_hotbar_scroll_hint();
     }
     if (!axe_attacked && axe_attack_hints_spawned) {
         bool has_live_hint = false;
