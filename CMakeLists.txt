@@ -39,11 +39,7 @@ if (IS_OS_MAC)
 endif ()
 
 # add the executable
-add_executable(${PROJECT_NAME} ${SOURCE_FILES}
-        src/json/json.cpp
-        src/core/utilities.cpp
-        src/render/common.cpp
-        src/render/common.cpp)
+add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 target_include_directories(${PROJECT_NAME} PUBLIC src/)
 target_compile_definitions(${PROJECT_NAME} PRIVATE
         $<$<CONFIG:Debug>:ARCHI_DEBUG=1>
@@ -138,8 +134,7 @@ if (IS_OS_LINUX OR IS_OS_MAC)
     )
 
     if (ENABLE_WERROR AND CMAKE_BUILD_TYPE STREQUAL "Debug")
-        set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY COMPILE_OPTIONS "-ftime-trace=trace.json")
-        #set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY COMPILE_OPTIONS "-Werror")
+        set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY COMPILE_OPTIONS "-Werror")
     endif ()
 elseif (IS_OS_WINDOWS)
     # https://stackoverflow.com/questions/17126860/cmake-link-precompiled-library-depending-on-os-and-architecture
