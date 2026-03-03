@@ -1,5 +1,9 @@
+#include <glm/gtx/string_cast.hpp>
+
 #include "core/common.hpp"
+#include "core/config.hpp"
 #include "core/glad.hpp"
+#include "core/utilities.hpp"
 #include "json/common.hpp"
 #include "render/common.hpp"
 #include "systems/render_system.hpp"

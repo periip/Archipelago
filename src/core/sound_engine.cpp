@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <glm/gtx/norm.hpp>
 
 #include "player.hpp"
 #include "randomizer.hpp"

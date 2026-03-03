@@ -2,6 +2,7 @@
 #include "map.hpp"
 
 #include <algorithm>
+#include <glm/gtx/norm.hpp>
 #include <unordered_map>
 
 #include "core/ecs/registry.hpp"

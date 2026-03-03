@@ -2,6 +2,7 @@
 #include <deque>
 #include <utility>
 
+#include "core/config.hpp"
 #include "core/utilities.hpp"
 #include "render/common.hpp"
 #include "render/ui/user_interface.hpp"

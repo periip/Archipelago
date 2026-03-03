@@ -10,6 +10,7 @@
 #include "core/logger.hpp"
 #include "core/map.hpp"
 #include "core/sound_engine.hpp"
+#include "core/utilities.hpp"
 #include "systems/hud_system.hpp"
 #include "systems/systems.hpp"
 

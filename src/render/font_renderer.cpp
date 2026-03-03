@@ -1,6 +1,7 @@
 #include "render/font_renderer.hpp"
 
 #include <freetype/fterrors.h>
+#include <glm/gtc/matrix_transform.hpp>
 
 #include "systems/render_system.hpp"
 

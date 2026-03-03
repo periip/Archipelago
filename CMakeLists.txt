@@ -42,6 +42,7 @@ endif ()
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 target_include_directories(${PROJECT_NAME} PUBLIC src/)
 target_compile_definitions(${PROJECT_NAME} PRIVATE
+        GLM_ENABLE_EXPERIMENTAL
         $<$<CONFIG:Debug>:ARCHI_DEBUG=1>
         $<$<NOT:$<CONFIG:Debug>>:ARCHI_DEBUG=0>
 )

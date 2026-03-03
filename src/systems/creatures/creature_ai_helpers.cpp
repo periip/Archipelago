@@ -1,5 +1,7 @@
 #include "systems/creatures/creature_ai_helpers.hpp"
 
+#include <glm/gtx/norm.hpp>
+
 #include "core/map.hpp"
 #include "core/randomizer.hpp"
 #include "systems/creatures/creature_constants.hpp"

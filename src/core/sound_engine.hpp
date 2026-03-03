@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <glm/vec2.hpp>
 #include <SDL.h>
 #include <SDL_mixer.h>
 #include <string>
@@ -8,8 +9,10 @@
 #include <unordered_map>
 #include <vector>
 
-#include "common.hpp"
+#include "logger.hpp"
 #include "singleton.hpp"
+
+using glm::vec2;
 
 class SoundEngine final : public Singleton<SoundEngine> {
     friend class Singleton<SoundEngine>;

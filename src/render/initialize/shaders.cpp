@@ -1,7 +1,8 @@
+#include <cassert>
 #include <fstream>
 #include <sstream>
 
-#include "core/common.hpp"
+#include "core/utilities.hpp"
 #include "systems/render_system.hpp"
 
 // Compiles vertex/fragment shaders

@@ -1,12 +1,15 @@
 #include "physics_system.hpp"
 
 #include <algorithm>
+#include <glm/gtx/norm.hpp>
 #include <sstream>
 
 #include "core/common.hpp"
+#include "core/config.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "core/player.hpp"
+#include "core/utilities.hpp"
 #include "systems/physics/load_mesh.hpp"
 #include "systems/render_system.hpp"
 
