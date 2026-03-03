@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cassert>
-#include <fstream>
 #include <nlohmann/json.hpp>
 #include <string>
 
@@ -65,17 +64,7 @@ class Config {
 public:
     Config() {}
 
-    Config(const std::string& a_filename) : filename(a_filename) {
-        std::ifstream file(filename);
-        if (!file.is_open()) {
-            logger.fatal("Could not open config file: " + filename);
-            assert(false);
-        }
-
-        data = json::parse(file);
-
-        file.close();
-    }
+    Config(const std::string& a_filename);
 
     template <class T, typename... Args>
     T get(const std::string& key, const Args&... args) {

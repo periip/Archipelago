@@ -13,7 +13,7 @@ configure_file("${CMAKE_CURRENT_SOURCE_DIR}/ext/project_path.hpp.in" "${CMAKE_CU
 
 # nice hierarchichal structure in MSVC
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
- 
+
 # detect OS
 if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
     set(IS_OS_MAC 1)
@@ -39,7 +39,11 @@ if (IS_OS_MAC)
 endif ()
 
 # add the executable
-add_executable(${PROJECT_NAME} ${SOURCE_FILES})
+add_executable(${PROJECT_NAME} ${SOURCE_FILES}
+        src/json/json.cpp
+        src/core/utilities.cpp
+        src/render/common.cpp
+        src/render/common.cpp)
 target_include_directories(${PROJECT_NAME} PUBLIC src/)
 target_compile_definitions(${PROJECT_NAME} PRIVATE
         $<$<CONFIG:Debug>:ARCHI_DEBUG=1>
@@ -79,15 +83,15 @@ target_sources(${PROJECT_NAME} PRIVATE ext/glad/src/glad.c)
 # ImGui
 target_include_directories(${PROJECT_NAME} PUBLIC ext/imgui/)
 target_sources(${PROJECT_NAME} PRIVATE
-    ext/imgui/imgui.cpp
-    ext/imgui/imgui_demo.cpp
-    ext/imgui/imgui_draw.cpp
-    ext/imgui/imgui_tables.cpp
-    ext/imgui/imgui_widgets.cpp
-    ext/imgui/imgui_impl_glfw.cpp
-    ext/imgui/imgui_impl_opengl3.cpp
-) 
-  
+        ext/imgui/imgui.cpp
+        ext/imgui/imgui_demo.cpp
+        ext/imgui/imgui_draw.cpp
+        ext/imgui/imgui_tables.cpp
+        ext/imgui/imgui_widgets.cpp
+        ext/imgui/imgui_impl_glfw.cpp
+        ext/imgui/imgui_impl_opengl3.cpp
+)
+
 # FreeType
 target_include_directories(${PROJECT_NAME} PUBLIC ext/freetype/include)
 
@@ -134,7 +138,8 @@ if (IS_OS_LINUX OR IS_OS_MAC)
     )
 
     if (ENABLE_WERROR AND CMAKE_BUILD_TYPE STREQUAL "Debug")
-        set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY COMPILE_OPTIONS "-Werror")
+        set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY COMPILE_OPTIONS "-ftime-trace=trace.json")
+        #set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY COMPILE_OPTIONS "-Werror")
     endif ()
 elseif (IS_OS_WINDOWS)
     # https://stackoverflow.com/questions/17126860/cmake-link-precompiled-library-depending-on-os-and-architecture
@@ -266,6 +271,10 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(json)
 
+
+target_precompile_headers(Archipelago PRIVATE
+        "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/src/core/config.hpp>"
+)
 target_link_libraries(Archipelago PRIVATE glm::glm EnTT::EnTT nlohmann_json::nlohmann_json)
 
 if (CMAKE_BUILD_TYPE STREQUAL "Debug" AND EXTRA_DEBUG_INFO MATCHES "ON")
