@@ -10,6 +10,7 @@
 #include "render/sprite_handler.hpp"
 #include "systems/notification_system.hpp"
 #include "systems/physics/physics_system.hpp"
+#include "systems/player_control_system.hpp"
 #include "utilities.hpp"
 
 using glm::mat4;
@@ -266,6 +267,12 @@ bool GlobalPlayer::has_items(ItemType type) const {
     const auto& items = g_player.inventory().items;
 
     return items.find(type) != items.end();
+}
+
+bool GlobalPlayer::is_holding_item(const ItemType type) const {
+    const int active_slot = PlayerControlSystem::get_instance()->get_active_slot();
+    return active_slot >= 0 && active_slot < static_cast<int>(equipable_slots.size()) &&
+           equipable_slots[active_slot] == type;
 }
 
 void GlobalPlayer::set_world_spawn(float x, float y) {

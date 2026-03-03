@@ -11,6 +11,7 @@
 class DemoSystem final : public GameSystem<DemoSystem> {
     bool tutorial_complete = false;
     int key_listener_id = -1;
+    int mouse_button_listener_id = -1;
     const Entity w_entity;
     bool w_pressed = false;
     const Entity a_entity;
@@ -25,6 +26,10 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     const Entity crafting_entity;
     bool map_opened = false;
     const Entity map_entity;
+    bool axe_crafted = false;
+    bool axe_attacked = false;
+    bool axe_attack_hints_spawned = false;
+    std::vector<Entity> axe_attack_entities;
     /**
      * @brief Spawns any entities used in this demo.
      */
@@ -36,11 +41,15 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     void tutorial();
 
     void add_player_key_hint(const Entity& entity, vec2 pos, int channel, int frame);
+    std::vector<Entity> find_nearest_trees(size_t max_trees) const;
+    void try_spawn_axe_attack_hints();
+    void clear_axe_attack_hints(bool with_tween);
 
 public:
     void initialize(int a_priority) override;
     ~DemoSystem() override;
     void on_key(int key, int, int action, int);
+    void on_click(int button, int action, int);
     void step(float dt) override;
     std::string get_system_name() override;
 };

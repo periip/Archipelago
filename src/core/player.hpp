@@ -95,6 +95,14 @@ public:
      */
     bool has_items(ItemType type) const;
 
+    /**
+     * Checks if the currently active hotbar slot is holding this item.
+     * @param type The item type to
+     * test.
+     * @return true if active slot contains type, false otherwise.
+     */
+    bool is_holding_item(ItemType type) const;
+
     void set_world_spawn(float x, float y);
     vec2 get_world_spawn();
 
