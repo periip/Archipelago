@@ -100,6 +100,9 @@ if [ -z "$compdb_dir" ]; then
 fi
 
 extra_arg=$(get_extra_args "$compdb_dir")
+# clang-tidy runs with clang front-end and may see GCC-generated CMake .gch files.
+# Keep this from failing pre-push when compile_commands.json comes from a GCC build.
+ignored_gch_args="--extra-arg=-Wno-ignored-gch --extra-arg=-Wno-error=ignored-gch"
 
 base=$(resolve_base || true)
 if [ -z "$base" ]; then
@@ -123,9 +126,9 @@ while IFS= read -r file; do
   [ -n "$file" ] || continue
   echo "pre-push: clang-tidy $file"
   if [ -n "$extra_arg" ]; then
-    "$clang_tidy" $extra_arg -p "$compdb_dir" "$file" || status=1
+    "$clang_tidy" $ignored_gch_args $extra_arg -p "$compdb_dir" "$file" || status=1
   else
-    "$clang_tidy" -p "$compdb_dir" "$file" || status=1
+    "$clang_tidy" $ignored_gch_args -p "$compdb_dir" "$file" || status=1
   fi
 done < "$tmpfile"
 

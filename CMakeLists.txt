@@ -293,9 +293,13 @@ target_link_libraries(Archipelago PRIVATE glm::glm EnTT::EnTT nlohmann_json::nlo
 option(ENABLE_PCH "Enable precompiled headers for C++ sources" ON)
 
 if (ENABLE_PCH)
-    target_precompile_headers(Archipelago PRIVATE
-            "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/src/core/pch.hpp>"
-    )
+    if (ENABLE_CLANG_TIDY)
+        message(STATUS "ENABLE_CLANG_TIDY=ON: skipping PCH to avoid clang-diagnostic-ignored-gch")
+    else ()
+        target_precompile_headers(Archipelago PRIVATE
+                "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/src/core/pch.hpp>"
+        )
+    endif ()
 endif ()
 
 if (CMAKE_BUILD_TYPE STREQUAL "Debug" AND EXTRA_DEBUG_INFO MATCHES "ON")

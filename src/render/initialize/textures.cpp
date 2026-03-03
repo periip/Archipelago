@@ -171,5 +171,5 @@ vec2 RenderSystem::get_texture_normalized_world_size(const ivec2& image_size) co
     }
 
     const float image_aspect_ratio = static_cast<float>(image_size.x) / static_cast<float>(image_size.y);
-    return vec2(static_cast<float>(TILE_SIZE), static_cast<float>(TILE_SIZE) / image_aspect_ratio);
+    return {static_cast<float>(TILE_SIZE), static_cast<float>(TILE_SIZE) / image_aspect_ratio};
 }

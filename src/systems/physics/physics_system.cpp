@@ -21,7 +21,7 @@ vec2 get_local_aabb_size(const AABB& aabb) {
     const float max_x = std::max({aabb.top_left.x, aabb.top_right.x, aabb.bottom_left.x, aabb.bottom_right.x});
     const float min_y = std::min({aabb.top_left.y, aabb.top_right.y, aabb.bottom_left.y, aabb.bottom_right.y});
     const float max_y = std::max({aabb.top_left.y, aabb.top_right.y, aabb.bottom_left.y, aabb.bottom_right.y});
-    return vec2(max_x - min_x, max_y - min_y);
+    return {max_x - min_x, max_y - min_y};
 }
 }  // namespace
 
