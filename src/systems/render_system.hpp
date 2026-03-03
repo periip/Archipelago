@@ -80,7 +80,6 @@ class RenderSystem : public GameSystem<RenderSystem> {
     int resize_listener_id;
 
     // FPS variables
-    bool toggle_fps;
     double time_passed;
     int fps;                // avg fps
     float frame_time;       // avg frame time
@@ -229,13 +228,14 @@ class RenderSystem : public GameSystem<RenderSystem> {
     /**
      * @brief Displays FPS in top right of screen
      */
-    void render_performance_metrics();
 
     vec2 normalized_to_screen_position(const vec2& normalized_position) const;
 
     vec2 get_texture_normalized_world_size(const ivec2& image_size) const;
 
 public:
+    bool toggle_fps;
+
     using GameSystem<RenderSystem>::initialize;
 
     /**
@@ -452,4 +452,6 @@ public:
 
     vec2 get_default_size();
     void toggle_debug_render();
+
+    void render_performance_metrics();
 };
