@@ -73,6 +73,11 @@ void UserInterface::render() {
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
 
+    RenderSystem* renderer = RenderSystem::get_instance();
+    if (renderer->toggle_fps) {
+        renderer->render_performance_metrics();
+    }
+
     // Draw windows
     for (const auto& ptr : windows) {
         ptr->draw();
