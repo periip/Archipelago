@@ -1,5 +1,7 @@
 #include "demo_system.hpp"
 
+#include <algorithm>
+
 #include "core/common.hpp"
 #include "core/ecs/item_definitions.hpp"
 #include "core/ecs/registry.hpp"
@@ -22,6 +24,7 @@ void DemoSystem::initialize(const int a_priority) {
     tutorial();
 
     key_listener_id = on_key_pressed.listen(this, &DemoSystem::on_key);
+    mouse_button_listener_id = on_mouse_button.listen(this, &DemoSystem::on_click);
 
     GameSystem::initialize(a_priority);
 }
@@ -30,6 +33,10 @@ DemoSystem::~DemoSystem() {
     if (key_listener_id != -1) {
         on_key_pressed.remove(key_listener_id);
         key_listener_id = -1;
+    }
+    if (mouse_button_listener_id != -1) {
+        on_mouse_button.remove(mouse_button_listener_id);
+        mouse_button_listener_id = -1;
     }
 }
 
@@ -103,6 +110,19 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
         default:
             break;
     }
+}
+
+void DemoSystem::on_click(const int button, const int action, int) {
+    if (tutorial_complete || action != GLFW_PRESS || button != GLFW_MOUSE_BUTTON_LEFT) {
+        return;
+    }
+
+    if (!axe_crafted || axe_attacked || !g_player.is_holding_item(WOODEN_AXE)) {
+        return;
+    }
+
+    axe_attacked = true;
+    clear_axe_attack_hints(true);
 }
 
 void DemoSystem::tutorial() {
@@ -187,13 +207,92 @@ void DemoSystem::add_player_key_hint(const Entity& entity, const vec2 pos, const
     }
 }
 
+std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const {
+    std::vector<std::pair<float, Entity>> tree_distances;
+    const vec2 player_position = g_player.transform().position;
+
+    registry.items.for_each([&](const Entity& entity, const Item& item) {
+        // Trees are resource nodes that drop logs.
+        if (item.type != LOG || !registry.healths.has(entity) || !registry.transforms.has(entity)) {
+            return;
+        }
+
+        const vec2 tree_position = registry.transforms.get(entity).position;
+        tree_distances.emplace_back(distance2(player_position, tree_position), entity);
+    });
+
+    std::sort(tree_distances.begin(), tree_distances.end(),
+              [](const auto& lhs, const auto& rhs) { return lhs.first < rhs.first; });
+
+    const size_t tree_count = std::min(max_trees, tree_distances.size());
+    std::vector<Entity> nearest_trees;
+    nearest_trees.reserve(tree_count);
+    for (size_t i = 0; i < tree_count; i++) {
+        nearest_trees.push_back(tree_distances[i].second);
+    }
+    return nearest_trees;
+}
+
+void DemoSystem::try_spawn_axe_attack_hints() {
+    if (axe_attack_hints_spawned || axe_attacked) {
+        return;
+    }
+
+    const auto nearest_trees = find_nearest_trees(5);
+    if (nearest_trees.empty()) {
+        return;
+    }
+
+    axe_attack_entities.clear();
+    for (const Entity tree : nearest_trees) {
+        const vec2 tree_pos = registry.transforms.get(tree).position;
+        const float side = sign(g_player.transform().position.x - tree_pos.x);
+        const float horizontal_dir = side == 0.f ? 1.f : side;
+        const vec2 hint_offset = vec2(-horizontal_dir * TILE_SIZE * 0.5f, TILE_SIZE * 0.2f);
+
+        const Entity hint_entity = Entity();
+        registry.transforms.emplace(hint_entity, hint_entity, tree, hint_offset, 0.f, vec2(0.35f),
+                                    registry.transforms.get(tree));
+        registry.sprites.insert(hint_entity,
+                                SpriteHandler::create_sprite("keys_ui/tool_axe_single", LayerType::EFFECTS));
+        registry.tweens.emplace(hint_entity, false, TweenKeyframes::slow_pulse(200.f, 1.12f, 1.f), true);
+        axe_attack_entities.push_back(hint_entity);
+    }
+
+    axe_attack_hints_spawned = true;
+}
+
+void DemoSystem::clear_axe_attack_hints(const bool with_tween) {
+    for (const Entity hint_entity : axe_attack_entities) {
+        if (!registry.transforms.has(hint_entity)) {
+            continue;
+        }
+
+        if (with_tween && registry.sprites.has(hint_entity)) {
+            const auto tween_entity = Entity();
+            registry.sprites.insert(
+                tween_entity, SpriteHandler::create_sprite(registry.sprites.get(hint_entity), LayerType::EFFECTS));
+            const auto& hint_transform = registry.transforms.get(hint_entity);
+            registry.transforms.emplace(tween_entity, hint_transform.position, hint_transform.rotation,
+                                        hint_transform.scale);
+            registry.tweens.emplace(tween_entity, true, TweenKeyframes::float_and_fade(1200.f, vec2(0.f, 8.f)));
+        }
+
+        registry.remove_all_components_of(hint_entity);
+    }
+
+    axe_attack_entities.clear();
+    axe_attack_hints_spawned = false;
+}
+
 void DemoSystem::step(float /*dt*/) {
     if (tutorial_complete) {
         return;
     }
 
     // The tutorial is complete, stop checking events
-    if (w_pressed && a_pressed && s_pressed && d_pressed && inventory_opened && crafting_opened && map_opened) {
+    if (w_pressed && a_pressed && s_pressed && d_pressed && inventory_opened && crafting_opened && map_opened &&
+        axe_attacked) {
         tutorial_complete = true;
     }
 
@@ -210,6 +309,27 @@ void DemoSystem::step(float /*dt*/) {
     // The player has picked up the map, prompt them to open it
     if (!map_opened && g_player.has_items(MAP)) {
         add_player_key_hint(map_entity, vec2(0, 14), 3, 4);
+    }
+
+    // The player has crafted their first wooden axe, prompt them to attack with M1 (temporary key_w texture).
+    if (!axe_crafted && g_player.has_items(WOODEN_AXE)) {
+        axe_crafted = true;
+    }
+    if (!axe_attacked && axe_attack_hints_spawned) {
+        bool has_live_hint = false;
+        for (const Entity hint_entity : axe_attack_entities) {
+            if (registry.transforms.has(hint_entity)) {
+                has_live_hint = true;
+                break;
+            }
+        }
+        if (!has_live_hint) {
+            axe_attack_entities.clear();
+            axe_attack_hints_spawned = false;
+        }
+    }
+    if (axe_crafted && !axe_attacked) {
+        try_spawn_axe_attack_hints();
     }
 }
 
