@@ -79,7 +79,7 @@ void UserInterface::render() {
     }
 
     // stickynotes
-    CraftingWindow* crafting = dynamic_cast<CraftingWindow*>(windows.at(0).get());
+    auto* crafting = dynamic_cast<CraftingWindow*>(windows.at(0).get());
     crafting->draw_locked_recipes();
 
     NotificationSystem::get_instance()->draw_notifications();
