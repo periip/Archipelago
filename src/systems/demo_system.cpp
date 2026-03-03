@@ -408,7 +408,7 @@ void DemoSystem::step(float /*dt*/) {
     }
     if (!axe_attacked && axe_attack_hints_spawned) {
         bool has_live_hint = false;
-        for (const Entity hint_entity : axe_attack_entities) {
+        for (const Entity& hint_entity : axe_attack_entities) {
             if (registry.transforms.has(hint_entity)) {
                 has_live_hint = true;
                 break;
