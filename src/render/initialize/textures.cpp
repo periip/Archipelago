@@ -77,11 +77,11 @@ void RenderSystem::gl_load_all_textures() {
                     // Process the config as atlas
                     const auto sprite_array = sprite_config.get<std::vector<SpriteAtlasObject>>("sprites");
                     for (const auto& sprite_atlas_object : sprite_array) {
+                        const ivec2 sub_image_size(static_cast<int>(sprite_atlas_object.image_size.x),
+                                                   static_cast<int>(sprite_atlas_object.image_size.y));
                         // Create a subtexture from source texture which defines our own capture region of the texture
-                        const float sub_image_aspect_ratio =
-                            sprite_atlas_object.image_size.x / sprite_atlas_object.image_size.y;
-                        Texture subtexture(texture, get_world_size(sprite_atlas_object.size, sub_image_aspect_ratio),
-                                           sprite_atlas_object.image_size, sprite_atlas_object.position);
+                        Texture subtexture(texture, get_texture_normalized_world_size(sub_image_size), sub_image_size,
+                                           sprite_atlas_object.position);
                         subtexture.set_margin(sprite_atlas_object.margin);
 
                         // Store the subtexture to our map
@@ -101,7 +101,7 @@ void RenderSystem::gl_load_all_textures() {
                         logger.error("Image size of %s is not divisible by frame size, skipping", texture_key);
                         continue;
                     }
-                    Texture subtexture(texture, vec2(frame_size.x, frame_size.y), frame_size, vec2(0, 0),
+                    Texture subtexture(texture, get_texture_normalized_world_size(frame_size), frame_size, ivec2(0, 0),
                                        is_transposed);
                     subtexture.set_margin(margin);
 
@@ -158,4 +158,13 @@ GLuint RenderSystem::create_texture_from_data(const unsigned char* data, int _wi
 
     gl_has_errors();
     return texture;
+}
+
+vec2 RenderSystem::get_texture_normalized_world_size(const ivec2& image_size) const {
+    if (image_size.x <= 0 || image_size.y <= 0) {
+        return vec2(static_cast<float>(TILE_SIZE));
+    }
+
+    const float image_aspect_ratio = static_cast<float>(image_size.x) / static_cast<float>(image_size.y);
+    return vec2(static_cast<float>(TILE_SIZE), static_cast<float>(TILE_SIZE) / image_aspect_ratio);
 }

@@ -233,6 +233,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     vec2 normalized_to_screen_position(const vec2& normalized_position) const;
 
+    vec2 get_texture_normalized_world_size(const ivec2& image_size) const;
+
 public:
     using GameSystem<RenderSystem>::initialize;
 
