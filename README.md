@@ -523,15 +523,14 @@ In M2, the inventory menu is more graphic than the M1 inventory menu. The item n
 
 ![Attacking Skeleton](/assets/screenshots/M2Attack.png)
 
-In M2, the player can left click to attack various types of creatures. There are simple attacking effects showing when the player is attacking the creature.
-
+In M2, the player can left click when equipping a weapon tool to attack various types of creatures. There are simple attacking effects showing when the player hurts the creature
 
 ##### Game Tutorial
 ![Tutorial Keys](/assets/screenshots/M2TutorialWASD.png)
 ![Tutorial Open window](/assets/screenshots/M2TutorialOpenWindow.png)
 ![Tutorial Cut trees](/assets/screenshots/M2TutorialCutTrees.png)
 
-In M2, when the game starts, there are simple tutorial sprites around the player as they proceed in game, showing them what to do next. The tutorial sprites disappear once the player pressed the corresponding keys.
+In M2, when the game starts, there are simple tutorial sprites around the player as they proceed in game, showing them what to do next such as WASD key icons as a movement controls tutorial. The tutorial sprites disappear once the player pressed the corresponding keys.
 
 
 
