@@ -43,6 +43,15 @@ public:
         logger = Logger("ComponentContainer", LoggerCategory::Core);
     }
 
+    inline Component& upsert(const Entity& e, const Component& c) {
+        if (has(e)) {
+            int id = map_entity_componentID[e];
+            components[id] = c;
+            return components[id];
+        }
+        return insert(e, c);
+    }
+
     // Inserting a component c associated to entity e
     inline Component& insert(Entity e, Component c, bool check_for_duplicates = true) {
         // Usually, every entity should only have one instance of each component

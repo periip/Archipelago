@@ -127,6 +127,7 @@ public:
      * @brief Returns a random non-collidable position
      */
     vec2 get_random_valid_position();
+    vec2 get_closest_valid_position(vec2 position);
 
     /**
      * @brief Returns list of all tile positions with corresponding textures

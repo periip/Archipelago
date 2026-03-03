@@ -6,6 +6,7 @@
 void CreatureSystem::ai_system(const float elapsed_ms) {
     const vec2& player_pos = g_player.transform().position;
 
+    // Update the AI of all creatures
     registry.creatures.for_each([&](const Entity& e, Creature& creature) {
         if (!registry.transforms.has(e) || !registry.motions.has(e)) {
             logger.info("Creature entity %d missing motion or transforms", e.id());
@@ -20,9 +21,9 @@ void CreatureSystem::ai_system(const float elapsed_ms) {
         if (def.ai_update == nullptr) {
             return;
         }
-
+        // Calculate the distance to the player and create the AI context for the creature
         const float dist_to_player = length(transform.position - player_pos);
-        AIContext ctx{creature, transform, motion, player_pos, dist_to_player, elapsed_ms};
+        AIContext ctx{e, creature, transform, motion, player_pos, dist_to_player, elapsed_ms};
 
         def.ai_update->update(ctx);
     });

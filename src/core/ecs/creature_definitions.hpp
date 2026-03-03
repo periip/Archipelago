@@ -3,9 +3,10 @@
 #include <array>
 #include <vector>
 
+#include "item_definitions.hpp"
+#include "systems/creatures/behaviour_tree_ai.hpp"
 #include "systems/creatures/creature_ai.hpp"
-#include "systems/creatures/flee_decorator.hpp"
-#include "systems/creatures/passive/passive_ai.hpp"
+#include "systems/creatures/creature_constants.hpp"
 
 struct DropEntry {
     ItemType item;
@@ -16,15 +17,17 @@ struct DropEntry {
 
 struct CreatureDefinition {
     std::string name;
-    std::string texture_root;
     CreatureBehavior behavior;
     int health;
     int damage;
     int speed;
     float detection_radius;
     float attack_radius;
+    float scale;
+    float anim_interval;  // Time in milliseconds between animation frames (varies per creature)
     std::vector<DropEntry> drops;
     std::unique_ptr<CreatureAI> ai_update;
+    std::unordered_map<AnimationState, std::string> textures;
 };
 
 inline constexpr std::size_t MAX_CREATURE_TYPES = static_cast<std::size_t>(CreatureType::MAX_CREATURES);
@@ -44,131 +47,151 @@ struct CreatureDefinitionTable {
 inline std::string creature_texture_path(CreatureBehavior behaviour, std::string name) {
     switch (behaviour) {
         case CreatureBehavior::PASSIVE:
-            return "assets/textures/creatures/passive" + name;
+            return "creatures/passive/" + name;
         case CreatureBehavior::NEUTRAL:
-            return "assets/textures/creatures/neutral" + name;
+            return "creatures/neutral/" + name;
         case CreatureBehavior::HOSTILE:
-            return "assets/textures/creatures/hostile" + name;
+            return "creatures/hostile/" + name;
     }
     return "";
 }
 
 inline const CreatureDefinitionTable creature_definitions = [] {
     CreatureDefinitionTable c{};
-
     // clang-format off
     // ================ Passive =============== //
-    c[CreatureType::BUNNY] = CreatureDefinition {
+    c[CreatureType::BUNNY] = {
         "Bunny",
-        creature_texture_path(CreatureBehavior::PASSIVE, "Bunny"),CreatureBehavior::PASSIVE,
+        CreatureBehavior::PASSIVE,
         1,
         0,
         5,
-        0.0f,
-        0.0f,
+        0.f,
+        0.f,
+        2.0f,
+        150.0f,
         {{RABBIT_FOOT, 1, 1, 0.2f}, {RABBIT_MEAT, 1, 1, 0.8f}},
-        std::make_unique<FleeDecorator>(
-            std::make_unique<PassiveAI>(WANDER_COOLDOWN, 200.f),
-            200.f,
-            120.f)
+        make_passive_tree(/*flee_radius=*/10.f),
+        {
+            {AnimationState::WALK, creature_texture_path(CreatureBehavior::PASSIVE, "bunny/walk")},
+            {AnimationState::IDLE, creature_texture_path(CreatureBehavior::PASSIVE, "bunny/idle")}
+        }
     };
 
-    c[CreatureType::COW] = CreatureDefinition {
+    c[CreatureType::COW] = {
         "Cow",
-        "floater_3",
         CreatureBehavior::PASSIVE,
         4,
         0,
         1,
-        0.0f,
-        0.0f,
+        0.f,
+        0.f,
+        3.0f,
+        100.0f,
         {{BEEF, 1, 2, 1.0f}, {LEATHER, 0, 1, 0.7f}},
-        std::make_unique<PassiveAI>(WANDER_COOLDOWN, 300.f)
+        make_passive_2_tree(/*flee_radius=*/10.f),
+        {
+            {AnimationState::WALK, creature_texture_path(CreatureBehavior::PASSIVE, "cow/walk")},
+            {AnimationState::IDLE, creature_texture_path(CreatureBehavior::PASSIVE, "cow/idle")},
+        }
     };
 
-    c[CreatureType::CHICKEN] = CreatureDefinition {
+    c[CreatureType::CHICKEN] = {
         "Chicken",
-        creature_texture_path(CreatureBehavior::PASSIVE, "Chicken"),
         CreatureBehavior::PASSIVE,
         3,
         0,
         4,
-        0.0f,
-        0.0f,
-        {{FEATHERS, 1, 3, 1.0f}, {CHICKEN, 1, 1, 1.0f}},
-        std::make_unique<FleeDecorator>(
-            std::make_unique<PassiveAI>(WANDER_COOLDOWN * 0.4f, 200.f),
-            200.f,
-            120.f)
+        0.f,
+        0.f,
+        1.0f,
+        150.0f,
+        {{FEATHERS, 1, 3, 1.0f}, {POULTRY, 1, 1, 1.0f}},
+        make_passive_2_tree(/*flee_radius=*/10.f),
+        {
+            {AnimationState::EAT, creature_texture_path(CreatureBehavior::PASSIVE, "chicken/eat")},
+            {AnimationState::IDLE, creature_texture_path(CreatureBehavior::PASSIVE, "chicken/idle")},
+            {AnimationState::WALK, creature_texture_path(CreatureBehavior::PASSIVE, "chicken/walk")}
+        }
     };
 
     // ================ Neutral =============== //
-    c[CreatureType::GOOSE] = CreatureDefinition {
+    c[CreatureType::GOOSE] = {
         "Goose",
-        creature_texture_path(CreatureBehavior::NEUTRAL, "Goose"),
         CreatureBehavior::NEUTRAL,
         5,
         1,
         3,
-        150.f,
-        40.f,
+        10.f,
+        5.0f,
+        2.0f,
+        100.0f,
         {{BOSTON_CREAM_DOUGHNUT, 1, 1, 0.2f}, {FEATHERS, 1, 2, 1.0f}},
-        nullptr
-    };
-
-    c[CreatureType::WOLF] = CreatureDefinition {
-        "Wolf",
-        creature_texture_path(CreatureBehavior::NEUTRAL, "Wolf"),
-        CreatureBehavior::NEUTRAL,
-        7,
-        2,
-        5,
-        200.f,
-        40.f,
-        {{PELT, 1, 1, 1.0f}},
-        nullptr
+        make_neutral_tree(/*attack_radius=*/5.0f),
+        {
+            {AnimationState::IDLE, creature_texture_path(CreatureBehavior::NEUTRAL, "goose/idle")},
+            {AnimationState::ATTACK, creature_texture_path(CreatureBehavior::NEUTRAL, "goose/attack")},
+            {AnimationState::WALK, creature_texture_path(CreatureBehavior::NEUTRAL, "goose/walk")}}
     };
 
     // ================ Hostile =============== //
-    c[CreatureType::SLIME] = CreatureDefinition {
+    c[CreatureType::SLIME] = {
         "Slime",
-        creature_texture_path(CreatureBehavior::HOSTILE, "Slime"),
         CreatureBehavior::HOSTILE,
         2,
         3,
         2,
-        100.f,
-        30.f,
+        5.0f,
+        1.0f,
+        0.5f,
+        150.0f,
         {{SLIME_BALL, 1, 2, 1.0f}},
-        std::make_unique<PassiveAI>(WANDER_COOLDOWN, 200.f)
+        make_chase_attack_tree(/*detection_radius=*/10.f, /*attack_radius=*/5.0f),
+        {
+            {AnimationState::WALK, creature_texture_path(CreatureBehavior::HOSTILE, "lightblue_slime/walk")},
+            {AnimationState::IDLE, creature_texture_path(CreatureBehavior::HOSTILE, "lightblue_slime/idle")},
+            {AnimationState::HURT, creature_texture_path(CreatureBehavior::HOSTILE, "lightblue_slime/hurt")},
+        }
     };
 
-    c[CreatureType::SKELETON] = CreatureDefinition {
+    c[CreatureType::SKELETON] = CreatureDefinition{
         "Skeleton",
-        creature_texture_path(CreatureBehavior::HOSTILE, "Skeleton"),
         CreatureBehavior::HOSTILE,
         5,
         3,
         2,
-        150.f,
-        40.f,
+        10.f,
+        2.0f,
+        2.0f,
+        300.0f,
         {{BONES, 1, 2, 1.0f}},
-        nullptr
+        make_chase_attack_tree(/*detection_radius=*/10.f, /*attack_radius=*/5.0f),
+        {
+            {AnimationState::WALK, creature_texture_path(CreatureBehavior::HOSTILE, "skeleton/walk")},
+            {AnimationState::IDLE, creature_texture_path(CreatureBehavior::HOSTILE, "skeleton/idle")},
+            {AnimationState::ATTACK, creature_texture_path(CreatureBehavior::HOSTILE, "skeleton/attack")},
+            {AnimationState::HURT, creature_texture_path(CreatureBehavior::HOSTILE, "skeleton/hurt")}
+        }
     };
 
-    c[CreatureType::MIMIC] = CreatureDefinition {
+    c[CreatureType::MIMIC] = {
         "Mimic",
-        creature_texture_path(CreatureBehavior::HOSTILE, "Mimic"),
         CreatureBehavior::HOSTILE,
         1,
-        0,
+        3,
         2,
-        100.f,
-        30.f,
+        10.f,
+        10.0f,
+        1.0f,
+        360.0f,
         {{BLUE_MOON_WEED_FLOWER, 1, 1, 1.0f}},
-        nullptr
+        make_mimic_tree(/*trigger_radius=*/10.f, /*attack_radius=*/10.0f),
+        {
+            {AnimationState::IDLE, creature_texture_path(CreatureBehavior::HOSTILE, "mimic/idle")},
+            {AnimationState::ATTACK, creature_texture_path(CreatureBehavior::HOSTILE, "mimic/chew")},
+        }
     };
-    // clang-format off
+    // clang-format on
 
     return c;
 }();

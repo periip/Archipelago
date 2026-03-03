@@ -224,7 +224,7 @@ inline const std::array<ItemDefinition, MAX_ITEMS> item_definitions = [] {
         MAX_STACK,
     };
 
-    items[CHICKEN] = ItemDefinition {
+    items[POULTRY] = ItemDefinition {
         "Chicken",
         false,
         false,

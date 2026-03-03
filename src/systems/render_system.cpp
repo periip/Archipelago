@@ -7,6 +7,7 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <optional>
 
+#include "../../ext/imgui/imgui_impl_opengl3.h"
 #include "core/common.hpp"
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
@@ -82,16 +83,20 @@ void RenderSystem::on_key(const int key, int, const int action, int) {
 }
 
 void RenderSystem::render_performance_metrics() {
-    const vec3 white = vec3(1, 1, 1);  // probably should make color constants
-    const float scale = 0.75f;
-    const float x = 25;
-    const float y = static_cast<float>(get_window_height()) - 75 * scale;
+    constexpr float window_width_hud = 200.f;
+    constexpr float window_height_hud = 90.f;
+    constexpr float padding = 10.f;
 
-    font_renderer.render_text("FPS: " + std::to_string(fps), x, y, scale, white);
-    font_renderer.render_text("Frame time: " + std::to_string(static_cast<int>(frame_time)) + "ms", x, y - 75 * scale,
-                              scale, white);
-    font_renderer.render_text("1% low FPS: " + std::to_string(static_cast<int>(one_percent_low)), x, y - 150 * scale,
-                              scale, white);
+    ImGui::SetNextWindowPos(ImVec2(padding, padding + 100.0f), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(window_width_hud, window_height_hud), ImGuiCond_Always);
+    ImGui::SetNextWindowBgAlpha(0.6f);
+    ImGui::Begin("PerfHUD", nullptr,
+                 ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoMove);
+    ImGui::Text("FPS: %d", fps);
+    ImGui::Text("Frame time: %dms", static_cast<int>(frame_time));
+    ImGui::Text("1%% low FPS: %d", static_cast<int>(one_percent_low));
+
+    ImGui::End();
 }
 
 void RenderSystem::calculate_performance_metrics(float dt) {
@@ -351,10 +356,15 @@ void RenderSystem::render() {
                 auto transform = registry.transforms.get(entity);
                 const Collider col = registry.colliders.get(entity);
                 for (const auto& [type, mesh] : col.mesh_bounds) {
-                    render_debug_mesh(PhysicsSystem::get_world_mesh(mesh, to_model_matrix(transform)), game_view_matrix,
-                                      game_projection_matrix,
+                    render_debug_mesh(PhysicsSystem::get_world_mesh(mesh, to_optimized_model_matrix(transform)),
+                                      game_view_matrix, game_projection_matrix,
                                       type == CollisionType::MOVEMENT ? vec4(1, 0, 0, 1) : vec4(0, 0, 1, 0));
                 }
+                const TriangleMesh aabb_mesh{
+                    std::vector{Triangle({col.box.top_left, col.box.top_right, col.box.bottom_left}),
+                                Triangle({col.box.top_right, col.box.bottom_left, col.box.bottom_right})}};
+                render_debug_mesh(PhysicsSystem::get_world_mesh(aabb_mesh, to_optimized_model_matrix(transform)),
+                                  game_view_matrix, game_projection_matrix, vec4(1, 1, 0, 1));
             }
         });
     }
@@ -488,7 +498,11 @@ void RenderSystem::step(float dt) {
     ui.render();                        // UI on top of everything
     calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
     if (toggle_fps) {
-        render_performance_metrics();  // Renders the metrics on top left on window
+        ImGui::NewFrame();
+        render_performance_metrics();
+        ImGui::Render();
+        ImDrawData* draw_data = ImGui::GetDrawData();
+        ImGui_ImplOpenGL3_RenderDrawData(draw_data);
     }
     if (debug_collision) {
         render_collision_debug();

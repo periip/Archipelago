@@ -40,8 +40,8 @@ bool loadFromObjFile(std::string obj_path, TriangleMesh& tm) {
             vec2 mp = {};
             float unused_pos;
             vec3 unused_vector;
-            int matches = fscanf(file, "%f %f %f %f %f %f\n", &mp.x, &unused_pos, &mp.y, &unused_vector.x,
-                                 &unused_vector.y, &unused_vector.z);
+            fscanf(file, "%f %f %f %f %f %f\n", &mp.x, &unused_pos, &mp.y, &unused_vector.x, &unused_vector.y,
+                   &unused_vector.z);
             points.push_back(mp);
         } else if (strcmp(lineHeader, "f") == 0) {
             unsigned int vertexIndex[3], normalIndex[3], uvIndex[3];
@@ -78,7 +78,7 @@ bool loadFromObjFile(std::string obj_path, TriangleMesh& tm) {
     }
     fclose(file);
 
-    for (int i = 0; i < indices.size(); i += 3) {
+    for (size_t i = 0; i < indices.size(); i += 3) {
         const Triangle t = {{points.at(indices.at(i)), points.at(indices.at(i + 1)), points.at(indices.at(i + 2))}};
         tm.trigs.push_back(t);
     }

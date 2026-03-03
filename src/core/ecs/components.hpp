@@ -8,6 +8,7 @@
 #include "entity.hpp"
 #include "render/layers.hpp"
 #include "render/texture.hpp"
+#include "systems/creatures/creature_constants.hpp"
 #include "tween/easing_functions.hpp"
 
 using glm::vec2;
@@ -15,7 +16,7 @@ using glm::vec3;
 using glm::vec4;
 
 enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING };
-enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK };
+enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK, HURT };
 enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, MAX_CREATURES };
 enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE };
 
@@ -35,7 +36,7 @@ enum ItemType {
     BEEF,
     LEATHER,
     FEATHERS,
-    CHICKEN,
+    POULTRY,
     BOSTON_CREAM_DOUGHNUT,
     PELT,
     SLIME_BALL,
@@ -52,10 +53,21 @@ struct Creature {
 
     float speed;
     float detection_radius;
-    float attack_radius = 1.0f;
-    float wander_cooldown = 0.0f;
+    float attack_range = 1.f;
+    int attack_damage = 1;
+    float wander_cooldown = 0.f;
+
     CreatureState state = CreatureState::IDLE;
-    AnimationState anim_state = AnimationState::IDLE;
+    AnimationState ani_state = AnimationState::IDLE;
+    AnimationState last_ani_state = AnimationState::IDLE;
+    bool is_aggro = false;
+    bool is_triggered = false;
+
+    vec2 last_position = {0, 0};
+    // Timer to track how long the creature has been stuck
+    float stuck_timer = STUCK_TIME_LIMIT;
+
+    float attack_cooldown = 0.f;
 };
 
 // used for Entities that cause damage
@@ -73,6 +85,11 @@ struct Lifespan {
 // used for Entities that can die
 struct Health {
     int hp;
+    int max_hp;
+
+    Health() : hp(0), max_hp(0) {}
+
+    Health(int a_hp) : hp(a_hp), max_hp(a_hp) {}
 };
 
 // Entities that can be interacted with by the player
@@ -314,6 +331,7 @@ struct Footstep {
 };
 
 struct AIContext {
+    Entity entity;
     Creature& creature;
     const Transform& transform;
     Motion& motion;
@@ -361,3 +379,5 @@ struct MusicMemoryBlock {
 
     MusicMemoryBlock(int a_id = 0) : id(a_id) {}
 };
+
+using ModelMatrix = glm::mat3;

@@ -42,7 +42,7 @@ public:
     ComponentContainer<Hint> hints;
     ComponentContainer<DeathTween> death_tweens;
     ComponentContainer<Footstep> footsteps;
-
+    ComponentContainer<ModelMatrix> model_matrices;
     ComponentContainer<Collider> colliders;
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
@@ -78,6 +78,7 @@ public:
         registry_list.push_back(&debug_meshes);
         registry_list.push_back(&death_tweens);
         registry_list.push_back(&footsteps);
+        registry_list.push_back(&model_matrices);
         registry_list.push_back(&colliders);
     }
 

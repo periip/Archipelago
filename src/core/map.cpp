@@ -338,6 +338,7 @@ std::vector<vec2> Map::get_valid_tiles(const std::string& name) {
 
     return valid_tiles;
 }
+
 int Map::get_tile_width() const {
     return map ? map->tilewidth : 0;
 }
@@ -348,4 +349,22 @@ int Map::get_tile_height() const {
 
 int Map::get_map_height_px() const {
     return map ? map_height * map->tileheight : 0;
+}
+
+vec2 Map::get_closest_valid_position(vec2 position) {
+    if (!is_collidable(vec2(1.f, 1.f), position)) {
+        return position;
+    }
+    constexpr int MAX_RADIUS = 5;
+    for (int radius = 1; radius <= MAX_RADIUS; radius++) {
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dy = -radius; dy <= radius; dy++) {
+                const vec2 candidate_position = position + vec2(dx, dy);
+                if (!is_collidable(vec2(1.f, 1.f), candidate_position)) {
+                    return candidate_position;
+                }
+            }
+        }
+    }
+    return position;
 }

@@ -1,12 +1,10 @@
 #include "player_control_system.hpp"
 
-#include <optional>
 #include <unordered_map>
 #include <vector>
 
 #include "core/common.hpp"
 #include "core/ecs/components.hpp"
-#include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
 #include "core/player.hpp"
@@ -123,30 +121,10 @@ void PlayerControlSystem::handle_attack() {
     if (attack_cooldown_ms <= 0.f) {
         const float attack_angle_deg = degrees(atan(last_direction.y, last_direction.x));
         const vec2 attack_pos = g_player.transform().position;
-        const Entity attack;
-        registry.transforms.emplace(attack, attack_pos, attack_angle_deg, vec2(tool->range, 1.0f));
-        registry.deadlys.insert(attack, {tool->damage, tool->allowed_items, tool->allowed_creatures, false});
-        // Only allow the projectile to live for one frame
-        registry.lifespans.insert(attack, {0.f});
+
+        create_attack_trigger(tool->damage, tool->range, tool->allowed_items, tool->allowed_creatures, false,
+                              attack_pos, attack_angle_deg);
         attack_cooldown_ms = tool->cooldown_ms;
-
-        // Trigger sprite is required for an aabb
-        auto trigger_sprite = SpriteHandler::create_sprite("trigger", LayerType::EFFECTS, Anchors::LEFT);
-        registry.sprites.insert(attack, trigger_sprite);
-        const vec2 trigger_world_size = trigger_sprite.texture.get_size();
-
-        auto& collider = registry.colliders.emplace(attack);
-        auto aabb = AABB();
-        aabb.block_movement = false;
-        // Ensure the aabb matches the trigger position
-        aabb.top_left = {0.f, trigger_world_size.y / 2.f};
-        aabb.top_right = {trigger_world_size.x, trigger_world_size.y / 2.f};
-        aabb.bottom_left = {0.f, -trigger_world_size.y / 2.f};
-        aabb.bottom_right = {trigger_world_size.x, -trigger_world_size.y / 2.f};
-        collider.box = aabb;
-
-        // Add a small velocity to the projectile so its physics simulated for collisions (hack)
-        registry.motions.emplace(attack, vec2(1e-2f, 0.f));
 
         // Add attack animation
         auto slash_entity = Entity();
@@ -177,8 +155,7 @@ void PlayerControlSystem::handle_interact() {
         auto& [type, count] = registry.items.get(nearest_entity);
         if (g_player.add_items(type, 1)) {
             // Create a tween animation for picking up an item
-            const std::vector<Keyframe>& keyframes = TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f));
-            create_tween_entity(nearest_entity, true, keyframes);
+            create_tween_entity(nearest_entity, true, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
 
             // Handle rest of the logic
             const auto& item = item_definitions[type];

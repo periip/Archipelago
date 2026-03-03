@@ -18,7 +18,6 @@ using glm::translate;
 
 void GlobalPlayer::initialize() {
     _entity = Entity();
-    // Temporary value, adjustable
     // 45 keeps the previous 1024x720 zoom
 
     // this maintains +/-128 pixel wide and +/-90
@@ -29,7 +28,7 @@ void GlobalPlayer::initialize() {
     inv.used_stacks = 0;
     registry.inventories.insert(_entity, inv);
     // increase scale to make mesh hitbox more visible
-    const Transform& trans = registry.transforms.emplace(_entity, world_spawn, 0.f, vec2(1.f));
+    registry.transforms.emplace(_entity, world_spawn, 0.f, vec2(1.f));
     registry.motions.emplace(_entity, vec2(0.f));
     const Sprite& sp = registry.sprites.insert(
         _entity, SpriteHandler::create_sprite("character/character_orange", LayerType::OBJECTS));
@@ -50,7 +49,7 @@ void GlobalPlayer::initialize() {
     registry.colliders.insert(_entity, col);
 
     // When the game starts, the player only has 2 hp, 1 heart
-    registry.healths.insert(_entity, {GlobalPlayer::STARTING_HP});
+    registry.healths.emplace(_entity, STARTING_HP);
 
     registry.footsteps.emplace(_entity, "player/grass", 333.f, 0.3f);
 

@@ -120,6 +120,12 @@ void PhysicsSystem::step(const float dt) {
 
         auto& transform = registry.transforms.get(entity);
 
+        const auto& p_transform = g_player.transform();
+
+        if (glm::length2(p_transform.position - transform.position) > 100.f * 100.f) {
+            return;
+        }
+
         // TODO(Alex): if anchoring is used in normal objects, we might need to add it to ensure the location of the
         // hitbox is correct
         vec2 hitbox_size = registry.sprites.get(entity).texture.get_size();

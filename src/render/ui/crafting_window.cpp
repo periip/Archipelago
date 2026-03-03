@@ -60,7 +60,6 @@ void CraftingWindow::draw_recipe(const Recipe& recipe, int id) {
     ImGui::PushID(id);
 
     const ItemType required_type = recipe.type;
-    const ItemDefinition& item = item_definitions[required_type];
     const Texture& item_texture = RenderSystem::get_instance()->query_texture(
         "icons/" + to_snake_case(std::string(item_definitions[required_type].clean_name)));
     const vec4 ui_coords = item_texture.ui_texcoords();
@@ -105,7 +104,6 @@ void CraftingWindow::draw_requirement(const CraftingEntry& requirement, bool cut
     const auto& inventory_items = g_player.inventory().items;
 
     const ItemType required_type = requirement.first;
-    const ItemDefinition& item = item_definitions[required_type];
     const Texture& item_texture = RenderSystem::get_instance()->query_texture(
         "icons/" + to_snake_case(std::string(item_definitions[required_type].clean_name)));
     const vec4 ui_coords = item_texture.ui_texcoords();
