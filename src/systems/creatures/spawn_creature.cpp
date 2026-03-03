@@ -65,7 +65,7 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     auto& motion = registry.motions.emplace(entity);
     motion.velocity = {0.f, 0.f};
 
-    registry.footsteps.emplace(entity, "slime", 1500.f, 0.8f);
+    registry.footsteps.emplace(entity, to_snake_case(def.name), 200.f, 0.7f);
 
     registry.healths.emplace(entity, def.health);
 
