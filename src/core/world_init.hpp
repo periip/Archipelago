@@ -20,4 +20,4 @@ constexpr float SEASHELL_SCALE = SMALL_ITEM_SCALE;
 constexpr float MAP_SCALE = 1.0f;
 constexpr float TREE_SCALE = 4.f;
 constexpr float BUSH_SCALE = SMALL_ITEM_SCALE;
-constexpr float PEBBLE_SCALE = SMALL_ITEM_SCALE;
+constexpr float PEBBLE_SCALE = SMALL_ITEM_SCALE * 2;

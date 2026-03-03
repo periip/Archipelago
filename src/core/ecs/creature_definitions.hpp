@@ -174,7 +174,7 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         2.0f,
         3.0f,
         300.0f,
-        make_creature_aabb(2.8f, 3.8f),
+        make_creature_aabb(2.2f, 3.8f),
         {{BONES, 1, 2, 1.0f}},
         make_chase_attack_tree(/*detection_radius=*/10.f, /*attack_radius=*/5.0f),
         {
