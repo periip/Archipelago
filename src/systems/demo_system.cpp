@@ -4,7 +4,6 @@
 #include <glm/gtx/norm.hpp>
 
 #include "core/common.hpp"
-#include "core/ecs/item_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
 #include "core/map.hpp"
@@ -16,7 +15,6 @@
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/utilities.hpp"
-#include "systems/physics/physics_system.hpp"
 #include "systems/render_system.hpp"
 #include "tween/keyframes.hpp"
 
