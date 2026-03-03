@@ -25,6 +25,12 @@ struct TileInstance {
     ivec2 dst_pos;  // pos within world space
 };
 
+struct Vec2Hash {
+    size_t operator()(const vec2& v) const noexcept {
+        return std::hash<float>{}(v.x) ^ std::hash<float>{}(v.y);
+    }
+};
+
 class Map : public Singleton<Map> {
     friend class Singleton<Map>;
     Logger logger;
@@ -92,9 +98,9 @@ class Map : public Singleton<Map> {
     bool is_collidable_at(vec2 position);
 
     /**
-     * @brief Adds structure layer to objects
+     * @brief Adds Depth layer to objects
      */
-    void add_structure_to_objects();
+    void add_tiles_to_objects();
 
 public:
     /**

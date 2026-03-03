@@ -19,11 +19,11 @@ void Map::initialize() {
     init_tile_storage();
     init_layer_data();
     load_object_layers();
-    add_structure_to_objects();
+    add_tiles_to_objects();
     RenderSystem::get_instance()->pre_render_map(map->width * map->tilewidth, map->height * map->tileheight);
 }
 
-void Map::add_structure_to_objects() {
+void Map::add_tiles_to_objects() {
     const cute_tiled_layer_t* layer = map->layers;
     while (layer) {
         if (!layer->data || strcmp(layer->name.ptr, "Depth") != 0) {
@@ -246,26 +246,19 @@ bool Map::is_collidable(vec2 hitbox_size, vec2 position) {
 }
 
 vec2 Map::get_random_valid_position() {
-    const auto world_w = static_cast<float>(map_width * map->tilewidth);
-    const auto world_h = static_cast<float>(map_height * map->tileheight);
+    std::unordered_set<vec2, Vec2Hash> valid_set;
 
-    for (int i = 0; i < 25; i++) {
-        const float x = Randomizer::get_random_float(0.f, world_w - 1.f);
-        const float y = Randomizer::get_random_float(0.f, world_h - 1.f);
+    // Valid tiles are only grass ground and dirt ground, subject to change
+    std::vector<vec2> valid_grass = get_valid_tiles("Grass Ground");
+    std::vector<vec2> valid_dirt = get_valid_tiles("Dirt Ground");
 
-        // Convert world pos to Tiled tile coords (flip Y)
-        const ivec2 tile_coords(static_cast<int>(glm::floor(x / static_cast<float>(map->tilewidth))),
-                                static_cast<int>(glm::floor((world_h - y) / static_cast<float>(map->tileheight))));
+    // Insert into set to remove duplicates
+    valid_set.insert(valid_grass.begin(), valid_grass.end());
+    valid_set.insert(valid_dirt.begin(), valid_dirt.end());
 
-        if (!is_tile_collidable_at(tile_coords)) {
-            // Convert tile coords back
-            return {static_cast<float>(tile_coords.x * map->tilewidth) + static_cast<float>(map->tilewidth) * 0.5f,
-                    world_h - (static_cast<float>(tile_coords.y * map->tileheight) +
-                               static_cast<float>(map->tileheight) * 0.5f)};
-        }
-    }
-
-    return {world_w * 0.5f, world_h * 0.5f};
+    // Turn back into vector to access by index
+    std::vector<vec2> valid_pos(valid_set.begin(), valid_set.end());
+    return valid_pos[Randomizer::get_random_int(0, static_cast<int>(valid_pos.size()) - 1)];
 }
 
 std::vector<ivec2> Map::get_collidable_tile_coords() const {
@@ -329,6 +322,7 @@ std::vector<vec2> Map::get_valid_tiles(const std::string& name) {
         from = std::move(diff);
     };
 
+    // want the difference between valid_tiles and all other tiles below
     auto valid_tiles = get_sorted(name);
     subtract(valid_tiles, get_sorted("Structures"));
     subtract(valid_tiles, get_sorted("House Ground"));

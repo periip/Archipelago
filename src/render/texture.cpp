@@ -147,13 +147,13 @@ vec4 Texture::ui_texcoords() const {
 const Texture& Texture::get_texture_with_fallback(const std::string& texture_name) {
     const Texture& error_texture = RenderSystem::get_instance()->query_texture("error");
 
-    // Check texture as-is
+    // Check texture with texture_name
     const Texture& texture = RenderSystem::get_instance()->query_texture(texture_name);
     if (&texture != &error_texture) {
         return texture;
     }
 
-    // Strip "icons/" if present and try base name if it's a variant
+    // Strip icons/ if present and try out base
     std::string clean_name = texture_name;
     bool had_icons_prefix = false;
 
@@ -167,15 +167,13 @@ const Texture& Texture::get_texture_with_fallback(const std::string& texture_nam
         }
     }
 
-    // Check if variant texture (ends with _NUMBER), try icons/ + base, then just base
+    // Check if variant texture (ends with _number)
     const size_t last_underscore = clean_name.find_last_of('_');
     if (last_underscore != std::string::npos) {
         std::string suffix = clean_name.substr(last_underscore + 1);
-        // Check if suffix is all digits (it's a variant)
         if (!suffix.empty() && std::all_of(suffix.begin(), suffix.end(), ::isdigit)) {
             const std::string base_name = clean_name.substr(0, last_underscore);
 
-            // Check icons/ + base_name ( if original didn't have icons/)
             if (!had_icons_prefix) {
                 const Texture& icon_base = RenderSystem::get_instance()->query_texture("icons/" + base_name);
                 if (&icon_base != &error_texture) {
@@ -183,7 +181,6 @@ const Texture& Texture::get_texture_with_fallback(const std::string& texture_nam
                 }
             }
 
-            // Check base name (unprefixed)
             const Texture& unprefixed_base = RenderSystem::get_instance()->query_texture(base_name);
             if (&unprefixed_base != &error_texture) {
                 return unprefixed_base;
