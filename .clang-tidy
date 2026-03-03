@@ -8,11 +8,13 @@ Checks: >
   modernize-*,
   google-*,
   misc-misplaced-const,
+  misc-unused-includes,
 
   -portability-avoid-pragma-once,
   -performance-no-int-to-ptr,
   -bugprone-easily-swappable-parameters,
   -bugprone-exception-escape,
+  -misc-include-cleaner,
   -modernize-use-trailing-return-type,
   -modernize-use-nodiscard,
   -modernize-use-using,

@@ -4,7 +4,7 @@
 
 Logger Config::logger("Config", LoggerCategory::Config);
 
-Config::Config(const std::string& a_filename) : filename(a_filename) {
+Config::Config(std::string a_filename) : filename(std::move(a_filename)) {
     std::ifstream file(filename);
     if (!file.is_open()) {
         logger.fatal("Could not open config file: " + filename);

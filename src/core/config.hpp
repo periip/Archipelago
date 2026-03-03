@@ -4,7 +4,6 @@
 #include <nlohmann/json.hpp>
 #include <string>
 
-#include "format.hpp"
 #include "logger.hpp"
 
 using json = nlohmann::json;
@@ -62,9 +61,9 @@ class Config {
     }
 
 public:
-    Config() {}
+    Config() = default;
 
-    Config(const std::string& a_filename);
+    explicit Config(std::string a_filename);
 
     template <class T, typename... Args>
     T get(const std::string& key, const Args&... args) {
