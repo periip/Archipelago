@@ -12,6 +12,7 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     bool tutorial_complete = false;
     int key_listener_id = -1;
     int mouse_button_listener_id = -1;
+    int scroll_listener_id = -1;
     const Entity w_entity;
     bool w_pressed = false;
     const Entity a_entity;
@@ -30,6 +31,9 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     bool axe_attacked = false;
     bool axe_attack_hints_spawned = false;
     std::vector<Entity> axe_attack_entities;
+    const Entity hotbar_scroll_hint_entity;
+    bool hotbar_scroll_hint_visible = false;
+    bool hotbar_scroll_hint_dismissed = false;
     /**
      * @brief Spawns any entities used in this demo.
      */
@@ -44,12 +48,16 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     std::vector<Entity> find_nearest_trees(size_t max_trees) const;
     void try_spawn_axe_attack_hints();
     void clear_axe_attack_hints(bool with_tween);
+    void show_hotbar_scroll_hint();
+    void dismiss_hotbar_scroll_hint(bool with_tween);
+    void update_hotbar_scroll_hint_position() const;
 
 public:
     void initialize(int a_priority) override;
     ~DemoSystem() override;
     void on_key(int key, int, int action, int);
     void on_click(int button, int action, int);
+    void on_scroll(double xoffset, double yoffset);
     void step(float dt) override;
     std::string get_system_name() override;
 };
