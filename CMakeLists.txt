@@ -266,11 +266,15 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(json)
 
-
-target_precompile_headers(Archipelago PRIVATE
-        "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/src/core/config.hpp>"
-)
 target_link_libraries(Archipelago PRIVATE glm::glm EnTT::EnTT nlohmann_json::nlohmann_json)
+
+option(ENABLE_PCH "Enable precompiled headers for C++ sources" ON)
+
+if (ENABLE_PCH)
+    target_precompile_headers(Archipelago PRIVATE
+            "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/src/core/pch.hpp>"
+    )
+endif ()
 
 if (CMAKE_BUILD_TYPE STREQUAL "Debug" AND EXTRA_DEBUG_INFO MATCHES "ON")
     if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
