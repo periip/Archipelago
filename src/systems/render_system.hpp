@@ -2,14 +2,12 @@
 #include <deque>
 #include <utility>
 
-#include "core/common.hpp"
-#include "core/config.hpp"
-#include "core/ecs/components.hpp"
-#include "glm/ext/vector_float4.hpp"
+#include "core/utilities.hpp"
 #include "render/common.hpp"
-#include "render/font_renderer.hpp"
 #include "render/ui/user_interface.hpp"
 #include "systems/game_system.hpp"
+
+class FontRenderer;
 
 /**
  * @brief Rendering system to handle all draw requests.
@@ -73,7 +71,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     std::unordered_map<std::string, Config> scenes;
 
     // Font Renderer
-    FontRenderer font_renderer;
+    std::unique_ptr<FontRenderer> font_renderer;
 
     // Key event listener
     int key_listener_id;
@@ -92,6 +90,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // Debug render
     bool debug_render;
 
+    RenderSystem();
     ~RenderSystem() override;
     /**
      * @brief Create a window (copy from A1)

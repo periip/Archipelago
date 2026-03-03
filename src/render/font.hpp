@@ -1,3 +1,4 @@
+#pragma once
 #include "core/common.hpp"
 
 /// Holds all state information relevant to a character as loaded using FreeType

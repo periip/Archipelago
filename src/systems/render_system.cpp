@@ -6,6 +6,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <optional>
+#include <render/font_renderer.hpp>
 
 #include "../../ext/imgui/imgui_impl_opengl3.h"
 #include "core/common.hpp"
@@ -23,6 +24,10 @@
 #include "render/vertices.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/time_system.hpp"
+
+RenderSystem::RenderSystem() {
+    font_renderer = std::make_unique<FontRenderer>();
+}
 
 // Cleans up GLFW when RenderSystem is destroyed
 RenderSystem::~RenderSystem() {
@@ -57,7 +62,7 @@ void RenderSystem::initialize(Config a_config) {
     ui.initialize(window);
 
     // Initialize fonts
-    font_renderer.initialize();
+    font_renderer->initialize();
 
     const int a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);

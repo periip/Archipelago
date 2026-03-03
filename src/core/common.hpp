@@ -1,14 +1,8 @@
 #pragma once
 
-#include "glad.hpp"
-
 // stlib
-#include <fstream>  // stdout, stderr..
 #include <functional>
 #include <optional>
-#include <string>
-#include <tuple>
-#include <vector>
 
 // glfw (OpenGL)
 #ifndef NOMINMAX
@@ -18,15 +12,11 @@
 #define GLM_ENABLE_EXPERIMENTAL
 
 // The glm library provides vector and matrix operations as in GLSL
+#include <core/config.hpp>
 #include <glm/gtx/norm.hpp>  // length2
 #include <glm/gtx/string_cast.hpp>
 #include <glm/matrix.hpp>  // ivec2
-
-#include "config.hpp"
-#include "format.hpp"
-#include "image.hpp"
-#include "logger.hpp"
-#include "utilities.hpp"
+#include <project_path.hpp>
 
 using namespace glm;
 

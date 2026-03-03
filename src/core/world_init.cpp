@@ -1,6 +1,7 @@
 #include "world_init.hpp"
 
 #include "ecs/registry.hpp"
+#include "randomizer.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
 

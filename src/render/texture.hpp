@@ -1,13 +1,12 @@
 #pragma once
 
 #include <glm/matrix.hpp>
-#include <utility>
 
 #include "core/glad.hpp"
 #include "core/image.hpp"
 #include "glm/ext/vector_float2.hpp"
 
-using namespace glm;
+using glm::vec2;
 
 class Texture {
     bool transposed;

@@ -1,3 +1,4 @@
+#include <fstream>
 #include <sstream>
 
 #include "core/common.hpp"

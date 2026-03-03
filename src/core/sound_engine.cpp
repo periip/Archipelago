@@ -6,6 +6,7 @@
 
 #include "player.hpp"
 #include "randomizer.hpp"
+#include "utilities.hpp"
 
 bool SoundEngine::initialize() {
     if (initialized) {
