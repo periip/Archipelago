@@ -443,11 +443,17 @@ For M2, our core engagement criteria list is:
 
 #### Game AI
 
-All creatures except the mimic when far away from the player will switch in between idle and wandering states, where idle means they stay in place and wandering refers to them choosing a target destination and then walking to it. The cow creature only does these two things.
+All creatures except the mimic when far away from the player will switch in between idle and wandering states, where idle means they stay in place and wandering refers to them choosing a target destination and then walking to it.
 
-Chicken and rabbits do the aforementioned but also flee from the player when they get too close to them. They return to their normal behaviour when farther away from the player.
+For chickens and cows, when they are at full health, they will do the aforementioned two things. However, if it gets damaged by the player, it will flee away from player.
 
-Skeltons, Goose, and Slime all wander and idle. The slime and skeleton will attack the player should they get too close to them. The goose will agro upon taking damage. All of these will flee when their health is <= 1.
+For rabbits, it also chooses between idle and wandering, but will also flee from the player when they get too close to them. They return to their normal behaviour when farther away from the player.
+
+Geese will wander and idle. However, when the player attacks, they will agro and attack the player back.
+
+Skeletons, and Slime all wander and idle. The slime and skeleton will attack the player should they get too close to them.
+
+All skeletons, slimes and geese will flee when their health is <= 1.
 
 #### Animation and Spritesheets
 Animations are implemented using spritesheets. The animations are loaded as a single spritesheet texture and make use of the offset to render the frames of the animation. Animations are implemented in player walking, creatures walking, and attack (slash) animation.
