@@ -69,8 +69,6 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
 
     registry.healths.emplace(entity, def.health);
 
-    const AABB b = {};
-
     auto idle_it = def.textures.find(AnimationState::IDLE);
     if (idle_it == def.textures.end()) {
         logger.error("Creature '%s' has no IDLE texture defined", def.name.c_str());
@@ -80,7 +78,7 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     // Initialize component of the entity with the texture corresponding to animation state of the creature
     registry.sprites.emplace(entity, SpriteHandler::create_sprite(idle_it->second, LayerType::OBJECTS));
     registry.animates.emplace(entity, def.anim_interval, true);
-    const Collider col = {{vec2(-0.5, 0.5f), vec2(0.5, 0.5f), vec2(-0.5, -0.5f), vec2(0.5, -0.5f)}, {}};
+    const Collider col = {AABB(registry.sprites.get(entity).texture.get_size()), {}};
     registry.debug_meshes.emplace(entity);
 
     registry.colliders.emplace(entity, col);
