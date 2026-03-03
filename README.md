@@ -422,9 +422,9 @@ The player can be situated at dawn or midnight, for example.
 
 For M2, our core engagement criteria list is:
 - Crafting: 
-    - Add more item sprites instead of texts inside inventory and crafting windows to enhance the gaming engagement experience. (satisfied)
+    - Add more item sprites as icons to replace pure text implementation of the crafting UI from milestone 1 inside inventory and crafting windows to make these menus less cluttered visually (satisfied)
 - Exploration:
-    - Redesign the map and make the visual more appealing. (satisfied)
+    - Redesigned the map to include proper landmarks as a way to improve the exploration aspect of the game (satisfied)
     - Add cute sprites, animations, and sound for various type of creatures, moving around the map. (satisfied)
     - Add various type of sound effects for creatures to enhance gaming engagement experience. (satisfied)
 - Combat:
