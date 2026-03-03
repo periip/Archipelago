@@ -12,8 +12,8 @@ const std::vector<Keyframe>& float_and_fade(const float time, const vec2& end_po
 const std::vector<Keyframe>& rotate_and_fade() {
     static const std::vector<Keyframe> keyframes = {
         Keyframe(),
-        Keyframe(2000.f, vec2(-5.f, -2.f), 90.f, vec2(1.f), vec4(1.f), &EasingFunctions::ease_in_quad),
-        Keyframe(2000.f, vec2(-5.f, -2.f), 90.f, vec2(1.f), vec4(vec3(1.f), 0.f)),
+        Keyframe(2000.f, vec2(-60.f, -20.f), 90.f, vec2(1.f), vec4(1.f), &EasingFunctions::ease_in_quad),
+        Keyframe(2000.f, vec2(-60.f, -20.f), 90.f, vec2(1.f), vec4(vec3(1.f), 0.f)),
     };
     return keyframes;
 }
