@@ -449,11 +449,8 @@ Chicken and rabbits do the aforementioned but also flee from the player when the
 
 Skeltons, Goose, and Slime all wander and idle. The slime and skeleton will attack the player should they get too close to them. The goose will agro upon taking damage. All of these will flee when their health is <= 1.
 
-#### Animation
-There are animations played when the player and the creature is walking.
-
-#### Sprite Sheets
-The game integrated some item assets sprites, shown inside game notifications, crafting window, inventory window, and the game HUD (Heads-Up Display). 
+#### Animation and Spritesheets
+Animations are implemented using spritesheets. The animations are loaded as a single spritesheet texture and make use of the offset to render the frames of the animation. Animations are implemented in player walking, creatures walking, and attack (slash) animation.
 
 #### Additional Assets
 The game also integrated some audio assets, played respectively when the player is walking sound, opening the map, picking up items, attacking creatures, swiping tools, and completing puzzles. There are also audios played positionally for as creature sounds.
