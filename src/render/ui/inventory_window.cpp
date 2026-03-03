@@ -2,6 +2,7 @@
 
 #include "core/player.hpp"
 #include "imgui.h"
+#include "render/texture.hpp"
 #include "systems/render_system.hpp"
 
 namespace {
@@ -65,7 +66,7 @@ void InventoryWindow::draw_tools() {
 void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     ImGui::PushID(id);
 
-    const Texture& texture = RenderSystem::get_instance()->query_texture(item.item_texture);
+    const Texture& texture = Texture::get_texture_with_fallback(item.item_texture);
     const vec4 ui_coords = texture.ui_texcoords();
 
     const ImVec2 image_pos = ImGui::GetCursorPos();

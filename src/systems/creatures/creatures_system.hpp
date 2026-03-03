@@ -1,7 +1,6 @@
 #pragma once
 
 #include "core/common.hpp"
-#include "core/map.hpp"
 #include "systems/creatures/creature_constants.hpp"
 #include "systems/creatures/creatures_system.hpp"
 #include "systems/render_system.hpp"

@@ -3,9 +3,9 @@
 #include "core/ecs/components.hpp"
 #include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/registry.hpp"
+#include "core/map.hpp"
 #include "core/sound_engine.hpp"
 #include "creatures_system.hpp"
-#include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
 
@@ -21,7 +21,7 @@ static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {
 
 // Spawns creatures at random locations on the map at a fixed interval, until the quota for each creature type is
 // met
-void CreatureSystem::spawn_system(float elapsed_ms) {
+void CreatureSystem::spawn_system(const float elapsed_ms) {
     spawn_countdown -= elapsed_ms;
     if (spawn_countdown > 0.f) {
         return;
@@ -69,12 +69,7 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
 
     registry.healths.emplace(entity, def.health);
 
-    // // Health bar
-    // auto health_bar_entity = Entity();
-    // registry.transforms.emplace(health_bar_entity, health_bar_entity, entity, vec2(0.f, HEALTHBAR_OFFSET_Y), 0.f,
-    //                             vec2(HEALTHBAR_SCALE), transform);
-    // registry.sprites.insert(health_bar_entity,
-    //                         SpriteHandler::create_sprite("rectangle", LayerType::OBJECTS_HUD, Anchors::BOTTOM));
+    const AABB b = {};
 
     auto idle_it = def.textures.find(AnimationState::IDLE);
     if (idle_it == def.textures.end()) {

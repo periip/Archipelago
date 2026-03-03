@@ -24,6 +24,7 @@ enum ItemType {
     TWIG,
     PEBBLE,
     LOG,
+    APPLE,
     SEASHELL,
     WOODEN_AXE,
     SHELL_SWORD,
@@ -43,14 +44,6 @@ enum ItemType {
     BLUE_MOON_WEED_FLOWER,
     MAP,
     MAX_ITEMS
-};
-
-// Tile component
-struct Tile {
-    int type;
-    // vec2 position = {0, 0};
-    bool is_walkable;
-    vec3 color;
 };
 
 // NPCs like bunnies, Yeti, wolves
@@ -183,11 +176,20 @@ struct Motion {
 enum CollisionType { MOVEMENT, ATTACK };
 
 struct AABB {
-    vec2 top_left = {-1.f, 1.f};
-    vec2 top_right = {1.f, 1.f};
-    vec2 bottom_left = {-1.f, -1.f};
-    vec2 bottom_right = {1.f, -1.f};
+    vec2 top_left = {-HITBOX_WIDTH, HITBOX_HEIGHT};
+    vec2 top_right = {HITBOX_WIDTH, HITBOX_HEIGHT};
+    vec2 bottom_left = {-HITBOX_WIDTH, -HITBOX_HEIGHT};
+    vec2 bottom_right = {HITBOX_WIDTH, -HITBOX_HEIGHT};
     bool block_movement = true;
+
+    AABB(float top_y = HITBOX_HEIGHT, float bot_y = HITBOX_HEIGHT, float top_x = HITBOX_WIDTH,
+         float bot_x = HITBOX_WIDTH) :
+        top_left({-HITBOX_WIDTH, top_y}),
+        top_right({HITBOX_WIDTH, top_y}),
+        bottom_left({-HITBOX_WIDTH, -bot_y}),
+        bottom_right({HITBOX_WIDTH, -bot_y}) {}
+
+    AABB(vec2 tl, vec2 tr, vec2 bl, vec2 br) : top_left(tl), top_right(tr), bottom_left(bl), bottom_right(br) {}
 };
 
 struct Triangle {
@@ -328,8 +330,6 @@ struct Footstep {
         volume(a_volume) {}
 };
 
-enum class TileType { WATER, GRASS, SAND, SNOW, JUNGLE, DIRT, WOOD };
-
 struct AIContext {
     Entity entity;
     Creature& creature;
@@ -341,10 +341,6 @@ struct AIContext {
 };
 
 using AIUpdate = std::function<void(AIContext&)>;
-
-const std::vector<Tile> tile_list = {{(int)TileType::WATER, false, {0, 183, 239}},
-                                     {(int)TileType::GRASS, true, {34, 177, 76}},
-                                     {(int)TileType::SAND, true, {0xff, 0xf2, 0x9c}}};
 
 // Puzzle-related components
 struct MusicMemoryController {

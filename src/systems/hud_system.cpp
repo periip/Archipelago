@@ -8,15 +8,15 @@
 #include "time_system.hpp"
 
 // Hotbar layout constants
-static constexpr float SLOT_SPACING = 80.f;       // px between slots
+static constexpr float SLOT_SPACING = 75.f;       // px between slots
 static constexpr float SLOT_MARGIN_Y = 20.f;      // px from bottom
-static constexpr float SLOT_SCALE = 20.f;         // outer frame scale
-static constexpr float HIGHLIGHT_SCALE = 16.f;    // inner highlight frame scale
+static constexpr float SLOT_SCALE = 6.f;          // outer frame scale
+static constexpr float HIGHLIGHT_SCALE = 4.75f;   // inner highlight frame scale
 static constexpr float HIGHLIGHT_Y_OFFSET = 8.f;  // shift highlight up to center it
 static constexpr float HEART_MARGIN = 20.f;       // px from top and left
 static constexpr float HEART_SPACING = 25.f;      // px between hearts
 static constexpr float HEART_SCALE = 3.f;         // heart scale
-static constexpr float ITEM_SCALE = 8.f;      // item sprite scale inside slot (need to change this number after Blake)
+static constexpr float ITEM_SCALE = 9.f;      // item sprite scale inside slot (need to change this number after Blake)
 static constexpr float ITEM_Y_OFFSET = 20.f;  // px from slot bottom
 
 void HUDSystem::initialize(int a_priority) {
@@ -224,7 +224,7 @@ void HUDSystem::draw_time_hud() const {
 
     // Position time window at top right of the screen
     constexpr float window_width_hud = 160.f;
-    constexpr float window_height_hud = 90.f;
+    constexpr float window_height_hud = 110.f;
     const auto screen_width = static_cast<float>(window_width);
     constexpr float padding = 10.f;
     ImGui::SetNextWindowPos(ImVec2(screen_width - window_width_hud - padding, padding), ImGuiCond_Always);
@@ -236,6 +236,7 @@ void HUDSystem::draw_time_hud() const {
     ImGui::Text("%s", day_str.c_str());
     ImGui::Text("%s", time_str);
     ImGui::Text("Tide: %s", tide_str.c_str());
+    ImGui::Text("%.0f, %.0f", g_player.transform().position.x, g_player.transform().position.y);
 
     ImGui::End();
 }

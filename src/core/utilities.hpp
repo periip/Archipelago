@@ -61,6 +61,10 @@ inline std::string font_path(const std::string& name) {
     return std::string(PROJECT_SOURCE_DIR) + "assets/fonts/" + name;
 }
 
+inline std::string assets_path() {
+    return std::string(PROJECT_SOURCE_DIR) + "assets/";
+}
+
 inline std::string mesh_path(const std::string& name) {
     return std::string(PROJECT_SOURCE_DIR) + "assets/meshes/" + name;
 }

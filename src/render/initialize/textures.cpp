@@ -101,11 +101,8 @@ void RenderSystem::gl_load_all_textures() {
                         logger.error("Image size of %s is not divisible by frame size, skipping", texture_key);
                         continue;
                     }
-                    const auto sprite_size_x = sprite_config.get_optional<float>("size", "x").value_or(-1.f);
-                    const auto sprite_size_y = sprite_config.get_optional<float>("size", "y").value_or(-1.f);
-                    size = get_world_size(vec2(sprite_size_x, sprite_size_y),
-                                          static_cast<float>(frame_size.x) / static_cast<float>(frame_size.y));
-                    Texture subtexture(texture, size, frame_size, vec2(0, 0), is_transposed);
+                    Texture subtexture(texture, vec2(frame_size.x, frame_size.y), frame_size, vec2(0, 0),
+                                       is_transposed);
                     subtexture.set_margin(margin);
 
                     textures[texture_key] = subtexture;
@@ -133,7 +130,8 @@ void RenderSystem::gl_load_all_textures() {
                 }
             } else {
                 // Use default parameters
-                auto texture = Texture(image, size, min_filter, mag_filter, wrap_s, wrap_t);  // Creates OpenGL texture
+                auto texture = Texture(image, vec2(image.get_width(), image.get_height()), min_filter, mag_filter,
+                                       wrap_s, wrap_t);  // Creates OpenGL texture
                 gl_has_errors();
 
                 textures[texture_key] = texture;  // Stores in map

@@ -16,6 +16,7 @@ class GlobalPlayer {
     // Vertical world span for the orthographic camera.
     // Horizontal span is derived from this and the current aspect ratio (Hor+).
     float _vfov;
+    vec2 world_spawn = {512.f, 500.f};  // default spawn
 
 public:
     Entity entity();
@@ -94,14 +95,16 @@ public:
      */
     bool has_items(ItemType type) const;
 
+    void set_world_spawn(float x, float y);
+    vec2 get_world_spawn();
+
     static constexpr int MIN_HP = 0;
     static constexpr int MAX_HP = 10;
     static constexpr int STARTING_HP = 2;
     static constexpr int NUM_HOTBAR_SLOTS = 3;
-    static constexpr float MAX_VELOCITY = 20.f;
+    static constexpr float MAX_VELOCITY = 80.f;
     // Cap Hor+ expansion (at ultra-wide) so you can't just keep increasing horizontal vision.
     static constexpr float MAX_CAMERA_ASPECT_RATIO = 32.f / 9.f;
-    static constexpr vec2 WORLD_SPAWN = {512.f, 350.f};
     static constexpr size_t INVENTORY_SIZE = 10;
 };
 

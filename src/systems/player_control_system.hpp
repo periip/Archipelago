@@ -11,7 +11,7 @@
 class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     friend class Singleton<PlayerControlSystem>;
 
-    static constexpr float MOTION_STEP_AMOUNT = 20.f;
+    static constexpr float MOTION_STEP_AMOUNT = 80.f;
     static constexpr int NUM_SLOTS = 3;
 
     static constexpr float FOOTSTEP_PERIOD_MS = 333.f;

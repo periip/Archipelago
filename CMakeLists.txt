@@ -69,6 +69,7 @@ option(ENABLE_WERROR "Treat warnings as errors" ON)
 set_target_properties(${PROJECT_NAME} PROPERTIES ENABLE_EXPORTS 0)
 
 # External header-only libraries in the ext/
+target_include_directories(${PROJECT_NAME} PUBLIC ext/)
 target_include_directories(${PROJECT_NAME} PUBLIC ext/stb_image/)
 
 # Glad

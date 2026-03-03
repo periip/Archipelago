@@ -12,6 +12,7 @@
 #include "core/world_init.hpp"
 #include "notification_system.hpp"
 #include "render/sprite_handler.hpp"
+#include "render/ui/base_window.hpp"
 #include "tween/keyframes.hpp"
 
 void PlayerControlSystem::initialize(const int a_priority) {
@@ -128,8 +129,9 @@ void PlayerControlSystem::handle_attack() {
         // Add attack animation
         auto slash_entity = Entity();
         registry.sprites.insert(slash_entity, SpriteHandler::create_sprite("slash", LayerType::EFFECTS));
-        registry.transforms.emplace(slash_entity, slash_entity, g_player.entity(), last_direction * tool->range / 2.f,
-                                    degrees(attack_angle_deg) - 90.f, vec2(1.f), g_player.transform());
+        registry.transforms.emplace(slash_entity, slash_entity, g_player.entity(),
+                                    last_direction * (tool->range + TILE_SIZE / 4.f), degrees(attack_angle_deg) - 90.f,
+                                    vec2(1.f), g_player.transform());
         registry.animates.emplace(slash_entity, 25.f, false);
         registry.lifespans.insert(slash_entity, {200.f});
 
@@ -238,15 +240,18 @@ void PlayerControlSystem::on_click(const int button, const int action, int) {
 }
 
 void PlayerControlSystem::on_scroll(const double /*xoffset*/, const double yoffset) {
-    // yoffset > 0 means scroll up -> go to previous slot
-    // yoffset < 0 means scroll down -> go to next slot
-    if (yoffset > 0.0) {
-        active_slot = (active_slot - 1 + GlobalPlayer::NUM_HOTBAR_SLOTS) % GlobalPlayer::NUM_HOTBAR_SLOTS;
-    } else if (yoffset < 0.0) {
-        active_slot = (active_slot + 1) % GlobalPlayer::NUM_HOTBAR_SLOTS;
-    }
+    // only allow scrolling when no window in open
+    if (!BaseWindow::any_window_open()) {
+        // yoffset > 0 means scroll up -> go to previous slot
+        // yoffset < 0 means scroll down -> go to next slot
+        if (yoffset > 0.0) {
+            active_slot = (active_slot - 1 + GlobalPlayer::NUM_HOTBAR_SLOTS) % GlobalPlayer::NUM_HOTBAR_SLOTS;
+        } else if (yoffset < 0.0) {
+            active_slot = (active_slot + 1) % GlobalPlayer::NUM_HOTBAR_SLOTS;
+        }
 
-    logger.debug("Active slot changed to %d", active_slot);
+        logger.debug("Active slot changed to %d", active_slot);
+    }
 }
 
 int PlayerControlSystem::get_active_slot() const {

@@ -6,7 +6,6 @@
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "core/player.hpp"
-#include "render/utilities.hpp"
 #include "systems/physics/load_mesh.hpp"
 #include "systems/render_system.hpp"
 
@@ -98,10 +97,6 @@ void PhysicsSystem::initialize(const int a_priority) {
 void PhysicsSystem::step(const float dt) {
     const float step_seconds = dt / 1000.f;
 
-    // registry.transforms.for_each([&](const Entity& entity, const Transform& transform) {
-    //     registry.model_matrices.upsert(entity, to_optimized_model_matrix(transform));
-    // });
-
     // Clear collisions from the last step
     registry.collisions.clear();
 
@@ -133,13 +128,17 @@ void PhysicsSystem::step(const float dt) {
 
         // TODO(Alex): if anchoring is used in normal objects, we might need to add it to ensure the location of the
         // hitbox is correct
-        const vec2& hitbox_size = registry.sprites.get(entity).texture.get_size();
+        vec2 hitbox_size = registry.sprites.get(entity).texture.get_size();
 
         const bool has_collider = registry.colliders.has(entity);
 
         const float dx = motion.velocity.x * step_seconds;
         transform.position.x += dx;
-        if (!Map::get_instance()->is_walkable(hitbox_size, transform.position)) {
+        if (g_player.entity().id() == entity.id()) {  // TODO(PERRY): VERY HACKY
+            hitbox_size = {HITBOX_WIDTH, HITBOX_HEIGHT};
+        }
+
+        if (Map::get_instance()->is_collidable(hitbox_size, transform.position)) {
             transform.position.x -= dx;
         }
         if (has_collider && check_collisions(entity, transform)) {
@@ -150,7 +149,7 @@ void PhysicsSystem::step(const float dt) {
 
         const float dy = motion.velocity.y * step_seconds;
         transform.position.y += dy;
-        if (!Map::get_instance()->is_walkable(hitbox_size, transform.position)) {
+        if (Map::get_instance()->is_collidable(hitbox_size, transform.position)) {
             transform.position.y -= dy;
         }
         if (has_collider && check_collisions(entity, transform)) {
@@ -158,8 +157,6 @@ void PhysicsSystem::step(const float dt) {
                 transform.position.y -= dy;
             }
         }
-
-        // registry.model_matrices.upsert(entity, to_optimized_model_matrix(transform));
     });
 }
 

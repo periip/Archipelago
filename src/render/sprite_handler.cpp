@@ -3,6 +3,7 @@
 #include "core/ecs/components.hpp"
 #include "core/logger.hpp"
 #include "render/layers.hpp"
+#include "render/texture.hpp"
 #include "systems/render_system.hpp"
 
 Logger SpriteHandler::logger("SpriteHandler", LoggerCategory::Render);
@@ -17,7 +18,8 @@ Sprite SpriteHandler::create_sprite(const std::string& texture_name, LayerType l
         anchor = Anchors::CENTER;
     }
 
-    Sprite sprite{layer, channel, frame, anchor, RenderSystem::get_instance()->query_texture(texture_name)};
+    const Texture& texture = Texture::get_texture_with_fallback(texture_name);
+    Sprite sprite{layer, channel, frame, anchor, texture};
     sprite.texture.set_img_loc(sprite.channel, sprite.frame);
     return sprite;
 }

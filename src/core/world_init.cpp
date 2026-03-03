@@ -14,12 +14,13 @@ void create_tween_entity(const Entity& parent, bool delete_on_death, const std::
     registry.tweens.emplace(tween_entity, delete_on_death, frames, loop);
 }
 
-void create_ground_item(const ItemType& item, const vec2& pos, const std::string& texture_name, const int variants) {
+void create_ground_item(const ItemType& item, const vec2& pos, const std::string& texture_name, const int variants,
+                        float scale) {
     const auto entity = Entity();
     registry.interactables.emplace(entity);
     registry.items.insert(entity, {item});
-    registry.transforms.emplace(entity, pos, Randomizer::get_random_float(0.f, 360.f));
-    registry.proximities.insert(entity, {5.f});
+    registry.transforms.emplace(entity, pos, Randomizer::get_random_float(0.f, 360.f), vec2(scale));
+    registry.proximities.insert(entity, {TILE_SIZE});
     std::string texture = texture_name;
     if (variants > 1) {
         const int rand = Randomizer::get_random_int(1, variants);
