@@ -59,6 +59,10 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     creature.is_triggered = false;
 
     const vec2 spawn_point = Map::get_instance()->get_random_valid_position();
+    if (spawn_point == vec2(-1.f, -1.f)) {
+        return;
+    }
+
     logger.info("Spawning at: (%s)", glm::to_string(spawn_point).c_str());
 
     registry.transforms.emplace(entity, spawn_point, 0.f, vec2(def.scale));
