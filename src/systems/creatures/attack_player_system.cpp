@@ -1,5 +1,7 @@
+#include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/player.hpp"
+#include "core/sound_engine.hpp"
 #include "core/world_init.hpp"
 #include "systems/creatures/creatures_system.hpp"
 
@@ -31,5 +33,11 @@ void CreatureSystem::attack_player_system(float elapsed_ms) {
         // TODO(gurman): Creature configs for attacks
         create_attack_trigger(c.attack_damage, c.attack_range, {}, {}, true, c_pos, angle);
         c.attack_cooldown = ATTACK_COOLDOWN;
+
+        const std::string group_id = to_snake_case(creature_definitions[c.type].name);
+        if (registry.transforms.has(creature)) {
+            SoundEngine::get_instance()->play_sound_random_positional(
+                "attack/" + group_id, registry.transforms.get(creature).position, 100.f, 0.7f);
+        }
     });
 }
