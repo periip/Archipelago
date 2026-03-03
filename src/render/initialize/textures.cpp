@@ -130,7 +130,8 @@ void RenderSystem::gl_load_all_textures() {
                 }
             } else {
                 // Use default parameters
-                auto texture = Texture(image, vec2(image.get_width(), image.get_height()), min_filter, mag_filter,
+                const ivec2 image_size(image.get_width(), image.get_height());
+                auto texture = Texture(image, get_texture_normalized_world_size(image_size), min_filter, mag_filter,
                                        wrap_s, wrap_t);  // Creates OpenGL texture
                 gl_has_errors();
 
