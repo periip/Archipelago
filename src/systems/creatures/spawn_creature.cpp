@@ -41,6 +41,11 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     logger.info("Spawning: " + std::string(def.name));
 
     auto entity = Entity();
+    const vec2 spawn_point = Map::get_instance()->get_random_valid_position();
+    if (spawn_point == vec2(-1.f, -1.f)) {
+        return;
+    }
+
     Creature& creature = registry.creatures.emplace(entity);
 
     // Initialize the creature component of the entity
@@ -57,11 +62,6 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     creature.last_ani_state = AnimationState::IDLE;
     creature.is_aggro = false;
     creature.is_triggered = false;
-
-    const vec2 spawn_point = Map::get_instance()->get_random_valid_position();
-    if (spawn_point == vec2(-1.f, -1.f)) {
-        return;
-    }
 
     logger.info("Spawning at: (%s)", glm::to_string(spawn_point).c_str());
 
