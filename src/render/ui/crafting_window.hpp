@@ -32,19 +32,19 @@ class CraftingWindow final : public BaseWindow {
 
     std::vector<Recipe> recipes;
 
-    std::unordered_map<Recipe, bool> locked_recipe;
-
     void draw_contents() override;
     void draw_recipes();
     void draw_recipe(const Recipe& recipe, int id);
 
     void draw_requirement(const CraftingEntry& requirement, bool cut_text = false);
 
-    void draw_locked_recipes();
     void draw_button(const Recipe& recipe, bool can_craft, bool already_has = false);
 
     void draw_tooltip(const Recipe& recipe, bool already_has = false);
 
 public:
+    std::unordered_map<Recipe, bool> locked_recipe;
+
+    void draw_locked_recipes();
     void initialize() override;
 };

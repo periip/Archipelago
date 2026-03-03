@@ -73,21 +73,26 @@ void UserInterface::render() {
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
 
-    RenderSystem* renderer = RenderSystem::get_instance();
-    if (renderer->toggle_fps) {
-        renderer->render_performance_metrics();
-    }
-
     // Draw windows
     for (const auto& ptr : windows) {
         ptr->draw();
     }
+
+    // stickynotes
+    CraftingWindow* crafting = dynamic_cast<CraftingWindow*>(windows.at(0).get());
+    crafting->draw_locked_recipes();
 
     NotificationSystem::get_instance()->draw_notifications();
     HUDSystem::get_instance()->draw_time_hud();
 
     // Render ImGui
     // Converts UI commands into draw data
+
+    RenderSystem* renderer = RenderSystem::get_instance();
+    if (renderer->toggle_fps) {
+        renderer->render_performance_metrics();
+    }
+
     ImGui::Render();
     // Draws ImGui using OpenGL (must be called after game rendering is done!)
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());

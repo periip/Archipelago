@@ -31,8 +31,6 @@ void CraftingWindow::draw_contents() {
     // ImGui::Text("Left Click: Craft Item");
     // ImGui::Text("Right Click: Open Recipe Details");
     draw_recipes();
-    // stickynotes
-    draw_locked_recipes();
 }
 
 void CraftingWindow::draw_recipes() {
