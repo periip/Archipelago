@@ -58,37 +58,43 @@ inline std::string creature_texture_path(CreatureBehavior behaviour, std::string
 
 inline const CreatureDefinitionTable creature_definitions = [] {
     CreatureDefinitionTable c{};
-
+    // clang-format off
     // ================ Passive =============== //
-    c[CreatureType::BUNNY] = {"Bunny",
-                              CreatureBehavior::PASSIVE,
-                              1,
-                              0,
-                              5,
-                              0.f,
-                              0.f,
-                              2.0f,
-                              150.0f,
-                              {{ItemType::RABBIT_FOOT, 1, 1, 0.2f}, {ItemType::RABBIT_MEAT, 1, 1, 0.8f}},
-                              make_passive_tree(/*flee_radius=*/10.f),
-                              {{AnimationState::WALK, creature_texture_path(CreatureBehavior::PASSIVE, "bunny/walk")},
-                               {AnimationState::IDLE, creature_texture_path(CreatureBehavior::PASSIVE, "bunny/idle")}}};
+    c[CreatureType::BUNNY] = {
+        "Bunny",
+        CreatureBehavior::PASSIVE,
+        1,
+        0,
+        5,
+        0.f,
+        0.f,
+        2.0f,
+        150.0f,
+        {{RABBIT_FOOT, 1, 1, 0.2f}, {RABBIT_MEAT, 1, 1, 0.8f}},
+        make_passive_tree(/*flee_radius=*/10.f),
+        {
+            {AnimationState::WALK, creature_texture_path(CreatureBehavior::PASSIVE, "bunny/walk")},
+            {AnimationState::IDLE, creature_texture_path(CreatureBehavior::PASSIVE, "bunny/idle")}
+        }
+    };
 
-    c[CreatureType::COW] = {"Cow",
-                            CreatureBehavior::PASSIVE,
-                            4,
-                            0,
-                            1,
-                            0.f,
-                            0.f,
-                            3.0f,
-                            100.0f,
-                            {{ItemType::BEEF, 1, 2, 1.0f}, {ItemType::LEATHER, 0, 1, 0.7f}},
-                            make_passive_2_tree(/*flee_radius=*/10.f),
-                            {
-                                {AnimationState::WALK, creature_texture_path(CreatureBehavior::PASSIVE, "cow/walk")},
-                                {AnimationState::IDLE, creature_texture_path(CreatureBehavior::PASSIVE, "cow/idle")},
-                            }};
+    c[CreatureType::COW] = {
+        "Cow",
+        CreatureBehavior::PASSIVE,
+        4,
+        0,
+        1,
+        0.f,
+        0.f,
+        3.0f,
+        100.0f,
+        {{BEEF, 1, 2, 1.0f}, {LEATHER, 0, 1, 0.7f}},
+        make_passive_2_tree(/*flee_radius=*/10.f),
+        {
+            {AnimationState::WALK, creature_texture_path(CreatureBehavior::PASSIVE, "cow/walk")},
+            {AnimationState::IDLE, creature_texture_path(CreatureBehavior::PASSIVE, "cow/idle")},
+        }
+    };
 
     c[CreatureType::CHICKEN] = {
         "Chicken",
@@ -100,11 +106,14 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         0.f,
         1.0f,
         150.0f,
-        {{ItemType::FEATHERS, 1, 3, 1.0f}, {ItemType::POULTRY, 1, 1, 1.0f}},
+        {{FEATHERS, 1, 3, 1.0f}, {POULTRY, 1, 1, 1.0f}},
         make_passive_2_tree(/*flee_radius=*/10.f),
-        {{AnimationState::EAT, creature_texture_path(CreatureBehavior::PASSIVE, "chicken/eat")},
-         {AnimationState::IDLE, creature_texture_path(CreatureBehavior::PASSIVE, "chicken/idle")},
-         {AnimationState::WALK, creature_texture_path(CreatureBehavior::PASSIVE, "chicken/walk")}}};
+        {
+            {AnimationState::EAT, creature_texture_path(CreatureBehavior::PASSIVE, "chicken/eat")},
+            {AnimationState::IDLE, creature_texture_path(CreatureBehavior::PASSIVE, "chicken/idle")},
+            {AnimationState::WALK, creature_texture_path(CreatureBehavior::PASSIVE, "chicken/walk")}
+        }
+    };
 
     // ================ Neutral =============== //
     c[CreatureType::GOOSE] = {
@@ -117,11 +126,13 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         5.0f,
         2.0f,
         100.0f,
-        {{ItemType::BOSTON_CREAM_DOUGHNUT, 1, 1, 0.2f}, {ItemType::FEATHERS, 1, 2, 1.0f}},
+        {{BOSTON_CREAM_DOUGHNUT, 1, 1, 0.2f}, {FEATHERS, 1, 2, 1.0f}},
         make_neutral_tree(/*attack_radius=*/5.0f),
-        {{AnimationState::IDLE, creature_texture_path(CreatureBehavior::NEUTRAL, "goose/idle")},
-         {AnimationState::ATTACK, creature_texture_path(CreatureBehavior::NEUTRAL, "goose/attack")},
-         {AnimationState::WALK, creature_texture_path(CreatureBehavior::NEUTRAL, "goose/walk")}}};
+        {
+            {AnimationState::IDLE, creature_texture_path(CreatureBehavior::NEUTRAL, "goose/idle")},
+            {AnimationState::ATTACK, creature_texture_path(CreatureBehavior::NEUTRAL, "goose/attack")},
+            {AnimationState::WALK, creature_texture_path(CreatureBehavior::NEUTRAL, "goose/walk")}}
+    };
 
     // ================ Hostile =============== //
     c[CreatureType::SLIME] = {
@@ -130,18 +141,18 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         2,
         3,
         2,
-
         5.0f,
         1.0f,
         0.5f,
         150.0f,
-        {{ItemType::SLIME_BALL, 1, 2, 1.0f}},
+        {{SLIME_BALL, 1, 2, 1.0f}},
         make_chase_attack_tree(/*detection_radius=*/10.f, /*attack_radius=*/5.0f),
         {
             {AnimationState::WALK, creature_texture_path(CreatureBehavior::HOSTILE, "lightblue_slime/walk")},
             {AnimationState::IDLE, creature_texture_path(CreatureBehavior::HOSTILE, "lightblue_slime/idle")},
             {AnimationState::HURT, creature_texture_path(CreatureBehavior::HOSTILE, "lightblue_slime/hurt")},
-        }};
+        }
+    };
 
     c[CreatureType::SKELETON] = CreatureDefinition{
         "Skeleton",
@@ -153,12 +164,15 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         2.0f,
         2.0f,
         300.0f,
-        {{ItemType::BONES, 1, 2, 1.0f}},
+        {{BONES, 1, 2, 1.0f}},
         make_chase_attack_tree(/*detection_radius=*/10.f, /*attack_radius=*/5.0f),
-        {{AnimationState::WALK, creature_texture_path(CreatureBehavior::HOSTILE, "skeleton/walk")},
-         {AnimationState::IDLE, creature_texture_path(CreatureBehavior::HOSTILE, "skeleton/idle")},
-         {AnimationState::ATTACK, creature_texture_path(CreatureBehavior::HOSTILE, "skeleton/attack")},
-         {AnimationState::HURT, creature_texture_path(CreatureBehavior::HOSTILE, "skeleton/hurt")}}};
+        {
+            {AnimationState::WALK, creature_texture_path(CreatureBehavior::HOSTILE, "skeleton/walk")},
+            {AnimationState::IDLE, creature_texture_path(CreatureBehavior::HOSTILE, "skeleton/idle")},
+            {AnimationState::ATTACK, creature_texture_path(CreatureBehavior::HOSTILE, "skeleton/attack")},
+            {AnimationState::HURT, creature_texture_path(CreatureBehavior::HOSTILE, "skeleton/hurt")}
+        }
+    };
 
     c[CreatureType::MIMIC] = {
         "Mimic",
@@ -170,12 +184,14 @@ inline const CreatureDefinitionTable creature_definitions = [] {
         10.0f,
         1.0f,
         360.0f,
-        {{ItemType::BLUE_MOON_WEED_FLOWER, 1, 1, 1.0f}},
+        {{BLUE_MOON_WEED_FLOWER, 1, 1, 1.0f}},
         make_mimic_tree(/*trigger_radius=*/10.f, /*attack_radius=*/10.0f),
         {
             {AnimationState::IDLE, creature_texture_path(CreatureBehavior::HOSTILE, "mimic/idle")},
             {AnimationState::ATTACK, creature_texture_path(CreatureBehavior::HOSTILE, "mimic/chew")},
-        }};
+        }
+    };
+    // clang-format on
 
     return c;
 }();
