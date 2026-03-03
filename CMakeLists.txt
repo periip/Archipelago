@@ -8,6 +8,29 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # set the project name
 project(Archipelago LANGUAGES C CXX)
 
+# Build cache launcher (ccache/sccache)
+option(ENABLE_COMPILER_CACHE "Use a compiler cache launcher when available (ccache/sccache)" ON)
+set(COMPILER_CACHE_PROGRAM "")
+
+if (ENABLE_COMPILER_CACHE)
+    find_program(CCACHE_PROGRAM NAMES ccache)
+    find_program(SCCACHE_PROGRAM NAMES sccache)
+
+    if (CCACHE_PROGRAM)
+        set(COMPILER_CACHE_PROGRAM "${CCACHE_PROGRAM}")
+    elseif (SCCACHE_PROGRAM)
+        set(COMPILER_CACHE_PROGRAM "${SCCACHE_PROGRAM}")
+    endif ()
+
+    if (COMPILER_CACHE_PROGRAM)
+        message(STATUS "Using compiler cache launcher: ${COMPILER_CACHE_PROGRAM}")
+        set(CMAKE_C_COMPILER_LAUNCHER "${COMPILER_CACHE_PROGRAM}")
+        set(CMAKE_CXX_COMPILER_LAUNCHER "${COMPILER_CACHE_PROGRAM}")
+    else ()
+        message(STATUS "ENABLE_COMPILER_CACHE=ON but no ccache/sccache executable was found")
+    endif ()
+endif ()
+
 # generate the folder path location in a header file
 configure_file("${CMAKE_CURRENT_SOURCE_DIR}/ext/project_path.hpp.in" "${CMAKE_CURRENT_SOURCE_DIR}/ext/project_path.hpp")
 
@@ -54,10 +77,8 @@ if (ENABLE_CLANG_TIDY)
     find_program(CLANG_TIDY_EXE NAMES clang-tidy clang-tidy-17 clang-tidy-16)
 
     if (CLANG_TIDY_EXE)
-        set(CLANG_TIDY_COMMAND
-                "${CLANG_TIDY_EXE}"
-                "--extra-arg=-std=c++17"
-        )
+        set(CLANG_TIDY_COMMAND "${CLANG_TIDY_EXE}" "--extra-arg=-std=c++17")
+
         set_target_properties(${PROJECT_NAME} PROPERTIES CXX_CLANG_TIDY "${CLANG_TIDY_COMMAND}")
     else ()
         message(WARNING "clang-tidy requested but not found. Disable with -DENABLE_CLANG_TIDY=OFF")
