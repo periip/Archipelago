@@ -487,12 +487,12 @@ At the beginning of the game, there are key sprites spwaning around the player, 
 
 [1] Simple rendering effects: Basic
 
-- Outline effect on interactable items
+- Outline effect on interactable items by using Gaussian-like kernel to grow the outlines from the original sprite.
 - Team member involved: Yik Fung Cheung
 
 [23] Audio Feedback: Basic
 
-- Add audio feedback for background music, player walking sound, item pick up sound, completing puzzle sound, tools swiping sound, map opening sound, and huring creature sound. 
+- Add audio feedback for background music, player walking sound, item pick up sound, completing puzzle sound, tools swiping sound, map opening sound, and huring creature sound. Background music and sounds are played using the SDL library.
 - Team member involved: Peyton Belchetz
 
 
