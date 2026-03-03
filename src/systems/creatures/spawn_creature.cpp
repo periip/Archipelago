@@ -41,7 +41,7 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     logger.info("Spawning: " + std::string(def.name));
 
     auto entity = Entity();
-    const vec2 spawn_point = Map::get_instance()->get_random_valid_position();
+    const vec2 spawn_point = Map::get_instance()->get_random_valid_position(def.aabb.bottom_right - def.aabb.top_left);
     if (spawn_point == vec2(-1.f, -1.f)) {
         return;
     }
