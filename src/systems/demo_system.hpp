@@ -17,6 +17,9 @@ enum class TutorialGoalId {
     OPEN_MAP,
     ATTACK,
     SCROLL_HOTBAR,
+    HOTBAR_1,
+    HOTBAR_2,
+    HOTBAR_3,
     COUNT
 };
 
@@ -34,6 +37,7 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     int key_listener_id = -1;
     int mouse_button_listener_id = -1;
     int scroll_listener_id = -1;
+    int resize_listener_id = -1;
 
     std::map<TutorialGoalId, TutorialGoal> goals;
 
@@ -56,7 +60,8 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     std::vector<Entity> find_nearest_trees(size_t max_trees) const;
     void try_spawn_axe_attack_hints();
     void clear_axe_attack_hints(bool with_tween);
-    void update_hotbar_scroll_hint_position() const;
+    void update_hotbar_hints_position() const;
+    void on_window_resize(int width, int height);
 
 public:
     void initialize(int a_priority) override;
