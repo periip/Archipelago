@@ -9,6 +9,7 @@
 #include "core/logger.hpp"
 #include "core/map.hpp"
 #include "core/player.hpp"
+#include "json/common.hpp"
 #include "render/layers.hpp"
 #include "render/utilities.hpp"
 #include "render/vertices.hpp"
