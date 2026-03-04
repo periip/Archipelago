@@ -13,12 +13,12 @@ void create_resource_node(const ItemType& item, const vec2& pos, float scale, in
                           const std::vector<Keyframe>& death_frames = {});
 void create_attack_trigger(int damage, float range, const std::vector<ItemType>& allowed_items,
                            const std::vector<CreatureType>& allowed_creatures, bool damage_player, const vec2& origin,
-                           const float angle);
+                           float angle);
 
 void create_key_hint(const Entity& entity, const Entity& parent, const vec2& pos, int channel, int frame,
-                     float scale = 0.8f);
+                     float scale = 0.8f, LayerType layer = LayerType::EFFECTS);
 void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& pos, int channel, bool animate = true,
-                       float scale = 0.35f);
+                       float scale = 0.35f, LayerType layer = LayerType::EFFECTS);
 
 // TODO(Perry): This is not a sustainable system
 constexpr float SMALL_ITEM_SCALE = 0.75f;

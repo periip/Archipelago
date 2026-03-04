@@ -9,8 +9,8 @@
 
 void create_tween_entity(const Entity& parent, bool delete_on_death, const std::vector<Keyframe>& frames, bool loop) {
     const auto tween_entity = Entity();
-    registry.sprites.insert(tween_entity,
-                            SpriteHandler::create_sprite(registry.sprites.get(parent), LayerType::EFFECTS));
+    const auto& parent_sprite = registry.sprites.get(parent);
+    registry.sprites.insert(tween_entity, SpriteHandler::create_sprite(parent_sprite, parent_sprite.layer));
     const auto& nearest_item_transform = registry.transforms.get(parent);
     registry.transforms.emplace(tween_entity, nearest_item_transform.position, nearest_item_transform.rotation,
                                 nearest_item_transform.scale);
@@ -27,7 +27,7 @@ void finish_hint(const Entity& hint, const std::vector<Keyframe>& frames, bool k
 
     const auto tween_entity = Entity();
     registry.sprites.insert(tween_entity,
-                            SpriteHandler::create_sprite(hint_sprite, LayerType::EFFECTS, hint_sprite.anchor));
+                            SpriteHandler::create_sprite(hint_sprite, hint_sprite.layer, hint_sprite.anchor));
 
     if (keep_parent && hint_transform.parent) {
         registry.transforms.emplace(tween_entity, tween_entity, hint_transform.parent, hint_transform.position,
@@ -43,7 +43,8 @@ void finish_hint(const Entity& hint, const std::vector<Keyframe>& frames, bool k
     registry.remove_all_components_of(hint);
 }
 
-void create_key_hint(const Entity& entity, const Entity& parent, const vec2& pos, int channel, int frame, float scale) {
+void create_key_hint(const Entity& entity, const Entity& parent, const vec2& pos, int channel, int frame, float scale,
+                     LayerType layer) {
     if (registry.transforms.has(entity)) {
         return;
     }
@@ -54,14 +55,14 @@ void create_key_hint(const Entity& entity, const Entity& parent, const vec2& pos
         registry.transforms.emplace(entity, pos, 0.f, vec2(scale));
     }
 
-    Sprite sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::EFFECTS);
+    Sprite sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", layer);
     SpriteHandler::set_channel_of_sprite(sprite, channel, frame);
     registry.sprites.insert(entity, sprite);
     registry.tweens.emplace(entity, false, TweenKeyframes::slow_pulse(900.f, 1.12, 0.8), true);
 }
 
 void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& pos, int channel, bool animate,
-                       float scale) {
+                       float scale, LayerType layer) {
     if (registry.transforms.has(entity)) {
         return;
     }
@@ -72,7 +73,7 @@ void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& p
         registry.transforms.emplace(entity, pos, 0.f, vec2(scale));
     }
 
-    auto sprite = SpriteHandler::create_sprite("keys_ui/mouse_animated", LayerType::EFFECTS);
+    auto sprite = SpriteHandler::create_sprite("keys_ui/mouse_animated", layer);
     SpriteHandler::set_channel_of_sprite(sprite, channel);
     registry.sprites.insert(entity, sprite);
 
