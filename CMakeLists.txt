@@ -281,6 +281,11 @@ FetchContent_MakeAvailable(json)
 target_link_libraries(Archipelago PRIVATE glm::glm nlohmann_json::nlohmann_json)
 
 option(ENABLE_PCH "Enable precompiled headers for C++ sources" ON)
+option(ENABLE_UNITY_BUILD "Enable Unity (Jumbo) builds" ON)
+
+if (ENABLE_UNITY_BUILD)
+    set_target_properties(${PROJECT_NAME} PROPERTIES UNITY_BUILD ON)
+endif ()
 
 if (ENABLE_PCH)
     if (ENABLE_CLANG_TIDY)
