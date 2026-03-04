@@ -1,5 +1,4 @@
 #include <cfloat>
-#include <glm/gtx/norm.hpp>
 
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"

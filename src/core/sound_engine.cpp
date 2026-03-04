@@ -1,7 +1,6 @@
 #include "sound_engine.hpp"
 
 #include <cctype>
-#include <glm/gtx/norm.hpp>
 
 #include "player.hpp"
 #include "randomizer.hpp"

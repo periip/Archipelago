@@ -1,7 +1,5 @@
 #include "player_control_system.hpp"
 
-#include <glm/gtx/norm.hpp>
-
 #include "core/common.hpp"
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"

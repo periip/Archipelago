@@ -1,5 +1,3 @@
-#include <glm/gtx/string_cast.hpp>
-
 #include "core/ecs/components.hpp"
 #include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/registry.hpp"

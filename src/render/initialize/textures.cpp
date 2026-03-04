@@ -1,5 +1,3 @@
-#include <glm/gtx/string_cast.hpp>
-
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/glad.hpp"

@@ -1,11 +1,8 @@
 #include "proximity_system.hpp"
 
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtx/norm.hpp>
-
-#include "../core/ecs/registry.hpp"
 #include "../core/player.hpp"
 #include "core/common.hpp"
+#include "core/ecs/registry.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/utilities.hpp"
 #include "systems/player_control_system.hpp"

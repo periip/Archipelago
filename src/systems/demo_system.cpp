@@ -1,7 +1,5 @@
 #include "demo_system.hpp"
 
-#include <glm/gtx/norm.hpp>
-
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"

@@ -1,8 +1,6 @@
 #define CUTE_TILED_IMPLEMENTATION
 #include "map.hpp"
 
-#include <glm/gtx/norm.hpp>
-
 #include "core/ecs/registry.hpp"
 #include "core/randomizer.hpp"
 #include "player.hpp"
