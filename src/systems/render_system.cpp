@@ -1,10 +1,7 @@
 #include "systems/render_system.hpp"
 
-#include <cctype>
 #include <render/font_renderer.hpp>
 
-#include "../../ext/imgui/imgui_impl_opengl3.h"
-#include "core/common.hpp"
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
@@ -12,8 +9,6 @@
 #include "core/logger.hpp"
 #include "core/map.hpp"
 #include "core/player.hpp"
-#include "json/common.hpp"
-#include "render/common.hpp"
 #include "render/layers.hpp"
 #include "render/utilities.hpp"
 #include "render/vertices.hpp"
@@ -59,7 +54,7 @@ void RenderSystem::initialize(Config a_config) {
     // Initialize fonts
     font_renderer->initialize();
 
-    const int a_priority = config.get<int>("priority");
+    const auto a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
     key_listener_id = on_key_pressed.listen(this, &RenderSystem::on_key);
     resize_listener_id = on_resize.listen(this, &RenderSystem::on_framebuffer_resize);
