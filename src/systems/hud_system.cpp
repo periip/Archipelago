@@ -151,13 +151,7 @@ void HUDSystem::update_slots() {
             transform.position = position;
             transform.scale = vec2(SLOT_SCALE);
         } else {
-            auto pt = registry.transforms.emplace(entity, position, 0.f, vec2(SLOT_SCALE));
-
-            auto button_entity = Entity();
-            auto sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::UI);
-            SpriteHandler::set_channel_of_sprite(sprite, 14, i);
-            registry.sprites.insert(button_entity, sprite);
-            registry.transforms.insert(button_entity, {glm::vec2(x, SLOT_MARGIN_Y + 128.f), 0.f, vec2(2.f)});
+            registry.transforms.emplace(entity, position, 0.f, vec2(SLOT_SCALE));
         }
     }
 
