@@ -22,7 +22,6 @@
 #include <vector>
 
 // Third party libraries
-#include <entt/entt.hpp>
 #include <glm/glm.hpp>
 #include <glm/matrix.hpp>
 #include <nlohmann/json.hpp>

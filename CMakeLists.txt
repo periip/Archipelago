@@ -272,23 +272,13 @@ endif ()
 set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT Archipelago)
 
 FetchContent_Declare(
-        entt
-        GIT_REPOSITORY https://github.com/skypjack/entt.git
-        GIT_TAG v3.16.0 # Use a specific version tag for stability
-)
-
-FetchContent_MakeAvailable(entt)
-
-set(ENTT_INSTALL ON CACHE BOOL "Install EnTT alongside project")
-
-FetchContent_Declare(
         json
         URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
 )
 
 FetchContent_MakeAvailable(json)
 
-target_link_libraries(Archipelago PRIVATE glm::glm EnTT::EnTT nlohmann_json::nlohmann_json)
+target_link_libraries(Archipelago PRIVATE glm::glm nlohmann_json::nlohmann_json)
 
 option(ENABLE_PCH "Enable precompiled headers for C++ sources" ON)
 
