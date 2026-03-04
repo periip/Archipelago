@@ -1,5 +1,3 @@
-#include <glm/glm.hpp>
-
 #include "core/glad.hpp"
 #include "core/logger.hpp"
 #include "glm/gtc/type_ptr.hpp"

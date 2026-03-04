@@ -1,8 +1,6 @@
 #include "sound_engine.hpp"
 
-#include <algorithm>
 #include <cctype>
-#include <cmath>
 #include <glm/gtx/norm.hpp>
 
 #include "player.hpp"

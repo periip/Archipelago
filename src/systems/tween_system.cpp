@@ -1,7 +1,5 @@
 #include "tween_system.hpp"
 
-#include <cmath>
-
 #include "core/ecs/registry.hpp"
 
 void TweenSystem::initialize(const Config& a_config) {

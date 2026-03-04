@@ -1,7 +1,5 @@
 #include "main_puzzle_system.hpp"
 
-#include <algorithm>
-
 void MainPuzzleSystem::initialize(int a_priority) {
     logger = Logger("MainPuzzleSystem", LoggerCategory::Puzzle);
     GameSystem::initialize(a_priority);

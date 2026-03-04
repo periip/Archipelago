@@ -1,12 +1,9 @@
 #include "systems/render_system.hpp"
 
-#include <algorithm>
 #include <cctype>
-#include <functional>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtx/norm.hpp>
-#include <optional>
 #include <render/font_renderer.hpp>
 
 #include "../../ext/imgui/imgui_impl_opengl3.h"

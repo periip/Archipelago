@@ -1,10 +1,8 @@
 #include "logger.hpp"
 
-#include <cassert>
 #include <chrono>
 #include <ctime>
 #include <iostream>
-#include <string>
 
 LoggerCategory Logger::active_categories = LoggerCategory::All;
 

@@ -1,6 +1,5 @@
 #include "demo_system.hpp"
 
-#include <algorithm>
 #include <glm/gtx/norm.hpp>
 
 #include "core/common.hpp"

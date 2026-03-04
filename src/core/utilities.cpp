@@ -1,6 +1,5 @@
 #include "utilities.hpp"
 
-#include <algorithm>
 #include <project_path.hpp>
 
 std::string trim_path_prefix(const std::filesystem::path& path, const std::filesystem::path& prefix) {

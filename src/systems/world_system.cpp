@@ -1,9 +1,6 @@
 #include "systems/world_system.hpp"
 
-#include <algorithm>
-#include <string>
-
-#include "core/logger.hpp"
+#include "core/common.hpp"
 
 float WorldSystem::physical_time = 0.0f;
 float WorldSystem::time_scale = 1.0f;

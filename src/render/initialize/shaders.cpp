@@ -1,6 +1,5 @@
-#include <cassert>
 #include <fstream>
-#include <sstream>
+#include <iostream>
 
 #include "core/utilities.hpp"
 #include "systems/render_system.hpp"

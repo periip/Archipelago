@@ -1,6 +1,5 @@
 #include "physics_system.hpp"
 
-#include <algorithm>
 #include <glm/gtx/norm.hpp>
 #include <sstream>
 

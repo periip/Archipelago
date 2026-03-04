@@ -1,7 +1,5 @@
-#include <algorithm>
 #include <glm/gtc/matrix_transform.hpp>
 #include <numeric>
-#include <string>
 
 #include "core/common.hpp"
 #include "core/glad.hpp"

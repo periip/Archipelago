@@ -1,7 +1,5 @@
 #include "layers.hpp"
 
-#include <unordered_map>
-
 #include "core/logger.hpp"
 
 namespace {

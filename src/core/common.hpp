@@ -1,16 +1,9 @@
 #pragma once
 
-// stlib
-#include <functional>
-#include <optional>
-
 // glfw (OpenGL)
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-
-// The glm/glm.hpp library is precompiled.
-#include <glm/glm.hpp>
 
 using namespace glm;
 

@@ -1,7 +1,5 @@
-#include <algorithm>
 #include <cfloat>
 #include <glm/gtx/norm.hpp>
-#include <vector>
 
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
