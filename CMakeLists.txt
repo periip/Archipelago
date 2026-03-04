@@ -10,6 +10,7 @@ project(Archipelago LANGUAGES C CXX)
 
 # Build cache launcher (ccache/sccache)
 option(ENABLE_COMPILER_CACHE "Use a compiler cache launcher when available (ccache/sccache)" ON)
+option(ENABLE_UNITY_BUILD "Enable Unity (Jumbo) builds" ON)
 set(COMPILER_CACHE_PROGRAM "")
 
 if (ENABLE_COMPILER_CACHE)
@@ -31,6 +32,18 @@ if (ENABLE_COMPILER_CACHE)
     endif ()
 endif ()
 
+# Prioritize fast linkers: mold > lld > default
+find_program(MOLD_EXE NAMES mold)
+find_program(LLD_EXE NAMES lld)
+
+if (MOLD_EXE)
+    message(STATUS "Using mold linker: ${MOLD_EXE}")
+    add_link_options("-fuse-ld=mold")
+elseif (LLD_EXE)
+    message(STATUS "Using lld linker: ${LLD_EXE}")
+    add_link_options("-fuse-ld=lld")
+endif ()
+
 # generate the folder path location in a header file
 configure_file("${CMAKE_CURRENT_SOURCE_DIR}/ext/project_path.hpp.in" "${CMAKE_CURRENT_SOURCE_DIR}/ext/project_path.hpp")
 
@@ -50,6 +63,7 @@ endif ()
 
 # You can switch to use the file GLOB for simplicity but at your own risk
 file(GLOB_RECURSE SOURCE_FILES src/*.cpp src/*.hpp)
+file(GLOB_RECURSE EXTERNAL_FILES ext/*.cpp ext/*.hpp ext/*.c)
 
 # external libraries will be installed into /usr/local/include and /usr/local/lib but that folder is not automatically included in the search on MACs
 if (IS_OS_MAC)
@@ -62,7 +76,12 @@ if (IS_OS_MAC)
 endif ()
 
 # add the executable
-add_executable(${PROJECT_NAME} ${SOURCE_FILES})
+add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${EXTERNAL_FILES})
+
+if (ENABLE_UNITY_BUILD)
+    set_target_properties(${PROJECT_NAME} PROPERTIES UNITY_BUILD ON)
+    set_source_files_properties(${EXTERNAL_FILES} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+endif ()
 target_include_directories(${PROJECT_NAME} PUBLIC src/)
 target_compile_definitions(${PROJECT_NAME} PRIVATE
         GLM_ENABLE_EXPERIMENTAL
@@ -281,11 +300,6 @@ FetchContent_MakeAvailable(json)
 target_link_libraries(Archipelago PRIVATE glm::glm nlohmann_json::nlohmann_json)
 
 option(ENABLE_PCH "Enable precompiled headers for C++ sources" ON)
-option(ENABLE_UNITY_BUILD "Enable Unity (Jumbo) builds" ON)
-
-if (ENABLE_UNITY_BUILD)
-    set_target_properties(${PROJECT_NAME} PROPERTIES UNITY_BUILD ON)
-endif ()
 
 if (ENABLE_PCH)
     if (ENABLE_CLANG_TIDY)
