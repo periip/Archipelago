@@ -10,7 +10,7 @@ project(Archipelago LANGUAGES C CXX)
 
 # Build cache launcher (ccache/sccache)
 option(ENABLE_COMPILER_CACHE "Use a compiler cache launcher when available (ccache/sccache)" ON)
-option(ENABLE_UNITY_BUILD "Enable Unity (Jumbo) builds" ON)
+option(ENABLE_UNITY_BUILD "Enable Unity (Jumbo) builds" OFF)
 set(COMPILER_CACHE_PROGRAM "")
 
 if (ENABLE_COMPILER_CACHE)
