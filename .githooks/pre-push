@@ -60,13 +60,6 @@ uses_msvc_toolchain() {
   grep -qi "cl\.exe" "$compdb_file"
 }
 
-setup_linting_compdb() {
-  lint_dir="$root/out/build/linting"
-  echo "pre-push: MSVC detected. Generating linting compilation database (PCH disabled)..." >&2
-  cmake -S "$root" -B "$lint_dir" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DENABLE_PCH=OFF >/dev/null 2>&1
-  printf '%s\n' "$lint_dir"
-}
-
 uses_mingw_toolchain() {
   compdb_file="$1/compile_commands.json"
   [ -f "$compdb_file" ] || return 1
@@ -118,7 +111,12 @@ fi
 
 # If MSVC is being used, generate and swap to the PCH-free linting directory
 if uses_msvc_toolchain "$compdb_dir"; then
-  compdb_dir=$(setup_linting_compdb || true)
+  echo "pre-push: MSVC detected. Generating linting compilation database..." >&2
+
+  compdb_dir="$root/out/build/linting"
+
+  cmake -S "$root" -B "$compdb_dir" -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DENABLE_CLANG_TIDY=ON >&2
+
   if [ ! -f "$compdb_dir/compile_commands.json" ]; then
     echo "pre-push: Failed to generate MSVC linting compile_commands.json in $compdb_dir" >&2
     exit 1

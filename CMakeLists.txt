@@ -304,6 +304,14 @@ option(ENABLE_PCH "Enable precompiled headers for C++ sources" ON)
 if (ENABLE_PCH)
     if (ENABLE_CLANG_TIDY)
         message(STATUS "ENABLE_CLANG_TIDY=ON: skipping PCH to avoid clang-diagnostic-ignored-gch")
+
+        # WE MUST ADD THIS so the files still know what vector/glm are!
+        if (MSVC)
+            target_compile_options(Archipelago PRIVATE "/FI${CMAKE_CURRENT_SOURCE_DIR}/src/core/pch.hpp")
+        else()
+            target_compile_options(Archipelago PRIVATE "-include${CMAKE_CURRENT_SOURCE_DIR}/src/core/pch.hpp")
+        endif()
+
     else ()
         target_precompile_headers(Archipelago PRIVATE
                 "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/src/core/pch.hpp>"
