@@ -3,16 +3,83 @@
 #include "ecs/registry.hpp"
 #include "randomizer.hpp"
 #include "render/sprite_handler.hpp"
+#include "render/utilities.hpp"
 #include "systems/physics/physics_system.hpp"
+#include "tween/keyframes.hpp"
 
 void create_tween_entity(const Entity& parent, bool delete_on_death, const std::vector<Keyframe>& frames, bool loop) {
     const auto tween_entity = Entity();
-    registry.sprites.insert(tween_entity,
-                            SpriteHandler::create_sprite(registry.sprites.get(parent), LayerType::EFFECTS));
+    const auto& parent_sprite = registry.sprites.get(parent);
+    registry.sprites.insert(tween_entity, SpriteHandler::create_sprite(parent_sprite, parent_sprite.layer));
     const auto& nearest_item_transform = registry.transforms.get(parent);
     registry.transforms.emplace(tween_entity, nearest_item_transform.position, nearest_item_transform.rotation,
                                 nearest_item_transform.scale);
     registry.tweens.emplace(tween_entity, delete_on_death, frames, loop);
+}
+
+void finish_hint(const Entity& hint, const std::vector<Keyframe>& frames, bool keep_parent) {
+    if (!registry.transforms.has(hint) || !registry.sprites.has(hint)) {
+        return;
+    }
+
+    const auto& hint_transform = registry.transforms.get(hint);
+    const auto& hint_sprite = registry.sprites.get(hint);
+
+    const auto tween_entity = Entity();
+    registry.sprites.insert(tween_entity,
+                            SpriteHandler::create_sprite(hint_sprite, hint_sprite.layer, hint_sprite.anchor));
+
+    if (keep_parent && hint_transform.parent) {
+        registry.transforms.emplace(tween_entity, tween_entity, hint_transform.parent, hint_transform.position,
+                                    hint_transform.rotation, hint_transform.scale,
+                                    registry.transforms.get(hint_transform.parent));
+    } else {
+        const auto world_transform = to_transform(to_model_matrix(hint_transform));
+        registry.transforms.emplace(tween_entity, world_transform.position, world_transform.rotation,
+                                    world_transform.scale);
+    }
+
+    registry.tweens.emplace(tween_entity, true, frames);
+    registry.remove_all_components_of(hint);
+}
+
+void create_key_hint(const Entity& entity, const Entity& parent, const vec2& pos, int channel, int frame, float scale,
+                     LayerType layer) {
+    if (registry.transforms.has(entity)) {
+        return;
+    }
+
+    if (parent) {
+        registry.transforms.emplace(entity, entity, parent, pos, 0.f, vec2(scale), registry.transforms.get(parent));
+    } else {
+        registry.transforms.emplace(entity, pos, 0.f, vec2(scale));
+    }
+
+    Sprite sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", layer);
+    SpriteHandler::set_channel_of_sprite(sprite, channel, frame);
+    registry.sprites.insert(entity, sprite);
+    registry.tweens.emplace(entity, false, TweenKeyframes::slow_pulse(900.f, 1.12, 0.8), true);
+}
+
+void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& pos, int channel, bool animate,
+                       float scale, LayerType layer) {
+    if (registry.transforms.has(entity)) {
+        return;
+    }
+
+    if (parent) {
+        registry.transforms.emplace(entity, entity, parent, pos, 0.f, vec2(scale), registry.transforms.get(parent));
+    } else {
+        registry.transforms.emplace(entity, pos, 0.f, vec2(scale));
+    }
+
+    auto sprite = SpriteHandler::create_sprite("keys_ui/mouse_animated", layer);
+    SpriteHandler::set_channel_of_sprite(sprite, channel);
+    registry.sprites.insert(entity, sprite);
+
+    if (animate) {
+        registry.animates.emplace(entity, 400.f, true);
+    }
 }
 
 void create_ground_item(const ItemType& item, const vec2& pos, const std::string& texture_name, const int variants,
