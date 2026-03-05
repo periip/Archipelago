@@ -1,6 +1,5 @@
 #include "hud_system.hpp"
 
-#include "../core/common.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
 #include "glm/ext/vector_float2.hpp"

@@ -36,20 +36,6 @@ struct CreatureDefinition {
     CreatureDefinition& operator=(const CreatureDefinition& other);
 };
 
-inline constexpr std::size_t MAX_CREATURE_TYPES = static_cast<std::size_t>(CreatureType::MAX_CREATURES);
-
-struct CreatureDefinitionTable {
-    std::array<CreatureDefinition, MAX_CREATURE_TYPES> cdt;
-
-    const CreatureDefinition& operator[](CreatureType t) const {
-        return cdt[static_cast<std::size_t>(t)];
-    }
-
-    CreatureDefinition& operator[](CreatureType t) {
-        return cdt[static_cast<std::size_t>(t)];
-    }
-};
-
-extern CreatureDefinitionTable creature_definitions;
+extern std::array<CreatureDefinition, MAX_CREATURES> creature_definitions;
 
 void load_creature_definitions(const std::string& path);

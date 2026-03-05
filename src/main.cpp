@@ -4,7 +4,9 @@
 
 #include "core/common.hpp"
 #include "core/config.hpp"
+#include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/ecs.hpp"
+#include "core/ecs/item_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/format.hpp"
 #include "core/logger.hpp"
@@ -20,6 +22,10 @@ int main() {
 
     Logger logger("Main", LoggerCategory::Core);
     logger.info("Logger initialized");
+
+    load_item_definitions(config_path("items.json"));
+    load_creature_definitions(config_path("creatures.json"));
+
     logger.trace("Trace shouldn't be printed with default logging level");
 
     logger.info("Hello %d", registry.items.size());
