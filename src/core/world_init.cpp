@@ -58,7 +58,7 @@ void create_key_hint(const Entity& entity, const Entity& parent, const vec2& pos
     Sprite sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", layer);
     SpriteHandler::set_channel_of_sprite(sprite, channel, frame);
     registry.sprites.insert(entity, sprite);
-    registry.tweens.emplace(entity, false, TweenKeyframes::slow_pulse(900.f, 1.12, 0.8), true);
+    registry.tweens.emplace(entity, false, TweenKeyframes::slow_pulse(900.f, 1.12f, 0.8f), true);
 }
 
 void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& pos, int channel, bool animate,
