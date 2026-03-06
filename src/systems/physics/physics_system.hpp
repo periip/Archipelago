@@ -6,9 +6,9 @@
 
 // A simple physics system that moves rigid bodies and checks for collision
 class PhysicsSystem : public GameSystem<PhysicsSystem> {
-    int priority;
-    float timer;
-    float interval;
+    int priority = 0;
+    float timer = 0.f;
+    float interval = 0.f;
 
     std::unordered_map<std::string, TriangleMesh> collision_meshes;
 

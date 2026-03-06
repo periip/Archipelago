@@ -28,6 +28,7 @@ resolve_base() {
   return 1
 }
 
+# Restored: Finds the primary compilation database
 find_compdb_dir() {
   if [ -f "$root/compile_commands.json" ]; then
     printf '%s\n' "$root"
@@ -49,6 +50,14 @@ find_compdb_dir() {
   done
 
   return 1
+}
+
+uses_msvc_toolchain() {
+  compdb_file="$1/compile_commands.json"
+  [ -f "$compdb_file" ] || return 1
+
+  # Check if the compilation database is using the MSVC compiler (cl.exe)
+  grep -qi "cl\.exe" "$compdb_file"
 }
 
 uses_mingw_toolchain() {
@@ -91,12 +100,27 @@ if [ -z "$clang_tidy" ]; then
   exit 1
 fi
 
+# Find the standard build directory first
 compdb_dir=$(find_compdb_dir || true)
 if [ -z "$compdb_dir" ]; then
   echo "pre-push: compile_commands.json not found." >&2
   echo "Checked: $root/compile_commands.json, $root/build*/compile_commands.json, $root/cmake-build-*/compile_commands.json" >&2
   echo "Example: cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON" >&2
   exit 1
+fi
+
+# If MSVC is being used, generate and swap to the PCH-free linting directory
+if uses_msvc_toolchain "$compdb_dir"; then
+  echo "pre-push: MSVC detected. Generating linting compilation database..." >&2
+
+  compdb_dir="$root/out/build/linting"
+
+  cmake -S "$root" -B "$compdb_dir" -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DENABLE_CLANG_TIDY=ON >&2
+
+  if [ ! -f "$compdb_dir/compile_commands.json" ]; then
+    echo "pre-push: Failed to generate MSVC linting compile_commands.json in $compdb_dir" >&2
+    exit 1
+  fi
 fi
 
 extra_arg=$(get_extra_args "$compdb_dir")
