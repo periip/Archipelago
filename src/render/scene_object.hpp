@@ -1,3 +1,4 @@
+#pragma once
 #include "core/ecs/components.hpp"
 
 struct SceneObject {

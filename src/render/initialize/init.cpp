@@ -1,6 +1,4 @@
-#include <algorithm>
 #include <numeric>
-#include <string>
 
 #include "core/common.hpp"
 #include "core/glad.hpp"

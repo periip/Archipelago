@@ -29,6 +29,7 @@ Anchor string_to_anchor(const std::string& anchor_name) {
     } else {
         logger.fatal("Invalid anchor name: %s", anchor_name.c_str());
         assert(false);
+        return Anchors::CENTER;  // Default to center to avoid undefined behavior
     }
 }
 

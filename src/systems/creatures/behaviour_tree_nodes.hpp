@@ -27,8 +27,6 @@ struct IsNotFullHealth : BTNode {
             return BTStatus::FAILURE;
         }
 
-        auto creature_type = ctx.creature.type;
-
         const auto& [hp, max_hp] = registry.healths.get(ctx.entity);
 
         if (hp < max_hp) {

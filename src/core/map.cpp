@@ -1,9 +1,6 @@
 #define CUTE_TILED_IMPLEMENTATION
 #include "map.hpp"
 
-#include <algorithm>
-#include <unordered_map>
-
 #include "core/ecs/registry.hpp"
 #include "core/randomizer.hpp"
 #include "player.hpp"

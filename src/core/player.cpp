@@ -1,6 +1,5 @@
 #include "player.hpp"
 
-#include <glm/gtc/matrix_transform.hpp>
 #include <glm/mat4x4.hpp>
 
 #include "ecs/item_definitions.hpp"

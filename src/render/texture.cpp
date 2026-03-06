@@ -1,6 +1,5 @@
 #include "texture.hpp"
 
-#include <algorithm>
 #include <cctype>
 
 #include "core/common.hpp"

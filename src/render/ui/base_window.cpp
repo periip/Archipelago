@@ -1,7 +1,5 @@
 #include "base_window.hpp"
 
-#include <utility>
-
 #include "imgui.h"
 
 int BaseWindow::open_window_count = 0;

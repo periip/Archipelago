@@ -2,7 +2,9 @@
 
 #include <ft2build.h>
 #include <map>
+#include <string>
 
+#include "glad.h"
 #include "render/font.hpp"
 #include FT_FREETYPE_H
 

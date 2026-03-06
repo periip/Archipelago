@@ -2,10 +2,7 @@
 
 #include "core/image.hpp"
 
-#include <cassert>
 #include <glm/vec2.hpp>
-#include <string>
-#include <utility>
 
 Logger Image::logger("ImageLoader", LoggerCategory::Render);
 

@@ -1,9 +1,8 @@
-#include <unordered_map>
-
 #include "core/ecs/components.hpp"
 #include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
+#include "core/randomizer.hpp"
 #include "core/sound_engine.hpp"
 #include "creatures_system.hpp"
 #include "render/sprite_handler.hpp"

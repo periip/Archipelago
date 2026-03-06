@@ -1,7 +1,4 @@
 #pragma once
-
-#include <glm/matrix.hpp>
-#include <optional>
 #include <string>
 
 struct SpriteAtlasObject {

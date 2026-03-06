@@ -1,12 +1,13 @@
 #include "physics_system.hpp"
 
-#include <algorithm>
 #include <sstream>
 
 #include "core/common.hpp"
+#include "core/config.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "core/player.hpp"
+#include "core/utilities.hpp"
 #include "systems/physics/load_mesh.hpp"
 #include "systems/render_system.hpp"
 
@@ -18,7 +19,7 @@ vec2 get_local_aabb_size(const AABB& aabb) {
     const float max_x = std::max({aabb.top_left.x, aabb.top_right.x, aabb.bottom_left.x, aabb.bottom_right.x});
     const float min_y = std::min({aabb.top_left.y, aabb.top_right.y, aabb.bottom_left.y, aabb.bottom_right.y});
     const float max_y = std::max({aabb.top_left.y, aabb.top_right.y, aabb.bottom_left.y, aabb.bottom_right.y});
-    return vec2(max_x - min_x, max_y - min_y);
+    return {max_x - min_x, max_y - min_y};
 }
 }  // namespace
 

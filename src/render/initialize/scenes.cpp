@@ -1,5 +1,5 @@
-#include "core/common.hpp"
-#include "render/texture.hpp"
+#include "core/config.hpp"
+#include "core/utilities.hpp"
 #include "systems/render_system.hpp"
 
 void RenderSystem::load_all_scenes() {

@@ -1,9 +1,6 @@
 #include "demo_system.hpp"
 
-#include <algorithm>
-
 #include "core/common.hpp"
-#include "core/ecs/item_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
 #include "core/map.hpp"
@@ -15,7 +12,6 @@
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/utilities.hpp"
-#include "systems/physics/physics_system.hpp"
 #include "systems/render_system.hpp"
 #include "tween/keyframes.hpp"
 
@@ -26,15 +22,37 @@ constexpr float HOTBAR_HINT_OFFSET_X = 75.f;
 constexpr float HOTBAR_HINT_Y = 26.f;
 constexpr float HOTBAR_HINT_SCALE = 3.f;
 constexpr float HOTBAR_HINT_ANIMATION_MS = 200.f;
+constexpr float HOTBAR_KEY_OFFSET_Y = 100.f;
+constexpr float HOTBAR_KEY_SCALE = 3.f;
+
+struct KeyHintDef {
+    int channel;
+    int frame;
+    vec2 pos;
+};
+
+// clang-format on
+const std::map<TutorialGoalId, KeyHintDef> KEY_HINTS = {
+    // Positioned dynamically in tutorial()
+    {TutorialGoalId::MOVE_W, {4, 6, {0.f, 0.f}}},           {TutorialGoalId::MOVE_A, {2, 0, {0.f, 0.f}}},
+    {TutorialGoalId::MOVE_S, {4, 2, {0.f, 0.f}}},           {TutorialGoalId::MOVE_D, {2, 3, {0.f, 0.f}}},
+    {TutorialGoalId::OPEN_INVENTORY, {4, 0, {8.0f, 4.0f}}}, {TutorialGoalId::OPEN_CRAFTING, {2, 2, {-8.0f, 4.0f}}},
+    {TutorialGoalId::OPEN_MAP, {3, 4, {0.0f, 14.0f}}}};
+// clang-format off
 }  // namespace
 
 void DemoSystem::initialize(const int a_priority) {
+    for (int i = 0; i < static_cast<int>(TutorialGoalId::COUNT); ++i) {
+        goals[static_cast<TutorialGoalId>(i)] = {Entity()};
+    }
+
     spawn();
     tutorial();
 
     key_listener_id = on_key_pressed.listen(this, &DemoSystem::on_key);
     mouse_button_listener_id = on_mouse_button.listen(this, &DemoSystem::on_click);
     scroll_listener_id = ::on_scroll.listen(this, &DemoSystem::on_scroll);
+    resize_listener_id = on_resize.listen(this, &DemoSystem::on_window_resize);
 
     GameSystem::initialize(a_priority);
 }
@@ -52,71 +70,64 @@ DemoSystem::~DemoSystem() {
         ::on_scroll.remove(scroll_listener_id);
         scroll_listener_id = -1;
     }
+    if (resize_listener_id != -1) {
+        on_resize.remove(resize_listener_id);
+        resize_listener_id = -1;
+    }
+}
+
+void DemoSystem::complete_goal(TutorialGoalId id, const std::vector<Keyframe>& frames) {
+    auto& goal = goals[id];
+    if (goal.completed) {
+        return;
+    }
+
+    goal.completed = true;
+    if (registry.transforms.has(goal.hint_entity)) {
+        const bool keep_parent = (id == TutorialGoalId::OPEN_INVENTORY || id == TutorialGoalId::OPEN_CRAFTING ||
+                                  id == TutorialGoalId::OPEN_MAP);
+        finish_hint(goal.hint_entity, frames, keep_parent);
+    }
+    goal.active = false;
 }
 
 void DemoSystem::on_key(const int key, int, const int action, int) {
-    if (tutorial_complete) {
+    if (tutorial_complete || action != GLFW_PRESS) {
         return;
     }
-
-    // We care about the first time the key was pressed
-    if (action != GLFW_PRESS) {
-        return;
-    }
-
-    const auto handle_key = [](const Entity& e, bool& pressed, bool player_anchor = false) {
-        if (pressed) {
-            return;
-        }
-        // If e doesn't have transform, the tutorial entity hasn't been created yet. Do nothing.
-        if (!registry.transforms.has(e)) {
-            return;
-        }
-        pressed = true;
-        const auto tween_entity = Entity();
-        registry.sprites.insert(tween_entity,
-                                SpriteHandler::create_sprite(registry.sprites.get(e), LayerType::EFFECTS));
-        const auto& key_transform = registry.transforms.get(e);
-        if (player_anchor) {
-            registry.transforms.emplace(tween_entity, tween_entity, g_player.entity(), key_transform.position,
-                                        key_transform.rotation, key_transform.scale,
-                                        registry.transforms.get(g_player.entity()));
-        } else {
-            registry.transforms.emplace(tween_entity, key_transform.position, key_transform.rotation,
-                                        key_transform.scale);
-        }
-        if (player_anchor) {
-            registry.tweens.emplace(tween_entity, true, TweenKeyframes::fade_out(500.f));
-        } else {
-            registry.tweens.emplace(tween_entity, true, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
-        }
-        registry.remove_all_components_of(e);
-    };
 
     switch (key) {
         case GLFW_KEY_W:
-            handle_key(w_entity, w_pressed);
+            complete_goal(TutorialGoalId::MOVE_W, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
             break;
         case GLFW_KEY_S:
-            handle_key(s_entity, s_pressed);
+            complete_goal(TutorialGoalId::MOVE_S, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
             break;
         case GLFW_KEY_A:
-            handle_key(a_entity, a_pressed);
+            complete_goal(TutorialGoalId::MOVE_A, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
             break;
         case GLFW_KEY_D:
-            handle_key(d_entity, d_pressed);
+            complete_goal(TutorialGoalId::MOVE_D, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
             break;
         case GLFW_KEY_Q:
-            handle_key(inventory_entity, inventory_opened, true);
+            complete_goal(TutorialGoalId::OPEN_INVENTORY, TweenKeyframes::fade_out(500.f));
             break;
         case GLFW_KEY_C:
-            handle_key(crafting_entity, crafting_opened, true);
+            complete_goal(TutorialGoalId::OPEN_CRAFTING, TweenKeyframes::fade_out(500.f));
             break;
         case GLFW_KEY_M:
-            if (!g_player.has_items(MAP)) {
-                break;
+            if (g_player.has_items(MAP)) {
+                complete_goal(TutorialGoalId::OPEN_MAP, TweenKeyframes::fade_out(500.f));
             }
-            handle_key(map_entity, map_opened, true);
+            break;
+        case GLFW_KEY_1:
+            complete_goal(TutorialGoalId::HOTBAR_1, TweenKeyframes::float_and_fade(600.f, vec2(0.f, 6.f)));
+            break;
+        case GLFW_KEY_2:
+            complete_goal(TutorialGoalId::HOTBAR_2, TweenKeyframes::float_and_fade(600.f, vec2(0.f, 6.f)));
+            break;
+        case GLFW_KEY_3:
+            complete_goal(TutorialGoalId::HOTBAR_3, TweenKeyframes::float_and_fade(600.f, vec2(0.f, 6.f)));
             break;
         case GLFW_KEY_F3:
             RenderSystem::get_instance()->toggle_debug_render();
@@ -131,19 +142,24 @@ void DemoSystem::on_click(const int button, const int action, int) {
         return;
     }
 
-    if (!axe_crafted || axe_attacked || !g_player.is_holding_item(WOODEN_AXE)) {
+    if (!axe_crafted || goals[TutorialGoalId::ATTACK].completed || !g_player.is_holding_item(WOODEN_AXE)) {
         return;
     }
 
-    axe_attacked = true;
+    complete_goal(TutorialGoalId::ATTACK, {}); // No specific hint entity for ATTACK, it clears axe_attack_entities
     clear_axe_attack_hints(true);
 }
 
 void DemoSystem::on_scroll(const double /*xoffset*/, const double yoffset) {
-    if (tutorial_complete || yoffset == 0.0) {
+    if (tutorial_complete || yoffset == 0.0 || goals[TutorialGoalId::SCROLL_HOTBAR].completed) {
         return;
     }
-    dismiss_hotbar_scroll_hint(true);
+    complete_goal(TutorialGoalId::SCROLL_HOTBAR, TweenKeyframes::float_and_fade(600.f, vec2(0.f, 6.f)));
+    hotbar_scroll_hint_dismissed = true;
+}
+
+void DemoSystem::on_window_resize(int, int) {
+    update_hotbar_hints_position();
 }
 
 void DemoSystem::tutorial() {
@@ -151,25 +167,21 @@ void DemoSystem::tutorial() {
     const float offset = 7.f + TILE_SIZE;
     const vec2 s_pos{g_player.get_world_spawn().x + offset * 2, g_player.get_world_spawn().y + offset / 2};
 
-    registry.transforms.emplace(w_entity, vec2(s_pos.x, s_pos.y + offset), 0.f, scale);
-    auto w_sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::GROUND_OBJECTS);
-    SpriteHandler::set_channel_of_sprite(w_sprite, 4, 6);
-    registry.sprites.emplace(w_entity, w_sprite);
+    auto setup_world_hint = [&](TutorialGoalId id, vec2 pos) {
+        auto& goal = goals[id];
+        const auto& def = KEY_HINTS.at(id);
+        // WASD hints are in world space (GROUND_OBJECTS)
+        registry.transforms.emplace(goal.hint_entity, pos, 0.f, scale);
+        auto sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::GROUND_OBJECTS);
+        SpriteHandler::set_channel_of_sprite(sprite, def.channel, def.frame);
+        registry.sprites.emplace(goal.hint_entity, sprite);
+        goal.active = true;
+    };
 
-    registry.transforms.emplace(a_entity, vec2(s_pos.x - offset, s_pos.y), 0.f, scale);
-    auto a_sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::GROUND_OBJECTS);
-    SpriteHandler::set_channel_of_sprite(a_sprite, 2, 0);
-    registry.sprites.emplace(a_entity, a_sprite);
-
-    registry.transforms.emplace(s_entity, s_pos, 0.f, scale);
-    auto s_sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::GROUND_OBJECTS);
-    SpriteHandler::set_channel_of_sprite(s_sprite, 4, 2);
-    registry.sprites.emplace(s_entity, s_sprite);
-
-    registry.transforms.emplace(d_entity, vec2(s_pos.x + offset, s_pos.y), 0.f, scale);
-    auto d_sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::GROUND_OBJECTS);
-    SpriteHandler::set_channel_of_sprite(d_sprite, 2, 3);
-    registry.sprites.emplace(d_entity, d_sprite);
+    setup_world_hint(TutorialGoalId::MOVE_W, vec2(s_pos.x, s_pos.y + offset));
+    setup_world_hint(TutorialGoalId::MOVE_A, vec2(s_pos.x - offset, s_pos.y));
+    setup_world_hint(TutorialGoalId::MOVE_S, s_pos);
+    setup_world_hint(TutorialGoalId::MOVE_D, vec2(s_pos.x + offset, s_pos.y));
 }
 
 void DemoSystem::spawn() {
@@ -217,23 +229,11 @@ void DemoSystem::spawn() {
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(vec2(1360.f, 1500.f));
 }
 
-void DemoSystem::add_player_key_hint(const Entity& entity, const vec2 pos, const int channel, const int frame) {
-    if (!registry.transforms.has(entity)) {
-        registry.transforms.emplace(entity, entity, g_player.entity(), pos, 0.f, vec2(0.8f),
-                                    registry.transforms.get(g_player.entity()));
-        Sprite sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::EFFECTS);
-        SpriteHandler::set_channel_of_sprite(sprite, channel, frame);
-        registry.sprites.insert(entity, sprite);
-        registry.tweens.emplace(entity, false, TweenKeyframes::slow_pulse(900.f, 1.12, 0.8), true);
-    }
-}
-
 std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const {
     std::vector<std::pair<float, Entity>> tree_distances;
     const vec2 player_position = g_player.transform().position;
 
     registry.items.for_each([&](const Entity& entity, const Item& item) {
-        // Trees are resource nodes that drop logs.
         if (item.type != LOG || !registry.healths.has(entity) || !registry.transforms.has(entity)) {
             return;
         }
@@ -255,7 +255,7 @@ std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const
 }
 
 void DemoSystem::try_spawn_axe_attack_hints() {
-    if (axe_attack_hints_spawned || axe_attacked) {
+    if (axe_attack_hints_spawned || goals[TutorialGoalId::ATTACK].completed) {
         return;
     }
 
@@ -272,17 +272,12 @@ void DemoSystem::try_spawn_axe_attack_hints() {
         const vec2 hint_offset = vec2(-horizontal_dir * TILE_SIZE * 0.5f, TILE_SIZE * 0.2f);
 
         const Entity hint_entity = Entity();
-        registry.transforms.emplace(hint_entity, hint_entity, tree, hint_offset, 0.f, vec2(0.35f),
-                                    registry.transforms.get(tree));
-        auto sprite = SpriteHandler::create_sprite("keys_ui/mouse_animated", LayerType::EFFECTS);
-        SpriteHandler::set_channel_of_sprite(sprite, 1);
-        registry.sprites.insert(hint_entity, sprite);
-        registry.animates.emplace(hint_entity, 400.f, true);
+        create_mouse_hint(hint_entity, tree, hint_offset, 1);
         axe_attack_entities.push_back(hint_entity);
     }
 
     axe_attack_hints_spawned = true;
-    show_hotbar_scroll_hint();
+    goals[TutorialGoalId::ATTACK].active = true;
 }
 
 void DemoSystem::clear_axe_attack_hints(const bool with_tween) {
@@ -291,78 +286,41 @@ void DemoSystem::clear_axe_attack_hints(const bool with_tween) {
             continue;
         }
 
-        if (with_tween && registry.sprites.has(hint_entity)) {
-            const auto world_hint_transform = to_transform(to_model_matrix(registry.transforms.get(hint_entity)));
-            const auto& hint_sprite = registry.sprites.get(hint_entity);
-            const auto tween_entity = Entity();
-            registry.sprites.insert(tween_entity,
-                                    SpriteHandler::create_sprite(hint_sprite, LayerType::EFFECTS, hint_sprite.anchor));
-            registry.transforms.emplace(tween_entity, world_hint_transform.position, world_hint_transform.rotation,
-                                        world_hint_transform.scale);
-            registry.tweens.emplace(tween_entity, true, TweenKeyframes::float_and_fade(1200.f, vec2(0.f, 8.f)));
+        if (with_tween) {
+            finish_hint(hint_entity, TweenKeyframes::float_and_fade(1200.f, vec2(0.f, 8.f)));
+        } else {
+            registry.remove_all_components_of(hint_entity);
         }
-
-        registry.remove_all_components_of(hint_entity);
     }
 
     axe_attack_entities.clear();
     axe_attack_hints_spawned = false;
+    goals[TutorialGoalId::ATTACK].active = false;
 }
 
-void DemoSystem::show_hotbar_scroll_hint() {
-    if (hotbar_scroll_hint_dismissed || registry.transforms.has(hotbar_scroll_hint_entity)) {
-        hotbar_scroll_hint_visible = registry.transforms.has(hotbar_scroll_hint_entity);
-        return;
-    }
-
-    const int window_width = RenderSystem::get_instance()->get_window_width();
-    const float hotbar_center_x = static_cast<float>(window_width) / 2.f;
-    constexpr float center_offset = (static_cast<float>(GlobalPlayer::NUM_HOTBAR_SLOTS) - 1.f) / 2.f;
-    const float rightmost_slot_x = hotbar_center_x + center_offset * HOTBAR_SLOT_SPACING;
-    const vec2 position{rightmost_slot_x + HOTBAR_HINT_OFFSET_X, HOTBAR_SLOT_MARGIN_Y + HOTBAR_HINT_Y};
-
-    auto sprite = SpriteHandler::create_sprite("keys_ui/mouse_animated", LayerType::UI, Anchors::BOTTOM);
-    SpriteHandler::set_channel_of_sprite(sprite, 3);
-    registry.transforms.emplace(hotbar_scroll_hint_entity, position, 0.f, vec2(HOTBAR_HINT_SCALE));
-    registry.sprites.insert(hotbar_scroll_hint_entity, sprite);
-    registry.animates.emplace(hotbar_scroll_hint_entity, HOTBAR_HINT_ANIMATION_MS, true);
-
-    hotbar_scroll_hint_visible = true;
-}
-
-void DemoSystem::dismiss_hotbar_scroll_hint(const bool with_tween) {
-    if (hotbar_scroll_hint_dismissed || !registry.transforms.has(hotbar_scroll_hint_entity)) {
-        hotbar_scroll_hint_visible = false;
-        return;
-    }
-
-    if (with_tween && registry.sprites.has(hotbar_scroll_hint_entity)) {
-        const auto& hint_sprite = registry.sprites.get(hotbar_scroll_hint_entity);
-        const auto tween_entity = Entity();
-        registry.sprites.insert(tween_entity,
-                                SpriteHandler::create_sprite(hint_sprite, hint_sprite.layer, hint_sprite.anchor));
-        const auto& hint_transform = registry.transforms.get(hotbar_scroll_hint_entity);
-        registry.transforms.emplace(tween_entity, hint_transform.position, hint_transform.rotation,
-                                    hint_transform.scale);
-        registry.tweens.emplace(tween_entity, true, TweenKeyframes::float_and_fade(600.f, vec2(0.f, 6.f)));
-    }
-
-    registry.remove_all_components_of(hotbar_scroll_hint_entity);
-    hotbar_scroll_hint_visible = false;
-    hotbar_scroll_hint_dismissed = true;
-}
-
-void DemoSystem::update_hotbar_scroll_hint_position() const {
-    if (!registry.transforms.has(hotbar_scroll_hint_entity)) {
-        return;
-    }
-
+void DemoSystem::update_hotbar_hints_position() const {
     const int window_width = RenderSystem::get_instance()->get_window_width();
     const float hotbar_center_x = static_cast<float>(window_width) / 2.f;
     const float center_offset = (static_cast<float>(GlobalPlayer::NUM_HOTBAR_SLOTS) - 1.f) / 2.f;
-    const float rightmost_slot_x = hotbar_center_x + center_offset * HOTBAR_SLOT_SPACING;
-    auto& transform = registry.transforms.get(hotbar_scroll_hint_entity);
-    transform.position = vec2(rightmost_slot_x + HOTBAR_HINT_OFFSET_X, HOTBAR_SLOT_MARGIN_Y + HOTBAR_HINT_Y);
+
+    // Update Scroll Hint
+    const auto& scroll_goal = goals.at(TutorialGoalId::SCROLL_HOTBAR);
+    if (registry.transforms.has(scroll_goal.hint_entity)) {
+        const float rightmost_slot_x = hotbar_center_x + center_offset * HOTBAR_SLOT_SPACING;
+        auto& transform = registry.transforms.get(scroll_goal.hint_entity);
+        transform.position = vec2(rightmost_slot_x + HOTBAR_HINT_OFFSET_X, HOTBAR_SLOT_MARGIN_Y + HOTBAR_HINT_Y);
+    }
+
+    // Update 1, 2, 3 Key Hints
+    const TutorialGoalId key_goals[] = {TutorialGoalId::HOTBAR_1, TutorialGoalId::HOTBAR_2, TutorialGoalId::HOTBAR_3};
+    for (int i = 0; i < 3; ++i) {
+        const auto& goal = goals.at(key_goals[i]);
+        if (registry.transforms.has(goal.hint_entity)) {
+            const float x = hotbar_center_x + (static_cast<float>(i) - center_offset) * HOTBAR_SLOT_SPACING;
+            auto& transform = registry.transforms.get(goal.hint_entity);
+            transform.position = vec2(x, HOTBAR_SLOT_MARGIN_Y + HOTBAR_KEY_OFFSET_Y);
+        }
+    }
 }
 
 void DemoSystem::step(float /*dt*/) {
@@ -370,45 +328,76 @@ void DemoSystem::step(float /*dt*/) {
         return;
     }
 
-    // The tutorial is complete, stop checking events
-    if (w_pressed && a_pressed && s_pressed && d_pressed && inventory_opened && crafting_opened && map_opened &&
-        axe_attacked) {
+    // Check overall completion
+    bool all_goals_met = true;
+    for (int i = 0; i < static_cast<int>(TutorialGoalId::COUNT); ++i) {
+        if (!goals[static_cast<TutorialGoalId>(i)].completed) {
+            all_goals_met = false;
+            break;
+        }
+    }
+    if (all_goals_met) {
         tutorial_complete = true;
-        dismiss_hotbar_scroll_hint(true);
+        return;
     }
 
-    // The player has just picked up their first item, prompt them to open their inventory
-    if (!inventory_opened && g_player.inventory().used_stacks > 0) {
-        add_player_key_hint(inventory_entity, vec2(8.0, 4.0), 4, 0);
-    }
+    auto try_activate_key_hint = [&](TutorialGoalId id, bool condition) {
+        auto& goal = goals[id];
+        if (!goal.active && !goal.completed && condition) {
+            const auto& def = KEY_HINTS.at(id);
+            create_key_hint(goal.hint_entity, g_player.entity(), def.pos, def.channel, def.frame);
+            goal.active = true;
+        }
+    };
 
-    // The player is able to craft, prompt them to open the crafting menu
-    if (!crafting_opened && g_player.available_recipe.size() > 0) {
-        add_player_key_hint(crafting_entity, vec2(-8.0, 4.0), 2, 2);
-    }
+    try_activate_key_hint(TutorialGoalId::OPEN_INVENTORY, g_player.inventory().used_stacks > 0);
+    try_activate_key_hint(TutorialGoalId::OPEN_CRAFTING, g_player.available_recipe.size() > 0);
+    try_activate_key_hint(TutorialGoalId::OPEN_MAP, g_player.has_items(MAP));
 
-    // The player has picked up the map, prompt them to open it
-    if (!map_opened && g_player.has_items(MAP)) {
-        add_player_key_hint(map_entity, vec2(0, 14), 3, 4);
-    }
-
-    // The player has crafted their first wooden axe, prompt them to attack with M1 (temporary key_w texture).
     if (!axe_crafted && g_player.has_items(WOODEN_AXE)) {
         axe_crafted = true;
     }
-    if (axe_crafted && !hotbar_scroll_hint_dismissed && registry.transforms.has(hotbar_scroll_hint_entity)) {
-        hotbar_scroll_hint_visible = true;
-        update_hotbar_scroll_hint_position();
-    } else if (!registry.transforms.has(hotbar_scroll_hint_entity)) {
-        hotbar_scroll_hint_visible = false;
+
+    if (axe_crafted) {
+        // Try spawn trees attack hints
+        if (!goals[TutorialGoalId::ATTACK].completed) {
+            try_spawn_axe_attack_hints();
+        }
+        
+        // Handle scroll hint
+        auto& scroll_goal = goals[TutorialGoalId::SCROLL_HOTBAR];
+        if (!scroll_goal.completed && !scroll_goal.active && (axe_attack_hints_spawned || !hotbar_scroll_hint_dismissed)) {
+            scroll_goal.active = true;
+            auto sprite = SpriteHandler::create_sprite("keys_ui/mouse_animated", LayerType::UI, Anchors::BOTTOM);
+            SpriteHandler::set_channel_of_sprite(sprite, 3);
+            registry.sprites.insert(scroll_goal.hint_entity, sprite);
+            registry.animates.emplace(scroll_goal.hint_entity, HOTBAR_HINT_ANIMATION_MS, true);
+            // Position will be set by update_hotbar_hints_position
+            registry.transforms.emplace(scroll_goal.hint_entity, vec2(0.f), 0.f, vec2(HOTBAR_HINT_SCALE));
+        }
+
+        // Handle 1, 2, 3 Key Hints
+        const TutorialGoalId key_goals[] = {TutorialGoalId::HOTBAR_1, TutorialGoalId::HOTBAR_2, TutorialGoalId::HOTBAR_3};
+        for (int i = 0; i < 3; ++i) {
+            auto& goal = goals[key_goals[i]];
+            if (!goal.completed && !goal.active && (axe_attack_hints_spawned || !hotbar_scroll_hint_dismissed)) {
+                goal.active = true;
+                auto sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::UI);
+                SpriteHandler::set_channel_of_sprite(sprite, 14, i);
+                registry.sprites.insert(goal.hint_entity, sprite);
+                // Position will be set by update_hotbar_hints_position
+                registry.transforms.emplace(goal.hint_entity, vec2(0.f), 0.f, vec2(HOTBAR_KEY_SCALE));
+                registry.tweens.emplace(goal.hint_entity, false, TweenKeyframes::bounce(400.f, vec2(0.f, 1.5f)), true);
+            }
+        }
+        
+        update_hotbar_hints_position();
     }
-    if (axe_attack_hints_spawned && !hotbar_scroll_hint_dismissed &&
-        !registry.transforms.has(hotbar_scroll_hint_entity)) {
-        show_hotbar_scroll_hint();
-    }
-    if (!axe_attacked && axe_attack_hints_spawned) {
+
+    // Bug fix/Cleanup: if attack hints are gone but goal not completed, reset
+    if (axe_attack_hints_spawned) {
         bool has_live_hint = false;
-        for (const Entity hint_entity : axe_attack_entities) {
+        for (const Entity& hint_entity : axe_attack_entities) {
             if (registry.transforms.has(hint_entity)) {
                 has_live_hint = true;
                 break;
@@ -417,10 +406,8 @@ void DemoSystem::step(float /*dt*/) {
         if (!has_live_hint) {
             axe_attack_entities.clear();
             axe_attack_hints_spawned = false;
+            goals[TutorialGoalId::ATTACK].active = false;
         }
-    }
-    if (axe_crafted && !axe_attacked) {
-        try_spawn_axe_attack_hints();
     }
 }
 
