@@ -1,6 +1,6 @@
-#include <fstream>
 #include <nlohmann/json.hpp>
 
+#include "core/config.hpp"
 #include "core/logger.hpp"
 #include "creature_definitions.hpp"
 #include "item_definitions.hpp"
@@ -138,13 +138,9 @@ std::string behavior_to_path_part(const CreatureBehavior b) {
 }  // namespace
 
 void load_item_definitions(const std::string& path) {
-    std::ifstream f(path);
-    if (!f.is_open()) {
-        logger.fatal("Failed to open item definitions file: %s", path.c_str());
-        return;
-    }
+    Config cfg(path);
+    json data = cfg.to_json();
 
-    json data = json::parse(f);
     for (auto& [key, val] : data.items()) {
         if (string_to_item.find(key) == string_to_item.end()) {
             logger.warn("Unknown item type in JSON: %s", key.c_str());
@@ -154,35 +150,30 @@ void load_item_definitions(const std::string& path) {
         const ItemType type = string_to_item[key];
         ItemDefinition& def = item_definitions[type];
 
-        def.clean_name = val["clean_name"].get<std::string>();
-        def.is_placeable = val["is_placeable"].get<bool>();
-        def.is_equipable = val["is_equipable"].get<bool>();
-        def.tooltip = val["tooltip"].get<std::string>();
-
-        if (val.contains("max_stack")) {
-            def.max_stack = val["max_stack"].get<int>();
-        } else {
-            def.max_stack = MAX_STACK;
-        }
+        def.clean_name = cfg.get<std::string>(key, "clean_name");
+        def.is_placeable = cfg.get<bool>(key, "is_placeable");
+        def.is_equipable = cfg.get<bool>(key, "is_equipable");
+        def.tooltip = cfg.get<std::string>(key, "tooltip");
+        def.max_stack = cfg.get_optional<int>(key, "max_stack").value_or(MAX_STACK);
 
         if (val.contains("tool_definition")) {
-            auto& td = val["tool_definition"];
             std::vector<ItemType> allowed_items;
-            for (auto& i : td["allowed_items"]) {
-                allowed_items.push_back(string_to_item[i.get<std::string>()]);
+            for (auto& i : cfg.get<std::vector<std::string>>(key, "tool_definition", "allowed_items")) {
+                allowed_items.push_back(string_to_item[i]);
             }
             std::vector<CreatureType> allowed_creatures;
-            for (auto& c : td["allowed_creatures"]) {
-                allowed_creatures.push_back(string_to_creature[c.get<std::string>()]);
+            for (auto& c : cfg.get<std::vector<std::string>>(key, "tool_definition", "allowed_creatures")) {
+                allowed_creatures.push_back(string_to_creature[c]);
             }
 
-            def.tool_definition =
-                std::make_unique<ToolDefinition>(td["damage"].get<int>(), td["range"].get<float>(),
-                                                 td["cooldown_ms"].get<float>(), allowed_items, allowed_creatures);
+            def.tool_definition = std::make_unique<ToolDefinition>(
+                cfg.get<int>(key, "tool_definition", "damage"), cfg.get<float>(key, "tool_definition", "range"),
+                cfg.get<float>(key, "tool_definition", "cooldown_ms"), allowed_items, allowed_creatures);
         }
 
         if (val.contains("recipe")) {
-            for (auto& r : val["recipe"]) {
+            auto recipe_json = cfg.get<std::vector<json>>(key, "recipe");
+            for (auto& r : recipe_json) {
                 def.recipe.emplace_back(string_to_item[r["item"].get<std::string>()], r["quantity"].get<int>());
             }
         }
@@ -190,13 +181,9 @@ void load_item_definitions(const std::string& path) {
 }
 
 void load_creature_definitions(const std::string& path) {
-    std::ifstream f(path);
-    if (!f.is_open()) {
-        logger.fatal("Failed to open creature definitions file: %s", path.c_str());
-        return;
-    }
+    Config cfg(path);
+    json data = cfg.to_json();
 
-    json data = json::parse(f);
     for (auto& [key, val] : data.items()) {
         if (string_to_creature.find(key) == string_to_creature.end()) {
             logger.warn("Unknown creature type in JSON: %s", key.c_str());
@@ -206,29 +193,28 @@ void load_creature_definitions(const std::string& path) {
         const CreatureType type = string_to_creature[key];
         CreatureDefinition& def = creature_definitions[type];
 
-        def.name = val["name"].get<std::string>();
-        def.behavior = string_to_behavior[val["behavior"].get<std::string>()];
-        def.health = val["health"].get<int>();
-        def.damage = val["damage"].get<int>();
-        def.speed = val["speed"].get<int>();
-        def.detection_radius = val["detection_radius"].get<float>();
-        def.attack_radius = val["attack_radius"].get<float>();
-        def.scale = val["scale"].get<float>();
-        def.anim_interval = val["anim_interval"].get<float>();
+        def.name = cfg.get<std::string>(key, "name");
+        def.behavior = string_to_behavior[cfg.get<std::string>(key, "behavior")];
+        def.health = cfg.get<int>(key, "health");
+        def.damage = cfg.get<int>(key, "damage");
+        def.speed = cfg.get<int>(key, "speed");
+        def.detection_radius = cfg.get<float>(key, "detection_radius");
+        def.attack_radius = cfg.get<float>(key, "attack_radius");
+        def.scale = cfg.get<float>(key, "scale");
+        def.anim_interval = cfg.get<float>(key, "anim_interval");
 
-        auto& aabb = val["aabb"];
-        const float half_width = aabb["half_width"].get<float>();
-        const float half_height = aabb["half_height"].get<float>();
-        def.aabb = AABB(half_height, half_height, half_width, half_width);
+        def.aabb = AABB(cfg.get<float>(key, "aabb", "half_height"), cfg.get<float>(key, "aabb", "half_height"),
+                        cfg.get<float>(key, "aabb", "half_width"), cfg.get<float>(key, "aabb", "half_width"));
 
-        for (auto& d : val["drops"]) {
+        auto drops_json = cfg.get<std::vector<json>>(key, "drops");
+        for (auto& d : drops_json) {
             def.drops.push_back({string_to_item[d["item"].get<std::string>()], d["min"].get<int>(), d["max"].get<int>(),
                                  d["chance"].get<float>()});
         }
 
         // AI
-        const std::string ai_type = val["ai_type"].get<std::string>();
-        auto& ai_params = val["ai_params"];
+        const auto ai_type = cfg.get<std::string>(key, "ai_type");
+        auto ai_params = cfg.get<json>(key, "ai_params");
         if (ai_type == "passive") {
             def.ai_update = make_passive_tree(ai_params["flee_radius"].get<float>());
         } else if (ai_type == "passive_2") {
@@ -244,7 +230,7 @@ void load_creature_definitions(const std::string& path) {
         }
 
         // Textures
-        std::string prefix = val["texture_prefix"].get<std::string>();
+        auto prefix = cfg.get<std::string>(key, "texture_prefix");
         std::string path_part = behavior_to_path_part(def.behavior);
         const std::string base_path = "creatures/" + path_part.append("/") + prefix.append("/");
 
