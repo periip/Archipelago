@@ -82,7 +82,7 @@ void from_json(const nlohmann::json& j, ItemDefinition& def) {
     def.is_placeable = j.value("is_placeable", false);
     def.is_equipable = j.value("is_equipable", false);
     def.tooltip = j.value("tooltip", "");
-    def.max_stack = j.value("max_stack", MAX_STACK);
+    def.max_stack = static_cast<int>(j.value("max_stack", MAX_STACK));
 
     if (j.contains("tool_definition")) {
         const auto& tj = j["tool_definition"];
@@ -131,8 +131,8 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
 
     if (j.contains("aabb")) {
         const auto& aabb_j = j["aabb"];
-        float half_height = aabb_j.value("half_height", 0.f);
-        float half_width = aabb_j.value("half_width", 0.f);
+        const float half_height = aabb_j.value("half_height", 0.f);
+        const float half_width = aabb_j.value("half_width", 0.f);
         def.aabb = AABB(half_height, half_height, half_width, half_width);
     }
 
@@ -144,7 +144,7 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
         }
     }
 
-    std::string ai_type = j.value("ai_type", "");
+    const std::string ai_type = j.value("ai_type", "");
     if (j.contains("ai_params")) {
         const auto& params = j["ai_params"];
         if (ai_type == "passive") {
@@ -161,14 +161,14 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
         }
     }
 
-    std::string prefix = j.value("texture_prefix", "");
+    const std::string prefix = j.value("texture_prefix", "");
 
     // Convert behavior enum to lowercase string for the folder path
     std::string path_part = nlohmann::json(def.behavior).get<std::string>();
     std::transform(path_part.begin(), path_part.end(), path_part.begin(),
                    [](unsigned char c) { return std::tolower(c); });
 
-    std::string base_path = "creatures/" + path_part + "/" + prefix + "/";
+    const std::string base_path = "creatures/" + path_part + "/" + prefix + "/";
 
     def.textures[AnimationState::IDLE] = base_path + "idle";
     def.textures[AnimationState::WALK] = base_path + "walk";
