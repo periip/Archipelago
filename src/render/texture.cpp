@@ -81,17 +81,44 @@ void Texture::set_img_loc(ivec2 pos) {
 }
 
 bool Texture::set_img_loc(int& channel, int& frame, bool strict) {
-    const int max_frames = (transposed ? image_size.y / tex_size.y : image_size.x / tex_size.x);
-    const int max_channels = (transposed ? image_size.x / tex_size.x : image_size.y / tex_size.y);
+    const int frame_divisor = transposed ? tex_size.y : tex_size.x;
+    const int channel_divisor = transposed ? tex_size.x : tex_size.y;
 
-    // If strict, do not allow any sorts of wrapping
-    if (strict && (channel > max_channels || frame > max_frames)) {
+    if (frame_divisor <= 0 || channel_divisor <= 0) {
+        logger.warn("Texture frame size is invalid, resetting sprite location");
+        channel = 0;
+        frame = 0;
+        set_img_loc(ivec2(0, 0));
         return false;
     }
 
+    const int max_frames = (transposed ? image_size.y / frame_divisor : image_size.x / frame_divisor);
+    const int max_channels = (transposed ? image_size.x / channel_divisor : image_size.y / channel_divisor);
+
+    if (max_frames <= 0 || max_channels <= 0) {
+        logger.warn("Texture image size cannot fit requested frame grid, resetting sprite location");
+        channel = 0;
+        frame = 0;
+        set_img_loc(ivec2(0, 0));
+        return false;
+    }
+
+    // If strict, do not allow any sorts of wrapping
+    if (strict && (channel < 0 || channel >= max_channels || frame < 0 || frame >= max_frames)) {
+        return false;
+    }
+
+    if (channel < 0) {
+        channel = 0;
+    }
+
+    if (frame < 0) {
+        frame = 0;
+    }
+
     // In normal case, channel shouldn't be wrapped, so a warning is placed
-    if (channel > max_channels) {
-        logger.warn("Channel requested is larger than maximum channel (%d > %d)", channel, max_channels);
+    if (channel >= max_channels) {
+        logger.warn("Channel requested is out of range (%d >= %d)", channel, max_channels);
         channel = channel % max_channels;
     }
     // Frames are oftened wrapped, so no warning is placed

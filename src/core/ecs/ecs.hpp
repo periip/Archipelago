@@ -12,6 +12,7 @@
 #include "core/common.hpp"
 #include "core/logger.hpp"
 #include "entity.hpp"
+#include "serialization.hpp"
 
 // SFINAE Helper to check if a type is serializable to json
 template <typename T, typename = void>
@@ -52,7 +53,7 @@ public:
     std::vector<Entity> entities;
 
     // Constructor that registers the type
-    ComponentContainer(const char* name) : m_name(name) {
+    explicit ComponentContainer(const char* name) : m_name(name) {
         logger = Logger("ComponentContainer", LoggerCategory::Core);
     }
 
@@ -71,7 +72,7 @@ public:
         // type
         assert(!(check_for_duplicates && has(e)) && "Entity already contained in ECS registry");
 
-        map_entity_componentID[e] = (unsigned int)components.size();
+        map_entity_componentID[e] = static_cast<unsigned int>(components.size());
         components.push_back(std::move(c));  // the move enforces move instead of copy constructor
         entities.push_back(e);
         return components.back();
@@ -108,12 +109,12 @@ public:
     }
 
     // Check if entity has a component of type 'Component'
-    bool has(Entity entity) {
+    bool has(Entity entity) override {
         return map_entity_componentID.count(entity) > 0;
     }
 
     // Remove an component and pack the container to re-use the empty space
-    void remove(Entity e) {
+    void remove(Entity e) override {
         if (has(e)) {
             // Get the current position
             int cID = map_entity_componentID[e];
@@ -134,14 +135,14 @@ public:
     };
 
     // Remove all components of type 'Component'
-    void clear() {
+    void clear() override {
         map_entity_componentID.clear();
         components.clear();
         entities.clear();
     }
 
     // Report the number of components of type 'Component'
-    size_t size() {
+    size_t size() override {
         return components.size();
     }
 
@@ -160,8 +161,7 @@ public:
                 try {
                     insert(e, j.template get<Component>());
                 } catch (const std::exception& exc) {
-                    logger.error("Failed to deserialize component %s for entity %u: %s", m_name, (unsigned int)e,
-                                 exc.what());
+                    logger.error("Failed to deserialize component %s for entity %u: %s", m_name, e.id(), exc.what());
                 }
             }
         }

@@ -9,8 +9,8 @@
 using json = nlohmann::json;
 
 // Global instances
-std::array<ItemDefinition, MAX_ITEMS> item_definitions;
-std::array<CreatureDefinition, MAX_CREATURES> creature_definitions;
+std::array<ItemDefinition, static_cast<size_t>(ItemType::COUNT)> item_definitions;
+std::array<CreatureDefinition, static_cast<size_t>(CreatureType::COUNT)> creature_definitions;
 
 // Copy constructors and assignment operators for deep copying unique_ptrs
 ItemDefinition::ItemDefinition(const ItemDefinition& other) :
@@ -80,41 +80,41 @@ Logger logger;
 // Mappings
 // clang-format off
 std::unordered_map<std::string, ItemType> string_to_item = {
-    {"TWIG", TWIG},
-    {"PEBBLE", PEBBLE},
-    {"LOG", LOG},
-    {"APPLE", APPLE},
-    {"SEASHELL", SEASHELL},
-    {"WOODEN_AXE", WOODEN_AXE},
-    {"SHELL_SWORD", SHELL_SWORD},
-    {"BONE_SWORD", BONE_SWORD},
-    {"SLEEPING_BAG", SLEEPING_BAG},
-    {"RABBIT_FOOT", RABBIT_FOOT},
-    {"RABBIT_MEAT", RABBIT_MEAT},
-    {"WINGS", WINGS},
-    {"BEEF", BEEF},
-    {"LEATHER", LEATHER},
-    {"FEATHERS", FEATHERS},
-    {"POULTRY", POULTRY},
-    {"BOSTON_CREAM_DOUGHNUT", BOSTON_CREAM_DOUGHNUT},
-    {"PELT", PELT},
-    {"SLIME_BALL", SLIME_BALL},
-    {"BONES", BONES},
-    {"BLUE_MOON_WEED_FLOWER", BLUE_MOON_WEED_FLOWER},
-    {"MAP", MAP},
-    {"MAX_ITEMS", MAX_ITEMS}
+    {"TWIG", ItemType::TWIG},
+    {"PEBBLE", ItemType::PEBBLE},
+    {"LOG", ItemType::LOG},
+    {"APPLE", ItemType::APPLE},
+    {"SEASHELL", ItemType::SEASHELL},
+    {"WOODEN_AXE", ItemType::WOODEN_AXE},
+    {"SHELL_SWORD", ItemType::SHELL_SWORD},
+    {"BONE_SWORD", ItemType::BONE_SWORD},
+    {"SLEEPING_BAG", ItemType::SLEEPING_BAG},
+    {"RABBIT_FOOT", ItemType::RABBIT_FOOT},
+    {"RABBIT_MEAT", ItemType::RABBIT_MEAT},
+    {"WINGS", ItemType::WINGS},
+    {"BEEF", ItemType::BEEF},
+    {"LEATHER", ItemType::LEATHER},
+    {"FEATHERS", ItemType::FEATHERS},
+    {"POULTRY", ItemType::POULTRY},
+    {"BOSTON_CREAM_DOUGHNUT", ItemType::BOSTON_CREAM_DOUGHNUT},
+    {"PELT", ItemType::PELT},
+    {"SLIME_BALL", ItemType::SLIME_BALL},
+    {"BONES", ItemType::BONES},
+    {"BLUE_MOON_WEED_FLOWER", ItemType::BLUE_MOON_WEED_FLOWER},
+    {"MAP", ItemType::MAP},
+    {"COUNT", ItemType::COUNT}
 };
 
 std::unordered_map<std::string, CreatureType> string_to_creature = {
-    {"BUNNY", BUNNY},
-    {"COW", COW},
-    {"CHICKEN", CHICKEN},
-    {"GOOSE", GOOSE},
-    {"WOLF", WOLF},
-    {"SLIME", SLIME},
-    {"SKELETON", SKELETON},
-    {"MIMIC", MIMIC},
-    {"MAX_CREATURES", MAX_CREATURES}
+    {"BUNNY", CreatureType::BUNNY},
+    {"COW", CreatureType::COW},
+    {"CHICKEN", CreatureType::CHICKEN},
+    {"GOOSE", CreatureType::GOOSE},
+    {"WOLF", CreatureType::WOLF},
+    {"SLIME", CreatureType::SLIME},
+    {"SKELETON", CreatureType::SKELETON},
+    {"MIMIC", CreatureType::MIMIC},
+    {"COUNT", CreatureType::COUNT}
 };
 
 std::unordered_map<std::string, CreatureBehavior> string_to_behavior = {
@@ -148,7 +148,7 @@ void load_item_definitions(const std::string& path) {
         }
 
         const ItemType type = string_to_item[key];
-        ItemDefinition& def = item_definitions[type];
+        ItemDefinition& def = item_definitions[static_cast<size_t>(type)];
 
         def.clean_name = cfg.get<std::string>(key, "clean_name");
         def.is_placeable = cfg.get<bool>(key, "is_placeable");
@@ -191,7 +191,7 @@ void load_creature_definitions(const std::string& path) {
         }
 
         const CreatureType type = string_to_creature[key];
-        CreatureDefinition& def = creature_definitions[type];
+        CreatureDefinition& def = creature_definitions[static_cast<size_t>(type)];
 
         def.name = cfg.get<std::string>(key, "name");
         def.behavior = string_to_behavior[cfg.get<std::string>(key, "behavior")];
