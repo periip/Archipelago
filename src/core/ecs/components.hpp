@@ -286,6 +286,9 @@ struct Sprite {
 
     glm::vec2 anchor;  // where the texture is anchored to the position of the entity
     Texture texture;
+
+    int sheet_row = 0;
+    int frame_count = -1;
 };
 
 struct Outline {

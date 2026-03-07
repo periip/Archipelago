@@ -117,6 +117,14 @@ std::unordered_map<std::string, CreatureType> string_to_creature = {
     {"MAX_CREATURES", MAX_CREATURES}
 };
 
+std::unordered_map<std::string, AnimationState> string_to_anim_state = {
+    {"IDLE",   AnimationState::IDLE},
+    {"WALK",   AnimationState::WALK},
+    {"ATTACK", AnimationState::ATTACK},
+    {"HURT",   AnimationState::HURT},
+    {"EAT",    AnimationState::EAT},
+};
+
 std::unordered_map<std::string, CreatureBehavior> string_to_behavior = {
     {"PASSIVE", CreatureBehavior::PASSIVE},
     {"NEUTRAL", CreatureBehavior::NEUTRAL},
@@ -246,19 +254,30 @@ void load_creature_definitions(const std::string& path) {
         // Textures
         std::string prefix = val["texture_prefix"].get<std::string>();
         std::string path_part = behavior_to_path_part(def.behavior);
-        const std::string base_path = "creatures/" + path_part.append("/") + prefix.append("/");
 
-        def.textures[AnimationState::IDLE] = base_path + "idle";
-        def.textures[AnimationState::WALK] = base_path + "walk";
-        if (ai_type == "passive_2" || def.name == "Chicken") {
-            // Chicken has EAT
-            if (def.name == "Chicken") {
-                def.textures[AnimationState::EAT] = base_path + "eat";
+        if (val.contains("texture_rows")) {
+            const std::string sheet_path = "creatures/" + path_part + "/" + prefix + "/" + prefix;
+            for (auto& [anim_key, row_val] : val["texture_rows"].items()) {
+                if (string_to_anim_state.find(anim_key) == string_to_anim_state.end()) {
+                    logger.warn("Unknown anim state in texture_rows: %s", anim_key.c_str());
+                    continue;
+                }
+                AnimationState state = string_to_anim_state[anim_key];
+                def.textures[state] =
+                    SpriteSheetInfo{sheet_path, row_val["row"].get<int>(), row_val["frames"].get<int>()};
             }
-        }
-        if (def.behavior == CreatureBehavior::NEUTRAL || def.behavior == CreatureBehavior::HOSTILE) {
-            def.textures[AnimationState::ATTACK] = (ai_type == "mimic") ? base_path + "chew" : base_path + "attack";
-            def.textures[AnimationState::HURT] = base_path + "hurt";
+        } else {
+            const std::string base_path = "creatures/" + path_part + "/" + prefix + "/";
+            def.textures[AnimationState::IDLE] = SpriteSheetInfo{base_path + "idle", 0, 4};
+            def.textures[AnimationState::WALK] = SpriteSheetInfo{base_path + "walk", 0, 4};
+            if (def.name == "Chicken") {
+                def.textures[AnimationState::EAT] = SpriteSheetInfo{base_path + "eat", 0, 4};
+            }
+            if (def.behavior == CreatureBehavior::NEUTRAL || def.behavior == CreatureBehavior::HOSTILE) {
+                const std::string attack_name = (ai_type == "mimic") ? "chew" : "attack";
+                def.textures[AnimationState::ATTACK] = SpriteSheetInfo{base_path + attack_name, 0, 4};
+                def.textures[AnimationState::HURT] = SpriteSheetInfo{base_path + "hurt", 0, 4};
+            }
         }
     }
 }
