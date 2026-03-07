@@ -94,7 +94,13 @@ void from_json(const nlohmann::json& j, ItemDefinition& def) {
 
         std::vector<CreatureType> allowed_creatures;
         for (const auto& c : tj.value("allowed_creatures", std::vector<std::string>{})) {
-            allowed_creatures.push_back(nlohmann::json(c).get<CreatureType>());
+            if (c == "MAX_CREATURES") {
+                for (int i = 0; i < static_cast<int>(CreatureType::COUNT); ++i) {
+                    allowed_creatures.push_back(static_cast<CreatureType>(i));
+                }
+            } else {
+                allowed_creatures.push_back(nlohmann::json(c).get<CreatureType>());
+            }
         }
 
         def.tool_definition =
@@ -105,6 +111,7 @@ void from_json(const nlohmann::json& j, ItemDefinition& def) {
     }
 
     if (j.contains("recipe")) {
+        def.recipe.clear();
         for (const auto& r : j["recipe"]) {
             def.recipe.emplace_back(r["item"].get<ItemType>(), r["quantity"].get<int>());
         }
@@ -130,6 +137,7 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
     }
 
     if (j.contains("drops")) {
+        def.drops.clear();
         for (const auto& d : j["drops"]) {
             def.drops.push_back(
                 {d["item"].get<ItemType>(), d.value("min", 1), d.value("max", 1), d.value("chance", 1.0f)});
@@ -190,7 +198,7 @@ void load_item_definitions(const std::string& path) {
             continue;
         }
 
-        item_definitions[static_cast<size_t>(type)] = val.get<ItemDefinition>();
+        from_json(val, item_definitions[static_cast<size_t>(type)]);
     }
 }
 
@@ -207,6 +215,6 @@ void load_creature_definitions(const std::string& path) {
             continue;
         }
 
-        creature_definitions[static_cast<size_t>(type)] = val.get<CreatureDefinition>();
+        from_json(val, creature_definitions[static_cast<size_t>(type)]);
     }
 }
