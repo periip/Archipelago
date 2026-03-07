@@ -5,6 +5,7 @@
 #include "core/common.hpp"
 #include "core/format.hpp"
 #include "entity.hpp"
+#include "json/glm.hpp"
 #include "render/layers.hpp"
 #include "render/texture.hpp"
 #include "systems/creatures/creature_constants.hpp"
@@ -13,6 +14,14 @@
 using glm::vec2;
 using glm::vec3;
 using glm::vec4;
+
+inline void to_json(nlohmann::json& j, const Entity& e) {
+    j = (unsigned int)e;
+}
+
+inline void from_json(const nlohmann::json& j, Entity& e) {
+    e = Entity(j.get<unsigned int>());
+}
 
 enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING };
 enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK, HURT };
@@ -95,6 +104,8 @@ struct Health {
     Health() : hp(0), max_hp(0) {}
 
     Health(int a_hp) : hp(a_hp), max_hp(a_hp) {}
+
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(Health, hp, max_hp);
 };
 
 // Entities that can be interacted with by the player
@@ -102,6 +113,8 @@ struct Interactable {
     std::vector<ItemType> a_requisites;
 
     Interactable(const std::vector<ItemType>& requisites = {}) : a_requisites(requisites) {}
+
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(Interactable, a_requisites);
 };
 
 struct Interacted {};
@@ -111,6 +124,7 @@ struct Hint {};
 // Entities with this component will be tracked by the proximity system
 struct Proximity {
     float threshold_distance;
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(Proximity, threshold_distance);
 };
 
 // Assigned by the proximity system when the enemy is within its threshold (defined by Proximity)
@@ -123,7 +137,11 @@ struct Collision {
     // Note, the first object is stored in the ECS container.entities
     Entity other;  // the second object involved in the collision
 
+    Collision() : other(0) {}
+
     Collision(Entity a_other) : other(a_other) {}
+
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(Collision, other);
 };
 
 // inventory holds items and amounts
@@ -132,11 +150,13 @@ struct Inventory {
     size_t max_stacks;
     size_t used_stacks;
     std::unordered_map<ItemType, int> items;
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(Inventory, max_stacks, used_stacks, items);
 };
 
 struct Item {
     ItemType type;
     int count = 1;
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(Item, type, count);
 };
 
 struct Transform {
@@ -169,6 +189,8 @@ struct Transform {
         return format("[Transform[position=(%.2f, %.2f), rotation=%.4f, scale=(%.4f, %.4f)]]", position.x, position.y,
                       rotation, scale.x, scale.y);
     };
+
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(Transform, position, rotation, scale, parent, children);
 };
 
 // All data relevant to the shape and motion of entities
@@ -176,9 +198,13 @@ struct Motion {
     vec2 velocity = {0, 0};
 
     Motion(vec2 a_velocity = vec2(0.f)) : velocity(a_velocity) {}
+
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(Motion, velocity);
 };
 
 enum CollisionType { MOVEMENT, ATTACK };
+
+NLOHMANN_JSON_SERIALIZE_ENUM(CollisionType, {{MOVEMENT, "MOVEMENT"}, {ATTACK, "ATTACK"}});
 
 struct AABB {
     vec2 top_left = {-HITBOX_WIDTH, HITBOX_HEIGHT};
@@ -203,18 +229,24 @@ struct AABB {
     }
 
     AABB(vec2 tl, vec2 tr, vec2 bl, vec2 br) : top_left(tl), top_right(tr), bottom_left(bl), bottom_right(br) {}
+
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(AABB, top_left, top_right, bottom_left, bottom_right, block_movement);
 };
 
 struct Triangle {
     std::array<vec2, 3> points;
 
     Triangle(std::array<vec2, 3> p = {}) : points(p) {}
+
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(Triangle, points);
 };
 
 struct TriangleMesh {
     std::vector<Triangle> trigs;
 
     TriangleMesh(std::vector<Triangle> t = {}) : trigs(t) {}
+
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(TriangleMesh, trigs);
 };
 
 // struct holds all related collisionbound(s) of the entity
@@ -223,6 +255,8 @@ struct Collider {
     std::unordered_map<CollisionType, TriangleMesh> mesh_bounds;
 
     Collider(AABB b = {}, std::unordered_map<CollisionType, TriangleMesh> mb = {}) : box(b), mesh_bounds(mb) {}
+
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(Collider, box, mesh_bounds);
 };
 
 struct DebugMesh {};
@@ -385,12 +419,17 @@ struct MusicMemoryController {
         play_sound_idx(0),
         correct_sequence(length),
         children({}) {}
+
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(MusicMemoryController, is_activated, is_completed, solve_state, solve_stage,
+                                   play_sound_timer, play_sound_idx, correct_sequence, children);
 };
 
 struct MusicMemoryBlock {
     int id;
 
     MusicMemoryBlock(int a_id = 0) : id(a_id) {}
+
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(MusicMemoryBlock, id);
 };
 
 struct Saveable {};

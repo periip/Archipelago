@@ -16,35 +16,35 @@ class ECSRegistry {
 
 public:
     // created list of all components this game has
-    ComponentContainer<Creature> creatures;
-    ComponentContainer<Deadly> deadlys;
-    ComponentContainer<Health> healths;
-    ComponentContainer<Lifespan> lifespans;
-    ComponentContainer<Interactable> interactables;
-    ComponentContainer<vec3> colors;
-    ComponentContainer<Transform> transforms;
-    ComponentContainer<Motion> motions;
-    ComponentContainer<Collision> collisions;
-    ComponentContainer<Proximity> proximities;
-    ComponentContainer<Nearby> nearbys;
-    ComponentContainer<Item> items;
-    ComponentContainer<Sprite> sprites;
-    ComponentContainer<Tween> tweens;
-    ComponentContainer<Inventory> inventories;
-    ComponentContainer<Notification> notifications;
-    ComponentContainer<Nearest> nearests;
-    ComponentContainer<Animate> animates;
-    ComponentContainer<Outline> outlines;
-    ComponentContainer<DebugMesh> debug_meshes;
-    ComponentContainer<Interacted> interacteds;
-    ComponentContainer<MusicMemoryController> music_memory_controllers;
-    ComponentContainer<MusicMemoryBlock> music_memory_blocks;
-    ComponentContainer<Hint> hints;
-    ComponentContainer<DeathTween> death_tweens;
-    ComponentContainer<Footstep> footsteps;
-    ComponentContainer<ModelMatrix> model_matrices;
-    ComponentContainer<Collider> colliders;
-    ComponentContainer<Saveable> saveables;
+    ComponentContainer<Creature> creatures{"creatures"};
+    ComponentContainer<Deadly> deadlys{"deadlys"};
+    ComponentContainer<Health> healths{"healths"};
+    ComponentContainer<Lifespan> lifespans{"lifespans"};
+    ComponentContainer<Interactable> interactables{"interactables"};
+    ComponentContainer<vec3> colors{"colors"};
+    ComponentContainer<Transform> transforms{"transforms"};
+    ComponentContainer<Motion> motions{"motions"};
+    ComponentContainer<Collision> collisions{"collisions"};
+    ComponentContainer<Proximity> proximities{"proximities"};
+    ComponentContainer<Nearby> nearbys{"nearbys"};
+    ComponentContainer<Item> items{"items"};
+    ComponentContainer<Sprite> sprites{"sprites"};
+    ComponentContainer<Tween> tweens{"tweens"};
+    ComponentContainer<Inventory> inventories{"inventories"};
+    ComponentContainer<Notification> notifications{"notifications"};
+    ComponentContainer<Nearest> nearests{"nearests"};
+    ComponentContainer<Animate> animates{"animates"};
+    ComponentContainer<Outline> outlines{"outlines"};
+    ComponentContainer<DebugMesh> debug_meshes{"debug_meshes"};
+    ComponentContainer<Interacted> interacteds{"interacteds"};
+    ComponentContainer<MusicMemoryController> music_memory_controllers{"music_memory_controllers"};
+    ComponentContainer<MusicMemoryBlock> music_memory_blocks{"music_memory_blocks"};
+    ComponentContainer<Hint> hints{"hints"};
+    ComponentContainer<DeathTween> death_tweens{"death_tweens"};
+    ComponentContainer<Footstep> footsteps{"footsteps"};
+    ComponentContainer<ModelMatrix> model_matrices{"model_matrices"};
+    ComponentContainer<Collider> colliders{"colliders"};
+    ComponentContainer<Saveable> saveables{"saveables"};
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
