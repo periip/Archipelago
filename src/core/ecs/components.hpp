@@ -68,6 +68,9 @@ struct Creature {
     float stuck_timer = STUCK_TIME_LIMIT;
 
     float attack_cooldown = 0.f;
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(Creature, type, target_position, speed, detection_radius, attack_range,
+                                   attack_damage, wander_cooldown, state, ani_state, last_ani_state, is_aggro,
+                                   is_triggered, last_position, stuck_timer, attack_cooldown);
 };
 
 // used for Entities that cause damage
@@ -76,10 +79,12 @@ struct Deadly {
     std::vector<ItemType> allowed_items;
     std::vector<CreatureType> allowed_creatures;
     bool damage_player;
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(Deadly, damage, allowed_items, allowed_creatures, damage_player);
 };
 
 struct Lifespan {
     float ms;
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE(Lifespan, ms);
 };
 
 // used for Entities that can die
@@ -387,5 +392,7 @@ struct MusicMemoryBlock {
 
     MusicMemoryBlock(int a_id = 0) : id(a_id) {}
 };
+
+struct Saveable {};
 
 using ModelMatrix = glm::mat3;
