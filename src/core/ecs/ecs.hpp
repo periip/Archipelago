@@ -12,7 +12,6 @@
 #include "core/common.hpp"
 #include "core/logger.hpp"
 #include "entity.hpp"
-#include "serialization.hpp"
 
 // SFINAE Helper to check if a type is serializable to json
 template <typename T, typename = void>
@@ -209,3 +208,5 @@ public:
         }
     }
 };
+
+#include "serialization.hpp"
