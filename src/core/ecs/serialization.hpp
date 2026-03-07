@@ -38,25 +38,72 @@ inline void from_json(const nlohmann::json& j, Entity& e) {
     e = Entity(0);  // fallback
 }
 
-template <typename Enum>
-typename std::enable_if<std::is_enum<Enum>::value>::type to_json(nlohmann::json& j, const Enum& e) {
-    j = static_cast<typename std::underlying_type<Enum>::type>(e);
-}
+// clang-format off
 
-template <typename Enum>
-typename std::enable_if<std::is_enum<Enum>::value>::type from_json(const nlohmann::json& j, Enum& e) {
-    if (j.is_number_integer() || j.is_number_unsigned()) {
-        const auto raw = j.get<long long>();
-        // Assuming enums start at 0 and have a COUNT value as the last element
-        if (raw >= 0 && raw <= static_cast<long long>(Enum::COUNT)) {
-            e = static_cast<Enum>(raw);
-            return;
-        }
-    }
-    get_serial_logger().error("Unable to parse Enum: JSON value is not an integer");
-    e = Enum(0);  // fallback
-    assert(false);
-}
+NLOHMANN_JSON_SERIALIZE_ENUM(CreatureState, {
+    {CreatureState::IDLE, "IDLE"},
+    {CreatureState::WANDERING, "WANDERING"},
+    {CreatureState::FLEEING, "FLEEING"},
+    {CreatureState::ATTACKING, "ATTACKING"},
+    {CreatureState::CHASING, "CHASING"}
+})
+
+NLOHMANN_JSON_SERIALIZE_ENUM(AnimationState, {
+    {AnimationState::IDLE, "IDLE"},
+    {AnimationState::WALK, "WALK"},
+    {AnimationState::TURN, "TURN"},
+    {AnimationState::EAT, "EAT"},
+    {AnimationState::ATTACK, "ATTACK"},
+    {AnimationState::HURT, "HURT"}
+})
+
+NLOHMANN_JSON_SERIALIZE_ENUM(CreatureType, {
+    {CreatureType::BUNNY, "BUNNY"},
+    {CreatureType::COW, "COW"},
+    {CreatureType::CHICKEN, "CHICKEN"},
+    {CreatureType::GOOSE, "GOOSE"},
+    {CreatureType::WOLF, "WOLF"},
+    {CreatureType::SLIME, "SLIME"},
+    {CreatureType::SKELETON, "SKELETON"},
+    {CreatureType::MIMIC, "MIMIC"}
+})
+
+NLOHMANN_JSON_SERIALIZE_ENUM(CreatureBehavior, {
+    {CreatureBehavior::PASSIVE, "PASSIVE"},
+    {CreatureBehavior::NEUTRAL, "NEUTRAL"},
+    {CreatureBehavior::HOSTILE, "HOSTILE"}
+})
+
+NLOHMANN_JSON_SERIALIZE_ENUM(ItemType, {
+    {ItemType::TWIG, "TWIG"},
+    {ItemType::PEBBLE, "PEBBLE"},
+    {ItemType::LOG, "LOG"},
+    {ItemType::APPLE, "APPLE"},
+    {ItemType::SEASHELL, "SEASHELL"},
+    {ItemType::WOODEN_AXE, "WOODEN_AXE"},
+    {ItemType::SHELL_SWORD, "SHELL_SWORD"},
+    {ItemType::BONE_SWORD, "BONE_SWORD"},
+    {ItemType::SLEEPING_BAG, "SLEEPING_BAG"},
+    {ItemType::RABBIT_FOOT, "RABBIT_FOOT"},
+    {ItemType::RABBIT_MEAT, "RABBIT_MEAT"},
+    {ItemType::WINGS, "WINGS"},
+    {ItemType::BEEF, "BEEF"},
+    {ItemType::LEATHER, "LEATHER"},
+    {ItemType::FEATHERS, "FEATHERS"},
+    {ItemType::POULTRY, "POULTRY"},
+    {ItemType::BOSTON_CREAM_DOUGHNUT, "BOSTON_CREAM_DOUGHNUT"},
+    {ItemType::PELT, "PELT"},
+    {ItemType::SLIME_BALL, "SLIME_BALL"},
+    {ItemType::BONES, "BONES"},
+    {ItemType::BLUE_MOON_WEED_FLOWER, "BLUE_MOON_WEED_FLOWER"},
+    {ItemType::MAP, "MAP"}
+})
+
+NLOHMANN_JSON_SERIALIZE_ENUM(CollisionType, {
+    {CollisionType::MOVEMENT, "MOVEMENT"}, 
+    {CollisionType::ATTACK, "ATTACK"}
+})
+// clang-format off
 
 // Struct serialization definitions
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Creature, type, target_position, speed, detection_radius, attack_range,
