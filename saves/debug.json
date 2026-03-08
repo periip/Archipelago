@@ -1,0 +1,123 @@
+{
+    "entities": null,
+    "game_data": {
+        "axe_attack_hints_spawned": false,
+        "axe_crafted": false,
+        "hotbar_scroll_hint_dismissed": false,
+        "physical_time": 1675.5682373046875,
+        "time_scale": 1.0,
+        "tutorial_complete": false,
+        "tutorial_goals": [
+            [
+                "MOVE_W",
+                {
+                    "active": true,
+                    "completed": false,
+                    "hint_entity": 18
+                }
+            ],
+            [
+                "MOVE_A",
+                {
+                    "active": true,
+                    "completed": false,
+                    "hint_entity": 20
+                }
+            ],
+            [
+                "MOVE_S",
+                {
+                    "active": true,
+                    "completed": false,
+                    "hint_entity": 22
+                }
+            ],
+            [
+                "MOVE_D",
+                {
+                    "active": true,
+                    "completed": false,
+                    "hint_entity": 24
+                }
+            ],
+            [
+                "OPEN_INVENTORY",
+                {
+                    "active": false,
+                    "completed": false,
+                    "hint_entity": 26
+                }
+            ],
+            [
+                "OPEN_CRAFTING",
+                {
+                    "active": false,
+                    "completed": false,
+                    "hint_entity": 28
+                }
+            ],
+            [
+                "OPEN_MAP",
+                {
+                    "active": false,
+                    "completed": false,
+                    "hint_entity": 30
+                }
+            ],
+            [
+                "ATTACK",
+                {
+                    "active": false,
+                    "completed": false,
+                    "hint_entity": 32
+                }
+            ],
+            [
+                "SCROLL_HOTBAR",
+                {
+                    "active": false,
+                    "completed": false,
+                    "hint_entity": 34
+                }
+            ],
+            [
+                "HOTBAR_1",
+                {
+                    "active": false,
+                    "completed": false,
+                    "hint_entity": 36
+                }
+            ],
+            [
+                "HOTBAR_2",
+                {
+                    "active": false,
+                    "completed": false,
+                    "hint_entity": 38
+                }
+            ],
+            [
+                "HOTBAR_3",
+                {
+                    "active": false,
+                    "completed": false,
+                    "hint_entity": 40
+                }
+            ]
+        ],
+        "world": {
+            "current_tide": 0.027926137670874596,
+            "day": 1,
+            "day_duration_ms": 120000.0,
+            "day_progress_ms": 0.013963068835437298,
+            "tide": "INCREASING",
+            "time_ms": 1675.5682373046875,
+            "todays_weather": "CLOUDY"
+        }
+    },
+    "player_data": {
+        "available_recipe": [],
+        "equipable_slots": [],
+        "has_seen": []
+    }
+}
