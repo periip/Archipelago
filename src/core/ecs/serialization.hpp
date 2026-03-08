@@ -144,17 +144,18 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MusicMemoryBlock, id);
 // TODO(peyton): Load textures properly
 // TODO(peyton): Load anything that isn't saved to the file properly... kill me
 
+// Global pointer to a map used during loading to translate old IDs to new ones
+inline std::unordered_map<unsigned int, Entity>* g_load_id_map = nullptr;
+
 inline void to_json(nlohmann::json& j, const Entity& e) {
     j = e.id();
 }
 
 inline void from_json(const nlohmann::json& j, Entity& e) {
+    unsigned int old_id = 0;
     if (j.is_number_unsigned()) {
-        e = Entity(j.get<unsigned int>());
-        return;
-    }
-
-    if (j.is_number_integer()) {
+        old_id = j.get<unsigned int>();
+    } else if (j.is_number_integer()) {
         const auto signed_id = j.get<long long>();
         if (signed_id <= 0) {
             get_serial_logger().error("Unable to parse Entity %lld: ID must be a positive integer", signed_id);
@@ -165,12 +166,22 @@ inline void from_json(const nlohmann::json& j, Entity& e) {
 
         const auto clamped = std::min<unsigned long long>(static_cast<unsigned long long>(signed_id),
                                                           std::numeric_limits<unsigned int>::max());
-        e = Entity(static_cast<unsigned int>(clamped));
+        old_id = static_cast<unsigned int>(clamped);
+    } else {
+        get_serial_logger().error("Unable to parse Entity: JSON value is not an integer");
+        assert(false);
+        e = Entity(0);  // fallback
         return;
     }
-    get_serial_logger().error("Unable to parse Entity: JSON value is not an integer");
-    assert(false);
-    e = Entity(0);  // fallback
+
+    // If we are currently loading and have a mapping, use it
+    if (g_load_id_map && g_load_id_map->count(old_id)) {
+        e = (*g_load_id_map)[old_id];
+    } else {
+        // We probably don't want this to ever happen
+        assert(false);
+        e = Entity(old_id);
+    }
 }
 
 void from_json(const nlohmann::json& j, ItemDefinition& def);
