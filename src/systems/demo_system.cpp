@@ -43,7 +43,7 @@ const std::map<TutorialGoalId, KeyHintDef> KEY_HINTS = {
 
 void DemoSystem::initialize(const int a_priority) {
     for (int i = 0; i < static_cast<int>(TutorialGoalId::COUNT); ++i) {
-        goals[static_cast<TutorialGoalId>(i)] = {Entity()};
+        Game::get_instance()->tutorial_goals[static_cast<TutorialGoalId>(i)] = {Entity()};
     }
 
     spawn();
@@ -77,7 +77,7 @@ DemoSystem::~DemoSystem() {
 }
 
 void DemoSystem::complete_goal(TutorialGoalId id, const std::vector<Keyframe>& frames) {
-    auto& goal = goals[id];
+    auto& goal = Game::get_instance()->tutorial_goals[id];
     if (goal.completed) {
         return;
     }
@@ -92,7 +92,7 @@ void DemoSystem::complete_goal(TutorialGoalId id, const std::vector<Keyframe>& f
 }
 
 void DemoSystem::on_key(const int key, int, const int action, int) {
-    if (tutorial_complete || action != GLFW_PRESS) {
+    if (Game::get_instance()->tutorial_complete || action != GLFW_PRESS) {
         return;
     }
 
@@ -138,11 +138,11 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
 }
 
 void DemoSystem::on_click(const int button, const int action, int) {
-    if (tutorial_complete || action != GLFW_PRESS || button != GLFW_MOUSE_BUTTON_LEFT) {
+    if (Game::get_instance()->tutorial_complete || action != GLFW_PRESS || button != GLFW_MOUSE_BUTTON_LEFT) {
         return;
     }
 
-    if (!axe_crafted || goals[TutorialGoalId::ATTACK].completed || !g_player.is_holding_item(ItemType::WOODEN_AXE)) {
+    if (!Game::get_instance()->axe_crafted || Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed || !g_player.is_holding_item(ItemType::WOODEN_AXE)) {
         return;
     }
 
@@ -151,11 +151,11 @@ void DemoSystem::on_click(const int button, const int action, int) {
 }
 
 void DemoSystem::on_scroll(const double /*xoffset*/, const double yoffset) {
-    if (tutorial_complete || yoffset == 0.0 || goals[TutorialGoalId::SCROLL_HOTBAR].completed) {
+    if (Game::get_instance()->tutorial_complete || yoffset == 0.0 || Game::get_instance()->tutorial_goals[TutorialGoalId::SCROLL_HOTBAR].completed) {
         return;
     }
     complete_goal(TutorialGoalId::SCROLL_HOTBAR, TweenKeyframes::float_and_fade(600.f, vec2(0.f, 6.f)));
-    hotbar_scroll_hint_dismissed = true;
+    Game::get_instance()->hotbar_scroll_hint_dismissed = true;
 }
 
 void DemoSystem::on_window_resize(int, int) {
@@ -168,7 +168,7 @@ void DemoSystem::tutorial() {
     const vec2 s_pos{g_player.get_world_spawn().x + offset * 2, g_player.get_world_spawn().y + offset / 2};
 
     auto setup_world_hint = [&](TutorialGoalId id, vec2 pos) {
-        auto& goal = goals[id];
+        auto& goal = Game::get_instance()->tutorial_goals[id];
         const auto& def = KEY_HINTS.at(id);
         // WASD hints are in world space (GROUND_OBJECTS)
         registry.transforms.emplace(goal.hint_entity, pos, 0.f, scale);
@@ -255,7 +255,7 @@ std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const
 }
 
 void DemoSystem::try_spawn_axe_attack_hints() {
-    if (axe_attack_hints_spawned || goals[TutorialGoalId::ATTACK].completed) {
+    if (Game::get_instance()->axe_attack_hints_spawned || Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed) {
         return;
     }
 
@@ -276,8 +276,8 @@ void DemoSystem::try_spawn_axe_attack_hints() {
         axe_attack_entities.push_back(hint_entity);
     }
 
-    axe_attack_hints_spawned = true;
-    goals[TutorialGoalId::ATTACK].active = true;
+    Game::get_instance()->axe_attack_hints_spawned = true;
+    Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].active = true;
 }
 
 void DemoSystem::clear_axe_attack_hints(const bool with_tween) {
@@ -294,8 +294,8 @@ void DemoSystem::clear_axe_attack_hints(const bool with_tween) {
     }
 
     axe_attack_entities.clear();
-    axe_attack_hints_spawned = false;
-    goals[TutorialGoalId::ATTACK].active = false;
+    Game::get_instance()->axe_attack_hints_spawned = false;
+    Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].active = false;
 }
 
 void DemoSystem::update_hotbar_hints_position() const {
@@ -304,7 +304,7 @@ void DemoSystem::update_hotbar_hints_position() const {
     const float center_offset = (static_cast<float>(GlobalPlayer::NUM_HOTBAR_SLOTS) - 1.f) / 2.f;
 
     // Update Scroll Hint
-    const auto& scroll_goal = goals.at(TutorialGoalId::SCROLL_HOTBAR);
+    const auto& scroll_goal = Game::get_instance()->tutorial_goals.at(TutorialGoalId::SCROLL_HOTBAR);
     if (registry.transforms.has(scroll_goal.hint_entity)) {
         const float rightmost_slot_x = hotbar_center_x + center_offset * HOTBAR_SLOT_SPACING;
         auto& transform = registry.transforms.get(scroll_goal.hint_entity);
@@ -314,7 +314,7 @@ void DemoSystem::update_hotbar_hints_position() const {
     // Update 1, 2, 3 Key Hints
     const TutorialGoalId key_goals[] = {TutorialGoalId::HOTBAR_1, TutorialGoalId::HOTBAR_2, TutorialGoalId::HOTBAR_3};
     for (int i = 0; i < 3; ++i) {
-        const auto& goal = goals.at(key_goals[i]);
+        const auto& goal = Game::get_instance()->tutorial_goals.at(key_goals[i]);
         if (registry.transforms.has(goal.hint_entity)) {
             const float x = hotbar_center_x + (static_cast<float>(i) - center_offset) * HOTBAR_SLOT_SPACING;
             auto& transform = registry.transforms.get(goal.hint_entity);
@@ -324,25 +324,25 @@ void DemoSystem::update_hotbar_hints_position() const {
 }
 
 void DemoSystem::step(float /*dt*/) {
-    if (tutorial_complete) {
+    if (Game::get_instance()->tutorial_complete) {
         return;
     }
 
     // Check overall completion
     bool all_goals_met = true;
     for (int i = 0; i < static_cast<int>(TutorialGoalId::COUNT); ++i) {
-        if (!goals[static_cast<TutorialGoalId>(i)].completed) {
+        if (!Game::get_instance()->tutorial_goals[static_cast<TutorialGoalId>(i)].completed) {
             all_goals_met = false;
             break;
         }
     }
     if (all_goals_met) {
-        tutorial_complete = true;
+        Game::get_instance()->tutorial_complete = true;
         return;
     }
 
     auto try_activate_key_hint = [&](TutorialGoalId id, bool condition) {
-        auto& goal = goals[id];
+        auto& goal = Game::get_instance()->tutorial_goals[id];
         if (!goal.active && !goal.completed && condition) {
             const auto& def = KEY_HINTS.at(id);
             create_key_hint(goal.hint_entity, g_player.entity(), def.pos, def.channel, def.frame);
@@ -354,19 +354,19 @@ void DemoSystem::step(float /*dt*/) {
     try_activate_key_hint(TutorialGoalId::OPEN_CRAFTING, g_player.available_recipe.size() > 0);
     try_activate_key_hint(TutorialGoalId::OPEN_MAP, g_player.has_items(ItemType::MAP));
 
-    if (!axe_crafted && g_player.has_items(ItemType::WOODEN_AXE)) {
-        axe_crafted = true;
+    if (!Game::get_instance()->axe_crafted && g_player.has_items(ItemType::WOODEN_AXE)) {
+        Game::get_instance()->axe_crafted = true;
     }
 
-    if (axe_crafted) {
+    if (Game::get_instance()->axe_crafted) {
         // Try spawn trees attack hints
-        if (!goals[TutorialGoalId::ATTACK].completed) {
+        if (!Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed) {
             try_spawn_axe_attack_hints();
         }
         
         // Handle scroll hint
-        auto& scroll_goal = goals[TutorialGoalId::SCROLL_HOTBAR];
-        if (!scroll_goal.completed && !scroll_goal.active && (axe_attack_hints_spawned || !hotbar_scroll_hint_dismissed)) {
+        auto& scroll_goal = Game::get_instance()->tutorial_goals[TutorialGoalId::SCROLL_HOTBAR];
+        if (!scroll_goal.completed && !scroll_goal.active && (Game::get_instance()->axe_attack_hints_spawned || !Game::get_instance()->hotbar_scroll_hint_dismissed)) {
             scroll_goal.active = true;
             auto sprite = SpriteHandler::create_sprite("keys_ui/mouse_animated", LayerType::UI, Anchors::BOTTOM);
             SpriteHandler::set_channel_of_sprite(sprite, 3);
@@ -379,8 +379,8 @@ void DemoSystem::step(float /*dt*/) {
         // Handle 1, 2, 3 Key Hints
         const TutorialGoalId key_goals[] = {TutorialGoalId::HOTBAR_1, TutorialGoalId::HOTBAR_2, TutorialGoalId::HOTBAR_3};
         for (int i = 0; i < 3; ++i) {
-            auto& goal = goals[key_goals[i]];
-            if (!goal.completed && !goal.active && (axe_attack_hints_spawned || !hotbar_scroll_hint_dismissed)) {
+            auto& goal = Game::get_instance()->tutorial_goals[key_goals[i]];
+            if (!goal.completed && !goal.active && (Game::get_instance()->axe_attack_hints_spawned || !Game::get_instance()->hotbar_scroll_hint_dismissed)) {
                 goal.active = true;
                 auto sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::UI);
                 SpriteHandler::set_channel_of_sprite(sprite, 14, i);
@@ -395,7 +395,7 @@ void DemoSystem::step(float /*dt*/) {
     }
 
     // Bug fix/Cleanup: if attack hints are gone but goal not completed, reset
-    if (axe_attack_hints_spawned) {
+    if (Game::get_instance()->axe_attack_hints_spawned) {
         bool has_live_hint = false;
         for (const Entity& hint_entity : axe_attack_entities) {
             if (registry.transforms.has(hint_entity)) {
@@ -405,8 +405,8 @@ void DemoSystem::step(float /*dt*/) {
         }
         if (!has_live_hint) {
             axe_attack_entities.clear();
-            axe_attack_hints_spawned = false;
-            goals[TutorialGoalId::ATTACK].active = false;
+            Game::get_instance()->axe_attack_hints_spawned = false;
+            Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].active = false;
         }
     }
 }

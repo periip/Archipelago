@@ -1,7 +1,6 @@
 #pragma once
 
 #include <glm/mat4x4.hpp>
-#include <unordered_set>
 
 #include "core/ecs/components.hpp"
 #include "ecs/entity.hpp"
@@ -30,8 +29,12 @@ public:
     // this gets append when add_items() is successful
     std::vector<ItemType> equipable_slots;
 
+    // Active hotbar slot index (0-2).
+    int active_hotbar_slot = 0;
+
     /**
      * Getters for player components, these are not cached as they can change
+
      * location in memory.
      * @return The component attached to the player
      */

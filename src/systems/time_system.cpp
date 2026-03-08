@@ -11,16 +11,17 @@ void TimeSystem::initialize(int a_priority) {
 }
 
 void TimeSystem::step(float elapsed_ms) {
-    world.time_ms += elapsed_ms;
+    Game::get_instance()->world.time_ms += elapsed_ms;
 
     // new day
-    if (world.time_ms >= world.day_duration_ms) {
-        world.time_ms -= world.day_duration_ms;
-        world.day += 1;
+    if (Game::get_instance()->world.time_ms >= Game::get_instance()->world.day_duration_ms) {
+        Game::get_instance()->world.time_ms -= Game::get_instance()->world.day_duration_ms;
+        Game::get_instance()->world.day += 1;
         new_day();
     }
 
-    world.day_progress_ms = world.time_ms / world.day_duration_ms;
+    Game::get_instance()->world.day_progress_ms =
+        Game::get_instance()->world.time_ms / Game::get_instance()->world.day_duration_ms;
 
     update_tides(elapsed_ms);
 
@@ -39,12 +40,12 @@ void TimeSystem::new_day() {
 }
 
 void TimeSystem::update_tides(float /*elapsed_ms*/) {
-    const float tide_cycle_duration = world.day_duration_ms / 2.0f;
+    const float tide_cycle_duration = Game::get_instance()->world.day_duration_ms / 2.0f;
 
-    const float tide_time = std::fmod(world.time_ms, tide_cycle_duration);
+    const float tide_time = std::fmod(Game::get_instance()->world.time_ms, tide_cycle_duration);
     const float tide_progress = tide_time / tide_cycle_duration;
 
-    world.current_tide = tide_progress;
+    Game::get_instance()->world.current_tide = tide_progress;
 
     TideState new_tide_state;
     if (tide_progress < 0.25f) {
@@ -57,9 +58,9 @@ void TimeSystem::update_tides(float /*elapsed_ms*/) {
         new_tide_state = TideState::LOW;
     }
 
-    if (new_tide_state != world.tide) {
-        world.tide = new_tide_state;
-        switch (world.tide) {
+    if (new_tide_state != Game::get_instance()->world.tide) {
+        Game::get_instance()->world.tide = new_tide_state;
+        switch (Game::get_instance()->world.tide) {
             case TideState::INCREASING:
                 logger.info("Tide Rising");
                 break;
@@ -81,18 +82,18 @@ void TimeSystem::randomize_weather() {
 
     if (random_value < 50) {
         logger.info("Weather is Clear");
-        world.todays_weather = WeatherType::CLEAR;
+        Game::get_instance()->world.todays_weather = WeatherType::CLEAR;
     } else if (random_value < 80) {
         logger.info("Weather is Cloudy");
-        world.todays_weather = WeatherType::CLOUDY;
+        Game::get_instance()->world.todays_weather = WeatherType::CLOUDY;
     } else {
         logger.info("Weather is Rainy");
-        world.todays_weather = WeatherType::RAIN;
+        Game::get_instance()->world.todays_weather = WeatherType::RAIN;
     }
 }
 
 std::string TimeSystem::tide_to_string() const {
-    switch (world.tide) {
+    switch (Game::get_instance()->world.tide) {
         case TideState::LOW:
             return "Low";
         case TideState::INCREASING:
@@ -107,7 +108,7 @@ std::string TimeSystem::tide_to_string() const {
 }
 
 float TimeSystem::get_time_percentage() {
-    return world.time_ms / world.day_duration_ms;
+    return Game::get_instance()->world.time_ms / Game::get_instance()->world.day_duration_ms;
 }
 
 std::string TimeSystem::get_system_name() {

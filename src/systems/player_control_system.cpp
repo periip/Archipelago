@@ -108,11 +108,11 @@ void PlayerControlSystem::handle_movement() {
 void PlayerControlSystem::handle_attack() {
     // Only attack if the active slot holds a tool
     const auto& slots = g_player.equipable_slots;
-    if (active_slot >= static_cast<int>(slots.size())) {
+    if (g_player.active_hotbar_slot >= static_cast<int>(slots.size())) {
         return;
     }
 
-    const ItemType item = slots[active_slot];
+    const ItemType item = slots[g_player.active_hotbar_slot];
     const auto& tool = item_definitions[static_cast<size_t>(item)].tool_definition.get();
 
     if (attack_cooldown_ms <= 0.f) {
@@ -182,19 +182,19 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
     switch (key) {
         case GLFW_KEY_1:
             if (pressed) {
-                active_slot = 0;
+                g_player.active_hotbar_slot = 0;
             }
             logger.debug("Active slot changed to 0");
             break;
         case GLFW_KEY_2:
             if (pressed) {
-                active_slot = 1;
+                g_player.active_hotbar_slot = 1;
             }
             logger.debug("Active slot changed to 1");
             break;
         case GLFW_KEY_3:
             if (pressed) {
-                active_slot = 2;
+                g_player.active_hotbar_slot = 2;
             }
             logger.debug("Active slot changed to 2");
             break;
@@ -242,15 +242,16 @@ void PlayerControlSystem::on_scroll(const double /*xoffset*/, const double yoffs
         // yoffset > 0 means scroll up -> go to previous slot
         // yoffset < 0 means scroll down -> go to next slot
         if (yoffset > 0.0) {
-            active_slot = (active_slot - 1 + GlobalPlayer::NUM_HOTBAR_SLOTS) % GlobalPlayer::NUM_HOTBAR_SLOTS;
+            g_player.active_hotbar_slot =
+                (g_player.active_hotbar_slot - 1 + GlobalPlayer::NUM_HOTBAR_SLOTS) % GlobalPlayer::NUM_HOTBAR_SLOTS;
         } else if (yoffset < 0.0) {
-            active_slot = (active_slot + 1) % GlobalPlayer::NUM_HOTBAR_SLOTS;
+            g_player.active_hotbar_slot = (g_player.active_hotbar_slot + 1) % GlobalPlayer::NUM_HOTBAR_SLOTS;
         }
 
-        logger.debug("Active slot changed to %d", active_slot);
+        logger.debug("Active slot changed to %d", g_player.active_hotbar_slot);
     }
 }
 
 int PlayerControlSystem::get_active_slot() const {
-    return active_slot;
+    return g_player.active_hotbar_slot;
 }
