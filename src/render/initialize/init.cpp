@@ -7,7 +7,7 @@
 
 // Debugging
 void RenderSystem::gl_has_errors() {
-#ifdef ARCHI_DEBUG
+#if ARCHI_DEBUG
     GLenum error = glGetError();
 
     if (error == GL_NO_ERROR) {
