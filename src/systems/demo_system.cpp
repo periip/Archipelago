@@ -226,7 +226,7 @@ void DemoSystem::spawn() {
     // Spawn the map, in the house
     create_ground_item(MAP, map_position, "map", 1, MAP_SCALE);
 
-    MusicMemoryPuzzleSystem::get_instance()->create_puzzle(vec2(1360.f, 1500.f));
+    MusicMemoryPuzzleSystem::get_instance()->create_puzzle();
 }
 
 std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const {
