@@ -30,6 +30,7 @@ struct ContainerInterface {
     virtual nlohmann::json serialize(Entity e) = 0;
     virtual void deserialize(Entity e, const nlohmann::json& j) = 0;
     virtual const char* get_component_name() = 0;
+    virtual size_t component_size() = 0;
 };
 
 // A container that stores components of type 'Component' and associated
@@ -143,6 +144,10 @@ public:
     // Report the number of components of type 'Component'
     size_t size() override {
         return components.size();
+    }
+
+    size_t component_size() override {
+        return sizeof(Component);
     }
 
     nlohmann::json serialize(Entity e) override {
