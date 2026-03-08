@@ -84,8 +84,8 @@ struct Lifespan {
 
 // used for Entities that can die
 struct Health {
-    int hp;
-    int max_hp;
+    int hp = 0;
+    int max_hp = 0;
 
     Health() : hp(0), max_hp(0) {}
 
@@ -137,10 +137,10 @@ struct Item {
 };
 
 struct Transform {
-    vec2 position;
-    float rotation;
-    vec2 scale;
-    Entity parent;
+    vec2 position = {0, 0};
+    float rotation = 0.f;
+    vec2 scale = {0, 0};
+    Entity parent = Entity(0);
     std::vector<Entity> children;
 
     Transform(vec2 a_position = vec2(0.f), float a_rotation = 0.f, vec2 a_scale = vec2(1.f)) :
