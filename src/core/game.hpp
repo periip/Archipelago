@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/ecs/entity.hpp"
+#include "core/logger.hpp"
 #include "core/singleton.hpp"
 #include "core/world_time.hpp"
 
@@ -27,7 +28,14 @@ struct TutorialGoal {
 };
 
 class Game final : public Singleton<Game> {
+    Logger logger;
+    int key_listener_id = -1;
+
 public:
+    explicit Game();
+
+    bool loading = true;
+
     // Time state
     WorldTime world;
     float physical_time = 0.0f;
@@ -42,4 +50,6 @@ public:
 
     bool save(const std::string& path);
     bool load(const std::string& path);
+
+    void on_key(const int key, int, const int action, int);
 };
