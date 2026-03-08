@@ -173,7 +173,7 @@ void DemoSystem::tutorial() {
 }
 
 void DemoSystem::spawn() {
-    auto grass_tiles = Map::get_instance()->get_valid_tiles("Grass Ground");
+    auto grass_tiles = Map::get_instance()->get_valid_tiles("Grass");
     if (grass_tiles.empty()) {
         return;
     }
@@ -206,13 +206,13 @@ void DemoSystem::spawn() {
     }
 
     // Spawn 25 seashells
-    auto& sand_tiles = Map::get_instance()->get_all_tiles("Dirt Ground");
+    auto& sand_tiles = Map::get_instance()->get_all_tiles("Beach");
     for (int i = 0; i < 25; i++) {
         auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
         create_ground_item(SEASHELL, loc, "seashell", 1, SEASHELL_SCALE);
     }
     // Spawn the map, in the house
-    create_ground_item(MAP, vec2(888, 1277), "map", 1, MAP_SCALE);
+    create_ground_item(MAP, map_position, "map", 1, MAP_SCALE);
 
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(vec2(1360.f, 1500.f));
 }
@@ -426,4 +426,8 @@ void DemoSystem::step(float /*dt*/) {
 
 std::string DemoSystem::get_system_name() {
     return "DemoSystem";
+}
+
+void DemoSystem::set_map_position(float x, float y) {
+    map_position = {x, y};
 }

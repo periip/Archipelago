@@ -9,6 +9,8 @@
 #include "player.hpp"
 #include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
+#include "systems/demo_system.hpp"
+#include "systems/puzzle/music_memory_puzzle_system.hpp"
 #include "systems/render_system.hpp"
 
 void Map::initialize() {
@@ -19,7 +21,7 @@ void Map::initialize() {
     init_tile_storage();
     init_layer_data();
     load_object_layers();
-    add_tiles_to_objects();
+    // add_tiles_to_objects();
     RenderSystem::get_instance()->pre_render_map(map->width * map->tilewidth, map->height * map->tileheight);
 }
 
@@ -176,7 +178,7 @@ void Map::init_collidable_set() {
 }
 
 void Map::init_map() {
-    const std::string path = assets_path() + "map.json";
+    const std::string path = assets_path() + "new-map.json";
     map = cute_tiled_load_map_from_file(path.c_str(), nullptr);
 
     if (!map) {
@@ -249,8 +251,8 @@ vec2 Map::get_random_valid_position(vec2 hitbox_size) {
     std::unordered_set<vec2, Vec2Hash> valid_set;
 
     // Valid tiles are only grass ground and dirt ground, subject to change
-    std::vector<vec2> valid_grass = get_valid_tiles("Grass Ground");
-    std::vector<vec2> valid_dirt = get_valid_tiles("Dirt Ground");
+    std::vector<vec2> valid_grass = get_valid_tiles("Grass");
+    std::vector<vec2> valid_dirt = get_valid_tiles("Beach");
 
     // Insert into set to remove duplicates
     valid_set.insert(valid_grass.begin(), valid_grass.end());
@@ -311,6 +313,16 @@ void Map::load_object_layers() {
                 const float y = map_height_pixels - static_cast<float>(obj->y);
                 g_player.set_world_spawn(x, y);
                 logger.info("StartingPoint found at (%f, %f)", x, y);
+            } else if (name == "MusicPuzzle") {
+                const auto map_height_pixels = static_cast<float>(map->height * map->tileheight);
+                const auto x = static_cast<float>(obj->x);
+                const float y = map_height_pixels - static_cast<float>(obj->y);
+                MusicMemoryPuzzleSystem::get_instance()->set_position(x, y);
+            } else if (name == "Map") {
+                const auto map_height_pixels = static_cast<float>(map->height * map->tileheight);
+                const auto x = static_cast<float>(obj->x);
+                const float y = map_height_pixels - static_cast<float>(obj->y);
+                DemoSystem::get_instance()->set_map_position(x, y);
             }
             obj = obj->next;
         }
@@ -345,9 +357,7 @@ std::vector<vec2> Map::get_valid_tiles(const std::string& name) {
     // want the difference between valid_tiles and all other tiles below
     auto valid_tiles = get_sorted(name);
     subtract(valid_tiles, get_sorted("Structures"));
-    subtract(valid_tiles, get_sorted("House Ground"));
     subtract(valid_tiles, get_sorted("Plants"));
-    subtract(valid_tiles, get_sorted("Depth"));
     subtract(valid_tiles, get_sorted("Hills"));
 
     return valid_tiles;

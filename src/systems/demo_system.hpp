@@ -34,6 +34,8 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     const Entity hotbar_scroll_hint_entity;
     bool hotbar_scroll_hint_visible = false;
     bool hotbar_scroll_hint_dismissed = false;
+    vec2 map_position;
+
     /**
      * @brief Spawns any entities used in this demo.
      */
@@ -60,4 +62,5 @@ public:
     void on_scroll(double xoffset, double yoffset);
     void step(float dt) override;
     std::string get_system_name() override;
+    void set_map_position(float x, float y);
 };
