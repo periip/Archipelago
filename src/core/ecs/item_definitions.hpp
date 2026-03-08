@@ -52,6 +52,6 @@ struct ItemDefinition {
 };
 
 // Lookup table for items and their definitions
-extern std::array<ItemDefinition, MAX_ITEMS> item_definitions;
+extern std::array<ItemDefinition, static_cast<size_t>(ItemType::COUNT)> item_definitions;
 
 void load_item_definitions(const std::string& path);

@@ -14,13 +14,13 @@ using glm::vec2;
 using glm::vec3;
 using glm::vec4;
 
-enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING };
-enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK, HURT };
+enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING, COUNT };
+enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK, HURT, COUNT };
 
-enum CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, MAX_CREATURES };
-enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE };
+enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, COUNT };
+enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE, COUNT };
 
-enum ItemType {
+enum class ItemType {
     TWIG,
     PEBBLE,
     LOG,
@@ -43,16 +43,16 @@ enum ItemType {
     BONES,
     BLUE_MOON_WEED_FLOWER,
     MAP,
-    MAX_ITEMS
+    COUNT
 };
 
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
-    CreatureType type;
+    CreatureType type = CreatureType::BUNNY;
     vec2 target_position = {0, 0};
 
-    float speed;
-    float detection_radius;
+    float speed = 0.f;
+    float detection_radius = 0.f;
     float attack_range = 1.f;
     int attack_damage = 1;
     float wander_cooldown = 0.f;
@@ -72,14 +72,14 @@ struct Creature {
 
 // used for Entities that cause damage
 struct Deadly {
-    int damage;
+    int damage = 0;
     std::vector<ItemType> allowed_items;
     std::vector<CreatureType> allowed_creatures;
-    bool damage_player;
+    bool damage_player = false;
 };
 
 struct Lifespan {
-    float ms;
+    float ms = 0.f;
 };
 
 // used for Entities that can die
@@ -105,7 +105,7 @@ struct Hint {};
 
 // Entities with this component will be tracked by the proximity system
 struct Proximity {
-    float threshold_distance;
+    float threshold_distance = 0.f;
 };
 
 // Assigned by the proximity system when the enemy is within its threshold (defined by Proximity)
@@ -118,19 +118,21 @@ struct Collision {
     // Note, the first object is stored in the ECS container.entities
     Entity other;  // the second object involved in the collision
 
+    Collision() : other(0) {}
+
     Collision(Entity a_other) : other(a_other) {}
 };
 
 // inventory holds items and amounts
 // TODO: This approach doesn't support more than one stack of any given item
 struct Inventory {
-    size_t max_stacks;
-    size_t used_stacks;
+    size_t max_stacks = 0;
+    size_t used_stacks = 0;
     std::unordered_map<ItemType, int> items;
 };
 
 struct Item {
-    ItemType type;
+    ItemType type = ItemType::TWIG;
     int count = 1;
 };
 
@@ -173,7 +175,7 @@ struct Motion {
     Motion(vec2 a_velocity = vec2(0.f)) : velocity(a_velocity) {}
 };
 
-enum CollisionType { MOVEMENT, ATTACK };
+enum CollisionType { MOVEMENT, ATTACK, COUNT };
 
 struct AABB {
     vec2 top_left = {-HITBOX_WIDTH, HITBOX_HEIGHT};
@@ -390,5 +392,7 @@ struct MusicMemoryBlock {
 
     MusicMemoryBlock(int a_id = 0) : id(a_id) {}
 };
+
+struct Saveable {};
 
 using ModelMatrix = glm::mat3;

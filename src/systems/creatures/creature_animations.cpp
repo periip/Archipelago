@@ -13,7 +13,7 @@ void CreatureSystem::animation_system() {
         const auto& motion = registry.motions.get(e);
         if (motion.velocity.x != 0.f) {
             auto& transform = registry.transforms.get(e);
-            const float base_scale = creature_definitions[creature.type].scale;
+            const float base_scale = creature_definitions[static_cast<size_t>(creature.type)].scale;
             transform.scale.x = base_scale * (motion.velocity.x < 0.f ? 1.f : -1.f);
         }
 
@@ -22,7 +22,7 @@ void CreatureSystem::animation_system() {
             return;
         }
 
-        const CreatureDefinition& def = creature_definitions[creature.type];
+        const CreatureDefinition& def = creature_definitions[static_cast<size_t>(creature.type)];
         auto it = def.textures.find(creature.ani_state);
 
         // if missing texture, idle fallback

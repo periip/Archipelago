@@ -100,5 +100,6 @@ void BaseWindow::on_any_window_opened(void* sender) {
     if (sender != this && open) {
         open = false;
         logger.info("%s window auto-closed", window_title.c_str());
+        open_window_count--;
     }
 }

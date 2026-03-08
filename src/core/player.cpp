@@ -110,7 +110,7 @@ Inventory& GlobalPlayer::inventory() const {
 bool GlobalPlayer::can_craft(const ItemType type) const {
     const auto& inventory = g_player.inventory();
     const auto& inventory_items = inventory.items;
-    const auto& recipe = item_definitions[type].recipe;
+    const auto& recipe = item_definitions[static_cast<size_t>(type)].recipe;
 
     // This item isn't craftable
     if (recipe.empty()) {
@@ -150,7 +150,7 @@ bool GlobalPlayer::craft_item(const ItemType type) {
         return false;
     }
 
-    const ItemDefinition& item = item_definitions[type];
+    const ItemDefinition& item = item_definitions[static_cast<size_t>(type)];
 
     auto& inventory_items = g_player.inventory().items;
 
@@ -203,13 +203,13 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
         has_seen.emplace(type);
         // check if we need to update available recipe after finding this item
         bool visited = true;
-        for (int i = 0; i < MAX_ITEMS; i++) {
+        for (size_t i = 0; i < static_cast<size_t>(ItemType::COUNT); i++) {
             auto item = static_cast<ItemType>(i);
-            if (item_definitions[item].recipe.empty() || available_recipe.count(item)) {
+            if (item_definitions[i].recipe.empty() || available_recipe.count(item)) {
                 continue;
             }
 
-            for (auto& entry : item_definitions[item].recipe) {
+            for (auto& entry : item_definitions[i].recipe) {
                 // check if the all the item in that recipe has seen by the player
                 if (!has_seen.count(entry.first)) {
                     visited = false;
@@ -219,15 +219,15 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
             if (visited) {
                 available_recipe.emplace(item);
                 NotificationSystem::create_notification(
-                    "New crafting recipe available: " + std::string(item_definitions[item].clean_name),
-                    to_snake_case(std::string(item_definitions[item].clean_name)));
+                    "New crafting recipe available: " + std::string(item_definitions[i].clean_name),
+                    to_snake_case(std::string(item_definitions[i].clean_name)));
             }
         }
     }
 
     auto& inventory = g_player.inventory();
 
-    const ItemDefinition& item = item_definitions[type];
+    const ItemDefinition& item = item_definitions[static_cast<size_t>(type)];
     auto& inventory_items = inventory.items;
 
     if (inventory_items.find(type) != inventory_items.end()) {

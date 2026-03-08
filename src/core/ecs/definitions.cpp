@@ -1,16 +1,15 @@
-#include <fstream>
-#include <nlohmann/json.hpp>
-
+#include "core/config.hpp"
 #include "core/logger.hpp"
 #include "creature_definitions.hpp"
 #include "item_definitions.hpp"
+#include "serialization.hpp"
 #include "systems/creatures/behaviour_tree_ai.hpp"
 
 using json = nlohmann::json;
 
 // Global instances
-std::array<ItemDefinition, MAX_ITEMS> item_definitions;
-std::array<CreatureDefinition, MAX_CREATURES> creature_definitions;
+std::array<ItemDefinition, static_cast<size_t>(ItemType::COUNT)> item_definitions;
+std::array<CreatureDefinition, static_cast<size_t>(CreatureType::COUNT)> creature_definitions;
 
 // Copy constructors and assignment operators for deep copying unique_ptrs
 ItemDefinition::ItemDefinition(const ItemDefinition& other) :
@@ -75,209 +74,150 @@ CreatureDefinition& CreatureDefinition::operator=(const CreatureDefinition& othe
 }
 
 namespace {
-Logger logger;
-
-// Mappings
-// clang-format off
-std::unordered_map<std::string, ItemType> string_to_item = {
-    {"TWIG", TWIG},
-    {"PEBBLE", PEBBLE},
-    {"LOG", LOG},
-    {"APPLE", APPLE},
-    {"SEASHELL", SEASHELL},
-    {"WOODEN_AXE", WOODEN_AXE},
-    {"SHELL_SWORD", SHELL_SWORD},
-    {"BONE_SWORD", BONE_SWORD},
-    {"SLEEPING_BAG", SLEEPING_BAG},
-    {"RABBIT_FOOT", RABBIT_FOOT},
-    {"RABBIT_MEAT", RABBIT_MEAT},
-    {"WINGS", WINGS},
-    {"BEEF", BEEF},
-    {"LEATHER", LEATHER},
-    {"FEATHERS", FEATHERS},
-    {"POULTRY", POULTRY},
-    {"BOSTON_CREAM_DOUGHNUT", BOSTON_CREAM_DOUGHNUT},
-    {"PELT", PELT},
-    {"SLIME_BALL", SLIME_BALL},
-    {"BONES", BONES},
-    {"BLUE_MOON_WEED_FLOWER", BLUE_MOON_WEED_FLOWER},
-    {"MAP", MAP},
-    {"MAX_ITEMS", MAX_ITEMS}
-};
-
-std::unordered_map<std::string, CreatureType> string_to_creature = {
-    {"BUNNY", BUNNY},
-    {"COW", COW},
-    {"CHICKEN", CHICKEN},
-    {"GOOSE", GOOSE},
-    {"WOLF", WOLF},
-    {"SLIME", SLIME},
-    {"SKELETON", SKELETON},
-    {"MIMIC", MIMIC},
-    {"MAX_CREATURES", MAX_CREATURES}
-};
-
-std::unordered_map<std::string, AnimationState> string_to_anim_state = {
-    {"IDLE",   AnimationState::IDLE},
-    {"WALK",   AnimationState::WALK},
-    {"ATTACK", AnimationState::ATTACK},
-    {"HURT",   AnimationState::HURT},
-    {"EAT",    AnimationState::EAT},
-};
-
-std::unordered_map<std::string, CreatureBehavior> string_to_behavior = {
-    {"PASSIVE", CreatureBehavior::PASSIVE},
-    {"NEUTRAL", CreatureBehavior::NEUTRAL},
-    {"HOSTILE", CreatureBehavior::HOSTILE}
-};
-// clang-format on
-
-std::string behavior_to_path_part(const CreatureBehavior b) {
-    switch (b) {
-        case CreatureBehavior::PASSIVE:
-            return "passive";
-        case CreatureBehavior::NEUTRAL:
-            return "neutral";
-        case CreatureBehavior::HOSTILE:
-            return "hostile";
-    }
-    return "";
-}
+Logger logger = Logger("Definitions", LoggerCategory::Core);
 }  // namespace
 
-void load_item_definitions(const std::string& path) {
-    std::ifstream f(path);
-    if (!f.is_open()) {
-        logger.fatal("Failed to open item definitions file: %s", path.c_str());
-        return;
+void from_json(const nlohmann::json& j, ItemDefinition& def) {
+    def.clean_name = j.value("clean_name", "");
+    def.is_placeable = j.value("is_placeable", false);
+    def.is_equipable = j.value("is_equipable", false);
+    def.tooltip = j.value("tooltip", "");
+    def.max_stack = static_cast<int>(j.value("max_stack", MAX_STACK));
+
+    if (j.contains("tool_definition")) {
+        const auto& tj = j["tool_definition"];
+
+        std::vector<ItemType> allowed_items;
+        for (const auto& i : tj.value("allowed_items", std::vector<std::string>{})) {
+            allowed_items.push_back(nlohmann::json(i).get<ItemType>());
+        }
+
+        std::vector<CreatureType> allowed_creatures;
+        for (const auto& c : tj.value("allowed_creatures", std::vector<std::string>{})) {
+            if (c == "MAX_CREATURES") {
+                for (int i = 0; i < static_cast<int>(CreatureType::COUNT); ++i) {
+                    allowed_creatures.push_back(static_cast<CreatureType>(i));
+                }
+            } else {
+                allowed_creatures.push_back(nlohmann::json(c).get<CreatureType>());
+            }
+        }
+
+        def.tool_definition =
+            std::make_unique<ToolDefinition>(tj.value("damage", 0), tj.value("range", 0.f),
+                                             tj.value("cooldown_ms", 0.f), allowed_items, allowed_creatures);
+    } else {
+        def.tool_definition.reset();
     }
 
-    json data = json::parse(f);
+    if (j.contains("recipe")) {
+        def.recipe.clear();
+        for (const auto& r : j["recipe"]) {
+            def.recipe.emplace_back(r["item"].get<ItemType>(), r["quantity"].get<int>());
+        }
+    }
+}
+
+void from_json(const nlohmann::json& j, CreatureDefinition& def) {
+    def.name = j.value("name", "Unknown");
+    def.behavior = j.value("behavior", CreatureBehavior::PASSIVE);
+    def.health = j.value("health", 1);
+    def.damage = j.value("damage", 0);
+    def.speed = j.value("speed", 0);
+    def.detection_radius = j.value("detection_radius", 0.f);
+    def.attack_radius = j.value("attack_radius", 0.f);
+    def.scale = j.value("scale", 1.f);
+    def.anim_interval = j.value("anim_interval", 100.f);
+
+    if (j.contains("aabb")) {
+        const auto& aabb_j = j["aabb"];
+        const float half_height = aabb_j.value("half_height", 0.f);
+        const float half_width = aabb_j.value("half_width", 0.f);
+        def.aabb = AABB(half_height, half_height, half_width, half_width);
+    }
+
+    if (j.contains("drops")) {
+        def.drops.clear();
+        for (const auto& d : j["drops"]) {
+            def.drops.push_back(
+                {d["item"].get<ItemType>(), d.value("min", 1), d.value("max", 1), d.value("chance", 1.0f)});
+        }
+    }
+
+    const std::string ai_type = j.value("ai_type", "");
+    if (j.contains("ai_params")) {
+        const auto& params = j["ai_params"];
+        if (ai_type == "passive") {
+            def.ai_update = make_passive_tree(params.value("flee_radius", 0.f));
+        } else if (ai_type == "passive_2") {
+            def.ai_update = make_passive_2_tree(params.value("flee_radius", 0.f));
+        } else if (ai_type == "neutral") {
+            def.ai_update = make_neutral_tree(params.value("attack_radius", 0.f));
+        } else if (ai_type == "chase_attack") {
+            def.ai_update =
+                make_chase_attack_tree(params.value("detection_radius", 0.f), params.value("attack_radius", 0.f));
+        } else if (ai_type == "mimic") {
+            def.ai_update = make_mimic_tree(params.value("trigger_radius", 0.f), params.value("attack_radius", 0.f));
+        }
+    }
+
+    const std::string prefix = j.value("texture_prefix", "");
+
+    // Convert behavior enum to lowercase string for the folder path
+    std::string path_part = nlohmann::json(def.behavior).get<std::string>();
+    std::transform(path_part.begin(), path_part.end(), path_part.begin(),
+                   [](unsigned char c) { return std::tolower(c); });
+
+    const std::string base_path = "creatures/" + path_part + "/" + prefix + "/";
+
+    const int frame_count = j.value("frame_count", 4);
+
+    def.textures[AnimationState::IDLE] = {base_path + "idle", 0, frame_count};
+    def.textures[AnimationState::WALK] = {base_path + "idle", 0, frame_count};
+
+    if (ai_type == "passive_2" || def.name == "Chicken") {
+        if (def.name == "Chicken") {
+            def.textures[AnimationState::EAT] = {base_path + "eat", 0, frame_count};
+        }
+    }
+
+    if (def.behavior == CreatureBehavior::NEUTRAL || def.behavior == CreatureBehavior::HOSTILE) {
+        const std::string attack_anim = (ai_type == "mimic") ? "chew" : "attack";
+        def.textures[AnimationState::ATTACK] = {base_path + attack_anim, 0, frame_count};
+        def.textures[AnimationState::HURT] = {base_path + "hurt", 0, frame_count};
+    }
+}
+
+void load_item_definitions(const std::string& path) {
+    Config cfg(path);
+    json data = cfg.to_json();
+
     for (auto& [key, val] : data.items()) {
-        if (string_to_item.find(key) == string_to_item.end()) {
+        const ItemType type = json(key).get<ItemType>();
+
+        // Validation check
+        if (json(type).get<std::string>() != key) {
             logger.warn("Unknown item type in JSON: %s", key.c_str());
             continue;
         }
 
-        const ItemType type = string_to_item[key];
-        ItemDefinition& def = item_definitions[type];
-
-        def.clean_name = val["clean_name"].get<std::string>();
-        def.is_placeable = val["is_placeable"].get<bool>();
-        def.is_equipable = val["is_equipable"].get<bool>();
-        def.tooltip = val["tooltip"].get<std::string>();
-
-        if (val.contains("max_stack")) {
-            def.max_stack = val["max_stack"].get<int>();
-        } else {
-            def.max_stack = MAX_STACK;
-        }
-
-        if (val.contains("tool_definition")) {
-            auto& td = val["tool_definition"];
-            std::vector<ItemType> allowed_items;
-            for (auto& i : td["allowed_items"]) {
-                allowed_items.push_back(string_to_item[i.get<std::string>()]);
-            }
-            std::vector<CreatureType> allowed_creatures;
-            for (auto& c : td["allowed_creatures"]) {
-                allowed_creatures.push_back(string_to_creature[c.get<std::string>()]);
-            }
-
-            def.tool_definition =
-                std::make_unique<ToolDefinition>(td["damage"].get<int>(), td["range"].get<float>(),
-                                                 td["cooldown_ms"].get<float>(), allowed_items, allowed_creatures);
-        }
-
-        if (val.contains("recipe")) {
-            for (auto& r : val["recipe"]) {
-                def.recipe.emplace_back(string_to_item[r["item"].get<std::string>()], r["quantity"].get<int>());
-            }
-        }
+        from_json(val, item_definitions[static_cast<size_t>(type)]);
     }
 }
 
 void load_creature_definitions(const std::string& path) {
-    std::ifstream f(path);
-    if (!f.is_open()) {
-        logger.fatal("Failed to open creature definitions file: %s", path.c_str());
-        return;
-    }
+    Config cfg(path);
+    json data = cfg.to_json();
 
-    json data = json::parse(f);
     for (auto& [key, val] : data.items()) {
-        if (string_to_creature.find(key) == string_to_creature.end()) {
+        const CreatureType type = json(key).get<CreatureType>();
+
+        // Validation check
+        if (json(type).get<std::string>() != key) {
             logger.warn("Unknown creature type in JSON: %s", key.c_str());
             continue;
         }
 
-        const CreatureType type = string_to_creature[key];
-        CreatureDefinition& def = creature_definitions[type];
-
-        def.name = val["name"].get<std::string>();
-        def.behavior = string_to_behavior[val["behavior"].get<std::string>()];
-        def.health = val["health"].get<int>();
-        def.damage = val["damage"].get<int>();
-        def.speed = val["speed"].get<int>();
-        def.detection_radius = val["detection_radius"].get<float>();
-        def.attack_radius = val["attack_radius"].get<float>();
-        def.scale = val["scale"].get<float>();
-        def.anim_interval = val["anim_interval"].get<float>();
-
-        auto& aabb = val["aabb"];
-        const float half_width = aabb["half_width"].get<float>();
-        const float half_height = aabb["half_height"].get<float>();
-        def.aabb = AABB(half_height, half_height, half_width, half_width);
-
-        for (auto& d : val["drops"]) {
-            def.drops.push_back({string_to_item[d["item"].get<std::string>()], d["min"].get<int>(), d["max"].get<int>(),
-                                 d["chance"].get<float>()});
-        }
-
-        // AI
-        const std::string ai_type = val["ai_type"].get<std::string>();
-        auto& ai_params = val["ai_params"];
-        if (ai_type == "passive") {
-            def.ai_update = make_passive_tree(ai_params["flee_radius"].get<float>());
-        } else if (ai_type == "passive_2") {
-            def.ai_update = make_passive_2_tree(ai_params["flee_radius"].get<float>());
-        } else if (ai_type == "neutral") {
-            def.ai_update = make_neutral_tree(ai_params["attack_radius"].get<float>());
-        } else if (ai_type == "chase_attack") {
-            def.ai_update = make_chase_attack_tree(ai_params["detection_radius"].get<float>(),
-                                                   ai_params["attack_radius"].get<float>());
-        } else if (ai_type == "mimic") {
-            def.ai_update =
-                make_mimic_tree(ai_params["trigger_radius"].get<float>(), ai_params["attack_radius"].get<float>());
-        }
-
-        // Textures
-        std::string prefix = val["texture_prefix"].get<std::string>();
-        std::string path_part = behavior_to_path_part(def.behavior);
-
-        if (val.contains("texture_rows")) {
-            const std::string sheet_path = "creatures/" + path_part + "/" + prefix + "/" + prefix;
-            for (auto& [anim_key, row_val] : val["texture_rows"].items()) {
-                if (string_to_anim_state.find(anim_key) == string_to_anim_state.end()) {
-                    logger.warn("Unknown anim state in texture_rows: %s", anim_key.c_str());
-                    continue;
-                }
-                AnimationState state = string_to_anim_state[anim_key];
-                def.textures[state] =
-                    SpriteSheetInfo{sheet_path, row_val["row"].get<int>(), row_val["frames"].get<int>()};
-            }
-        } else {
-            const std::string base_path = "creatures/" + path_part + "/" + prefix + "/";
-            def.textures[AnimationState::IDLE] = SpriteSheetInfo{base_path + "idle", 0, 4};
-            def.textures[AnimationState::WALK] = SpriteSheetInfo{base_path + "walk", 0, 4};
-            if (def.name == "Chicken") {
-                def.textures[AnimationState::EAT] = SpriteSheetInfo{base_path + "eat", 0, 4};
-            }
-            if (def.behavior == CreatureBehavior::NEUTRAL || def.behavior == CreatureBehavior::HOSTILE) {
-                const std::string attack_name = (ai_type == "mimic") ? "chew" : "attack";
-                def.textures[AnimationState::ATTACK] = SpriteSheetInfo{base_path + attack_name, 0, 4};
-                def.textures[AnimationState::HURT] = SpriteSheetInfo{base_path + "hurt", 0, 4};
-            }
-        }
+        from_json(val, creature_definitions[static_cast<size_t>(type)]);
     }
 }

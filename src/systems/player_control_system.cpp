@@ -155,7 +155,7 @@ void PlayerControlSystem::handle_interact() {
             create_tween_entity(nearest_entity, true, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
 
             // Handle rest of the logic
-            const auto& item = item_definitions[type];
+            const auto& item = item_definitions[static_cast<size_t>(type)];
             logger.info("Player picked up item: %.*s", static_cast<int>(item.clean_name.size()),
                         item.clean_name.data());
             SoundEngine::get_instance()->play_sound_random_positional(
