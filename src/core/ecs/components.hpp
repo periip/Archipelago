@@ -4,7 +4,6 @@
 
 #include "core/common.hpp"
 #include "core/format.hpp"
-#include "core/randomizer.hpp"
 #include "entity.hpp"
 #include "render/layers.hpp"
 #include "render/texture.hpp"
@@ -17,7 +16,8 @@ using glm::vec4;
 
 enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING };
 enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK, HURT };
-enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, MAX_CREATURES };
+
+enum CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, MAX_CREATURES };
 enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE };
 
 enum ItemType {

@@ -1,9 +1,6 @@
 #define CUTE_TILED_IMPLEMENTATION
 #include "map.hpp"
 
-#include <algorithm>
-#include <unordered_map>
-
 #include "core/ecs/registry.hpp"
 #include "core/randomizer.hpp"
 #include "player.hpp"
@@ -21,6 +18,8 @@ void Map::initialize() {
     init_tile_storage();
     init_layer_data();
     load_object_layers();
+
+    // TODO(Perry): going to replace this with a better way of tile y-sorting in another PR
     // add_tiles_to_objects();
     RenderSystem::get_instance()->pre_render_map(map->width * map->tilewidth, map->height * map->tileheight);
 }
@@ -178,7 +177,7 @@ void Map::init_collidable_set() {
 }
 
 void Map::init_map() {
-    const std::string path = assets_path() + "new-map.json";
+    const std::string path = assets_path() + "map.json";
     map = cute_tiled_load_map_from_file(path.c_str(), nullptr);
 
     if (!map) {

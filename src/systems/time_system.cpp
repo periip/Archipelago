@@ -1,7 +1,5 @@
 #include "time_system.hpp"
 
-#include <cmath>
-
 #include "cleanup_system.hpp"
 #include "core/ecs/entity.hpp"
 #include "core/ecs/registry.hpp"

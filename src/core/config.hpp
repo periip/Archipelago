@@ -1,11 +1,7 @@
 #pragma once
 
-#include <cassert>
-#include <fstream>
 #include <nlohmann/json.hpp>
-#include <string>
 
-#include "format.hpp"
 #include "logger.hpp"
 
 using json = nlohmann::json;
@@ -63,19 +59,9 @@ class Config {
     }
 
 public:
-    Config() {}
+    Config() = default;
 
-    Config(const std::string& a_filename) : filename(a_filename) {
-        std::ifstream file(filename);
-        if (!file.is_open()) {
-            logger.fatal("Could not open config file: " + filename);
-            assert(false);
-        }
-
-        data = json::parse(file);
-
-        file.close();
-    }
+    explicit Config(std::string a_filename);
 
     template <class T, typename... Args>
     T get(const std::string& key, const Args&... args) {

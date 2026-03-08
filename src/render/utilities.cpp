@@ -75,4 +75,5 @@ Transform to_transform(const glm::mat4& model) {
     }
     logger.fatal("Cannot decompose the matrix into transform, quitting");
     assert(false);
+    return {};
 }

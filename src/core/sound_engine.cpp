@@ -1,11 +1,10 @@
 #include "sound_engine.hpp"
 
-#include <algorithm>
 #include <cctype>
-#include <cmath>
 
 #include "player.hpp"
 #include "randomizer.hpp"
+#include "utilities.hpp"
 
 bool SoundEngine::initialize() {
     if (initialized) {
