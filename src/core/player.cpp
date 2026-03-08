@@ -53,6 +53,8 @@ void GlobalPlayer::initialize() {
 
     registry.footsteps.emplace(_entity, "player/grass", 333.f, 0.3f);
 
+    registry.saveables.emplace(_entity);
+
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");
 }

@@ -215,6 +215,7 @@ void DemoSystem::spawn() {
         const auto tree = Entity();
         registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(BUSH_SCALE));
         registry.sprites.insert(tree, SpriteHandler::create_sprite("pixel_16_woods/bush", LayerType::OBJECTS));
+        registry.saveables.emplace(tree);
     }
 
     // Spawn 25 seashells
