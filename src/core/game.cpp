@@ -75,7 +75,7 @@ bool Game::save(const std::string& path) {
             }
 
             // Serialize any components this entity does have that are serializable
-            if (json j = ci->serialize(e)) {
+            if (const json j = ci->serialize(e)) {
                 entities_json[std::to_string(e.id())][ci->get_component_name()] = j;
             }
         }
