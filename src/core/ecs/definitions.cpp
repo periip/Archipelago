@@ -175,8 +175,10 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
     def.textures[AnimationState::IDLE] = {base_path + "idle", 0, frame_count};
     def.textures[AnimationState::WALK] = {base_path + "idle", 0, frame_count};
 
-    if (ai_type == "passive_2" || def.name == "Chicken") {
-        if (def.name == "Chicken") {
+    if (ai_type == "passive_2") {
+        if(def.name == "Cow"){
+            def.textures[AnimationState::EAT] = {base_path + "eat", 8, frame_count};
+        } else {
             def.textures[AnimationState::EAT] = {base_path + "eat", 0, frame_count};
         }
     }
