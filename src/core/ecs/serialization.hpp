@@ -12,6 +12,37 @@ inline Logger& get_serial_logger() {
 }
 
 // clang-format off
+NLOHMANN_JSON_SERIALIZE_ENUM(WeatherType, {
+     {WeatherType::CLEAR, "CLEAR"}, 
+     {WeatherType::CLOUDY, "CLOUDY"}, 
+     {WeatherType::RAIN, "RAIN"}, 
+     {WeatherType::COUNT, "COUNT"}
+});
+
+NLOHMANN_JSON_SERIALIZE_ENUM(TideState, {
+    {TideState::LOW, "LOW"},
+    {TideState::INCREASING, "INCREASING"},
+    {TideState::HIGH, "HIGH"},
+    {TideState::DECREASING, "DECREASING"},
+    {TideState::COUNT, "COUNT"}
+});
+
+NLOHMANN_JSON_SERIALIZE_ENUM(TutorialGoalId, {
+    {TutorialGoalId::MOVE_W, "MOVE_W"},
+    {TutorialGoalId::MOVE_A, "MOVE_A"},
+    {TutorialGoalId::MOVE_S, "MOVE_S"},
+    {TutorialGoalId::MOVE_D, "MOVE_D"},
+    {TutorialGoalId::OPEN_INVENTORY, "OPEN_INVENTORY"},
+    {TutorialGoalId::OPEN_CRAFTING, "OPEN_CRAFTING"},
+    {TutorialGoalId::OPEN_MAP, "OPEN_MAP"},
+    {TutorialGoalId::ATTACK, "ATTACK"},
+    {TutorialGoalId::SCROLL_HOTBAR, "SCROLL_HOTBAR"},
+    {TutorialGoalId::HOTBAR_1, "HOTBAR_1"},
+    {TutorialGoalId::HOTBAR_2, "HOTBAR_2"},
+    {TutorialGoalId::HOTBAR_3, "HOTBAR_3"},
+    {TutorialGoalId::COUNT, "COUNT"}
+});
+
 NLOHMANN_JSON_SERIALIZE_ENUM(CreatureState, {
     {CreatureState::IDLE, "IDLE"},
     {CreatureState::WANDERING, "WANDERING"},
@@ -78,6 +109,14 @@ NLOHMANN_JSON_SERIALIZE_ENUM(CollisionType, {
 // clang-format off
 
 // Struct serialization definitions
+
+// Tutorial Goal
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TutorialGoal, hint_entity, completed, active);
+
+// World State
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(WorldTime, day_duration_ms, time_ms, day, day_progress_ms, todays_weather, tide, current_tide);
+
+// Components
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Creature, type, target_position, speed, detection_radius, attack_range,
                                                 attack_damage, wander_cooldown, state, ani_state, last_ani_state,
                                                 is_aggro, is_triggered, last_position, stuck_timer, attack_cooldown);
