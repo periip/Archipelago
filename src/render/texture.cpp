@@ -60,8 +60,16 @@ void Texture::set_size(vec2 a_size) {
     size = a_size;
 }
 
+void Texture::set_path(const std::string& a_path) {
+    path = a_path;
+}
+
 GLuint Texture::get_id() const {
     return glid;
+}
+
+std::string Texture::get_path() const {
+    return path;
 }
 
 float Texture::get_width() const {

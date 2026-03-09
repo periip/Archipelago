@@ -5,6 +5,7 @@
 #include "components.hpp"
 #include "creature_definitions.hpp"
 #include "item_definitions.hpp"
+#include "systems/render_system.hpp"
 
 inline Logger& get_serial_logger() {
     static auto logger = Logger("Serialization", LoggerCategory::Core);
@@ -106,6 +107,15 @@ NLOHMANN_JSON_SERIALIZE_ENUM(CollisionType, {
     {CollisionType::MOVEMENT, "MOVEMENT"}, 
     {CollisionType::ATTACK, "ATTACK"}
 });
+
+NLOHMANN_JSON_SERIALIZE_ENUM(LayerType, {
+    {LayerType::BACKGROUND, "BACKGROUND"},
+    {LayerType::GROUND_OBJECTS, "GROUND_OBJECTS"},
+    {LayerType::OBJECTS, "OBJECTS"},
+    {LayerType::EFFECTS, "EFFECTS"},
+    {LayerType::OBJECTS_HUD, "OBJECTS_HUD"},
+    {LayerType::UI, "UI"}
+});
 // clang-format off
 
 // Struct serialization definitions
@@ -140,6 +150,17 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MusicMemoryController, is_activa
                                                 solve_stage, play_sound_timer, play_sound_idx, correct_sequence,
                                                 children);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MusicMemoryBlock, id);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Sprite, layer, channel, frame, anchor, texture);
+
+inline void to_json(nlohmann::json& j, const Texture& t) {
+    j = {{"path", t.get_path()}};
+}
+
+inline void from_json(const nlohmann::json& j, Texture& t) {
+    std::string path = j.value("path", "error");
+    t = RenderSystem::get_instance()->query_texture(path);
+}
+
 // TODO(peyton): How to save tweens w/ function pointers?
 // TODO(peyton): Load textures properly
 // TODO(peyton): Load anything that isn't saved to the file properly... kill me

@@ -71,7 +71,7 @@ void RenderSystem::gl_initialize() {
     aspect_ratio = static_cast<float>(width) / static_cast<float>(height);
     flat_projection_matrix = ortho(0.f, static_cast<float>(width), 0.f, static_cast<float>(height), -10000.f, 10000.f);
 
-    max_layers = static_cast<int>(LayerType::LAYER_TYPE_COUNT);
+    max_layers = static_cast<int>(LayerType::COUNT);
     const auto& depth_test_layer_names = config.get<std::vector<std::string>>("depthTestLayers");
     const auto& flat_view_layer_names = config.get<std::vector<std::string>>("flatViewLayers");
     const auto& daynight_layer_names = config.get<std::vector<std::string>>("daynightLayers");
