@@ -2,6 +2,7 @@
 
 #include <systems/demo_system.hpp>
 
+#include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/ecs/serialization.hpp"
@@ -72,7 +73,7 @@ bool Game::save(const std::string& path) {
             }
 
             // If struct is empty we will just seralize its existence
-            if (ci->component_size() == sizeof(Saveable)) {
+            if (ci->component_size() == sizeof(EmptyStruct)) {
                 entities_json[std::to_string(e.id())][ci->get_component_name()] = true;
                 continue;
             }

@@ -17,7 +17,7 @@ void CraftingWindow::initialize() {
     initialize_window("Crafting Menu", "This is the Crafting window!", GLFW_KEY_C);
 
     recipes.reserve(static_cast<size_t>(ItemType::COUNT));
-    for (int i = 0; i < static_cast<size_t>(ItemType::COUNT); ++i) {
+    for (size_t i = 0; i < static_cast<size_t>(ItemType::COUNT); ++i) {
         if (item_definitions[i].recipe.empty()) {
             continue;
         }

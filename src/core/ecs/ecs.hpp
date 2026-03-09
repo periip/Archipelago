@@ -160,7 +160,7 @@ public:
     }
 
     void deserialize(Entity e, const nlohmann::json& j) override {
-        if (sizeof(components) == sizeof(Saveable)) {
+        if (sizeof(components) == sizeof(EmptyStruct)) {
             emplace(e);
             return;
         }

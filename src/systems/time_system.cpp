@@ -73,6 +73,9 @@ void TimeSystem::update_tides(float /*elapsed_ms*/) {
             case TideState::LOW:
                 logger.info("Low Tide");
                 break;
+            default:
+                logger.error("Invalid Tide");
+                break;
         }
     }
 }
