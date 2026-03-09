@@ -22,11 +22,6 @@ class DemoSystem final : public GameSystem<DemoSystem> {
      */
     void spawn();
 
-    /**
-     * @brief Create the tutorial
-     */
-    void tutorial();
-
     void complete_goal(TutorialGoalId id, const std::vector<Keyframe>& frames);
     std::vector<Entity> find_nearest_trees(size_t max_trees) const;
     void try_spawn_axe_attack_hints();
@@ -41,5 +36,9 @@ public:
     void on_click(int button, int action, int);
     void on_scroll(double xoffset, double yoffset);
     void step(float dt) override;
+    /**
+     * @brief Create the tutorial
+     */
+    void tutorial();
     std::string get_system_name() override;
 };

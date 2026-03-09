@@ -16,16 +16,14 @@ inline Logger& get_serial_logger() {
 NLOHMANN_JSON_SERIALIZE_ENUM(WeatherType, {
      {WeatherType::CLEAR, "CLEAR"}, 
      {WeatherType::CLOUDY, "CLOUDY"}, 
-     {WeatherType::RAIN, "RAIN"}, 
-     {WeatherType::COUNT, "COUNT"}
+     {WeatherType::RAIN, "RAIN"}
 });
 
 NLOHMANN_JSON_SERIALIZE_ENUM(TideState, {
     {TideState::LOW, "LOW"},
     {TideState::INCREASING, "INCREASING"},
     {TideState::HIGH, "HIGH"},
-    {TideState::DECREASING, "DECREASING"},
-    {TideState::COUNT, "COUNT"}
+    {TideState::DECREASING, "DECREASING"}
 });
 
 NLOHMANN_JSON_SERIALIZE_ENUM(TutorialGoalId, {
@@ -40,8 +38,7 @@ NLOHMANN_JSON_SERIALIZE_ENUM(TutorialGoalId, {
     {TutorialGoalId::SCROLL_HOTBAR, "SCROLL_HOTBAR"},
     {TutorialGoalId::HOTBAR_1, "HOTBAR_1"},
     {TutorialGoalId::HOTBAR_2, "HOTBAR_2"},
-    {TutorialGoalId::HOTBAR_3, "HOTBAR_3"},
-    {TutorialGoalId::COUNT, "COUNT"}
+    {TutorialGoalId::HOTBAR_3, "HOTBAR_3"}
 });
 
 NLOHMANN_JSON_SERIALIZE_ENUM(CreatureState, {
@@ -121,7 +118,7 @@ NLOHMANN_JSON_SERIALIZE_ENUM(LayerType, {
 // Struct serialization definitions
 
 // Tutorial Goal
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TutorialGoal, hint_entity, completed, active);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TutorialGoal, completed);
 
 // World State
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(WorldTime, day_duration_ms, time_ms, day, day_progress_ms, todays_weather, tide, current_tide);
@@ -168,53 +165,9 @@ inline void from_json(const nlohmann::json& j, Texture& t) {
 // Global pointer to a map used during loading to translate old IDs to new ones
 inline std::unordered_map<unsigned int, Entity>* g_load_id_map = nullptr;
 
-inline void to_json(nlohmann::json& j, const Entity& e) {
-    j = e.id();
-}
-
-inline void from_json(const nlohmann::json& j, Entity& e) {
-    unsigned int old_id = 0;
-    if (j.is_number_unsigned()) {
-        old_id = j.get<unsigned int>();
-    } else if (j.is_number_integer()) {
-        const auto signed_id = j.get<long long>();
-        if (signed_id < 0) {
-            get_serial_logger().error("Unable to parse Entity %lld: ID must be a positive integer", signed_id);
-            assert(false);
-            e = Entity(0);  // fallback
-            return;
-        }
-
-        const auto clamped = std::min<unsigned long long>(static_cast<unsigned long long>(signed_id),
-                                                          std::numeric_limits<unsigned int>::max());
-        old_id = static_cast<unsigned int>(clamped);
-    } else {
-        get_serial_logger().error("Unable to parse Entity: JSON value is not an integer");
-        assert(false);
-        e = Entity(0);  // fallback
-        return;
-    }
-
-    if (old_id == 0) {
-        e = Entity(0);
-        return;
-    }
-
-    // If we are currently loading and have a mapping, use it
-    if (g_load_id_map) {
-        if (g_load_id_map->count(old_id)) {
-            e = (*g_load_id_map)[old_id];
-        } else {
-            get_serial_logger().error("Entity ID %u was not found in the load mapping. An entity reference was serialized but the entity itself was not saved (missing Saveable component?).", old_id);
-            assert(false);
-            e = Entity(0); // fallback
-        }
-    } else {
-        // Not in a loading context with ID mapping
-        assert(false);
-        e = Entity(old_id); // fallback
-    }
-}
+void to_json(nlohmann::json& j, const Entity& e);
+void to_json(nlohmann::json& j, const std::vector<Entity>& ev);
+void from_json(const nlohmann::json& j, Entity& e);
 
 void from_json(const nlohmann::json& j, ItemDefinition& def);
 void from_json(const nlohmann::json& j, CreatureDefinition& def);

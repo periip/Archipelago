@@ -59,7 +59,6 @@ void create_key_hint(const Entity& entity, const Entity& parent, const vec2& pos
     SpriteHandler::set_channel_of_sprite(sprite, channel, frame);
     registry.sprites.insert(entity, sprite);
     registry.tweens.emplace(entity, false, TweenKeyframes::slow_pulse(900.f, 1.12f, 0.8f), true);
-    registry.saveables.emplace(entity);
 }
 
 void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& pos, int channel, bool animate,
@@ -77,7 +76,6 @@ void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& p
     auto sprite = SpriteHandler::create_sprite("keys_ui/mouse_animated", layer);
     SpriteHandler::set_channel_of_sprite(sprite, channel);
     registry.sprites.insert(entity, sprite);
-    registry.saveables.emplace(entity);
 
     if (animate) {
         registry.animates.emplace(entity, 400.f, true);

@@ -169,6 +169,10 @@ void DemoSystem::tutorial() {
 
     auto setup_world_hint = [&](TutorialGoalId id, vec2 pos) {
         auto& goal = Game::get_instance()->tutorial_goals[id];
+        // Check for completion here so this function can be called when loading a save.
+        if (goal.completed) {
+            return;
+        }
         const auto& def = KEY_HINTS.at(id);
         // WASD hints are in world space (GROUND_OBJECTS)
         registry.transforms.emplace(goal.hint_entity, pos, 0.f, scale);

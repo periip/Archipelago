@@ -1,5 +1,7 @@
 #include "game.hpp"
 
+#include <systems/demo_system.hpp>
+
 #include "core/config.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/ecs/serialization.hpp"
@@ -156,12 +158,28 @@ bool Game::load(const std::string& path) {
         time_scale = game_data.value("time_scale", 1.f);
 
         if (game_data.contains("tutorial")) {
+            // Delete any existing tutorial hint entities to prevent duplicates or orphaned hints
+            for (int i = 0; i < static_cast<int>(TutorialGoalId::COUNT); ++i) {
+                registry.remove_all_components_of(
+                    Game::get_instance()->tutorial_goals[static_cast<TutorialGoalId>(i)].hint_entity);
+            }
+
             const json& tutorial_data = game_data["tutorial"];
             tutorial_complete = tutorial_data.value("tutorial_complete", false);
             tutorial_goals = tutorial_data.value("tutorial_goals", std::map<TutorialGoalId, TutorialGoal>());
             axe_crafted = tutorial_data.value("axe_crafted", false);
             axe_attack_hints_spawned = tutorial_data.value("axe_attack_hints_spawned", false);
             hotbar_scroll_hint_dismissed = tutorial_data.value("hotbar_scroll_hint_dismissed", false);
+
+            // Respawn missing tutorial items
+            for (int i = 0; i < static_cast<int>(TutorialGoalId::COUNT); ++i) {
+                auto& goal = tutorial_goals[static_cast<TutorialGoalId>(i)];
+                goal.hint_entity = Entity();
+                // We set all goals to not active and the tutorial system will retrigger them if they're not complete
+                goal.active = false;
+            }
+            // Try to spawn WASD tutorial items
+            DemoSystem::get_instance()->tutorial();
         }
     }
 
