@@ -102,7 +102,7 @@ bool Game::load(const std::string& path) {
     }
 
     // Clear existing saveable entities
-    std::vector<Entity> to_remove = registry.saveables.entities;
+    const std::vector<Entity> to_remove = registry.saveables.entities;
     for (const Entity& e : to_remove) {
         registry.remove_all_components_of(e);
     }
@@ -119,16 +119,16 @@ bool Game::load(const std::string& path) {
 
         // First pass: Create entities and populate the mapping
         for (auto& [id_str, components] : entities_json.items()) {
-            unsigned int old_id = std::stoul(id_str);
-            Entity new_entity;  // Generates a new unique ID
+            const unsigned int old_id = std::stoul(id_str);
+            const Entity new_entity;  // Generates a new unique ID
             id_map[old_id] = new_entity;
         }
 
         // Second pass: Deserialize components
         auto all_containers = registry.get_all_components();
         for (auto& [id_str, components] : entities_json.items()) {
-            unsigned int old_id = std::stoul(id_str);
-            Entity new_entity = id_map[old_id];
+            const unsigned int old_id = std::stoul(id_str);
+            const Entity new_entity = id_map[old_id];
 
             for (auto& [comp_name, comp_json] : components.items()) {
                 // Find the container for this component
