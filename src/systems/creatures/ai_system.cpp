@@ -16,7 +16,7 @@ void CreatureSystem::ai_system(const float elapsed_ms) {
         const Transform& transform = registry.transforms.get(e);
         Motion& motion = registry.motions.get(e);
 
-        const CreatureDefinition& def = creature_definitions[creature.type];
+        const CreatureDefinition& def = creature_definitions[static_cast<size_t>(creature.type)];
 
         if (def.ai_update == nullptr) {
             return;

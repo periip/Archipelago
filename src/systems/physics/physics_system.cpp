@@ -1,7 +1,5 @@
 #include "physics_system.hpp"
 
-#include <sstream>
-
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/ecs/registry.hpp"

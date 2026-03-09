@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cassert>
 #include <iterator>
+#include <nlohmann/json.hpp>
 #include <optional>
 #include <unordered_map>
 #include <utility>
@@ -12,12 +13,23 @@
 #include "core/logger.hpp"
 #include "entity.hpp"
 
+// SFINAE Helper to check if a type is serializable to json
+template <typename T, typename = void>
+struct is_serializable : std::false_type {};
+
+template <typename T>
+struct is_serializable<T, std::void_t<decltype(nlohmann::json(std::declval<T>()))>> : std::true_type {};
+
 // Common interface to refer to all containers in the ECS registry
 struct ContainerInterface {
+    virtual ~ContainerInterface() = default;
     virtual void clear() = 0;
     virtual size_t size() = 0;
     virtual void remove(Entity e) = 0;
     virtual bool has(Entity entity) = 0;
+    virtual nlohmann::json serialize(Entity e) = 0;
+    virtual void deserialize(Entity e, const nlohmann::json& j) = 0;
+    virtual const char* get_component_name() = 0;
 };
 
 // A container that stores components of type 'Component' and associated
@@ -30,6 +42,7 @@ private:
         map_entity_componentID;  // the entity is cast to uint to be hashable.
     bool registered = false;
     Logger logger;
+    const char* m_name;
 
 public:
     // Container of all components of type 'Component'
@@ -39,7 +52,7 @@ public:
     std::vector<Entity> entities;
 
     // Constructor that registers the type
-    ComponentContainer() {
+    explicit ComponentContainer(const char* name) : m_name(name) {
         logger = Logger("ComponentContainer", LoggerCategory::Core);
     }
 
@@ -58,7 +71,7 @@ public:
         // type
         assert(!(check_for_duplicates && has(e)) && "Entity already contained in ECS registry");
 
-        map_entity_componentID[e] = (unsigned int)components.size();
+        map_entity_componentID[e] = static_cast<unsigned int>(components.size());
         components.push_back(std::move(c));  // the move enforces move instead of copy constructor
         entities.push_back(e);
         return components.back();
@@ -95,12 +108,12 @@ public:
     }
 
     // Check if entity has a component of type 'Component'
-    bool has(Entity entity) {
+    bool has(Entity entity) override {
         return map_entity_componentID.count(entity) > 0;
     }
 
     // Remove an component and pack the container to re-use the empty space
-    void remove(Entity e) {
+    void remove(Entity e) override {
         if (has(e)) {
             // Get the current position
             int cID = map_entity_componentID[e];
@@ -121,15 +134,40 @@ public:
     };
 
     // Remove all components of type 'Component'
-    void clear() {
+    void clear() override {
         map_entity_componentID.clear();
         components.clear();
         entities.clear();
     }
 
     // Report the number of components of type 'Component'
-    size_t size() {
+    size_t size() override {
         return components.size();
+    }
+
+    nlohmann::json serialize(Entity e) override {
+        if constexpr (is_serializable<Component>::value) {
+            if (has(e)) {
+                return get(e);
+            }
+        }
+        return nullptr;
+    }
+
+    void deserialize(Entity e, const nlohmann::json& j) override {
+        if constexpr (is_serializable<Component>::value) {
+            if (!j.is_null()) {
+                try {
+                    insert(e, j.template get<Component>());
+                } catch (const std::exception& exc) {
+                    logger.error("Failed to deserialize component %s for entity %u: %s", m_name, e.id(), exc.what());
+                }
+            }
+        }
+    }
+
+    const char* get_component_name() override {
+        return m_name;
     }
 
     // Iterate over entity-component pairs in lockstep.
@@ -170,3 +208,5 @@ public:
         }
     }
 };
+
+#include "serialization.hpp"
