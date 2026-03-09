@@ -121,7 +121,7 @@ NLOHMANN_JSON_SERIALIZE_ENUM(LayerType, {
 // Struct serialization definitions
 
 // Tutorial Goal
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TutorialGoal, completed, active);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TutorialGoal, hint_entity, completed, active);
 
 // World State
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(WorldTime, day_duration_ms, time_ms, day, day_progress_ms, todays_weather, tide, current_tide);

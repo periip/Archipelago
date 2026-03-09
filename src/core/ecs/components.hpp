@@ -303,6 +303,8 @@ struct Notification {
     float display_duration;  // duration of notification staying opaque
     float fade_duration;     // duration of notification fading
 
+    Notification() = default;
+
     // TODO(Jeanette): after Blake has linked the sprites with the tool items, need to change the following assume
     Notification(const std::string& a_text) :
         text(a_text),

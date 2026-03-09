@@ -71,7 +71,7 @@ bool Game::save(const std::string& path) {
 
             // If struct is empty we will just seralize its existence
             if (ci->component_size() == sizeof(Saveable)) {
-                entities_json[std::to_string(e.id())][ci->get_component_name()] = {};
+                entities_json[std::to_string(e.id())][ci->get_component_name()] = true;
                 continue;
             }
 
@@ -105,23 +105,6 @@ bool Game::load(const std::string& path) {
     std::vector<Entity> to_remove = registry.saveables.entities;
     for (const Entity& e : to_remove) {
         registry.remove_all_components_of(e);
-    }
-
-    // Game state
-    if (data.contains("game")) {
-        const json& game_data = data["game"];
-        world = game_data.value("world", WorldTime());
-        physical_time = game_data.value("physical_time", 0.f);
-        time_scale = game_data.value("time_scale", 1.f);
-
-        if (game_data.contains("tutorial")) {
-            const json& tutorial_data = game_data["tutorial"];
-            tutorial_complete = tutorial_data.value("tutorial_complete", false);
-            tutorial_goals = tutorial_data.value("tutorial_goals", std::map<TutorialGoalId, TutorialGoal>());
-            axe_crafted = tutorial_data.value("axe_crafted", false);
-            axe_attack_hints_spawned = tutorial_data.value("axe_attack_hints_spawned", false);
-            hotbar_scroll_hint_dismissed = tutorial_data.value("hotbar_scroll_hint_dismissed", false);
-        }
     }
 
     // Entities
@@ -162,6 +145,23 @@ bool Game::load(const std::string& path) {
                     logger.warn("Unknown component '%s' for entity %u during load", comp_name.c_str(), old_id);
                 }
             }
+        }
+    }
+
+    // Game state
+    if (data.contains("game")) {
+        const json& game_data = data["game"];
+        world = game_data.value("world", WorldTime());
+        physical_time = game_data.value("physical_time", 0.f);
+        time_scale = game_data.value("time_scale", 1.f);
+
+        if (game_data.contains("tutorial")) {
+            const json& tutorial_data = game_data["tutorial"];
+            tutorial_complete = tutorial_data.value("tutorial_complete", false);
+            tutorial_goals = tutorial_data.value("tutorial_goals", std::map<TutorialGoalId, TutorialGoal>());
+            axe_crafted = tutorial_data.value("axe_crafted", false);
+            axe_attack_hints_spawned = tutorial_data.value("axe_attack_hints_spawned", false);
+            hotbar_scroll_hint_dismissed = tutorial_data.value("hotbar_scroll_hint_dismissed", false);
         }
     }
 
