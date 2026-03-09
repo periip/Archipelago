@@ -53,6 +53,7 @@ bool Game::save(const std::string& path) {
 
     // Serialize the player state
     json player_data;
+    player_data["entity"] = g_player._entity;
     player_data["has_seen"] = g_player.has_seen;
     player_data["available_recipe"] = g_player.available_recipe;
     player_data["equipable_slots"] = g_player.equipable_slots;
@@ -100,8 +101,6 @@ bool Game::load(const std::string& path) {
         return false;
     }
 
-    loading = true;
-
     // Clear existing saveable entities
     std::vector<Entity> to_remove = registry.saveables.entities;
     for (const Entity& e : to_remove) {
@@ -125,21 +124,15 @@ bool Game::load(const std::string& path) {
         }
     }
 
-    // Player state
-    if (data.contains("player")) {
-        const json& player_data = data["player"];
-        g_player.has_seen = player_data.value("has_seen", std::unordered_set<ItemType>());
-        g_player.available_recipe = player_data.value("available_recipe", std::unordered_set<ItemType>());
-        g_player.equipable_slots = player_data.value("equipable_slots", std::vector<ItemType>());
-    }
-
     // Entities
     // Each saved entity is assigned a new entity which must be mapped from the old entity for components with entity
     // references to be deserialized properly. This requires two passes: one to create entities and populate the
     // mapping, and another to deserialize components using the mapping.
+    std::unordered_map<unsigned int, Entity> id_map;
+    g_load_id_map = &id_map;
+
     if (data.contains("entities")) {
         const json& entities_json = data["entities"];
-        std::unordered_map<unsigned int, Entity> id_map;
 
         // First pass: Create entities and populate the mapping
         for (auto& [id_str, components] : entities_json.items()) {
@@ -147,9 +140,6 @@ bool Game::load(const std::string& path) {
             Entity new_entity;  // Generates a new unique ID
             id_map[old_id] = new_entity;
         }
-
-        // Set the global mapping pointer for the second pass
-        g_load_id_map = &id_map;
 
         // Second pass: Deserialize components
         auto all_containers = registry.get_all_components();
@@ -173,10 +163,19 @@ bool Game::load(const std::string& path) {
                 }
             }
         }
-
-        // Reset the global mapping pointer
-        g_load_id_map = nullptr;
     }
+
+    // Player state
+    if (data.contains("player")) {
+        const json& player_data = data["player"];
+        g_player.has_seen = player_data.value("has_seen", std::unordered_set<ItemType>());
+        g_player.available_recipe = player_data.value("available_recipe", std::unordered_set<ItemType>());
+        g_player.equipable_slots = player_data.value("equipable_slots", std::vector<ItemType>());
+        g_player._entity = player_data["entity"];
+    }
+
+    // Reset the global mapping pointer
+    g_load_id_map = nullptr;
 
     logger.info("Game loaded from %s", path);
 

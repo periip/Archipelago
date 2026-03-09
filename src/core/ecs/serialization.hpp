@@ -111,7 +111,7 @@ NLOHMANN_JSON_SERIALIZE_ENUM(CollisionType, {
 // Struct serialization definitions
 
 // Tutorial Goal
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TutorialGoal, hint_entity, completed, active);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TutorialGoal, completed, active);
 
 // World State
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(WorldTime, day_duration_ms, time_ms, day, day_progress_ms, todays_weather, tide, current_tide);
@@ -157,7 +157,7 @@ inline void from_json(const nlohmann::json& j, Entity& e) {
         old_id = j.get<unsigned int>();
     } else if (j.is_number_integer()) {
         const auto signed_id = j.get<long long>();
-        if (signed_id <= 0) {
+        if (signed_id < 0) {
             get_serial_logger().error("Unable to parse Entity %lld: ID must be a positive integer", signed_id);
             assert(false);
             e = Entity(0);  // fallback
@@ -174,13 +174,24 @@ inline void from_json(const nlohmann::json& j, Entity& e) {
         return;
     }
 
+    if (old_id == 0) {
+        e = Entity(0);
+        return;
+    }
+
     // If we are currently loading and have a mapping, use it
-    if (g_load_id_map && g_load_id_map->count(old_id)) {
-        e = (*g_load_id_map)[old_id];
+    if (g_load_id_map) {
+        if (g_load_id_map->count(old_id)) {
+            e = (*g_load_id_map)[old_id];
+        } else {
+            get_serial_logger().error("Entity ID %u was not found in the load mapping. An entity reference was serialized but the entity itself was not saved (missing Saveable component?).", old_id);
+            assert(false);
+            e = Entity(0); // fallback
+        }
     } else {
-        // We probably don't want this to ever happen
+        // Not in a loading context with ID mapping
         assert(false);
-        e = Entity(old_id);
+        e = Entity(old_id); // fallback
     }
 }
 

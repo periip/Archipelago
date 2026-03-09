@@ -11,7 +11,6 @@ using glm::mat4;
 
 class GlobalPlayer {
     Logger logger;
-    Entity _entity;
     // Vertical world span for the orthographic camera.
     // Horizontal span is derived from this and the current aspect ratio (Hor+).
     float _vfov;
@@ -22,6 +21,7 @@ public:
 
     void initialize();
 
+    Entity _entity;
     // a set that stores the player's has seen items (unique item)
     std::unordered_set<ItemType> has_seen;
     // a set that stores the player's available recipes (unique recipe)
