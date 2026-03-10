@@ -44,6 +44,15 @@ void RenderSystem::gl_has_errors() {
 #endif
 }
 
+
+const char* RenderSystem::get_ft_error(FT_Error error) {
+    const char* err_str = FT_Error_String(error);
+    if (err_str) {
+        return err_str;
+    }
+    return "error code: " + error;
+}
+
 // Template code from A1
 void RenderSystem::gl_initialize() {
     logger.info("Initializing OpenGL window...");

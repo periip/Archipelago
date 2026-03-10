@@ -8,8 +8,6 @@
 #include "render/ui/user_interface.hpp"
 #include "systems/game_system.hpp"
 
-class FontRenderer;
-
 /**
  * @brief Rendering system to handle all draw requests.
  */
@@ -46,9 +44,10 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // Vertex Array Object
     GLuint vao;
 
-    // Shaders: String-keyed maps for easy lookup
+    // Shaders, textures, fonts: String-keyed maps for easy lookup
     std::unordered_map<std::string, GLuint> shaders;
     std::unordered_map<std::string, Texture> textures;
+    std::unordered_map<std::string, std::vector<Character>> fonts;
 
     // Sprite VBO and IBO
     std::vector<SpriteVertex> sprite_vbo;  // Vertex data
@@ -65,6 +64,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // User Interface
     UserInterface ui;
 
+    // Flat matrix for UI
     const mat4 flat_view_matrix = mat4(1.f);
     mat4 flat_projection_matrix;
 

@@ -31,7 +31,7 @@ void FontRenderer::initialize() {
     FT_Face face;
     error = FT_New_Face(ft, font_name.c_str(), 0, &face);
     if (error) {
-        logger.fatal("Could not init FreeType Library: &s", get_ft_error(error));
+        logger.fatal("Could not init FreeType Library: %s", get_ft_error(error));
         return;
     } else {
         // set size to load glyphs as

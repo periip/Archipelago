@@ -256,6 +256,13 @@ struct Keyframe {
     }
 };
 
+struct Text {
+    LayerType layer;
+    vec4 color;
+    std::string font_name;
+    std::string text;
+};
+
 // Tween component which all stores keyframes
 // The first keyframe defines the initial state
 struct Tween {

@@ -257,6 +257,31 @@ void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_
     gl_has_errors();
 }
 
+void RenderSystem::render_text(const Text& text, const mat4& model_matrix, const mat4& view_matrix,
+                                 const mat4& projection_matrix, const vec4& color) {
+    auto program = shaders.at("text");
+    glUseProgram(program);
+
+    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 0);
+    bind_vertices(program, "inTexCoord", 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 2 * sizeof(float));
+
+    bind_uniform(program, "projection", projection_matrix);
+    bind_uniform(program, "textColor", color);
+    vec2 cum_offset(0, 0);
+    for (const auto c : text.content) {
+        const auto ch = font[text.font_name][c];
+        cum_offset += vec2(static_cast<float>(ch.bearing.x), -static_cast<float>(ch.size.y - ch.bearing.y));
+
+        const float w = static_cast<float>(ch.size.x);
+        const float h = static_cast<float>(ch.size.y);
+        bind_uniform(program, "offset", cum_offset);
+        bind_uniform(program, "size", ch.size);
+        bind_texture(program, "text", ch.texture_id, 0); 
+
+        glDrawArrays(
+    }
+}
+
 // Render all layers
 void RenderSystem::render() {
     auto game_view_matrix = g_player.get_view_matrix();                          // Camera transform
@@ -342,6 +367,34 @@ void RenderSystem::render() {
 
             if (!is_distance_check_layer || distance_check(model_matrix)) {
                 render_sprite(sprite, model_matrix, view_matrix, projection_matrix, color);
+            }
+        });
+
+        registry.texts.for_each([&](const Entity& entity, const Text& text) {
+            // Check if it is our current layer target
+            if (static_cast<int>(sprite.layer) != layer_idx) {
+                return;
+            }
+
+            if (!registry.transforms.has(entity)) {
+                logger.error("Entity %d does not have transform data, cannot be rendered", entity.id());
+                return;
+            }
+
+            auto transform = registry.transforms.get(entity);
+            vec4 color(1.f);
+            if (registry.tweens.has(entity)) {
+                auto& tween = registry.tweens.get(entity);
+                transform.position += tween.curr_state.transform.position;
+                transform.scale *= tween.curr_state.transform.scale;
+                transform.rotation += tween.curr_state.transform.rotation;
+                color = tween.curr_state.color;
+            }
+
+            auto model_matrix = to_model_matrix(transform);
+
+            if (!is_distance_check_layer || distance_check(model_matrix)) {
+                render_text(text, model_matrix, view_matrix, projection_matrix, color);
             }
         });
     }
