@@ -260,7 +260,11 @@ struct Text {
     LayerType layer;
     vec4 color;
     std::string font_name;
-    std::string text;
+    std::string data;
+
+    operator std::string() const {
+        return data;
+    }
 };
 
 // Tween component which all stores keyframes

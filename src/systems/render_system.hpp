@@ -5,6 +5,7 @@
 #include "core/config.hpp"
 #include "core/utilities.hpp"
 #include "render/common.hpp"
+#include "render/font.hpp"
 #include "render/ui/user_interface.hpp"
 #include "systems/game_system.hpp"
 
@@ -44,6 +45,10 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // Vertex Array Object
     GLuint vao;
 
+    // Text VAO and VBO for rendering text
+    GLuint text_vao;
+    GLuint text_vbo_id;
+
     // Shaders, textures, fonts: String-keyed maps for easy lookup
     std::unordered_map<std::string, GLuint> shaders;
     std::unordered_map<std::string, Texture> textures;
@@ -70,9 +75,6 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     // Scenes
     std::unordered_map<std::string, Config> scenes;
-
-    // Font Renderer
-    std::unique_ptr<FontRenderer> font_renderer;
 
     // Key event listener
     int key_listener_id;
@@ -164,7 +166,18 @@ class RenderSystem : public GameSystem<RenderSystem> {
     void gl_destroy_layer_buffers();
     void apply_pending_resize();
     bool distance_check(const mat4& model_matrix);
-
+    /**
+     * @brief Render text to screen. Implementation sort-of referenced from
+     * https://learnopengl.com/In-Practice/Text-Rendering
+     *
+     * @param text
+     * @param model_matrix
+     * @param view_matrix
+     * @param projection_matrix
+     * @param color
+     */
+    void render_text(const std::string& text, const mat4& model_matrix, const mat4& view_matrix,
+                     const mat4& projection_matrix, const vec4& color);
     /**
      * @brief Render a sprite to screen
      *
@@ -193,7 +206,6 @@ class RenderSystem : public GameSystem<RenderSystem> {
      */
     void render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix,
                            const vec4& color = vec4(1.f, 0.f, 0.f, 1.f));
-
     /**
      * @brief Render all textures to their corresponding layers (frame buffers)
      *

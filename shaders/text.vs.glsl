@@ -2,9 +2,11 @@
 layout (location = 0) in vec2 inPosition;
 layout (location = 1) in vec2 inTexCoord;
 
-out vec2 TexCoords;
+out vec2 vTexCoords;
 
-uniform mat4 projection;
+uniform mat4 projectionMatrix;
+uniform mat4 viewMatrix;
+uniform mat4 modelMatrix;
 
 void main()
 {
