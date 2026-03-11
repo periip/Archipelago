@@ -3,7 +3,6 @@
 #include "core/common.hpp"
 #include "core/glad.hpp"
 #include "json/common.hpp"
-#include "render/font_renderer.hpp"
 #include "systems/render_system.hpp"
 
 // VBO/IBO Setup
@@ -40,8 +39,8 @@ void RenderSystem::gl_initialize_all_vertices() {
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(TextVertex), nullptr);
     glEnableVertexAttribArray(1);
-    glVertexAttribIPointer(1, 2, GL_FLOAT, sizeof(TextVertex),
-                           reinterpret_cast<void*>(offsetof(TextVertex, tex_coord)));
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(TextVertex),
+                          reinterpret_cast<void*>(offsetof(TextVertex, tex_coord)));
     glBindVertexArray(vao);
     gl_has_errors();
 }
