@@ -185,8 +185,10 @@ void DemoSystem::tutorial() {
 
     auto text_entity = Entity();
     registry.transforms.emplace(text_entity, RenderSystem::get_instance()->normalized_to_screen_position(vec2(0.5f)), 0.f, vec2(1.f));
-    // registry.transforms.emplace(text_entity, s_pos - vec2(0.f, TILE_SIZE), 0.f, vec2(0.33f));
-    registry.texts.insert(text_entity, {LayerType::UI, vec4(1.f), "Antonio-Bold", "A"});
+    registry.texts.insert(text_entity, {LayerType::UI, vec4(1.f), "Antonio-Bold", "Hello! I'm on UI layer."});
+    auto text_entity_2 = Entity();
+    registry.transforms.emplace(text_entity_2, s_pos, 0.f, vec2(0.1f));
+    registry.texts.insert(text_entity_2, {LayerType::EFFECTS, vec4(1.f), "Antonio-Bold", "Hello! I'm on effects layer."});
 }
 
 void DemoSystem::spawn() {
