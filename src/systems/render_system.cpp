@@ -14,7 +14,7 @@
 #include "systems/physics/physics_system.hpp"
 #include "systems/time_system.hpp"
 
-RenderSystem::RenderSystem() {}
+RenderSystem::RenderSystem() = default;
 
 // Cleans up GLFW when RenderSystem is destroyed
 RenderSystem::~RenderSystem() {
