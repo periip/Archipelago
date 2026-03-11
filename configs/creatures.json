@@ -78,6 +78,10 @@
       "HURT": {
         "row": 2,
         "frames": 4
+      },
+      "EAT": {
+        "row": 3,
+        "frames": 4
       }
     }
   },
