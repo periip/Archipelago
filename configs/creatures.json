@@ -153,6 +153,44 @@
     },
     "texture_prefix": "goose"
   },
+  "FOX": {
+    "name": "Fox",
+    "behavior": "NEUTRAL",
+    "health": 5,
+    "damage": 1,
+    "speed": 30,
+    "detection_radius": 10.0,
+    "attack_radius": 5.0,
+    "scale": 1.0,
+    "anim_interval": 100.0,
+    "aabb": {
+      "half_width": 2.9,
+      "half_height": 3.5
+    },
+    "drops": [
+      {
+        "item": "PELT",
+        "min": 1,
+        "max": 1,
+        "chance": 0.2
+      }
+    ],
+    "ai_type": "neutral",
+    "ai_params": {
+      "attack_radius": 10.0
+    },
+    "texture_prefix": "fox",
+    "texture_rows": {
+      "IDLE": {
+        "row": 6,
+        "frames": 4
+      },
+      "WALK": {
+        "row": 5,
+        "frames": 3
+      }
+    }
+  },
   "SLIME": {
     "name": "Slime",
     "behavior": "HOSTILE",

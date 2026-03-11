@@ -34,7 +34,7 @@ NLOHMANN_JSON_SERIALIZE_ENUM(CreatureType, {
     {CreatureType::COW, "COW"},
     {CreatureType::CHICKEN, "CHICKEN"},
     {CreatureType::GOOSE, "GOOSE"},
-    {CreatureType::WOLF, "WOLF"},
+    {CreatureType::FOX, "FOX"},
     {CreatureType::SLIME, "SLIME"},
     {CreatureType::SKELETON, "SKELETON"},
     {CreatureType::MIMIC, "MIMIC"}

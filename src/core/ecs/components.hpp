@@ -17,7 +17,7 @@ using glm::vec4;
 enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING, COUNT };
 enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK, HURT, COUNT };
 
-enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, COUNT };
+enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, FOX, SLIME, SKELETON, MIMIC, COUNT };
 enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE, COUNT };
 
 enum class ItemType {
