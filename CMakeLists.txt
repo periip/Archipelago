@@ -88,7 +88,7 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
         $<$<CONFIG:Debug>:ARCHI_DEBUG=1>
         $<$<NOT:$<CONFIG:Debug>>:ARCHI_DEBUG=0>
 )
-
+ 
 # clang-tidy (portable)
 option(ENABLE_CLANG_TIDY "Run clang-tidy during build" OFF)
 

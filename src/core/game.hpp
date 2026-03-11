@@ -21,6 +21,8 @@ enum class TutorialGoalId {
     COUNT
 };
 
+enum class IslandType { STARTER = 0, DESERT = STARTER + 1, COUNT = DESERT + 1 };
+
 struct TutorialGoal {
     Entity hint_entity;
     bool completed = false;
@@ -40,6 +42,7 @@ public:
     WorldTime world;
     float physical_time = 0.0f;
     float time_scale = 1.0f;
+    IslandType current_island;
 
     // Tutorial state
     bool tutorial_complete = false;
@@ -50,6 +53,9 @@ public:
 
     bool save(const std::string& path);
     bool load(const std::string& path);
+    std::string find_island_path(const std::string& path);
+    bool save_island(const std::string& path);
+    std::unordered_map<unsigned int, Entity> load_island(const std::string& path);
 
     void on_key(const int key, int, const int action, int);
 };

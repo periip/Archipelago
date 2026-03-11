@@ -9,10 +9,15 @@
 #include "event.hpp"
 #include "player.hpp"
 
+std::unordered_map<IslandType, std::string> island_name = {{IslandType::STARTER, "starter"},
+                                                           {IslandType::DESERT, "desert"}};
+
 Game::Game() {
     logger = Logger("Game", LoggerCategory::Core);
 
     key_listener_id = on_key_pressed.listen(this, &Game::on_key);
+
+    current_island = IslandType::STARTER;
 }
 
 void Game::on_key(const int key, int, const int action, int) {
@@ -42,6 +47,7 @@ bool Game::save(const std::string& path) {
     game_data["world"] = world;
     game_data["physical_time"] = physical_time;
     game_data["time_scale"] = time_scale;
+    game_data["current_island"] = static_cast<int>(current_island);
 
     // Tutorial state
     json tutorial_data;
@@ -62,6 +68,42 @@ bool Game::save(const std::string& path) {
     player_data["equipable_slots"] = g_player.equipable_slots;
 
     data["player"] = player_data;
+
+    // Serialize all entities in the world
+    // json entities_json;
+    // for (const Entity& e : registry.saveables.entities) {
+    //    for (const auto ci : registry.get_all_components()) {
+    //        // Skip any components this entity doesn't have
+    //        if (!ci->has(e)) {
+    //            continue;
+    //        }
+
+    //        // If struct is empty we will just seralize its existence
+    //        if (ci->component_size() == sizeof(EmptyStruct)) {
+    //            entities_json[std::to_string(e.id())][ci->get_component_name()] = true;
+    //            continue;
+    //        }
+
+    //        // Serialize any components this entity does have that are serializable
+    //        if (const json j = ci->serialize(e); !j.is_null()) {
+    //            entities_json[std::to_string(e.id())][ci->get_component_name()] = j;
+    //        }
+    //    }
+    //}
+    // data["entities"] = entities_json;
+    save_island(find_island_path(path));
+
+    // Save to the file!
+    Config cfg(data);
+    cfg.save(path);
+
+    logger.info("Game saved to %s", path);
+
+    return true;
+}
+
+bool Game::save_island(const std::string& path) {
+    json data;
 
     // Serialize all entities in the world
     json entities_json;
@@ -86,29 +128,17 @@ bool Game::save(const std::string& path) {
     }
     data["entities"] = entities_json;
 
-    // Save to the file!
     Config cfg(data);
     cfg.save(path);
 
-    logger.info("Game saved to %s", path);
+    logger.info("Island saved to %s", path);
 
     return true;
 }
 
-bool Game::load(const std::string& path) {
+std::unordered_map<unsigned int, Entity> Game::load_island(const std::string& path) {
     Config cfg(path);
     json data = cfg.to_json();
-
-    if (data.is_null()) {
-        logger.error("Failed to load game from %s: JSON is null", path);
-        return false;
-    }
-
-    // Clear existing saveable entities
-    const std::vector<Entity> to_remove = registry.saveables.entities;
-    for (const Entity& e : to_remove) {
-        registry.remove_all_components_of(e);
-    }
 
     // Entities
     // Each saved entity is assigned a new entity which must be mapped from the old entity for components with entity
@@ -151,12 +181,37 @@ bool Game::load(const std::string& path) {
         }
     }
 
+    logger.info("Island loaded from %s", path);
+
+    return id_map;
+}
+
+bool Game::load(const std::string& path) {
+    Config cfg(path);
+    json data = cfg.to_json();
+
+    if (data.is_null()) {
+        logger.error("Failed to load game from %s: JSON is null", path);
+        return false;
+    }
+
+    // Clear existing saveable entities
+    const std::vector<Entity> to_remove = registry.saveables.entities;
+    for (const Entity& e : to_remove) {
+        registry.remove_all_components_of(e);
+    }
+
+    std::unordered_map<unsigned int, Entity> id_map;
+
     // Game state
     if (data.contains("game")) {
         const json& game_data = data["game"];
         world = game_data.value("world", WorldTime());
         physical_time = game_data.value("physical_time", 0.f);
         time_scale = game_data.value("time_scale", 1.f);
+        current_island = static_cast<IslandType>(game_data.value("current_island", 0));
+
+        id_map = load_island(find_island_path(path));
 
         if (game_data.contains("tutorial")) {
             // Delete any existing tutorial hint entities to prevent duplicates or orphaned hints
@@ -190,13 +245,21 @@ bool Game::load(const std::string& path) {
         g_player.has_seen = player_data.value("has_seen", std::unordered_set<ItemType>());
         g_player.available_recipe = player_data.value("available_recipe", std::unordered_set<ItemType>());
         g_player.equipable_slots = player_data.value("equipable_slots", std::vector<ItemType>());
-        g_player._entity = player_data["entity"];
+        g_player._entity = id_map[player_data["entity"]];
     }
 
-    // Reset the global mapping pointer
     g_load_id_map = nullptr;
 
     logger.info("Game loaded from %s", path);
 
     return true;
+}
+
+std::string Game::find_island_path(const std::string& path) {
+    std::stringstream tosplit(path);
+    char delim = '.';
+    std::string save_name;
+    getline(tosplit, save_name, delim);
+
+    return save_name + "_" + island_name[current_island] + ".json";
 }
