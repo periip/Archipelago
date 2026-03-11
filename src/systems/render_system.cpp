@@ -253,6 +253,11 @@ void RenderSystem::draw() {
 
 // Called every frame
 void RenderSystem::step(float dt) {
+    // Update text entity with coordinates for debug
+#ifdef ARCHI_DEBUG
+    g_player.coordinates_text().data =
+        format("x: %.0f, y: %.0f", g_player.transform().position.x, g_player.transform().position.y);
+#endif
     apply_pending_resize();
     render();                           // Render all layers to framebuffers
     post_processing();                  // Perform post-processing to any framebuffers
