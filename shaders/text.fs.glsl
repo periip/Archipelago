@@ -7,6 +7,6 @@ uniform vec4 textColor;
 
 void main()
 {    
-    vec4 sampled = vec4(1.0, 1.0, 1.0, texture(text, vTexCoords).r);
-    color = textColor * sampled;
+    float sampled = texture(text, vTexCoords).r;
+    color = vec4(textColor.rgb * textColor.a * sampled, textColor.a * sampled);
 }
