@@ -144,9 +144,9 @@ void RenderSystem::render_text(const Text& text, const mat4& model_matrix, const
 
     for (const auto c : text.data) {
         const auto ch = fonts.at(text.font_name)[c];
-        cum_offset += vec2(static_cast<float>(ch.bearing.x), -static_cast<float>(ch.size.y - ch.bearing.y));
+        const auto curr_offset = vec2(static_cast<float>(ch.bearing.x), -static_cast<float>(ch.size.y - ch.bearing.y));
 
-        bind_uniform(program, "offset", cum_offset);
+        bind_uniform(program, "offset", cum_offset + curr_offset);
         bind_uniform(program, "size", vec2(ch.size));
         bind_texture(program, "text", ch.texture_id, 0);
         glDrawArrays(GL_TRIANGLES, 0, 6);
