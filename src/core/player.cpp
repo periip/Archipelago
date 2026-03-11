@@ -55,9 +55,7 @@ void GlobalPlayer::initialize() {
 
 #ifdef ARCHI_DEBUG
     coordinates_text_entity = Entity();
-    registry.transforms.emplace(coordinates_text_entity,
-                                RenderSystem::get_instance()->normalized_to_screen_position(vec2(0.875f, 0.01f)), 0.f,
-                                vec2(0.5f));
+    registry.transforms.emplace(coordinates_text_entity, vec2(0.875f, 0.01f), 0.f, vec2(0.5f));
     registry.texts.insert(coordinates_text_entity, {LayerType::UI, vec4(1.f), "Antonio-Bold", ""});
 #endif
 

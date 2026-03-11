@@ -283,6 +283,8 @@ void RenderSystem::render() {
                 color = tween.curr_state.color;
             }
 
+            // TODO(Alex): should we apply normalized_to_screen_position for entities on flat layers?
+
             auto model_matrix = to_model_matrix(transform);
 
             if (!is_distance_check_layer || distance_check(model_matrix)) {
@@ -309,6 +311,10 @@ void RenderSystem::render() {
                 transform.scale *= tween.curr_state.transform.scale;
                 transform.rotation += tween.curr_state.transform.rotation;
                 color = tween.curr_state.color;
+            }
+
+            if (is_flat_layer) {
+                transform.position = normalized_to_screen_position(transform.position);
             }
 
             auto model_matrix = to_model_matrix(transform);
