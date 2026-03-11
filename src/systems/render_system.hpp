@@ -3,10 +3,13 @@
 #include <utility>
 
 #include "core/config.hpp"
+#include "core/ecs/components.hpp"
 #include "core/utilities.hpp"
-#include "render/common.hpp"
+#include "freetype/freetype.h"
+#include "freetype/fttypes.h"
 #include "render/font.hpp"
 #include "render/ui/user_interface.hpp"
+#include "render/vertices.hpp"
 #include "systems/game_system.hpp"
 
 /**
@@ -48,6 +51,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // Text VAO and VBO for rendering text
     GLuint text_vao;
     GLuint text_vbo_id;
+    FT_Library ft;
 
     // Shaders, textures, fonts: String-keyed maps for easy lookup
     std::unordered_map<std::string, GLuint> shaders;
@@ -148,6 +152,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
      *
      */
     void load_all_scenes();
+    void load_all_fonts();
+    bool load_font(const std::string& path, const std::string& font_key);
+    void freetype_initialize();
     /**
      * @brief Bind buffers to OpenGL. Implementation referenced from A1.
      *
@@ -176,8 +183,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param projection_matrix
      * @param color
      */
-    void render_text(const std::string& text, const mat4& model_matrix, const mat4& view_matrix,
-                     const mat4& projection_matrix, const vec4& color);
+    void render_text(const Text& text, const mat4& model_matrix, const mat4& view_matrix, const mat4& projection_matrix,
+                     const vec4& color);
     /**
      * @brief Render a sprite to screen
      *
@@ -237,13 +244,14 @@ class RenderSystem : public GameSystem<RenderSystem> {
      */
     void calculate_performance_metrics(float dt);
 
-    /**
-     * @brief Displays FPS in top right of screen
-     */
-
-    vec2 normalized_to_screen_position(const vec2& normalized_position) const;
-
     vec2 get_texture_normalized_world_size(const ivec2& image_size) const;
+
+    /**
+     * @brief Check if OpenGL returns some errors after OpenGL operations.
+     *
+     */
+    void gl_has_errors();
+    const char* get_ft_error(FT_Error error);
 
 public:
     bool toggle_fps;
@@ -297,12 +305,6 @@ public:
      * @return GLuint The returned textured map ID
      */
     GLuint pre_render_map(int map_width, int map_height);
-
-    /**
-     * @brief Check if OpenGL returns some errors after OpenGL operations.
-     *
-     */
-    void gl_has_errors();
 
     /**
      * Handle render events through keystrokes.
@@ -466,4 +468,5 @@ public:
     void toggle_debug_render();
 
     void render_performance_metrics();
+    vec2 normalized_to_screen_position(const vec2& normalized_position) const;
 };

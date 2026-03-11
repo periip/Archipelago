@@ -1,6 +1,5 @@
-#include <numeric>
+#include <freetype/freetype.h>
 
-#include "core/common.hpp"
 #include "core/glad.hpp"
 #include "render/layers.hpp"
 #include "systems/render_system.hpp"
@@ -43,7 +42,6 @@ void RenderSystem::gl_has_errors() {
     assert(false);
 #endif
 }
-
 
 const char* RenderSystem::get_ft_error(FT_Error error) {
     const char* err_str = FT_Error_String(error);

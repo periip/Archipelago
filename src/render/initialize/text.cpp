@@ -1,12 +1,10 @@
-#include "systems/render_system.hpp"
-
 #include <ft2build.h>
-#include <freetype/fterrors.h>
-
 #include FT_FREETYPE_H
 
+#include "core/utilities.hpp"
+#include "systems/render_system.hpp"
+
 void RenderSystem::freetype_initialize() {
-    FT_Library ft;
     auto error = FT_Init_FreeType(&ft);
     if (error) {
         logger.error("Could not init FreeType Library: %s", get_ft_error(error));
@@ -19,7 +17,7 @@ void RenderSystem::freetype_initialize() {
 
 bool RenderSystem::load_font(const std::string& path, const std::string& font_key) {
     FT_Face face;
-    error = FT_New_Face(ft, font_name.c_str(), 0, &face);
+    auto error = FT_New_Face(ft, path.c_str(), 0, &face);
     if (error) {
         logger.fatal("Could not init face for freetype file %s: %s", path, get_ft_error(error));
         return false;
@@ -30,7 +28,6 @@ bool RenderSystem::load_font(const std::string& path, const std::string& font_ke
     // disable byte-alignment restriction
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
-    
     // load first 128 characters of ASCII set
     fonts[font_key].reserve(128);
     for (unsigned char c = 0; c < 128; c++) {
@@ -42,27 +39,27 @@ bool RenderSystem::load_font(const std::string& path, const std::string& font_ke
             continue;
         }
 
-        const auto texture = create_texture_from_data(
-            face->glyph->bitmap.buffer, static_cast<int>(face->glyph->bitmap.width),
-            static_cast<int>(face->glyph->bitmap.rows), GL_RED);
-        
+        const auto texture =
+            create_texture_from_data(face->glyph->bitmap.buffer, static_cast<int>(face->glyph->bitmap.width),
+                                     static_cast<int>(face->glyph->bitmap.rows), GL_RED);
+
         // now store character for later use
         const Character character = {texture, ivec2(face->glyph->bitmap.width, face->glyph->bitmap.rows),
                                      ivec2(face->glyph->bitmap_left, face->glyph->bitmap_top),
                                      static_cast<unsigned int>(face->glyph->advance.x)};
         fonts[font_key].push_back(character);
     }
-    
+
     FT_Done_Face(face);
     return true;
 }
 
 void RenderSystem::load_all_fonts() {
-    const auto font_root_path = font_path();
-    const std::filesysttem::path font_directory = font_root_path;
+    const auto font_root_path = font_path("");
+    const std::filesystem::path font_directory = font_root_path;
     logger.info("Loading fonts from %s", font_root_path);
 
-    for (const auto& entry : std::filesystem::recursive_directory_iterator(scenes_directory)) {
+    for (const auto& entry : std::filesystem::recursive_directory_iterator(font_directory)) {
         if (std::filesystem::is_regular_file(entry)) {
             // Prevent loading any non-ttf files
             if (entry.path().extension() != ".ttf") {
@@ -72,9 +69,9 @@ void RenderSystem::load_all_fonts() {
 
             auto font_key = trim_path_prefix(entry.path(), font_directory);
             // Magic: remove 4 last characters
-            scene_key.erase(font_key.end() - 4, font_key.end());
+            font_key.erase(font_key.end() - 4, font_key.end());
 
-            if (load_font(entry.path.string(), font_key)) {
+            if (load_font(entry.path().string(), font_key)) {
                 logger.debug("Successfully loaded font '%s' from %s", font_key, entry.path().string());
             }
         }
@@ -82,4 +79,3 @@ void RenderSystem::load_all_fonts() {
 
     logger.info("Loaded %d font(s) from %s", fonts.size(), font_root_path);
 }
-
