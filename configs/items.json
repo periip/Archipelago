@@ -37,13 +37,23 @@
       "damage": 1,
       "range": 1.3,
       "cooldown_ms": 500.0,
-      "allowed_items": ["LOG"],
-      "allowed_creatures": ["MAX_CREATURES"]
+      "allowed_items": [
+        "LOG"
+      ],
+      "allowed_creatures": [
+        "MAX_CREATURES"
+      ]
     },
     "tooltip": "A wooden axe, can cut down trees, eventually...",
     "recipe": [
-      {"item": "TWIG", "quantity": 3},
-      {"item": "PEBBLE", "quantity": 5}
+      {
+        "item": "TWIG",
+        "quantity": 3
+      },
+      {
+        "item": "PEBBLE",
+        "quantity": 5
+      }
     ],
     "max_stack": 1
   },
@@ -56,13 +66,24 @@
       "range": 1.4,
       "cooldown_ms": 250.0,
       "allowed_items": [],
-      "allowed_creatures": ["MAX_CREATURES"]
+      "allowed_creatures": [
+        "MAX_CREATURES"
+      ]
     },
     "tooltip": "A sword crafted from sharpened shells.",
     "recipe": [
-      {"item": "LOG", "quantity": 2},
-      {"item": "SEASHELL", "quantity": 4},
-      {"item": "TWIG", "quantity": 2}
+      {
+        "item": "LOG",
+        "quantity": 2
+      },
+      {
+        "item": "SEASHELL",
+        "quantity": 4
+      },
+      {
+        "item": "TWIG",
+        "quantity": 2
+      }
     ],
     "max_stack": 1
   },
@@ -75,12 +96,20 @@
       "range": 1.5,
       "cooldown_ms": 250.0,
       "allowed_items": [],
-      "allowed_creatures": ["MAX_CREATURES"]
+      "allowed_creatures": [
+        "MAX_CREATURES"
+      ]
     },
     "tooltip": "A sword crafted from sharpened bones.",
     "recipe": [
-      {"item": "BONES", "quantity": 2},
-      {"item": "SHELL_SWORD", "quantity": 1}
+      {
+        "item": "BONES",
+        "quantity": 2
+      },
+      {
+        "item": "SHELL_SWORD",
+        "quantity": 1
+      }
     ],
     "max_stack": 1
   },
@@ -90,8 +119,14 @@
     "is_equipable": false,
     "tooltip": "A sleeping bag that let you pass time.",
     "recipe": [
-      {"item": "FEATHERS", "quantity": 10},
-      {"item": "PELT", "quantity": 2}
+      {
+        "item": "FEATHERS",
+        "quantity": 10
+      },
+      {
+        "item": "PELT",
+        "quantity": 2
+      }
     ],
     "max_stack": 1
   },
@@ -99,7 +134,14 @@
     "clean_name": "Rabbit Foot",
     "is_placeable": false,
     "is_equipable": false,
-    "tooltip": "A lucky rabbit foot, it brings good fortune."
+    "tooltip": "A lucky rabbit foot, it brings good fortune.",
+    "sprite": {
+      "sheet": "../assets/textures/creatures/drops/",
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 32
+    }
   },
   "RABBIT_MEAT": {
     "clean_name": "Rabbit Meat",

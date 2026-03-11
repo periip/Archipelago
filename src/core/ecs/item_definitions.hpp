@@ -12,6 +12,14 @@ constexpr size_t MAX_STACK = 64;
 // The item required and the quantity required
 typedef std::pair<ItemType, int> CraftingEntry;
 
+struct ItemSpriteInfo {
+    std::string sheet;
+    int x = 0;
+    int y = 0;
+    int w = 32;
+    int h = 32;
+};
+
 // A tool is an item that has a Tool Definition
 struct ToolDefinition {
     int damage;
@@ -49,6 +57,7 @@ struct ItemDefinition {
     ItemDefinition() = default;
     ItemDefinition(const ItemDefinition& other);
     ItemDefinition& operator=(const ItemDefinition& other);
+    ItemSpriteInfo sprite;
 };
 
 // Lookup table for items and their definitions
