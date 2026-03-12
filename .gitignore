@@ -36,6 +36,7 @@ build/.obj
 
 # Executables
 *.exe
+!ninja.exe
 *.out
 *.app
 
