@@ -17,8 +17,8 @@ Config::Config(std::string a_filename) : filename(std::move(a_filename)) {
 }
 
 bool Config::save(const std::string& filename) {
-    std::filesystem::path file_path(filename);
-    std::filesystem::path parent_path = file_path.parent_path();
+    const std::filesystem::path file_path(filename);
+    const std::filesystem::path parent_path = file_path.parent_path();
 
     if (!std::filesystem::exists(parent_path)) {
         logger.info("Creating directories for config file: " + parent_path.string());
