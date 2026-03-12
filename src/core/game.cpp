@@ -88,9 +88,13 @@ bool Game::save(const std::string& path) {
 
     // Save to the file!
     Config cfg(data);
-    cfg.save(path);
+    bool saved = cfg.save(path);
 
-    logger.info("Game saved to %s", path);
+    if (saved) {
+        logger.info("Game saved to %s", path);
+    } else {
+        logger.error("Failed to save game to %s", path);
+    }
 
     return true;
 }
