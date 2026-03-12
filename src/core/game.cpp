@@ -27,7 +27,7 @@ void Game::on_key(const int key, int, const int action, int) {
         case GLFW_KEY_F8:
             load(save_path("debug.json"));
             break;
-        case GLFW_KEY_ESC:
+        case GLFW_KEY_ESCAPE:
             state = (state == State::PLAYING) ? State::PAUSED : State::PLAYING;
             logger.info("Game %s", (state == State::PLAYING) ? "resumed" : "paused");
             break;

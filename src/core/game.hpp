@@ -36,7 +36,7 @@ public:
 
     explicit Game();
 
-    State state = PAUSED;
+    State state = State::PAUSED;
 
     // Time state
     WorldTime world;
