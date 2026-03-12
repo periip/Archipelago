@@ -116,7 +116,9 @@ void DamageSystem::step(float /*dt*/) {
                                 break;
                             }
                         }
-                        create_ground_item(drop.item, scatter_pos, sound_id);
+                        create_ground_item(
+                            drop.item, scatter_pos,
+                            to_snake_case(std::string(item_definitions[static_cast<size_t>(drop.item)].clean_name)));
                     }
                 }
             }

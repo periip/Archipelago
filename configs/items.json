@@ -167,7 +167,7 @@
     "tooltip": "A handful of feathers, they tickle when you hold them."
   },
   "POULTRY": {
-    "clean_name": "Chicken",
+    "clean_name": "Poultry",
     "is_placeable": false,
     "is_equipable": false,
     "tooltip": "Chicken, it's clucking delicious."
