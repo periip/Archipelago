@@ -44,6 +44,7 @@ public:
     ComponentContainer<Footstep> footsteps{"footsteps"};
     ComponentContainer<ModelMatrix> model_matrices{"model_matrices"};
     ComponentContainer<Collider> colliders{"colliders"};
+    ComponentContainer<PlayerChar> player_characters{"player_characters"};
     ComponentContainer<Saveable> saveables{"saveables"};
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
@@ -82,6 +83,7 @@ public:
         registry_list.push_back(&model_matrices);
         registry_list.push_back(&colliders);
         registry_list.push_back(&saveables);
+        registry_list.push_back(&player_characters);
     }
 
     void clear_all_components();

@@ -55,6 +55,8 @@ void GlobalPlayer::initialize() {
 
     registry.saveables.emplace(_entity);
 
+    registry.player_characters.emplace(_entity);
+
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");
 }

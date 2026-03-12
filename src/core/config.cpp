@@ -8,7 +8,8 @@ Config::Config(std::string a_filename) : filename(std::move(a_filename)) {
     std::ifstream file(filename);
     if (!file.is_open()) {
         logger.fatal("Could not open config file: " + filename);
-        assert(false);
+        throw false;
+        // assert(false);
     }
 
     data = json::parse(file);

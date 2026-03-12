@@ -58,7 +58,7 @@ public:
     bool load(const std::string& path);
     std::string find_island_path(const std::string& path);
     bool save_island(const std::string& path);
-    std::unordered_map<unsigned int, Entity> load_island(const std::string& path);
+    std::unordered_map<unsigned int, Entity> load_island(const std::string& path, bool skip_player = false);
 
     void on_key(const int key, int, const int action, int);
 };

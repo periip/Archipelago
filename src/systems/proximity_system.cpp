@@ -76,7 +76,8 @@ void ProximitySystem::update_nearest(const Entity& nearest_entity, const vec2& n
     // inextensible
     // If lateral > 0, then player is on the right side of the item, else it is on the left side
     const float lateral = g_player.transform().position.x - nearest_item_world_position.x;
-    if (registry.nearests.entities.size() && nearest_entity == registry.nearests.entities.front()) {
+    if (!registry.nearests.entities.empty() && !registry.hints.entities.empty() &&
+        nearest_entity == registry.nearests.entities.front()) {
         auto& old_button_sprite = registry.sprites.get(registry.hints.entities.front());
         if (sign(old_button_sprite.anchor.x) * sign(lateral) < 0.f) {
             // No update

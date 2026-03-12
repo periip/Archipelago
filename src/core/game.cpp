@@ -29,6 +29,22 @@ void Game::on_key(const int key, int, const int action, int) {
         case GLFW_KEY_F8:
             load(save_path("debug.json"));
             break;
+        case GLFW_KEY_F9:
+            save_island(save_path(find_island_path("debug.json")));
+            g_load_id_map = nullptr;
+            current_island = IslandType::STARTER;
+            load_island(save_path(find_island_path("debug.json")), true);
+            g_load_id_map = nullptr;
+            logger.info("%u", g_player._entity);
+            break;
+        case GLFW_KEY_F10:
+            save_island(save_path(find_island_path("debug.json")));
+            g_load_id_map = nullptr;
+            current_island = IslandType::DESERT;
+            load_island(save_path(find_island_path("debug.json")), true);
+            g_load_id_map = nullptr;
+            logger.info("%u", g_player._entity);
+            break;
         default:
             break;
     }
@@ -59,35 +75,11 @@ bool Game::save(const std::string& path) {
 
     // Serialize the player state
     json player_data;
-    player_data["entity"] = g_player._entity;
     player_data["has_seen"] = g_player.has_seen;
     player_data["available_recipe"] = g_player.available_recipe;
     player_data["equipable_slots"] = g_player.equipable_slots;
 
     data["player"] = player_data;
-
-    // Serialize all entities in the world
-    // json entities_json;
-    // for (const Entity& e : registry.saveables.entities) {
-    //    for (const auto ci : registry.get_all_components()) {
-    //        // Skip any components this entity doesn't have
-    //        if (!ci->has(e)) {
-    //            continue;
-    //        }
-
-    //        // If struct is empty we will just seralize its existence
-    //        if (ci->component_size() == sizeof(EmptyStruct)) {
-    //            entities_json[std::to_string(e.id())][ci->get_component_name()] = true;
-    //            continue;
-    //        }
-
-    //        // Serialize any components this entity does have that are serializable
-    //        if (const json j = ci->serialize(e); !j.is_null()) {
-    //            entities_json[std::to_string(e.id())][ci->get_component_name()] = j;
-    //        }
-    //    }
-    //}
-    // data["entities"] = entities_json;
     save_island(find_island_path(path));
 
     // Save to the file!
@@ -101,6 +93,7 @@ bool Game::save(const std::string& path) {
 
 bool Game::save_island(const std::string& path) {
     json data;
+    const unsigned int p_id = g_player._entity.id();
 
     // Serialize all entities in the world
     json entities_json;
@@ -125,6 +118,8 @@ bool Game::save_island(const std::string& path) {
     }
     data["entities"] = entities_json;
 
+    data["player_entity"] = p_id;
+
     Config cfg(data);
     cfg.save(path);
 
@@ -133,9 +128,21 @@ bool Game::save_island(const std::string& path) {
     return true;
 }
 
-std::unordered_map<unsigned int, Entity> Game::load_island(const std::string& path) {
+std::unordered_map<unsigned int, Entity> Game::load_island(const std::string& path, bool skip_player) {
     Config cfg(path);
     json data = cfg.to_json();
+
+    const unsigned int p_id = g_player._entity.id();
+    const unsigned int s_id = (data.contains("player_entity")) ? data["player_entity"] : 0;
+
+    // Clear existing saveable entities
+    const std::vector<Entity> to_remove = registry.saveables.entities;
+    for (const Entity& e : to_remove) {
+        if (skip_player && e.id() == p_id) {
+            continue;
+        }
+        registry.remove_all_components_of(e);
+    }
 
     // Entities
     // Each saved entity is assigned a new entity which must be mapped from the old entity for components with entity
@@ -150,14 +157,25 @@ std::unordered_map<unsigned int, Entity> Game::load_island(const std::string& pa
         // First pass: Create entities and populate the mapping
         for (auto& [id_str, components] : entities_json.items()) {
             const unsigned int old_id = std::stoul(id_str);
-            const Entity new_entity;  // Generates a new unique ID
-            id_map[old_id] = new_entity;
+            if (skip_player && old_id == p_id) {
+                id_map[old_id] = g_player._entity;
+                continue;
+            } else {
+                const Entity new_entity;  // Generates a new unique ID
+                id_map[old_id] = new_entity;
+                if (old_id == s_id && !skip_player) {
+                    g_player._entity = new_entity;
+                }
+            }
         }
 
         // Second pass: Deserialize components
         auto all_containers = registry.get_all_components();
         for (auto& [id_str, components] : entities_json.items()) {
             const unsigned int old_id = std::stoul(id_str);
+            if (skip_player && old_id == p_id) {
+                continue;
+            }
             const Entity new_entity = id_map[old_id];
 
             for (auto& [comp_name, comp_json] : components.items()) {
@@ -180,6 +198,16 @@ std::unordered_map<unsigned int, Entity> Game::load_island(const std::string& pa
 
     logger.info("Island loaded from %s", path);
 
+    // temporary stopgap against duplicating players
+    // i have no clue why that error occurs
+    for (const Entity& e : registry.player_characters.entities) {
+        if (skip_player) {
+            if (g_player._entity.id() != e.id()) {
+                registry.remove_all_components_of(e);
+            }
+        }
+    }
+
     return id_map;
 }
 
@@ -190,12 +218,6 @@ bool Game::load(const std::string& path) {
     if (data.is_null()) {
         logger.error("Failed to load game from %s: JSON is null", path);
         return false;
-    }
-
-    // Clear existing saveable entities
-    const std::vector<Entity> to_remove = registry.saveables.entities;
-    for (const Entity& e : to_remove) {
-        registry.remove_all_components_of(e);
     }
 
     std::unordered_map<unsigned int, Entity> id_map;
@@ -242,7 +264,6 @@ bool Game::load(const std::string& path) {
         g_player.has_seen = player_data.value("has_seen", std::unordered_set<ItemType>());
         g_player.available_recipe = player_data.value("available_recipe", std::unordered_set<ItemType>());
         g_player.equipable_slots = player_data.value("equipable_slots", std::vector<ItemType>());
-        g_player._entity = id_map[player_data["entity"]];
     }
 
     g_load_id_map = nullptr;

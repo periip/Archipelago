@@ -394,4 +394,6 @@ struct MusicMemoryBlock {
 
 struct Saveable {};
 
+struct PlayerChar {};
+
 using ModelMatrix = glm::mat3;
