@@ -161,7 +161,7 @@
     "speed": 30,
     "detection_radius": 10.0,
     "attack_radius": 5.0,
-    "scale": 1.0,
+    "scale": 2.0,
     "anim_interval": 100.0,
     "aabb": {
       "half_width": 2.9,
