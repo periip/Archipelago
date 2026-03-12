@@ -67,12 +67,144 @@
 				"y": 16
 			}
 		},
-				{
+		{
 			"name": "seashell",
-					"position": {
-						"x": 64,
-						"y": 0
-					},
+			"position": {
+				"x": 64,
+				"y": 0
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+		{
+			"name": "rabbit_foot",
+			"position": {
+				"x": 0,
+				"y": 32
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+		{
+			"name": "rabbit_meat",
+			"position": {
+				"x": 16,
+				"y": 32
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+		{
+			"name": "beef",
+			"position": {
+				"x": 32,
+				"y": 32
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+		{
+			"name": "leather",
+			"position": {
+				"x": 48,
+				"y": 32
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+		{
+			"name": "feathers",
+			"position": {
+				"x": 64,
+				"y": 32
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+		{
+			"name": "feathers2",
+			"position": {
+				"x": 80,
+				"y": 32
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+		{
+			"name": "chicken",
+			"position": {
+				"x": 0,
+				"y": 48
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+		{
+			"name": "boston_cream_doughnut",
+			"position": {
+				"x": 16,
+				"y": 48
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+		{
+			"name": "pelt",
+			"position": {
+				"x": 32,
+				"y": 48
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+		{
+			"name": "slime_ball",
+			"position": {
+				"x": 48,
+				"y": 48
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+		{
+			"name": "bones",
+			"position": {
+				"x": 64,
+				"y": 48
+			},
+			"imageSize": {
+				"x": 16,
+				"y": 16
+			}
+		},
+		{
+			"name": "blue_moon_weed_flower",
+			"position": {
+				"x": 80,
+				"y": 48
+			},
 			"imageSize": {
 				"x": 16,
 				"y": 16
