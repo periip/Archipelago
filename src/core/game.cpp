@@ -133,7 +133,7 @@ std::unordered_map<unsigned int, Entity> Game::load_island(const std::string& pa
     json data = cfg.to_json();
 
     const unsigned int p_id = g_player._entity.id();
-    const unsigned int s_id = (data.contains("player_entity")) ? data["player_entity"] : 0;
+    const unsigned int s_id = (data.contains("player_entity")) ? static_cast<unsigned int>(data["player_entity"]) : 0;
 
     // Clear existing saveable entities
     const std::vector<Entity> to_remove = registry.saveables.entities;
