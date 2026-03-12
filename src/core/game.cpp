@@ -9,8 +9,8 @@
 #include "event.hpp"
 #include "player.hpp"
 
-std::unordered_map<IslandType, std::string> island_name = {{IslandType::STARTER, "starter"},
-                                                           {IslandType::DESERT, "desert"}};
+std::unordered_map<IslandType, std::string> static island_name = {{IslandType::STARTER, "starter"},
+                                                                  {IslandType::DESERT, "desert"}};
 
 Game::Game() {
     logger = Logger("Game", LoggerCategory::Core);
@@ -257,7 +257,7 @@ bool Game::load(const std::string& path) {
 
 std::string Game::find_island_path(const std::string& path) {
     std::stringstream tosplit(path);
-    char delim = '.';
+    const char delim = '.';
     std::string save_name;
     getline(tosplit, save_name, delim);
 
