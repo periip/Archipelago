@@ -32,9 +32,11 @@ class Game final : public Singleton<Game> {
     int key_listener_id = -1;
 
 public:
+    enum class State { PLAYING, PAUSED, COUNT };
+
     explicit Game();
 
-    bool loading = true;
+    State state = PAUSED;
 
     // Time state
     WorldTime world;
