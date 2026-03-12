@@ -116,15 +116,6 @@ void from_json(const nlohmann::json& j, ItemDefinition& def) {
             def.recipe.emplace_back(r["item"].get<ItemType>(), r["quantity"].get<int>());
         }
     }
-
-    if (j.contains("sprite")) {
-        const auto& s = j["sprite"];
-        def.sprite.sheet = s.value("sheet", "items/drop_sprites");
-        def.sprite.x = s.value("x", 0);
-        def.sprite.y = s.value("y", 0);
-        def.sprite.w = s.value("w", 32);
-        def.sprite.h = s.value("h", 32);
-    }
 }
 
 void from_json(const nlohmann::json& j, CreatureDefinition& def) {

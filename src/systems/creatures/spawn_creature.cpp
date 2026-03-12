@@ -54,7 +54,6 @@ void CreatureSystem::build_spawn_queue() {
     logger.info("Spawn queue: %zu creatures queued", spawn_queue.size());
 }
 
-
 // Spawns creatures at random locations on the map at a fixed interval, until the quota for each creature type is
 // met
 void CreatureSystem::spawn_system(const float elapsed_ms) {

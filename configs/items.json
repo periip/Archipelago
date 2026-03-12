@@ -134,14 +134,7 @@
     "clean_name": "Rabbit Foot",
     "is_placeable": false,
     "is_equipable": false,
-    "tooltip": "A lucky rabbit foot, it brings good fortune.",
-    "sprite": {
-      "sheet": "../assets/textures/creatures/drops/",
-      "x": 0,
-      "y": 0,
-      "w": 32,
-      "h": 32
-    }
+    "tooltip": "A lucky rabbit foot, it brings good fortune."
   },
   "RABBIT_MEAT": {
     "clean_name": "Rabbit Meat",

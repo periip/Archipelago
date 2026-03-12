@@ -94,24 +94,30 @@ void DamageSystem::step(float /*dt*/) {
                 create_tween_entity(other, true, registry.death_tweens.get(other).frames);
             }
 
-            if (registry.items.has(other)) {
-                // Drop it's item drops
-                const auto& [type, count] = registry.items.get(other);
-                for (size_t i = 0; i < static_cast<size_t>(count); ++i) {
-                    vec2 scatter_pos = position;
+            if (registry.creatures.has(other)) {
+                const auto& creature = registry.creatures.get(other);
+                const auto& def = creature_definitions[static_cast<size_t>(creature.type)];
 
-                    // Try to find a safe spot nearby
-                    for (int attempt = 0; attempt < 20; ++attempt) {
-                        const float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
-                        const float distance = Randomizer::get_random_float(1.0f, 2.5f);
-                        const vec2 candidate = position + vec2(cos(angle) * distance, sin(angle) * distance);
-
-                        if (!Map::get_instance()->is_collidable(vec2(0.1f), candidate)) {
-                            scatter_pos = candidate;
-                            break;
-                        }
+                for (const auto& drop : def.drops) {
+                    // Roll chance
+                    if (Randomizer::get_random_float(0.f, 1.f) > drop.chance) {
+                        continue;
                     }
-                    create_ground_item(type, scatter_pos, sound_id);
+                    // Roll count
+                    const int count = Randomizer::get_random_int(drop.min, drop.max);
+                    for (int i = 0; i < count; ++i) {
+                        vec2 scatter_pos = position;
+                        for (int attempt = 0; attempt < 20; ++attempt) {
+                            const float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
+                            const float distance = Randomizer::get_random_float(1.0f, 2.5f);
+                            const vec2 candidate = position + vec2(cos(angle) * distance, sin(angle) * distance);
+                            if (!Map::get_instance()->is_collidable(vec2(0.1f), candidate)) {
+                                scatter_pos = candidate;
+                                break;
+                            }
+                        }
+                        create_ground_item(drop.item, scatter_pos, sound_id);
+                    }
                 }
             }
 

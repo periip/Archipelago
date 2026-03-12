@@ -1,0 +1,137 @@
+{
+    "atlas": true,
+    "sprites": [
+        {
+            "name": "rabbit_foot",
+            "position": {
+                "x": 0,
+                "y": 0
+            },
+            "imageSize": {
+                "x": 32,
+                "y": 32
+            }
+        },
+        {
+            "name": "rabbit_meat",
+            "position": {
+                "x": 32,
+                "y": 0
+            },
+            "imageSize": {
+                "x": 32,
+                "y": 32
+            }
+        },
+        {
+            "name": "beef",
+            "position": {
+                "x": 64,
+                "y": 0
+            },
+            "imageSize": {
+                "x": 32,
+                "y": 32
+            }
+        },
+        {
+            "name": "leather",
+            "position": {
+                "x": 96,
+                "y": 0
+            },
+            "imageSize": {
+                "x": 32,
+                "y": 32
+            }
+        },
+        {
+            "name": "feathers",
+            "position": {
+                "x": 128,
+                "y": 0
+            },
+            "imageSize": {
+                "x": 32,
+                "y": 32
+            }
+        },
+        {
+            "name": "wings",
+            "position": {
+                "x": 160,
+                "y": 0
+            },
+            "imageSize": {
+                "x": 32,
+                "y": 32
+            }
+        },
+        {
+            "name": "poultry",
+            "position": {
+                "x": 0,
+                "y": 32
+            },
+            "imageSize": {
+                "x": 32,
+                "y": 32
+            }
+        },
+        {
+            "name": "boston_cream_doughnut",
+            "position": {
+                "x": 32,
+                "y": 32
+            },
+            "imageSize": {
+                "x": 32,
+                "y": 32
+            }
+        },
+        {
+            "name": "pelt",
+            "position": {
+                "x": 64,
+                "y": 32
+            },
+            "imageSize": {
+                "x": 32,
+                "y": 32
+            }
+        },
+        {
+            "name": "slime_ball",
+            "position": {
+                "x": 96,
+                "y": 32
+            },
+            "imageSize": {
+                "x": 32,
+                "y": 32
+            }
+        },
+        {
+            "name": "bones",
+            "position": {
+                "x": 128,
+                "y": 32
+            },
+            "imageSize": {
+                "x": 32,
+                "y": 32
+            }
+        },
+        {
+            "name": "blue_moon_weed_flower",
+            "position": {
+                "x": 160,
+                "y": 32
+            },
+            "imageSize": {
+                "x": 32,
+                "y": 32
+            }
+        }
+    ]
+}
