@@ -29,6 +29,9 @@ struct TutorialGoal {
     bool active = false;
 };
 
+std::unordered_map<IslandType, std::string> static island_name = {{IslandType::STARTER, "starter"},
+                                                                  {IslandType::DESERT, "desert"}};
+
 class Game final : public Singleton<Game> {
     Logger logger;
     int key_listener_id = -1;

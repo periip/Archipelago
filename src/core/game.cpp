@@ -9,9 +9,6 @@
 #include "event.hpp"
 #include "player.hpp"
 
-std::unordered_map<IslandType, std::string> static island_name = {{IslandType::STARTER, "starter"},
-                                                                  {IslandType::DESERT, "desert"}};
-
 Game::Game() {
     logger = Logger("Game", LoggerCategory::Core);
 
