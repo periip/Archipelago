@@ -60,6 +60,8 @@ bool Game::save(const std::string& path) {
     player_data["has_seen"] = g_player.has_seen;
     player_data["available_recipe"] = g_player.available_recipe;
     player_data["equipable_slots"] = g_player.equipable_slots;
+    player_data["attack_cooldown_ms"] = g_player.attack_cooldown_ms;
+    player_data["last_direction"] = g_player.last_direction;
 
     data["player"] = player_data;
 
@@ -194,6 +196,8 @@ bool Game::load(const std::string& path) {
         g_player.has_seen = player_data.value("has_seen", std::unordered_set<ItemType>());
         g_player.available_recipe = player_data.value("available_recipe", std::unordered_set<ItemType>());
         g_player.equipable_slots = player_data.value("equipable_slots", std::vector<ItemType>());
+        g_player.attack_cooldown_ms = player_data.value("attack_cooldown_ms", 0.f);
+        g_player.last_direction = player_data.value("last_direction", glm::vec2{0.f, 1.f});
         g_player._entity = player_data["entity"];
     }
 
