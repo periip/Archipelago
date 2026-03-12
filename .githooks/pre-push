@@ -92,7 +92,10 @@ get_extra_args() {
 }
 
 root=$(git rev-parse --show-toplevel)
+echo ""$root"" >&2
+echo "how doi get this to show up" >&2
 cd "$root"
+ls
 
 clang_tidy=$(find_clang_tidy || true)
 if [ -z "$clang_tidy" ]; then
@@ -111,12 +114,11 @@ fi
 
 # If MSVC is being used, generate and swap to the PCH-free linting directory
 if uses_msvc_toolchain "$compdb_dir"; then
-  echo "$root" >&2
   echo "pre-push: MSVC detected. Generating linting compilation database..." >&2
 
   compdb_dir="$root/out/build/linting"
 
-  cmake -S "$root" -B "$compdb_dir" -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DENABLE_CLANG_TIDY=ON >&2
+  cmake -S "$root" -B "$compdb_dir" -G Ninja -DCMAKE_MAKE_PROGRAM:FILEPATH="$root"/ninja.exe -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DENABLE_CLANG_TIDY=ON >&2
 
   if [ ! -f "$compdb_dir/compile_commands.json" ]; then
     echo "pre-push: Failed to generate MSVC linting compile_commands.json in $compdb_dir" >&2
