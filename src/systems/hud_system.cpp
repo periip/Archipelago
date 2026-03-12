@@ -168,7 +168,7 @@ void HUDSystem::update_highlight(int active_slot) {
     if (!highlight_active) {
         highlight_entity = Entity();
         registry.sprites.insert(highlight_entity,
-                                SpriteHandler::create_sprite("frame_gold", LayerType::UI, Anchors::BOTTOM));
+                                SpriteHandler::create_sprite("white_highlight", LayerType::UI, Anchors::BOTTOM));
         registry.transforms.emplace(highlight_entity, position, 0.f, vec2(HIGHLIGHT_SCALE));
         highlight_active = true;
     } else {
