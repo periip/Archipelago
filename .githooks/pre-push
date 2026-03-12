@@ -115,7 +115,7 @@ if uses_msvc_toolchain "$compdb_dir"; then
 
   compdb_dir="$root/out/build/linting"
 
-  cmake -S "$root" -B "$compdb_dir" -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DENABLE_CLANG_TIDY=ON >&2
+  cmake -S "$root" -B "$compdb_dir" -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_MAKE_PROGRAM:FILEPATH=C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe -DENABLE_CLANG_TIDY=ON >&2
 
   if [ ! -f "$compdb_dir/compile_commands.json" ]; then
     echo "pre-push: Failed to generate MSVC linting compile_commands.json in $compdb_dir" >&2
