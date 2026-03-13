@@ -25,8 +25,6 @@ class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     bool right = false;
     bool interact = false;
     bool can_pickup = true;
-    glm::vec2 last_direction{0.f, 1.f};
-    float attack_cooldown_ms = 0.f;
 
     ~PlayerControlSystem() override;
 

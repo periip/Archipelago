@@ -47,7 +47,7 @@ std::string PlayerControlSystem::get_system_name() {
 void PlayerControlSystem::step(const float dt) {
     handle_movement();
     handle_interact();
-    attack_cooldown_ms -= dt;
+    g_player.attack_cooldown_ms -= dt;
 }
 
 void PlayerControlSystem::handle_movement() {
@@ -61,7 +61,7 @@ void PlayerControlSystem::handle_movement() {
 
     // Player is moving
     if (right || left || forward || backward) {
-        last_direction = new_direction;
+        g_player.last_direction = new_direction;
     }
 
     // Calculate max and step velocity based on the unit vector
@@ -115,20 +115,20 @@ void PlayerControlSystem::handle_attack() {
     const ItemType item = slots[g_player.active_hotbar_slot];
     const auto& tool = item_definitions[static_cast<size_t>(item)].tool_definition.get();
 
-    if (attack_cooldown_ms <= 0.f) {
-        const float attack_angle_deg = degrees(atan(last_direction.y, last_direction.x));
+    if (g_player.attack_cooldown_ms <= 0.f) {
+        const float attack_angle_deg = degrees(atan(g_player.last_direction.y, g_player.last_direction.x));
         const vec2 attack_pos = g_player.transform().position;
 
         create_attack_trigger(tool->damage, tool->range, tool->allowed_items, tool->allowed_creatures, false,
                               attack_pos, attack_angle_deg);
-        attack_cooldown_ms = tool->cooldown_ms;
+        g_player.attack_cooldown_ms = tool->cooldown_ms;
 
         // Add attack animation
         auto slash_entity = Entity();
         registry.sprites.insert(slash_entity, SpriteHandler::create_sprite("slash", LayerType::EFFECTS));
         registry.transforms.emplace(slash_entity, slash_entity, g_player.entity(),
-                                    last_direction * (tool->range + TILE_SIZE / 4.f), degrees(attack_angle_deg) - 90.f,
-                                    vec2(1.f), g_player.transform());
+                                    g_player.last_direction * (tool->range + TILE_SIZE / 4.f),
+                                    degrees(attack_angle_deg) - 90.f, vec2(1.f), g_player.transform());
         registry.animates.emplace(slash_entity, 25.f, false);
         registry.lifespans.insert(slash_entity, {200.f});
 

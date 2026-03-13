@@ -32,6 +32,10 @@ public:
     // Active hotbar slot index (0-2).
     int active_hotbar_slot = 0;
 
+    // player control
+    glm::vec2 last_direction{0.f, 1.f};
+    float attack_cooldown_ms = 0.f;
+
     /**
      * Getters for player components, these are not cached as they can change
 
