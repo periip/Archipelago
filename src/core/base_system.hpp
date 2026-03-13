@@ -11,6 +11,7 @@
 class BaseSystem {
 protected:
     bool enabled = true;
+    bool pauses = true;
     int priority = 0;
 
 public:
@@ -32,6 +33,14 @@ public:
 
     virtual void initialize(int a_priority) {
         priority = a_priority;
+    }
+
+    void set_pauses(bool _pauses) {
+        pauses = _pauses;
+    }
+
+    [[no_discard]] bool get_pauses() {
+        return pauses;
     }
 
     virtual void step(float dt) = 0;

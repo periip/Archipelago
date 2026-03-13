@@ -1,5 +1,6 @@
 #include "base_window.hpp"
 
+#include "../../core/game.hpp"
 #include "imgui.h"
 
 int BaseWindow::open_window_count = 0;
@@ -49,11 +50,14 @@ void BaseWindow::set_open(const bool should_open) {
 }
 
 void BaseWindow::toggle_open() {
+    if (Game::get_instance()->state == Game::State::PAUSED) {
+        return;
+    }
     set_open(!is_open());
 }
 
 void BaseWindow::draw() {
-    if (!open) {
+    if (!open || Game::get_instance()->state == Game::State::PAUSED) {
         return;
     }
 

@@ -16,7 +16,7 @@ void WorldSystem::step(float dt) {
     // Update the clock system with the time delta dt
     Game::get_instance()->physical_time += dt * Game::get_instance()->time_scale;
     for (auto system : systems) {
-        if (Game::get_instance()->state == Game::State::PLAYING && system->is_enabled()) {
+        if ((!system->get_pauses() || Game::get_instance()->state == Game::State::PLAYING) && system->is_enabled()) {
             system->step(dt);
         }
     }
