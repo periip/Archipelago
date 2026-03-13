@@ -579,6 +579,9 @@ GLuint RenderSystem::pre_render_map(int map_width, int map_height) {
         bind_uniform(program, "tileOffset", vec2(tile.dst_pos.x, tile.dst_pos.y));
         bind_uniform(program, "tileSize", vec2(tile.size.x, tile.size.y));
         bind_uniform(program, "srcOffset", vec2(tile.src_pos.x, tile.src_pos.y));
+        bind_uniform(program, "hFlip", tile.h_flip);
+        bind_uniform(program, "vFlip", tile.v_flip);
+        bind_uniform(program, "diagFlip", tile.diag_flip);
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
     }
 

@@ -23,6 +23,9 @@ struct TileInstance {
     ivec2 src_pos;  // pos within atlas
     ivec2 size;
     ivec2 dst_pos;  // pos within world space
+    bool h_flip;    // horizontal flip
+    bool v_flip;    // vertical flip
+    bool diag_flip;  // anti-diagonal flip (for 180° rotation)
 };
 
 struct Vec2Hash {
@@ -153,4 +156,9 @@ public:
      * @param name Name of the layer in the map.json file
      */
     std::vector<vec2>& get_all_tiles(const std::string& name);
+
+    /**
+     * @brief Returns tile at location and layer
+     */
+    // Texture get_tile_by_location(vec2 pos, std::string name);
 };

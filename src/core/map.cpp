@@ -97,6 +97,11 @@ void Map::init_tile_instances() {
                     continue;
                 }
 
+                // Extract flip flags from high bits (Tiled format)
+                const bool h_flip = (raw_id & 0x80000000) != 0;
+                const bool v_flip = (raw_id & 0x40000000) != 0;
+                const bool diag_flip = (raw_id & 0x20000000) != 0;
+
                 const Tileset* tex_to_use = nullptr;
                 for (auto& tex : tilesets) {
                     if (tile_id >= tex.firstgid && tile_id < tex.firstgid + tex.tilecount) {
@@ -114,7 +119,8 @@ void Map::init_tile_instances() {
 
                 tile_instances.push_back(TileInstance{tex_to_use->texture.get_id(), src,
                                                       ivec2(map->tilewidth, map->tileheight),
-                                                      ivec2(j * map->tilewidth, i * map->tileheight)});
+                                                      ivec2(j * map->tilewidth, i * map->tileheight),
+                                                      h_flip, v_flip, diag_flip});
             }
         }
 
@@ -160,6 +166,7 @@ void Map::init_layer_data() {
     }
 }
 
+//TODO(PERRY): check from top to bottom until non-empty tile (which is non-zero), then check it's collision property
 void Map::init_collidable_set() {
     for (const cute_tiled_tileset_t* ts = map->tilesets; ts; ts = ts->next) {
         const cute_tiled_tile_descriptor_t* tile = ts->tiles;
@@ -305,19 +312,19 @@ void Map::load_object_layers() {
         const cute_tiled_object_t* obj = layer->objects;
         while (obj) {
             const std::string name(obj->name.ptr);
-            if (name == "StartingPoint") {
+            if (name == "starting_point") {
                 // Tiled Y is flipped compared to world space
                 const auto map_height_pixels = static_cast<float>(map->height * map->tileheight);
                 const auto x = static_cast<float>(obj->x);
                 const float y = map_height_pixels - static_cast<float>(obj->y);
                 g_player.set_world_spawn(x, y);
-                logger.info("StartingPoint found at (%f, %f)", x, y);
-            } else if (name == "MusicPuzzle") {
+                logger.info("Starting point found at (%f, %f)", x, y);
+            } else if (name == "music_puzzle") {
                 const auto map_height_pixels = static_cast<float>(map->height * map->tileheight);
                 const auto x = static_cast<float>(obj->x);
                 const float y = map_height_pixels - static_cast<float>(obj->y);
                 MusicMemoryPuzzleSystem::get_instance()->set_position(x, y);
-            } else if (name == "Map") {
+            } else if (name == "map") {
                 const auto map_height_pixels = static_cast<float>(map->height * map->tileheight);
                 const auto x = static_cast<float>(obj->x);
                 const float y = map_height_pixels - static_cast<float>(obj->y);
