@@ -7,6 +7,7 @@
 #include "core/ecs/registry.hpp"
 #include "core/ecs/serialization.hpp"
 #include "event.hpp"
+#include "game.hpp"
 #include "player.hpp"
 
 Game::Game() {
@@ -30,20 +31,10 @@ void Game::on_key(const int key, int, const int action, int) {
             load(save_path("debug.json"));
             break;
         case GLFW_KEY_F9:
-            save_island(save_path(find_island_path("debug.json")));
-            g_load_id_map = nullptr;
-            current_island = IslandType::STARTER;
-            load_island(save_path(find_island_path("debug.json")), true);
-            g_load_id_map = nullptr;
-            logger.info("%u", g_player._entity);
+            switch_islands(IslandType::STARTER, "debug.json");
             break;
         case GLFW_KEY_F10:
-            save_island(save_path(find_island_path("debug.json")));
-            g_load_id_map = nullptr;
-            current_island = IslandType::DESERT;
-            load_island(save_path(find_island_path("debug.json")), true);
-            g_load_id_map = nullptr;
-            logger.info("%u", g_player._entity);
+            switch_islands(IslandType::DESERT, "debug.json");
             break;
         default:
             break;
@@ -209,6 +200,15 @@ std::unordered_map<unsigned int, Entity> Game::load_island(const std::string& pa
     }
 
     return id_map;
+}
+
+void Game::switch_islands(const IslandType& switch_to, const std::string& path) {
+    if (switch_to != current_island) {
+        save_island(save_path(find_island_path(path)));
+        current_island = switch_to;
+        load_island(save_path(find_island_path(path)), true);
+        g_load_id_map = nullptr;
+    }
 }
 
 bool Game::load(const std::string& path) {
