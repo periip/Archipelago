@@ -68,7 +68,8 @@ void main()
         discard;
     }
 
+
     // Do some simple lerping to avoid too sharp outline
-    // fragColor = vec4(outlineColor.xyz, clamp((weight - 0.1f) / 0.09f * outlineColor.a, 0.f, outlineColor.a));
-    fragColor = vec4(1.f);
+    fragColor = vec4(outlineColor.xyz, clamp((weight - 0.1f) / 0.09f * outlineColor.a, 0.f, outlineColor.a));
+    // fragColor = vec4(vec3(1.f), screenToImage );
 }
