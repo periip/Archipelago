@@ -92,6 +92,7 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     sprite.sheet_row = idle_info.row;
     sprite.frame_count = idle_info.frame_count;
     registry.animates.emplace(entity, def.anim_interval, true);
-
     logger.info("Spawned %s at (%.1f, %.1f)", def.name.c_str(), spawn_point.x, spawn_point.y);
+  
+    registry.saveables.emplace(entity);
 }

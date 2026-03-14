@@ -26,25 +26,26 @@ public:
     ComponentContainer<Motion> motions{"motions"};
     ComponentContainer<Collision> collisions{"collisions"};
     ComponentContainer<Proximity> proximities{"proximities"};
-    ComponentContainer<Nearby> nearbys{"nearbys"};
+    ComponentContainer<Nearby> nearbys{"nearbys", false};
     ComponentContainer<Item> items{"items"};
     ComponentContainer<Sprite> sprites{"sprites"};
-    ComponentContainer<Tween> tweens{"tweens"};
+    ComponentContainer<Tween> tweens{"tweens", false};
     ComponentContainer<Inventory> inventories{"inventories"};
-    ComponentContainer<Notification> notifications{"notifications"};
-    ComponentContainer<Nearest> nearests{"nearests"};
+    ComponentContainer<Notification> notifications{"notifications", false};
+    ComponentContainer<Nearest> nearests{"nearests", false};
     ComponentContainer<Animate> animates{"animates"};
-    ComponentContainer<Outline> outlines{"outlines"};
+    ComponentContainer<Outline> outlines{"outlines", false};
     ComponentContainer<DebugMesh> debug_meshes{"debug_meshes"};
-    ComponentContainer<Interacted> interacteds{"interacteds"};
+    ComponentContainer<Interacted> interacteds{"interacteds", false};
     ComponentContainer<MusicMemoryController> music_memory_controllers{"music_memory_controllers"};
     ComponentContainer<MusicMemoryBlock> music_memory_blocks{"music_memory_blocks"};
-    ComponentContainer<Hint> hints{"hints"};
+    ComponentContainer<Hint> hints{"hints", false};
     ComponentContainer<DeathTween> death_tweens{"death_tweens"};
     ComponentContainer<Footstep> footsteps{"footsteps"};
     ComponentContainer<ModelMatrix> model_matrices{"model_matrices"};
     ComponentContainer<Collider> colliders{"colliders"};
     ComponentContainer<Saveable> saveables{"saveables"};
+    ComponentContainer<Text> texts{"texts"};
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -81,6 +82,7 @@ public:
         registry_list.push_back(&footsteps);
         registry_list.push_back(&model_matrices);
         registry_list.push_back(&colliders);
+        registry_list.push_back(&texts);
         registry_list.push_back(&saveables);
     }
 

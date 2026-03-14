@@ -144,6 +144,10 @@ void RenderSystem::gl_load_all_textures() {
         }
     }
 
+    for (auto& [key, tex] : textures) {
+        tex.set_path(key);
+    }
+
     logger.info("Loaded %d texture(s) from %s", textures.size(), texture_root_path);
 }
 

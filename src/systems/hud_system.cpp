@@ -2,8 +2,8 @@
 
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
-#include "glm/ext/vector_float2.hpp"
 #include "player_control_system.hpp"
+#include "render/sprite_handler.hpp"
 #include "render_system.hpp"
 #include "time_system.hpp"
 
@@ -209,8 +209,7 @@ void HUDSystem::update_slot_items() {
 }
 
 void HUDSystem::draw_time_hud() const {
-    const auto& time_system = TimeSystem::get_instance();
-    const WorldTime& world = time_system->world;
+    const WorldTime& world = Game::get_instance()->world;
 
     // Convert day_progress_ms (0.0 - 1.0) to HH:MM
     const float total_minutes = world.day_progress_ms * 24.f * 60.f;
@@ -220,7 +219,7 @@ void HUDSystem::draw_time_hud() const {
     // Format strings
     char time_str[16];
     snprintf(time_str, sizeof(time_str), "%02d:%02d", hours, minutes);
-    const std::string tide_str = time_system->tide_to_string();
+    const std::string tide_str = TimeSystem::get_instance()->tide_to_string();
     const std::string day_str = "Day " + std::to_string(world.day);
 
     // Position time window at top right of the screen
