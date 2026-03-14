@@ -5,6 +5,7 @@
 #include "components.hpp"
 #include "creature_definitions.hpp"
 #include "item_definitions.hpp"
+#include "systems/render_system.hpp"
 
 inline Logger& get_serial_logger() {
     static auto logger = Logger("Serialization", LoggerCategory::Core);
@@ -12,6 +13,34 @@ inline Logger& get_serial_logger() {
 }
 
 // clang-format off
+NLOHMANN_JSON_SERIALIZE_ENUM(WeatherType, {
+     {WeatherType::CLEAR, "CLEAR"}, 
+     {WeatherType::CLOUDY, "CLOUDY"}, 
+     {WeatherType::RAIN, "RAIN"}
+});
+
+NLOHMANN_JSON_SERIALIZE_ENUM(TideState, {
+    {TideState::LOW, "LOW"},
+    {TideState::INCREASING, "INCREASING"},
+    {TideState::HIGH, "HIGH"},
+    {TideState::DECREASING, "DECREASING"}
+});
+
+NLOHMANN_JSON_SERIALIZE_ENUM(TutorialGoalId, {
+    {TutorialGoalId::MOVE_W, "MOVE_W"},
+    {TutorialGoalId::MOVE_A, "MOVE_A"},
+    {TutorialGoalId::MOVE_S, "MOVE_S"},
+    {TutorialGoalId::MOVE_D, "MOVE_D"},
+    {TutorialGoalId::OPEN_INVENTORY, "OPEN_INVENTORY"},
+    {TutorialGoalId::OPEN_CRAFTING, "OPEN_CRAFTING"},
+    {TutorialGoalId::OPEN_MAP, "OPEN_MAP"},
+    {TutorialGoalId::ATTACK, "ATTACK"},
+    {TutorialGoalId::SCROLL_HOTBAR, "SCROLL_HOTBAR"},
+    {TutorialGoalId::HOTBAR_1, "HOTBAR_1"},
+    {TutorialGoalId::HOTBAR_2, "HOTBAR_2"},
+    {TutorialGoalId::HOTBAR_3, "HOTBAR_3"}
+});
+
 NLOHMANN_JSON_SERIALIZE_ENUM(CreatureState, {
     {CreatureState::IDLE, "IDLE"},
     {CreatureState::WANDERING, "WANDERING"},
@@ -75,9 +104,26 @@ NLOHMANN_JSON_SERIALIZE_ENUM(CollisionType, {
     {CollisionType::MOVEMENT, "MOVEMENT"}, 
     {CollisionType::ATTACK, "ATTACK"}
 });
+
+NLOHMANN_JSON_SERIALIZE_ENUM(LayerType, {
+    {LayerType::BACKGROUND, "BACKGROUND"},
+    {LayerType::GROUND_OBJECTS, "GROUND_OBJECTS"},
+    {LayerType::OBJECTS, "OBJECTS"},
+    {LayerType::EFFECTS, "EFFECTS"},
+    {LayerType::OBJECTS_HUD, "OBJECTS_HUD"},
+    {LayerType::UI, "UI"}
+});
 // clang-format off
 
 // Struct serialization definitions
+
+// Tutorial Goal
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TutorialGoal, completed);
+
+// World State
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(WorldTime, day_duration_ms, time_ms, day, day_progress_ms, todays_weather, tide, current_tide);
+
+// Components
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Creature, type, target_position, speed, detection_radius, attack_range,
                                                 attack_damage, wander_cooldown, state, ani_state, last_ani_state,
                                                 is_aggro, is_triggered, last_position, stuck_timer, attack_cooldown);
@@ -102,38 +148,25 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MusicMemoryController, is_activa
                                                 children);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MusicMemoryBlock, id);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Text, layer, color, font_name, data);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Sprite, layer, channel, frame, anchor, texture);
+
+inline void to_json(nlohmann::json& j, const Texture& t) {
+    j = {{"path", t.get_path()}};
+}
+
+inline void from_json(const nlohmann::json& j, Texture& t) {
+    std::string path = j.value("path", "error");
+    t = RenderSystem::get_instance()->query_texture(path);
+}
+
 // TODO(peyton): How to save tweens w/ function pointers?
-// TODO(peyton): Load textures properly
-// TODO(peyton): Load anything that isn't saved to the file properly... kill me
 
-inline void to_json(nlohmann::json& j, const Entity& e) {
-    j = e.id();
-}
+// Global pointer to a map used during loading to translate old IDs to new ones
+inline std::unordered_map<unsigned int, Entity>* g_load_id_map = nullptr;
 
-inline void from_json(const nlohmann::json& j, Entity& e) {
-    if (j.is_number_unsigned()) {
-        e = Entity(j.get<unsigned int>());
-        return;
-    }
-
-    if (j.is_number_integer()) {
-        const auto signed_id = j.get<long long>();
-        if (signed_id <= 0) {
-            get_serial_logger().error("Unable to parse Entity %lld: ID must be a positive integer", signed_id);
-            assert(false);
-            e = Entity(0);  // fallback
-            return;
-        }
-
-        const auto clamped = std::min<unsigned long long>(static_cast<unsigned long long>(signed_id),
-                                                          std::numeric_limits<unsigned int>::max());
-        e = Entity(static_cast<unsigned int>(clamped));
-        return;
-    }
-    get_serial_logger().error("Unable to parse Entity: JSON value is not an integer");
-    assert(false);
-    e = Entity(0);  // fallback
-}
+void to_json(nlohmann::json& j, const Entity& e);
+void to_json(nlohmann::json& j, const std::vector<Entity>& ev);
+void from_json(const nlohmann::json& j, Entity& e);
 
 void from_json(const nlohmann::json& j, ItemDefinition& def);
 void from_json(const nlohmann::json& j, CreatureDefinition& def);

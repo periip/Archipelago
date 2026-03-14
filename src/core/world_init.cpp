@@ -95,6 +95,8 @@ void create_ground_item(const ItemType& item, const vec2& pos, const std::string
         texture = rand > 1 ? texture_name + "_" + std::to_string(rand) : texture;
     }
     registry.sprites.insert(entity, SpriteHandler::create_sprite(texture, LayerType::GROUND_OBJECTS));
+
+    registry.saveables.emplace(entity);
 }
 
 void create_resource_node(const ItemType& item, const vec2& pos, float scale, const int min_drops, const int max_drops,
@@ -122,6 +124,8 @@ void create_resource_node(const ItemType& item, const vec2& pos, float scale, co
     if (death_frames.size() > 0) {
         registry.death_tweens.insert(entity, {death_frames});
     }
+
+    registry.saveables.emplace(entity);
 }
 
 void create_attack_trigger(int damage, float range, const std::vector<ItemType>& allowed_items,

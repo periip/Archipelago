@@ -53,6 +53,8 @@ void GlobalPlayer::initialize() {
 
     registry.footsteps.emplace(_entity, "player/grass", 333.f, 0.3f);
 
+    registry.saveables.emplace(_entity);
+
 #ifdef ARCHI_DEBUG
     coordinates_text_entity = Entity();
     registry.transforms.emplace(coordinates_text_entity, vec2(0.875f, 0.01f), 0.f, vec2(0.5f));
