@@ -112,7 +112,7 @@ class Map : public Singleton<Map> {
      *
      * @param layers_string string in format: layer1,...,layerN
      */
-    std::vector<std::string> parse_layers_from_string(std::string& layers_string);
+    std::vector<std::string> parse_layers_from_string(const std::string& layers_string);
 
     /**
      * @brief Strips flip flags from highest four bits of gid

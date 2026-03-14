@@ -18,15 +18,15 @@ std::vector<vec2> SpawnPointGenerator::generate_grid(const std::string& type) {
     const SpawnZone& zone = spawn_zones[0];
 
     const int cols = static_cast<int>(zone.width / static_cast<float>(zone.min_spacing));
-    const int rows = (int)(zone.height / static_cast<float>(zone.min_spacing));
+    const int rows = static_cast<int>(zone.height / static_cast<float>(zone.min_spacing));
     const int max_entities = cols * rows;
 
     // Build all candidate cells
     std::vector<vec2> cells;
     for (int j = 0; j < rows; j++) {
         for (int i = 0; i < cols; i++) {
-            const vec2 pos = {zone.x + static_cast<float>(i) * zone.min_spacing,
-                              zone.y + static_cast<float>(j) * zone.min_spacing};
+            const vec2 pos = {zone.x + static_cast<float>(i * zone.min_spacing),
+                              zone.y + static_cast<float>(j * zone.min_spacing)};
             if (!is_valid_layer(pos, zone.layers)) {
                 continue;
             }

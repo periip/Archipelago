@@ -260,7 +260,7 @@ void Map::load_object_locations() {
         while (obj) {
             const std::string name(obj->name.ptr);
             const auto x = obj->x;
-            const float y = get_map_height() - obj->y;
+            const float y = static_cast<float>(get_map_height()) - obj->y;
 
             if (name == "starting_point") {
                 g_player.set_world_spawn(x, y);
@@ -289,7 +289,7 @@ void Map::load_spawn_zones() {
 
             // Set position and size from the Tiled object
             spawn_zone.x = obj->x;
-            spawn_zone.y = get_map_height() - (obj->y + obj->height);
+            spawn_zone.y = static_cast<float>(get_map_height()) - (obj->y + obj->height);
             spawn_zone.width = obj->width;
             spawn_zone.height = obj->height;
 
@@ -315,7 +315,7 @@ void Map::load_spawn_zones() {
     }
 }
 
-std::vector<std::string> Map::parse_layers_from_string(std::string& layers_string) {
+std::vector<std::string> Map::parse_layers_from_string(const std::string& layers_string) {
     std::vector<std::string> layers;
     std::stringstream ss(layers_string);
     std::string token;
