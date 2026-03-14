@@ -300,17 +300,16 @@ void RenderSystem::render() {
                 return;
             }
 
-            auto transform = registry.transforms.get(entity);
             vec4 color = text.color;
+            auto transform = registry.transforms.get(entity);
+            if (is_flat_layer) {
+                transform.position = normalized_to_screen_position(transform.position);
+            }
             auto model_matrix = to_optimized_model_matrix(transform);
             if (registry.tweens.has(entity)) {
                 auto& tween = registry.tweens.get(entity);
                 model_matrix = tween.curr_state.post_model * model_matrix * tween.curr_state.pre_model;
                 color = tween.curr_state.color;
-            }
-
-            if (is_flat_layer) {
-                transform.position = normalized_to_screen_position(transform.position);
             }
 
             render_text(text, model_matrix, view_matrix, projection_matrix, color);
