@@ -229,8 +229,11 @@ struct DebugMesh {};
 struct Keyframe {
     float time;
     // Change in position (not actual location)
-    // Change in scale (vec2(1.f) is the base)
+    vec2 position;
     // Change in rotation
+    float rotation;
+    // Change in scale (vec2(1.f) is the base)
+    vec2 scale;
     mat3 model;
     // EXACT color transition (not offset)
     vec4 color;
@@ -239,14 +242,23 @@ struct Keyframe {
 
     Keyframe(float a_time, vec2 a_position, float a_rotation, vec2 a_scale, vec4 a_color = vec4(1.f),
              EasingType a_func = EasingType::LINEAR) :
-        Keyframe(a_time, Transform(a_position, a_rotation, a_scale), a_color, a_func) {}
-
-    Keyframe(float a_time = 0.f, const Transform& a_transform = Transform(), vec4 a_color = vec4(1.f),
-             EasingType a_func = EasingType::LINEAR) :
         time(a_time),
-        model(to_optimized_model_matrix(a_transform)),
+        position(a_position),
+        rotation(a_rotation),
+        scale(a_scale),
+        model({scale.x * cos(rotation), scale.x * sin(rotation), 0.f, -scale.y * sin(rotation), scale.y * cos(rotation),
+               0.f, position.x, position.y, 1.f}),
         color(a_color),
         func(a_func) {}
+
+    Keyframe() :
+        time(0.f),
+        position(vec2(0.f)),
+        rotation(0.f),
+        scale(vec2(1.f)),
+        model(1.f),
+        color(vec4(1.f)),
+        func(EasingType::LINEAR) {}
 
     operator std::string() const {
         return format("[Keyframe[time=%.2f, transform: %s, color=(%.2f, %.2f, %.2f, %.2f)]]", time,
