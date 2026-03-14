@@ -1,7 +1,5 @@
 #include "player.hpp"
 
-#include <glm/mat4x4.hpp>
-
 #include "ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
 #include "logger.hpp"
@@ -79,7 +77,7 @@ void GlobalPlayer::on_death() {
         registry.animates.remove(_entity);
     }
 
-    NotificationSystem::get_instance()->create_notification("You have died.");
+    NotificationSystem::get_instance()->create_notification("You have died");
 }
 
 void GlobalPlayer::respawn() {
