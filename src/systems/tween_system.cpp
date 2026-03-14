@@ -1,6 +1,9 @@
 #include "tween_system.hpp"
 
+#include "core/common.hpp"
 #include "core/ecs/registry.hpp"
+#include "core/pch.hpp"
+#include "tween/easing_functions.hpp"
 
 void TweenSystem::initialize(const Config& a_config) {
     config = a_config;
@@ -72,12 +75,17 @@ void TweenSystem::update_state(Tween& tween) {
 
     // Calculate the blending function
     auto time = tween.timer;
-    auto p = (*state.func)(time / next_frame.time);
+    auto p = get_easing_function(next_frame.func)(time / next_frame.time);
 
-    // Update the attributes
-    state.transform.scale = (1.f - p) * prev_frame.transform.scale + p * next_frame.transform.scale;
-    state.transform.position = (1.f - p) * prev_frame.transform.position + p * next_frame.transform.position;
-    state.transform.rotation = (1.f - p) * prev_frame.transform.rotation + p * next_frame.transform.rotation;
+    state.model = prev_frame.model;
+    // Update the model matrix based on the tweening parameters
+    auto lerped_rotation = (1.f - p) * prev_frame.rotation + p * next_frame.rotation;
+    auto lerped_scale = (1.f - p) * prev_frame.scale + p * next_frame.scale;
+    state.model = mat3{{lerped_scale.x * cos(lerped_rotation), lerped_scale.x * sin(lerped_rotation), 0.f},
+                       {-lerped_scale.y * sin(lerped_rotation), lerped_scale.y * cos(lerped_rotation), 0.f},
+                       {0.f, 0.f, 1.f}} *
+                  state.model;
+    state.model[2] = prev_frame.model[2] + p * (next_frame.model[2] - prev_frame.model[2]);
     state.color = (1.f - p) * prev_frame.color + p * next_frame.color;
 }
 

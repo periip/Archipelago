@@ -177,14 +177,11 @@ void RenderSystem::post_processing_outline() {
     registry.outlines.for_each([&](const Entity& entity, const Outline& outline) {
         const auto& sprite = registry.sprites.get(entity);
         auto transform = registry.transforms.get(entity);
-        if (registry.tweens.has(entity)) {
-            auto& tween = registry.tweens.get(entity);
-            transform.position += tween.curr_state.transform.position;
-            transform.scale *= tween.curr_state.transform.scale;
-            transform.rotation += tween.curr_state.transform.rotation;
-        }
+        const auto& tween_matrix =
+            registry.tweens.has(entity) ? registry.tweens.get(entity).curr_state.model : mat3(1.f);
         const auto& model_matrix = to_model_matrix(transform);
-        render_sprite(sprite, model_matrix, game_view_matrix, game_projection_matrix, outline.color, true);
+        render_sprite(sprite, model_matrix, game_view_matrix, game_projection_matrix, outline.color, tween_matrix,
+                      true);
     });
 
     // 2. Render outline with stencil mask
@@ -198,20 +195,15 @@ void RenderSystem::post_processing_outline() {
     registry.outlines.for_each([&](const Entity& entity, const Outline& outline) {
         const auto& sprite = registry.sprites.get(entity);
         auto transform = registry.transforms.get(entity);
-        if (registry.tweens.has(entity)) {
-            auto& tween = registry.tweens.get(entity);
-            transform.position += tween.curr_state.transform.position;
-            transform.scale *= tween.curr_state.transform.scale;
-            transform.rotation += tween.curr_state.transform.rotation;
-        }
-        transform.scale *= (1.f + outline.size);
+        const auto& tween_matrix =
+            registry.tweens.has(entity) ? registry.tweens.get(entity).curr_state.model : mat3(1.f);
         const bool is_flat_view = std::find(flat_view_layers.begin(), flat_view_layers.end(),
                                             static_cast<int>(sprite.layer)) != flat_view_layers.end();
         const auto& model_matrix = to_model_matrix(transform);
         const auto& view_matrix = is_flat_view ? flat_view_matrix : game_view_matrix;
         const auto& projection_matrix = is_flat_view ? flat_view_matrix : game_projection_matrix;
 
-        render_outline(sprite, model_matrix, view_matrix, projection_matrix, outline);
+        render_outline(sprite, model_matrix, view_matrix, projection_matrix, tween_matrix, outline);
     });
 
     glDisable(GL_STENCIL_TEST);

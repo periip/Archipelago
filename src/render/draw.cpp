@@ -9,7 +9,8 @@
 
 // Render Single Sprite (Core Drawing Function):
 void RenderSystem::render_sprite(const Sprite& sprite, const mat4& model_matrix, const mat4& view_matrix,
-                                 const mat4& projection_matrix, const vec4& color, const bool shape_only) {
+                                 const mat4& projection_matrix, const vec4& color, const mat3& tween_matrix,
+                                 const bool shape_only) {
     // 1. Bind buffer
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo_id);
@@ -20,7 +21,7 @@ void RenderSystem::render_sprite(const Sprite& sprite, const mat4& model_matrix,
 
     // 3. Enable position and texCoord input (tells OpenGL how to read vertex
     // positions from the buffer)
-    bind_vertices(program, "inPosition", 3, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex), 0);
+    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex), 0);
     bind_vertices(program, "inTexCoord", 2, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex),
                   offsetof(SpriteVertex, tex_coord));
 
@@ -28,6 +29,7 @@ void RenderSystem::render_sprite(const Sprite& sprite, const mat4& model_matrix,
     bind_texture(program, "sampleTexture", sprite.texture.get_id(), 0);
 
     // 5. Bind uniforms (specifically modelMatrix) to shader
+    bind_uniform(program, "tweenMatrix", tween_matrix);
     bind_uniform(program, "modelMatrix", model_matrix);
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
@@ -47,7 +49,7 @@ void RenderSystem::render_sprite(const Sprite& sprite, const mat4& model_matrix,
 }
 
 void RenderSystem::render_outline(const Sprite& sprite, const mat4& model_matrix, const mat4& view_matrix,
-                                  const mat4& projection_matrix, const Outline& outline) {
+                                  const mat4& projection_matrix, const mat3& tween_matrix, const Outline& outline) {
     // 1. Bind buffer
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo_id);
@@ -58,7 +60,7 @@ void RenderSystem::render_outline(const Sprite& sprite, const mat4& model_matrix
 
     // 3. Enable position and texCoord input (tells OpenGL how to read vertex
     // positions from the buffer)
-    bind_vertices(program, "inPosition", 3, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex), 0);
+    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex), 0);
     bind_vertices(program, "inTexCoord", 2, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex),
                   offsetof(SpriteVertex, tex_coord));
 
@@ -66,6 +68,7 @@ void RenderSystem::render_outline(const Sprite& sprite, const mat4& model_matrix
     bind_texture(program, "sampleTexture", sprite.texture.get_id(), 0);
 
     // 5. Bind uniforms (specifically modelMatrix) to shader
+    bind_uniform(program, "tweenMatrix", tween_matrix);
     bind_uniform(program, "modelMatrix", model_matrix);
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
@@ -129,11 +132,12 @@ void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_
 }
 
 void RenderSystem::render_text(const Text& text, const mat4& model_matrix, const mat4& view_matrix,
-                               const mat4& projection_matrix, const vec4& color) {
+                               const mat4& projection_matrix, const vec4& color, const mat3& tween_matrix) {
     auto program = shaders.at("text");
     glUseProgram(program);
     glBindVertexArray(text_vao);
 
+    bind_uniform(program, "tweenMatrix", tween_matrix);
     bind_uniform(program, "modelMatrix", model_matrix);
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
@@ -275,11 +279,10 @@ void RenderSystem::render() {
 
             auto transform = registry.transforms.get(entity);
             vec4 color(1.f);
+            mat3 tween_matrix(1.f);
             if (registry.tweens.has(entity)) {
                 auto& tween = registry.tweens.get(entity);
-                transform.position += tween.curr_state.transform.position;
-                transform.scale *= tween.curr_state.transform.scale;
-                transform.rotation += tween.curr_state.transform.rotation;
+                tween_matrix = tween.curr_state.model;
                 color = tween.curr_state.color;
             }
 
@@ -288,7 +291,7 @@ void RenderSystem::render() {
             auto model_matrix = to_model_matrix(transform);
 
             if (!is_distance_check_layer || distance_check(model_matrix)) {
-                render_sprite(sprite, model_matrix, view_matrix, projection_matrix, color);
+                render_sprite(sprite, model_matrix, view_matrix, projection_matrix, color, tween_matrix);
             }
         });
 
@@ -305,11 +308,10 @@ void RenderSystem::render() {
 
             auto transform = registry.transforms.get(entity);
             vec4 color = text.color;
+            mat3 tween_matrix(1.f);
             if (registry.tweens.has(entity)) {
                 auto& tween = registry.tweens.get(entity);
-                transform.position += tween.curr_state.transform.position;
-                transform.scale *= tween.curr_state.transform.scale;
-                transform.rotation += tween.curr_state.transform.rotation;
+                tween_matrix = tween.curr_state.model;
                 color = tween.curr_state.color;
             }
 
@@ -319,7 +321,7 @@ void RenderSystem::render() {
 
             auto model_matrix = to_model_matrix(transform);
 
-            render_text(text, model_matrix, view_matrix, projection_matrix, color);
+            render_text(text, model_matrix, view_matrix, projection_matrix, color, tween_matrix);
         });
     }
 

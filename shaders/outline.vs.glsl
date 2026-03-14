@@ -1,9 +1,10 @@
 #version 330 core
 out vec2 vTexCoord;
 
-in vec3 inPosition;
+in vec2 inPosition;
 in vec2 inTexCoord;
 
+uniform mat3 tweenMatrix;
 uniform mat4 modelMatrix;
 uniform mat4 viewMatrix;
 uniform mat4 projectionMatrix;
@@ -25,7 +26,8 @@ void main()
     vTexCoord = origin + axis * ((1.f + outlineSize) * inTexCoord - vec2(outlineSize / 2.f));
     // vTexCoord = vec2(originX + axisX * inTexCoord.x, originY + axisY * inTexCoord.y);
 
-    gl_Position = 
-        projectionMatrix * viewMatrix * modelMatrix * vec4((inPosition.xy - anchor) * worldSize, inPosition.z, 1.f);
+    vec2 localPosition = vec2(tweenMatrix * vec3((inPosition.xy - anchor) * worldSize, 1.f));
+    gl_Position =
+        projectionMatrix * viewMatrix * modelMatrix * vec4(localPosition, 0.f, 1.f);
 }
 
