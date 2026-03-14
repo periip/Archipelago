@@ -49,7 +49,7 @@ public:
      *
      * @return mat4 The view matrix
      */
-    mat4 get_view_matrix();
+    mat3 get_view_matrix();
     /**
      * @brief Get the orthgraphic camera matrix based on the aspect ratio
      *

@@ -1,12 +1,11 @@
 #version 330 core
 out vec2 vTexCoord;
 
-in vec2 inPosition;
+in vec3 inPosition;
 in vec2 inTexCoord;
 
-uniform mat3 tweenMatrix;
-uniform mat4 modelMatrix;
-uniform mat4 viewMatrix;
+uniform mat3 modelMatrix;
+uniform mat3 viewMatrix;
 uniform mat4 projectionMatrix;
 uniform vec2 worldSize;
 uniform vec2 anchor;
@@ -24,10 +23,9 @@ void main()
     vec2 origin = vec2(subspacePosition) / vec2(textureSize);
 
     vTexCoord = origin + axis * ((1.f + outlineSize) * inTexCoord - vec2(outlineSize / 2.f));
-    // vTexCoord = vec2(originX + axisX * inTexCoord.x, originY + axisY * inTexCoord.y);
 
-    vec2 localPosition = vec2(tweenMatrix * vec3((inPosition.xy - anchor) * worldSize, 1.f));
-    gl_Position =
-        projectionMatrix * viewMatrix * modelMatrix * vec4(localPosition, 0.f, 1.f);
+    vec3 worldPosition = modelMatrix * vec3((inPosition.xy - anchor) * worldSize, 1.f);
+    vec3 cameraPosition = viewMatrix * worldPosition;
+    gl_Position = projectionMatrix * vec4(cameraPosition.xy, 0.f, 1.f);
 }
 

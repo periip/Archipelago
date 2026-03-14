@@ -3,9 +3,8 @@ out vec4 fragColor;
 
 in vec2 vTexCoord;
 
-uniform mat3 tweenMatrix;
-uniform mat4 modelMatrix;
-uniform mat4 viewMatrix;
+uniform mat3 modelMatrix;
+uniform mat3 viewMatrix;
 uniform mat4 projectionMatrix;
 uniform vec2 worldSize;
 uniform vec2 anchor;
@@ -23,14 +22,14 @@ uniform ivec2 textureSize;
 void main()
 {
     // In a nutshell: we want conversion between texture space and screen space
-    vec2 horizontalLocalPos = vec2(tweenMatrix * vec3((vec2(1.f / (1.f + outlineSize), 0.f) - anchor) * worldSize, 1.f));
-    vec2 verticalLocalPos = vec2(tweenMatrix * vec3((vec2(0.f, 1.f / (1.f + outlineSize)) - anchor) * worldSize, 1.f));
-    vec2 originLocalPos = vec2(tweenMatrix * vec3((vec2(0.f) - anchor) * worldSize, 1.f));
+    vec3 horizontalCameraMaxPos = viewMatrix * modelMatrix * vec3((vec2(1.f / (1.f + outlineSize), 0.f) - anchor) * worldSize, 1.f);
+    vec3 verticalCameraMaxPos = viewMatrix * modelMatrix * vec3((vec2(0.f, 1.f / (1.f + outlineSize)) - anchor) * worldSize, 1.f);
+    vec3 cameraOriginPos = viewMatrix * modelMatrix * vec3((vec2(0.f) - anchor) * worldSize, 1.f);
 
-    vec4 horizontalMaxPos = (projectionMatrix * viewMatrix * modelMatrix * vec4(horizontalLocalPos, 0.f, 1.f));
-    vec4 verticalMaxPos = (projectionMatrix * viewMatrix * modelMatrix * vec4(verticalLocalPos, 0.f, 1.f));
-    vec4 originPos = (projectionMatrix * viewMatrix * modelMatrix * vec4(originLocalPos, 0.f, 1.f));
-    
+    vec4 horizontalMaxPos = projectionMatrix * vec4(horizontalCameraMaxPos.xy, 0.f, 1.f);
+    vec4 verticalMaxPos = projectionMatrix * vec4(verticalCameraMaxPos.xy, 0.f, 1.f);
+    vec4 originPos = projectionMatrix * vec4(cameraOriginPos.xy, 0.f, 1.f);
+
     vec2 ndcHorizontalPos = horizontalMaxPos.xy / horizontalMaxPos.w;
     vec2 ndcVerticalPos = verticalMaxPos.xy / verticalMaxPos.w;
     vec2 ndcOriginPos = originPos.xy / originPos.w;

@@ -8,7 +8,7 @@
 #include "systems/render_system.hpp"
 
 // Render Single Sprite (Core Drawing Function):
-void RenderSystem::render_sprite(const Sprite& sprite, const mat4& model_matrix, const mat4& view_matrix,
+void RenderSystem::render_sprite(const Sprite& sprite, const mat3& model_matrix, const mat3& view_matrix,
                                  const mat4& projection_matrix, const vec4& color, const mat3& tween_matrix,
                                  const bool shape_only) {
     // 1. Bind buffer
@@ -29,8 +29,7 @@ void RenderSystem::render_sprite(const Sprite& sprite, const mat4& model_matrix,
     bind_texture(program, "sampleTexture", sprite.texture.get_id(), 0);
 
     // 5. Bind uniforms (specifically modelMatrix) to shader
-    bind_uniform(program, "tweenMatrix", tween_matrix);
-    bind_uniform(program, "modelMatrix", model_matrix);
+    bind_uniform(program, "modelMatrix", tween_matrix * model_matrix);
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
     bind_uniform(program, "sampleTextureSize", sprite.texture.get_size());
@@ -48,7 +47,7 @@ void RenderSystem::render_sprite(const Sprite& sprite, const mat4& model_matrix,
     gl_has_errors();
 }
 
-void RenderSystem::render_outline(const Sprite& sprite, const mat4& model_matrix, const mat4& view_matrix,
+void RenderSystem::render_outline(const Sprite& sprite, const mat3& model_matrix, const mat3& view_matrix,
                                   const mat4& projection_matrix, const mat3& tween_matrix, const Outline& outline) {
     // 1. Bind buffer
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
@@ -68,8 +67,7 @@ void RenderSystem::render_outline(const Sprite& sprite, const mat4& model_matrix
     bind_texture(program, "sampleTexture", sprite.texture.get_id(), 0);
 
     // 5. Bind uniforms (specifically modelMatrix) to shader
-    bind_uniform(program, "tweenMatrix", tween_matrix);
-    bind_uniform(program, "modelMatrix", model_matrix);
+    bind_uniform(program, "modelMatrix", tween_matrix * model_matrix);
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
     bind_uniform(program, "sampleTextureSize", sprite.texture.get_size());
@@ -87,16 +85,16 @@ void RenderSystem::render_outline(const Sprite& sprite, const mat4& model_matrix
     gl_has_errors();
 }
 
-bool RenderSystem::distance_check(const mat4& model_matrix) {
+bool RenderSystem::distance_check(const mat3& model_matrix) {
     const vec2 player_position = g_player.transform().position;
-    const vec2 object_position = vec2(model_matrix[3]);
+    const vec2 object_position = vec2(model_matrix[2]);
     const float distance_2 = glm::length2(player_position - object_position);
     // Should based on the fov of the player
     const float max_distance_2 = 256.f * 256.f;
     return distance_2 <= max_distance_2;
 }
 
-void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix,
+void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat3& view_matrix, const mat4& projection_matrix,
                                      const vec4& color) {
     auto program = shaders.at("debug_mesh");
     glUseProgram(program);
@@ -131,14 +129,13 @@ void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat4& view_
     gl_has_errors();
 }
 
-void RenderSystem::render_text(const Text& text, const mat4& model_matrix, const mat4& view_matrix,
+void RenderSystem::render_text(const Text& text, const mat3& model_matrix, const mat3& view_matrix,
                                const mat4& projection_matrix, const vec4& color, const mat3& tween_matrix) {
     auto program = shaders.at("text");
     glUseProgram(program);
     glBindVertexArray(text_vao);
 
-    bind_uniform(program, "tweenMatrix", tween_matrix);
-    bind_uniform(program, "modelMatrix", model_matrix);
+    bind_uniform(program, "modelMatrix", tween_matrix * model_matrix);
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
     bind_uniform(program, "textColor", color);
@@ -259,7 +256,7 @@ void RenderSystem::render() {
             const auto screen_sprite =
                 SpriteHandler::create_sprite(scene_object.sprite_name, static_cast<LayerType>(layer_idx),
                                              Anchors::string_to_anchor(scene_object.anchor));
-            const auto model_matrix = to_model_matrix(scene_transform);
+            const auto model_matrix = to_optimized_model_matrix(scene_transform);
 
             if (!is_distance_check_layer || distance_check(model_matrix)) {
                 render_sprite(screen_sprite, model_matrix, view_matrix, projection_matrix);
@@ -288,7 +285,7 @@ void RenderSystem::render() {
 
             // TODO(Alex): should we apply normalized_to_screen_position for entities on flat layers?
 
-            auto model_matrix = to_model_matrix(transform);
+            auto model_matrix = to_optimized_model_matrix(transform);
 
             if (!is_distance_check_layer || distance_check(model_matrix)) {
                 render_sprite(sprite, model_matrix, view_matrix, projection_matrix, color, tween_matrix);
@@ -319,7 +316,7 @@ void RenderSystem::render() {
                 transform.position = normalized_to_screen_position(transform.position);
             }
 
-            auto model_matrix = to_model_matrix(transform);
+            auto model_matrix = to_optimized_model_matrix(transform);
 
             render_text(text, model_matrix, view_matrix, projection_matrix, color, tween_matrix);
         });

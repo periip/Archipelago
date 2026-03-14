@@ -179,7 +179,7 @@ void RenderSystem::post_processing_outline() {
         auto transform = registry.transforms.get(entity);
         const auto& tween_matrix =
             registry.tweens.has(entity) ? registry.tweens.get(entity).curr_state.model : mat3(1.f);
-        const auto& model_matrix = to_model_matrix(transform);
+        const auto& model_matrix = to_optimized_model_matrix(transform);
         render_sprite(sprite, model_matrix, game_view_matrix, game_projection_matrix, outline.color, tween_matrix,
                       true);
     });
@@ -199,9 +199,9 @@ void RenderSystem::post_processing_outline() {
             registry.tweens.has(entity) ? registry.tweens.get(entity).curr_state.model : mat3(1.f);
         const bool is_flat_view = std::find(flat_view_layers.begin(), flat_view_layers.end(),
                                             static_cast<int>(sprite.layer)) != flat_view_layers.end();
-        const auto& model_matrix = to_model_matrix(transform);
+        const auto& model_matrix = to_optimized_model_matrix(transform);
         const auto& view_matrix = is_flat_view ? flat_view_matrix : game_view_matrix;
-        const auto& projection_matrix = is_flat_view ? flat_view_matrix : game_projection_matrix;
+        const auto& projection_matrix = is_flat_view ? flat_projection_matrix : game_projection_matrix;
 
         render_outline(sprite, model_matrix, view_matrix, projection_matrix, tween_matrix, outline);
     });
