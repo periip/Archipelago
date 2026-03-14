@@ -116,8 +116,8 @@ void CraftingWindow::draw_requirement(const CraftingEntry& requirement, bool cut
 
     const bool has_enough = current_amount >= required_amount;
     const ImVec4 color = has_enough ? requirement_ok_color : requirement_missing_color;
-    const std::string& requirement_name =
-        (cut_text) ? "" : item_definitions[static_cast<size_t>(required_type)].clean_name;
+    const std::string requirement_name =
+        (cut_text) ? "" : std::string(item_definitions[static_cast<size_t>(required_type)].clean_name);
 
     if (!cut_text) {
         ImGui::Bullet();
@@ -126,7 +126,8 @@ void CraftingWindow::draw_requirement(const CraftingEntry& requirement, bool cut
     ImGui::Image(static_cast<ImTextureID>(item_texture.get_id()), ImVec2(24, 24), ImVec2(ui_coords.x, ui_coords.y),
                  ImVec2(ui_coords.z, ui_coords.w));
     ImGui::SameLine();
-    ImGui::TextColored(color, "%s x%d/%d", requirement_name.c_str(), current_amount, required_amount);
+    ImGui::TextColored(color, "%.*s x%d/%d", static_cast<int>(requirement_name.size()), requirement_name.data(),
+                       current_amount, required_amount);
 }
 
 void CraftingWindow::draw_locked_recipes() {

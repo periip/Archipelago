@@ -45,6 +45,7 @@ public:
     ComponentContainer<ModelMatrix> model_matrices{"model_matrices"};
     ComponentContainer<Collider> colliders{"colliders"};
     ComponentContainer<Saveable> saveables{"saveables"};
+    ComponentContainer<Text> texts{"texts"};
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -81,6 +82,7 @@ public:
         registry_list.push_back(&footsteps);
         registry_list.push_back(&model_matrices);
         registry_list.push_back(&colliders);
+        registry_list.push_back(&texts);
         registry_list.push_back(&saveables);
     }
 

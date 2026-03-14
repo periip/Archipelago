@@ -147,6 +147,7 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MusicMemoryController, is_activa
                                                 solve_stage, play_sound_timer, play_sound_idx, correct_sequence,
                                                 children);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MusicMemoryBlock, id);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Text, layer, color, font_name, data);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Sprite, layer, channel, frame, anchor, texture);
 
 inline void to_json(nlohmann::json& j, const Texture& t) {
@@ -159,8 +160,6 @@ inline void from_json(const nlohmann::json& j, Texture& t) {
 }
 
 // TODO(peyton): How to save tweens w/ function pointers?
-// TODO(peyton): Load textures properly
-// TODO(peyton): Load anything that isn't saved to the file properly... kill me
 
 // Global pointer to a map used during loading to translate old IDs to new ones
 inline std::unordered_map<unsigned int, Entity>* g_load_id_map = nullptr;

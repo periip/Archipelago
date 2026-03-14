@@ -1,4 +1,7 @@
+#include "render/vertices.hpp"
+
 #include "core/common.hpp"
+#include "core/glad.hpp"
 #include "json/common.hpp"
 #include "systems/render_system.hpp"
 
@@ -28,4 +31,16 @@ void RenderSystem::gl_initialize_all_vertices() {
     // Creates three sets: sprite, screen, and character
     gl_initialize_vertices("sprite", sprite_vbo, sprite_ibo, &sprite_vbo_id, &sprite_ibo_id);
     gl_initialize_vertices("screen", screen_vbo, screen_ibo, &screen_vbo_id, &screen_ibo_id);
+
+    // Setup text VAO and VBO for rendering text
+    glGenVertexArrays(1, &text_vao);
+    glBindVertexArray(text_vao);
+    gl_bind_buffer(GL_ARRAY_BUFFER, config.get<std::vector<TextVertex>>("opengl", "text", "vbo"), &text_vbo_id);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(TextVertex), nullptr);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(TextVertex),
+                          reinterpret_cast<void*>(offsetof(TextVertex, tex_coord)));
+    glBindVertexArray(vao);
+    gl_has_errors();
 }
