@@ -90,6 +90,10 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     // Debug render
     bool debug_render;
+    float death_vignette_fade_duration_ms = 1500.f;
+    float death_vignette_max_alpha = 0.85f;
+    float death_vignette_radius = 0.5f;
+    float death_vignette_softness = 0.45f;
 
     RenderSystem();
     ~RenderSystem() override;
@@ -219,17 +223,12 @@ class RenderSystem : public GameSystem<RenderSystem> {
      *
      */
     void draw();
+    void draw_death_vignette_overlay();
 
     /**
      * @brief Calculates FPS at a constant rate
      */
     void calculate_performance_metrics(float dt);
-
-    /**
-     * @brief Displays FPS in top right of screen
-     */
-
-    vec2 normalized_to_screen_position(const vec2& normalized_position) const;
 
     vec2 get_texture_normalized_world_size(const ivec2& image_size) const;
 
@@ -253,6 +252,8 @@ public:
     void step(float dt) override;
 
     GLFWwindow* get_window();
+    float get_death_vignette_progress() const;
+    bool is_death_prompt_visible() const;
 
     /**
      * @brief Return a texture based on the name (key)
@@ -304,16 +305,6 @@ public:
      * Handle framebuffer resize events from GLFW.
      */
     void on_framebuffer_resize(int new_width, int new_height);
-
-    /**
-     * @brief Returns window width
-     */
-    int get_window_width();
-
-    /**
-     * @brief Returns window width
-     */
-    int get_window_height();
 
     /**
      * @brief Get location of a uniform in the shader
@@ -449,6 +440,17 @@ public:
 
     std::string get_system_name() override;
     vec2 get_world_size(vec2 curr_size, float image_aspect_ratio);
+
+    /**
+     * @brief Returns window width
+     */
+    int get_window_width();
+
+    /**
+     * @brief Returns window width
+     */
+    int get_window_height();
+    vec2 normalized_to_screen_position(const vec2& normalized_position) const;
 
     vec2 get_default_size();
     void toggle_debug_render();

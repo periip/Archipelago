@@ -72,9 +72,8 @@ void GlobalPlayer::on_death() {
     death_elapsed_ms = 0.f;
     attack_cooldown_ms = 0.f;
 
-    if (registry.motions.has(_entity)) {
-        registry.motions.get(_entity).velocity = vec2(0.f);
-    }
+    health() = 0.f;
+    motion().velocity = vec2(0.f);
 
     if (registry.animates.has(_entity)) {
         registry.animates.remove(_entity);
