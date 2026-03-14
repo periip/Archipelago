@@ -45,6 +45,12 @@ std::string PlayerControlSystem::get_system_name() {
 }
 
 void PlayerControlSystem::step(const float dt) {
+    if (g_player.dead()) {
+        g_player.tick_death(dt);
+        reset_input_state();
+        return;
+    }
+
     handle_movement();
     handle_interact();
     g_player.attack_cooldown_ms -= dt;
@@ -179,6 +185,14 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
     }
     const bool pressed = action == GLFW_PRESS;
 
+    if (g_player.dead()) {
+        if (pressed && g_player.can_respawn()) {
+            g_player.respawn();
+            reset_input_state();
+        }
+        return;
+    }
+
     switch (key) {
         case GLFW_KEY_1:
             if (pressed) {
@@ -231,12 +245,20 @@ void PlayerControlSystem::on_click(const int button, const int action, int) {
         return;
     }
 
+    if (g_player.dead()) {
+        return;
+    }
+
     if (button == GLFW_MOUSE_BUTTON_LEFT) {
         handle_attack();
     }
 }
 
 void PlayerControlSystem::on_scroll(const double /*xoffset*/, const double yoffset) {
+    if (g_player.dead()) {
+        return;
+    }
+
     // only allow scrolling when no window in open
     if (!BaseWindow::any_window_open()) {
         // yoffset > 0 means scroll up -> go to previous slot
@@ -254,4 +276,17 @@ void PlayerControlSystem::on_scroll(const double /*xoffset*/, const double yoffs
 
 int PlayerControlSystem::get_active_slot() const {
     return g_player.active_hotbar_slot;
+}
+
+void PlayerControlSystem::reset_input_state() {
+    forward = false;
+    left = false;
+    backward = false;
+    right = false;
+    interact = false;
+    can_pickup = true;
+
+    if (registry.motions.has(g_player.entity())) {
+        registry.motions.get(g_player.entity()).velocity = vec2(0.f);
+    }
 }

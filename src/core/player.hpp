@@ -130,7 +130,6 @@ public:
     void set_world_spawn(float x, float y);
     vec2 get_world_spawn();
 
-    static constexpr int MIN_HP = 0;
     static constexpr int MAX_HP = 10;
     static constexpr int STARTING_HP = 2;
     static constexpr int NUM_HOTBAR_SLOTS = 3;

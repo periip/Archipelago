@@ -74,7 +74,7 @@ void HUDSystem::on_window_resize(int width, int height) {
 }
 
 void HUDSystem::update_hearts(int hp) {
-    hp = std::clamp(hp, GlobalPlayer::MIN_HP, GlobalPlayer::MAX_HP);
+    hp = std::clamp(hp, 0, GlobalPlayer::MAX_HP);
 
     const auto screen_height = static_cast<float>(window_height);
 

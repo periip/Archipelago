@@ -66,4 +66,5 @@ private:
     void handle_movement();
     void handle_attack();
     void handle_interact();
+    void reset_input_state();
 };
