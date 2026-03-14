@@ -136,6 +136,10 @@ struct ChasePlayer : BTNode {
 struct AttackPlayer : BTNode {
     // set attacking state (which will set velocity to 0), then apply damage in CreatureSystem based on attack cooldown
     BTStatus tick(AIContext& ctx) override {
+        if (g_player.dead()) {
+            AIHelpers::set_idle(ctx, WANDER_COOLDOWN);
+            return BTStatus::FAILURE;
+        }
         AIHelpers::set_attacking(ctx);
         return BTStatus::SUCCESS;
     }
