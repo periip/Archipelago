@@ -97,23 +97,11 @@ void ProximitySystem::update_nearest(const Entity& nearest_entity, const vec2& n
     registry.sprites.insert(e, e_sprite);
 
     auto& nearest_sprite = registry.sprites.get(nearest_entity);
-    // Do some matrix operation
-    mat4 m(1.f);
-    m = glm::translate(m, vec3(sign(lateral) * vec2(-nearest_sprite.texture.get_width() * 0.3f, 0.f), 0.f));
 
-    auto& nearest_transform = registry.transforms.get(nearest_entity);
-    mat4 rs_inverse(1.f);
-    rs_inverse = glm::rotate(rs_inverse, glm::radians(nearest_transform.rotation), vec3(0.f, 0.f, 1.f));
-    rs_inverse = glm::scale(rs_inverse, vec3(nearest_transform.scale, 1.f));
-    rs_inverse = glm::inverse(rs_inverse);
+    auto nearest_transform = registry.transforms.get(nearest_entity);
 
-    const mat4 button_matrix = rs_inverse * m;
-
-    // Insert the correct transform
-    Transform button_transform_in_item = to_transform(button_matrix);
-    button_transform_in_item.parent = nearest_entity;
-    nearest_transform.children.push_back(e);
-    registry.transforms.insert(e, button_transform_in_item);
+    registry.transforms.emplace(
+        e, nearest_transform.position + sign(lateral) * vec2(-nearest_sprite.texture.get_width(), 0.f));
 }
 
 void ProximitySystem::clear_all_nearest() {
