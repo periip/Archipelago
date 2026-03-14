@@ -227,6 +227,8 @@ struct DebugMesh {};
 
 // Keyframe struct which stores how basic attributes should be interpolated to
 struct Keyframe {
+    // Blending function
+    EasingType func;
     float time;
     // Change in world position (not actual location)
     vec2 position;
@@ -238,11 +240,13 @@ struct Keyframe {
     mat3 post_model;
     // EXACT color transition (not offset)
     vec4 color;
-    // Blending function
-    EasingType func;
+    vec2 rotation_anchor;
+    vec2 scale_anchor;
 
     Keyframe(float a_time, vec2 a_position, float a_rotation, vec2 a_scale, vec4 a_color = vec4(1.f),
-             EasingType a_func = EasingType::LINEAR) :
+             EasingType a_func = EasingType::LINEAR, vec2 a_rotation_anchor = vec2(0.f),
+             vec2 a_scale_anchor = vec2(0.f)) :
+        func(a_func),
         time(a_time),
         position(a_position),
         rotation(a_rotation),
@@ -252,9 +256,11 @@ struct Keyframe {
                    {0.f, 0.f, 1.f}}),
         post_model({{1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {position, 1.f}}),
         color(a_color),
-        func(a_func) {}
+        rotation_anchor(a_rotation_anchor),
+        scale_anchor(a_scale_anchor) {}
 
     Keyframe() :
+        func(EasingType::LINEAR),
         time(0.f),
         position(vec2(0.f)),
         rotation(0.f),
@@ -262,7 +268,8 @@ struct Keyframe {
         pre_model(1.f),
         post_model(1.f),
         color(vec4(1.f)),
-        func(EasingType::LINEAR) {}
+        rotation_anchor(vec2(0.f)),
+        scale_anchor(vec2(0.f)) {}
 
     operator std::string() const {
         return format("[Keyframe[time=%.2f, transform: %s | %s, color=(%.2f, %.2f, %.2f, %.2f)]]", time,
