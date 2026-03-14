@@ -88,7 +88,8 @@ void UserInterface::render() {
 
     // TODO(User Interface): This cannot be ImGUI when we submit but we don't have UI code yet
     if (renderer->is_death_prompt_visible()) {
-        ImVec2 pos = ImVec2(renderer->get_window_width() / 2.f, renderer->get_window_height() / 4.f);
+        const ImVec2 pos = ImVec2(static_cast<float>(renderer->get_window_width()) / 2.f,
+                                  static_cast<float>(renderer->get_window_height()) / 4.f);
         ImGui::SetNextWindowPos(pos, ImGuiCond_Always, ImVec2(0.5f, 0.5f));
         ImGui::SetNextWindowBgAlpha(8.f);
         ImGui::Begin("DeathPrompt", nullptr,
