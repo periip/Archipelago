@@ -22,6 +22,7 @@ struct is_serializable<T, std::void_t<decltype(nlohmann::json(std::declval<T>())
 
 // Common interface to refer to all containers in the ECS registry
 struct ContainerInterface {
+    bool serializes = true;
     virtual ~ContainerInterface() = default;
     virtual void clear() = 0;
     virtual size_t size() = 0;
@@ -53,8 +54,9 @@ public:
     std::vector<Entity> entities;
 
     // Constructor that registers the type
-    explicit ComponentContainer(const char* name) : m_name(name) {
+    explicit ComponentContainer(const char* name, bool a_serializes = true) : m_name(name) {
         logger = Logger("ComponentContainer", LoggerCategory::Core);
+        serializes = a_serializes;
     }
 
     inline Component& upsert(const Entity& e, const Component& c) {
@@ -151,10 +153,18 @@ public:
     }
 
     nlohmann::json serialize(Entity e) override {
+        if (!serializes) {
+            return nullptr;
+        }
+        if (!has(e)) {
+            return nullptr;
+        }
+        if (sizeof(Component) == sizeof(EmptyStruct)) {
+            // If the struct is empty, we will just serialize its existence as true
+            return true;
+        }
         if constexpr (is_serializable<Component>::value) {
-            if (has(e)) {
-                return get(e);
-            }
+            return get(e);
         }
         return nullptr;
     }

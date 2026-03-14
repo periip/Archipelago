@@ -69,17 +69,6 @@ bool Game::save(const std::string& path) {
     json entities_json;
     for (const Entity& e : registry.saveables.entities) {
         for (const auto ci : registry.get_all_components()) {
-            // Skip any components this entity doesn't have
-            if (!ci->has(e)) {
-                continue;
-            }
-
-            // If struct is empty we will just seralize its existence
-            if (ci->component_size() == sizeof(EmptyStruct)) {
-                entities_json[std::to_string(e.id())][ci->get_component_name()] = true;
-                continue;
-            }
-
             // Serialize any components this entity does have that are serializable
             if (const json j = ci->serialize(e); !j.is_null()) {
                 entities_json[std::to_string(e.id())][ci->get_component_name()] = j;
