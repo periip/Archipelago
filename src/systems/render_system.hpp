@@ -186,7 +186,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param color
      */
     void render_text(const Text& text, const mat3& model_matrix, const mat3& view_matrix, const mat4& projection_matrix,
-                     const vec4& color, const mat3& tween_matrix);
+                     const vec4& color);
     /**
      * @brief Render a sprite to screen
      *
@@ -195,12 +195,10 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param view_matrix
      * @param projection_matrix
      * @param color
-     * @param tween_matrix The transformation from tweening
      * @param shape_only If true, only the silhouette will be rendered with color `color`
      */
     void render_sprite(const Sprite& sprite, const mat3& model_matrix, const mat3& view_matrix,
-                       const mat4& projection_matrix, const vec4& color = vec4(1.f),
-                       const mat3& tween_matrix = mat3(1.f), const bool shape_only = false);
+                       const mat4& projection_matrix, const vec4& color = vec4(1.f), const bool shape_only = false);
     /**
      * @brief Render outline of a sprite
      *
@@ -208,11 +206,10 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param model_matrix
      * @param view_matrix
      * @param projection_matrix
-     * @param tween_matrix The transformation from tweening
      * @param outline
      */
     void render_outline(const Sprite& sprite, const mat3& model_matrix, const mat3& view_matrix,
-                        const mat4& projection_matrix, const mat3& tween_matrix, const Outline& outline);
+                        const mat4& projection_matrix, const Outline& outline);
     /**
      * @brief Render debug meshes for entities with DebugMesh component
      */

@@ -77,15 +77,15 @@ void TweenSystem::update_state(Tween& tween) {
     auto time = tween.timer;
     auto p = get_easing_function(next_frame.func)(time / next_frame.time);
 
-    state.model = prev_frame.model;
     // Update the model matrix based on the tweening parameters
     auto lerped_rotation = (1.f - p) * prev_frame.rotation + p * next_frame.rotation;
     auto lerped_scale = (1.f - p) * prev_frame.scale + p * next_frame.scale;
-    state.model = mat3{{lerped_scale.x * cos(lerped_rotation), lerped_scale.x * sin(lerped_rotation), 0.f},
-                       {-lerped_scale.y * sin(lerped_rotation), lerped_scale.y * cos(lerped_rotation), 0.f},
-                       {0.f, 0.f, 1.f}} *
-                  state.model;
-    state.model[2] = prev_frame.model[2] + p * (next_frame.model[2] - prev_frame.model[2]);
+    state.pre_model = mat3{{lerped_scale.x * cos(lerped_rotation), lerped_scale.x * sin(lerped_rotation), 0.f},
+                           {-lerped_scale.y * sin(lerped_rotation), lerped_scale.y * cos(lerped_rotation), 0.f},
+                           {0.f, 0.f, 1.f}};
+    state.post_model = {{1.f, 0.f, 0.f},
+                        {0.f, 1.f, 0.f},
+                        {(1.f - p) * prev_frame.position + p * next_frame.position, 1.f}};
     state.color = (1.f - p) * prev_frame.color + p * next_frame.color;
 }
 

@@ -234,7 +234,8 @@ struct Keyframe {
     float rotation;
     // Change in scale (vec2(1.f) is the base)
     vec2 scale;
-    mat3 model;
+    mat3 pre_model;
+    mat3 post_model;
     // EXACT color transition (not offset)
     vec4 color;
     // Blending function
@@ -246,8 +247,10 @@ struct Keyframe {
         position(a_position),
         rotation(a_rotation),
         scale(a_scale),
-        model({scale.x * cos(rotation), scale.x * sin(rotation), 0.f, -scale.y * sin(rotation), scale.y * cos(rotation),
-               0.f, position.x, position.y, 1.f}),
+        pre_model({{scale.x * glm::cos(rotation), -scale.y * glm::sin(rotation), 0.f},
+                   {scale.x * glm::sin(rotation), scale.y * glm::cos(rotation), 0.f},
+                   {0.f, 0.f, 1.f}}),
+        post_model({{1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {position, 1.f}}),
         color(a_color),
         func(a_func) {}
 
@@ -256,13 +259,14 @@ struct Keyframe {
         position(vec2(0.f)),
         rotation(0.f),
         scale(vec2(1.f)),
-        model(1.f),
+        pre_model(1.f),
+        post_model(1.f),
         color(vec4(1.f)),
         func(EasingType::LINEAR) {}
 
     operator std::string() const {
-        return format("[Keyframe[time=%.2f, transform: %s, color=(%.2f, %.2f, %.2f, %.2f)]]", time,
-                      glm::to_string(model), color.r, color.g, color.b, color.a);
+        return format("[Keyframe[time=%.2f, transform: %s | %s, color=(%.2f, %.2f, %.2f, %.2f)]]", time,
+                      glm::to_string(pre_model), glm::to_string(post_model), color.r, color.g, color.b, color.a);
     }
 };
 
