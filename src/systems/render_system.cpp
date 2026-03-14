@@ -647,7 +647,7 @@ void RenderSystem::render_collision_debug() {
     const auto tiles = tmap->get_collidable_tile_coords();
     const int tw = tmap->get_tile_width();
     const int th = tmap->get_tile_height();
-    const auto map_h = static_cast<float>(tmap->get_map_height_px());
+    const auto map_h = static_cast<float>(tmap->get_map_height());
 
     auto view = g_player.get_view_matrix();
     auto proj = g_player.get_projection_matrix(aspect_ratio);

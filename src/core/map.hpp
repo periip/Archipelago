@@ -34,6 +34,7 @@ struct Vec2Hash {
     }
 };
 
+// Note: World has (0,0) at bottom-left, Tiled has (0,0) at top-left
 class Map : public Singleton<Map> {
     friend class Singleton<Map>;
     Logger logger;
@@ -102,11 +103,6 @@ class Map : public Singleton<Map> {
     bool is_collidable_at(vec2 position);
 
     /**
-     * @brief Adds Depth layer to objects
-     */
-    void add_tiles_to_objects();
-
-    /**
      * @brief Loads and adds spawn zones to SpawnPointGenerator
      */
     void load_spawn_zones();
@@ -116,7 +112,14 @@ class Map : public Singleton<Map> {
      *
      * @param layers_string string in format: layer1,...,layerN
      */
-    std::vector<std::string> parse_layers_from_string(std::string layers_string);
+    std::vector<std::string> parse_layers_from_string(std::string& layers_string);
+
+    /**
+     * @brief Strips flip flags from highest four bits of gid
+     *
+     * @param gid global tile ID
+     */
+    int strip_flip_flags(int gid) const;
 
 public:
     /**
@@ -126,11 +129,12 @@ public:
 
     int get_tile_width() const;
     int get_tile_height() const;
-    int get_map_height_px() const;
+    int get_map_width() const;
+    int get_map_height() const;
 
     void initialize();
 
-    ivec2 convert_to_tile_coords(vec2 pos);
+    ivec2 get_tile_coords(vec2 pos);
 
     /**
      * @brief Checks if position is within bounds of map

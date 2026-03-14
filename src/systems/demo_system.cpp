@@ -211,9 +211,9 @@ void DemoSystem::spawn() {
     // }
 
     std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_grid("tree");
-    for (int i = 0; i < tree_tiles.size(); i++) {
-        auto loc = tree_tiles[i];
-        create_resource_node(LOG, loc, TREE_SCALE, 2, 4, 5, "pixel_16_woods/round_tree", "arch_round_tree",
+
+    for (const auto& loc : tree_tiles) {
+         create_resource_node(LOG, loc, TREE_SCALE, 2, 4, 5, "pixel_16_woods/round_tree", "arch_round_tree",
                              TweenKeyframes::rotate_and_fade());
     }
 
