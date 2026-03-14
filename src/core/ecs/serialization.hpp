@@ -101,6 +101,7 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MusicMemoryController, is_activa
                                                 solve_stage, play_sound_timer, play_sound_idx, correct_sequence,
                                                 children);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MusicMemoryBlock, id);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Text, layer, color, font_name, data);
 // TODO(peyton): How to save tweens w/ function pointers?
 // TODO(peyton): Load textures properly
 // TODO(peyton): Load anything that isn't saved to the file properly... kill me

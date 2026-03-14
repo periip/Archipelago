@@ -1,7 +1,7 @@
 #include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/registry.hpp"
-#include "core/player.hpp"
 #include "creatures_system.hpp"
+#include "render/sprite_handler.hpp"
 
 void CreatureSystem::animation_system() {
     registry.creatures.for_each([&](const Entity& e, Creature& creature) {

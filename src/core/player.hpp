@@ -17,6 +17,7 @@ class GlobalPlayer {
     // Horizontal span is derived from this and the current aspect ratio (Hor+).
     float _vfov;
     vec2 world_spawn = {512.f, 500.f};  // default spawn
+    Entity coordinates_text_entity;
 
 public:
     Entity entity();
@@ -41,6 +42,7 @@ public:
     Health& health() const;
     Inventory& inventory() const;
     AABB& bounding_box() const;
+    Text& coordinates_text() const;
 
     /**
      * @brief Get the view matrix based on the position of the player.

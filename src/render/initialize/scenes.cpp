@@ -28,3 +28,4 @@ void RenderSystem::load_all_scenes() {
 
     logger.info("Loaded %d scenes(s) from %s", scenes.size(), scenes_root_path);
 }
+
