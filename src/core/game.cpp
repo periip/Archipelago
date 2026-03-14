@@ -27,6 +27,10 @@ void Game::on_key(const int key, int, const int action, int) {
         case GLFW_KEY_F8:
             load(save_path("debug.json"));
             break;
+        case GLFW_KEY_ESCAPE:
+            state = (state == State::PLAYING) ? State::PAUSED : State::PLAYING;
+            logger.info("Game %s", (state == State::PLAYING) ? "resumed" : "paused");
+            break;
         default:
             break;
     }
@@ -37,6 +41,9 @@ bool Game::save(const std::string& path) {
 
     // Serialize the game state
     json game_data;
+
+    // Game state
+    game_data["state"] = state;
 
     // World state
     game_data["world"] = world;
@@ -152,6 +159,7 @@ bool Game::load(const std::string& path) {
         world = game_data.value("world", WorldTime());
         physical_time = game_data.value("physical_time", 0.f);
         time_scale = game_data.value("time_scale", 1.f);
+        state = game_data.value("state", State::PAUSED);
 
         if (game_data.contains("tutorial")) {
             // Delete any existing tutorial hint entities to prevent duplicates or orphaned hints
