@@ -228,11 +228,11 @@ struct DebugMesh {};
 // Keyframe struct which stores how basic attributes should be interpolated to
 struct Keyframe {
     float time;
-    // Change in position (not actual location)
+    // Change in world position (not actual location)
     vec2 position;
-    // Change in rotation
+    // Change in local rotation
     float rotation;
-    // Change in scale (vec2(1.f) is the base)
+    // Change in local scale (vec2(1.f) is the base)
     vec2 scale;
     mat3 pre_model;
     mat3 post_model;
