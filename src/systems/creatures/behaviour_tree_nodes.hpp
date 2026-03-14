@@ -1,5 +1,7 @@
 #pragma once
 
+#include <core/player.hpp>
+
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "systems/creatures/behaviour_tree.hpp"
@@ -62,6 +64,15 @@ struct IsPlayerOutOfRange : BTNode {
             return BTStatus::SUCCESS;
         }
         return BTStatus::FAILURE;
+    }
+};
+
+struct IsPlayerAlive : BTNode {
+    BTStatus tick(AIContext& ctx) override {
+        if (g_player.dead()) {
+            return BTStatus::FAILURE;
+        }
+        return BTStatus::SUCCESS;
     }
 };
 

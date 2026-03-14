@@ -70,6 +70,7 @@ std::unique_ptr<BehaviourTreeAI> make_neutral_tree(float attack_radius) {
     // Branch 3: become aggro and chase if player in detection range
     auto chase_seq = std::make_unique<Sequence>();
     chase_seq->children.push_back(std::make_unique<IsNotFullHealth>());
+    chase_seq->children.push_back(std::make_unique<IsPlayerAlive>());
     chase_seq->children.push_back(std::make_unique<SetAggro>());
     chase_seq->children.push_back(std::make_unique<ChasePlayer>());
     root->children.push_back(std::move(chase_seq));
@@ -114,6 +115,7 @@ std::unique_ptr<BehaviourTreeAI> make_chase_attack_tree(float detection_radius, 
     // Branch 3: become aggro and chase if player in detection range
     auto chase_seq = std::make_unique<Sequence>();
     chase_seq->children.push_back(std::make_unique<IsPlayerInRange>(detection_radius));
+    chase_seq->children.push_back(std::make_unique<IsPlayerAlive>());
     chase_seq->children.push_back(std::make_unique<SetAggro>());
     chase_seq->children.push_back(std::make_unique<ChasePlayer>());
     root->children.push_back(std::move(chase_seq));
@@ -141,6 +143,7 @@ std::unique_ptr<BehaviourTreeAI> make_mimic_tree(float trigger_radius, float att
     // Branch 1: watch for player until triggered
     auto watch_seq = std::make_unique<Sequence>();
     watch_seq->children.push_back(std::make_unique<Inverter>(std::make_unique<IsTriggered>()));
+    watch_seq->children.push_back(std::make_unique<IsPlayerAlive>());
     watch_seq->children.push_back(std::make_unique<IsPlayerInRange>(trigger_radius));
     watch_seq->children.push_back(std::make_unique<SetTriggered>());
     root->children.push_back(std::move(watch_seq));
