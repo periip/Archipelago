@@ -6,6 +6,7 @@
 #include "core/map.hpp"
 #include "core/player.hpp"
 #include "core/randomizer.hpp"
+#include "core/spawn_point_generator.hpp"
 #include "core/world_init.hpp"
 #include "GLFW/glfw3.h"
 #include "puzzle/music_memory_puzzle_system.hpp"
@@ -202,9 +203,16 @@ void DemoSystem::spawn() {
         create_ground_item(PEBBLE, loc, "pebble", 1, PEBBLE_SCALE);
     }
 
-    // Spawn 50 trees
-    for (int i = 0; i < 50; i++) {
-        auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
+    // // Spawn 50 trees
+    // for (int i = 0; i < 50; i++) {
+    //     auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
+    //     create_resource_node(LOG, loc, TREE_SCALE, 2, 4, 5, "pixel_16_woods/round_tree", "arch_round_tree",
+    //                          TweenKeyframes::rotate_and_fade());
+    // }
+
+    std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_grid("tree");
+    for (int i = 0; i < tree_tiles.size(); i++) {
+        auto loc = tree_tiles[i];
         create_resource_node(LOG, loc, TREE_SCALE, 2, 4, 5, "pixel_16_woods/round_tree", "arch_round_tree",
                              TweenKeyframes::rotate_and_fade());
     }

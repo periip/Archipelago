@@ -18,10 +18,9 @@ using glm::translate;
 
 void GlobalPlayer::initialize() {
     _entity = Entity();
-    // 45 keeps the previous 1024x720 zoom
 
     // this maintains +/-128 pixel wide and +/-90
-    _vfov = 256.f / (1024.f / 720.f);
+    _vfov = 1000.f / (1024.f / 720.f);
 
     Inventory inv;
     inv.max_stacks = INVENTORY_SIZE;

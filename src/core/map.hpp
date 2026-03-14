@@ -50,14 +50,15 @@ class Map : public Singleton<Map> {
     // map of layer name to list of tile positions
     std::unordered_map<std::string, std::vector<vec2>> tile_storage;
 
-    std::vector<std::vector<int>> layer_data;
+    // map of layer name to list of tile GIDs
+    std::vector<std::pair<std::string, std::vector<int>>> layer_data;
     int map_width;
     int map_height;
 
     cute_tiled_map_t* map;
 
     /**
-     * @brief Checks if tile at tile coordinate is collidable
+     * @brief Returns collision status of topmpost non-zero GID tile
      *
      * @param tile_coords tile coordiantes
      */
@@ -91,7 +92,7 @@ class Map : public Singleton<Map> {
     /**
      * @brief Loads object data from the map
      */
-    void load_object_layers();
+    void load_object_locations();
 
     /**
      * @brief Converts position to tile coordinates to check if tile is collidable
@@ -105,6 +106,18 @@ class Map : public Singleton<Map> {
      */
     void add_tiles_to_objects();
 
+    /**
+     * @brief Loads and adds spawn zones to SpawnPointGenerator
+     */
+    void load_spawn_zones();
+
+    /**
+     * @brief Parses layers string from Tiled based on comma
+     *
+     * @param layers_string string in format: layer1,...,layerN
+     */
+    std::vector<std::string> parse_layers_from_string(std::string layers_string);
+
 public:
     /**
      * @brief Gets tile coordinates of all collidable tiles
@@ -116,6 +129,8 @@ public:
     int get_map_height_px() const;
 
     void initialize();
+
+    ivec2 convert_to_tile_coords(vec2 pos);
 
     /**
      * @brief Checks if position is within bounds of map
@@ -158,7 +173,7 @@ public:
     std::vector<vec2>& get_all_tiles(const std::string& name);
 
     /**
-     * @brief Returns tile at location and layer
+     * @brief Returns layer name at tile location
      */
-    // Texture get_tile_by_location(vec2 pos, std::string name);
+    std::string get_tile_layer(vec2 tile_coords);
 };
