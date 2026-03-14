@@ -59,6 +59,23 @@ void GlobalPlayer::initialize() {
     logger.info("Player initialized");
 }
 
+void GlobalPlayer::on_death() {
+    logger.info("Player has died.");
+
+    // TODO(peyton): Play the death animation
+
+    is_dead = true;
+
+    NotificationSystem::get_instance()->create_notification("You have died.");
+}
+
+void GlobalPlayer::respawn() {
+    registry.transforms.get(_entity).position = world_spawn;
+    registry.healths.get(_entity).hp = STARTING_HP;
+
+    is_dead = false;
+}
+
 Entity GlobalPlayer::entity() {
     return _entity;
 }

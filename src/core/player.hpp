@@ -15,6 +15,8 @@ class GlobalPlayer {
     // Horizontal span is derived from this and the current aspect ratio (Hor+).
     float _vfov;
     vec2 world_spawn = {512.f, 500.f};  // default spawn
+    Entity coordinates_text_entity;
+    bool is_dead = false;
 
 public:
     Entity entity();
@@ -109,6 +111,13 @@ public:
      * @return true if active slot contains type, false otherwise.
      */
     bool is_holding_item(ItemType type) const;
+
+    /**
+     * Handles the players death.
+     * Plays the death animation and shows the death screen.
+     */
+    void on_death();
+    void respawn();
 
     void set_world_spawn(float x, float y);
     vec2 get_world_spawn();
