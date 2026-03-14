@@ -28,32 +28,6 @@ int CreatureSystem::count_live(CreatureType type) const {
     return count;
 }
 
-void CreatureSystem::build_spawn_queue() {
-    while (!spawn_queue.empty()) {
-        spawn_queue.pop();
-    }
-    std::vector<std::vector<CreatureType>> by_type;
-    for (const auto& [type, quota] : SPAWN_QUOTA) {
-        const int needed = quota - count_live(type);
-        if (needed > 0) {
-            by_type.push_back(std::vector<CreatureType>(needed, type));
-        }
-    }
-    bool added = true;
-    size_t i = 0;
-    while (added) {
-        added = false;
-        for (auto& list : by_type) {
-            if (i < list.size()) {
-                spawn_queue.push(list[i]);
-                added = true;
-            }
-        }
-        i++;
-    }
-    logger.info("Spawn queue: %zu creatures queued", spawn_queue.size());
-}
-
 // Spawns creatures at random locations on the map at a fixed interval, until the quota for each creature type is
 // met
 void CreatureSystem::spawn_system(const float elapsed_ms) {

@@ -31,5 +31,4 @@ private:
     void spawn_system(float elapsed_ms);
 
     int count_live(CreatureType type) const;  // counts directly from registry
-    void build_spawn_queue();
 };
