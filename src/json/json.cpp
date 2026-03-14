@@ -41,6 +41,15 @@ void from_json(const json& j, ivec2& v) {
     j.at("x").get_to(v.x);
     j.at("y").get_to(v.y);
 }
+
+void to_json(json& j, const mat3& m) {
+    j = json{{"columns", {m[0], m[1], m[2]}}};
+}
+
+void from_json(const json& j, mat3& m) {
+    j.at("columns").get_to(m);
+}
+
 }  // namespace glm
 
 void to_json(json& j, const SceneObject& obj) {

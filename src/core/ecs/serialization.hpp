@@ -5,6 +5,8 @@
 #include "components.hpp"
 #include "creature_definitions.hpp"
 #include "item_definitions.hpp"
+#include "nlohmann/detail/macro_scope.hpp"
+#include "tween/easing_functions.hpp"
 
 inline Logger& get_serial_logger() {
     static auto logger = Logger("Serialization", LoggerCategory::Core);
@@ -75,6 +77,12 @@ NLOHMANN_JSON_SERIALIZE_ENUM(CollisionType, {
     {CollisionType::MOVEMENT, "MOVEMENT"}, 
     {CollisionType::ATTACK, "ATTACK"}
 });
+
+NLOHMANN_JSON_SERIALIZE_ENUM(EasingType, {
+    {EasingType::LINEAR, "LINEAR"},
+    {EasingType::EASE_IN_QUAD, "EASE_IN_QUAD"},
+    {EasingType::EASE_OUT_QUAD, "EASE_OUT_QUAD"}
+});
 // clang-format off
 
 // Struct serialization definitions
@@ -103,6 +111,8 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MusicMemoryController, is_activa
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MusicMemoryBlock, id);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Text, layer, color, font_name, data);
 // TODO(peyton): How to save tweens w/ function pointers?
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Tween, destroy_on_complete, loop, timer, index, curr_state, keyframes);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Keyframe, time, position, rotation, scale, pre_model, post_model, color, func);
 // TODO(peyton): Load textures properly
 // TODO(peyton): Load anything that isn't saved to the file properly... kill me
 
