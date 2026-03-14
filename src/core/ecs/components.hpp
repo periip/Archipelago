@@ -4,6 +4,7 @@
 
 #include "core/common.hpp"
 #include "core/format.hpp"
+#include "core/pch.hpp"
 #include "entity.hpp"
 #include "render/layers.hpp"
 #include "render/texture.hpp"
@@ -230,29 +231,26 @@ struct Keyframe {
     // Change in position (not actual location)
     // Change in scale (vec2(1.f) is the base)
     // Change in rotation
-    Transform transform;
+    mat3 model;
     // EXACT color transition (not offset)
     vec4 color;
     // Blending function
-    EasingFunction* func;
+    EasingType func;
 
     Keyframe(float a_time, vec2 a_position, float a_rotation, vec2 a_scale, vec4 a_color = vec4(1.f),
-             EasingFunction* a_func = &EasingFunctions::linear) :
-        time(a_time),
-        transform(a_position, a_rotation, a_scale),
-        color(a_color),
-        func(a_func) {}
+             EasingType a_func = EasingType::LINEAR) :
+        Keyframe(a_time, Transform(a_position, a_rotation, a_scale), a_color, a_func) {}
 
     Keyframe(float a_time = 0.f, const Transform& a_transform = Transform(), vec4 a_color = vec4(1.f),
-             EasingFunction* a_func = &EasingFunctions::linear) :
+             EasingType a_func = EasingType::LINEAR) :
         time(a_time),
-        transform(a_transform),
+        model(to_optimized_model_matrix(a_transform)),
         color(a_color),
         func(a_func) {}
 
     operator std::string() const {
         return format("[Keyframe[time=%.2f, transform: %s, color=(%.2f, %.2f, %.2f, %.2f)]]", time,
-                      std::string(transform), color.r, color.g, color.b, color.a);
+                      glm::to_string(model), color.r, color.g, color.b, color.a);
     }
 };
 
