@@ -2,8 +2,8 @@
 
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
-#include "glm/ext/vector_float2.hpp"
 #include "player_control_system.hpp"
+#include "render/sprite_handler.hpp"
 #include "render_system.hpp"
 #include "time_system.hpp"
 
