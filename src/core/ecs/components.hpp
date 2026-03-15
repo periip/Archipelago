@@ -389,3 +389,16 @@ struct MusicMemoryBlock {
 };
 
 using ModelMatrix = glm::mat3;
+
+struct Unstoppable {};
+
+struct TideTile {
+    ivec2 tile_coords_pos;
+    int directionality;
+
+    TideTile(ivec2 tcp, int d) : tile_coords_pos(tcp), directionality(d) {}
+
+    bool operator==(const TideTile& rhs) const noexcept {
+        return (rhs.tile_coords_pos.x == tile_coords_pos.x && rhs.tile_coords_pos.y == tile_coords_pos.y);
+    }
+};

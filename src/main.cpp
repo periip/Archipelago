@@ -43,6 +43,9 @@ int main() {
     /* Must run after PhysicsSystem */
     DamageSystem::get_instance()->initialize(-1);
     /* ================= */
+
+    TideSystem::get_instance()->initialize(0);
+
     Map::get_instance()->initialize();
 
     TweenSystem::get_instance()->initialize();

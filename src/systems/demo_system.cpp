@@ -13,6 +13,7 @@
 #include "render/sprite_handler.hpp"
 #include "render/utilities.hpp"
 #include "systems/render_system.hpp"
+#include "tide_system.hpp"
 #include "tween/keyframes.hpp"
 
 namespace {
@@ -225,6 +226,17 @@ void DemoSystem::spawn() {
     }
     // Spawn the map, in the house
     create_ground_item(MAP, map_position, "map", 1, MAP_SCALE);
+
+    //Entity e_water = Entity();
+    //const Transform& t = registry.transforms.emplace(e_water, water_pos, 0.f, vec2(static_cast<float>(Map::get_instance()->get_tile_width()), static_cast<float>(Map::get_instance()->get_tile_height())));
+
+    //const Sprite& sp = registry.sprites.insert(e_water, SpriteHandler::create_sprite("pixel_16_woods/bush", LayerType::OBJECTS));
+    //auto aabb = AABB();
+    //std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
+    //const Collider col = {aabb, mesh_bounds};
+    //registry.colliders.insert(e_water, col);
+
+    TideSystem::get_instance()->register_tide_tile(map_position, 0, 1);
 
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle();
 }

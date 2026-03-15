@@ -391,3 +391,17 @@ vec2 Map::get_closest_valid_position(vec2 position) {
     }
     return position;
 }
+
+ivec2 Map::position_to_tile_coords(const vec2& pos) {
+    const auto map_height_pixels = static_cast<float>(map_height * map->tileheight);
+    return {static_cast<int>(glm::floor(pos.x / static_cast<float>(map->tilewidth))),
+            static_cast<int>(glm::ceil((map_height_pixels - pos.y) / static_cast<float>(map->tileheight)))};
+}
+
+vec2 Map::tile_coords_to_position(const ivec2& tile_coords) {
+    const auto map_height_pixels = static_cast<float>(map_height * map->tileheight);
+    // centering
+    const vec2 offset = vec2(static_cast<float>(map->tilewidth) * 0.5, static_cast<float>(map->tileheight) * 0.5);
+    return {static_cast<float>(tile_coords.x * map->tilewidth) + offset.x,
+            map_height_pixels - static_cast<float>(tile_coords.y * map->tileheight) + offset.y};
+}

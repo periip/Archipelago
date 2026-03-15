@@ -37,6 +37,10 @@ public:
      */
     bool check_collisions(Entity entity, const Transform& transform, CollisionType col_type = CollisionType::MOVEMENT);
 
+    // this strictly does not use mesh collisions for now
+    std::vector<Entity> get_all_overlapping(Entity entity, const Transform& transform);
+    std::vector<Entity> get_items_within(Entity entity, const Transform& transform);
+
     // projects all points of a and b to a line
     // and then returns whther or not any overlap
     static bool project_to_line(const std::vector<vec2>& points_a, const std::vector<vec2>& points_b, vec2 line);

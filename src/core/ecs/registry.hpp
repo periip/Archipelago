@@ -45,6 +45,10 @@ public:
     ComponentContainer<ModelMatrix> model_matrices;
     ComponentContainer<Collider> colliders;
 
+    ComponentContainer<Unstoppable> unstoppables;
+
+    ComponentContainer<TideTile> tide_tiles;
+
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
     ECSRegistry& operator=(const ECSRegistry&) = delete;
@@ -80,6 +84,9 @@ public:
         registry_list.push_back(&footsteps);
         registry_list.push_back(&model_matrices);
         registry_list.push_back(&colliders);
+
+        registry_list.push_back(&unstoppables);
+        registry_list.push_back(&tide_tiles);
     }
 
     void clear_all_components() {

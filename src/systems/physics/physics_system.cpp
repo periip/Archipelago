@@ -150,23 +150,28 @@ void PhysicsSystem::step(const float dt) {
             hitbox_size = {HITBOX_WIDTH, HITBOX_HEIGHT};
         }
 
-        if (Map::get_instance()->is_collidable(hitbox_size, transform.position)) {
-            transform.position.x -= dx;
-        }
-        if (has_collider && check_collisions(entity, transform)) {
-            if (registry.colliders.get(entity).box.block_movement) {
+        if (!registry.unstoppables.has(entity)) {
+            if (Map::get_instance()->is_collidable(hitbox_size, transform.position)) {
                 transform.position.x -= dx;
+            }
+            if (has_collider && check_collisions(entity, transform)) {
+                if (registry.colliders.get(entity).box.block_movement) {
+                    transform.position.x -= dx;
+                }
             }
         }
 
         const float dy = motion.velocity.y * step_seconds;
         transform.position.y += dy;
-        if (Map::get_instance()->is_collidable(hitbox_size, transform.position)) {
-            transform.position.y -= dy;
-        }
-        if (has_collider && check_collisions(entity, transform)) {
-            if (registry.colliders.get(entity).box.block_movement) {
+
+        if (!registry.unstoppables.has(entity)) {
+            if (Map::get_instance()->is_collidable(hitbox_size, transform.position)) {
                 transform.position.y -= dy;
+            }
+            if (has_collider && check_collisions(entity, transform)) {
+                if (registry.colliders.get(entity).box.block_movement) {
+                    transform.position.y -= dy;
+                }
             }
         }
     });

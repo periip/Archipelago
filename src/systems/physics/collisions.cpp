@@ -223,3 +223,61 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
 
     return did_collide;
 }
+
+std::vector<Entity> PhysicsSystem::get_all_overlapping(Entity entity, const Transform& transform) {
+    const mat3& model_matrix = to_optimized_model_matrix(transform);
+
+    Collider& e_col = registry.colliders.get(entity);
+    AABB aabb = get_world_aabb(e_col.box, model_matrix);
+
+    std::vector<Entity> collided = {};
+
+    registry.colliders.for_each([&](const Entity& other, Collider& o_col) {
+        if (other.id() == entity.id()) {
+            return;
+        }
+
+        if (!registry.transforms.has(other)) {
+            return;
+        }
+
+        // const mat3& model_matrix_other = registry.model_matrices.get(other);
+        const mat3& model_matrix_other = to_optimized_model_matrix(registry.transforms.get(other));
+        // logger.debug("%f %f %f %f", o_col.box.top_left.x, o_col.box.top_left.y, o_col.box.bottom_right.x,
+        //              o_col.box.bottom_right.y);
+        const AABB other_aabb = PhysicsSystem::get_world_aabb(o_col.box, model_matrix_other);
+        if (PhysicsSystem::collides(aabb, other_aabb)) {
+            collided.push_back(other);
+        }
+    });
+
+    return collided;
+}
+
+std::vector<Entity> PhysicsSystem::get_items_within(Entity entity, const Transform& transform) {
+    const mat3& model_matrix = to_optimized_model_matrix(transform);
+
+    Collider& e_col = registry.colliders.get(entity);
+    AABB aabb = get_world_aabb(e_col.box, model_matrix);
+
+    std::vector<Entity> contained = {};
+
+    for (const Entity& other : registry.items.entities) {
+        if (other.id() == entity.id()) {
+            continue;
+        }
+
+        if (!registry.transforms.has(other)) {
+            continue;
+        }
+
+        const vec2 item_pos = registry.transforms.get(other).position;
+
+        if ((item_pos.x >= aabb.top_left.x && item_pos.x <= aabb.top_right.x) &&
+            (item_pos.y >= aabb.bottom_right.y && item_pos.y <= aabb.top_right.y)) {
+            contained.push_back(other);
+        }
+    }
+
+    return contained;
+}

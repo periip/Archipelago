@@ -1,0 +1,16 @@
+{
+  "atlas": true,
+  "sprites": [
+    {
+      "name": "water_default",
+      "position": {
+        "x": 336,
+        "y": 96
+      },
+      "imageSize": {
+        "x": 16,
+        "y": 16
+      }
+    }
+  ]
+}

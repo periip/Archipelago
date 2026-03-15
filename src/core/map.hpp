@@ -135,6 +135,12 @@ public:
     vec2 get_random_valid_position(vec2 hitbox_size);
     vec2 get_closest_valid_position(vec2 position);
 
+    // returns position in tile coords
+    ivec2 position_to_tile_coords(const vec2& pos);
+
+    // returns tile coords in global position vec2
+    vec2 tile_coords_to_position(const ivec2& tile_coords);
+
     /**
      * @brief Returns list of all tile positions with corresponding textures
      */
