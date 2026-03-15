@@ -78,6 +78,16 @@ endif ()
 # add the executable
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${EXTERNAL_FILES})
 
+# Disable console window on Windows for Release builds
+if (IS_OS_WINDOWS AND CMAKE_BUILD_TYPE STREQUAL "Release")
+    set_target_properties(${PROJECT_NAME} PROPERTIES WIN32_EXECUTABLE ON)
+    if (MSVC)
+        target_link_options(${PROJECT_NAME} PRIVATE "/ENTRY:mainCRTStartup")
+    elseif (MINGW)
+        target_link_options(${PROJECT_NAME} PRIVATE "-mwindows")
+    endif ()
+endif ()
+
 if (ENABLE_UNITY_BUILD)
     set_target_properties(${PROJECT_NAME} PROPERTIES UNITY_BUILD ON)
     set_source_files_properties(${EXTERNAL_FILES} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
