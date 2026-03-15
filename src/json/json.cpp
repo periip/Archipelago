@@ -1,4 +1,6 @@
 #include "common.hpp"
+#include "core/ecs/components.hpp"
+#include "render/vertices.hpp"
 
 namespace glm {
 void to_json(json& j, const vec2& v) {
@@ -101,4 +103,13 @@ void to_json(json& j, const ScreenVertex& v) {
 
 void from_json(const json& j, ScreenVertex& v) {
     j.at("position").get_to(v.position);
+}
+
+void to_json(json& j, const TextVertex& v) {
+    j = json{{"position", v.position}, {"texCoord", v.tex_coord}};
+}
+
+void from_json(const json& j, TextVertex& v) {
+    j.at("position").get_to(v.position);
+    j.at("texCoord").get_to(v.tex_coord);
 }

@@ -2,23 +2,19 @@
 
 #include "core/common.hpp"
 
-float WorldSystem::physical_time = 0.0f;
-float WorldSystem::time_scale = 1.0f;
-
 Logger WorldSystem::logger("WorldSystem", LoggerCategory::System);
 std::vector<BaseSystem*> WorldSystem::systems = {};
 
 void WorldSystem::initialize(float a_physical_time, float a_scale) {
-    // Initialize the physical time and time scale
-    physical_time = a_physical_time;
-    time_scale = a_scale;
+    Game::get_instance()->physical_time = a_physical_time;
+    Game::get_instance()->time_scale = a_scale;
 
     logger.info("Successfully initialized WorldSystem");
 }
 
 void WorldSystem::step(float dt) {
     // Update the clock system with the time delta dt
-    physical_time += dt * time_scale;
+    Game::get_instance()->physical_time += dt * Game::get_instance()->time_scale;
     for (auto system : systems) {
         if (system->is_enabled()) {
             system->step(dt);
@@ -41,9 +37,9 @@ void WorldSystem::register_system(BaseSystem* system) {
 }
 
 float WorldSystem::get_physical_time() {
-    return physical_time;
+    return Game::get_instance()->physical_time;
 }
 
 float WorldSystem::get_time_scale() {
-    return time_scale;
+    return Game::get_instance()->time_scale;
 }

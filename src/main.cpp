@@ -29,6 +29,8 @@ int main() {
 
     logger.info("Hello %d", registry.items.size());
 
+    Game* game = Game::get_instance();
+
     Config config(config_path("core.json"));
     logger.info(config.to_json().dump(4));
     logger.info("Version: %s", config.get<std::string>("version"));
@@ -66,6 +68,8 @@ int main() {
     sound_engine->play_music("main_theme");
 
     logger.info("All systems initialized, entering main loop");
+
+    game->loading = false;
 
     auto pt = std::chrono::high_resolution_clock::now();  // the timestamp from
                                                           // the last frame

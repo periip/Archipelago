@@ -17,7 +17,7 @@ void CraftingWindow::initialize() {
     initialize_window("Crafting Menu", "This is the Crafting window!", GLFW_KEY_C);
 
     recipes.reserve(static_cast<size_t>(ItemType::COUNT));
-    for (int i = 0; i < static_cast<size_t>(ItemType::COUNT); ++i) {
+    for (size_t i = 0; i < static_cast<size_t>(ItemType::COUNT); ++i) {
         if (item_definitions[i].recipe.empty()) {
             continue;
         }
@@ -116,8 +116,8 @@ void CraftingWindow::draw_requirement(const CraftingEntry& requirement, bool cut
 
     const bool has_enough = current_amount >= required_amount;
     const ImVec4 color = has_enough ? requirement_ok_color : requirement_missing_color;
-    const std::string_view requirement_name =
-        (cut_text) ? "" : item_definitions[static_cast<size_t>(required_type)].clean_name;
+    const std::string requirement_name =
+        (cut_text) ? "" : std::string(item_definitions[static_cast<size_t>(required_type)].clean_name);
 
     if (!cut_text) {
         ImGui::Bullet();

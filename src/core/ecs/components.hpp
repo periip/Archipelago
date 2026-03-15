@@ -84,8 +84,8 @@ struct Lifespan {
 
 // used for Entities that can die
 struct Health {
-    int hp;
-    int max_hp;
+    int hp = 0;
+    int max_hp = 0;
 
     Health() : hp(0), max_hp(0) {}
 
@@ -137,10 +137,10 @@ struct Item {
 };
 
 struct Transform {
-    vec2 position;
-    float rotation;
-    vec2 scale;
-    Entity parent;
+    vec2 position = {0, 0};
+    float rotation = 0.f;
+    vec2 scale = {0, 0};
+    Entity parent = Entity(0);
     std::vector<Entity> children;
 
     Transform(vec2 a_position = vec2(0.f), float a_rotation = 0.f, vec2 a_scale = vec2(1.f)) :
@@ -256,6 +256,17 @@ struct Keyframe {
     }
 };
 
+struct Text {
+    LayerType layer;
+    vec4 color;
+    std::string font_name;
+    std::string data;
+
+    operator std::string() const {
+        return data;
+    }
+};
+
 // Tween component which all stores keyframes
 // The first keyframe defines the initial state
 struct Tween {
@@ -303,6 +314,7 @@ struct Notification {
     float display_duration;  // duration of notification staying opaque
     float fade_duration;     // duration of notification fading
 
+    Notification() = default;
     Notification(const std::string& a_text) :
         text(a_text),
         texture_name(a_text),  // assuming right now that item name same as texture name

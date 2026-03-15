@@ -14,6 +14,8 @@ std::string trim_path_prefix(const std::filesystem::path& path, const std::files
 
 std::string config_path(const std::string& name);
 
+std::string save_path(const std::string& name);
+
 std::string shader_path(const std::string& name);
 
 std::string texture_path(const std::string& name);

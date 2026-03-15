@@ -53,6 +53,14 @@ void GlobalPlayer::initialize() {
 
     registry.footsteps.emplace(_entity, "player/grass", 333.f, 0.3f);
 
+    registry.saveables.emplace(_entity);
+
+#ifdef ARCHI_DEBUG
+    coordinates_text_entity = Entity();
+    registry.transforms.emplace(coordinates_text_entity, vec2(0.875f, 0.01f), 0.f, vec2(0.5f));
+    registry.texts.insert(coordinates_text_entity, {LayerType::UI, vec4(1.f), "Antonio-Bold", ""});
+#endif
+
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");
 }
@@ -79,6 +87,10 @@ AABB& GlobalPlayer::bounding_box() const {
 
 Health& GlobalPlayer::health() const {
     return registry.healths.get(_entity);
+}
+
+Text& GlobalPlayer::coordinates_text() const {
+    return registry.texts.get(coordinates_text_entity);
 }
 
 mat4 GlobalPlayer::get_view_matrix() {

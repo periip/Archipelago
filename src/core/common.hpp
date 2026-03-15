@@ -21,3 +21,5 @@ const int WINDOW_WIDTH = 2880;
 const int WINDOW_HEIGHT = 2240;
 const int HITBOX_WIDTH = 8;
 const int HITBOX_HEIGHT = 8;
+
+struct EmptyStruct {};
