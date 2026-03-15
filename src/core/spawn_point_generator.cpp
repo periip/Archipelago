@@ -84,8 +84,8 @@ std::vector<vec2> SpawnPointGenerator::generate_random(const SpawnZone& zone, co
 
     for (int i = 0; i < cols; i++) {
         for (int j = 0; j < rows; j++) {
-            float x = zone.x + i * TILE_SIZE;
-            float y = zone.y + j * TILE_SIZE;
+            const float x = zone.x + static_cast<float>(i) * TILE_SIZE;
+            const float y = zone.y + static_cast<float>(j) * TILE_SIZE;
             // Checks if it's a valid layer tile
             if (is_valid_spawn({x, y}, zone, aabb, scale)) {
                 // TODO(Perry): lmao I really gotta fix this height coordinate mismatch
@@ -95,7 +95,7 @@ std::vector<vec2> SpawnPointGenerator::generate_random(const SpawnZone& zone, co
         }
     }
 
-    const int max_entities = static_cast<int>(static_cast<int>(valid_tiles.size()) * zone.density);
+    const int max_entities = static_cast<int>(static_cast<float>(valid_tiles.size()) * zone.density);
     const int MAX_ATTEMPTS = max_entities * 10;
 
     for (int k = 0; k < MAX_ATTEMPTS && static_cast<int>(accepted.size()) < max_entities; k++) {

@@ -645,9 +645,9 @@ vec2 RenderSystem::get_world_size(vec2 curr_size, float image_aspect_ratio) {
 void RenderSystem::render_collision_debug() {
     auto* tmap = Map::get_instance();
     const auto tiles = tmap->get_collidable_tile_coords();
-    const int tw = tmap->get_tile_width();
-    const int th = tmap->get_tile_height();
-    const auto map_h = static_cast<float>(tmap->get_map_height());
+    // const int tw = tmap->get_tile_width();
+    // const int th = tmap->get_tile_height();
+    // const auto map_h = static_cast<float>(tmap->get_map_height());
 
     auto view = g_player.get_view_matrix();
     auto proj = g_player.get_projection_matrix(aspect_ratio);
@@ -674,7 +674,7 @@ void RenderSystem::render_collision_debug() {
     bind_uniform(program, "viewMatrix", view);
     bind_uniform(program, "projectionMatrix", proj);
 
-    // Draw collision tiles (red)
+    // Draw collision tiles (red), commented out for now because it's laggy asf and don't need it
     // bind_uniform(program, "tileSize", vec2(static_cast<float>(tw), static_cast<float>(th)));
     // bind_uniform(program, "debugColor", vec4(1.f, 0.f, 0.f, 0.35f));
 
@@ -690,7 +690,7 @@ void RenderSystem::render_collision_debug() {
     bind_uniform(program, "tileSize", vec2(marker_size, marker_size));
     bind_uniform(program, "debugColor", vec4(0.f, 1.f, 1.f, 0.7f));
 
-    for (Transform& transform : registry.transforms.components) {
+    for (const Transform& transform : registry.transforms.components) {
         bind_uniform(program, "tileOffset", transform.position);
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
     }

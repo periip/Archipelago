@@ -40,8 +40,9 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
 void CreatureSystem::pre_spawn_creatures() {
     // TODO(Perry): automate this based on CreatureDefinition, need to add extra variable for prespawning to SpawnZone
     const CreatureDefinition& def = creature_definitions[CreatureType::CHICKEN];
-    std::vector<vec2> chicken_tiles = SpawnPointGenerator::get_instance()->generate_points("chicken", def.aabb, 1.f);
-    for (vec2 pos : chicken_tiles) {
+    const std::vector<vec2> chicken_tiles =
+        SpawnPointGenerator::get_instance()->generate_points("chicken", def.aabb, 1.f);
+    for (const vec2 pos : chicken_tiles) {
         spawn_creature(pos, CreatureType::CHICKEN);
     }
 }
