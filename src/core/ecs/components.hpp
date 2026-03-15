@@ -183,23 +183,32 @@ struct AABB {
     vec2 bottom_left = {-HITBOX_WIDTH, -HITBOX_HEIGHT};
     vec2 bottom_right = {HITBOX_WIDTH, -HITBOX_HEIGHT};
     bool block_movement = true;
+    vec2 offset = {0.f, 0.f};
 
     AABB(float top_y = HITBOX_HEIGHT, float bot_y = HITBOX_HEIGHT, float top_x = HITBOX_WIDTH,
-         float bot_x = HITBOX_WIDTH) :
-        top_left({-top_x, top_y}),
-        top_right({top_x, top_y}),
-        bottom_left({-bot_x, -bot_y}),
-        bottom_right({bot_x, -bot_y}) {}
+         float bot_x = HITBOX_WIDTH, vec2 off = {0.f, 0.f}) :
+        top_left({-top_x + off.x, top_y + off.y}),
+        top_right({top_x + off.x, top_y + off.y}),
+        bottom_left({-bot_x + off.x, -bot_y + off.y}),
+        bottom_right({bot_x + off.x, -bot_y + off.y}),
+        offset(off) {}
 
-    explicit AABB(vec2 texture_size, bool blocks_movement = true) : block_movement(blocks_movement) {
+    explicit AABB(vec2 texture_size, bool blocks_movement = true, vec2 off = {0.f, 0.f}) :
+        block_movement(blocks_movement),
+        offset(off) {
         const vec2 half_size = glm::abs(texture_size) * 0.5f;
-        top_left = {-half_size.x, half_size.y};
-        top_right = {half_size.x, half_size.y};
-        bottom_left = {-half_size.x, -half_size.y};
-        bottom_right = {half_size.x, -half_size.y};
+        top_left = {-half_size.x + off.x, half_size.y + off.y};
+        top_right = {half_size.x + off.x, half_size.y + off.y};
+        bottom_left = {-half_size.x + off.x, -half_size.y + off.y};
+        bottom_right = {half_size.x + off.x, -half_size.y + off.y};
     }
 
-    AABB(vec2 tl, vec2 tr, vec2 bl, vec2 br) : top_left(tl), top_right(tr), bottom_left(bl), bottom_right(br) {}
+    AABB(vec2 tl, vec2 tr, vec2 bl, vec2 br, vec2 off = {0.f, 0.f}) :
+        top_left(tl),
+        top_right(tr),
+        bottom_left(bl),
+        bottom_right(br),
+        offset(off) {}
 };
 
 struct Triangle {
