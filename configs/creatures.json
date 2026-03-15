@@ -65,25 +65,7 @@
     "ai_params": {
       "flee_radius": 50.0
     },
-    "texture_prefix": "cow",
-    "texture_rows": {
-      "IDLE": {
-        "row": 0,
-        "frames": 4
-      },
-      "WALK": {
-        "row": 1,
-        "frames": 4
-      },
-      "HURT": {
-        "row": 2,
-        "frames": 4
-      },
-      "EAT": {
-        "row": 3,
-        "frames": 4
-      }
-    }
+    "texture_prefix": "cow"
   },
   "CHICKEN": {
     "name": "Chicken",
@@ -179,17 +161,7 @@
     "ai_params": {
       "attack_radius": 10.0
     },
-    "texture_prefix": "fox",
-    "texture_rows": {
-      "IDLE": {
-        "row": 6,
-        "frames": 4
-      },
-      "WALK": {
-        "row": 5,
-        "frames": 3
-      }
-    }
+    "texture_prefix": "fox"
   },
   "SLIME": {
     "name": "Slime",

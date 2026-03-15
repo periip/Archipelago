@@ -59,7 +59,7 @@ struct Creature {
 
     CreatureState state = CreatureState::IDLE;
     AnimationState ani_state = AnimationState::IDLE;
-    AnimationState last_ani_state = AnimationState::IDLE;
+    AnimationState last_ani_state = AnimationState::COUNT;
     bool is_aggro = false;
     bool is_triggered = false;
 
@@ -300,8 +300,6 @@ struct Sprite {
     glm::vec2 anchor;  // where the texture is anchored to the position of the entity
     Texture texture;
 
-    int sheet_row = 0;
-    int frame_count = -1;
 };
 
 struct Outline {

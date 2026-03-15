@@ -18,16 +18,6 @@ static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {
     {CreatureType::BUNNY, 20}, {CreatureType::COW, 20},      {CreatureType::CHICKEN, 20}, {CreatureType::GOOSE, 10},
     {CreatureType::SLIME, 15}, {CreatureType::SKELETON, 10}, {CreatureType::FOX, 10},     {CreatureType::MIMIC, 5}};
 
-int CreatureSystem::count_live(CreatureType type) const {
-    int count = 0;
-    registry.creatures.for_each([&](const Entity&, const Creature& c) {
-        if (c.type == type) {
-            count++;
-        }
-    });
-    return count;
-}
-
 // Spawns creatures at random locations on the map at a fixed interval, until the quota for each creature type is
 // met
 void CreatureSystem::spawn_system(const float elapsed_ms) {
@@ -88,11 +78,11 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     }
 
     const SpriteSheetInfo& idle_info = idle_it->second;
-    auto& sprite = registry.sprites.emplace(entity, SpriteHandler::create_sprite(idle_info.path, LayerType::OBJECTS));
-    sprite.sheet_row = idle_info.row;
-    sprite.frame_count = idle_info.frame_count;
+    auto& sprite = registry.sprites.emplace(
+        entity, SpriteHandler::create_sprite(idle_info.path, LayerType::OBJECTS, Anchors::CENTER, idle_info.row, 0));
+    creature.ani_state = AnimationState::IDLE;
+    creature.last_ani_state = AnimationState::IDLE;
     registry.animates.emplace(entity, def.anim_interval, true);
-    logger.info("Spawned %s at (%.1f, %.1f)", def.name.c_str(), spawn_point.x, spawn_point.y);
-  
+
     registry.saveables.emplace(entity);
 }
