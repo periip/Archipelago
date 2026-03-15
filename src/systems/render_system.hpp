@@ -474,8 +474,5 @@ public:
     void draw_text_screen_space(const std::string& text, const std::string& font_name, float x, float y, float scale,
                                 vec4 color);
 
-    void render_sprite_public(const Sprite& sprite, const mat4& model, const mat4& view, const mat4& projection,
-                              const vec4& color = vec4(1.f)) {
-        render_sprite(sprite, model, view, projection, color);
-    }
+    void draw_rect_screen_space(float cx, float cy, float w, float h, vec4 color);
 };

@@ -479,3 +479,42 @@ void RenderSystem::draw_text_screen_space(const std::string& text, const std::st
     const mat4 model = to_model_matrix(tf);
     render_text(t, model, flat_view_matrix, flat_projection_matrix, color);
 }
+
+void RenderSystem::draw_rect_screen_space(float cx, float cy, float w, float h, vec4 color) {
+    static const float verts[] = {-1.f, -1.f, 1.f, -1.f, 1.f, 1.f, -1.f, 1.f};
+    static const uint16_t idx[] = {0, 1, 2, 0, 2, 3};
+
+    GLuint vbo, ibo;
+    glGenBuffers(1, &vbo);
+    glGenBuffers(1, &ibo);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(verts), verts, GL_STREAM_DRAW);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(idx), idx, GL_STREAM_DRAW);
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, width, height);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_DEPTH_TEST);
+
+    auto program = shaders.at("colored_rect");
+    glUseProgram(program);
+
+    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), 0);
+
+    const mat4 proj = glm::ortho(0.f, static_cast<float>(width), 0.f, static_cast<float>(height), -1.f, 1.f);
+    const mat4 view = mat4(1.f);
+
+    bind_uniform(program, "viewMatrix", view);
+    bind_uniform(program, "projectionMatrix", proj);
+    bind_uniform(program, "tileOffset", vec2(cx, cy));
+    bind_uniform(program, "tileSize", vec2(w, h));
+    bind_uniform(program, "debugColor", color);
+
+    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
+    gl_has_errors();
+
+    glDeleteBuffers(1, &vbo);
+    glDeleteBuffers(1, &ibo);
+}

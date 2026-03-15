@@ -1,30 +1,14 @@
 #pragma once
-#include <string>
-#include <vector>
-
-#include "core/ecs/entity.hpp"
+#include "render/ui/base_screen.hpp"
 #include "systems/game_system.hpp"
 
-struct StartButton {
-    std::string label;
-    float nx, ny, nw, nh;
-    bool hovered = false;
-};
-
-class StartScreenSystem : public GameSystem<StartScreenSystem> {
+class StartScreenSystem : public GameSystem<StartScreenSystem>, public BaseScreen {
     friend class Singleton<StartScreenSystem>;
-
-    int mouse_move_id = -1;
-    int mouse_click_id = -1;
-
-    std::vector<StartButton> buttons;
-
-    bool hit_test(const StartButton& b, float mx, float my) const;
-    void handle_click(const std::string& label);
-    void draw_button_rect(float cx, float cy, float bw, float bh, bool hovered);
-
     StartScreenSystem() = default;
-    ~StartScreenSystem() override;
+    ~StartScreenSystem() override = default;
+
+    bool is_active() const override;
+    void on_button_click(const std::string& label) override;
 
 public:
     using GameSystem<StartScreenSystem>::initialize;
@@ -35,6 +19,17 @@ public:
         return "StartScreenSystem";
     }
 
-    void handle_mouse_move(double x, double y);
-    void handle_mouse_click(int btn, int action, int mods);
+    const float CENTER_X = 0.50f;
+    const float BTN_TOP_Y = 0.55f;
+    const float BTN_SPACING = 0.115f;
+    const float BTN_W = 0.24f;
+    const float BTN_H = 0.08f;
+
+    const std::string TITLE = "ARCHIPELAGO";
+    const std::string FONT_AB = "Antonio-Bold";
+    const std::string FONT_SR = "SourceSansPro-Regular";
+    const float TS = 2.0f;
+
+    const float PAD_X = 0.04f;
+    const float PAD_Y = 0.07f;
 };
