@@ -15,9 +15,25 @@ void WorldSystem::initialize(float a_physical_time, float a_scale) {
 void WorldSystem::step(float dt) {
     // Update the clock system with the time delta dt
     Game::get_instance()->physical_time += dt * Game::get_instance()->time_scale;
+
+    const bool is_start_screen = Game::get_instance()->state == Game::State::START_SCREEN;
+
     for (auto system : systems) {
-        if ((!system->get_pauses() || Game::get_instance()->state == Game::State::PLAYING) && system->is_enabled()) {
-            system->step(dt);
+        if (!system->is_enabled()) {
+            continue;
+        }
+
+        const bool is_start_screen_system =
+            system->get_system_name() == "StartScreenSystem" || system->get_system_name() == "RenderSystem";
+
+        if (is_start_screen) {
+            if (is_start_screen_system) {
+                system->step(dt);
+            }
+        } else {
+            if (!system->get_pauses() || Game::get_instance()->state == Game::State::PLAYING) {
+                system->step(dt);
+            }
         }
     }
 }
@@ -42,4 +58,8 @@ float WorldSystem::get_physical_time() {
 
 float WorldSystem::get_time_scale() {
     return Game::get_instance()->time_scale;
+}
+
+void WorldSystem::start_new_game() {
+    Game::get_instance()->state = Game::State::PLAYING;
 }

@@ -262,11 +262,19 @@ void RenderSystem::step(float dt) {
         format("x: %.0f, y: %.0f", g_player.transform().position.x, g_player.transform().position.y);
 #endif
     apply_pending_resize();
-    render();                           // Render all layers to framebuffers
-    post_processing();                  // Perform post-processing to any framebuffers
-    draw();                             // Composite layers to screen
-    calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
-    ui.render();                        // UI on top of everything
+
+    if (Game::get_instance()->state != Game::State::START_SCREEN) {
+        render();                           // Render all layers to framebuffers
+        post_processing();                  // Perform post-processing to any framebuffers
+        draw();                             // Composite layers to screen
+        calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
+        ui.render();                        // UI on top of everything
+    }
+    // render();                           // Render all layers to framebuffers
+    // post_processing();                  // Perform post-processing to any framebuffers
+    // draw();                             // Composite layers to screen
+    // calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
+    // ui.render();  // UI on top of everything
     if (debug_collision) {
         render_collision_debug();
     }
@@ -422,4 +430,52 @@ vec2 RenderSystem::get_default_size() {
 
 void RenderSystem::toggle_debug_render() {
     debug_render = !debug_render;
+}
+
+void RenderSystem::draw_fullscreen_texture(const std::string& texture_name) {
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, width, height);
+    glClearColor(0.f, 0.f, 0.f, 1.f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    auto program = shaders.at("screen");
+    glUseProgram(program);
+    glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
+    glDisable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), 0);
+    bind_texture(program, "screenTexture", query_texture(texture_name).get_id(), 0);
+    glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
+    gl_has_errors();
+}
+
+void RenderSystem::draw_text_screen_space(const std::string& text, const std::string& font_name, float x, float y,
+                                          float scale, vec4 color) {
+    if (fonts.find(font_name) == fonts.end()) {
+        logger.error("Font '%s' not found", font_name);
+        return;
+    }
+
+    // Measure total width so we can center
+    float total_width = 0.f;
+    for (const auto c : text) {
+        const auto& ch = fonts.at(font_name)[c];
+        total_width += static_cast<float>(ch.advance >> 6) * scale;
+    }
+
+    Text t;
+    t.data = text;
+    t.font_name = font_name;
+    t.color = color;
+    t.layer = LayerType::UI;
+
+    // Build a transform centered on (x, y)
+    Transform tf;
+    tf.position = {x - total_width * 0.5f, y};
+    tf.scale = {scale, scale};
+    tf.rotation = 0.f;
+
+    const mat4 model = to_model_matrix(tf);
+    render_text(t, model, flat_view_matrix, flat_projection_matrix, color);
 }

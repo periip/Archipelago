@@ -13,6 +13,7 @@
 #include "core/sound_engine.hpp"
 #include "core/utilities.hpp"
 #include "systems/hud_system.hpp"
+#include "systems/start_screen_system.hpp"
 #include "systems/systems.hpp"
 
 int main() {
@@ -61,6 +62,7 @@ int main() {
     /* ================ */
     /* Cleanup system must run last */
     CleanupSystem::get_instance()->initialize(-9999);
+    StartScreenSystem::get_instance()->initialize(50);
 
     auto sound_engine = SoundEngine::get_instance();
     sound_engine->initialize();
@@ -68,8 +70,6 @@ int main() {
     sound_engine->play_music("main_theme");
 
     logger.info("All systems initialized, entering main loop");
-
-    game->state = Game::State::PLAYING;
 
     auto pt = std::chrono::high_resolution_clock::now();  // the timestamp from
                                                           // the last frame
