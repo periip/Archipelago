@@ -33,9 +33,11 @@ void ECSRegistry::remove_all_components_of(Entity e) {
         if (self_transform.parent.id() > 0) {
             // If this entity has a parent, we need to remove the reference from the parent to avoid dangling
             // reference
-            auto& parent_transform = transforms.get(self_transform.parent);
-            auto& siblings = parent_transform.children;
-            siblings.erase(std::find(siblings.begin(), siblings.end(), e));
+            if (registry.transforms.has(self_transform.parent)) {
+                auto& parent_transform = transforms.get(self_transform.parent);
+                auto& siblings = parent_transform.children;
+                siblings.erase(std::find(siblings.begin(), siblings.end(), e));
+            }
         }
         // Requires recursive cleaning
         std::stack<std::pair<Entity, Transform&>> stk;

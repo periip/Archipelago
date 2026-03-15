@@ -19,6 +19,7 @@ class Texture {
     ivec2 image_size;
     float aspect_ratio;
     vec4 margin;
+    std::string path;
 
 public:
     Texture();
@@ -31,7 +32,11 @@ public:
 
     void set_size(vec2 a_size);
 
+    void set_path(const std::string& a_path);
+
     GLuint get_id() const;
+
+    std::string get_path() const;
 
     float get_width() const;
 

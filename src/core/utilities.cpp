@@ -28,6 +28,10 @@ std::string config_path(const std::string& name) {
     return std::string(PROJECT_SOURCE_DIR) + "configs/" + name;
 }
 
+std::string save_path(const std::string& name) {
+    return std::string(PROJECT_SOURCE_DIR) + "saves/" + name;
+}
+
 std::string shader_path(const std::string& name) {
     return std::string(PROJECT_SOURCE_DIR) + "shaders/" + name;
 }

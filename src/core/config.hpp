@@ -63,6 +63,8 @@ public:
 
     explicit Config(std::string a_filename);
 
+    explicit Config(json a_data) : data(std::move(a_data)) {}
+
     template <class T, typename... Args>
     T get(const std::string& key, const Args&... args) {
         std::string placeholder(key);
@@ -74,6 +76,8 @@ public:
         std::string placeholder(key);
         return get_optional_internal<T>(data, placeholder, key, args...);
     }
+
+    bool save(const std::string& filename);
 
     json to_json() {
         return data;

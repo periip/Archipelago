@@ -2,6 +2,7 @@
 
 #include <array>
 
+#include "core/game.hpp"
 #include "game_system.hpp"
 #include "glm/vec2.hpp"
 
@@ -24,10 +25,6 @@ class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     bool right = false;
     bool interact = false;
     bool can_pickup = true;
-    // Active hotbar slot index (0-2).
-    int active_slot = 0;
-    glm::vec2 last_direction{0.f, 1.f};
-    float attack_cooldown_ms = 0.f;
 
     ~PlayerControlSystem() override;
 

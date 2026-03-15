@@ -47,7 +47,7 @@ std::string PlayerControlSystem::get_system_name() {
 void PlayerControlSystem::step(const float dt) {
     handle_movement();
     handle_interact();
-    attack_cooldown_ms -= dt;
+    g_player.attack_cooldown_ms -= dt;
 }
 
 void PlayerControlSystem::handle_movement() {
@@ -61,7 +61,7 @@ void PlayerControlSystem::handle_movement() {
 
     // Player is moving
     if (right || left || forward || backward) {
-        last_direction = new_direction;
+        g_player.last_direction = new_direction;
     }
 
     // Calculate max and step velocity based on the unit vector
@@ -108,27 +108,27 @@ void PlayerControlSystem::handle_movement() {
 void PlayerControlSystem::handle_attack() {
     // Only attack if the active slot holds a tool
     const auto& slots = g_player.equipable_slots;
-    if (active_slot >= static_cast<int>(slots.size())) {
+    if (g_player.active_hotbar_slot >= static_cast<int>(slots.size())) {
         return;
     }
 
-    const ItemType item = slots[active_slot];
+    const ItemType item = slots[g_player.active_hotbar_slot];
     const auto& tool = item_definitions[static_cast<size_t>(item)].tool_definition.get();
 
-    if (attack_cooldown_ms <= 0.f) {
-        const float attack_angle_deg = degrees(atan(last_direction.y, last_direction.x));
+    if (g_player.attack_cooldown_ms <= 0.f) {
+        const float attack_angle_deg = degrees(atan(g_player.last_direction.y, g_player.last_direction.x));
         const vec2 attack_pos = g_player.transform().position;
 
         create_attack_trigger(tool->damage, tool->range, tool->allowed_items, tool->allowed_creatures, false,
                               attack_pos, attack_angle_deg);
-        attack_cooldown_ms = tool->cooldown_ms;
+        g_player.attack_cooldown_ms = tool->cooldown_ms;
 
         // Add attack animation
         auto slash_entity = Entity();
         registry.sprites.insert(slash_entity, SpriteHandler::create_sprite("slash", LayerType::EFFECTS));
         registry.transforms.emplace(slash_entity, slash_entity, g_player.entity(),
-                                    last_direction * (tool->range + TILE_SIZE / 4.f), degrees(attack_angle_deg) - 90.f,
-                                    vec2(1.f), g_player.transform());
+                                    g_player.last_direction * (tool->range + TILE_SIZE / 4.f),
+                                    degrees(attack_angle_deg) - 90.f, vec2(1.f), g_player.transform());
         registry.animates.emplace(slash_entity, 25.f, false);
         registry.lifespans.insert(slash_entity, {200.f});
 
@@ -182,19 +182,19 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
     switch (key) {
         case GLFW_KEY_1:
             if (pressed) {
-                active_slot = 0;
+                g_player.active_hotbar_slot = 0;
             }
             logger.debug("Active slot changed to 0");
             break;
         case GLFW_KEY_2:
             if (pressed) {
-                active_slot = 1;
+                g_player.active_hotbar_slot = 1;
             }
             logger.debug("Active slot changed to 1");
             break;
         case GLFW_KEY_3:
             if (pressed) {
-                active_slot = 2;
+                g_player.active_hotbar_slot = 2;
             }
             logger.debug("Active slot changed to 2");
             break;
@@ -242,15 +242,16 @@ void PlayerControlSystem::on_scroll(const double /*xoffset*/, const double yoffs
         // yoffset > 0 means scroll up -> go to previous slot
         // yoffset < 0 means scroll down -> go to next slot
         if (yoffset > 0.0) {
-            active_slot = (active_slot - 1 + GlobalPlayer::NUM_HOTBAR_SLOTS) % GlobalPlayer::NUM_HOTBAR_SLOTS;
+            g_player.active_hotbar_slot =
+                (g_player.active_hotbar_slot - 1 + GlobalPlayer::NUM_HOTBAR_SLOTS) % GlobalPlayer::NUM_HOTBAR_SLOTS;
         } else if (yoffset < 0.0) {
-            active_slot = (active_slot + 1) % GlobalPlayer::NUM_HOTBAR_SLOTS;
+            g_player.active_hotbar_slot = (g_player.active_hotbar_slot + 1) % GlobalPlayer::NUM_HOTBAR_SLOTS;
         }
 
-        logger.debug("Active slot changed to %d", active_slot);
+        logger.debug("Active slot changed to %d", g_player.active_hotbar_slot);
     }
 }
 
 int PlayerControlSystem::get_active_slot() const {
-    return active_slot;
+    return g_player.active_hotbar_slot;
 }

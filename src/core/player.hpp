@@ -1,7 +1,6 @@
 #pragma once
 
 #include <glm/mat4x4.hpp>
-#include <unordered_set>
 
 #include "core/ecs/components.hpp"
 #include "ecs/entity.hpp"
@@ -12,7 +11,6 @@ using glm::mat4;
 
 class GlobalPlayer {
     Logger logger;
-    Entity _entity;
     // Vertical world span for the orthographic camera.
     // Horizontal span is derived from this and the current aspect ratio (Hor+).
     float _vfov;
@@ -24,6 +22,7 @@ public:
 
     void initialize();
 
+    Entity _entity;
     // a set that stores the player's has seen items (unique item)
     std::unordered_set<ItemType> has_seen;
     // a set that stores the player's available recipes (unique recipe)
@@ -31,8 +30,16 @@ public:
     // this gets append when add_items() is successful
     std::vector<ItemType> equipable_slots;
 
+    // Active hotbar slot index (0-2).
+    int active_hotbar_slot = 0;
+
+    // player control
+    glm::vec2 last_direction{0.f, 1.f};
+    float attack_cooldown_ms = 0.f;
+
     /**
      * Getters for player components, these are not cached as they can change
+
      * location in memory.
      * @return The component attached to the player
      */

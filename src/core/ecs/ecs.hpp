@@ -22,6 +22,7 @@ struct is_serializable<T, std::void_t<decltype(nlohmann::json(std::declval<T>())
 
 // Common interface to refer to all containers in the ECS registry
 struct ContainerInterface {
+    bool serializes = true;
     virtual ~ContainerInterface() = default;
     virtual void clear() = 0;
     virtual size_t size() = 0;
@@ -30,6 +31,7 @@ struct ContainerInterface {
     virtual nlohmann::json serialize(Entity e) = 0;
     virtual void deserialize(Entity e, const nlohmann::json& j) = 0;
     virtual const char* get_component_name() = 0;
+    virtual size_t component_size() = 0;
 };
 
 // A container that stores components of type 'Component' and associated
@@ -52,8 +54,9 @@ public:
     std::vector<Entity> entities;
 
     // Constructor that registers the type
-    explicit ComponentContainer(const char* name) : m_name(name) {
+    explicit ComponentContainer(const char* name, bool a_serializes = true) : m_name(name) {
         logger = Logger("ComponentContainer", LoggerCategory::Core);
+        serializes = a_serializes;
     }
 
     inline Component& upsert(const Entity& e, const Component& c) {
@@ -145,16 +148,33 @@ public:
         return components.size();
     }
 
+    size_t component_size() override {
+        return sizeof(Component);
+    }
+
     nlohmann::json serialize(Entity e) override {
+        if (!serializes) {
+            return nullptr;
+        }
+        if (!has(e)) {
+            return nullptr;
+        }
+        if (sizeof(Component) == sizeof(EmptyStruct)) {
+            // If the struct is empty, we will just serialize its existence as true
+            return true;
+        }
         if constexpr (is_serializable<Component>::value) {
-            if (has(e)) {
-                return get(e);
-            }
+            return get(e);
         }
         return nullptr;
     }
 
     void deserialize(Entity e, const nlohmann::json& j) override {
+        if (sizeof(Component) == sizeof(EmptyStruct)) {
+            emplace(e);
+            return;
+        }
+
         if constexpr (is_serializable<Component>::value) {
             if (!j.is_null()) {
                 try {

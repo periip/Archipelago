@@ -86,4 +86,6 @@ void CreatureSystem::spawn_creature_of_type(CreatureType type) {
     registry.debug_meshes.emplace(entity);
 
     registry.colliders.emplace(entity, col);
+
+    registry.saveables.emplace(entity);
 }
