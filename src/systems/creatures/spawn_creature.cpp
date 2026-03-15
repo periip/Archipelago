@@ -4,6 +4,7 @@
 #include "core/map.hpp"
 #include "core/randomizer.hpp"
 #include "core/sound_engine.hpp"
+#include "core/spawn_point_generator.hpp"
 #include "creatures_system.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
@@ -27,12 +28,71 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
     }
     spawn_countdown = SPAWN_COOLDOWN;
 
-    for (const auto& [type, quota] : SPAWN_QUOTA) {
-        if (spawn_counts[type] < quota) {
-            spawn_creature_of_type(type);
-            spawn_counts[type]++;
+    // for (const auto& [type, quota] : SPAWN_QUOTA) {
+    //     if (spawn_counts[type] < quota) {
+    //         spawn_creature_of_type(type);
+    //         spawn_counts[type]++;
+    //     }
+    // }
+    spawn_creatures();
+}
+
+void CreatureSystem::spawn_creatures() {
+    const CreatureDefinition& def = creature_definitions[CreatureType::CHICKEN];
+    std::vector<vec2> chicken_tiles = SpawnPointGenerator::get_instance()->generate_points("chicken", def.aabb, 1.f);
+    for (vec2 pos : chicken_tiles) {
+        if (spawn_counts[CreatureType::CHICKEN] < SPAWN_QUOTA.at(CreatureType::CHICKEN)) {
+            spawn_creature(pos, CreatureType::CHICKEN);
+            spawn_counts[CreatureType::CHICKEN]++;
         }
     }
+}
+
+void CreatureSystem::spawn_creature(vec2 pos, CreatureType type) {
+    const CreatureDefinition& def = creature_definitions[type];
+
+    auto entity = Entity();
+
+    Creature& creature = registry.creatures.emplace(entity);
+
+    // Initialize the creature component of the entity
+    creature.type = type;
+    creature.speed = static_cast<float>(def.speed);
+    creature.detection_radius = def.detection_radius;
+    // TODO(gurman): This can't be the same as attack radius because its the size of the attack projectile
+    // TODO(gurman): Also add a config for attack cooldown
+    creature.attack_range = 1.2f;
+    creature.attack_damage = def.damage;
+    creature.state = CreatureState::IDLE;
+    creature.wander_cooldown = Randomizer::get_random_float(0.f, WANDER_COOLDOWN);
+    creature.ani_state = AnimationState::IDLE;
+    creature.last_ani_state = AnimationState::IDLE;
+    creature.is_aggro = false;
+    creature.is_triggered = false;
+
+    logger.info("Spawning at: (%s)", glm::to_string(pos).c_str());
+
+    registry.transforms.emplace(entity, pos, 0.f, vec2(def.scale));
+    auto& motion = registry.motions.emplace(entity);
+    motion.velocity = {0.f, 0.f};
+
+    registry.footsteps.emplace(entity, to_snake_case(def.name), 400.f, 0.6f);
+
+    registry.healths.emplace(entity, def.health);
+
+    auto idle_it = def.textures.find(AnimationState::IDLE);
+    if (idle_it == def.textures.end()) {
+        logger.error("Creature '%s' has no IDLE texture defined", def.name.c_str());
+        return;
+    }
+
+    // Initialize component of the entity with the texture corresponding to animation state of the creature
+    registry.sprites.emplace(entity, SpriteHandler::create_sprite(idle_it->second, LayerType::OBJECTS));
+    registry.animates.emplace(entity, def.anim_interval, true);
+    const Collider col = {def.aabb, {}};
+    registry.debug_meshes.emplace(entity);
+
+    registry.colliders.emplace(entity, col);
 }
 
 void CreatureSystem::spawn_creature_of_type(CreatureType type) {

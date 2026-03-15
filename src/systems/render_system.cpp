@@ -217,8 +217,8 @@ bool RenderSystem::distance_check(const mat4& model_matrix) {
     const vec2 player_position = g_player.transform().position;
     const vec2 object_position = vec2(model_matrix[3]);
     const float distance_2 = glm::length2(player_position - object_position);
-    // Should based on the fov of the player
-    const float max_distance_2 = 1000.f * 1000.f;
+
+    const float max_distance_2 = g_player.fov() * g_player.fov();
     return distance_2 <= max_distance_2;
 }
 
@@ -673,15 +673,27 @@ void RenderSystem::render_collision_debug() {
     bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), 0);
     bind_uniform(program, "viewMatrix", view);
     bind_uniform(program, "projectionMatrix", proj);
+
+    // Draw collision tiles (red)
     bind_uniform(program, "tileSize", vec2(static_cast<float>(tw), static_cast<float>(th)));
     bind_uniform(program, "debugColor", vec4(1.f, 0.f, 0.f, 0.35f));
 
-    for (const auto& tile : tiles) {
-        const float world_x = static_cast<float>(tile.x * tw) + static_cast<float>(tw) * 0.5f;
-        const float world_y = map_h - (static_cast<float>(tile.y * th) + static_cast<float>(th) * 0.5f);
-        bind_uniform(program, "tileOffset", vec2(world_x, world_y));
+    // for (const auto& tile : tiles) {
+    //     const float world_x = static_cast<float>(tile.x * tw) + static_cast<float>(tw) * 0.5f;
+    //     const float world_y = map_h - (static_cast<float>(tile.y * th) + static_cast<float>(th) * 0.5f);
+    //     bind_uniform(program, "tileOffset", vec2(world_x, world_y));
+    //     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
+    // }
+
+    // Draw entity position markers (cyan circles, small)
+    const float marker_size = 8.f;
+    bind_uniform(program, "tileSize", vec2(marker_size, marker_size));
+    bind_uniform(program, "debugColor", vec4(0.f, 1.f, 1.f, 0.7f));
+
+    registry.transforms.for_each([&](const Entity& entity, const Transform& transform) {
+        bind_uniform(program, "tileOffset", transform.position);
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
-    }
+    });
 
     glDeleteBuffers(1, &vbo);
     glDeleteBuffers(1, &ibo);

@@ -18,8 +18,8 @@ void Map::initialize() {
     init_map();
     init_tile_instances();
     init_collidable_set();
-    init_tile_storage();
     init_layer_data();
+    init_tile_storage();
     load_object_locations();
     load_spawn_zones();
 
@@ -76,29 +76,27 @@ void Map::init_tile_instances() {
 }
 
 void Map::init_tile_storage() {
-    const cute_tiled_layer_t* layer = map->layers;
-    while (layer) {
-        if (!layer->data) {
-            layer = layer->next;
-            continue;
-        }
-
-        const std::string layer_name(layer->name.ptr);
-        tile_storage[layer_name] = std::vector<vec2>();
+    for (int i = 0; i < static_cast<int>(layer_data.size()); i++) {
         for (int y = 0; y < map->height; y++) {
             for (int x = 0; x < map->width; x++) {
-                const int raw_id = layer->data[y * map->width + x];
-                const int tile_id = strip_flip_flags(raw_id);
+                const int idx = static_cast<int>(y) * map_width + static_cast<int>(x);
 
-                if (tile_id != 0 && !is_tile_collidable_at(ivec2(x, y))) {
+                // checks from top to bottom whether the tile in layer i is visible
+                // if true, add tile position to tile_storage, otherwise skip
+                bool visible = true;
+                for (int j = static_cast<int>(layer_data.size()) - 1; j > i; j--) {
+                    const int gid = strip_flip_flags(layer_data[j].second[idx]);
+                    visible &= gid == 0;
+                }
+
+                const int curr_layer_gid = strip_flip_flags(layer_data[i].second[idx]);
+                if (curr_layer_gid != 0 && visible) {
                     const int world_x = x * map->tilewidth + map->tilewidth / 2;
                     const int world_y = (map_height - y - 1) * map->tileheight + map->tileheight / 2;
-                    tile_storage[layer_name].emplace_back(world_x, world_y);
+                    tile_storage[layer_data[i].first].emplace_back(world_x, world_y);
                 }
             }
         }
-
-        layer = layer->next;
     }
 }
 
@@ -279,7 +277,7 @@ void Map::load_object_locations() {
 void Map::load_spawn_zones() {
     const cute_tiled_layer_t* layer = map->layers;
     while (layer) {
-        if (!layer->objects || strcmp(layer->name.ptr, "ResourceZones") != 0) {
+        if (!layer->objects || strcmp(layer->name.ptr, "SpawnZones") != 0) {
             layer = layer->next;
             continue;
         }
@@ -289,7 +287,8 @@ void Map::load_spawn_zones() {
 
             // Set position and size from the Tiled object
             spawn_zone.x = obj->x;
-            spawn_zone.y = static_cast<float>(get_map_height()) - (obj->y + obj->height);
+            spawn_zone.y =
+                static_cast<float>(get_map_height()) - (obj->y + obj->height);  // makes object origin bottom left
             spawn_zone.width = obj->width;
             spawn_zone.height = obj->height;
 
@@ -330,7 +329,7 @@ std::vector<std::string> Map::parse_layers_from_string(const std::string& layers
 std::string Map::get_tile_layer(vec2 tile_coords) {
     const int idx = static_cast<int>(tile_coords.y) * map_width + static_cast<int>(tile_coords.x);
     for (int i = static_cast<int>(layer_data.size()) - 1; i >= 0; i--) {
-        const int gid = strip_flip_flags(layer_data[i].second[idx]);  // strip tile orientation flags
+        const int gid = strip_flip_flags(layer_data[i].second[idx]);
         if (gid != 0) {
             return layer_data[i].first;
         }

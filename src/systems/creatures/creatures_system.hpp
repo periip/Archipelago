@@ -26,4 +26,6 @@ private:
     void animation_system();
     void attack_player_system(float elapsed_ms);
     void spawn_system(float elapsed_ms);
+    void spawn_creatures();
+    void spawn_creature(vec2 pos, CreatureType type);
 };

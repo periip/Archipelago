@@ -13,6 +13,7 @@
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/utilities.hpp"
+#include "systems/physics/physics_system.hpp"
 #include "systems/render_system.hpp"
 #include "tween/keyframes.hpp"
 
@@ -210,7 +211,11 @@ void DemoSystem::spawn() {
     //                          TweenKeyframes::rotate_and_fade());
     // }
 
-    const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_grid("tree");
+    // Generate tree spawn points with collision mesh bounds
+    Sprite tree_sprite = SpriteHandler::create_sprite("pixel_16_woods/round_tree", LayerType::OBJECTS);
+    const TriangleMesh& tree_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", tree_sprite.texture);
+    AABB tree_aabb = PhysicsSystem::generate_aabb_from_mesh(tree_mesh);
+    const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_points("tree", tree_aabb, TREE_SCALE);
 
     for (const auto& loc : tree_tiles) {
          create_resource_node(LOG, loc, TREE_SCALE, 2, 4, 5, "pixel_16_woods/round_tree", "arch_round_tree",
