@@ -212,9 +212,9 @@ void DemoSystem::spawn() {
     // }
 
     // Generate tree spawn points with collision mesh bounds
-    Sprite tree_sprite = SpriteHandler::create_sprite("pixel_16_woods/round_tree", LayerType::OBJECTS);
+    const Sprite tree_sprite = SpriteHandler::create_sprite("pixel_16_woods/round_tree", LayerType::OBJECTS);
     const TriangleMesh& tree_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", tree_sprite.texture);
-    AABB tree_aabb = PhysicsSystem::generate_aabb_from_mesh(tree_mesh);
+    const AABB tree_aabb = PhysicsSystem::generate_aabb_from_mesh(tree_mesh);
     const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_points("tree", tree_aabb, TREE_SCALE);
 
     for (const auto& loc : tree_tiles) {
