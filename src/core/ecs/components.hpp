@@ -303,7 +303,6 @@ struct Notification {
     float display_duration;  // duration of notification staying opaque
     float fade_duration;     // duration of notification fading
 
-    // TODO(Jeanette): after Blake has linked the sprites with the tool items, need to change the following assume
     Notification(const std::string& a_text) :
         text(a_text),
         texture_name(a_text),  // assuming right now that item name same as texture name
@@ -393,3 +392,17 @@ struct MusicMemoryBlock {
 struct Saveable {};
 
 using ModelMatrix = glm::mat3;
+
+struct CutsceneSlide {
+    std::string image_path;  // path to PNG
+    std::string audio_path;  // path to audio file
+    float duration;          // seconds to display before auto-advancing
+    std::string caption;     // optional subtitle text
+};
+
+struct Cutscene {
+    std::vector<CutsceneSlide> slides;
+    int current_slide = 0;
+    float elapsed = 0.f;
+    bool finished = false;
+};
