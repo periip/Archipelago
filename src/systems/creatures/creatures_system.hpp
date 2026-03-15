@@ -14,7 +14,7 @@ public:
     void step(float dt) override;
 
     std::string get_system_name() override;
-    void spawn_creature_of_type(CreatureType type);
+    bool spawn_creature_of_type(CreatureType type);
 
 private:
     float spawn_countdown = SPAWN_COOLDOWN;
@@ -26,6 +26,10 @@ private:
     void animation_system();
     void attack_player_system(float elapsed_ms);
     void spawn_system(float elapsed_ms);
-    void spawn_creatures();
+
+    /**
+     * @brief Pre-spawn creatures that are tied to a specific area
+     */
+    void pre_spawn_creatures();
     void spawn_creature(vec2 pos, CreatureType type);
 };

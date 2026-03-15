@@ -17,6 +17,9 @@ struct SpawnZone {
     std::vector<std::string> layers;  // valid layers to spawn on
 };
 
+// TODO(Perry): Bug (?) and later improvement:
+// - a enemy can spawn touching a collidable tile? have to investigate but only appeared once form e
+// - this shit kind of nukes performance - can be optimized later, either through caching or reducing calculations
 class SpawnPointGenerator final : public Singleton<SpawnPointGenerator> {
     friend class Singleton<SpawnPointGenerator>;
     Logger logger;
@@ -35,8 +38,9 @@ class SpawnPointGenerator final : public Singleton<SpawnPointGenerator> {
 public:
     void initialize();
 
-    // Generate spawn points with optional collision AABB
-    // aabb = collision bounding box, scale = sprite scale applied at spawn time
+    /**
+     * @brief Generate spawn points for given type
+     */
     std::vector<vec2> generate_points(const std::string& type, const AABB& aabb = AABB(), float scale = 1.f);
 
     bool is_valid_spawn(vec2 pos, const SpawnZone& zone, const AABB& aabb, float scale);
@@ -44,4 +48,9 @@ public:
     bool is_valid_layer(vec2 pos, const std::vector<std::string>& layers);
 
     void add_spawn_zone(const SpawnZone& spawn_zone);
+
+    /**
+     * @brief Gets a random valid spawn point for the given type
+     */
+    vec2 get_random_valid_position(const std::string& type, const AABB& aabb, float scale);
 };

@@ -10,11 +10,22 @@ void SpawnPointGenerator::initialize() {
     logger = Logger("SpawnPointGenerator", LoggerCategory::Core);
 }
 
+// TODO(Perry): this shit bad and slow, but I gotta go now bruh
+vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, const AABB& aabb, float scale) {
+    std::vector<vec2> points = generate_points(type, aabb, scale);
+    if (points.empty()) {
+        logger.error("No random valid point found");
+        return vec2(-1.f, -1.f);
+    }
+    return points[Randomizer::get_random_int(0, static_cast<int>(points.size()) - 1)];
+}
+
 // The opengl window background is lowkey green
 std::vector<vec2> SpawnPointGenerator::generate_points(const std::string& type, const AABB& aabb, float scale) {
     std::vector<SpawnZone> spawn_zones = get_spawn_zones_by_type(type);
 
     if (spawn_zones.empty()) {
+        logger.error("No spawn zones found for type: %s", type.c_str());
         return {};
     }
 
@@ -27,17 +38,33 @@ std::vector<vec2> SpawnPointGenerator::generate_points(const std::string& type, 
     }
 
     if (candidate_cells.empty()) {
+        logger.error("No candidate spawn points found for type: %s", type.c_str());
         return {};
     }
 
-    // Use a smaller spacing for cross-type checking (entities of different types can be closer)
-    const float cross_type_spacing = 2.0f;
     std::vector<vec2> selected_cells;
 
+    const float aabb_width = (aabb.top_right.x - aabb.top_left.x) * scale;
+    const float aabb_height = (aabb.top_left.y - aabb.bottom_left.y) * scale;
+    const float cross_type_spacing = max(max(aabb_width, aabb_height), 2.f);
+
+    // Factors in AABB checks for persistent spatial hash (compared to existing entities)
     for (const auto& candidate : candidate_cells) {
-        // Check against all previously spawned entities (from other types/calls)
-        if (!spatial_hash.has_neighbour(candidate, cross_type_spacing)) {
-            spatial_hash.insert(candidate);
+        bool collision = false;
+        if (spatial_hash.has_neighbour(candidate, cross_type_spacing) ||
+            spatial_hash.has_neighbour(candidate + aabb.top_left * scale, cross_type_spacing) ||
+            spatial_hash.has_neighbour(candidate + aabb.top_right * scale, cross_type_spacing) ||
+            spatial_hash.has_neighbour(candidate + aabb.bottom_left * scale, cross_type_spacing) ||
+            spatial_hash.has_neighbour(candidate + aabb.bottom_right * scale, cross_type_spacing)) {
+            collision = true;
+        }
+
+        if (!collision) {
+            spatial_hash.insert(candidate + aabb.top_left * scale);
+            spatial_hash.insert(candidate + aabb.top_right * scale);
+            spatial_hash.insert(candidate + aabb.bottom_left * scale);
+            spatial_hash.insert(candidate + aabb.bottom_right * scale);
+
             selected_cells.push_back(candidate);
         }
     }
@@ -45,16 +72,17 @@ std::vector<vec2> SpawnPointGenerator::generate_points(const std::string& type, 
     return selected_cells;
 }
 
+// Factors in AABB checks for local spatial hash (compared to same type entities)
 std::vector<vec2> SpawnPointGenerator::generate_random(const SpawnZone& zone, const AABB& aabb, float scale) {
     // Factor in density (lower density = larger spacing needed)
     std::vector<vec2> accepted;
-    SpatialHash hash(TILE_SIZE);
+    SpatialHash local_hash(TILE_SIZE);
 
     std::vector<ivec2> valid_tiles;
     for (float x = zone.x; x <= zone.x + zone.width; x += TILE_SIZE) {
         for (float y = zone.y; y <= zone.y + zone.height; y += TILE_SIZE) {
             if (is_valid_spawn({x, y}, zone, aabb, scale)) {
-                // lmao I really gotta fix this height coordinate mismatch
+                // TODO(Perry): lmao I really gotta fix this height coordinate mismatch
                 valid_tiles.push_back(
                     Map::get_instance()->get_tile_coords({x, Map::get_instance()->get_map_height() - y}));
             }
@@ -73,31 +101,45 @@ std::vector<vec2> SpawnPointGenerator::generate_random(const SpawnZone& zone, co
         const vec2 candidate =
             vec2(random_tile_coord) * static_cast<float>(TILE_SIZE) + vec2(random_offset_x, random_offset_y);
 
-        if (hash.has_neighbour(candidate, static_cast<float>(zone.min_spacing))) {
+        bool top_left_check =
+            local_hash.has_neighbour(candidate + aabb.top_left * scale, static_cast<float>(zone.min_spacing));
+        bool top_right_check =
+            local_hash.has_neighbour(candidate + aabb.top_right * scale, static_cast<float>(zone.min_spacing));
+        bool bottom_left_check =
+            local_hash.has_neighbour(candidate + aabb.bottom_left * scale, static_cast<float>(zone.min_spacing));
+        bool bottom_right_check =
+            local_hash.has_neighbour(candidate + aabb.bottom_right * scale, static_cast<float>(zone.min_spacing));
+
+        if (top_left_check || top_right_check || bottom_left_check || bottom_right_check) {
             continue;
         }
 
-        hash.insert(candidate);
+        local_hash.insert(candidate + aabb.top_left * scale);
+        local_hash.insert(candidate + aabb.top_right * scale);
+        local_hash.insert(candidate + aabb.bottom_left * scale);
+        local_hash.insert(candidate + aabb.bottom_right * scale);
         accepted.push_back(candidate);
     }
 
     return accepted;
 }
 
-// based off https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf
-// This might fail if there's too many invalid tiles
+// Based off https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf
+// Will likely fail if there's too many invalid tiles
+// TODO(Perry): should factor in AABB checks for spatial hash, but fine for now since this is used only for resources
+// which pre-spawn
 std::vector<vec2> SpawnPointGenerator::generate_poisson_disk(const SpawnZone& zone, const AABB& aabb, float scale) {
     // Density inversely proportional to spacing
     float spacing = static_cast<float>(zone.min_spacing) / zone.density;
     std::vector<vec2> accepted;
     std::vector<vec2> active;
-    SpatialHash hash(TILE_SIZE);
+    SpatialHash local_hash(TILE_SIZE);
 
     std::vector<ivec2> valid_tiles;
     for (float x = zone.x; x <= zone.x + zone.width; x += TILE_SIZE) {
         for (float y = zone.y; y <= zone.y + zone.height; y += TILE_SIZE) {
             if (is_valid_spawn({x, y}, zone, aabb, scale)) {
-                // lmao I really gotta fix this height coordinate mismatch
+                // TODO(Perry): lmao I really gotta fix this height coordinate mismatch
                 valid_tiles.push_back(
                     Map::get_instance()->get_tile_coords({x, Map::get_instance()->get_map_height() - y}));
             }
@@ -112,7 +154,7 @@ std::vector<vec2> SpawnPointGenerator::generate_poisson_disk(const SpawnZone& zo
 
     accepted.push_back(first);
     active.push_back(first);
-    hash.insert(first);
+    local_hash.insert(first);
 
     while (!active.empty()) {
         const int idx = Randomizer::get_random_int(0, static_cast<int>(active.size()) - 1);
@@ -133,11 +175,13 @@ std::vector<vec2> SpawnPointGenerator::generate_poisson_disk(const SpawnZone& zo
                 continue;
             }
 
-            if (hash.has_neighbour(candidate, spacing)) {
+            // TODO(Perry): this only checks current position - should fix to use AABB later too, but redundant since
+            // checked by is_valid_spawn
+            if (local_hash.has_neighbour(candidate, spacing)) {
                 continue;
             }
 
-            hash.insert(candidate);
+            local_hash.insert(candidate);
             accepted.push_back(candidate);
             active.push_back(candidate);
             found = true;
@@ -185,6 +229,7 @@ bool SpawnPointGenerator::is_valid_spawn(vec2 pos, const SpawnZone& zone, const 
     std::vector<vec2> check_points = {pos + top_left, pos + top_right, pos + bottom_left, pos + bottom_right};
 
     for (const vec2& check_pos : check_points) {
+        const ivec2 tile_coords = Map::get_instance()->get_tile_coords(pos);
         if (!is_valid_layer(check_pos, zone.layers)) {
             return false;
         }
