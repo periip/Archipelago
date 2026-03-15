@@ -38,8 +38,8 @@ public:
     bool check_collisions(Entity entity, const Transform& transform, CollisionType col_type = CollisionType::MOVEMENT);
 
     // this strictly does not use mesh collisions for now
-    std::vector<Entity> get_all_overlapping(Entity entity, const Transform& transform);
-    std::vector<Entity> get_items_within(Entity entity, const Transform& transform);
+    std::vector<Entity> get_all_overlapping(const Entity& entity, const Transform& transform);
+    std::vector<Entity> get_items_within(const Entity& entity, const Transform& transform);
 
     // projects all points of a and b to a line
     // and then returns whther or not any overlap

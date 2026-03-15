@@ -224,11 +224,11 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
     return did_collide;
 }
 
-std::vector<Entity> PhysicsSystem::get_all_overlapping(Entity entity, const Transform& transform) {
+std::vector<Entity> PhysicsSystem::get_all_overlapping(const Entity& entity, const Transform& transform) {
     const mat3& model_matrix = to_optimized_model_matrix(transform);
 
-    Collider& e_col = registry.colliders.get(entity);
-    AABB aabb = get_world_aabb(e_col.box, model_matrix);
+    const Collider& e_col = registry.colliders.get(entity);
+    const AABB aabb = get_world_aabb(e_col.box, model_matrix);
 
     std::vector<Entity> collided = {};
 
@@ -254,11 +254,11 @@ std::vector<Entity> PhysicsSystem::get_all_overlapping(Entity entity, const Tran
     return collided;
 }
 
-std::vector<Entity> PhysicsSystem::get_items_within(Entity entity, const Transform& transform) {
+std::vector<Entity> PhysicsSystem::get_items_within(const Entity& entity, const Transform& transform) {
     const mat3& model_matrix = to_optimized_model_matrix(transform);
 
-    Collider& e_col = registry.colliders.get(entity);
-    AABB aabb = get_world_aabb(e_col.box, model_matrix);
+    const Collider& e_col = registry.colliders.get(entity);
+    const AABB aabb = get_world_aabb(e_col.box, model_matrix);
 
     std::vector<Entity> contained = {};
 

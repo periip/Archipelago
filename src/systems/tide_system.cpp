@@ -10,6 +10,8 @@ void TideSystem::initialize(int a_priority) {
 }
 
 void TideSystem::step(float dt) {
+    (void)dt;  // shut up clangtidy
+
     const WorldTime& wt = TimeSystem::get_instance()->world;
 
     if (wt.tide == TideState::INCREASING) {
@@ -40,7 +42,7 @@ void TideSystem::register_tide_tile(glm::vec2 tile_loc, int water_depth, int dir
         (water_levels.find(water_depth) == water_levels.end()) ? std::vector<TideTile>() : water_levels[water_depth];
 
     const ivec2 pos_ivec = Map::get_instance()->position_to_tile_coords(tile_loc);
-    TideTile tt = TideTile{pos_ivec, directionality};
+    const TideTile tt = TideTile{pos_ivec, directionality};
 
     tide_level.push_back(tt);
 
@@ -66,9 +68,9 @@ void TideSystem::place_tide_tile(const TideTile& tt) {
         }
     }*/
 
-    Entity tide_e = Entity();
+    const Entity tide_e = Entity();
 
-    TideTile tt_copy = (tt);
+    const TideTile tt_copy = (tt);
 
     registry.tide_tiles.insert(tide_e, tt_copy);
 
@@ -77,20 +79,20 @@ void TideSystem::place_tide_tile(const TideTile& tt) {
     const Transform& t = registry.transforms.emplace(tide_e, tide_pos, 0.f, vec2(1.f));
     const Sprite& sp = registry.sprites.insert(
         tide_e, SpriteHandler::create_sprite("beach_animation_tiles/water_default", LayerType::OBJECTS));
-    auto aabb = AABB();
-    std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
+    const auto aabb = AABB();
+    const std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
     const Collider col = {aabb, mesh_bounds};
     registry.colliders.insert(tide_e, col);
 
     // destroy affected ground_items
-    std::vector<Entity> occluded_items = PhysicsSystem::get_instance()->get_items_within(tide_e, t);
-    for (Entity item_e : occluded_items) {
+    const std::vector<Entity> occluded_items = PhysicsSystem::get_instance()->get_items_within(tide_e, t);
+    for (const Entity& item_e : occluded_items) {
         CleanupSystem::get_instance()->to_remove.emplace(item_e);
     }
 
     // displace/destroy collidable objects
-    std::vector<Entity> displaced_objects = PhysicsSystem::get_instance()->get_all_overlapping(tide_e, t);
-    for (Entity object_e : displaced_objects) {
+    const std::vector<Entity> displaced_objects = PhysicsSystem::get_instance()->get_all_overlapping(tide_e, t);
+    for (const Entity& object_e : displaced_objects) {
         if (registry.motions.has(object_e)) {
             Transform& object_t = registry.transforms.get(object_e);
             do {
@@ -114,5 +116,5 @@ void TideSystem::remove_tide_tile(const TideTile& tt) {
 //     for () }
 
 std::string TideSystem::get_system_name() {
-    return std::string();
+    return "TideSystem";
 }
