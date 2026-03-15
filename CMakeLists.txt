@@ -336,3 +336,38 @@ if (CMAKE_BUILD_TYPE STREQUAL "Debug" AND EXTRA_DEBUG_INFO MATCHES "ON")
         message(FATAL_ERROR "Using an unknown or unsupported compiler type")
     endif ()
 endif ()
+
+# --- INSTALL & PACKAGING ---
+
+# Install the executable
+install(TARGETS ${PROJECT_NAME} DESTINATION .)
+
+# Install asset directories
+install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets" DESTINATION .)
+install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/configs" DESTINATION .)
+install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/shaders" DESTINATION .)
+
+if (IS_OS_WINDOWS)
+    install(FILES "${GLFW_DLL}" DESTINATION .)
+    install(FILES "${SDL_DLL}" DESTINATION .)
+    install(FILES "${SDLMIXER_DLL}" DESTINATION .)
+    install(FILES "${FREETYPE_DLL}" DESTINATION .)
+    
+    if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        foreach (MINGW_RUNTIME_DLL IN LISTS MINGW_RUNTIME_DLLS)
+            set(MINGW_RUNTIME_DLL_PATH "${MINGW_BIN_DIR}/${MINGW_RUNTIME_DLL}")
+            if (EXISTS "${MINGW_RUNTIME_DLL_PATH}")
+                install(FILES "${MINGW_RUNTIME_DLL_PATH}" DESTINATION .)
+            endif()
+        endforeach()
+    endif()
+endif()
+
+# CPack configuration
+set(CPACK_GENERATOR "ZIP")
+set(CPACK_PACKAGE_NAME "${PROJECT_NAME}")
+set(CPACK_PACKAGE_VERSION "1.0.0")
+set(CPACK_PACKAGE_FILE_NAME "${PROJECT_NAME}-${CMAKE_SYSTEM_NAME}")
+set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY OFF)
+
+include(CPack)
