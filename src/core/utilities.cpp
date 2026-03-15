@@ -5,11 +5,20 @@
 
 namespace {
 std::string base_path(const std::string& path) {
-    // Try to find the path relative to the executable for releases
-    if (std::filesystem::exists(path) || std::filesystem::exists(std::filesystem::path(path).parent_path())) {
+    // 1. If the exact file or directory already exists locally, use it.
+    if (std::filesystem::exists(path)) {
         return path;
     }
-    return std::string(PROJECT_SOURCE_DIR) + path;
+
+    // 2. If we are running in the development environment (verified by checking for a known source file),
+    //    fallback to the absolute project source directory.
+    if (std::filesystem::exists(std::string(PROJECT_SOURCE_DIR) + "src/main.cpp")) {
+        return std::string(PROJECT_SOURCE_DIR) + path;
+    }
+
+    // 3. Otherwise, we are in a standalone release and the file doesn't exist yet (e.g. a new save file).
+    //    Return the relative path so it gets created locally.
+    return path;
 }
 }  // namespace
 
