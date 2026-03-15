@@ -147,8 +147,8 @@ std::vector<vec2> SpawnPointGenerator::generate_poisson_disk(const SpawnZone& zo
 
     for (int i = 0; i < cols; i++) {
         for (int j = 0; j < rows; j++) {
-            float x = zone.x + i * TILE_SIZE;
-            float y = zone.y + j * TILE_SIZE;
+            const float x = zone.x + static_cast<float>(i) * TILE_SIZE;
+            const float y = zone.y + static_cast<float>(j) * TILE_SIZE;
             // Checks if it's a valid layer tile
             if (is_valid_spawn({x, y}, zone, aabb, scale)) {
                 // TODO(Perry): lmao I really gotta fix this height coordinate mismatch
