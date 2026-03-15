@@ -206,7 +206,7 @@ void DemoSystem::spawn() {
     for (int i = 0; i < 50; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
         create_resource_node(ItemType::LOG, loc, TREE_SCALE, 2, 4, 5, "pixel_16_woods/round_tree", "arch_round_tree",
-                             TweenKeyframes::rotate_and_fade());
+                             TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)));
     }
 
     // spawn 50 bushes

@@ -79,11 +79,11 @@ void TweenSystem::update_state(Tween& tween) {
     auto p = get_easing_function(next_frame.func)(time / next_frame.time);
 
     // Update the model matrix based on the tweening parameters
-    auto lerped_rotation = (1.f - p) * prev_frame.rotation + p * next_frame.rotation;
+    auto lerped_rotation = radians((1.f - p) * prev_frame.rotation + p * next_frame.rotation);
     auto lerped_scale = (1.f - p) * prev_frame.scale + p * next_frame.scale;
     auto scale_model = mat3{{lerped_scale.x, 0.f, 0.f}, {0.f, lerped_scale.y, 0.f}, {0.f, 0.f, 1.f}};
-    auto rotation_model = mat3{{cos(lerped_rotation), -sin(lerped_rotation), 0.f},
-                               {sin(lerped_rotation), cos(lerped_rotation), 0.f},
+    auto rotation_model = mat3{{cos(lerped_rotation), sin(lerped_rotation), 0.f},
+                               {-sin(lerped_rotation), cos(lerped_rotation), 0.f},
                                {0.f, 0.f, 1.f}};
     if (next_frame.scale_anchor != vec2(0.f)) {
         auto scale_anchor_model = mat3{{1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {next_frame.scale_anchor, 1.f}};

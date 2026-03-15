@@ -19,11 +19,11 @@ const std::vector<Keyframe> bounce(const float time, const vec2& end_pos) {
     };
 }
 
-const std::vector<Keyframe> rotate_and_fade() {
+const std::vector<Keyframe> tree_fall_and_fade(vec2 rotation_anchor) {
     return {
         Keyframe(),
-        Keyframe(2000.f, vec2(-60.f, -20.f), 90.f, vec2(1.f), vec4(1.f), EasingType::EASE_IN_QUAD),
-        Keyframe(2000.f, vec2(-60.f, -20.f), 90.f, vec2(1.f), vec4(vec3(1.f), 0.f)),
+        Keyframe(2000.f, vec2(0.f), 90.f, vec2(1.f), vec4(1.f), EasingType::EASE_IN_QUAD, rotation_anchor),
+        Keyframe(2000.f, vec2(0.f), 90.f, vec2(1.f), vec4(vec3(1.f), 0.f), EasingType::LINEAR, rotation_anchor),
     };
 }
 
