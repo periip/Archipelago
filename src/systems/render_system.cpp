@@ -675,8 +675,8 @@ void RenderSystem::render_collision_debug() {
     bind_uniform(program, "projectionMatrix", proj);
 
     // Draw collision tiles (red)
-    bind_uniform(program, "tileSize", vec2(static_cast<float>(tw), static_cast<float>(th)));
-    bind_uniform(program, "debugColor", vec4(1.f, 0.f, 0.f, 0.35f));
+    // bind_uniform(program, "tileSize", vec2(static_cast<float>(tw), static_cast<float>(th)));
+    // bind_uniform(program, "debugColor", vec4(1.f, 0.f, 0.f, 0.35f));
 
     // for (const auto& tile : tiles) {
     //     const float world_x = static_cast<float>(tile.x * tw) + static_cast<float>(tw) * 0.5f;
@@ -690,10 +690,10 @@ void RenderSystem::render_collision_debug() {
     bind_uniform(program, "tileSize", vec2(marker_size, marker_size));
     bind_uniform(program, "debugColor", vec4(0.f, 1.f, 1.f, 0.7f));
 
-    registry.transforms.for_each([&](const Entity& entity, const Transform& transform) {
+    for (Transform& transform : registry.transforms.components) {
         bind_uniform(program, "tileOffset", transform.position);
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
-    });
+    }
 
     glDeleteBuffers(1, &vbo);
     glDeleteBuffers(1, &ibo);

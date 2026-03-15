@@ -15,14 +15,14 @@ vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, con
     std::vector<vec2> points = generate_points(type, aabb, scale);
     if (points.empty()) {
         logger.error("No random valid point found");
-        return vec2(-1.f, -1.f);
+        return {-1.f, -1.f};
     }
     return points[Randomizer::get_random_int(0, static_cast<int>(points.size()) - 1)];
 }
 
 // The opengl window background is lowkey green
 std::vector<vec2> SpawnPointGenerator::generate_points(const std::string& type, const AABB& aabb, float scale) {
-    std::vector<SpawnZone> spawn_zones = get_spawn_zones_by_type(type);
+    const std::vector<SpawnZone> spawn_zones = get_spawn_zones_by_type(type);
 
     if (spawn_zones.empty()) {
         logger.error("No spawn zones found for type: %s", type.c_str());
@@ -79,35 +79,41 @@ std::vector<vec2> SpawnPointGenerator::generate_random(const SpawnZone& zone, co
     SpatialHash local_hash(TILE_SIZE);
 
     std::vector<ivec2> valid_tiles;
-    for (float x = zone.x; x <= zone.x + zone.width; x += TILE_SIZE) {
-        for (float y = zone.y; y <= zone.y + zone.height; y += TILE_SIZE) {
+    const int cols = static_cast<int>(zone.width / TILE_SIZE) + 1;
+    const int rows = static_cast<int>(zone.height / TILE_SIZE) + 1;
+
+    for (int i = 0; i < cols; i++) {
+        for (int j = 0; j < rows; j++) {
+            float x = zone.x + i * TILE_SIZE;
+            float y = zone.y + j * TILE_SIZE;
+            // Checks if it's a valid layer tile
             if (is_valid_spawn({x, y}, zone, aabb, scale)) {
                 // TODO(Perry): lmao I really gotta fix this height coordinate mismatch
-                valid_tiles.push_back(
-                    Map::get_instance()->get_tile_coords({x, Map::get_instance()->get_map_height() - y}));
+                valid_tiles.push_back(Map::get_instance()->get_tile_coords(
+                    {x, static_cast<float>(Map::get_instance()->get_map_height()) - y}));
             }
         }
     }
 
-    const int max_entities = static_cast<int>(valid_tiles.size() * zone.density);
-
+    const int max_entities = static_cast<int>(static_cast<int>(valid_tiles.size()) * zone.density);
     const int MAX_ATTEMPTS = max_entities * 10;
 
     for (int k = 0; k < MAX_ATTEMPTS && static_cast<int>(accepted.size()) < max_entities; k++) {
         // Find random valid point
-        ivec2 random_tile_coord = valid_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_tiles.size()) - 1)];
-        int random_offset_x = Randomizer::get_random_int(0, TILE_SIZE - 1);
-        int random_offset_y = Randomizer::get_random_int(0, TILE_SIZE - 1);
+        const ivec2 random_tile_coord =
+            valid_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_tiles.size()) - 1)];
+        const int random_offset_x = Randomizer::get_random_int(0, TILE_SIZE - 1);
+        const int random_offset_y = Randomizer::get_random_int(0, TILE_SIZE - 1);
         const vec2 candidate =
             vec2(random_tile_coord) * static_cast<float>(TILE_SIZE) + vec2(random_offset_x, random_offset_y);
 
-        bool top_left_check =
+        const bool top_left_check =
             local_hash.has_neighbour(candidate + aabb.top_left * scale, static_cast<float>(zone.min_spacing));
-        bool top_right_check =
+        const bool top_right_check =
             local_hash.has_neighbour(candidate + aabb.top_right * scale, static_cast<float>(zone.min_spacing));
-        bool bottom_left_check =
+        const bool bottom_left_check =
             local_hash.has_neighbour(candidate + aabb.bottom_left * scale, static_cast<float>(zone.min_spacing));
-        bool bottom_right_check =
+        const bool bottom_right_check =
             local_hash.has_neighbour(candidate + aabb.bottom_right * scale, static_cast<float>(zone.min_spacing));
 
         if (top_left_check || top_right_check || bottom_left_check || bottom_right_check) {
@@ -130,27 +136,34 @@ std::vector<vec2> SpawnPointGenerator::generate_random(const SpawnZone& zone, co
 // which pre-spawn
 std::vector<vec2> SpawnPointGenerator::generate_poisson_disk(const SpawnZone& zone, const AABB& aabb, float scale) {
     // Density inversely proportional to spacing
-    float spacing = static_cast<float>(zone.min_spacing) / zone.density;
+    const float spacing = static_cast<float>(zone.min_spacing) / zone.density;
     std::vector<vec2> accepted;
     std::vector<vec2> active;
     SpatialHash local_hash(TILE_SIZE);
 
     std::vector<ivec2> valid_tiles;
-    for (float x = zone.x; x <= zone.x + zone.width; x += TILE_SIZE) {
-        for (float y = zone.y; y <= zone.y + zone.height; y += TILE_SIZE) {
+    const int cols = static_cast<int>(zone.width / TILE_SIZE) + 1;
+    const int rows = static_cast<int>(zone.height / TILE_SIZE) + 1;
+
+    for (int i = 0; i < cols; i++) {
+        for (int j = 0; j < rows; j++) {
+            float x = zone.x + i * TILE_SIZE;
+            float y = zone.y + j * TILE_SIZE;
+            // Checks if it's a valid layer tile
             if (is_valid_spawn({x, y}, zone, aabb, scale)) {
                 // TODO(Perry): lmao I really gotta fix this height coordinate mismatch
-                valid_tiles.push_back(
-                    Map::get_instance()->get_tile_coords({x, Map::get_instance()->get_map_height() - y}));
+                valid_tiles.push_back(Map::get_instance()->get_tile_coords(
+                    {x, static_cast<float>(Map::get_instance()->get_map_height()) - y}));
             }
         }
     }
 
     // Find random valid first point
-    ivec2 random_tile_coord = valid_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_tiles.size()) - 1)];
-    int random_offset_x = Randomizer::get_random_int(0, TILE_SIZE - 1);
-    int random_offset_y = Randomizer::get_random_int(0, TILE_SIZE - 1);
-    vec2 first = vec2(random_tile_coord) * static_cast<float>(TILE_SIZE) + vec2(random_offset_x, random_offset_y);
+    const ivec2 random_tile_coord =
+        valid_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_tiles.size()) - 1)];
+    const int random_offset_x = Randomizer::get_random_int(0, TILE_SIZE - 1);
+    const int random_offset_y = Randomizer::get_random_int(0, TILE_SIZE - 1);
+    const vec2 first = vec2(random_tile_coord) * static_cast<float>(TILE_SIZE) + vec2(random_offset_x, random_offset_y);
 
     accepted.push_back(first);
     active.push_back(first);
@@ -212,9 +225,9 @@ vec2 SpawnPointGenerator::random_annulus_point(const vec2& origin, float radius)
 bool SpawnPointGenerator::is_valid_layer(vec2 pos, const std::vector<std::string>& layers) {
     bool is_valid = false;
 
-    const ivec2 tile_coords = Map::get_instance()->get_tile_coords(pos);
+    // TODO(Perry): I think this is wrong, have to test later. Doesn't seem to be making problems rn
     for (const std::string& layer : layers) {
-        is_valid |= Map::get_instance()->get_tile_layer(tile_coords) == layer;
+        is_valid |= Map::get_instance()->get_tile_layer(Map::get_instance()->get_tile_coords(pos)) == layer;
     }
 
     return is_valid;
@@ -226,10 +239,9 @@ bool SpawnPointGenerator::is_valid_spawn(vec2 pos, const SpawnZone& zone, const 
     const vec2 bottom_left = aabb.bottom_left * scale;
     const vec2 bottom_right = aabb.bottom_right * scale;
 
-    std::vector<vec2> check_points = {pos + top_left, pos + top_right, pos + bottom_left, pos + bottom_right};
+    const std::vector<vec2> check_points = {pos + top_left, pos + top_right, pos + bottom_left, pos + bottom_right};
 
     for (const vec2& check_pos : check_points) {
-        const ivec2 tile_coords = Map::get_instance()->get_tile_coords(pos);
         if (!is_valid_layer(check_pos, zone.layers)) {
             return false;
         }
