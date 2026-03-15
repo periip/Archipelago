@@ -85,7 +85,7 @@
     "attack_radius": 1.0,
     "scale": 0.75,
     "anim_interval": 150.0,
-    "aabb": {"half_width": 8.0, "half_height": 9.3},
+    "aabb": {"half_width": 8.0, "half_height": 1.0},
     "drops": [
       {"item": "SLIME_BALL", "min": 1, "max": 2, "chance": 1.0}
     ],
