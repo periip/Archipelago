@@ -93,9 +93,6 @@ get_extra_args() {
 
 root=$(git rev-parse --show-toplevel)
 echo ""$root"" >&2
-echo "how doi get this to show up" >&2
-cd "$root"
-ls
 
 clang_tidy=$(find_clang_tidy || true)
 if [ -z "$clang_tidy" ]; then
