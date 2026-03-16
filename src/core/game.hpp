@@ -13,6 +13,7 @@ enum class TutorialGoalId {
     OPEN_INVENTORY,
     OPEN_CRAFTING,
     OPEN_MAP,
+    OPEN_NOTE,
     ATTACK,
     SCROLL_HOTBAR,
     HOTBAR_1,

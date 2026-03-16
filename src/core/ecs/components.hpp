@@ -43,6 +43,8 @@ enum class ItemType {
     BONES,
     BLUE_MOON_WEED_FLOWER,
     MAP,
+    MUSIC_PUZZLE_NOTE,
+    BRIDGE_NOTE,
     COUNT
 };
 

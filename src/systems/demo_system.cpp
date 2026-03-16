@@ -37,7 +37,7 @@ const std::map<TutorialGoalId, KeyHintDef> KEY_HINTS = {
     {TutorialGoalId::MOVE_W, {4, 6, {0.f, 0.f}}},           {TutorialGoalId::MOVE_A, {2, 0, {0.f, 0.f}}},
     {TutorialGoalId::MOVE_S, {4, 2, {0.f, 0.f}}},           {TutorialGoalId::MOVE_D, {2, 3, {0.f, 0.f}}},
     {TutorialGoalId::OPEN_INVENTORY, {4, 0, {8.0f, 4.0f}}}, {TutorialGoalId::OPEN_CRAFTING, {2, 2, {-8.0f, 4.0f}}},
-    {TutorialGoalId::OPEN_MAP, {3, 4, {0.0f, 14.0f}}}};
+    {TutorialGoalId::OPEN_MAP, {3, 4, {0.0f, 14.0f}}},      {TutorialGoalId::OPEN_NOTE, {3, 5, {0.0f, -14.0f}}}};
 // clang-format off
 }  // namespace
 
@@ -85,7 +85,7 @@ void DemoSystem::complete_goal(TutorialGoalId id, const std::vector<Keyframe>& f
     goal.completed = true;
     if (registry.transforms.has(goal.hint_entity)) {
         const bool keep_parent = (id == TutorialGoalId::OPEN_INVENTORY || id == TutorialGoalId::OPEN_CRAFTING ||
-                                  id == TutorialGoalId::OPEN_MAP);
+                                  id == TutorialGoalId::OPEN_MAP || id == TutorialGoalId::OPEN_NOTE);
         finish_hint(goal.hint_entity, frames, keep_parent);
     }
     goal.active = false;
@@ -118,6 +118,11 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
         case GLFW_KEY_M:
             if (g_player.has_items(ItemType::MAP)) {
                 complete_goal(TutorialGoalId::OPEN_MAP, TweenKeyframes::fade_out(500.f));
+            }
+            break;
+        case GLFW_KEY_N:
+            if (g_player.has_items(ItemType::MUSIC_PUZZLE_NOTE)) {
+                complete_goal(TutorialGoalId::OPEN_NOTE, TweenKeyframes::fade_out(500.f));
             }
             break;
         case GLFW_KEY_1:
@@ -232,6 +237,12 @@ void DemoSystem::spawn() {
     create_ground_item(ItemType::MAP, vec2(888, 1277), "map", 1, MAP_SCALE);
 
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(vec2(1360.f, 1500.f));
+
+    // Spawn the puzzle_note inside the puzzle after the puzzle is finished 
+    // at the center of the music puzzle
+    create_ground_item(ItemType::MUSIC_PUZZLE_NOTE, vec2(1362, 1498), "note", 1, NOTE_SCALE);
+
+    // Spawn the bridge_note near the shore after the puzzle is finished
 }
 
 std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const {
@@ -358,6 +369,7 @@ void DemoSystem::step(float /*dt*/) {
     try_activate_key_hint(TutorialGoalId::OPEN_INVENTORY, g_player.inventory().used_stacks > 0);
     try_activate_key_hint(TutorialGoalId::OPEN_CRAFTING, g_player.available_recipe.size() > 0);
     try_activate_key_hint(TutorialGoalId::OPEN_MAP, g_player.has_items(ItemType::MAP));
+    try_activate_key_hint(TutorialGoalId::OPEN_NOTE, g_player.has_items(ItemType::MUSIC_PUZZLE_NOTE));
 
     if (!Game::get_instance()->axe_crafted && g_player.has_items(ItemType::WOODEN_AXE)) {
         Game::get_instance()->axe_crafted = true;

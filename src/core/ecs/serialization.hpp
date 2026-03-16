@@ -34,6 +34,7 @@ NLOHMANN_JSON_SERIALIZE_ENUM(TutorialGoalId, {
     {TutorialGoalId::OPEN_INVENTORY, "OPEN_INVENTORY"},
     {TutorialGoalId::OPEN_CRAFTING, "OPEN_CRAFTING"},
     {TutorialGoalId::OPEN_MAP, "OPEN_MAP"},
+    {TutorialGoalId::OPEN_NOTE, "OPEN_NOTE"},
     {TutorialGoalId::ATTACK, "ATTACK"},
     {TutorialGoalId::SCROLL_HOTBAR, "SCROLL_HOTBAR"},
     {TutorialGoalId::HOTBAR_1, "HOTBAR_1"},
