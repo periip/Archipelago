@@ -4,6 +4,7 @@
 #include "core/ecs/registry.hpp"
 #include "core/randomizer.hpp"
 #include "core/sound_engine.hpp"
+#include "core/world_init.hpp"
 #include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
 
@@ -98,6 +99,10 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, MusicMemoryController& 
                     logger.info("Player solved the music memory puzzle");
                     controller.is_completed = true;
                     SoundEngine::get_instance()->play_sound("bubbles_bursting", 1.f);
+                    // spawn a note after the player finished the puzzle at the center of the puzzle
+                    create_ground_item(ItemType::MUSIC_PUZZLE_NOTE, vec2(1362, 1498), "note", 1, NOTE_SCALE);
+                    // TODO(Jeanette): spawn a note at the broken bridge
+
                 } else {
                     // Play sound sequence for current stage
                     controller.play_sound_timer = PLAY_SOUND_COOLDOWN;

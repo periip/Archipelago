@@ -237,12 +237,6 @@ void DemoSystem::spawn() {
     create_ground_item(ItemType::MAP, vec2(888, 1277), "map", 1, MAP_SCALE);
 
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(vec2(1360.f, 1500.f));
-
-    // Spawn the puzzle_note inside the puzzle after the puzzle is finished 
-    // at the center of the music puzzle
-    create_ground_item(ItemType::MUSIC_PUZZLE_NOTE, vec2(1362, 1498), "note", 1, NOTE_SCALE);
-
-    // Spawn the bridge_note near the shore after the puzzle is finished
 }
 
 std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const {
