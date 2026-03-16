@@ -198,9 +198,8 @@ void HUDSystem::update_slot_items() {
         auto entity = Entity();
         registry.sprites.insert(
             entity,
-            SpriteHandler::create_sprite(
-                "icons/" + to_snake_case(std::string(item_definitions[static_cast<size_t>(slots[i])].clean_name)),
-                LayerType::UI, Anchors::BOTTOM));
+            SpriteHandler::create_sprite("icons/" + to_snake_case(std::string(item_definitions[slots[i]].clean_name)),
+                                         LayerType::UI, Anchors::BOTTOM));
         registry.transforms.emplace(entity, position, 0.f, vec2(ITEM_SCALE));
         slot_item_entities.push_back(entity);
     }

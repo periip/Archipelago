@@ -84,8 +84,8 @@ void from_json(const nlohmann::json& j, ItemDefinition& def) {
         std::vector<CreatureType> allowed_creatures;
         for (const auto& c : tj.value("allowed_creatures", std::vector<std::string>{})) {
             if (c == "MAX_CREATURES") {
-                for (int i = 0; i < static_cast<int>(CreatureType::COUNT); ++i) {
-                    allowed_creatures.push_back(static_cast<CreatureType>(i));
+                for (const auto& [key, _] : creature_definitions) {
+                    allowed_creatures.push_back(key);
                 }
             } else {
                 allowed_creatures.push_back(nlohmann::json(c).get<CreatureType>());
@@ -122,7 +122,9 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
         const auto& aabb_j = j["aabb"];
         const float half_height = aabb_j.value("half_height", 0.f);
         const float half_width = aabb_j.value("half_width", 0.f);
-        def.aabb = AABB(half_height, half_height, half_width, half_width);
+        const float offset_x = aabb_j.value("offset_x", 0.f);
+        const float offset_y = aabb_j.value("offset_y", 0.f);
+        def.aabb = AABB(half_height, half_height, half_width, half_width, {offset_x, offset_y});
     }
 
     if (j.contains("drops")) {

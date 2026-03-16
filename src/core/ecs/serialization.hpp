@@ -6,6 +6,7 @@
 #include "creature_definitions.hpp"
 #include "item_definitions.hpp"
 #include "nlohmann/detail/macro_scope.hpp"
+#include "systems/physics/physics_system.hpp"
 #include "tween/easing_functions.hpp"
 
 inline Logger& get_serial_logger() {
@@ -14,6 +15,11 @@ inline Logger& get_serial_logger() {
 }
 
 // clang-format off
+NLOHMANN_JSON_SERIALIZE_ENUM(Game::State, {
+    {Game::State::PLAYING, "PLAYING"},
+    {Game::State::PAUSED, "PAUSED"}
+});
+
 NLOHMANN_JSON_SERIALIZE_ENUM(WeatherType, {
      {WeatherType::CLEAR, "CLEAR"}, 
      {WeatherType::CLOUDY, "CLOUDY"}, 
@@ -59,16 +65,7 @@ NLOHMANN_JSON_SERIALIZE_ENUM(AnimationState, {
     {AnimationState::HURT, "HURT"}
 });
 
-NLOHMANN_JSON_SERIALIZE_ENUM(CreatureType, {
-    {CreatureType::BUNNY, "BUNNY"},
-    {CreatureType::COW, "COW"},
-    {CreatureType::CHICKEN, "CHICKEN"},
-    {CreatureType::GOOSE, "GOOSE"},
-    {CreatureType::WOLF, "WOLF"},
-    {CreatureType::SLIME, "SLIME"},
-    {CreatureType::SKELETON, "SKELETON"},
-    {CreatureType::MIMIC, "MIMIC"}
-});
+
 
 NLOHMANN_JSON_SERIALIZE_ENUM(CreatureBehavior, {
     {CreatureBehavior::PASSIVE, "PASSIVE"},
@@ -76,30 +73,7 @@ NLOHMANN_JSON_SERIALIZE_ENUM(CreatureBehavior, {
     {CreatureBehavior::HOSTILE, "HOSTILE"}
 });
 
-NLOHMANN_JSON_SERIALIZE_ENUM(ItemType, {
-    {ItemType::TWIG, "TWIG"},
-    {ItemType::PEBBLE, "PEBBLE"},
-    {ItemType::LOG, "LOG"},
-    {ItemType::APPLE, "APPLE"},
-    {ItemType::SEASHELL, "SEASHELL"},
-    {ItemType::WOODEN_AXE, "WOODEN_AXE"},
-    {ItemType::SHELL_SWORD, "SHELL_SWORD"},
-    {ItemType::BONE_SWORD, "BONE_SWORD"},
-    {ItemType::SLEEPING_BAG, "SLEEPING_BAG"},
-    {ItemType::RABBIT_FOOT, "RABBIT_FOOT"},
-    {ItemType::RABBIT_MEAT, "RABBIT_MEAT"},
-    {ItemType::WINGS, "WINGS"},
-    {ItemType::BEEF, "BEEF"},
-    {ItemType::LEATHER, "LEATHER"},
-    {ItemType::FEATHERS, "FEATHERS"},
-    {ItemType::POULTRY, "POULTRY"},
-    {ItemType::BOSTON_CREAM_DOUGHNUT, "BOSTON_CREAM_DOUGHNUT"},
-    {ItemType::PELT, "PELT"},
-    {ItemType::SLIME_BALL, "SLIME_BALL"},
-    {ItemType::BONES, "BONES"},
-    {ItemType::BLUE_MOON_WEED_FLOWER, "BLUE_MOON_WEED_FLOWER"},
-    {ItemType::MAP, "MAP"}
-});
+
 
 NLOHMANN_JSON_SERIALIZE_ENUM(CollisionType, {
     {CollisionType::MOVEMENT, "MOVEMENT"}, 
@@ -144,9 +118,29 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Inventory, max_stacks, used_stac
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Item, type, count);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Transform, position, rotation, scale, parent, children);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Motion, velocity);
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(AABB, top_left, top_right, bottom_left, bottom_right, block_movement);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(AABB, top_left, top_right, bottom_left, bottom_right, block_movement, offset);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Triangle, points);
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TriangleMesh, trigs);
+
+inline void to_json(nlohmann::json& j, const TriangleMesh& tm) {
+    j = {{"mesh_name", tm.mesh_name},
+         {"texture_path", tm.texture_path},
+         {"offset_x", tm.offset.x},
+         {"offset_y", tm.offset.y}};
+}
+
+inline void from_json(const nlohmann::json& j, TriangleMesh& tm) {
+    std::string mesh_name = j.value("mesh_name", "");
+    std::string texture_path = j.value("texture_path", "");
+    vec2 offset = vec2(j.value("offset_x", 0.f), j.value("offset_y", 0.f));
+
+    if (!mesh_name.empty() && !texture_path.empty()) {
+        Texture t = RenderSystem::get_instance()->query_texture(texture_path);
+        tm = PhysicsSystem::get_instance()->get_new_coll_mesh(mesh_name, t, offset);
+    } else {
+        tm = TriangleMesh();
+    }
+}
+
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Collider, box, mesh_bounds);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Animate, loop, timer, interval);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Footstep, sound_group_id, frequency_ms, timer_ms, volume);

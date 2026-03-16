@@ -113,7 +113,7 @@ void PlayerControlSystem::handle_attack() {
     }
 
     const ItemType item = slots[g_player.active_hotbar_slot];
-    const auto& tool = item_definitions[static_cast<size_t>(item)].tool_definition.get();
+    const auto& tool = item_definitions[item].tool_definition.get();
 
     if (g_player.attack_cooldown_ms <= 0.f) {
         const float attack_angle_deg = degrees(atan(g_player.last_direction.y, g_player.last_direction.x));
@@ -155,7 +155,7 @@ void PlayerControlSystem::handle_interact() {
             create_tween_entity(nearest_entity, true, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
 
             // Handle rest of the logic
-            const auto& item = item_definitions[static_cast<size_t>(type)];
+            const auto& item = item_definitions[type];
             logger.info("Player picked up item: %.*s", static_cast<int>(item.clean_name.size()),
                         item.clean_name.data());
             SoundEngine::get_instance()->play_sound_random_positional(

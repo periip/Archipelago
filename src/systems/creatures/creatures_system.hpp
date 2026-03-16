@@ -14,7 +14,7 @@ public:
     void step(float dt) override;
 
     std::string get_system_name() override;
-    void spawn_creature_of_type(CreatureType type);
+    void spawn_creature_of_type(const CreatureType& type);
 
 private:
     float spawn_countdown = SPAWN_COOLDOWN;

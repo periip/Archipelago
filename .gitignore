@@ -43,6 +43,7 @@ build/.obj
 build/
 Build/
 build-*/
+out
 
 # CMake generated files
 _deps/
