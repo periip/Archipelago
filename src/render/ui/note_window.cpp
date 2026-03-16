@@ -1,19 +1,12 @@
 #include "note_window.hpp"
 
-#include <iostream>
-
 #include "core/player.hpp"
 #include "core/sound_engine.hpp"
 #include "imgui.h"
 #include "systems/render_system.hpp"
 
 void NoteWindow::initialize() {
-    initialize_window("Note", "A parchment paper note for the player right after they completed the music puzzle",
-                      GLFW_KEY_N);
-
-    const auto& note_texture = RenderSystem::get_instance()->query_texture("note/puzzle_note");
-    note_id = static_cast<ImTextureID>(static_cast<intptr_t>(note_texture.get_id()));
-    note_size = ImVec2(note_texture.get_width() * 30, note_texture.get_height() * 30);
+    initialize_window("Notes", "Your collected notes", GLFW_KEY_N);
 }
 
 void NoteWindow::toggle_open() {
@@ -22,30 +15,86 @@ void NoteWindow::toggle_open() {
      * This fixes the case where they press N and the note instantly opens
      * once they pick it up
      */
-    if (!g_player.has_items(ItemType::MUSIC_PUZZLE_NOTE)) {
+    if (g_player.collected_notes.empty()) {
         return;
     }
 
     // Play the map opening sound (same for notes)
     SoundEngine::get_instance()->play_sound("ui/map", 0.4);
-
     BaseWindow::toggle_open();
 }
 
+// Show the note image and description on hover (similar as crafting window's recipe)
+void NoteWindow::draw_note_tooltip(const NoteEntry& entry) {
+    ImGui::BeginTooltip();
+    ImGui::Image(entry.preview_id, entry.preview_size, ImVec2(0, 1), ImVec2(1, 0));
+    if (!entry.description.empty()) {
+        ImGui::TextUnformatted(entry.description.c_str());
+    }
+    ImGui::EndTooltip();
+}
+
+// Draw one note icon in the note window and triggers the tooltip on hover
+void NoteWindow::draw_note_icon(const NoteEntry& entry, int id) {
+    ImGui::PushID(id);
+    ImGui::Image(entry.icon_id, entry.icon_size, ImVec2(0, 1), ImVec2(1, 0));
+    if (ImGui::IsItemHovered()) {
+        draw_note_tooltip(entry);
+    }
+    ImGui::PopID();
+}
+
 void NoteWindow::draw_contents() {
-    ImGui::Image(note_id, note_size, ImVec2(0, 1), ImVec2(1, 0));
-}
-
-ImGuiWindowFlags NoteWindow::get_window_flags() const {
-    return ImGuiWindowFlags_NoScrollbar;
-}
-
-void NoteWindow::draw() {
-    if (!g_player.has_items(ItemType::MUSIC_PUZZLE_NOTE)) {
+    rebuild_entries();
+    if (note_entries.empty()) {
+        ImGui::TextDisabled("No notes collected.");
         return;
     }
 
-    // Size window to fit content with padding for header
-    ImGui::SetNextWindowSize(ImVec2(note_size.x + 20, note_size.y + 80), ImGuiCond_Once);
+    for (int i = 0; i < static_cast<int>(note_entries.size()); i++) {
+        draw_note_icon(note_entries[i], i);
+        ImGui::SameLine();
+    }
+}
+
+ImGuiWindowFlags NoteWindow::get_window_flags() const {
+    return ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_AlwaysAutoResize;
+}
+
+void NoteWindow::draw() {
+    if (g_player.collected_notes.empty()) {
+        return;
+    }
     BaseWindow::draw();
+}
+
+// sync note_entries with g_player.collected_notes every frame
+void NoteWindow::rebuild_entries() {
+    note_entries.clear();
+
+    // find the matching NoteDefinition
+    for (const auto& note_name : g_player.collected_notes) {
+        const NoteDefinition* def = nullptr;
+        for (const auto& d : note_definitions) {
+            if (d.name == note_name) {
+                def = &d;
+                break;
+            }
+        }
+        if (def == nullptr) {
+            continue;
+        }
+
+        NoteEntry entry;
+        entry.note_name = def->name;
+        entry.texture_path = def->texture;
+        entry.description = def->description;
+        // load the texture
+        const auto& preview_texture = RenderSystem::get_instance()->query_texture(def->texture);
+        entry.preview_id = static_cast<ImTextureID>(static_cast<intptr_t>(preview_texture.get_id()));
+        entry.preview_size = ImVec2(preview_texture.get_width() * 20, preview_texture.get_height() * 20);
+        entry.icon_id = entry.preview_id;
+        entry.icon_size = ImVec2(64, 64);
+        note_entries.push_back(entry);
+    }
 }

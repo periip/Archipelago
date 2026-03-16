@@ -100,8 +100,14 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, MusicMemoryController& 
                     controller.is_completed = true;
                     SoundEngine::get_instance()->play_sound("bubbles_bursting", 1.f);
                     // spawn a note after the player finished the puzzle at the center of the puzzle
-                    create_ground_item(ItemType::MUSIC_PUZZLE_NOTE, vec2(1362, 1498), "note", 1, NOTE_SCALE);
-                    // TODO(Jeanette): spawn a note at the broken bridge
+                    // create_ground_item(ItemType::MUSIC_PUZZLE_NOTE, vec2(1362, 1498), "note", 1, NOTE_SCALE);
+                    const Entity music_puzzle_note_entity =
+                        create_ground_item(ItemType::NOTE, vec2(1362, 1498), "note", 1, NOTE_SCALE);
+                    registry.note_items.insert(music_puzzle_note_entity, {"music puzzle note"});
+                    // TODO(Jeanette): spawn a note at the broken bridge (after the bridge is in the map)
+                    const Entity bridge_note_entity =
+                        create_ground_item(ItemType::NOTE, vec2(1362, 1520), "note", 1, NOTE_SCALE);
+                    registry.note_items.insert(bridge_note_entity, {"bridge note"});
 
                 } else {
                     // Play sound sequence for current stage

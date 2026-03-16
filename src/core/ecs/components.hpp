@@ -43,8 +43,7 @@ enum class ItemType {
     BONES,
     BLUE_MOON_WEED_FLOWER,
     MAP,
-    MUSIC_PUZZLE_NOTE,
-    BRIDGE_NOTE,
+    NOTE,
     COUNT
 };
 
@@ -136,6 +135,10 @@ struct Inventory {
 struct Item {
     ItemType type = ItemType::TWIG;
     int count = 1;
+};
+
+struct NoteItem {
+    std::string note_name;
 };
 
 struct Transform {

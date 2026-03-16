@@ -174,18 +174,11 @@
     "tooltip": "A tattered map of the archipelago",
     "max_stack": 1
   },
-  "MUSIC_PUZZLE_NOTE": {
-  "clean_name": "Puzzle note",
+  "NOTE": {
+  "clean_name": "Note",
   "is_placeable": false,
   "is_equipable": false,
-  "tooltip": "A parchment paper note for the player right after they completed the music puzzle",
-  "max_stack": 1
-  },
-  "BRIDGE_NOTE": {
-  "clean_name": "Bridge note",
-  "is_placeable": false,
-  "is_equipable": false,
-  "tooltip": "A parchment paper note for the player to fix the bridge",
+  "tooltip": "A mysterious note.",
   "max_stack": 1
   }
 }

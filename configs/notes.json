@@ -1,0 +1,14 @@
+{
+  "NOTES": [
+    {
+      "name": "music puzzle note",
+      "texture": "note/music_puzzle_note",
+      "description": "A parchment paper note from the music puzzle."
+    },
+    {
+      "name": "bridge note",
+      "texture": "note/bridge_note",
+      "description": "A parchment paper note about fixing the bridge."
+    }
+  ]
+}

@@ -1,13 +1,28 @@
 #pragma once
 
 #include <imgui.h>
+#include <string>
+#include <vector>
 
 #include "base_window.hpp"
+#include "core/ecs/item_definitions.hpp"
 
 class NoteWindow final : public BaseWindow {
-    ImTextureID note_id = 0;
-    ImVec2 note_size;
+    struct NoteEntry {
+        std::string note_name;       // matches with notes.json
+        std::string texture_path;    // e.g. "note/music_puzzle_note"
+        std::string description;     // flavour text
+        ImTextureID icon_id = 0;     // texture ID for the small icon
+        ImVec2 icon_size;            // fixed small size (64x64)
+        ImTextureID preview_id = 0;  // texture ID for the large tooltip preview
+        ImVec2 preview_size;         // full scaled size for the tooltip
+    };
 
+    std::vector<NoteEntry> note_entries;
+
+    void draw_note_icon(const NoteEntry& entry, int id);  // draws one note icon
+    void draw_note_tooltip(const NoteEntry& entry);       // draws the hover preview
+    void rebuild_entries();                               // syncs note_entries with player's collected_notes
     void draw_contents() override;
     [[nodiscard]] ImGuiWindowFlags get_window_flags() const override;
     void toggle_open() override;

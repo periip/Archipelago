@@ -121,7 +121,7 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
             }
             break;
         case GLFW_KEY_N:
-            if (g_player.has_items(ItemType::MUSIC_PUZZLE_NOTE)) {
+            if (!g_player.collected_notes.empty()) {
                 complete_goal(TutorialGoalId::OPEN_NOTE, TweenKeyframes::fade_out(500.f));
             }
             break;
@@ -363,7 +363,7 @@ void DemoSystem::step(float /*dt*/) {
     try_activate_key_hint(TutorialGoalId::OPEN_INVENTORY, g_player.inventory().used_stacks > 0);
     try_activate_key_hint(TutorialGoalId::OPEN_CRAFTING, g_player.available_recipe.size() > 0);
     try_activate_key_hint(TutorialGoalId::OPEN_MAP, g_player.has_items(ItemType::MAP));
-    try_activate_key_hint(TutorialGoalId::OPEN_NOTE, g_player.has_items(ItemType::MUSIC_PUZZLE_NOTE));
+    try_activate_key_hint(TutorialGoalId::OPEN_NOTE, !g_player.collected_notes.empty());
 
     if (!Game::get_instance()->axe_crafted && g_player.has_items(ItemType::WOODEN_AXE)) {
         Game::get_instance()->axe_crafted = true;

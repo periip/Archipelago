@@ -10,6 +10,7 @@ using json = nlohmann::json;
 // Global instances
 std::array<ItemDefinition, static_cast<size_t>(ItemType::COUNT)> item_definitions;
 std::array<CreatureDefinition, static_cast<size_t>(CreatureType::COUNT)> creature_definitions;
+std::vector<NoteDefinition> note_definitions;  // grows dynamically
 
 // Copy constructors and assignment operators for deep copying unique_ptrs
 ItemDefinition::ItemDefinition(const ItemDefinition& other) :
@@ -108,5 +109,18 @@ void load_creature_definitions(const std::string& path) {
         }
 
         from_json(val, creature_definitions[static_cast<size_t>(type)]);
+    }
+}
+
+void load_note_definitions(const std::string& path) {
+    Config cfg(path);
+    json data = cfg.to_json();
+
+    for (const auto& val : data["NOTES"]) {
+        NoteDefinition def;
+        def.name = val["name"].get<std::string>();
+        def.texture = val["texture"].get<std::string>();
+        def.description = val["description"].get<std::string>();
+        note_definitions.push_back(def);
     }
 }
