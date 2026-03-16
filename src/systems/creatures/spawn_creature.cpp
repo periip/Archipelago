@@ -34,7 +34,7 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
     }
 }
 
-void CreatureSystem::spawn_creature_of_type(CreatureType type) {
+void CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
     const CreatureDefinition& def = creature_definitions[type];
     logger.info("Spawning: " + std::string(def.name));
 

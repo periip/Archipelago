@@ -119,7 +119,7 @@ Inventory& GlobalPlayer::inventory() const {
     return registry.inventories.get(_entity);
 }
 
-bool GlobalPlayer::can_craft(const ItemType type) const {
+bool GlobalPlayer::can_craft(const ItemType& type) const {
     const auto& inventory = g_player.inventory();
     const auto& inventory_items = inventory.items;
     const auto& recipe = item_definitions.at(type).recipe;
@@ -150,7 +150,7 @@ bool GlobalPlayer::can_craft(const ItemType type) const {
     return has_space;
 }
 
-bool GlobalPlayer::craft_item(const ItemType type) {
+bool GlobalPlayer::craft_item(const ItemType& type) {
     // If this check passes the player can craft the item
     // This is why we log errors below and make dangerous assumptions about
     // Removing items
@@ -184,7 +184,7 @@ bool GlobalPlayer::craft_item(const ItemType type) {
     return true;
 }
 
-bool GlobalPlayer::remove_items(const ItemType type, const int amount) const {
+bool GlobalPlayer::remove_items(const ItemType& type, const int amount) const {
     auto& inventory = g_player.inventory();
     auto& inventory_items = inventory.items;
 
@@ -209,7 +209,7 @@ bool GlobalPlayer::remove_items(const ItemType type, const int amount) const {
     return true;
 }
 
-bool GlobalPlayer::add_items(ItemType type, int amount) {
+bool GlobalPlayer::add_items(const ItemType& type, int amount) {
     // add this item to the has_seen set for the crafting flow no matter the player can or cannot pick it up
     if (!has_seen.count(type)) {
         has_seen.emplace(type);
@@ -273,13 +273,13 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
     return false;
 }
 
-bool GlobalPlayer::has_items(ItemType type) const {
+bool GlobalPlayer::has_items(const ItemType& type) const {
     const auto& items = g_player.inventory().items;
 
     return items.find(type) != items.end();
 }
 
-bool GlobalPlayer::is_holding_item(const ItemType type) const {
+bool GlobalPlayer::is_holding_item(const ItemType& type) const {
     const int active_slot = PlayerControlSystem::get_instance()->get_active_slot();
     return active_slot >= 0 && active_slot < static_cast<int>(equipable_slots.size()) &&
            equipable_slots[active_slot] == type;
