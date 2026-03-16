@@ -98,7 +98,9 @@ NLOHMANN_JSON_SERIALIZE_ENUM(ItemType, {
     {ItemType::SLIME_BALL, "SLIME_BALL"},
     {ItemType::BONES, "BONES"},
     {ItemType::BLUE_MOON_WEED_FLOWER, "BLUE_MOON_WEED_FLOWER"},
-    {ItemType::MAP, "MAP"}
+    {ItemType::MAP, "MAP"},
+    {ItemType::NOTE, "NOTE"}
+
 });
 
 NLOHMANN_JSON_SERIALIZE_ENUM(CollisionType, {
@@ -136,6 +138,7 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Proximity, threshold_distance);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Collision, other);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Inventory, max_stacks, used_stacks, items);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Item, type, count);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(NoteItem, note_name);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Transform, position, rotation, scale, parent, children);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Motion, velocity);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(AABB, top_left, top_right, bottom_left, bottom_right, block_movement);
