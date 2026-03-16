@@ -450,6 +450,24 @@ void RenderSystem::draw_fullscreen_texture(const std::string& texture_name) {
     gl_has_errors();
 }
 
+vec2 RenderSystem::measure_text(const std::string& text, const std::string& font_name, float scale) {
+    if (fonts.find(font_name) == fonts.end()) {
+        return {0.f, 0.f};
+    }
+
+    float width = 0.f;
+    float max_height = 0.f;
+    float max_bearing = 0.f;
+
+    for (const auto c : text) {
+        const auto& ch = fonts.at(font_name)[c];
+        width += static_cast<float>(ch.advance >> 6) * scale;
+        max_height = std::max(max_height, static_cast<float>(ch.size.y) * scale);
+        max_bearing = std::max(max_bearing, static_cast<float>(ch.bearing.y) * scale);
+    }
+    return {width, max_bearing};
+}
+
 void RenderSystem::draw_text_screen_space(const std::string& text, const std::string& font_name, float x, float y,
                                           float scale, vec4 color) {
     if (fonts.find(font_name) == fonts.end()) {
@@ -457,12 +475,13 @@ void RenderSystem::draw_text_screen_space(const std::string& text, const std::st
         return;
     }
 
-    // Measure total width so we can center
-    float total_width = 0.f;
-    for (const auto c : text) {
-        const auto& ch = fonts.at(font_name)[c];
-        total_width += static_cast<float>(ch.advance >> 6) * scale;
-    }
+    vec2 size = measure_text(text, font_name, scale);
+    // x = horizontal center, y = vertical center
+    // offset left by half width, down by half ascender
+    Transform tf;
+    tf.position = {x - size.x * 0.5f, y - size.y * 0.5f};
+    tf.scale = {scale, scale};
+    tf.rotation = 0.f;
 
     Text t;
     t.data = text;
@@ -470,14 +489,7 @@ void RenderSystem::draw_text_screen_space(const std::string& text, const std::st
     t.color = color;
     t.layer = LayerType::UI;
 
-    // Build a transform centered on (x, y)
-    Transform tf;
-    tf.position = {x - total_width * 0.5f, y};
-    tf.scale = {scale, scale};
-    tf.rotation = 0.f;
-
-    const mat4 model = to_model_matrix(tf);
-    render_text(t, model, flat_view_matrix, flat_projection_matrix, color);
+    render_text(t, to_model_matrix(tf), flat_view_matrix, flat_projection_matrix, color);
 }
 
 void RenderSystem::draw_rect_screen_space(float cx, float cy, float w, float h, vec4 color) {

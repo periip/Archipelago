@@ -35,13 +35,13 @@ void StartScreenSystem::step(float dt) {
     float TY = H * 0.82f;
 
     // title shadow
-    rs->draw_text_screen_space(TITLE, FONT_AB, TX + 6.f, TY - 6.f, TS, PITCH_BLACK);
+    rs->draw_text_screen_space(TITLE, FONT_TITLE, TX + 6.f, TY - 6.f, TS, PITCH_BLACK);
 
     // title
-    rs->draw_text_screen_space(TITLE, FONT_AB, TX, TY, TS, AMBER_GOLD);
+    rs->draw_text_screen_space(TITLE, FONT_TITLE, TX, TY, TS, AMBER_GOLD);
 
     // title shine
-    rs->draw_text_screen_space(TITLE, FONT_AB, TX, TY + 2.f, TS, SUNBLEACHED_GOLD);
+    rs->draw_text_screen_space(TITLE, FONT_TITLE, TX, TY + 2.f, TS, SUNBLEACHED_GOLD);
 
     // panel
     float top = buttons.front().ny + buttons.front().nh * 0.5f + PAD_Y;
@@ -61,8 +61,8 @@ void StartScreenSystem::step(float dt) {
         float cx = b.nx * W, cy = b.ny * H;
         float bw = b.nw * W, bh = b.nh * H;
         draw_button_rect(cx, cy, bw, bh, b.hovered);
-        rs->draw_text_screen_space(b.label, FONT_SR, cx + 1.f, cy - 1.f, 0.42f, DARK_BARK);
-        rs->draw_text_screen_space(b.label, FONT_SR, cx, cy, 0.42f, PARCHMENT_GOLD);
+        rs->draw_text_screen_space(b.label, FONT_BUTTON, cx + 1.f, cy - 1.f, 0.42f, DARK_BARK);
+        rs->draw_text_screen_space(b.label, FONT_BUTTON, cx, cy, 0.42f, PARCHMENT_GOLD);
     }
 }
 
@@ -71,7 +71,7 @@ void StartScreenSystem::on_button_click(const std::string& label) {
         WorldSystem::start_new_game();
     } else if (label == "LOAD GAME") {
         // todo
-    } else if (label == "SETTINGS"){
+    } else if (label == "SETTINGS") {
         // todo
     }
 }

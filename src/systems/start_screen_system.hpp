@@ -26,8 +26,8 @@ public:
     const float BTN_H = 0.08f;
 
     const std::string TITLE = "ARCHIPELAGO";
-    const std::string FONT_AB = "Antonio-Bold";
-    const std::string FONT_SR = "SourceSansPro-Regular";
+    const std::string FONT_TITLE = "MedievalSharp-Regular";
+    const std::string FONT_BUTTON = "SourceSansPro-Regular";
     const float TS = 2.0f;
 
     const float PAD_X = 0.04f;

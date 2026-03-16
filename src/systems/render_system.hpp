@@ -475,4 +475,5 @@ public:
                                 vec4 color);
 
     void draw_rect_screen_space(float cx, float cy, float w, float h, vec4 color);
+    vec2 measure_text(const std::string& text, const std::string& font_name, float scale);
 };
