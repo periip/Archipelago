@@ -5,6 +5,7 @@
 #include "components.hpp"
 #include "creature_definitions.hpp"
 #include "item_definitions.hpp"
+#include "systems/physics/physics_system.hpp"
 #include "systems/render_system.hpp"
 
 inline Logger& get_serial_logger() {
@@ -144,7 +145,27 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Transform, position, rotation, s
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Motion, velocity);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(AABB, top_left, top_right, bottom_left, bottom_right, block_movement, offset);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Triangle, points);
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TriangleMesh, trigs);
+
+inline void to_json(nlohmann::json& j, const TriangleMesh& tm) {
+    j = {{"mesh_name", tm.mesh_name},
+         {"texture_path", tm.texture_path},
+         {"offset_x", tm.offset.x},
+         {"offset_y", tm.offset.y}};
+}
+
+inline void from_json(const nlohmann::json& j, TriangleMesh& tm) {
+    std::string mesh_name = j.value("mesh_name", "");
+    std::string texture_path = j.value("texture_path", "");
+    vec2 offset = vec2(j.value("offset_x", 0.f), j.value("offset_y", 0.f));
+
+    if (!mesh_name.empty() && !texture_path.empty()) {
+        Texture t = RenderSystem::get_instance()->query_texture(texture_path);
+        tm = PhysicsSystem::get_instance()->get_new_coll_mesh(mesh_name, t, offset);
+    } else {
+        tm = TriangleMesh();
+    }
+}
+
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Collider, box, mesh_bounds);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Animate, loop, timer, interval);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Footstep, sound_group_id, frequency_ms, timer_ms, volume);

@@ -218,9 +218,17 @@ struct Triangle {
 };
 
 struct TriangleMesh {
+    std::string mesh_name;
+    std::string texture_path;
+    vec2 offset;
     std::vector<Triangle> trigs;
 
-    TriangleMesh(std::vector<Triangle> t = {}) : trigs(t) {}
+    TriangleMesh(std::vector<Triangle> t = {}, std::string m_name = "", std::string t_path = "",
+                 vec2 off = {0.f, 0.f}) :
+        mesh_name(m_name),
+        texture_path(t_path),
+        offset(off),
+        trigs(t) {}
 };
 
 // struct holds all related collisionbound(s) of the entity
