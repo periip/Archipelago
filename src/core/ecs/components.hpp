@@ -409,17 +409,3 @@ struct MusicMemoryBlock {
 struct Saveable {};
 
 using ModelMatrix = glm::mat3;
-
-struct CutsceneSlide {
-    std::string image_path;  // path to PNG
-    std::string audio_path;  // path to audio file
-    float duration;          // seconds to display before auto-advancing
-    std::string caption;     // optional subtitle text
-};
-
-struct Cutscene {
-    std::vector<CutsceneSlide> slides;
-    int current_slide = 0;
-    float elapsed = 0.f;
-    bool finished = false;
-};

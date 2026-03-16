@@ -45,8 +45,6 @@ public:
     ComponentContainer<ModelMatrix> model_matrices{"model_matrices"};
     ComponentContainer<Collider> colliders{"colliders"};
     ComponentContainer<Saveable> saveables{"saveables"};
-    ComponentContainer<CutsceneSlide> cutscene_slides{"cutscene_slides"};
-    ComponentContainer<Cutscene> cutscenes{"cutscenes"};
     ComponentContainer<Text> texts{"texts"};
     ComponentContainer<NoteItem> note_items{"note_items"};
 
@@ -87,8 +85,6 @@ public:
         registry_list.push_back(&colliders);
         registry_list.push_back(&texts);
         registry_list.push_back(&saveables);
-        registry_list.push_back(&cutscene_slides);
-        registry_list.push_back(&cutscenes);
         registry_list.push_back(&note_items);
     }
 
