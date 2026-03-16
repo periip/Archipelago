@@ -14,7 +14,6 @@
 
 using glm::mat4;
 using glm::ortho;
-using glm::translate;
 
 void GlobalPlayer::initialize() {
     _entity = Entity();
