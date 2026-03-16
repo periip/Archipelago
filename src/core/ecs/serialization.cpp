@@ -123,7 +123,9 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
         const auto& aabb_j = j["aabb"];
         const float half_height = aabb_j.value("half_height", 0.f);
         const float half_width = aabb_j.value("half_width", 0.f);
-        def.aabb = AABB(half_height, half_height, half_width, half_width);
+        const float offset_x = aabb_j.value("offset_x", 0.f);
+        const float offset_y = aabb_j.value("offset_y", 0.f);
+        def.aabb = AABB(half_height, half_height, half_width, half_width, {offset_x, offset_y});
     }
 
     if (j.contains("drops")) {
