@@ -17,38 +17,14 @@ using glm::vec4;
 enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING, COUNT };
 enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK, HURT, COUNT };
 
-enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, COUNT };
+using CreatureType = std::string;
 enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE, COUNT };
 
-enum class ItemType {
-    TWIG,
-    PEBBLE,
-    LOG,
-    APPLE,
-    SEASHELL,
-    WOODEN_AXE,
-    SHELL_SWORD,
-    BONE_SWORD,
-    SLEEPING_BAG,
-    RABBIT_FOOT,
-    RABBIT_MEAT,
-    WINGS,
-    BEEF,
-    LEATHER,
-    FEATHERS,
-    POULTRY,
-    BOSTON_CREAM_DOUGHNUT,
-    PELT,
-    SLIME_BALL,
-    BONES,
-    BLUE_MOON_WEED_FLOWER,
-    MAP,
-    COUNT
-};
+using ItemType = std::string;
 
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
-    CreatureType type = CreatureType::BUNNY;
+    CreatureType type = "BUNNY";
     vec2 target_position = {0, 0};
 
     float speed = 0.f;
@@ -132,7 +108,7 @@ struct Inventory {
 };
 
 struct Item {
-    ItemType type = ItemType::TWIG;
+    ItemType type = "TWIG";
     int count = 1;
 };
 

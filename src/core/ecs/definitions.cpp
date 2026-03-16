@@ -8,8 +8,8 @@
 using json = nlohmann::json;
 
 // Global instances
-std::array<ItemDefinition, static_cast<size_t>(ItemType::COUNT)> item_definitions;
-std::array<CreatureDefinition, static_cast<size_t>(CreatureType::COUNT)> creature_definitions;
+std::unordered_map<std::string, ItemDefinition> item_definitions;
+std::unordered_map<std::string, CreatureDefinition> creature_definitions;
 
 // Copy constructors and assignment operators for deep copying unique_ptrs
 ItemDefinition::ItemDefinition(const ItemDefinition& other) :
@@ -82,15 +82,9 @@ void load_item_definitions(const std::string& path) {
     json data = cfg.to_json();
 
     for (auto& [key, val] : data.items()) {
-        const ItemType type = json(key).get<ItemType>();
-
-        // Validation check
-        if (json(type).get<std::string>() != key) {
-            logger.warn("Unknown item type in JSON: %s", key.c_str());
-            continue;
-        }
-
-        from_json(val, item_definitions[static_cast<size_t>(type)]);
+        ItemDefinition def;
+        from_json(val, def);
+        item_definitions[key] = def;
     }
 }
 
@@ -99,14 +93,8 @@ void load_creature_definitions(const std::string& path) {
     json data = cfg.to_json();
 
     for (auto& [key, val] : data.items()) {
-        const CreatureType type = json(key).get<CreatureType>();
-
-        // Validation check
-        if (json(type).get<std::string>() != key) {
-            logger.warn("Unknown creature type in JSON: %s", key.c_str());
-            continue;
-        }
-
-        from_json(val, creature_definitions[static_cast<size_t>(type)]);
+        CreatureDefinition def;
+        from_json(val, def);
+        creature_definitions[key] = def;
     }
 }

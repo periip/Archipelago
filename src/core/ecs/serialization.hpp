@@ -58,16 +58,7 @@ NLOHMANN_JSON_SERIALIZE_ENUM(AnimationState, {
     {AnimationState::HURT, "HURT"}
 });
 
-NLOHMANN_JSON_SERIALIZE_ENUM(CreatureType, {
-    {CreatureType::BUNNY, "BUNNY"},
-    {CreatureType::COW, "COW"},
-    {CreatureType::CHICKEN, "CHICKEN"},
-    {CreatureType::GOOSE, "GOOSE"},
-    {CreatureType::WOLF, "WOLF"},
-    {CreatureType::SLIME, "SLIME"},
-    {CreatureType::SKELETON, "SKELETON"},
-    {CreatureType::MIMIC, "MIMIC"}
-});
+
 
 NLOHMANN_JSON_SERIALIZE_ENUM(CreatureBehavior, {
     {CreatureBehavior::PASSIVE, "PASSIVE"},
@@ -75,30 +66,7 @@ NLOHMANN_JSON_SERIALIZE_ENUM(CreatureBehavior, {
     {CreatureBehavior::HOSTILE, "HOSTILE"}
 });
 
-NLOHMANN_JSON_SERIALIZE_ENUM(ItemType, {
-    {ItemType::TWIG, "TWIG"},
-    {ItemType::PEBBLE, "PEBBLE"},
-    {ItemType::LOG, "LOG"},
-    {ItemType::APPLE, "APPLE"},
-    {ItemType::SEASHELL, "SEASHELL"},
-    {ItemType::WOODEN_AXE, "WOODEN_AXE"},
-    {ItemType::SHELL_SWORD, "SHELL_SWORD"},
-    {ItemType::BONE_SWORD, "BONE_SWORD"},
-    {ItemType::SLEEPING_BAG, "SLEEPING_BAG"},
-    {ItemType::RABBIT_FOOT, "RABBIT_FOOT"},
-    {ItemType::RABBIT_MEAT, "RABBIT_MEAT"},
-    {ItemType::WINGS, "WINGS"},
-    {ItemType::BEEF, "BEEF"},
-    {ItemType::LEATHER, "LEATHER"},
-    {ItemType::FEATHERS, "FEATHERS"},
-    {ItemType::POULTRY, "POULTRY"},
-    {ItemType::BOSTON_CREAM_DOUGHNUT, "BOSTON_CREAM_DOUGHNUT"},
-    {ItemType::PELT, "PELT"},
-    {ItemType::SLIME_BALL, "SLIME_BALL"},
-    {ItemType::BONES, "BONES"},
-    {ItemType::BLUE_MOON_WEED_FLOWER, "BLUE_MOON_WEED_FLOWER"},
-    {ItemType::MAP, "MAP"}
-});
+
 
 NLOHMANN_JSON_SERIALIZE_ENUM(CollisionType, {
     {CollisionType::MOVEMENT, "MOVEMENT"}, 
