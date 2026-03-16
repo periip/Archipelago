@@ -8,6 +8,7 @@ void finish_hint(const Entity& hint, const std::vector<Keyframe>& frames, bool k
 
 void create_ground_item(const ItemType& item, const vec2& pos, const std::string& texture_name, int variants = 1,
                         float scale = 1);
+void create_chest(const vec2& pos, const std::vector<DropEntry>& drops);
 void create_resource_node(const ItemType& item, const vec2& pos, float scale, int min_drops, int max_drops, int hp,
                           const std::string& texture, const std::string& mesh = "",
                           const std::vector<Keyframe>& death_frames = {});

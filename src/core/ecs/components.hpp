@@ -396,6 +396,17 @@ struct MusicMemoryBlock {
     MusicMemoryBlock(int a_id = 0) : id(a_id) {}
 };
 
+struct DropEntry {
+    ItemType item;
+    int min = 1;
+    int max = 1;
+    float chance = 1.0f;
+};
+
+struct LootTable {
+    std::vector<DropEntry> drops;
+};
+
 struct Saveable {};
 
 using ModelMatrix = glm::mat3;

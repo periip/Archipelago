@@ -5,6 +5,7 @@
 #include "components.hpp"
 #include "creature_definitions.hpp"
 #include "item_definitions.hpp"
+#include "nlohmann/detail/macro_scope.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/render_system.hpp"
 
@@ -142,6 +143,8 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MusicMemoryController, is_activa
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MusicMemoryBlock, id);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Text, layer, color, font_name, data);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Sprite, layer, channel, frame, anchor, texture);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(DropEntry, item, min, max, chance);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LootTable, drops);
 
 inline void to_json(nlohmann::json& j, const Texture& t) {
     j = {{"path", t.get_path()}};
