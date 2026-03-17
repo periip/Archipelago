@@ -116,6 +116,7 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
     def.attack_radius = j.value("attack_radius", 0.f);
     def.scale = j.value("scale", 1.f);
     def.anim_interval = j.value("anim_interval", 100.f);
+    def.spawn_time = j.value("spawn_time", std::vector<TimeOfDay>{});
 
     if (j.contains("aabb")) {
         const auto& aabb_j = j["aabb"];
