@@ -18,10 +18,10 @@ using glm::translate;
 
 void GlobalPlayer::initialize() {
     _entity = Entity();
-    // 45 keeps the previous 1024x720 zoom
 
     // this maintains +/-128 pixel wide and +/-90
-    _vfov = 256.f / (1024.f / 720.f);
+    const float ASPECT_RATIO = 1024.f / 720.f;
+    _vfov = _FOV / ASPECT_RATIO;
 
     Inventory inv;
     inv.max_stacks = INVENTORY_SIZE;
@@ -69,6 +69,9 @@ Entity GlobalPlayer::entity() {
     return _entity;
 }
 
+float GlobalPlayer::fov() const {
+    return _FOV;
+}
 Transform& GlobalPlayer::transform() const {
     return registry.transforms.get(_entity);
 }

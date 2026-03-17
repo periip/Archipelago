@@ -49,6 +49,7 @@ public:
     Health& health() const;
     Inventory& inventory() const;
     AABB& bounding_box() const;
+    float fov() const;
     Text& coordinates_text() const;
 
     /**
@@ -123,6 +124,7 @@ public:
     // Cap Hor+ expansion (at ultra-wide) so you can't just keep increasing horizontal vision.
     static constexpr float MAX_CAMERA_ASPECT_RATIO = 32.f / 9.f;
     static constexpr size_t INVENTORY_SIZE = 10;
+    const float _FOV = 256.f;
 };
 
 extern GlobalPlayer g_player;

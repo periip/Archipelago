@@ -6,12 +6,14 @@
 #include "core/map.hpp"
 #include "core/player.hpp"
 #include "core/randomizer.hpp"
+#include "core/spawn_point_generator.hpp"
 #include "core/world_init.hpp"
 #include "GLFW/glfw3.h"
 #include "puzzle/music_memory_puzzle_system.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/utilities.hpp"
+#include "systems/physics/physics_system.hpp"
 #include "systems/render_system.hpp"
 #include "tween/keyframes.hpp"
 
@@ -189,7 +191,7 @@ void DemoSystem::tutorial() {
 }
 
 void DemoSystem::spawn() {
-    auto grass_tiles = Map::get_instance()->get_valid_tiles("Grass Ground");
+    auto grass_tiles = Map::get_instance()->get_valid_tiles("Grass");
     if (grass_tiles.empty()) {
         return;
     }
@@ -206,10 +208,14 @@ void DemoSystem::spawn() {
         create_ground_item("PEBBLE", loc, "pebble", 1, PEBBLE_SCALE);
     }
 
-    // Spawn 50 trees
-    for (int i = 0; i < 50; i++) {
-        auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
-        create_resource_node("LOG", loc, TREE_SCALE, 2, 4, 5, "pixel_16_woods/round_tree", "arch_round_tree",
+    // Generate tree spawn points in zones
+    const Sprite tree_sprite = SpriteHandler::create_sprite("pixel_16_woods/round_tree", LayerType::OBJECTS);
+    const TriangleMesh& tree_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", tree_sprite.texture);
+    const AABB tree_aabb = PhysicsSystem::generate_aabb_from_mesh(tree_mesh);
+    const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_points("tree", tree_aabb, TREE_SCALE);
+
+    for (const auto& loc : tree_tiles) {
+         create_resource_node("LOG", loc, TREE_SCALE, 2, 4, 5, "pixel_16_woods/round_tree", "arch_round_tree",
                              TweenKeyframes::rotate_and_fade());
     }
 
@@ -223,15 +229,15 @@ void DemoSystem::spawn() {
     }
 
     // Spawn 25 seashells
-    auto& sand_tiles = Map::get_instance()->get_all_tiles("Dirt Ground");
+    auto& sand_tiles = Map::get_instance()->get_all_tiles("Beach");
     for (int i = 0; i < 25; i++) {
         auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
         create_ground_item("SEASHELL", loc, "seashell", 1, SEASHELL_SCALE);
     }
     // Spawn the map, in the house
-    create_ground_item("MAP", vec2(888, 1277), "map", 1, MAP_SCALE);
+    create_ground_item("MAP", map_position, "map", 1, MAP_SCALE);
 
-    MusicMemoryPuzzleSystem::get_instance()->create_puzzle(vec2(1360.f, 1500.f));
+    MusicMemoryPuzzleSystem::get_instance()->create_puzzle();
 }
 
 std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const {
@@ -418,4 +424,8 @@ void DemoSystem::step(float /*dt*/) {
 
 std::string DemoSystem::get_system_name() {
     return "DemoSystem";
+}
+
+void DemoSystem::set_map_position(float x, float y) {
+    map_position = {x, y};
 }
