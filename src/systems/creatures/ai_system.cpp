@@ -16,9 +16,16 @@ void CreatureSystem::ai_system(const float elapsed_ms) {
         const Transform& transform = registry.transforms.get(e);
         Motion& motion = registry.motions.get(e);
 
-        const CreatureDefinition& def = creature_definitions[creature.type];
+        const auto def_it = creature_definitions.find(creature.type);
+        if (def_it == creature_definitions.end()) {
+            logger.error("Missing creature definition for '%s' on entity %d", creature.type.c_str(), e.id());
+            return;
+        }
+
+        const CreatureDefinition& def = def_it->second;
 
         if (def.ai_update == nullptr) {
+            logger.error("Creature definition '%s' has no AI update handler", creature.type.c_str());
             return;
         }
         // Calculate the distance to the player and create the AI context for the creature

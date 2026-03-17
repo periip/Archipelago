@@ -2,10 +2,10 @@
 
 void CreatureSystem::initialize(int a_priority) {  // NOLINT
     GameSystem::initialize(a_priority);
+    pre_spawn_creatures();
 }
 
 void CreatureSystem::step(const float dt) {
-
     spawn_system(dt);
     // Update the AI of all creatures
     ai_system(dt);
@@ -13,7 +13,6 @@ void CreatureSystem::step(const float dt) {
 
     // Update the animation state of all creatures
     animation_system();
-    
 }
 
 std::string CreatureSystem::get_system_name() {

@@ -17,10 +17,10 @@ using glm::ortho;
 
 void GlobalPlayer::initialize() {
     _entity = Entity();
-    // 45 keeps the previous 1024x720 zoom
 
     // this maintains +/-128 pixel wide and +/-90
-    _vfov = 256.f / (1024.f / 720.f);
+    const float ASPECT_RATIO = 1024.f / 720.f;
+    _vfov = _FOV / ASPECT_RATIO;
 
     Inventory inv;
     inv.max_stacks = INVENTORY_SIZE;
@@ -68,6 +68,9 @@ Entity GlobalPlayer::entity() {
     return _entity;
 }
 
+float GlobalPlayer::fov() const {
+    return _FOV;
+}
 Transform& GlobalPlayer::transform() const {
     return registry.transforms.get(_entity);
 }
@@ -209,13 +212,13 @@ bool GlobalPlayer::add_items(const ItemType& type, int amount) {
     if (!has_seen.count(type)) {
         has_seen.emplace(type);
         // check if we need to update available recipe after finding this item
-        bool visited = true;
         for (const auto& [item, definition] : item_definitions) {
             if (definition.recipe.empty() || available_recipe.count(item)) {
                 continue;
             }
 
-            for (auto& entry : definition.recipe) {
+            bool visited = true;
+            for (const auto& entry : definition.recipe) {
                 // check if the all the item in that recipe has seen by the player
                 if (!has_seen.count(entry.first)) {
                     visited = false;

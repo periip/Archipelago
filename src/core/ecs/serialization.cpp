@@ -84,9 +84,8 @@ void from_json(const nlohmann::json& j, ItemDefinition& def) {
         std::vector<CreatureType> allowed_creatures;
         for (const auto& c : tj.value("allowed_creatures", std::vector<std::string>{})) {
             if (c == "MAX_CREATURES") {
-                for (const auto& [key, _] : creature_definitions) {
-                    allowed_creatures.push_back(key);
-                }
+                allowed_creatures = {"COUNT"};
+                break;
             } else {
                 allowed_creatures.push_back(nlohmann::json(c).get<CreatureType>());
             }

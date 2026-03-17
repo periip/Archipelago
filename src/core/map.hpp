@@ -23,6 +23,9 @@ struct TileInstance {
     ivec2 src_pos;  // pos within atlas
     ivec2 size;
     ivec2 dst_pos;  // pos within world space
+    bool h_flip;    // horizontal flip
+    bool v_flip;    // vertical flip
+    bool diag_flip;  // anti-diagonal flip (for 180° rotation)
 };
 
 struct Vec2Hash {
@@ -31,6 +34,7 @@ struct Vec2Hash {
     }
 };
 
+// Note: World has (0,0) at bottom-left, Tiled has (0,0) at top-left
 class Map : public Singleton<Map> {
     friend class Singleton<Map>;
     Logger logger;
@@ -47,14 +51,15 @@ class Map : public Singleton<Map> {
     // map of layer name to list of tile positions
     std::unordered_map<std::string, std::vector<vec2>> tile_storage;
 
-    std::vector<std::vector<int>> layer_data;
+    // map of layer name to list of tile GIDs
+    std::vector<std::pair<std::string, std::vector<int>>> layer_data;
     int map_width;
     int map_height;
 
     cute_tiled_map_t* map;
 
     /**
-     * @brief Checks if tile at tile coordinate is collidable
+     * @brief Returns collision status of topmpost non-zero GID tile
      *
      * @param tile_coords tile coordiantes
      */
@@ -88,7 +93,7 @@ class Map : public Singleton<Map> {
     /**
      * @brief Loads object data from the map
      */
-    void load_object_layers();
+    void load_object_locations();
 
     /**
      * @brief Converts position to tile coordinates to check if tile is collidable
@@ -98,9 +103,23 @@ class Map : public Singleton<Map> {
     bool is_collidable_at(vec2 position);
 
     /**
-     * @brief Adds Depth layer to objects
+     * @brief Loads and adds spawn zones to SpawnPointGenerator
      */
-    void add_tiles_to_objects();
+    void load_spawn_zones();
+
+    /**
+     * @brief Parses layers string from Tiled based on comma
+     *
+     * @param layers_string string in format: layer1,...,layerN
+     */
+    std::vector<std::string> parse_layers_from_string(const std::string& layers_string);
+
+    /**
+     * @brief Strips flip flags from highest four bits of gid
+     *
+     * @param gid global tile ID
+     */
+    int strip_flip_flags(int gid) const;
 
 public:
     /**
@@ -110,9 +129,12 @@ public:
 
     int get_tile_width() const;
     int get_tile_height() const;
-    int get_map_height_px() const;
+    int get_map_width() const;
+    int get_map_height() const;
 
     void initialize();
+
+    ivec2 get_tile_coords(vec2 pos);
 
     /**
      * @brief Checks if position is within bounds of map
@@ -153,4 +175,9 @@ public:
      * @param name Name of the layer in the map.json file
      */
     std::vector<vec2>& get_all_tiles(const std::string& name);
+
+    /**
+     * @brief Returns layer name at tile location
+     */
+    std::string get_tile_layer(vec2 tile_coords);
 };
