@@ -34,7 +34,7 @@ void CreatureSystem::attack_player_system(float elapsed_ms) {
         create_attack_trigger(c.attack_damage, c.attack_range, {}, {}, true, c_pos, angle);
         c.attack_cooldown = ATTACK_COOLDOWN;
 
-        const std::string group_id = to_snake_case(creature_definitions[static_cast<size_t>(c.type)].name);
+        const std::string group_id = to_snake_case(creature_definitions[c.type].name);
         if (registry.transforms.has(creature)) {
             SoundEngine::get_instance()->play_sound_random_positional(
                 "attack/" + group_id, registry.transforms.get(creature).position, 100.f, 0.7f);

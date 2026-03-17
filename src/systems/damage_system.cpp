@@ -39,8 +39,8 @@ void DamageSystem::step(float /*dt*/) {
             if (deadly.allowed_items.size() == 0) {
                 return;
             }
-            // If the first item is MAX_ITEMS they can attack all items
-            if (deadly.allowed_items.at(0) != ItemType::COUNT &&
+            // If the first item is "COUNT" they can attack all items
+            if (deadly.allowed_items.at(0) != "COUNT" &&
                 std::find(deadly.allowed_items.begin(), deadly.allowed_items.end(), registry.items.get(other).type) ==
                     deadly.allowed_items.end()) {
                 return;
@@ -52,8 +52,8 @@ void DamageSystem::step(float /*dt*/) {
             if (deadly.allowed_creatures.size() == 0) {
                 return;
             }
-            // If the first item is MAX_CREATURES they can attack all creatures
-            if (deadly.allowed_creatures.at(0) != CreatureType::COUNT &&
+            // If the first item is "COUNT" they can attack all creatures
+            if (deadly.allowed_creatures.at(0) != "COUNT" &&
                 std::find(deadly.allowed_creatures.begin(), deadly.allowed_creatures.end(),
                           registry.creatures.get(other).type) == deadly.allowed_creatures.end()) {
                 return;
@@ -79,10 +79,10 @@ void DamageSystem::step(float /*dt*/) {
             sound_id = "player";
         } else if (registry.creatures.has(other)) {
             const auto& creature = registry.creatures.get(other);
-            sound_id = to_snake_case(std::string(creature_definitions[static_cast<size_t>(creature.type)].name));
+            sound_id = to_snake_case(std::string(creature_definitions.at(creature.type).name));
         } else if (registry.items.has(other)) {
             const auto& [type, count] = registry.items.get(other);
-            sound_id = to_snake_case(std::string(item_definitions[static_cast<size_t>(type)].clean_name));
+            sound_id = to_snake_case(std::string(item_definitions.at(type).clean_name));
         }
 
         const vec2 position = registry.transforms.get(other).position;
@@ -112,8 +112,7 @@ void DamageSystem::step(float /*dt*/) {
             // type + fixed count drop
             if (registry.items.has(other)) {
                 const auto& [type, count] = registry.items.get(other);
-                const std::string item_sound_id =
-                    to_snake_case(std::string(item_definitions[static_cast<size_t>(type)].clean_name));
+                const std::string item_sound_id = to_snake_case(std::string(item_definitions[type].clean_name));
                 for (int i = 0; i < count; ++i) {
                     drop_item(type, item_sound_id);
                 }
@@ -122,14 +121,14 @@ void DamageSystem::step(float /*dt*/) {
             // chance + count range drops
             if (registry.creatures.has(other)) {
                 const auto& creature = registry.creatures.get(other);
-                const auto& def = creature_definitions[static_cast<size_t>(creature.type)];
+                const auto& def = creature_definitions[creature.type];
                 for (const auto& drop : def.drops) {
                     if (Randomizer::get_random_float(0.f, 1.f) > drop.chance) {
                         continue;
                     }
                     const int count = Randomizer::get_random_int(drop.min, drop.max);
                     const std::string item_sound_id =
-                        to_snake_case(std::string(item_definitions[static_cast<size_t>(drop.item)].clean_name));
+                        to_snake_case(std::string(item_definitions[drop.item].clean_name));
                     for (int i = 0; i < count; ++i) {
                         drop_item(drop.item, item_sound_id);
                     }

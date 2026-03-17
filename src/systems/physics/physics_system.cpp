@@ -61,6 +61,9 @@ TriangleMesh PhysicsSystem::get_new_coll_mesh(const std::string& mesh_name, cons
     const vec2 base_size = vec2(default_size_x, t.get_aspect_ratio() * default_size_x);
 
     TriangleMesh col_mesh = (collision_meshes[mesh_name]);
+    col_mesh.mesh_name = mesh_name;
+    col_mesh.texture_path = t.get_path();
+    col_mesh.offset = offset;
     scale_local_points(col_mesh, t.get_size() / base_size);
     translate_local_points(col_mesh, offset);
     return col_mesh;
