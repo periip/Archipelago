@@ -94,7 +94,7 @@ void create_ground_item(const ItemType& item, const vec2& pos, const std::string
         const int rand = Randomizer::get_random_int(1, variants);
         texture = rand > 1 ? texture_name + "_" + std::to_string(rand) : texture;
     }
-    registry.sprites.insert(entity, SpriteHandler::create_sprite(texture, LayerType::GROUND_OBJECTS));
+    registry.sprites.insert(entity, SpriteHandler::create_sprite("ground/" + texture, LayerType::GROUND_OBJECTS));
 
     registry.saveables.emplace(entity);
 }

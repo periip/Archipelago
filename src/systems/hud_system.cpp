@@ -142,7 +142,8 @@ void HUDSystem::update_slots() {
         const vec2 position = vec2(x, SLOT_MARGIN_Y);
 
         if (!registry.sprites.has(entity)) {
-            registry.sprites.insert(entity, SpriteHandler::create_sprite("frame_gold", LayerType::UI, Anchors::BOTTOM));
+            registry.sprites.insert(entity,
+                                    SpriteHandler::create_sprite("ui/frame_gold", LayerType::UI, Anchors::BOTTOM));
         }
 
         if (registry.transforms.has(entity)) {
@@ -168,7 +169,7 @@ void HUDSystem::update_highlight(int active_slot) {
     if (!highlight_active) {
         highlight_entity = Entity();
         registry.sprites.insert(highlight_entity,
-                                SpriteHandler::create_sprite("frame_gold", LayerType::UI, Anchors::BOTTOM));
+                                SpriteHandler::create_sprite("ui/frame_gold", LayerType::UI, Anchors::BOTTOM));
         registry.transforms.emplace(highlight_entity, position, 0.f, vec2(HIGHLIGHT_SCALE));
         highlight_active = true;
     } else {

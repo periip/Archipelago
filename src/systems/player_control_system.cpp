@@ -139,7 +139,7 @@ void PlayerControlSystem::handle_attack() {
 
         // Add attack animation
         auto slash_entity = Entity();
-        registry.sprites.insert(slash_entity, SpriteHandler::create_sprite("slash", LayerType::EFFECTS));
+        registry.sprites.insert(slash_entity, SpriteHandler::create_sprite("effects/slash", LayerType::EFFECTS));
         registry.transforms.emplace(slash_entity, slash_entity, g_player.entity(),
                                     g_player.last_direction * (tool->range + TILE_SIZE / 4.f),
                                     degrees(attack_angle_deg) - 90.f, vec2(1.f), g_player.transform());
