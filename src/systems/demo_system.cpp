@@ -236,7 +236,7 @@ void DemoSystem::spawn() {
 
     for (int i = 0; i < 5; i++) {
         auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
-        create_chest(loc, {{ItemType::SEASHELL, 1, 3, 1.f}});
+        create_chest(loc, {{"SEASHELL", 1, 3, 1.f}});
     }
     // Spawn the map, in the house
     create_ground_item("MAP", map_position, "map", 1, MAP_SCALE);
