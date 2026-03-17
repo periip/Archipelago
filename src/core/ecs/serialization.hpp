@@ -66,7 +66,6 @@ NLOHMANN_JSON_SERIALIZE_ENUM(AnimationState, {
 });
 
 
-
 NLOHMANN_JSON_SERIALIZE_ENUM(CreatureBehavior, {
     {CreatureBehavior::PASSIVE, "PASSIVE"},
     {CreatureBehavior::NEUTRAL, "NEUTRAL"},

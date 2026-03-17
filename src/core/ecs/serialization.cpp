@@ -159,18 +159,26 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
                    [](unsigned char c) { return std::tolower(c); });
 
     const std::string base_path = "creatures/" + path_part + "/" + prefix + "/";
+    const int default_frames = j.value("frame_count", 4);
 
-    def.textures[AnimationState::IDLE] = base_path + "idle";
-    def.textures[AnimationState::WALK] = base_path + "walk";
-
-    if (ai_type == "passive_2" || def.name == "Chicken") {
-        if (def.name == "Chicken") {
-            def.textures[AnimationState::EAT] = base_path + "eat";
+    if (j.contains("texture_rows")) {
+        // Data-driven path: each animation state defined explicitly in JSON
+        for (const auto& [state_str, info] : j["texture_rows"].items()) {
+            const AnimationState state = nlohmann::json(state_str).get<AnimationState>();
+            const std::string tex_path = info.contains("path") ? info.value("path", "") : base_path + prefix;
+            const int row = info.value("row", 0);
+            const int frames = info.value("frames", default_frames);
+            def.textures[state] = {tex_path, row, frames};
         }
-    }
+    } else {
+        // Fallback: old strip-based path (single row, filename = animation name)
+        def.textures[AnimationState::IDLE] = {base_path + "idle", 0, default_frames};
+        def.textures[AnimationState::WALK] = {base_path + "walk", 0, default_frames};
 
-    if (def.behavior == CreatureBehavior::NEUTRAL || def.behavior == CreatureBehavior::HOSTILE) {
-        def.textures[AnimationState::ATTACK] = (ai_type == "mimic") ? base_path + "chew" : base_path + "attack";
-        def.textures[AnimationState::HURT] = base_path + "hurt";
+        if (def.behavior == CreatureBehavior::NEUTRAL || def.behavior == CreatureBehavior::HOSTILE) {
+            const std::string attack_anim = (ai_type == "mimic") ? "chew" : "attack";
+            def.textures[AnimationState::ATTACK] = {base_path + attack_anim, 0, default_frames};
+            def.textures[AnimationState::HURT] = {base_path + "hurt", 0, default_frames};
+        }
     }
 }

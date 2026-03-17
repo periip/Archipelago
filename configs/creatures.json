@@ -9,13 +9,29 @@
     "attack_radius": 0.0,
     "scale": 2.0,
     "anim_interval": 150.0,
-    "aabb": {"half_width": 2.8, "half_height": 1, "offset_y": -1.0},
+    "aabb": {
+      "half_width": 2.8,
+      "half_height": 1,
+      "offset_y": -1.0
+    },
     "drops": [
-      {"item": "RABBIT_FOOT", "min": 1, "max": 1, "chance": 0.2},
-      {"item": "RABBIT_MEAT", "min": 1, "max": 1, "chance": 0.8}
+      {
+        "item": "RABBIT_FOOT",
+        "min": 1,
+        "max": 1,
+        "chance": 0.2
+      },
+      {
+        "item": "RABBIT_MEAT",
+        "min": 1,
+        "max": 1,
+        "chance": 0.8
+      }
     ],
     "ai_type": "passive",
-    "ai_params": {"flee_radius": 50.0},
+    "ai_params": {
+      "flee_radius": 50.0
+    },
     "texture_prefix": "bunny"
   },
   "COW": {
@@ -26,15 +42,31 @@
     "speed": 5,
     "detection_radius": 0.0,
     "attack_radius": 0.0,
-    "scale": 5.0,
+    "scale": 2.0,
     "anim_interval": 100.0,
-    "aabb": {"half_width": 2.25, "half_height": 0.75, "offset_y": -1.0},
+    "aabb": {
+      "half_width": 4.0,
+      "half_height": 2.0,
+      "offset_y": -5.5
+    },
     "drops": [
-      {"item": "BEEF", "min": 1, "max": 2, "chance": 1.0},
-      {"item": "LEATHER", "min": 0, "max": 1, "chance": 0.7}
+      {
+        "item": "BEEF",
+        "min": 1,
+        "max": 2,
+        "chance": 1.0
+      },
+      {
+        "item": "LEATHER",
+        "min": 0,
+        "max": 1,
+        "chance": 0.7
+      }
     ],
     "ai_type": "passive_2",
-    "ai_params": {"flee_radius": 50.0},
+    "ai_params": {
+      "flee_radius": 50.0
+    },
     "texture_prefix": "cow"
   },
   "CHICKEN": {
@@ -47,13 +79,29 @@
     "attack_radius": 0.0,
     "scale": 0.75,
     "anim_interval": 150.0,
-    "aabb": {"half_width": 6, "half_height": 2.0, "offset_y": -2.0},
+    "aabb": {
+      "half_width": 6,
+      "half_height": 2.0,
+      "offset_y": -2.0
+    },
     "drops": [
-      {"item": "FEATHERS", "min": 1, "max": 3, "chance": 1.0},
-      {"item": "POULTRY", "min": 1, "max": 1, "chance": 1.0}
+      {
+        "item": "FEATHERS",
+        "min": 1,
+        "max": 3,
+        "chance": 1.0
+      },
+      {
+        "item": "POULTRY",
+        "min": 1,
+        "max": 1,
+        "chance": 1.0
+      }
     ],
     "ai_type": "passive_2",
-    "ai_params": {"flee_radius": 50.0},
+    "ai_params": {
+      "flee_radius": 50.0
+    },
     "texture_prefix": "chicken"
   },
   "GOOSE": {
@@ -66,13 +114,29 @@
     "attack_radius": 5.0,
     "scale": 3.0,
     "anim_interval": 100.0,
-    "aabb": {"half_width": 2.4, "half_height": 1.0, "offset_y": -2.0},
+    "aabb": {
+      "half_width": 2.4,
+      "half_height": 1.0,
+      "offset_y": -2.0
+    },
     "drops": [
-      {"item": "BOSTON_CREAM_DOUGHNUT", "min": 1, "max": 1, "chance": 0.2},
-      {"item": "FEATHERS", "min": 1, "max": 2, "chance": 1.0}
+      {
+        "item": "BOSTON_CREAM_DOUGHNUT",
+        "min": 1,
+        "max": 1,
+        "chance": 0.2
+      },
+      {
+        "item": "FEATHERS",
+        "min": 1,
+        "max": 2,
+        "chance": 1.0
+      }
     ],
     "ai_type": "neutral",
-    "ai_params": {"attack_radius": 10.0},
+    "ai_params": {
+      "attack_radius": 10.0
+    },
     "texture_prefix": "goose"
   },
   "SLIME": {
@@ -85,12 +149,24 @@
     "attack_radius": 1.0,
     "scale": 0.75,
     "anim_interval": 150.0,
-    "aabb": {"half_width": 8.0, "half_height": 3.0, "offset_y": -2.0},
+    "aabb": {
+      "half_width": 8.0,
+      "half_height": 3.0,
+      "offset_y": -2.0
+    },
     "drops": [
-      {"item": "SLIME_BALL", "min": 1, "max": 2, "chance": 1.0}
+      {
+        "item": "SLIME_BALL",
+        "min": 1,
+        "max": 2,
+        "chance": 1.0
+      }
     ],
     "ai_type": "chase_attack",
-    "ai_params": {"detection_radius": 50.0, "attack_radius": 10.0},
+    "ai_params": {
+      "detection_radius": 50.0,
+      "attack_radius": 10.0
+    },
     "texture_prefix": "lightblue_slime"
   },
   "SKELETON": {
@@ -103,12 +179,24 @@
     "attack_radius": 2.0,
     "scale": 3.0,
     "anim_interval": 300.0,
-    "aabb": {"half_width": 1.25, "half_height": 1.25, "offset_y": -2.0},
+    "aabb": {
+      "half_width": 1.25,
+      "half_height": 1.25,
+      "offset_y": -2.0
+    },
     "drops": [
-      {"item": "BONES", "min": 1, "max": 2, "chance": 1.0}
+      {
+        "item": "BONES",
+        "min": 1,
+        "max": 2,
+        "chance": 1.0
+      }
     ],
     "ai_type": "chase_attack",
-    "ai_params": {"detection_radius": 50.0, "attack_radius": 10.0},
+    "ai_params": {
+      "detection_radius": 50.0,
+      "attack_radius": 10.0
+    },
     "texture_prefix": "skeleton"
   },
   "MIMIC": {
@@ -121,12 +209,24 @@
     "attack_radius": 10.0,
     "scale": 2.0,
     "anim_interval": 360.0,
-    "aabb": {"half_width": 7.2, "half_height": 2.5, "offset_y": -2.5},
+    "aabb": {
+      "half_width": 7.2,
+      "half_height": 2.5,
+      "offset_y": -2.5
+    },
     "drops": [
-      {"item": "BLUE_MOON_WEED_FLOWER", "min": 1, "max": 1, "chance": 1.0}
+      {
+        "item": "BLUE_MOON_WEED_FLOWER",
+        "min": 1,
+        "max": 1,
+        "chance": 1.0
+      }
     ],
     "ai_type": "mimic",
-    "ai_params": {"trigger_radius": 50.0, "attack_radius": 10.0},
+    "ai_params": {
+      "trigger_radius": 50.0,
+      "attack_radius": 10.0
+    },
     "texture_prefix": "mimic"
   }
 }
