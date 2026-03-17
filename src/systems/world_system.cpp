@@ -1,6 +1,8 @@
 #include "systems/world_system.hpp"
 
 #include "core/common.hpp"
+#include "core/ecs/registry.hpp"
+#include "core/player.hpp"
 
 Logger WorldSystem::logger("WorldSystem", LoggerCategory::System);
 std::vector<BaseSystem*> WorldSystem::systems = {};
@@ -61,5 +63,29 @@ float WorldSystem::get_time_scale() {
 }
 
 void WorldSystem::start_new_game() {
-    Game::get_instance()->state = Game::State::PLAYING;
+    const std::vector<Entity> to_remove = registry.saveables.entities;
+    for (const Entity& e : to_remove) {
+        registry.remove_all_components_of(e);
+    }
+
+    // Reset game state
+    Game* game = Game::get_instance();
+    game->world = WorldTime();
+    game->physical_time = 0.f;
+    game->time_scale = 1.f;
+    game->tutorial_complete = false;
+    game->axe_crafted = false;
+    game->axe_attack_hints_spawned = false;
+    game->hotbar_scroll_hint_dismissed = false;
+
+    // Reset player
+    g_player.has_seen.clear();
+    g_player.available_recipe.clear();
+    g_player.equipable_slots.clear();
+    g_player.active_hotbar_slot = 0;
+    g_player.last_direction = {0.f, 1.f};
+    g_player.attack_cooldown_ms = 0.f;
+    g_player.initialize();
+
+    game->state = Game::State::PLAYING;
 }

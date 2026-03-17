@@ -6,7 +6,7 @@
 PauseScreen::PauseScreen() {
     logger = Logger("PauseScreen", LoggerCategory::Core);
     buttons = {{"Resume", PANEL_NX, 0.52f, 0.20f, 0.07f},
-               {"Load from last day", PANEL_NX, 0.43f, 0.20f, 0.07f},
+               {"Save", PANEL_NX, 0.43f, 0.20f, 0.07f},
                {"Title", PANEL_NX, 0.34f, 0.20f, 0.07f}};
     offset_x = -99999.f;
     target_offset_x = -99999.f;
@@ -87,9 +87,12 @@ void PauseScreen::on_button_click(const std::string& label) {
     if (label == "Resume") {
         game->state = Game::State::PLAYING;
         hide();
-    } else if (label == "Load from last day") {
-        // TODO
+    } else if (label == "Save") {
+        game->save(save_path("debug.json"));
+        game->state = Game::State::PLAYING;
+        hide();
     } else if (label == "Title") {
         game->state = Game::State::START_SCREEN;
+        hide();
     }
 }

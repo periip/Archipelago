@@ -61,10 +61,10 @@ int main() {
     CreatureSystem::get_instance()->initialize(0);
     HUDSystem::get_instance()->initialize(-1);
     AnimationSystem::get_instance()->initialize(-10);
+    StartScreenSystem::get_instance()->initialize(50);
     /* ================ */
     /* Cleanup system must run last */
     CleanupSystem::get_instance()->initialize(-9999);
-    StartScreenSystem::get_instance()->initialize(50);
 
     auto sound_engine = SoundEngine::get_instance();
     sound_engine->initialize();

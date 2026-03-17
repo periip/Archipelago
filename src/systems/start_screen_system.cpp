@@ -68,9 +68,18 @@ void StartScreenSystem::step(float dt) {
 
 void StartScreenSystem::on_button_click(const std::string& label) {
     if (label == "NEW GAME") {
+        const std::string path = save_path("debug.json");
+        if (std::filesystem::exists(path)) {
+            std::filesystem::remove(path);
+        }
         WorldSystem::start_new_game();
     } else if (label == "LOAD GAME") {
-        // todo
+        const std::string path = save_path("debug.json");
+        // Check a save exists before loading
+        if (std::filesystem::exists(path)) {
+            Game::get_instance()->load(path);
+            Game::get_instance()->state = Game::State::PLAYING;
+        }
     } else if (label == "SETTINGS") {
         // todo
     }
