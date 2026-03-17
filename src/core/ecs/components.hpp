@@ -17,38 +17,14 @@ using glm::vec4;
 enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING, COUNT };
 enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK, HURT, COUNT };
 
-enum class CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, COUNT };
+using CreatureType = std::string;
 enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE, COUNT };
 
-enum class ItemType {
-    TWIG,
-    PEBBLE,
-    LOG,
-    APPLE,
-    SEASHELL,
-    WOODEN_AXE,
-    SHELL_SWORD,
-    BONE_SWORD,
-    SLEEPING_BAG,
-    RABBIT_FOOT,
-    RABBIT_MEAT,
-    WINGS,
-    BEEF,
-    LEATHER,
-    FEATHERS,
-    POULTRY,
-    BOSTON_CREAM_DOUGHNUT,
-    PELT,
-    SLIME_BALL,
-    BONES,
-    BLUE_MOON_WEED_FLOWER,
-    MAP,
-    COUNT
-};
+using ItemType = std::string;
 
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
-    CreatureType type = CreatureType::BUNNY;
+    CreatureType type = "BUNNY";
     vec2 target_position = {0, 0};
 
     float speed = 0.f;
@@ -132,7 +108,7 @@ struct Inventory {
 };
 
 struct Item {
-    ItemType type = ItemType::TWIG;
+    ItemType type = "TWIG";
     int count = 1;
 };
 
@@ -183,23 +159,32 @@ struct AABB {
     vec2 bottom_left = {-HITBOX_WIDTH, -HITBOX_HEIGHT};
     vec2 bottom_right = {HITBOX_WIDTH, -HITBOX_HEIGHT};
     bool block_movement = true;
+    vec2 offset = {0.f, 0.f};
 
     AABB(float top_y = HITBOX_HEIGHT, float bot_y = HITBOX_HEIGHT, float top_x = HITBOX_WIDTH,
-         float bot_x = HITBOX_WIDTH) :
-        top_left({-top_x, top_y}),
-        top_right({top_x, top_y}),
-        bottom_left({-bot_x, -bot_y}),
-        bottom_right({bot_x, -bot_y}) {}
+         float bot_x = HITBOX_WIDTH, vec2 off = {0.f, 0.f}) :
+        top_left({-top_x + off.x, top_y + off.y}),
+        top_right({top_x + off.x, top_y + off.y}),
+        bottom_left({-bot_x + off.x, -bot_y + off.y}),
+        bottom_right({bot_x + off.x, -bot_y + off.y}),
+        offset(off) {}
 
-    explicit AABB(vec2 texture_size, bool blocks_movement = true) : block_movement(blocks_movement) {
+    explicit AABB(vec2 texture_size, bool blocks_movement = true, vec2 off = {0.f, 0.f}) :
+        block_movement(blocks_movement),
+        offset(off) {
         const vec2 half_size = glm::abs(texture_size) * 0.5f;
-        top_left = {-half_size.x, half_size.y};
-        top_right = {half_size.x, half_size.y};
-        bottom_left = {-half_size.x, -half_size.y};
-        bottom_right = {half_size.x, -half_size.y};
+        top_left = {-half_size.x + off.x, half_size.y + off.y};
+        top_right = {half_size.x + off.x, half_size.y + off.y};
+        bottom_left = {-half_size.x + off.x, -half_size.y + off.y};
+        bottom_right = {half_size.x + off.x, -half_size.y + off.y};
     }
 
-    AABB(vec2 tl, vec2 tr, vec2 bl, vec2 br) : top_left(tl), top_right(tr), bottom_left(bl), bottom_right(br) {}
+    AABB(vec2 tl, vec2 tr, vec2 bl, vec2 br, vec2 off = {0.f, 0.f}) :
+        top_left(tl),
+        top_right(tr),
+        bottom_left(bl),
+        bottom_right(br),
+        offset(off) {}
 };
 
 struct Triangle {
@@ -209,9 +194,17 @@ struct Triangle {
 };
 
 struct TriangleMesh {
+    std::string mesh_name;
+    std::string texture_path;
+    vec2 offset;
     std::vector<Triangle> trigs;
 
-    TriangleMesh(std::vector<Triangle> t = {}) : trigs(t) {}
+    TriangleMesh(std::vector<Triangle> t = {}, std::string m_name = "", std::string t_path = "",
+                 vec2 off = {0.f, 0.f}) :
+        mesh_name(m_name),
+        texture_path(t_path),
+        offset(off),
+        trigs(t) {}
 };
 
 // struct holds all related collisionbound(s) of the entity

@@ -27,6 +27,6 @@ class MusicMemoryPuzzleSystem final : public BasePuzzleSystem<MusicMemoryPuzzleS
 public:
     void initialize(int a_priority) override;
     void handle_controller(float dt, const Entity& entity, MusicMemoryController& controller) override;
-    Entity create_puzzle(const vec2& position);
+    Entity create_puzzle();
     std::string get_system_name() override;
 };
