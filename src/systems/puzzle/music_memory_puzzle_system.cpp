@@ -47,7 +47,7 @@ void MusicMemoryPuzzleSystem::handle_controller(float dt, const Entity& entity, 
     }
 }
 
-Entity MusicMemoryPuzzleSystem::create_puzzle(const vec2& position) {
+Entity MusicMemoryPuzzleSystem::create_puzzle() {
     // Construct the controller
     auto controller_entity = Entity();
     auto& controller = controllers->emplace(controller_entity, MEMORY_LENGTH);

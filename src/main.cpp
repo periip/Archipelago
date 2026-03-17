@@ -11,6 +11,7 @@
 #include "core/logger.hpp"
 #include "core/map.hpp"
 #include "core/sound_engine.hpp"
+#include "core/spawn_point_generator.hpp"
 #include "core/utilities.hpp"
 #include "systems/hud_system.hpp"
 #include "systems/systems.hpp"
@@ -45,6 +46,7 @@ int main() {
     /* Must run after PhysicsSystem */
     DamageSystem::get_instance()->initialize(-1);
     /* ================= */
+    SpawnPointGenerator::get_instance()->initialize();
     Map::get_instance()->initialize();
 
     TweenSystem::get_instance()->initialize();
