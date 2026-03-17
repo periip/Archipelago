@@ -8,6 +8,7 @@
 #include "creatures_system.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
+#include "systems/time_system.hpp"
 
 namespace {
 std::unordered_map<CreatureType, int> spawn_counts;
@@ -26,8 +27,17 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
     }
     spawn_countdown = SPAWN_COOLDOWN;
 
+    logger.debug("Spawning creatures...");
     for (const auto& [type, quota] : SPAWN_QUOTA) {
-        if (spawn_counts[type] < quota) {
+        bool is_time_of_day = false;
+        for (const auto& time_of_day : creature_definitions[type].spawn_time) {
+            if (TimeSystem::get_instance()->is_time_of_day(time_of_day)) {
+                is_time_of_day = true;
+                break;
+            }
+        }
+
+        if (spawn_counts[type] < quota && is_time_of_day) {
             if (!spawn_creature_of_type(type)) {
                 continue;
             }
