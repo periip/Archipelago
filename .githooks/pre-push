@@ -130,22 +130,45 @@ extra_arg=$(get_extra_args "$compdb_dir")
 # Keep this from failing pre-push when compile_commands.json comes from a GCC build.
 ignored_gch_args="--extra-arg=-Wno-ignored-gch --extra-arg=-Wno-error=ignored-gch"
 
-base=$(resolve_base || true)
-if [ -z "$base" ]; then
-  echo "pre-push: could not resolve a base branch (no upstream/origin main/master)." >&2
-  exit 1
-fi
-
 tmpfile=$(mktemp)
 trap 'rm -f "$tmpfile"' EXIT INT TERM
 
-git diff --name-only --diff-filter=ACMRTUXB "$base...HEAD" \
-  | grep -E '\.(c|cc|cpp|cxx|m|mm)$' \
-  | grep -v '^ext/' > "$tmpfile" || true
+# Read from stdin to get the range of commits being pushed.
+# This ensures we only run on what's actually being pushed.
+has_range=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_sha" = "0000000000000000000000000000000000000000" ]; then
+    # New branch, resolve base from upstream or main
+    current_base=$(resolve_base || true)
+  else
+    # Existing branch, use remote sha as base
+    current_base="$remote_sha"
+  fi
+
+  if [ -n "$current_base" ]; then
+    has_range=1
+    git diff --name-only --diff-filter=ACMRTUXB "$current_base...$local_sha" \
+      | grep '^src/' \
+      | grep -E '\.(c|cc|cpp|cxx|m|mm)$' >> "$tmpfile" || true
+  fi
+done
+
+# Fallback if no stdin input (e.g. manual run)
+if [ "$has_range" -eq 0 ]; then
+  base=$(resolve_base || true)
+  if [ -n "$base" ]; then
+    git diff --name-only --diff-filter=ACMRTUXB "$base...HEAD" \
+      | grep '^src/' \
+      | grep -E '\.(c|cc|cpp|cxx|m|mm)$' >> "$tmpfile" || true
+  fi
+fi
 
 if [ ! -s "$tmpfile" ]; then
   exit 0
 fi
+
+# Sort and unique the file list in case of overlapping pushes or multiple refs
+sort -u "$tmpfile" -o "$tmpfile"
 
 status=0
 while IFS= read -r file; do

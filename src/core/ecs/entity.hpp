@@ -17,9 +17,9 @@ public:
         m_id = id;
     }
 
-    ~Entity() {}
+    ~Entity() = default;
 
-    operator unsigned int() {
+    operator unsigned int() const {
         return m_id;
     }  // enables automatic casting to int
 
@@ -27,16 +27,28 @@ public:
         return m_id;
     }
 
+    static unsigned int get_id_count() {
+        return id_count;
+    }
+
+    static void set_id_count(const unsigned int count) {
+        id_count = count;
+    }
+
     operator bool() const {
         return m_id > 0;
     }
 
     friend bool operator!(const Entity& e) {
-        return e.id() <= 0;
+        return e.id() == 0;
     }
 
     friend bool operator==(const Entity& a, const Entity& b) {
         return a.id() == b.id();
+    }
+
+    friend bool operator<(const Entity& a, const Entity& b) {
+        return a.id() < b.id();
     }
 };
 

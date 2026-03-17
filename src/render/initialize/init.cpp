@@ -1,13 +1,12 @@
-#include <numeric>
+#include <freetype/freetype.h>
 
-#include "core/common.hpp"
 #include "core/glad.hpp"
 #include "render/layers.hpp"
 #include "systems/render_system.hpp"
 
 // Debugging
 void RenderSystem::gl_has_errors() {
-#ifdef ARCHI_DEBUG
+#if ARCHI_DEBUG
     GLenum error = glGetError();
 
     if (error == GL_NO_ERROR) {
@@ -44,6 +43,14 @@ void RenderSystem::gl_has_errors() {
 #endif
 }
 
+const char* RenderSystem::get_ft_error(FT_Error error) {
+    const char* err_str = FT_Error_String(error);
+    if (err_str) {
+        return err_str;
+    }
+    return "error code: " + error;
+}
+
 // Template code from A1
 void RenderSystem::gl_initialize() {
     logger.info("Initializing OpenGL window...");
@@ -71,7 +78,7 @@ void RenderSystem::gl_initialize() {
     aspect_ratio = static_cast<float>(width) / static_cast<float>(height);
     flat_projection_matrix = ortho(0.f, static_cast<float>(width), 0.f, static_cast<float>(height), -10000.f, 10000.f);
 
-    max_layers = static_cast<int>(LayerType::LAYER_TYPE_COUNT);
+    max_layers = static_cast<int>(LayerType::COUNT);
     const auto& depth_test_layer_names = config.get<std::vector<std::string>>("depthTestLayers");
     const auto& flat_view_layer_names = config.get<std::vector<std::string>>("flatViewLayers");
     const auto& daynight_layer_names = config.get<std::vector<std::string>>("daynightLayers");

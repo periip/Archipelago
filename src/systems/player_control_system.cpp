@@ -10,12 +10,14 @@
 #include "notification_system.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/ui/base_window.hpp"
+#include "render_system.hpp"
 #include "tween/keyframes.hpp"
 
 void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::on_key);
     mouse_button_listener_id = on_mouse_button.listen(this, &PlayerControlSystem::on_click);
     scroll_listener_id = ::on_scroll.listen(this, &PlayerControlSystem::on_scroll);
+    mouse_move_listener_id = ::on_mouse_move.listen(this, &PlayerControlSystem::on_mouse_move);
 
     g_player.initialize();
 
@@ -47,7 +49,7 @@ std::string PlayerControlSystem::get_system_name() {
 void PlayerControlSystem::step(const float dt) {
     handle_movement();
     handle_interact();
-    attack_cooldown_ms -= dt;
+    g_player.attack_cooldown_ms -= dt;
 }
 
 void PlayerControlSystem::handle_movement() {
@@ -61,7 +63,7 @@ void PlayerControlSystem::handle_movement() {
 
     // Player is moving
     if (right || left || forward || backward) {
-        last_direction = new_direction;
+        g_player.last_direction = new_direction;
     }
 
     // Calculate max and step velocity based on the unit vector
@@ -85,12 +87,7 @@ void PlayerControlSystem::handle_movement() {
 
     // Create the hell switch case for temporary texture swapping
     const int walk_state = (forward << 3) | (backward << 2) | (left << 1) | right;
-    const int FORWARD = 8, BACKWARD = 4, LEFT = 2, RIGHT = 1;
     auto& sprite = registry.sprites.get(g_player.entity());
-    const std::unordered_map<int, int> walk_state_to_channel{
-        {FORWARD, 0},  {FORWARD | RIGHT, 1}, {RIGHT, 2}, {BACKWARD | RIGHT, 3},
-        {BACKWARD, 4}, {BACKWARD | LEFT, 5}, {LEFT, 6},  {FORWARD | LEFT, 7}};
-
     if (walk_state_to_channel.count(walk_state)) {
         SpriteHandler::set_channel_of_sprite(sprite, walk_state_to_channel.at(walk_state));
     }
@@ -108,27 +105,44 @@ void PlayerControlSystem::handle_movement() {
 void PlayerControlSystem::handle_attack() {
     // Only attack if the active slot holds a tool
     const auto& slots = g_player.equipable_slots;
-    if (active_slot >= static_cast<int>(slots.size())) {
+    if (g_player.active_hotbar_slot >= static_cast<int>(slots.size())) {
         return;
     }
 
-    const ItemType item = slots[active_slot];
-    const auto& tool = item_definitions[static_cast<size_t>(item)].tool_definition.get();
+    const ItemType item = slots[g_player.active_hotbar_slot];
+    const auto& tool = item_definitions[item].tool_definition.get();
 
-    if (attack_cooldown_ms <= 0.f) {
-        const float attack_angle_deg = degrees(atan(last_direction.y, last_direction.x));
+    if (g_player.attack_cooldown_ms <= 0.f) {
+        // Sync player facing direction based on the mouse position relative to the center of the screen
+        // Calculate the unit vector between center of the screen and mouse position
+        const int window_width = RenderSystem::get_instance()->get_window_width();
+        const int window_height = RenderSystem::get_instance()->get_window_height();
+        const vec2 screen_center = vec2(window_width, window_height) / 2.f;
+        const vec2 mouse_pos = vec2(mouse_x_pos, mouse_y_pos);
+        const vec2 unit_direction = normalize(vec2(mouse_pos.x - screen_center.x, screen_center.y - mouse_pos.y));
+
+        // Round the unit vector to the nearest 8 directions
+        const float angle = glm::degrees(std::atan2(unit_direction.y, unit_direction.x));
+        const float rounded_angle = std::round(angle / 45.f) * 45.f;
+        const float final_rad = glm::radians(rounded_angle);
+        g_player.last_direction = vec2(std::cos(final_rad), std::sin(final_rad));
+
+        sync_player_facing_direction();
+
+        // Creative attack deadlys
+        const float attack_angle_deg = degrees(atan(g_player.last_direction.y, g_player.last_direction.x));
         const vec2 attack_pos = g_player.transform().position;
 
         create_attack_trigger(tool->damage, tool->range, tool->allowed_items, tool->allowed_creatures, false,
                               attack_pos, attack_angle_deg);
-        attack_cooldown_ms = tool->cooldown_ms;
+        g_player.attack_cooldown_ms = tool->cooldown_ms;
 
         // Add attack animation
         auto slash_entity = Entity();
         registry.sprites.insert(slash_entity, SpriteHandler::create_sprite("slash", LayerType::EFFECTS));
         registry.transforms.emplace(slash_entity, slash_entity, g_player.entity(),
-                                    last_direction * (tool->range + TILE_SIZE / 4.f), degrees(attack_angle_deg) - 90.f,
-                                    vec2(1.f), g_player.transform());
+                                    g_player.last_direction * (tool->range + TILE_SIZE / 4.f),
+                                    degrees(attack_angle_deg) - 90.f, vec2(1.f), g_player.transform());
         registry.animates.emplace(slash_entity, 25.f, false);
         registry.lifespans.insert(slash_entity, {200.f});
 
@@ -182,19 +196,19 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
     switch (key) {
         case GLFW_KEY_1:
             if (pressed) {
-                active_slot = 0;
+                g_player.active_hotbar_slot = 0;
             }
             logger.debug("Active slot changed to 0");
             break;
         case GLFW_KEY_2:
             if (pressed) {
-                active_slot = 1;
+                g_player.active_hotbar_slot = 1;
             }
             logger.debug("Active slot changed to 1");
             break;
         case GLFW_KEY_3:
             if (pressed) {
-                active_slot = 2;
+                g_player.active_hotbar_slot = 2;
             }
             logger.debug("Active slot changed to 2");
             break;
@@ -231,6 +245,11 @@ void PlayerControlSystem::on_click(const int button, const int action, int) {
         return;
     }
 
+    // Disable left click attack when any window is open
+    if (BaseWindow::any_window_open()) {
+        return;
+    }
+
     if (button == GLFW_MOUSE_BUTTON_LEFT) {
         handle_attack();
     }
@@ -242,15 +261,32 @@ void PlayerControlSystem::on_scroll(const double /*xoffset*/, const double yoffs
         // yoffset > 0 means scroll up -> go to previous slot
         // yoffset < 0 means scroll down -> go to next slot
         if (yoffset > 0.0) {
-            active_slot = (active_slot - 1 + GlobalPlayer::NUM_HOTBAR_SLOTS) % GlobalPlayer::NUM_HOTBAR_SLOTS;
+            g_player.active_hotbar_slot =
+                (g_player.active_hotbar_slot - 1 + GlobalPlayer::NUM_HOTBAR_SLOTS) % GlobalPlayer::NUM_HOTBAR_SLOTS;
         } else if (yoffset < 0.0) {
-            active_slot = (active_slot + 1) % GlobalPlayer::NUM_HOTBAR_SLOTS;
+            g_player.active_hotbar_slot = (g_player.active_hotbar_slot + 1) % GlobalPlayer::NUM_HOTBAR_SLOTS;
         }
 
-        logger.debug("Active slot changed to %d", active_slot);
+        logger.debug("Active slot changed to %d", g_player.active_hotbar_slot);
     }
 }
 
+void PlayerControlSystem::on_mouse_move(const double xpos, const double ypos) {
+    mouse_x_pos = static_cast<float>(xpos);
+    mouse_y_pos = static_cast<float>(ypos);
+}
+
 int PlayerControlSystem::get_active_slot() const {
-    return active_slot;
+    return g_player.active_hotbar_slot;
+}
+
+void PlayerControlSystem::sync_player_facing_direction() {
+    const auto& last_direction = g_player.last_direction;
+    const int vertical = last_direction.y > 0.001f ? FORWARD : (last_direction.y < -0.001f ? BACKWARD : 0);
+    const int horizontal = last_direction.x > 0.001f ? RIGHT : (last_direction.x < -0.001f ? LEFT : 0);
+    const int walk_state = vertical | horizontal;
+    auto& sprite = registry.sprites.get(g_player.entity());
+    if (walk_state_to_channel.count(walk_state)) {
+        SpriteHandler::set_channel_of_sprite(sprite, walk_state_to_channel.at(walk_state));
+    }
 }

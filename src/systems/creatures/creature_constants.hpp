@@ -30,3 +30,5 @@ constexpr float ATTACK_COOLDOWN = 1000.f;  // Time in milliseconds between attac
 
 constexpr float HEALTH_TO_FLEE_THRESHOLD = 1.0f;
 constexpr float FLEE_DISTANCE = 50.f;
+
+constexpr float REPOPULATE_INTERVAL = 10000.0f;

@@ -14,52 +14,28 @@ using glm::vec2;
 using glm::vec3;
 using glm::vec4;
 
-enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING };
-enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK, HURT };
+enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING, COUNT };
+enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK, HURT, COUNT };
 
-enum CreatureType { BUNNY, COW, CHICKEN, GOOSE, WOLF, SLIME, SKELETON, MIMIC, MAX_CREATURES };
-enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE };
+using CreatureType = std::string;
+enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE, COUNT };
 
-enum ItemType {
-    TWIG,
-    PEBBLE,
-    LOG,
-    APPLE,
-    SEASHELL,
-    WOODEN_AXE,
-    SHELL_SWORD,
-    BONE_SWORD,
-    SLEEPING_BAG,
-    RABBIT_FOOT,
-    RABBIT_MEAT,
-    WINGS,
-    BEEF,
-    LEATHER,
-    FEATHERS,
-    POULTRY,
-    BOSTON_CREAM_DOUGHNUT,
-    PELT,
-    SLIME_BALL,
-    BONES,
-    BLUE_MOON_WEED_FLOWER,
-    MAP,
-    MAX_ITEMS
-};
+using ItemType = std::string;
 
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
-    CreatureType type;
+    CreatureType type = "BUNNY";
     vec2 target_position = {0, 0};
 
-    float speed;
-    float detection_radius;
+    float speed = 0.f;
+    float detection_radius = 0.f;
     float attack_range = 1.f;
     int attack_damage = 1;
     float wander_cooldown = 0.f;
 
     CreatureState state = CreatureState::IDLE;
     AnimationState ani_state = AnimationState::IDLE;
-    AnimationState last_ani_state = AnimationState::IDLE;
+    AnimationState last_ani_state = AnimationState::COUNT;
     bool is_aggro = false;
     bool is_triggered = false;
 
@@ -72,20 +48,20 @@ struct Creature {
 
 // used for Entities that cause damage
 struct Deadly {
-    int damage;
+    int damage = 0;
     std::vector<ItemType> allowed_items;
     std::vector<CreatureType> allowed_creatures;
-    bool damage_player;
+    bool damage_player = false;
 };
 
 struct Lifespan {
-    float ms;
+    float ms = 0.f;
 };
 
 // used for Entities that can die
 struct Health {
-    int hp;
-    int max_hp;
+    int hp = 0;
+    int max_hp = 0;
 
     Health() : hp(0), max_hp(0) {}
 
@@ -105,7 +81,7 @@ struct Hint {};
 
 // Entities with this component will be tracked by the proximity system
 struct Proximity {
-    float threshold_distance;
+    float threshold_distance = 0.f;
 };
 
 // Assigned by the proximity system when the enemy is within its threshold (defined by Proximity)
@@ -118,27 +94,29 @@ struct Collision {
     // Note, the first object is stored in the ECS container.entities
     Entity other;  // the second object involved in the collision
 
+    Collision() : other(0) {}
+
     Collision(Entity a_other) : other(a_other) {}
 };
 
 // inventory holds items and amounts
 // TODO: This approach doesn't support more than one stack of any given item
 struct Inventory {
-    size_t max_stacks;
-    size_t used_stacks;
+    size_t max_stacks = 0;
+    size_t used_stacks = 0;
     std::unordered_map<ItemType, int> items;
 };
 
 struct Item {
-    ItemType type;
+    ItemType type = "TWIG";
     int count = 1;
 };
 
 struct Transform {
-    vec2 position;
-    float rotation;
-    vec2 scale;
-    Entity parent;
+    vec2 position = {0, 0};
+    float rotation = 0.f;
+    vec2 scale = {0, 0};
+    Entity parent = Entity(0);
     std::vector<Entity> children;
 
     Transform(vec2 a_position = vec2(0.f), float a_rotation = 0.f, vec2 a_scale = vec2(1.f)) :
@@ -173,7 +151,7 @@ struct Motion {
     Motion(vec2 a_velocity = vec2(0.f)) : velocity(a_velocity) {}
 };
 
-enum CollisionType { MOVEMENT, ATTACK };
+enum CollisionType { MOVEMENT, ATTACK, COUNT };
 
 struct AABB {
     vec2 top_left = {-HITBOX_WIDTH, HITBOX_HEIGHT};
@@ -181,23 +159,32 @@ struct AABB {
     vec2 bottom_left = {-HITBOX_WIDTH, -HITBOX_HEIGHT};
     vec2 bottom_right = {HITBOX_WIDTH, -HITBOX_HEIGHT};
     bool block_movement = true;
+    vec2 offset = {0.f, 0.f};
 
     AABB(float top_y = HITBOX_HEIGHT, float bot_y = HITBOX_HEIGHT, float top_x = HITBOX_WIDTH,
-         float bot_x = HITBOX_WIDTH) :
-        top_left({-top_x, top_y}),
-        top_right({top_x, top_y}),
-        bottom_left({-bot_x, -bot_y}),
-        bottom_right({bot_x, -bot_y}) {}
+         float bot_x = HITBOX_WIDTH, vec2 off = {0.f, 0.f}) :
+        top_left({-top_x + off.x, top_y + off.y}),
+        top_right({top_x + off.x, top_y + off.y}),
+        bottom_left({-bot_x + off.x, -bot_y + off.y}),
+        bottom_right({bot_x + off.x, -bot_y + off.y}),
+        offset(off) {}
 
-    explicit AABB(vec2 texture_size, bool blocks_movement = true) : block_movement(blocks_movement) {
+    explicit AABB(vec2 texture_size, bool blocks_movement = true, vec2 off = {0.f, 0.f}) :
+        block_movement(blocks_movement),
+        offset(off) {
         const vec2 half_size = glm::abs(texture_size) * 0.5f;
-        top_left = {-half_size.x, half_size.y};
-        top_right = {half_size.x, half_size.y};
-        bottom_left = {-half_size.x, -half_size.y};
-        bottom_right = {half_size.x, -half_size.y};
+        top_left = {-half_size.x + off.x, half_size.y + off.y};
+        top_right = {half_size.x + off.x, half_size.y + off.y};
+        bottom_left = {-half_size.x + off.x, -half_size.y + off.y};
+        bottom_right = {half_size.x + off.x, -half_size.y + off.y};
     }
 
-    AABB(vec2 tl, vec2 tr, vec2 bl, vec2 br) : top_left(tl), top_right(tr), bottom_left(bl), bottom_right(br) {}
+    AABB(vec2 tl, vec2 tr, vec2 bl, vec2 br, vec2 off = {0.f, 0.f}) :
+        top_left(tl),
+        top_right(tr),
+        bottom_left(bl),
+        bottom_right(br),
+        offset(off) {}
 };
 
 struct Triangle {
@@ -207,9 +194,17 @@ struct Triangle {
 };
 
 struct TriangleMesh {
+    std::string mesh_name;
+    std::string texture_path;
+    vec2 offset;
     std::vector<Triangle> trigs;
 
-    TriangleMesh(std::vector<Triangle> t = {}) : trigs(t) {}
+    TriangleMesh(std::vector<Triangle> t = {}, std::string m_name = "", std::string t_path = "",
+                 vec2 off = {0.f, 0.f}) :
+        mesh_name(m_name),
+        texture_path(t_path),
+        offset(off),
+        trigs(t) {}
 };
 
 // struct holds all related collisionbound(s) of the entity
@@ -251,6 +246,17 @@ struct Keyframe {
     operator std::string() const {
         return format("[Keyframe[time=%.2f, transform: %s, color=(%.2f, %.2f, %.2f, %.2f)]]", time,
                       std::string(transform), color.r, color.g, color.b, color.a);
+    }
+};
+
+struct Text {
+    LayerType layer;
+    vec4 color;
+    std::string font_name;
+    std::string data;
+
+    operator std::string() const {
+        return data;
     }
 };
 
@@ -300,6 +306,8 @@ struct Notification {
     std::string texture_name;
     float display_duration;  // duration of notification staying opaque
     float fade_duration;     // duration of notification fading
+
+    Notification() = default;
 
     // TODO(Jeanette): after Blake has linked the sprites with the tool items, need to change the following assume
     Notification(const std::string& a_text) :
@@ -387,5 +395,7 @@ struct MusicMemoryBlock {
 
     MusicMemoryBlock(int a_id = 0) : id(a_id) {}
 };
+
+struct Saveable {};
 
 using ModelMatrix = glm::mat3;

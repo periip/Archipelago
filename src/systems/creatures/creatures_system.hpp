@@ -1,5 +1,7 @@
 #pragma once
 
+#include <queue>
+
 #include "core/common.hpp"
 #include "systems/creatures/creature_constants.hpp"
 #include "systems/creatures/creatures_system.hpp"
@@ -14,10 +16,13 @@ public:
     void step(float dt) override;
 
     std::string get_system_name() override;
-    bool spawn_creature_of_type(CreatureType type);
+
+    bool spawn_creature_of_type(const CreatureType& type);
 
 private:
-    float spawn_countdown = SPAWN_COOLDOWN;
+    float spawn_countdown = REPOPULATE_INTERVAL;
+    float single_spawn_timer = 0.f;
+    std::queue<CreatureType> spawn_queue;
 
     CreatureSystem() = default;
 
@@ -31,5 +36,5 @@ private:
      * @brief Pre-spawn creatures that are tied to a specific area
      */
     void pre_spawn_creatures();
-    void spawn_creature(vec2 pos, CreatureType type);
+    void spawn_creature(vec2 pos, const CreatureType& type);
 };

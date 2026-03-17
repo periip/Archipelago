@@ -16,6 +16,12 @@ struct DropEntry {
     float chance = 1.0f;
 };
 
+struct SpriteSheetInfo {
+    std::string path;
+    int row = 0;
+    int frame_count = 4;
+};
+
 struct CreatureDefinition {
     std::string name;
     CreatureBehavior behavior;
@@ -29,13 +35,13 @@ struct CreatureDefinition {
     AABB aabb;            // Local-space collider box before transform scale is applied
     std::vector<DropEntry> drops;
     std::unique_ptr<CreatureAI> ai_update;
-    std::unordered_map<AnimationState, std::string> textures;
+    std::unordered_map<AnimationState, SpriteSheetInfo> textures;
 
     CreatureDefinition() = default;
     CreatureDefinition(const CreatureDefinition& other);
     CreatureDefinition& operator=(const CreatureDefinition& other);
 };
 
-extern std::array<CreatureDefinition, MAX_CREATURES> creature_definitions;
+extern std::unordered_map<std::string, CreatureDefinition> creature_definitions;
 
 void load_creature_definitions(const std::string& path);

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/game.hpp"
 #include "core/randomizer.hpp"
 #include "core/world_time.hpp"
 #include "systems/game_system.hpp"
@@ -8,8 +9,6 @@ class TimeSystem : public GameSystem<TimeSystem> {
     friend class GameSystem<TimeSystem>;
 
 public:
-    WorldTime world;
-
     void initialize(int a_priority) override;
     void step(float step) override;
     std::string get_system_name() override;

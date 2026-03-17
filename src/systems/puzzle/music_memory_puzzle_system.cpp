@@ -57,6 +57,7 @@ Entity MusicMemoryPuzzleSystem::create_puzzle() {
     auto& transform = registry.transforms.emplace(controller_entity, position, 0.f, vec2(1.f));
     // Add proximity to allow triggering only within a certain distance
     registry.proximities.insert(controller_entity, {PUZZLE_RADIUS * 2.f});
+    registry.saveables.emplace(controller_entity);
     auto block_positions = BLOCK_POSITIONS;
     Randomizer::get_instance()->shuffle(block_positions);
 
@@ -71,6 +72,7 @@ Entity MusicMemoryPuzzleSystem::create_puzzle() {
         auto& collider = registry.colliders.emplace(block_entity);
         collider.box = AABB(0.f, 12.f);
         registry.proximities.insert(block_entity, {TILE_SIZE});
+        registry.saveables.emplace(block_entity);
         controller.children.push_back(block_entity);
     }
 

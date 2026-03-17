@@ -1,7 +1,7 @@
 #include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/registry.hpp"
-#include "core/player.hpp"
 #include "creatures_system.hpp"
+#include "render/sprite_handler.hpp"
 
 void CreatureSystem::animation_system() {
     registry.creatures.for_each([&](const Entity& e, Creature& creature) {
@@ -33,7 +33,8 @@ void CreatureSystem::animation_system() {
         // apply texture
         if (it != def.textures.end()) {
             Sprite& sprite = registry.sprites.get(e);
-            SpriteHandler::set_texture_of_sprite(sprite, it->second);
+            const SpriteSheetInfo& info = it->second;
+            SpriteHandler::set_texture_of_sprite(sprite, info.path, info.row, 0);
 
             creature.last_ani_state = creature.ani_state;
         }

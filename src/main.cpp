@@ -8,7 +8,6 @@
 #include "core/ecs/ecs.hpp"
 #include "core/ecs/item_definitions.hpp"
 #include "core/ecs/registry.hpp"
-#include "core/format.hpp"
 #include "core/logger.hpp"
 #include "core/map.hpp"
 #include "core/sound_engine.hpp"
@@ -30,6 +29,8 @@ int main() {
     logger.trace("Trace shouldn't be printed with default logging level");
 
     logger.info("Hello %d", registry.items.size());
+
+    Game* game = Game::get_instance();
 
     Config config(config_path("core.json"));
     logger.info(config.to_json().dump(4));
@@ -69,6 +70,8 @@ int main() {
     sound_engine->play_music("main_theme");
 
     logger.info("All systems initialized, entering main loop");
+
+    game->state = Game::State::PLAYING;
 
     auto pt = std::chrono::high_resolution_clock::now();  // the timestamp from
                                                           // the last frame
