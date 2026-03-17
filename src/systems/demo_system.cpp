@@ -149,10 +149,12 @@ void DemoSystem::on_click(const int button, const int action, int) {
         return;
     }
 
-    if (!Game::get_instance()->axe_crafted || Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed || !g_player.is_holding_item("WOODEN_AXE")) {
+    if (!Game::get_instance()->axe_crafted || Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed || !g_player.is_holding_item("WOODEN_AXE")
+        || !Game::get_instance()->axe_chopped_log ) {
         return;
     }
 
+    // need to at least chop the log once to mark this as complete
     complete_goal(TutorialGoalId::ATTACK, {}); // No specific hint entity for ATTACK, it clears axe_attack_entities
     clear_axe_attack_hints(true);
 }
