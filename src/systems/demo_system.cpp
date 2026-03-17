@@ -12,7 +12,6 @@
 #include "puzzle/music_memory_puzzle_system.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
-#include "render/utilities.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/render_system.hpp"
 #include "tween/keyframes.hpp"
@@ -215,7 +214,7 @@ void DemoSystem::spawn() {
     const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_points("tree", tree_aabb, TREE_SCALE);
 
     for (const auto& loc : tree_tiles) {
-         create_resource_node("LOG", loc, TREE_SCALE, 2, 4, 5, "pixel_16_woods/round_tree", "arch_round_tree",
+         create_resource_node({{"LOG", 2, 4, 1.f}}, loc, TREE_SCALE, 5, "pixel_16_woods/round_tree", "arch_round_tree",
                              TweenKeyframes::rotate_and_fade());
     }
 

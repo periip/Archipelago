@@ -110,12 +110,8 @@ void DamageSystem::step(float /*dt*/) {
             };
 
             // type + fixed count drop
-            if (registry.items.has(other)) {
-                const auto& [type, count] = registry.items.get(other);
-                const std::string item_sound_id = to_snake_case(std::string(item_definitions[type].clean_name));
-                for (int i = 0; i < count; ++i) {
-                    drop_item(type, item_sound_id);
-                }
+            if (registry.loot_tables.has(other)) {
+                registry.interacteds.emplace(other);
             }
 
             // chance + count range drops
