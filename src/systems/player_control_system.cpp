@@ -245,6 +245,11 @@ void PlayerControlSystem::on_click(const int button, const int action, int) {
         return;
     }
 
+    // Disable left click attack when any window is open
+    if (BaseWindow::any_window_open()) {
+        return;
+    }
+
     if (button == GLFW_MOUSE_BUTTON_LEFT) {
         handle_attack();
     }
