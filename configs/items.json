@@ -214,7 +214,7 @@
       "damage": 1,
       "range": 1.5,
       "cooldown_ms": 250.0,
-      "allowed_items": [ "STONE", "SAND" ],
+      "allowed_items": [ "STONE", "FLINT" ],
       "allowed_creatures": []
     },
     "tooltip": "A sword harderned with flint and the thorns of a cactus, can break through tougher materials",
@@ -230,6 +230,33 @@
       {
         "item": "LOG",
         "quantity": 8
+      }
+    ],
+    "max_stack": 1
+  },
+  "FLINT_SHOVEL": {
+    "clean_name": "Flint Shovel",
+    "is_equipable": true,
+    "tool_definition": {
+      "damage": 1,
+      "range": 1.5,
+      "cooldown_ms": 250.0,
+      "allowed_items": [ "SAND" ],
+      "allowed_creatures": []
+    },
+    "tooltip": "A shovel that can break through the tough sand dunes of the desert",
+    "recipe": [
+      {
+        "item": "FLINT",
+        "quantity": 6
+      },
+      {
+        "item": "STRING",
+        "quantity": 6
+      },
+      {
+        "item": "LOG",
+        "quantity": 4
       }
     ],
     "max_stack": 1
@@ -297,7 +324,6 @@
   },
   "FLINT_ARROW": {
     "clean_name": "Flint Tipped Arrow",
-    "is_equipable": true,
     "tool_definition": {
       "damage": 1,
       "range": 1.5,
@@ -348,6 +374,25 @@
       {
         "item": "STRING",
         "quantity": 14
+      }
+    ],
+    "max_stack": 1
+  },
+  "HEALING_POTION": {
+    "clean_name": "Healing Potion",
+    "tooltip": "This suspicious concoction restores large amounts of health",
+    "recipe": [
+      {
+        "item": "BLUE_MOON_WEED_FLOWER",
+        "quantity": 2
+      },
+      {
+        "item": "SLIME",
+        "quantity": 5
+      },
+      {
+        "item": "BOTTLED_WATER",
+        "quantity": 2
       }
     ],
     "max_stack": 1
