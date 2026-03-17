@@ -86,6 +86,15 @@ NLOHMANN_JSON_SERIALIZE_ENUM(LayerType, {
     {LayerType::OBJECTS_HUD, "OBJECTS_HUD"},
     {LayerType::UI, "UI"}
 });
+
+NLOHMANN_JSON_SERIALIZE_ENUM(TimeOfDay, {
+    {TimeOfDay::DAWN, "DAWN"},
+    {TimeOfDay::MORNING, "MORNING"},
+    {TimeOfDay::AFTERNOON, "AFTERNOON"},
+    {TimeOfDay::DUSK, "DUSK"},
+    {TimeOfDay::NIGHT, "NIGHT"},
+    {TimeOfDay::MIDNIGHT, "MIDNIGHT"}
+});
 // clang-format off
 
 // Struct serialization definitions
