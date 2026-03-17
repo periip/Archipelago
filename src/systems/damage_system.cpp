@@ -95,7 +95,7 @@ void DamageSystem::step(float /*dt*/) {
             }
 
             // scatter + spawn lambda
-            auto drop_item = [&](ItemType item_type, const std::string& item_sound_id) {
+            auto drop_item = [&](const ItemType& item_type, const std::string& item_sound_id) {
                 vec2 scatter_pos = position;
                 for (int attempt = 0; attempt < 20; ++attempt) {
                     const float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
