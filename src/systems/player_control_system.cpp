@@ -166,7 +166,7 @@ void PlayerControlSystem::handle_interact() {
         auto& [type, count] = registry.items.get(nearest_entity);
 
         // notes should not be added in regular inventory
-        if (type == ItemType::NOTE) {
+        if (type == "NOTE") {
             if (registry.note_items.has(nearest_entity)) {
                 const auto& note_item = registry.note_items.get(nearest_entity);
                 g_player.add_note(note_item.note_name);

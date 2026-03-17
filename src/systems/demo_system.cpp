@@ -241,7 +241,7 @@ void DemoSystem::spawn() {
     }
     // Spawn the map, in the house
     create_ground_item("MAP", map_position, "map", 1, MAP_SCALE);
-
+    
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle();
 }
 
