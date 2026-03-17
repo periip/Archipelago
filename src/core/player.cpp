@@ -214,13 +214,13 @@ bool GlobalPlayer::add_items(const ItemType& type, int amount) {
     if (!has_seen.count(type)) {
         has_seen.emplace(type);
         // check if we need to update available recipe after finding this item
-        bool visited = true;
         for (const auto& [item, definition] : item_definitions) {
             if (definition.recipe.empty() || available_recipe.count(item)) {
                 continue;
             }
 
-            for (auto& entry : definition.recipe) {
+            bool visited = true;
+            for (const auto& entry : definition.recipe) {
                 // check if the all the item in that recipe has seen by the player
                 if (!has_seen.count(entry.first)) {
                     visited = false;

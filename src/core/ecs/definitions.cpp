@@ -80,21 +80,21 @@ Logger logger = Logger("Definitions", LoggerCategory::Core);
 void load_item_definitions(const std::string& path) {
     Config cfg(path);
     json data = cfg.to_json();
+    item_definitions.clear();
 
     for (auto& [key, val] : data.items()) {
-        ItemDefinition def;
+        ItemDefinition& def = item_definitions[key];
         from_json(val, def);
-        item_definitions[key] = def;
     }
 }
 
 void load_creature_definitions(const std::string& path) {
     Config cfg(path);
     json data = cfg.to_json();
+    creature_definitions.clear();
 
     for (auto& [key, val] : data.items()) {
-        CreatureDefinition def;
+        CreatureDefinition& def = creature_definitions[key];
         from_json(val, def);
-        creature_definitions[key] = def;
     }
 }
