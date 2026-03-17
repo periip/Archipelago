@@ -102,11 +102,11 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, MusicMemoryController& 
                     // spawn a note after the player finished the puzzle at the center of the puzzle
                     const Entity music_puzzle_note_entity =
                         create_ground_item("NOTE", vec2(2025, 1409), "note", 1, NOTE_SCALE);
-                    registry.note_items.insert(music_puzzle_note_entity, {"music puzzle note"});
+                    registry.note_items.insert(music_puzzle_note_entity, {"MUSIC PUZZLE NOTE"});
                     // TODO(Jeanette): spawn a note at the broken bridge (after the bridge is in the map)
                     const Entity bridge_note_entity =
                         create_ground_item("NOTE", vec2(2025, 1430), "note", 1, NOTE_SCALE);
-                    registry.note_items.insert(bridge_note_entity, {"bridge note"});
+                    registry.note_items.insert(bridge_note_entity, {"BRIDGE NOTE"});
 
                 } else {
                     // Play sound sequence for current stage
