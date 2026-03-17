@@ -49,6 +49,7 @@ public:
     Health& health() const;
     Inventory& inventory() const;
     AABB& bounding_box() const;
+    float fov() const;
     Text& coordinates_text() const;
 
     /**
@@ -70,14 +71,14 @@ public:
      * @param item_type The type of the item to check
      * @return true if the player can craft it, false otherwise
      */
-    bool can_craft(ItemType type) const;
+    bool can_craft(const ItemType& type) const;
 
     /**
      * Attempts to craft the item
      * @param type The type of the item to craft
      * @return true if crafted, false otherwise
      */
-    bool craft_item(ItemType type);
+    bool craft_item(const ItemType& type);
 
     /**
      * Attempts to remove amount of type items from the players inventory
@@ -86,7 +87,7 @@ public:
      * @param amount The number of items to remove
      * @return true if the items were removed, false otherwise
      */
-    bool remove_items(ItemType type, int amount) const;
+    bool remove_items(const ItemType& type, int amount) const;
 
     /**
      * Attempts to add an item to the players inventory
@@ -95,14 +96,14 @@ public:
      * @param amount The amount of items to add
      * @return true if the item was added, false otherwise
      */
-    bool add_items(ItemType type, int amount);
+    bool add_items(const ItemType& type, int amount);
 
     /**
      * Checks if a player has a given item in their inventory
      * @param type The type of the item to check
      * @return true if the item is in their inventory, false otherwise
      */
-    bool has_items(ItemType type) const;
+    bool has_items(const ItemType& type) const;
 
     /**
      * Checks if the currently active hotbar slot is holding this item.
@@ -110,7 +111,7 @@ public:
      * test.
      * @return true if active slot contains type, false otherwise.
      */
-    bool is_holding_item(ItemType type) const;
+    bool is_holding_item(const ItemType& type) const;
 
     void set_world_spawn(float x, float y);
     vec2 get_world_spawn();
@@ -123,6 +124,7 @@ public:
     // Cap Hor+ expansion (at ultra-wide) so you can't just keep increasing horizontal vision.
     static constexpr float MAX_CAMERA_ASPECT_RATIO = 32.f / 9.f;
     static constexpr size_t INVENTORY_SIZE = 10;
+    const float _FOV = 256.f;
 };
 
 extern GlobalPlayer g_player;

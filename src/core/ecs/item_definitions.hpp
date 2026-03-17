@@ -51,7 +51,9 @@ struct ItemDefinition {
     ItemDefinition& operator=(const ItemDefinition& other);
 };
 
+#include <unordered_map>
+
 // Lookup table for items and their definitions
-extern std::array<ItemDefinition, static_cast<size_t>(ItemType::COUNT)> item_definitions;
+extern std::unordered_map<std::string, ItemDefinition> item_definitions;
 
 void load_item_definitions(const std::string& path);

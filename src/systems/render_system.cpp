@@ -55,6 +55,9 @@ void RenderSystem::initialize(Config a_config) {
     GameSystem::initialize(a_priority);
     key_listener_id = on_key_pressed.listen(this, &RenderSystem::on_key);
     resize_listener_id = on_resize.listen(this, &RenderSystem::on_framebuffer_resize);
+
+    // The render system shouldn't pause
+    set_pauses(false);
 }
 
 void RenderSystem::on_key(const int key, int, const int action, int) {
@@ -349,6 +352,9 @@ GLuint RenderSystem::pre_render_map(int map_width, int map_height) {
         bind_uniform(program, "tileOffset", vec2(tile.dst_pos.x, tile.dst_pos.y));
         bind_uniform(program, "tileSize", vec2(tile.size.x, tile.size.y));
         bind_uniform(program, "srcOffset", vec2(tile.src_pos.x, tile.src_pos.y));
+        bind_uniform(program, "hFlip", tile.h_flip);
+        bind_uniform(program, "vFlip", tile.v_flip);
+        bind_uniform(program, "diagFlip", tile.diag_flip);
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
     }
 

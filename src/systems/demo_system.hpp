@@ -16,6 +16,7 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     int resize_listener_id = -1;
 
     std::vector<Entity> axe_attack_entities;
+    vec2 map_position;
 
     /**
      * @brief Spawns any entities used in this demo.
@@ -41,4 +42,5 @@ public:
      */
     void tutorial();
     std::string get_system_name() override;
+    void set_map_position(float x, float y);
 };

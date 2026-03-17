@@ -1,0 +1,266 @@
+#include "spawn_point_generator.hpp"
+
+#include <cmath>
+
+#include "common.hpp"
+#include "map.hpp"
+#include "randomizer.hpp"
+
+void SpawnPointGenerator::initialize() {
+    logger = Logger("SpawnPointGenerator", LoggerCategory::Core);
+}
+
+// TODO(Perry): this shit bad and slow, but I gotta go now bruh
+vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, const AABB& aabb, float scale) {
+    std::vector<vec2> points = generate_points(type, aabb, scale);
+    if (points.empty()) {
+        logger.error("No random valid point found");
+        return {-1.f, -1.f};
+    }
+    return points[Randomizer::get_random_int(0, static_cast<int>(points.size()) - 1)];
+}
+
+// The opengl window background is lowkey green
+std::vector<vec2> SpawnPointGenerator::generate_points(const std::string& type, const AABB& aabb, float scale) {
+    const std::vector<SpawnZone> spawn_zones = get_spawn_zones_by_type(type);
+
+    if (spawn_zones.empty()) {
+        logger.error("No spawn zones found for type: %s", type.c_str());
+        return {};
+    }
+
+    // Build all candidate cells
+    std::vector<vec2> candidate_cells;
+    for (const SpawnZone& zone : spawn_zones) {
+        auto zone_candidates =
+            zone.category == "resource" ? generate_poisson_disk(zone, aabb, scale) : generate_random(zone, aabb, scale);
+        candidate_cells.insert(candidate_cells.end(), zone_candidates.begin(), zone_candidates.end());
+    }
+
+    if (candidate_cells.empty()) {
+        logger.error("No candidate spawn points found for type: %s", type.c_str());
+        return {};
+    }
+
+    std::vector<vec2> selected_cells;
+
+    const float aabb_width = (aabb.top_right.x - aabb.top_left.x) * scale;
+    const float aabb_height = (aabb.top_left.y - aabb.bottom_left.y) * scale;
+    const float cross_type_spacing = max(max(aabb_width, aabb_height), 2.f);
+
+    // Factors in AABB checks for persistent spatial hash (compared to existing entities)
+    for (const auto& candidate : candidate_cells) {
+        bool collision = false;
+        if (spatial_hash.has_neighbour(candidate, cross_type_spacing) ||
+            spatial_hash.has_neighbour(candidate + aabb.top_left * scale, cross_type_spacing) ||
+            spatial_hash.has_neighbour(candidate + aabb.top_right * scale, cross_type_spacing) ||
+            spatial_hash.has_neighbour(candidate + aabb.bottom_left * scale, cross_type_spacing) ||
+            spatial_hash.has_neighbour(candidate + aabb.bottom_right * scale, cross_type_spacing)) {
+            collision = true;
+        }
+
+        if (!collision) {
+            spatial_hash.insert(candidate + aabb.top_left * scale);
+            spatial_hash.insert(candidate + aabb.top_right * scale);
+            spatial_hash.insert(candidate + aabb.bottom_left * scale);
+            spatial_hash.insert(candidate + aabb.bottom_right * scale);
+
+            selected_cells.push_back(candidate);
+        }
+    }
+
+    return selected_cells;
+}
+
+// Factors in AABB checks for local spatial hash (compared to same type entities)
+std::vector<vec2> SpawnPointGenerator::generate_random(const SpawnZone& zone, const AABB& aabb, float scale) {
+    // Factor in density (lower density = larger spacing needed)
+    std::vector<vec2> accepted;
+    SpatialHash local_hash(TILE_SIZE);
+
+    std::vector<ivec2> valid_tiles;
+    const int cols = static_cast<int>(zone.width / TILE_SIZE) + 1;
+    const int rows = static_cast<int>(zone.height / TILE_SIZE) + 1;
+
+    for (int i = 0; i < cols; i++) {
+        for (int j = 0; j < rows; j++) {
+            const float x = zone.x + static_cast<float>(i) * TILE_SIZE;
+            const float y = zone.y + static_cast<float>(j) * TILE_SIZE;
+            // Checks if it's a valid layer tile
+            if (is_valid_spawn({x, y}, zone, aabb, scale)) {
+                // TODO(Perry): lmao I really gotta fix this height coordinate mismatch
+                valid_tiles.push_back(Map::get_instance()->get_tile_coords(
+                    {x, static_cast<float>(Map::get_instance()->get_map_height()) - y}));
+            }
+        }
+    }
+
+    const int max_entities = static_cast<int>(static_cast<float>(valid_tiles.size()) * zone.density);
+    const int MAX_ATTEMPTS = max_entities * 10;
+
+    for (int k = 0; k < MAX_ATTEMPTS && static_cast<int>(accepted.size()) < max_entities; k++) {
+        // Find random valid point
+        const ivec2 random_tile_coord =
+            valid_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_tiles.size()) - 1)];
+        const int random_offset_x = Randomizer::get_random_int(0, TILE_SIZE - 1);
+        const int random_offset_y = Randomizer::get_random_int(0, TILE_SIZE - 1);
+        const vec2 candidate =
+            vec2(random_tile_coord) * static_cast<float>(TILE_SIZE) + vec2(random_offset_x, random_offset_y);
+
+        const bool top_left_check =
+            local_hash.has_neighbour(candidate + aabb.top_left * scale, static_cast<float>(zone.min_spacing));
+        const bool top_right_check =
+            local_hash.has_neighbour(candidate + aabb.top_right * scale, static_cast<float>(zone.min_spacing));
+        const bool bottom_left_check =
+            local_hash.has_neighbour(candidate + aabb.bottom_left * scale, static_cast<float>(zone.min_spacing));
+        const bool bottom_right_check =
+            local_hash.has_neighbour(candidate + aabb.bottom_right * scale, static_cast<float>(zone.min_spacing));
+
+        if (top_left_check || top_right_check || bottom_left_check || bottom_right_check) {
+            continue;
+        }
+
+        local_hash.insert(candidate + aabb.top_left * scale);
+        local_hash.insert(candidate + aabb.top_right * scale);
+        local_hash.insert(candidate + aabb.bottom_left * scale);
+        local_hash.insert(candidate + aabb.bottom_right * scale);
+        accepted.push_back(candidate);
+    }
+
+    return accepted;
+}
+
+// Based off https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf
+// Will likely fail if there's too many invalid tiles
+// TODO(Perry): should factor in AABB checks for spatial hash, but fine for now since this is used only for resources
+// which pre-spawn
+std::vector<vec2> SpawnPointGenerator::generate_poisson_disk(const SpawnZone& zone, const AABB& aabb, float scale) {
+    // Density inversely proportional to spacing
+    const float spacing = static_cast<float>(zone.min_spacing) / zone.density;
+    std::vector<vec2> accepted;
+    std::vector<vec2> active;
+    SpatialHash local_hash(TILE_SIZE);
+
+    std::vector<ivec2> valid_tiles;
+    const int cols = static_cast<int>(zone.width / TILE_SIZE) + 1;
+    const int rows = static_cast<int>(zone.height / TILE_SIZE) + 1;
+
+    for (int i = 0; i < cols; i++) {
+        for (int j = 0; j < rows; j++) {
+            const float x = zone.x + static_cast<float>(i) * TILE_SIZE;
+            const float y = zone.y + static_cast<float>(j) * TILE_SIZE;
+            // Checks if it's a valid layer tile
+            if (is_valid_spawn({x, y}, zone, aabb, scale)) {
+                // TODO(Perry): lmao I really gotta fix this height coordinate mismatch
+                valid_tiles.push_back(Map::get_instance()->get_tile_coords(
+                    {x, static_cast<float>(Map::get_instance()->get_map_height()) - y}));
+            }
+        }
+    }
+
+    // Find random valid first point
+    const ivec2 random_tile_coord =
+        valid_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_tiles.size()) - 1)];
+    const int random_offset_x = Randomizer::get_random_int(0, TILE_SIZE - 1);
+    const int random_offset_y = Randomizer::get_random_int(0, TILE_SIZE - 1);
+    const vec2 first = vec2(random_tile_coord) * static_cast<float>(TILE_SIZE) + vec2(random_offset_x, random_offset_y);
+
+    accepted.push_back(first);
+    active.push_back(first);
+    local_hash.insert(first);
+
+    while (!active.empty()) {
+        const int idx = Randomizer::get_random_int(0, static_cast<int>(active.size()) - 1);
+        const vec2 origin = active[idx];
+
+        bool found = false;
+
+        // Try ATTEMPTS times to find valid point in radius r and 2r around origin
+        const int ATTEMPTS = 30;
+        for (int k = 0; k < ATTEMPTS; k++) {
+            const vec2 candidate = random_annulus_point(origin, spacing);
+
+            if (!in_zone(candidate, zone)) {
+                continue;
+            }
+
+            if (!is_valid_spawn(candidate, zone, aabb, scale)) {
+                continue;
+            }
+
+            // TODO(Perry): this only checks current position - should fix to use AABB later too, but redundant since
+            // checked by is_valid_spawn
+            if (local_hash.has_neighbour(candidate, spacing)) {
+                continue;
+            }
+
+            local_hash.insert(candidate);
+            accepted.push_back(candidate);
+            active.push_back(candidate);
+            found = true;
+            break;
+        }
+
+        // If point too far or not valid, remove from active list
+        if (!found) {
+            active.erase(active.begin() + idx);
+        }
+    }
+
+    return accepted;
+}
+
+bool SpawnPointGenerator::in_zone(const vec2& p, const SpawnZone& zone) const {
+    return p.x >= zone.x && p.x <= zone.x + zone.width && p.y >= zone.y && p.y <= zone.y + zone.height;
+}
+
+vec2 SpawnPointGenerator::random_annulus_point(const vec2& origin, float radius) const {
+    // Generate random point in ring between radius and 2*radius
+    const float angle = Randomizer::get_random_float(0.f, 2.f * pi<float>());
+    const float dist = Randomizer::get_random_float(radius, 2.f * radius);
+
+    return {origin.x + dist * std::cos(angle), origin.y + dist * std::sin(angle)};
+}
+
+bool SpawnPointGenerator::is_valid_layer(vec2 pos, const std::vector<std::string>& layers) {
+    bool is_valid = false;
+
+    // TODO(Perry): I think this is wrong, have to test later. Doesn't seem to be making problems rn
+    for (const std::string& layer : layers) {
+        is_valid |= Map::get_instance()->get_tile_layer(Map::get_instance()->get_tile_coords(pos)) == layer;
+    }
+
+    return is_valid;
+}
+
+bool SpawnPointGenerator::is_valid_spawn(vec2 pos, const SpawnZone& zone, const AABB& aabb, float scale) {
+    const vec2 top_left = aabb.top_left * scale;
+    const vec2 top_right = aabb.top_right * scale;
+    const vec2 bottom_left = aabb.bottom_left * scale;
+    const vec2 bottom_right = aabb.bottom_right * scale;
+
+    const std::vector<vec2> check_points = {pos + top_left, pos + top_right, pos + bottom_left, pos + bottom_right};
+
+    for (const vec2& check_pos : check_points) {
+        if (!is_valid_layer(check_pos, zone.layers)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+void SpawnPointGenerator::add_spawn_zone(const SpawnZone& spawn_zone) {
+    spawn_zones.push_back(spawn_zone);
+}
+
+std::vector<SpawnZone> SpawnPointGenerator::get_spawn_zones_by_type(const std::string& type) {
+    std::vector<SpawnZone> result;
+    for (const SpawnZone& zone : spawn_zones) {
+        if (zone.type == type) {
+            result.push_back(zone);
+        }
+    }
+
+    return result;
+}

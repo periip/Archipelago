@@ -35,6 +35,10 @@ void Game::on_key(const int key, int, const int action, int) {
         case GLFW_KEY_F10:
             switch_islands(IslandType::DESERT, "debug.json");
             break;
+        case GLFW_KEY_ESCAPE:
+            state = (state == State::PLAYING) ? State::PAUSED : State::PLAYING;
+            logger.info("Game %s", (state == State::PLAYING) ? "resumed" : "paused");
+            break;
         default:
             break;
     }
@@ -45,6 +49,9 @@ bool Game::save(const std::string& path) {
 
     // Serialize the game state
     json game_data;
+
+    // Game state
+    game_data["state"] = state;
 
     // World state
     game_data["world"] = world;
@@ -229,8 +236,8 @@ bool Game::load(const std::string& path) {
         physical_time = game_data.value("physical_time", 0.f);
         time_scale = game_data.value("time_scale", 1.f);
         current_island = static_cast<IslandType>(game_data.value("current_island", 0));
-
         id_map = load_island(find_island_path(path));
+        state = game_data.value("state", State::PAUSED);
 
         if (game_data.contains("tutorial")) {
             // Delete any existing tutorial hint entities to prevent duplicates or orphaned hints
