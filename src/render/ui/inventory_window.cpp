@@ -107,7 +107,7 @@ std::vector<InventoryWindow::ResourceItem> InventoryWindow::get_resources() {
     out.reserve(items.size());
 
     for (const auto& [item_type, amount] : items) {
-        const ItemDefinition& item_definition = item_definitions[static_cast<size_t>(item_type)];
+        const ItemDefinition& item_definition = item_definitions[item_type];
         if (item_definition.is_equipable) {
             continue;
         }
@@ -125,7 +125,7 @@ std::vector<InventoryWindow::ToolItem> InventoryWindow::get_tools() {
     out.reserve(items.size());
 
     for (const auto& [item_type, amount] : items) {
-        const ItemDefinition& item_definition = item_definitions[static_cast<size_t>(item_type)];
+        const ItemDefinition& item_definition = item_definitions[item_type];
         if (!item_definition.is_equipable) {
             continue;
         }

@@ -116,7 +116,7 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
             complete_goal(TutorialGoalId::OPEN_CRAFTING, TweenKeyframes::fade_out(500.f));
             break;
         case GLFW_KEY_M:
-            if (g_player.has_items(ItemType::MAP)) {
+            if (g_player.has_items("MAP")) {
                 complete_goal(TutorialGoalId::OPEN_MAP, TweenKeyframes::fade_out(500.f));
             }
             break;
@@ -147,7 +147,7 @@ void DemoSystem::on_click(const int button, const int action, int) {
         return;
     }
 
-    if (!Game::get_instance()->axe_crafted || Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed || !g_player.is_holding_item(ItemType::WOODEN_AXE)) {
+    if (!Game::get_instance()->axe_crafted || Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed || !g_player.is_holding_item("WOODEN_AXE")) {
         return;
     }
 
@@ -202,19 +202,19 @@ void DemoSystem::spawn() {
     // Spawn 100 twigs
     for (int i = 0; i < 100; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
-        create_ground_item(ItemType::TWIG, loc, "twig", 2, TWIG_SCALE);
+        create_ground_item("TWIG", loc, "twig", 2, TWIG_SCALE);
     }
 
     // Spawn 100 pebbles
     for (int i = 0; i < 100; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
-        create_ground_item(ItemType::PEBBLE, loc, "pebble", 1, PEBBLE_SCALE);
+        create_ground_item("PEBBLE", loc, "pebble", 1, PEBBLE_SCALE);
     }
 
     // Spawn 50 trees
     for (int i = 0; i < 50; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
-        create_resource_node(ItemType::LOG, loc, TREE_SCALE, 2, 4, 5, "pixel_16_woods/round_tree", "arch_round_tree",
+        create_resource_node("LOG", loc, TREE_SCALE, 2, 4, 5, "pixel_16_woods/round_tree", "arch_round_tree",
                              TweenKeyframes::rotate_and_fade());
     }
 
@@ -231,10 +231,10 @@ void DemoSystem::spawn() {
     auto& sand_tiles = Map::get_instance()->get_all_tiles("Dirt Ground");
     for (int i = 0; i < 25; i++) {
         auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
-        create_ground_item(ItemType::SEASHELL, loc, "seashell", 1, SEASHELL_SCALE);
+        create_ground_item("SEASHELL", loc, "seashell", 1, SEASHELL_SCALE);
     }
     // Spawn the map, in the house
-    create_ground_item(ItemType::MAP, vec2(888, 1277), "map", 1, MAP_SCALE);
+    create_ground_item("MAP", vec2(888, 1277), "map", 1, MAP_SCALE);
 
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(vec2(1360.f, 1500.f));
 }
@@ -244,7 +244,7 @@ std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const
     const vec2 player_position = g_player.transform().position;
 
     registry.items.for_each([&](const Entity& entity, const Item& item) {
-        if (item.type != ItemType::LOG || !registry.healths.has(entity) || !registry.transforms.has(entity)) {
+        if (item.type != "LOG" || !registry.healths.has(entity) || !registry.transforms.has(entity)) {
             return;
         }
 
@@ -362,10 +362,10 @@ void DemoSystem::step(float /*dt*/) {
 
     try_activate_key_hint(TutorialGoalId::OPEN_INVENTORY, g_player.inventory().used_stacks > 0);
     try_activate_key_hint(TutorialGoalId::OPEN_CRAFTING, g_player.available_recipe.size() > 0);
-    try_activate_key_hint(TutorialGoalId::OPEN_MAP, g_player.has_items(ItemType::MAP));
     try_activate_key_hint(TutorialGoalId::OPEN_NOTE, !g_player.collected_notes.empty());
+    try_activate_key_hint(TutorialGoalId::OPEN_MAP, g_player.has_items("MAP"));
 
-    if (!Game::get_instance()->axe_crafted && g_player.has_items(ItemType::WOODEN_AXE)) {
+    if (!Game::get_instance()->axe_crafted && g_player.has_items("WOODEN_AXE")) {
         Game::get_instance()->axe_crafted = true;
     }
 

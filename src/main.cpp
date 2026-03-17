@@ -70,7 +70,7 @@ int main() {
 
     logger.info("All systems initialized, entering main loop");
 
-    game->loading = false;
+    game->state = Game::State::PLAYING;
 
     auto pt = std::chrono::high_resolution_clock::now();  // the timestamp from
                                                           // the last frame

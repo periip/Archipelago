@@ -4,6 +4,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <unordered_map>
 
 #include "components.hpp"
 
@@ -58,7 +59,7 @@ struct NoteDefinition {
 };
 
 // Lookup table for items and their definitions
-extern std::array<ItemDefinition, static_cast<size_t>(ItemType::COUNT)> item_definitions;
+extern std::unordered_map<std::string, ItemDefinition> item_definitions;
 
 void load_item_definitions(const std::string& path);
 
