@@ -33,8 +33,7 @@ void from_json(const nlohmann::json& j, Entity& e) {
             return;
         }
 
-        const auto clamped = std::min<uint64>(static_cast<uint64>(signed_id),
-                                                          std::numeric_limits<unsigned int>::max());
+        const auto clamped = std::min<uint64>(static_cast<uint64>(signed_id), std::numeric_limits<unsigned int>::max());
         old_id = static_cast<unsigned int>(clamped);
     } else {
         get_serial_logger().error("Unable to parse Entity: JSON value is not an integer");

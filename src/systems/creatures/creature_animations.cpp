@@ -34,10 +34,7 @@ void CreatureSystem::animation_system() {
         if (it != def.textures.end()) {
             Sprite& sprite = registry.sprites.get(e);
             const SpriteSheetInfo& info = it->second;
-            SpriteHandler::set_texture_of_sprite(sprite, info.path);
-            sprite.sheet_row = info.row;
-            sprite.frame_count = info.frame_count;
-            sprite.frame = 0;
+            SpriteHandler::set_texture_of_sprite(sprite, info.path, info.row, 0);
 
             creature.last_ani_state = creature.ani_state;
         }

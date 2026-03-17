@@ -77,7 +77,6 @@ namespace {
 Logger logger = Logger("Definitions", LoggerCategory::Core);
 }  // namespace
 
-
 void load_item_definitions(const std::string& path) {
     Config cfg(path);
     json data = cfg.to_json();

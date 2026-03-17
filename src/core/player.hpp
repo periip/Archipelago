@@ -123,7 +123,7 @@ public:
     static constexpr float MAX_VELOCITY = 80.f;
     // Cap Hor+ expansion (at ultra-wide) so you can't just keep increasing horizontal vision.
     static constexpr float MAX_CAMERA_ASPECT_RATIO = 32.f / 9.f;
-    static constexpr size_t INVENTORY_SIZE = 10;
+    static constexpr size_t INVENTORY_SIZE = 50;
     const float _FOV = 256.f;
 
     // reset the player

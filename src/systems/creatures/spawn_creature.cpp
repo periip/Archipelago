@@ -88,8 +88,6 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     auto& motion = registry.motions.emplace(entity);
     motion.velocity = {0.f, 0.f};
 
-    registry.footsteps.emplace(entity, to_snake_case(def.name), 400.f, 0.6f);
-
     registry.healths.emplace(entity, def.health);
     registry.colliders.emplace(entity, Collider{def.aabb, {}});
     registry.debug_meshes.emplace(entity);
@@ -101,11 +99,11 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     }
 
     const SpriteSheetInfo& idle_info = idle_it->second;
-    auto& sprite = registry.sprites.emplace(entity, SpriteHandler::create_sprite(idle_info.path, LayerType::OBJECTS));
-    sprite.sheet_row = idle_info.row;
-    sprite.frame_count = idle_info.frame_count;
+    registry.sprites.emplace(
+        entity, SpriteHandler::create_sprite(idle_info.path, LayerType::OBJECTS, Anchors::CENTER, idle_info.row, 0));
+    creature.ani_state = AnimationState::IDLE;
+    creature.last_ani_state = AnimationState::IDLE;
     registry.animates.emplace(entity, def.anim_interval, true);
-    logger.info("Spawning at: (%s)", glm::to_string(pos).c_str());
 
     registry.saveables.emplace(entity);
 }
