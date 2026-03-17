@@ -63,11 +63,6 @@ float WorldSystem::get_time_scale() {
 }
 
 void WorldSystem::start_new_game() {
-    const std::vector<Entity> to_remove = registry.saveables.entities;
-    for (const Entity& e : to_remove) {
-        registry.remove_all_components_of(e);
-    }
-
     // Reset game state
     Game* game = Game::get_instance();
     game->world = WorldTime();
