@@ -34,9 +34,9 @@ struct ItemDefinition {
     // display name for UI/logging
     std::string clean_name;
     // can the item be placed on the map
-    bool is_placeable;
+    bool is_placeable = false;
     // can the item be held in the player's hot-bar
-    bool is_equipable;
+    bool is_equipable = false;
     std::unique_ptr<ToolDefinition> tool_definition;
     // optional tooltip to include with this item
     std::string tooltip;
