@@ -9,6 +9,12 @@
     "attack_radius": 0.0,
     "scale": 2.0,
     "anim_interval": 150.0,
+    "spawn_time": [
+      "DAWN",
+      "MORNING",
+      "AFTERNOON",
+      "DUSK"
+    ],
     "aabb": {
       "half_width": 2.8,
       "half_height": 1,
@@ -44,6 +50,12 @@
     "attack_radius": 0.0,
     "scale": 2.0,
     "anim_interval": 100.0,
+    "spawn_time": [
+      "DAWN",
+      "MORNING",
+      "AFTERNOON",
+      "DUSK"
+    ],
     "aabb": {
       "half_width": 4.0,
       "half_height": 2.0,
@@ -79,6 +91,12 @@
     "attack_radius": 0.0,
     "scale": 0.75,
     "anim_interval": 150.0,
+    "spawn_time": [
+      "DAWN",
+      "MORNING",
+      "AFTERNOON",
+      "DUSK"
+    ],
     "aabb": {
       "half_width": 6,
       "half_height": 2.0,
@@ -114,6 +132,13 @@
     "attack_radius": 5.0,
     "scale": 3.0,
     "anim_interval": 100.0,
+    "spawn_time": [
+      "DAWN",
+      "MORNING",
+      "AFTERNOON",
+      "DUSK",
+      "NIGHT"
+    ],
     "aabb": {
       "half_width": 2.4,
       "half_height": 1.0,
@@ -149,6 +174,14 @@
     "attack_radius": 1.0,
     "scale": 0.75,
     "anim_interval": 150.0,
+    "spawn_time": [
+      "DAWN",
+      "MORNING",
+      "AFTERNOON",
+      "DUSK",
+      "NIGHT",
+      "MIDNIGHT"
+    ],
     "aabb": {
       "half_width": 8.0,
       "half_height": 3.0,
@@ -179,6 +212,11 @@
     "attack_radius": 2.0,
     "scale": 3.0,
     "anim_interval": 300.0,
+    "spawn_time": [
+      "DUSK",
+      "NIGHT",
+      "MIDNIGHT"
+    ],
     "aabb": {
       "half_width": 1.25,
       "half_height": 1.25,
@@ -209,6 +247,10 @@
     "attack_radius": 10.0,
     "scale": 2.0,
     "anim_interval": 360.0,
+    "spawn_time": [
+      "DAWN",
+      "DUSK"
+    ],
     "aabb": {
       "half_width": 7.2,
       "half_height": 2.5,
