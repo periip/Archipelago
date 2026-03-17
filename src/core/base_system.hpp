@@ -39,7 +39,7 @@ public:
         pauses = _pauses;
     }
 
-    [[no_discard]] bool get_pauses() {
+    bool get_pauses() {
         return pauses;
     }
 
