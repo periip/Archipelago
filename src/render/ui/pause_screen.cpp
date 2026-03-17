@@ -1,0 +1,95 @@
+#include "pause_screen.hpp"
+
+#include "core/game.hpp"
+#include "systems/render_system.hpp"
+
+PauseScreen::PauseScreen() {
+    logger = Logger("PauseScreen", LoggerCategory::Core);
+    buttons = {{"Resume", PANEL_NX, 0.52f, 0.20f, 0.07f},
+               {"Load from last day", PANEL_NX, 0.43f, 0.20f, 0.07f},
+               {"Title", PANEL_NX, 0.34f, 0.20f, 0.07f}};
+    offset_x = -99999.f;
+    target_offset_x = -99999.f;
+}
+
+bool PauseScreen::is_active() const {
+    return visible;
+}
+
+void PauseScreen::show() {
+    auto* rs = RenderSystem::get_instance();
+    offset_x = -PANEL_NW * rs->get_window_width() * 1.5f;
+    target_offset_x = 0.f;
+    visible = true;
+    register_listeners();
+}
+
+void PauseScreen::hide() {
+    auto* rs = RenderSystem::get_instance();
+    target_offset_x = -PANEL_NW * rs->get_window_width() * 1.5f;
+}
+
+void PauseScreen::update(float dt) {
+    const float alpha = 1.f - std::exp(-SLIDE_SPEED * dt * 0.001f);
+    offset_x += (target_offset_x - offset_x) * alpha;
+
+    if (!visible) {
+        return;
+    }
+
+    // Deactivate once fully slid off to the left
+    auto* rs = RenderSystem::get_instance();
+    const float fully_out = -PANEL_NW * rs->get_window_width() * 1.4f;
+    if (target_offset_x < 0.f && offset_x <= fully_out) {
+        visible = false;
+        unregister_listeners();
+    }
+}
+
+void PauseScreen::draw() {
+    if (!visible) {
+        return;
+    }
+
+    auto* rs = RenderSystem::get_instance();
+    const float W = static_cast<float>(rs->get_window_width());
+    const float H = static_cast<float>(rs->get_window_height());
+
+    // Dim background overlay
+    rs->draw_rect_screen_space(W * 0.5f, H * 0.5f, W, H, {0.f, 0.f, 0.f, 0.45f});
+
+    const float px = PANEL_NX * W + offset_x;
+    const float py = PANEL_NY * H;
+    const float pw = PANEL_NW * W;
+    const float ph = PANEL_NH * H;
+
+    draw_panel(px, py, pw, ph);
+
+    // Title
+    rs->draw_text_screen_space("PAUSED", "SourceSansPro-Regular", px, py + ph * 0.5f - 40.f, 0.6f, DARK_BARK);
+    rs->draw_text_screen_space("PAUSED", "SourceSansPro-Regular", px, py + ph * 0.5f - 40.f, 0.6f, PARCHMENT_GOLD);
+
+    for (auto& b : buttons) {
+        const float bx = b.nx * W + offset_x;
+        const float by = b.ny * H;
+        const float bw = b.nw * W;
+        const float bh = b.nh * H;
+
+        draw_button_rect(bx, by, bw, bh, b.hovered);
+        rs->draw_text_screen_space(b.label, "SourceSansPro-Regular", bx, by, 0.45f, DARK_BARK);
+        rs->draw_text_screen_space(b.label, "SourceSansPro-Regular", bx, by, 0.45f, PARCHMENT_GOLD);
+    }
+}
+
+void PauseScreen::on_button_click(const std::string& label) {
+    auto* game = Game::get_instance();
+
+    if (label == "Resume") {
+        game->state = Game::State::PLAYING;
+        hide();
+    } else if (label == "Load from last day") {
+        // TODO
+    } else if (label == "Title") {
+        game->state = Game::State::START_SCREEN;
+    }
+}

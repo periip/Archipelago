@@ -9,10 +9,12 @@
 #include "core/player.hpp"
 #include "json/common.hpp"
 #include "render/layers.hpp"
+#include "render/ui/pause_screen.hpp"
 #include "render/utilities.hpp"
 #include "render/vertices.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/time_system.hpp"
+PauseScreen pause_screen;
 
 RenderSystem::RenderSystem() = default;
 
@@ -264,9 +266,20 @@ void RenderSystem::step(float dt) {
     apply_pending_resize();
 
     if (Game::get_instance()->state != Game::State::START_SCREEN) {
-        render();                           // Render all layers to framebuffers
-        post_processing();                  // Perform post-processing to any framebuffers
-        draw();                             // Composite layers to screen
+        if (Game::get_instance()->state == Game::State::PAUSED && !pause_screen.is_active()) {
+            pause_screen.show();
+        } else if (Game::get_instance()->state == Game::State::PLAYING && pause_screen.is_active()) {
+            pause_screen.hide();
+        }
+
+        pause_screen.update(dt);  //  drives the slide animation
+
+        render();           // Render all layers to framebuffers
+        post_processing();  // Perform post-processing to any framebuffers
+        draw();             // Composite layers to screen
+
+        pause_screen.draw();  //  after draw() so it renders on top
+
         calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
         ui.render();                        // UI on top of everything
     }

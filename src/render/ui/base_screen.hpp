@@ -61,7 +61,7 @@ public:
     const vec4 DEEP_BARK = {0.08f, 0.05f, 0.02f, 1.0f};
     const vec4 LICHEN_YELLOW = {0.75f, 0.80f, 0.38f, 0.45f};
 
-    const vec4 BaseScreen::PITCH_BLACK = {0.02f, 0.01f, 0.00f, 0.90f};
-    const vec4 BaseScreen::AMBER_GOLD = {0.72f, 0.55f, 0.18f, 1.0f};
-    const vec4 BaseScreen::SUNBLEACHED_GOLD = {0.90f, 0.78f, 0.40f, 0.50f};
+    const vec4 PITCH_BLACK = {0.02f, 0.01f, 0.00f, 0.90f};
+    const vec4 AMBER_GOLD = {0.72f, 0.55f, 0.18f, 1.0f};
+    const vec4 SUNBLEACHED_GOLD = {0.90f, 0.78f, 0.40f, 0.50f};
 };
