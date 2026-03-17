@@ -403,6 +403,26 @@ struct MusicMemoryBlock {
     MusicMemoryBlock(int a_id = 0) : id(a_id) {}
 };
 
+struct ParticleGenerator {
+    ParticleType type;
+    float spawn_rate;  // in milliseconds
+    float timer;       // in milliseconds
+
+    ParticleGenerator(ParticleType a_type, float a_spawn_rate = 100.f) :
+        type(a_type),
+        spawn_rate(a_spawn_rate),
+        timer(a_spawn_rate) {}
+};
+
+struct Particle {
+    vec4 color;
+    float life;
+
+    Particle(vec4 a_color = vec4(1.f), float a_life = 1000.f) : color(a_color), life(a_life) {}
+};
+
+enum class ParticleType { LEAVES };
+
 struct Saveable {};
 
 using ModelMatrix = glm::mat3;

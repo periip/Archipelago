@@ -46,6 +46,7 @@ public:
     ComponentContainer<Collider> colliders{"colliders"};
     ComponentContainer<Saveable> saveables{"saveables"};
     ComponentContainer<Text> texts{"texts"};
+    ComponentContainer<Particle> particles{"particles"};
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -84,6 +85,7 @@ public:
         registry_list.push_back(&colliders);
         registry_list.push_back(&texts);
         registry_list.push_back(&saveables);
+        registry_list.push_back(&particles);
     }
 
     void clear_all_components();

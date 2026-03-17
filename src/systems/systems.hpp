@@ -7,6 +7,7 @@
 #include "hud_system.hpp"
 #include "main_puzzle_system.hpp"
 #include "notification_system.hpp"
+#include "particle_system.hpp"
 #include "player_control_system.hpp"
 #include "proximity_system.hpp"
 #include "render_system.hpp"

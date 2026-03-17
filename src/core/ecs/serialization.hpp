@@ -113,6 +113,11 @@ NLOHMANN_JSON_SERIALIZE_ENUM(LayerType, {
     {LayerType::OBJECTS_HUD, "OBJECTS_HUD"},
     {LayerType::UI, "UI"}
 });
+
+NLOHMANN_JSON_SERIALIZE_ENUM(ParticleType, {
+    {ParticleType::LEAVES, "LEAVES"}
+});
+
 // clang-format off
 
 // Struct serialization definitions
