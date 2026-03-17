@@ -1,8 +1,8 @@
 #pragma once
 
-enum class WeatherType { CLEAR, CLOUDY, RAIN };
+enum class WeatherType { CLEAR, CLOUDY, RAIN, COUNT };
 
-enum class TideState { LOW, INCREASING, HIGH, DECREASING };
+enum class TideState { LOW, INCREASING, HIGH, DECREASING, COUNT };
 
 constexpr float DAY_DURATION_MS = 1000.f * 60.f * 2.f;  // 2 minutes
 

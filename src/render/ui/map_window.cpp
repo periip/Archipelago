@@ -19,7 +19,7 @@ void MapWindow::toggle_open() {
      * This fixes the case where they press M and the map instantly opens
      * once they pick it up
      */
-    if (!g_player.has_items(MAP)) {
+    if (!g_player.has_items("MAP")) {
         return;
     }
 
@@ -38,7 +38,7 @@ ImGuiWindowFlags MapWindow::get_window_flags() const {
 }
 
 void MapWindow::draw() {
-    if (!g_player.has_items(MAP)) {
+    if (!g_player.has_items("MAP")) {
         return;
     }
 

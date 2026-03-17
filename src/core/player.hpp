@@ -1,7 +1,6 @@
 #pragma once
 
 #include <glm/mat4x4.hpp>
-#include <unordered_set>
 
 #include "core/ecs/components.hpp"
 #include "ecs/entity.hpp"
@@ -12,17 +11,18 @@ using glm::mat4;
 
 class GlobalPlayer {
     Logger logger;
-    Entity _entity;
     // Vertical world span for the orthographic camera.
     // Horizontal span is derived from this and the current aspect ratio (Hor+).
     float _vfov;
     vec2 world_spawn = {512.f, 500.f};  // default spawn
+    Entity coordinates_text_entity;
 
 public:
     Entity entity();
 
     void initialize();
 
+    Entity _entity;
     // a set that stores the player's has seen items (unique item)
     std::unordered_set<ItemType> has_seen;
     // a set that stores the player's available recipes (unique recipe)
@@ -30,8 +30,16 @@ public:
     // this gets append when add_items() is successful
     std::vector<ItemType> equipable_slots;
 
+    // Active hotbar slot index (0-2).
+    int active_hotbar_slot = 0;
+
+    // player control
+    glm::vec2 last_direction{0.f, 1.f};
+    float attack_cooldown_ms = 0.f;
+
     /**
      * Getters for player components, these are not cached as they can change
+
      * location in memory.
      * @return The component attached to the player
      */
@@ -42,6 +50,7 @@ public:
     Inventory& inventory() const;
     AABB& bounding_box() const;
     float fov() const;
+    Text& coordinates_text() const;
 
     /**
      * @brief Get the view matrix based on the position of the player.
@@ -62,14 +71,14 @@ public:
      * @param item_type The type of the item to check
      * @return true if the player can craft it, false otherwise
      */
-    bool can_craft(ItemType type) const;
+    bool can_craft(const ItemType& type) const;
 
     /**
      * Attempts to craft the item
      * @param type The type of the item to craft
      * @return true if crafted, false otherwise
      */
-    bool craft_item(ItemType type);
+    bool craft_item(const ItemType& type);
 
     /**
      * Attempts to remove amount of type items from the players inventory
@@ -78,7 +87,7 @@ public:
      * @param amount The number of items to remove
      * @return true if the items were removed, false otherwise
      */
-    bool remove_items(ItemType type, int amount) const;
+    bool remove_items(const ItemType& type, int amount) const;
 
     /**
      * Attempts to add an item to the players inventory
@@ -87,14 +96,14 @@ public:
      * @param amount The amount of items to add
      * @return true if the item was added, false otherwise
      */
-    bool add_items(ItemType type, int amount);
+    bool add_items(const ItemType& type, int amount);
 
     /**
      * Checks if a player has a given item in their inventory
      * @param type The type of the item to check
      * @return true if the item is in their inventory, false otherwise
      */
-    bool has_items(ItemType type) const;
+    bool has_items(const ItemType& type) const;
 
     /**
      * Checks if the currently active hotbar slot is holding this item.
@@ -102,7 +111,7 @@ public:
      * test.
      * @return true if active slot contains type, false otherwise.
      */
-    bool is_holding_item(ItemType type) const;
+    bool is_holding_item(const ItemType& type) const;
 
     void set_world_spawn(float x, float y);
     vec2 get_world_spawn();

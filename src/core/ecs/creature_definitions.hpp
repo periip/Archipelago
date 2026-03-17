@@ -36,6 +36,6 @@ struct CreatureDefinition {
     CreatureDefinition& operator=(const CreatureDefinition& other);
 };
 
-extern std::array<CreatureDefinition, MAX_CREATURES> creature_definitions;
+extern std::unordered_map<std::string, CreatureDefinition> creature_definitions;
 
 void load_creature_definitions(const std::string& path);

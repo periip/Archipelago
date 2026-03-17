@@ -39,8 +39,8 @@ void DamageSystem::step(float /*dt*/) {
             if (deadly.allowed_items.size() == 0) {
                 return;
             }
-            // If the first item is MAX_ITEMS they can attack all items
-            if (deadly.allowed_items.at(0) != MAX_ITEMS &&
+            // If the first item is "COUNT" they can attack all items
+            if (deadly.allowed_items.at(0) != "COUNT" &&
                 std::find(deadly.allowed_items.begin(), deadly.allowed_items.end(), registry.items.get(other).type) ==
                     deadly.allowed_items.end()) {
                 return;
@@ -52,8 +52,8 @@ void DamageSystem::step(float /*dt*/) {
             if (deadly.allowed_creatures.size() == 0) {
                 return;
             }
-            // If the first item is MAX_CREATURES they can attack all creatures
-            if (deadly.allowed_creatures.at(0) != CreatureType::MAX_CREATURES &&
+            // If the first item is "COUNT" they can attack all creatures
+            if (deadly.allowed_creatures.at(0) != "COUNT" &&
                 std::find(deadly.allowed_creatures.begin(), deadly.allowed_creatures.end(),
                           registry.creatures.get(other).type) == deadly.allowed_creatures.end()) {
                 return;
@@ -79,10 +79,10 @@ void DamageSystem::step(float /*dt*/) {
             sound_id = "player";
         } else if (registry.creatures.has(other)) {
             const auto& creature = registry.creatures.get(other);
-            sound_id = to_snake_case(std::string(creature_definitions[creature.type].name));
+            sound_id = to_snake_case(std::string(creature_definitions.at(creature.type).name));
         } else if (registry.items.has(other)) {
             const auto& [type, count] = registry.items.get(other);
-            sound_id = to_snake_case(std::string(item_definitions[type].clean_name));
+            sound_id = to_snake_case(std::string(item_definitions.at(type).clean_name));
         }
 
         const vec2 position = registry.transforms.get(other).position;

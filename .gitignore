@@ -43,6 +43,7 @@ build/.obj
 build/
 Build/
 build-*/
+out
 
 # CMake generated files
 _deps/
@@ -93,3 +94,6 @@ ext/project_path.hpp
 .DS_Store
 
 imgui.ini
+
+# Game saves
+saves

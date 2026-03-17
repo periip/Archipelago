@@ -1,0 +1,166 @@
+#pragma once
+
+#include "../../json/glm.hpp"
+#include "../logger.hpp"
+#include "components.hpp"
+#include "creature_definitions.hpp"
+#include "item_definitions.hpp"
+#include "systems/physics/physics_system.hpp"
+#include "systems/render_system.hpp"
+
+inline Logger& get_serial_logger() {
+    static auto logger = Logger("Serialization", LoggerCategory::Core);
+    return logger;
+}
+
+// clang-format off
+NLOHMANN_JSON_SERIALIZE_ENUM(Game::State, {
+    {Game::State::PLAYING, "PLAYING"},
+    {Game::State::PAUSED, "PAUSED"}
+});
+
+NLOHMANN_JSON_SERIALIZE_ENUM(WeatherType, {
+     {WeatherType::CLEAR, "CLEAR"}, 
+     {WeatherType::CLOUDY, "CLOUDY"}, 
+     {WeatherType::RAIN, "RAIN"}
+});
+
+NLOHMANN_JSON_SERIALIZE_ENUM(TideState, {
+    {TideState::LOW, "LOW"},
+    {TideState::INCREASING, "INCREASING"},
+    {TideState::HIGH, "HIGH"},
+    {TideState::DECREASING, "DECREASING"}
+});
+
+NLOHMANN_JSON_SERIALIZE_ENUM(TutorialGoalId, {
+    {TutorialGoalId::MOVE_W, "MOVE_W"},
+    {TutorialGoalId::MOVE_A, "MOVE_A"},
+    {TutorialGoalId::MOVE_S, "MOVE_S"},
+    {TutorialGoalId::MOVE_D, "MOVE_D"},
+    {TutorialGoalId::OPEN_INVENTORY, "OPEN_INVENTORY"},
+    {TutorialGoalId::OPEN_CRAFTING, "OPEN_CRAFTING"},
+    {TutorialGoalId::OPEN_MAP, "OPEN_MAP"},
+    {TutorialGoalId::ATTACK, "ATTACK"},
+    {TutorialGoalId::SCROLL_HOTBAR, "SCROLL_HOTBAR"},
+    {TutorialGoalId::HOTBAR_1, "HOTBAR_1"},
+    {TutorialGoalId::HOTBAR_2, "HOTBAR_2"},
+    {TutorialGoalId::HOTBAR_3, "HOTBAR_3"}
+});
+
+NLOHMANN_JSON_SERIALIZE_ENUM(CreatureState, {
+    {CreatureState::IDLE, "IDLE"},
+    {CreatureState::WANDERING, "WANDERING"},
+    {CreatureState::FLEEING, "FLEEING"},
+    {CreatureState::ATTACKING, "ATTACKING"},
+    {CreatureState::CHASING, "CHASING"}
+});
+
+NLOHMANN_JSON_SERIALIZE_ENUM(AnimationState, {
+    {AnimationState::IDLE, "IDLE"},
+    {AnimationState::WALK, "WALK"},
+    {AnimationState::TURN, "TURN"},
+    {AnimationState::EAT, "EAT"},
+    {AnimationState::ATTACK, "ATTACK"},
+    {AnimationState::HURT, "HURT"}
+});
+
+
+
+NLOHMANN_JSON_SERIALIZE_ENUM(CreatureBehavior, {
+    {CreatureBehavior::PASSIVE, "PASSIVE"},
+    {CreatureBehavior::NEUTRAL, "NEUTRAL"},
+    {CreatureBehavior::HOSTILE, "HOSTILE"}
+});
+
+
+
+NLOHMANN_JSON_SERIALIZE_ENUM(CollisionType, {
+    {CollisionType::MOVEMENT, "MOVEMENT"}, 
+    {CollisionType::ATTACK, "ATTACK"}
+});
+
+NLOHMANN_JSON_SERIALIZE_ENUM(LayerType, {
+    {LayerType::BACKGROUND, "BACKGROUND"},
+    {LayerType::GROUND_OBJECTS, "GROUND_OBJECTS"},
+    {LayerType::OBJECTS, "OBJECTS"},
+    {LayerType::EFFECTS, "EFFECTS"},
+    {LayerType::OBJECTS_HUD, "OBJECTS_HUD"},
+    {LayerType::UI, "UI"}
+});
+// clang-format off
+
+// Struct serialization definitions
+
+// Tutorial Goal
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TutorialGoal, completed);
+
+// World State
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(WorldTime, day_duration_ms, time_ms, day, day_progress_ms, todays_weather, tide, current_tide);
+
+// Components
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Creature, type, target_position, speed, detection_radius, attack_range,
+                                                attack_damage, wander_cooldown, state, ani_state, last_ani_state,
+                                                is_aggro, is_triggered, last_position, stuck_timer, attack_cooldown);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Deadly, damage, allowed_items, allowed_creatures, damage_player);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Lifespan, ms);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Health, hp, max_hp);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Interactable, a_requisites);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Proximity, threshold_distance);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Collision, other);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Inventory, max_stacks, used_stacks, items);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Item, type, count);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Transform, position, rotation, scale, parent, children);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Motion, velocity);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(AABB, top_left, top_right, bottom_left, bottom_right, block_movement, offset);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Triangle, points);
+
+inline void to_json(nlohmann::json& j, const TriangleMesh& tm) {
+    j = {{"mesh_name", tm.mesh_name},
+         {"texture_path", tm.texture_path},
+         {"offset_x", tm.offset.x},
+         {"offset_y", tm.offset.y}};
+}
+
+inline void from_json(const nlohmann::json& j, TriangleMesh& tm) {
+    std::string mesh_name = j.value("mesh_name", "");
+    std::string texture_path = j.value("texture_path", "");
+    vec2 offset = vec2(j.value("offset_x", 0.f), j.value("offset_y", 0.f));
+
+    if (!mesh_name.empty() && !texture_path.empty()) {
+        Texture t = RenderSystem::get_instance()->query_texture(texture_path);
+        tm = PhysicsSystem::get_instance()->get_new_coll_mesh(mesh_name, t, offset);
+    } else {
+        tm = TriangleMesh();
+    }
+}
+
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Collider, box, mesh_bounds);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Animate, loop, timer, interval);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Footstep, sound_group_id, frequency_ms, timer_ms, volume);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MusicMemoryController, is_activated, is_completed, solve_state,
+                                                solve_stage, play_sound_timer, play_sound_idx, correct_sequence,
+                                                children);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MusicMemoryBlock, id);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Text, layer, color, font_name, data);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Sprite, layer, channel, frame, anchor, texture);
+
+inline void to_json(nlohmann::json& j, const Texture& t) {
+    j = {{"path", t.get_path()}};
+}
+
+inline void from_json(const nlohmann::json& j, Texture& t) {
+    std::string path = j.value("path", "error");
+    t = RenderSystem::get_instance()->query_texture(path);
+}
+
+// TODO(peyton): How to save tweens w/ function pointers?
+
+// Global pointer to a map used during loading to translate old IDs to new ones
+inline std::unordered_map<unsigned int, Entity>* g_load_id_map = nullptr;
+
+void to_json(nlohmann::json& j, const Entity& e);
+void to_json(nlohmann::json& j, const std::vector<Entity>& ev);
+void from_json(const nlohmann::json& j, Entity& e);
+
+void from_json(const nlohmann::json& j, ItemDefinition& def);
+void from_json(const nlohmann::json& j, CreatureDefinition& def);

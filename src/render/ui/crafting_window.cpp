@@ -16,13 +16,12 @@ const ImVec4 requirement_missing_color = ImVec4(0.9f, 0.4f, 0.4f, 1.0f);
 void CraftingWindow::initialize() {
     initialize_window("Crafting Menu", "This is the Crafting window!", GLFW_KEY_C);
 
-    recipes.reserve(MAX_ITEMS);
-    for (int i = 0; i < MAX_ITEMS; ++i) {
-        if (item_definitions[i].recipe.empty()) {
+    recipes.reserve(item_definitions.size());
+    for (const auto& [item_type, definition] : item_definitions) {
+        if (definition.recipe.empty()) {
             continue;
         }
-        recipes.push_back(
-            Recipe{static_cast<ItemType>(i), item_definitions[i].clean_name, &item_definitions[i].recipe});
+        recipes.push_back(Recipe{item_type, definition.clean_name, &definition.recipe});
     }
 }
 
@@ -116,7 +115,7 @@ void CraftingWindow::draw_requirement(const CraftingEntry& requirement, bool cut
 
     const bool has_enough = current_amount >= required_amount;
     const ImVec4 color = has_enough ? requirement_ok_color : requirement_missing_color;
-    const std::string_view requirement_name = (cut_text) ? "" : item_definitions[required_type].clean_name;
+    const std::string requirement_name = (cut_text) ? "" : std::string(item_definitions.at(required_type).clean_name);
 
     if (!cut_text) {
         ImGui::Bullet();
@@ -142,7 +141,7 @@ void CraftingWindow::draw_locked_recipes() {
 }
 
 void CraftingWindow::draw_button(const Recipe& recipe, bool can_craft, bool already_has) {
-    const ItemDefinition& item = item_definitions[recipe.type];
+    const ItemDefinition& item = item_definitions.at(recipe.type);
     const Texture& texture =
         RenderSystem::get_instance()->query_texture("icons/" + to_snake_case(std::string(item.clean_name)));
     const vec4 ui_coords = texture.ui_texcoords();

@@ -9,7 +9,7 @@
     "attack_radius": 0.0,
     "scale": 2.0,
     "anim_interval": 150.0,
-    "aabb": {"half_width": 2.8, "half_height": 2.4},
+    "aabb": {"half_width": 2.8, "half_height": 1, "offset_y": -1.0},
     "drops": [
       {"item": "RABBIT_FOOT", "min": 1, "max": 1, "chance": 0.2},
       {"item": "RABBIT_MEAT", "min": 1, "max": 1, "chance": 0.8}
@@ -28,7 +28,7 @@
     "attack_radius": 0.0,
     "scale": 5.0,
     "anim_interval": 100.0,
-    "aabb": {"half_width": 2.5, "half_height": 1.7},
+    "aabb": {"half_width": 2.25, "half_height": 0.75, "offset_y": -1.0},
     "drops": [
       {"item": "BEEF", "min": 1, "max": 2, "chance": 1.0},
       {"item": "LEATHER", "min": 0, "max": 1, "chance": 0.7}
@@ -47,7 +47,7 @@
     "attack_radius": 0.0,
     "scale": 0.75,
     "anim_interval": 150.0,
-    "aabb": {"half_width": 6.5, "half_height": 8.0},
+    "aabb": {"half_width": 6, "half_height": 2.0, "offset_y": -2.0},
     "drops": [
       {"item": "FEATHERS", "min": 1, "max": 3, "chance": 1.0},
       {"item": "POULTRY", "min": 1, "max": 1, "chance": 1.0}
@@ -66,7 +66,7 @@
     "attack_radius": 5.0,
     "scale": 3.0,
     "anim_interval": 100.0,
-    "aabb": {"half_width": 2.9, "half_height": 3.5},
+    "aabb": {"half_width": 2.4, "half_height": 1.0, "offset_y": -2.0},
     "drops": [
       {"item": "BOSTON_CREAM_DOUGHNUT", "min": 1, "max": 1, "chance": 0.2},
       {"item": "FEATHERS", "min": 1, "max": 2, "chance": 1.0}
@@ -85,7 +85,7 @@
     "attack_radius": 1.0,
     "scale": 0.75,
     "anim_interval": 150.0,
-    "aabb": {"half_width": 8.0, "half_height": 9.3},
+    "aabb": {"half_width": 8.0, "half_height": 3.0, "offset_y": -2.0},
     "drops": [
       {"item": "SLIME_BALL", "min": 1, "max": 2, "chance": 1.0}
     ],
@@ -103,7 +103,7 @@
     "attack_radius": 2.0,
     "scale": 3.0,
     "anim_interval": 300.0,
-    "aabb": {"half_width": 2.2, "half_height": 3.8},
+    "aabb": {"half_width": 1.25, "half_height": 1.25, "offset_y": -2.0},
     "drops": [
       {"item": "BONES", "min": 1, "max": 2, "chance": 1.0}
     ],
@@ -121,7 +121,7 @@
     "attack_radius": 10.0,
     "scale": 2.0,
     "anim_interval": 360.0,
-    "aabb": {"half_width": 7.4, "half_height": 5.3},
+    "aabb": {"half_width": 7.2, "half_height": 2.5, "offset_y": -2.5},
     "drops": [
       {"item": "BLUE_MOON_WEED_FLOWER", "min": 1, "max": 1, "chance": 1.0}
     ],

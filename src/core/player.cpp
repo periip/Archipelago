@@ -53,6 +53,14 @@ void GlobalPlayer::initialize() {
 
     registry.footsteps.emplace(_entity, "player/grass", 333.f, 0.3f);
 
+    registry.saveables.emplace(_entity);
+
+#ifdef ARCHI_DEBUG
+    coordinates_text_entity = Entity();
+    registry.transforms.emplace(coordinates_text_entity, vec2(0.875f, 0.01f), 0.f, vec2(0.5f));
+    registry.texts.insert(coordinates_text_entity, {LayerType::UI, vec4(1.f), "Antonio-Bold", ""});
+#endif
+
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");
 }
@@ -84,6 +92,10 @@ Health& GlobalPlayer::health() const {
     return registry.healths.get(_entity);
 }
 
+Text& GlobalPlayer::coordinates_text() const {
+    return registry.texts.get(coordinates_text_entity);
+}
+
 mat4 GlobalPlayer::get_view_matrix() {
     // Get player position
     auto& self_transform = registry.transforms.get(_entity);
@@ -110,10 +122,10 @@ Inventory& GlobalPlayer::inventory() const {
     return registry.inventories.get(_entity);
 }
 
-bool GlobalPlayer::can_craft(const ItemType type) const {
+bool GlobalPlayer::can_craft(const ItemType& type) const {
     const auto& inventory = g_player.inventory();
     const auto& inventory_items = inventory.items;
-    const auto& recipe = item_definitions[type].recipe;
+    const auto& recipe = item_definitions.at(type).recipe;
 
     // This item isn't craftable
     if (recipe.empty()) {
@@ -141,7 +153,7 @@ bool GlobalPlayer::can_craft(const ItemType type) const {
     return has_space;
 }
 
-bool GlobalPlayer::craft_item(const ItemType type) {
+bool GlobalPlayer::craft_item(const ItemType& type) {
     // If this check passes the player can craft the item
     // This is why we log errors below and make dangerous assumptions about
     // Removing items
@@ -153,7 +165,7 @@ bool GlobalPlayer::craft_item(const ItemType type) {
         return false;
     }
 
-    const ItemDefinition& item = item_definitions[type];
+    const ItemDefinition& item = item_definitions.at(type);
 
     auto& inventory_items = g_player.inventory().items;
 
@@ -175,7 +187,7 @@ bool GlobalPlayer::craft_item(const ItemType type) {
     return true;
 }
 
-bool GlobalPlayer::remove_items(const ItemType type, const int amount) const {
+bool GlobalPlayer::remove_items(const ItemType& type, const int amount) const {
     auto& inventory = g_player.inventory();
     auto& inventory_items = inventory.items;
 
@@ -200,19 +212,18 @@ bool GlobalPlayer::remove_items(const ItemType type, const int amount) const {
     return true;
 }
 
-bool GlobalPlayer::add_items(ItemType type, int amount) {
+bool GlobalPlayer::add_items(const ItemType& type, int amount) {
     // add this item to the has_seen set for the crafting flow no matter the player can or cannot pick it up
     if (!has_seen.count(type)) {
         has_seen.emplace(type);
         // check if we need to update available recipe after finding this item
         bool visited = true;
-        for (int i = 0; i < MAX_ITEMS; i++) {
-            auto item = static_cast<ItemType>(i);
-            if (item_definitions[item].recipe.empty() || available_recipe.count(item)) {
+        for (const auto& [item, definition] : item_definitions) {
+            if (definition.recipe.empty() || available_recipe.count(item)) {
                 continue;
             }
 
-            for (auto& entry : item_definitions[item].recipe) {
+            for (auto& entry : definition.recipe) {
                 // check if the all the item in that recipe has seen by the player
                 if (!has_seen.count(entry.first)) {
                     visited = false;
@@ -222,15 +233,15 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
             if (visited) {
                 available_recipe.emplace(item);
                 NotificationSystem::create_notification(
-                    "New crafting recipe available: " + std::string(item_definitions[item].clean_name),
-                    to_snake_case(std::string(item_definitions[item].clean_name)));
+                    "New crafting recipe available: " + std::string(definition.clean_name),
+                    to_snake_case(std::string(definition.clean_name)));
             }
         }
     }
 
     auto& inventory = g_player.inventory();
 
-    const ItemDefinition& item = item_definitions[type];
+    const ItemDefinition& item = item_definitions.at(type);
     auto& inventory_items = inventory.items;
 
     if (inventory_items.find(type) != inventory_items.end()) {
@@ -265,13 +276,13 @@ bool GlobalPlayer::add_items(ItemType type, int amount) {
     return false;
 }
 
-bool GlobalPlayer::has_items(ItemType type) const {
+bool GlobalPlayer::has_items(const ItemType& type) const {
     const auto& items = g_player.inventory().items;
 
     return items.find(type) != items.end();
 }
 
-bool GlobalPlayer::is_holding_item(const ItemType type) const {
+bool GlobalPlayer::is_holding_item(const ItemType& type) const {
     const int active_slot = PlayerControlSystem::get_instance()->get_active_slot();
     return active_slot >= 0 && active_slot < static_cast<int>(equipable_slots.size()) &&
            equipable_slots[active_slot] == type;
