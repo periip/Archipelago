@@ -5354,7 +5354,6 @@
                  "height":0,
                  "id":3,
                  "name":"starting_point",
-                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -5366,7 +5365,6 @@
                  "height":0,
                  "id":4,
                  "name":"music_puzzle",
-                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -5378,7 +5376,6 @@
                  "height":0,
                  "id":11,
                  "name":"map",
-                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -5390,7 +5387,6 @@
                  "height":18.6666666666665,
                  "id":30,
                  "name":"desert_puzzle",
-                 "opacity":1,
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -5413,7 +5409,6 @@
                  "height":236.5,
                  "id":14,
                  "name":"chicken_coop",
-                 "opacity":1,
                  "properties":[
                         {
                          "name":"category",
@@ -5451,7 +5446,6 @@
                  "height":802,
                  "id":16,
                  "name":"forest",
-                 "opacity":1,
                  "properties":[
                         {
                          "name":"category",
@@ -5489,7 +5483,6 @@
                  "height":539,
                  "id":17,
                  "name":"small_forest",
-                 "opacity":1,
                  "properties":[
                         {
                          "name":"category",
@@ -5527,7 +5520,6 @@
                  "height":808.5,
                  "id":19,
                  "name":"bunnies",
-                 "opacity":1,
                  "properties":[
                         {
                          "name":"category",
@@ -5565,7 +5557,6 @@
                  "height":808.5,
                  "id":20,
                  "name":"skellies",
-                 "opacity":1,
                  "properties":[
                         {
                          "name":"category",
@@ -5603,7 +5594,6 @@
                  "height":570.5,
                  "id":21,
                  "name":"slimes",
-                 "opacity":1,
                  "properties":[
                         {
                          "name":"category",
@@ -5641,7 +5631,6 @@
                  "height":774.5,
                  "id":22,
                  "name":"mimics",
-                 "opacity":1,
                  "properties":[
                         {
                          "name":"category",
@@ -5679,7 +5668,6 @@
                  "height":534.5,
                  "id":23,
                  "name":"cows",
-                 "opacity":1,
                  "properties":[
                         {
                          "name":"category",
@@ -5717,7 +5705,6 @@
                  "height":534.5,
                  "id":24,
                  "name":"geese",
-                 "opacity":1,
                  "properties":[
                         {
                          "name":"category",
@@ -5755,7 +5742,6 @@
                  "height":1235,
                  "id":40,
                  "name":"oasis",
-                 "opacity":1,
                  "properties":[
                         {
                          "name":"category",
@@ -5793,7 +5779,6 @@
                  "height":2675,
                  "id":41,
                  "name":"desert_cactus",
-                 "opacity":1,
                  "properties":[
                         {
                          "name":"category",
@@ -5837,7 +5822,7 @@
  "nextobjectid":42,
  "orientation":"orthogonal",
  "renderorder":"right-down",
- "tiledversion":"1.12.0",
+ "tiledversion":"1.11.2",
  "tileheight":16,
  "tilesets":[
         {
