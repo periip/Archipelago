@@ -35,7 +35,7 @@ struct Creature {
 
     CreatureState state = CreatureState::IDLE;
     AnimationState ani_state = AnimationState::IDLE;
-    AnimationState last_ani_state = AnimationState::IDLE;
+    AnimationState last_ani_state = AnimationState::COUNT;
     bool is_aggro = false;
     bool is_triggered = false;
 

@@ -94,24 +94,44 @@ void DamageSystem::step(float /*dt*/) {
                 create_tween_entity(other, true, registry.death_tweens.get(other).frames);
             }
 
-            if (registry.items.has(other)) {
-                // Drop it's item drops
-                const auto& [type, count] = registry.items.get(other);
-                for (size_t i = 0; i < static_cast<size_t>(count); ++i) {
-                    vec2 scatter_pos = position;
-
-                    // Try to find a safe spot nearby
-                    for (int attempt = 0; attempt < 20; ++attempt) {
-                        const float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
-                        const float distance = Randomizer::get_random_float(1.0f, 2.5f);
-                        const vec2 candidate = position + vec2(cos(angle) * distance, sin(angle) * distance);
-
-                        if (!Map::get_instance()->is_collidable(vec2(0.1f), candidate)) {
-                            scatter_pos = candidate;
-                            break;
-                        }
+            // scatter + spawn lambda
+            auto drop_item = [&](ItemType item_type, const std::string& item_sound_id) {
+                vec2 scatter_pos = position;
+                for (int attempt = 0; attempt < 20; ++attempt) {
+                    const float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
+                    const float distance = Randomizer::get_random_float(1.0f, 2.5f);
+                    const vec2 candidate = position + vec2(cos(angle) * distance, sin(angle) * distance);
+                    if (!Map::get_instance()->is_collidable(vec2(0.1f), candidate)) {
+                        scatter_pos = candidate;
+                        break;
                     }
-                    create_ground_item(type, scatter_pos, sound_id);
+                }
+                create_ground_item(item_type, scatter_pos, item_sound_id);
+            };
+
+            // type + fixed count drop
+            if (registry.items.has(other)) {
+                const auto& [type, count] = registry.items.get(other);
+                const std::string item_sound_id = to_snake_case(std::string(item_definitions[type].clean_name));
+                for (int i = 0; i < count; ++i) {
+                    drop_item(type, item_sound_id);
+                }
+            }
+
+            // chance + count range drops
+            if (registry.creatures.has(other)) {
+                const auto& creature = registry.creatures.get(other);
+                const auto& def = creature_definitions[creature.type];
+                for (const auto& drop : def.drops) {
+                    if (Randomizer::get_random_float(0.f, 1.f) > drop.chance) {
+                        continue;
+                    }
+                    const int count = Randomizer::get_random_int(drop.min, drop.max);
+                    const std::string item_sound_id =
+                        to_snake_case(std::string(item_definitions[drop.item].clean_name));
+                    for (int i = 0; i < count; ++i) {
+                        drop_item(drop.item, item_sound_id);
+                    }
                 }
             }
 

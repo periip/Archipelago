@@ -68,13 +68,11 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     auto entity = Entity();
 
     Creature& creature = registry.creatures.emplace(entity);
-
-    // Initialize the creature component of the entity
     creature.type = type;
     creature.speed = static_cast<float>(def.speed);
     creature.detection_radius = def.detection_radius;
     // TODO(gurman): This can't be the same as attack radius because its the size of the attack projectile
-    // TODO(gurman): Also add a config for attack cooldown
+    // // TODO(gurman): Also add a config for attack cooldown
     creature.attack_range = 1.2f;
     creature.attack_damage = def.damage;
     creature.state = CreatureState::IDLE;
@@ -90,23 +88,23 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     auto& motion = registry.motions.emplace(entity);
     motion.velocity = {0.f, 0.f};
 
-    registry.footsteps.emplace(entity, to_snake_case(def.name), 400.f, 0.6f);
-
     registry.healths.emplace(entity, def.health);
+    registry.colliders.emplace(entity, Collider{def.aabb, {}});
+    registry.footsteps.emplace(entity, to_snake_case(def.name), 400.f, 0.6f);
+    registry.debug_meshes.emplace(entity);
 
-    auto idle_it = def.textures.find(AnimationState::IDLE);
+    const auto idle_it = def.textures.find(AnimationState::IDLE);
     if (idle_it == def.textures.end()) {
-        logger.error("Creature '%s' has no IDLE texture defined", def.name.c_str());
+        logger.error("Creature '%s' has no IDLE texture  check creatures.json", def.name.c_str());
         return;
     }
 
-    // Initialize component of the entity with the texture corresponding to animation state of the creature
-    registry.sprites.emplace(entity, SpriteHandler::create_sprite(idle_it->second, LayerType::OBJECTS));
+    const SpriteSheetInfo& idle_info = idle_it->second;
+    registry.sprites.emplace(
+        entity, SpriteHandler::create_sprite(idle_info.path, LayerType::OBJECTS, Anchors::CENTER, idle_info.row, 0));
+    creature.ani_state = AnimationState::IDLE;
+    creature.last_ani_state = AnimationState::IDLE;
     registry.animates.emplace(entity, def.anim_interval, true);
-    const Collider col = {def.aabb, {}};
-    registry.debug_meshes.emplace(entity);
-
-    registry.colliders.emplace(entity, col);
 
     registry.saveables.emplace(entity);
 }
