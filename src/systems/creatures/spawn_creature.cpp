@@ -100,7 +100,7 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     }
 
     const SpriteSheetInfo& idle_info = idle_it->second;
-    auto& sprite = registry.sprites.emplace(
+    registry.sprites.emplace(
         entity, SpriteHandler::create_sprite(idle_info.path, LayerType::OBJECTS, Anchors::CENTER, idle_info.row, 0));
     creature.ani_state = AnimationState::IDLE;
     creature.last_ani_state = AnimationState::IDLE;
