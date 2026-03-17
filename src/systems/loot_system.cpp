@@ -17,7 +17,7 @@ void LootSystem::step(float /*dt*/) {
         vec2 scatter_pos = position;
         for (int attempt = 0; attempt < 20; ++attempt) {
             const float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
-            const float distance = Randomizer::get_random_float(1.0f, 2.5f);
+            const float distance = Randomizer::get_random_float(1.0f, 5.0f);
             const vec2 candidate = position + vec2(cos(angle) * distance, sin(angle) * distance);
             if (!Map::get_instance()->is_collidable(vec2(0.1f), candidate)) {
                 scatter_pos = candidate;
@@ -26,6 +26,8 @@ void LootSystem::step(float /*dt*/) {
         }
         create_ground_item(item_type, scatter_pos, item_sound_id);
     };
+
+    std::vector<Entity> clear_list;
 
     registry.interacteds.for_each([&](const Entity& entity, const auto&) {
         if (!registry.loot_tables.has(entity)) {
@@ -45,7 +47,13 @@ void LootSystem::step(float /*dt*/) {
                 drop_item(position, drop.item, item_sound_id);
             }
         }
+
+        clear_list.push_back(entity);
     });
+
+    for (const Entity& entity : clear_list) {
+        registry.remove_all_components_of(entity);
+    }
 }
 
 std::string LootSystem::get_system_name() {
