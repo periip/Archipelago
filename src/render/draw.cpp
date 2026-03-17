@@ -344,13 +344,13 @@ void RenderSystem::render() {
                 for (const auto& [type, mesh] : col.mesh_bounds) {
                     render_debug_mesh(PhysicsSystem::get_world_mesh(mesh, to_optimized_model_matrix(transform)),
                                       game_view_matrix, game_projection_matrix,
-                                      type == CollisionType::MOVEMENT ? vec4(1, 0, 0, 1) : vec4(0, 0, 1, 0));
+                                      type == CollisionType::MOVEMENT ? vec4(1, 0, 0, 1) : vec4(0, 0, 1, 1));
                 }
+                const AABB world_aabb = PhysicsSystem::get_world_aabb(col.box, to_optimized_model_matrix(transform));
                 const TriangleMesh aabb_mesh{
-                    std::vector{Triangle({col.box.top_left, col.box.top_right, col.box.bottom_left}),
-                                Triangle({col.box.top_right, col.box.bottom_left, col.box.bottom_right})}};
-                render_debug_mesh(PhysicsSystem::get_world_mesh(aabb_mesh, to_optimized_model_matrix(transform)),
-                                  game_view_matrix, game_projection_matrix, vec4(1, 1, 0, 1));
+                    std::vector{Triangle({world_aabb.top_left, world_aabb.top_right, world_aabb.bottom_left}),
+                                Triangle({world_aabb.top_right, world_aabb.bottom_left, world_aabb.bottom_right})}};
+                render_debug_mesh(aabb_mesh, game_view_matrix, game_projection_matrix, vec4(1, 1, 0, 1));
             }
         });
     }
