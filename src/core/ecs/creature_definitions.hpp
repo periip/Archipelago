@@ -42,6 +42,6 @@ struct CreatureDefinition {
     CreatureDefinition& operator=(const CreatureDefinition& other);
 };
 
-extern std::array<CreatureDefinition, static_cast<size_t>(CreatureType::COUNT)> creature_definitions;
+extern std::unordered_map<std::string, CreatureDefinition> creature_definitions;
 
 void load_creature_definitions(const std::string& path);
