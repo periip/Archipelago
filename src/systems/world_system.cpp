@@ -79,13 +79,7 @@ void WorldSystem::start_new_game() {
     game->hotbar_scroll_hint_dismissed = false;
 
     // Reset player
-    g_player.has_seen.clear();
-    g_player.available_recipe.clear();
-    g_player.equipable_slots.clear();
-    g_player.active_hotbar_slot = 0;
-    g_player.last_direction = {0.f, 1.f};
-    g_player.attack_cooldown_ms = 0.f;
-    g_player.initialize();
+    g_player.reset();
 
     game->state = Game::State::PLAYING;
 }

@@ -283,11 +283,6 @@ void RenderSystem::step(float dt) {
         calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
         ui.render();                        // UI on top of everything
     }
-    // render();                           // Render all layers to framebuffers
-    // post_processing();                  // Perform post-processing to any framebuffers
-    // draw();                             // Composite layers to screen
-    // calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
-    // ui.render();  // UI on top of everything
     if (debug_collision) {
         render_collision_debug();
     }

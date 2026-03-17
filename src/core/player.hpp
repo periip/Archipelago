@@ -125,6 +125,9 @@ public:
     static constexpr float MAX_CAMERA_ASPECT_RATIO = 32.f / 9.f;
     static constexpr size_t INVENTORY_SIZE = 10;
     const float _FOV = 256.f;
+
+    // reset the player
+    void reset();
 };
 
 extern GlobalPlayer g_player;
