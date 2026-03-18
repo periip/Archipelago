@@ -31,6 +31,7 @@ struct CreatureDefinition {
     float scale;
     float anim_interval;  // Time in milliseconds between animation frames (varies per creature)
     AABB aabb;            // Local-space collider box before transform scale is applied
+    TriangleMesh mesh;
     std::vector<TimeOfDay> spawn_time;
     std::vector<DropEntry> drops;
     std::unique_ptr<CreatureAI> ai_update;
