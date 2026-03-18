@@ -6,6 +6,7 @@
 #include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/ecs.hpp"
 #include "core/ecs/item_definitions.hpp"
+#include "core/ecs/particle_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/logger.hpp"
 #include "core/map.hpp"
@@ -13,6 +14,7 @@
 #include "core/spawn_point_generator.hpp"
 #include "core/utilities.hpp"
 #include "systems/hud_system.hpp"
+#include "systems/start_screen_system.hpp"
 #include "systems/systems.hpp"
 
 int main() {
@@ -28,13 +30,12 @@ int main() {
 
     load_item_definitions(config_path("items.json"));
     load_creature_definitions(config_path("creatures.json"));
+    load_particle_definitions(config_path("particles.json"));
     load_note_definitions(config_path("notes.json"));
 
     RenderSystem::get_instance()->ui_initialize();
 
     logger.trace("Trace shouldn't be printed with default logging level");
-
-    Game* game = Game::get_instance();
 
     DamageSystem::get_instance()->initialize(-1);
     /* ================= */
@@ -53,6 +54,8 @@ int main() {
     CreatureSystem::get_instance()->initialize(0);
     HUDSystem::get_instance()->initialize(-1);
     AnimationSystem::get_instance()->initialize(-10);
+    StartScreenSystem::get_instance()->initialize(50);
+    ParticleSystem::get_instance()->initialize(-5);
     LootSystem::get_instance()->initialize(-2);
     /* ================ */
     /* Cleanup system must run last */
@@ -64,8 +67,6 @@ int main() {
     sound_engine->play_music("main_theme");
 
     logger.info("All systems initialized, entering main loop");
-
-    game->state = Game::State::PLAYING;
 
     auto pt = std::chrono::high_resolution_clock::now();  // the timestamp from
                                                           // the last frame

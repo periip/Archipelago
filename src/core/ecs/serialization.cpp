@@ -186,3 +186,33 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
         }
     }
 }
+
+void from_json(const nlohmann::json& j, ParticleDefinition& def) {
+    def.type = j.value("type", "");
+    def.generator_type = j.value("generator_type", "stream");
+    def.particles_per_second = j.value("particles_per_second", 0);
+    def.life_time = j.value("life_time", 0.f);
+    def.start_time = j.value("start_time", 0.f);
+
+    def.speed = j.value("speed", 0.f);
+    def.speed_range = j.value("speed_range", 0.f);
+    def.direction_range = j.value("direction_range", 0.f);
+    def.direction = j.value("direction", vec2(0.f, -1.f));
+    def.spawn_offset = j.value("spawn_offset", vec2(0.f, 0.f));
+    def.spawn_offset_range = j.value("spawn_offset_range", vec2(0.f, 0.f));
+
+    def.angular_speed = j.value("angular_speed", 0.f);
+    def.angular_speed_range = j.value("angular_speed_range", 0.f);
+    def.angular_start_range = j.value("angular_start_range", 0.f);
+
+    def.scaling_speed = j.value("scaling_speed", 0.f);
+    def.scaling_speed_range = j.value("scaling_speed_range", 0.f);
+    def.scaling_start_range = j.value("scaling_start_range", 0.f);
+
+    def.wobble_width = j.value("wobble_width", 0.f);
+    def.wobble_speed = j.value("wobble_speed", 0.f);
+
+    def.flicker_on_time = j.value("flicker_on_time", 0.f);
+    def.flicker_off_time = j.value("flicker_off_time", 0.f);
+    def.opacity = j.value("opacity", 1.f);
+}

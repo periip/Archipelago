@@ -9,10 +9,12 @@
 #include "core/player.hpp"
 #include "json/common.hpp"
 #include "render/layers.hpp"
+#include "render/ui/pause_screen.hpp"
 #include "render/utilities.hpp"
 #include "render/vertices.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/time_system.hpp"
+PauseScreen pause_screen;
 
 RenderSystem::RenderSystem() = default;
 
@@ -263,11 +265,25 @@ void RenderSystem::step(float dt) {
         format("x: %.0f, y: %.0f", g_player.transform().position.x, g_player.transform().position.y);
 #endif
     apply_pending_resize();
-    render();                           // Render all layers to framebuffers
-    post_processing();                  // Perform post-processing to any framebuffers
-    draw();                             // Composite layers to screen
-    calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
-    ui.render();                        // UI on top of everything
+
+    if (Game::get_instance()->state != Game::State::START_SCREEN) {
+        if (Game::get_instance()->state == Game::State::PAUSED && !pause_screen.is_active()) {
+            pause_screen.show();
+        } else if (Game::get_instance()->state == Game::State::PLAYING && pause_screen.is_active()) {
+            pause_screen.hide();
+        }
+
+        pause_screen.update(dt);  //  drives the slide animation
+
+        render();           // Render all layers to framebuffers
+        post_processing();  // Perform post-processing to any framebuffers
+        draw();             // Composite layers to screen
+
+        pause_screen.draw();  //  after draw() so it renders on top
+
+        calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
+        ui.render();                        // UI on top of everything
+    }
     if (debug_collision) {
         render_collision_debug();
     }
@@ -426,4 +442,103 @@ vec2 RenderSystem::get_default_size() {
 
 void RenderSystem::toggle_debug_render() {
     debug_render = !debug_render;
+}
+
+void RenderSystem::draw_fullscreen_texture(const std::string& texture_name) {
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, width, height);
+    glClearColor(0.f, 0.f, 0.f, 1.f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    auto program = shaders.at("screen");
+    glUseProgram(program);
+    glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
+    glDisable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), 0);
+    bind_texture(program, "screenTexture", query_texture(texture_name).get_id(), 0);
+    glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
+    gl_has_errors();
+}
+
+vec2 RenderSystem::measure_text(const std::string& text, const std::string& font_name, float scale) {
+    if (fonts.find(font_name) == fonts.end()) {
+        return {0.f, 0.f};
+    }
+
+    float width = 0.f;
+    float max_height = 0.f;
+    float max_bearing = 0.f;
+
+    for (const auto c : text) {
+        const auto& ch = fonts.at(font_name)[c];
+        width += static_cast<float>(ch.advance >> 6) * scale;
+        max_height = std::max(max_height, static_cast<float>(ch.size.y) * scale);
+        max_bearing = std::max(max_bearing, static_cast<float>(ch.bearing.y) * scale);
+    }
+    return {width, max_bearing};
+}
+
+void RenderSystem::draw_text_screen_space(const std::string& text, const std::string& font_name, float x, float y,
+                                          float scale, vec4 color) {
+    if (fonts.find(font_name) == fonts.end()) {
+        logger.error("Font '%s' not found", font_name);
+        return;
+    }
+
+    vec2 size = measure_text(text, font_name, scale);
+    // x = horizontal center, y = vertical center
+    // offset left by half width, down by half ascender
+    Transform tf;
+    tf.position = {x - size.x * 0.5f, y - size.y * 0.5f};
+    tf.scale = {scale, scale};
+    tf.rotation = 0.f;
+
+    Text t;
+    t.data = text;
+    t.font_name = font_name;
+    t.color = color;
+    t.layer = LayerType::UI;
+
+    render_text(t, to_optimized_model_matrix(tf), flat_view_matrix, flat_projection_matrix, color);
+}
+
+void RenderSystem::draw_rect_screen_space(float cx, float cy, float w, float h, vec4 color) {
+    static const float verts[] = {-1.f, -1.f, 1.f, -1.f, 1.f, 1.f, -1.f, 1.f};
+    static const uint16_t idx[] = {0, 1, 2, 0, 2, 3};
+
+    GLuint vbo, ibo;
+    glGenBuffers(1, &vbo);
+    glGenBuffers(1, &ibo);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(verts), verts, GL_STREAM_DRAW);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(idx), idx, GL_STREAM_DRAW);
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, width, height);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_DEPTH_TEST);
+
+    auto program = shaders.at("colored_rect");
+    glUseProgram(program);
+
+    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), 0);
+
+    const mat4 proj = glm::ortho(0.f, static_cast<float>(width), 0.f, static_cast<float>(height), -1.f, 1.f);
+    const mat4 view = mat4(1.f);
+
+    bind_uniform(program, "viewMatrix", view);
+    bind_uniform(program, "projectionMatrix", proj);
+    bind_uniform(program, "tileOffset", vec2(cx, cy));
+    bind_uniform(program, "tileSize", vec2(w, h));
+    bind_uniform(program, "debugColor", color);
+
+    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
+    gl_has_errors();
+
+    glDeleteBuffers(1, &vbo);
+    glDeleteBuffers(1, &ibo);
 }

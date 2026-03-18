@@ -117,7 +117,6 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
         registry.colliders.insert(entity, Collider{def.aabb, {}});
     }
 
-    registry.footsteps.emplace(entity, to_snake_case(def.name), 400.f, 0.6f);
     registry.debug_meshes.emplace(entity);
 
     const auto idle_it = def.textures.find(AnimationState::IDLE);
