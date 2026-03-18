@@ -1,7 +1,9 @@
 #include "serialization.hpp"
 
 #include <algorithm>
+#include <unordered_map>
 
+#include "components.hpp"
 #include "registry.hpp"
 #include "systems/creatures/behaviour_tree_ai.hpp"
 
@@ -124,6 +126,8 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
         const float offset_y = aabb_j.value("offset_y", 0.f);
         def.aabb = AABB(half_height, half_height, half_width, half_width, {offset_x, offset_y});
     }
+
+    def.mesh_bounds = j.value<std::unordered_map<CollisionType, TriangleMesh>>("mesh_bounds", {});
 
     if (j.contains("drops")) {
         def.drops.clear();
