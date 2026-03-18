@@ -219,6 +219,22 @@ void DemoSystem::spawn() {
                              TweenKeyframes::rotate_and_fade());
     }
 
+   // generate bush points
+    const AABB cactus_aabb = {};
+    const std::vector<vec2> cactus_tiles = SpawnPointGenerator::get_instance()->generate_points("cactus", cactus_aabb, 1.f);
+
+    for (const auto& loc : cactus_tiles) {
+        create_resource_node("CACTUS_SPINE", loc, 1.f, 1, 3, 2, "desert_cacti/cactus" + std::to_string(rand() % 5 + 1), "",
+                             TweenKeyframes::rotate_and_fade());
+    }
+
+    const std::vector<vec2> sandstone_tiles = SpawnPointGenerator::get_instance()->generate_points("sandstone", cactus_aabb, 1.f);
+    for (const auto& loc : sandstone_tiles) {
+        // int type = rand() % 2 + 1;
+        create_resource_node("FLINT", loc, 1.f, 2, 4, 8, "sandstone_rocks/rocks" + std::to_string(rand() % 2 + 1), "",
+                             TweenKeyframes::rotate_and_fade());
+    }
+
     // spawn 50 bushes
     for (int i = 0; i < 50; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
