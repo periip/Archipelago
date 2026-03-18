@@ -96,7 +96,16 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     motion.velocity = {0.f, 0.f};
 
     registry.healths.emplace(entity, def.health);
-    registry.colliders.emplace(entity, Collider{def.aabb, {}});
+    if (def.mesh_bounds.size()) {
+        auto& c = registry.colliders.insert(
+            entity, Collider{PhysicsSystem::generate_aabb_from_mesh(def.mesh_bounds.at(CollisionType::MOVEMENT)),
+                             def.mesh_bounds});
+        logger.info("Meshes: %d", c.mesh_bounds.size());
+        logger.info("Movement Mesh Trigs: %d", c.mesh_bounds.at(CollisionType::MOVEMENT).trigs.size());
+    } else {
+        registry.colliders.insert(entity, Collider{def.aabb, {}});
+    }
+
     registry.footsteps.emplace(entity, to_snake_case(def.name), 400.f, 0.6f);
     registry.debug_meshes.emplace(entity);
 
