@@ -74,7 +74,8 @@ void RenderSystem::render_sprites_instanced(const std::vector<InstanceData>& ins
     GLuint instance_vbo;
     glGenBuffers(1, &instance_vbo);
     glBindBuffer(GL_ARRAY_BUFFER, instance_vbo);
-    glBufferData(GL_ARRAY_BUFFER, instances.size() * sizeof(InstanceData), instances.data(), GL_DYNAMIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(instances.size() * sizeof(InstanceData)), instances.data(),
+                 GL_DYNAMIC_DRAW);
 
     // 4. Setup instance attributes (different for each instance)
     bind_instance_mat4(program, "inModelMatrix", sizeof(InstanceData), 0);
@@ -353,7 +354,7 @@ void RenderSystem::render() {
                 color = tween.curr_state.color;
             }
 
-            bool is_particle = registry.particles.has(entity);
+            const bool is_particle = registry.particles.has(entity);
 
             // TODO(Alex): should we apply normalized_to_screen_position for entities on flat layers?
             auto model_matrix = to_model_matrix(transform);
@@ -361,7 +362,7 @@ void RenderSystem::render() {
             if (!is_particle && (!is_distance_check_layer || distance_check(model_matrix))) {
                 render_sprite(sprite, model_matrix, view_matrix, projection_matrix, color);
             } else if (is_particle) {  // no distance check since same particles are just one GPU call
-                GLuint texture_id = sprite.texture.get_id();
+                const GLuint texture_id = sprite.texture.get_id();
                 sprite_batches[texture_id].first = sprite;
                 sprite_batches[texture_id].second.push_back({model_matrix, color, sprite.texture.get_img_loc()});
             }
