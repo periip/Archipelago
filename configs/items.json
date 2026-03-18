@@ -27,7 +27,19 @@
     "clean_name": "Flint",
     "is_placeable": false,
     "is_equipable": false,
-    "tooltip": "may negatively affect the lifetime of any flammable items"
+    "tooltip": "may negatively affect the lifetime of flammable items"
+  },
+  "OASIS_WATER": {
+    "clean_name": "Oasis Water",
+    "is_placeable": false,
+    "is_equipable": false,
+    "tooltip": "may or may not have come from a tap"
+  },
+  "SAND": {
+    "clean_name": "Sand",
+    "is_placeable": false,
+    "is_equipable": false,
+    "tooltip": "well now it's gotten everywhere and it's irritating. are you happy ?"
   },
   "SEASHELL": {
     "clean_name": "Seashell",

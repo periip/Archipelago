@@ -219,7 +219,7 @@ void DemoSystem::spawn() {
                              TweenKeyframes::rotate_and_fade());
     }
 
-   // generate bush points
+   // generate cacti
     const AABB cactus_aabb = {};
     const std::vector<vec2> cactus_tiles = SpawnPointGenerator::get_instance()->generate_points("cactus", cactus_aabb, 1.f);
 
@@ -228,11 +228,25 @@ void DemoSystem::spawn() {
                              TweenKeyframes::rotate_and_fade());
     }
 
+    // spawn desert rocks
     const std::vector<vec2> sandstone_tiles = SpawnPointGenerator::get_instance()->generate_points("sandstone", cactus_aabb, 1.f);
     for (const auto& loc : sandstone_tiles) {
         // int type = rand() % 2 + 1;
         create_resource_node("FLINT", loc, 1.f, 2, 4, 8, "sandstone_rocks/rocks" + std::to_string(rand() % 2 + 1), "",
                              TweenKeyframes::rotate_and_fade());
+    }
+
+    // spawn oasis water
+    const std::vector<vec2> oasis_tiles = SpawnPointGenerator::get_instance()->generate_points("oasiswater", cactus_aabb, 1.f);
+    for (const auto& loc : oasis_tiles) {
+        create_resource_node("OASIS_WATER", loc, 1.f, 2, 4, 1, "sparklewater", "",
+                             TweenKeyframes::float_and_fade(1.f, loc + vec2(0.f,1.f)));
+    }
+
+    const std::vector<vec2> sanddune_tiles = SpawnPointGenerator::get_instance()->generate_points("sanddune", cactus_aabb, 1.f);
+    for (const auto& loc : sanddune_tiles) {
+        create_resource_node("SAND", loc, 1.f, 2, 4, 1, "sanddune", "",
+                             TweenKeyframes::fade_out(1.f));
     }
 
     // spawn 50 bushes
