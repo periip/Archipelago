@@ -478,5 +478,4 @@ public:
     void toggle_debug_render();
 
     void render_performance_metrics();
-    vec2 normalized_to_screen_position(const vec2& normalized_position) const;
 };
