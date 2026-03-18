@@ -4,6 +4,7 @@
 #include "core/config.hpp"
 #include "core/ecs/components.hpp"
 #include "core/ecs/entity.hpp"
+#include "core/ecs/particle_definitions.hpp"
 #include "core/utilities.hpp"
 #include "render/common.hpp"
 #include "systems/game_system.hpp"
@@ -14,9 +15,10 @@
 class ParticleSystem : public GameSystem<ParticleSystem> {
     friend class Singleton<ParticleSystem>;
 
-    void create_leaf_particle();
-    const float SPAWN_RATE = 100.f;
-    float timer = SPAWN_RATE;
+    /**
+     * @brief Create a particle entity with the respective particle definition
+     */
+    void create_particle(vec2 start_pos, const ParticleDefinition& def);
 
 public:
     void initialize(int a_priority) override;

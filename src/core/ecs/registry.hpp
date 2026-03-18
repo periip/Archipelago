@@ -47,6 +47,7 @@ public:
     ComponentContainer<Saveable> saveables{"saveables"};
     ComponentContainer<Text> texts{"texts"};
     ComponentContainer<Particle> particles{"particles"};
+    ComponentContainer<ParticleGenerator> particle_generators{"particle_generators"};
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -86,6 +87,7 @@ public:
         registry_list.push_back(&texts);
         registry_list.push_back(&saveables);
         registry_list.push_back(&particles);
+        registry_list.push_back(&particle_generators);
     }
 
     void clear_all_components();

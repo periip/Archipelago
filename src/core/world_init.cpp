@@ -101,7 +101,7 @@ void create_ground_item(const ItemType& item, const vec2& pos, const std::string
 
 void create_resource_node(const ItemType& item, const vec2& pos, float scale, const int min_drops, const int max_drops,
                           const int hp, const std::string& texture, const std::string& mesh,
-                          const std::vector<Keyframe>& death_frames) {
+                          const std::vector<Keyframe>& death_frames, const ParticleType& particle_type) {
     const auto entity = Entity();
     registry.items.insert(entity, {item, Randomizer::get_random_int(min_drops, max_drops)});
     registry.healths.emplace(entity, hp);
@@ -123,6 +123,10 @@ void create_resource_node(const ItemType& item, const vec2& pos, float scale, co
 
     if (death_frames.size() > 0) {
         registry.death_tweens.insert(entity, {death_frames});
+    }
+
+    if (particle_type != "") {
+        registry.particle_generators.emplace(entity, particle_type, 1000.f);
     }
 
     registry.saveables.emplace(entity);

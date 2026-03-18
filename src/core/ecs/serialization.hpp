@@ -5,6 +5,7 @@
 #include "components.hpp"
 #include "creature_definitions.hpp"
 #include "item_definitions.hpp"
+#include "particle_definitions.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/render_system.hpp"
 
@@ -88,10 +89,6 @@ NLOHMANN_JSON_SERIALIZE_ENUM(LayerType, {
     {LayerType::UI, "UI"}
 });
 
-NLOHMANN_JSON_SERIALIZE_ENUM(ParticleType, {
-    {ParticleType::LEAVES, "LEAVES"}
-});
-
 // clang-format off
 
 // Struct serialization definitions
@@ -169,3 +166,4 @@ void from_json(const nlohmann::json& j, Entity& e);
 
 void from_json(const nlohmann::json& j, ItemDefinition& def);
 void from_json(const nlohmann::json& j, CreatureDefinition& def);
+void from_json(const nlohmann::json& j, ParticleDefinition& def);
