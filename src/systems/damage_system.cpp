@@ -5,6 +5,7 @@
 #include "cleanup_system.hpp"
 #include "core/ecs/creature_definitions.hpp"
 #include "core/event.hpp"
+#include "core/game.hpp"
 #include "core/map.hpp"
 #include "core/randomizer.hpp"
 #include "core/sound_engine.hpp"
@@ -44,6 +45,10 @@ void DamageSystem::step(float /*dt*/) {
                 std::find(deadly.allowed_items.begin(), deadly.allowed_items.end(), registry.items.get(other).type) ==
                     deadly.allowed_items.end()) {
                 return;
+            }
+            // if this item is LOG, we can then mark the ATTACK tutorial has finished
+            if (registry.items.get(other).type == "LOG") {
+                Game::get_instance()->axe_chopped_log = true;
             }
         }
 

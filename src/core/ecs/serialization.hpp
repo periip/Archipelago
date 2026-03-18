@@ -41,6 +41,7 @@ NLOHMANN_JSON_SERIALIZE_ENUM(TutorialGoalId, {
     {TutorialGoalId::OPEN_INVENTORY, "OPEN_INVENTORY"},
     {TutorialGoalId::OPEN_CRAFTING, "OPEN_CRAFTING"},
     {TutorialGoalId::OPEN_MAP, "OPEN_MAP"},
+    {TutorialGoalId::OPEN_NOTE, "OPEN_NOTE"},
     {TutorialGoalId::ATTACK, "ATTACK"},
     {TutorialGoalId::SCROLL_HOTBAR, "SCROLL_HOTBAR"},
     {TutorialGoalId::HOTBAR_1, "HOTBAR_1"},
@@ -71,8 +72,6 @@ NLOHMANN_JSON_SERIALIZE_ENUM(CreatureBehavior, {
     {CreatureBehavior::NEUTRAL, "NEUTRAL"},
     {CreatureBehavior::HOSTILE, "HOSTILE"}
 });
-
-
 
 NLOHMANN_JSON_SERIALIZE_ENUM(CollisionType, {
     {CollisionType::MOVEMENT, "MOVEMENT"}, 
@@ -109,6 +108,7 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Proximity, threshold_distance);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Collision, other);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Inventory, max_stacks, used_stacks, items);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Item, type, count);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(NoteItem, note_name);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Transform, position, rotation, scale, parent, children);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Motion, velocity);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(AABB, top_left, top_right, bottom_left, bottom_right, block_movement, offset);
