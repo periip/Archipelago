@@ -8,16 +8,16 @@
 #include "time_system.hpp"
 
 // Hotbar layout constants
-static constexpr float SLOT_SPACING = 75.f;       // px between slots
-static constexpr float SLOT_MARGIN_Y = 20.f;      // px from bottom
-static constexpr float SLOT_SCALE = 6.f;          // outer frame scale
+static constexpr float SLOT_SPACING = 85.f;       // px between slots
+static constexpr float SLOT_MARGIN_Y = 10.f;      // px from bottom
+static constexpr float SLOT_SCALE = 5.5f;         // outer frame scale
 static constexpr float HIGHLIGHT_SCALE = 4.75f;   // inner highlight frame scale
-static constexpr float HIGHLIGHT_Y_OFFSET = 8.f;  // shift highlight up to center it
+static constexpr float HIGHLIGHT_Y_OFFSET = 6.f;  // shift highlight up to center it
 static constexpr float HEART_MARGIN = 20.f;       // px from top and left
 static constexpr float HEART_SPACING = 25.f;      // px between hearts
 static constexpr float HEART_SCALE = 3.f;         // heart scale
 static constexpr float ITEM_SCALE = 4.f;      // item sprite scale inside slot (need to change this number after Blake)
-static constexpr float ITEM_Y_OFFSET = 20.f;  // px from slot bottom
+static constexpr float ITEM_Y_OFFSET = 12.f;  // px from slot bottom
 
 void HUDSystem::initialize(int a_priority) {
     last_hp = GlobalPlayer::STARTING_HP;
@@ -143,7 +143,7 @@ void HUDSystem::update_slots() {
 
         if (!registry.sprites.has(entity)) {
             registry.sprites.insert(entity,
-                                    SpriteHandler::create_sprite("ui/frame_gold", LayerType::UI, Anchors::BOTTOM));
+                                    SpriteHandler::create_sprite("ui/wood_frame", LayerType::UI, Anchors::BOTTOM));
         }
 
         if (registry.transforms.has(entity)) {
@@ -166,16 +166,23 @@ void HUDSystem::update_highlight(int active_slot) {
     const float x = slot_center_x + (static_cast<float>(active_slot) - center_offset) * SLOT_SPACING;
     const vec2 position = vec2(x, SLOT_MARGIN_Y + HIGHLIGHT_Y_OFFSET);
 
+    // Re-stamp item sprites on top of the highlight every time highlight changes
+    update_slot_items();
+
+    // Highlight only updates when the player is changing it
     if (!highlight_active) {
         highlight_entity = Entity();
         registry.sprites.insert(highlight_entity,
-                                SpriteHandler::create_sprite("ui/frame_gold", LayerType::UI, Anchors::BOTTOM));
+                                SpriteHandler::create_sprite("ui/wood_highlight", LayerType::UI, Anchors::BOTTOM));
         registry.transforms.emplace(highlight_entity, position, 0.f, vec2(HIGHLIGHT_SCALE));
         highlight_active = true;
     } else {
         auto& transform = registry.transforms.get(highlight_entity);
         transform.position = position;
     }
+
+    // Re-stamp item sprites on top of the highlight every time highlight changes
+    update_slot_items();
 
     // logger.debug("Highlight moved to slot %d (x=%.0f)", active_slot, x);
 }

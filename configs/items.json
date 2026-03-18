@@ -396,5 +396,12 @@
       }
     ],
     "max_stack": 1
+  },
+  "NOTE": {
+  "clean_name": "Note",
+  "is_placeable": false,
+  "is_equipable": false,
+  "tooltip": "A mysterious note.",
+  "max_stack": 1
   }
 }

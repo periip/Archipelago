@@ -6,8 +6,6 @@
 #include "core/image.hpp"
 #include "glm/ext/vector_float2.hpp"
 
-using glm::vec2;
-
 class Texture {
     bool transposed;
     vec2 size;  // Size in world

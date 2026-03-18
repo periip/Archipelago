@@ -164,10 +164,22 @@ void PlayerControlSystem::handle_interact() {
 
     if (registry.items.has(nearest_entity)) {
         auto& [type, count] = registry.items.get(nearest_entity);
-        if (g_player.add_items(type, 1)) {
+
+        // notes should not be added in regular inventory
+        if (type == "NOTE") {
+            if (registry.note_items.has(nearest_entity)) {
+                const auto& note_item = registry.note_items.get(nearest_entity);
+                g_player.add_note(note_item.note_name);
+                create_tween_entity(nearest_entity, true, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
+                SoundEngine::get_instance()->play_sound_random_positional(
+                    "pickup", registry.transforms.get(nearest_entity).position, 50.f, 0.2f);
+                NotificationSystem::create_notification("Note");
+                registry.remove_all_components_of(nearest_entity);
+                can_pickup = false;
+            }
+        } else if (g_player.add_items(type, 1)) {
             // Create a tween animation for picking up an item
             create_tween_entity(nearest_entity, true, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
-
             // Handle rest of the logic
             const auto& item = item_definitions[type];
             logger.info("Player picked up item: %.*s", static_cast<int>(item.clean_name.size()),
@@ -177,7 +189,6 @@ void PlayerControlSystem::handle_interact() {
             // Remove the picked up entity
             registry.remove_all_components_of(nearest_entity);
             can_pickup = false;
-
             NotificationSystem::create_notification(std::string(item.clean_name));
         }
     } else {
@@ -242,6 +253,11 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
 
 void PlayerControlSystem::on_click(const int button, const int action, int) {
     if (action != GLFW_PRESS) {
+        return;
+    }
+
+    // Disable left click attack when any window is open
+    if (BaseWindow::any_window_open()) {
         return;
     }
 

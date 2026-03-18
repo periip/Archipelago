@@ -2,8 +2,6 @@
 
 #include "core/image.hpp"
 
-#include <glm/vec2.hpp>
-
 Logger Image::logger("ImageLoader", LoggerCategory::Render);
 
 int Image::get_offset(int w, int h) {
@@ -34,7 +32,7 @@ Image::~Image() {
     }
 }
 
-vec4 Image::get_pixel(int w, int h) {
+glm::vec4 Image::get_pixel(int w, int h) {
     if (!(0 <= w && w < width && 0 <= h && h < height)) {
         logger.fatal("Pixel location out of bound (expect under (%d, %d), got (%d %d))", width, height, w, h);
         assert(false);
@@ -56,6 +54,6 @@ int Image::get_height() {
     return height;
 }
 
-ivec2 Image::get_size() {
+glm::ivec2 Image::get_size() {
     return {width, height};
 }
