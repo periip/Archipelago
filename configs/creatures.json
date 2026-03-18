@@ -5,10 +5,14 @@
     "health": 1,
     "damage": 0,
     "speed": 25,
-    "detection_radius": 0.0,
-    "attack_radius": 0.0,
     "scale": 2.0,
     "anim_interval": 150.0,
+    "spawn_time": [
+      "DAWN",
+      "MORNING",
+      "AFTERNOON",
+      "DUSK"
+    ],
     "aabb": {
       "half_width": 2.8,
       "half_height": 1,
@@ -40,10 +44,14 @@
     "health": 4,
     "damage": 0,
     "speed": 5,
-    "detection_radius": 0.0,
-    "attack_radius": 0.0,
     "scale": 2.0,
     "anim_interval": 100.0,
+    "spawn_time": [
+      "DAWN",
+      "MORNING",
+      "AFTERNOON",
+      "DUSK"
+    ],
     "aabb": {
       "half_width": 4.0,
       "half_height": 2.0,
@@ -75,10 +83,14 @@
     "health": 3,
     "damage": 0,
     "speed": 20,
-    "detection_radius": 0.0,
-    "attack_radius": 0.0,
     "scale": 0.75,
     "anim_interval": 150.0,
+    "spawn_time": [
+      "DAWN",
+      "MORNING",
+      "AFTERNOON",
+      "DUSK"
+    ],
     "aabb": {
       "half_width": 6,
       "half_height": 2.0,
@@ -110,10 +122,15 @@
     "health": 5,
     "damage": 1,
     "speed": 15,
-    "detection_radius": 10.0,
-    "attack_radius": 5.0,
     "scale": 3.0,
     "anim_interval": 100.0,
+    "spawn_time": [
+      "DAWN",
+      "MORNING",
+      "AFTERNOON",
+      "DUSK",
+      "NIGHT"
+    ],
     "aabb": {
       "half_width": 2.4,
       "half_height": 1.0,
@@ -135,7 +152,7 @@
     ],
     "ai_type": "neutral",
     "ai_params": {
-      "attack_radius": 10.0
+      "attack_radius": 16.0
     },
     "texture_prefix": "goose"
   },
@@ -145,10 +162,16 @@
     "health": 2,
     "damage": 3,
     "speed": 10,
-    "detection_radius": 5.0,
-    "attack_radius": 1.0,
     "scale": 0.75,
     "anim_interval": 150.0,
+    "spawn_time": [
+      "DAWN",
+      "MORNING",
+      "AFTERNOON",
+      "DUSK",
+      "NIGHT",
+      "MIDNIGHT"
+    ],
     "aabb": {
       "half_width": 8.0,
       "half_height": 3.0,
@@ -165,7 +188,7 @@
     "ai_type": "chase_attack",
     "ai_params": {
       "detection_radius": 50.0,
-      "attack_radius": 10.0
+      "attack_radius": 16.0
     },
     "texture_prefix": "lightblue_slime"
   },
@@ -175,13 +198,16 @@
     "health": 5,
     "damage": 3,
     "speed": 10,
-    "detection_radius": 10.0,
-    "attack_radius": 2.0,
     "scale": 3.0,
     "anim_interval": 300.0,
+    "spawn_time": [
+      "DUSK",
+      "NIGHT",
+      "MIDNIGHT"
+    ],
     "aabb": {
-      "half_width": 1.25,
-      "half_height": 1.25,
+      "half_width": 1.45,
+      "half_height": 1.45,
       "offset_y": -2.0
     },
     "drops": [
@@ -195,7 +221,7 @@
     "ai_type": "chase_attack",
     "ai_params": {
       "detection_radius": 50.0,
-      "attack_radius": 10.0
+      "attack_radius": 16.0
     },
     "texture_prefix": "skeleton"
   },
@@ -205,10 +231,12 @@
     "health": 1,
     "damage": 3,
     "speed": 10,
-    "detection_radius": 10.0,
-    "attack_radius": 10.0,
-    "scale": 2.0,
+    "scale": 1.0,
     "anim_interval": 360.0,
+    "spawn_time": [
+      "DAWN",
+      "DUSK"
+    ],
     "aabb": {
       "half_width": 7.2,
       "half_height": 2.5,
@@ -225,7 +253,7 @@
     "ai_type": "mimic",
     "ai_params": {
       "trigger_radius": 50.0,
-      "attack_radius": 10.0
+      "attack_radius": 16.0
     },
     "texture_prefix": "mimic"
   }

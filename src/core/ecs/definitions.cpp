@@ -50,8 +50,6 @@ CreatureDefinition::CreatureDefinition(const CreatureDefinition& other) :
     health(other.health),
     damage(other.damage),
     speed(other.speed),
-    detection_radius(other.detection_radius),
-    attack_radius(other.attack_radius),
     scale(other.scale),
     anim_interval(other.anim_interval),
     aabb(other.aabb),
@@ -65,8 +63,6 @@ CreatureDefinition& CreatureDefinition::operator=(const CreatureDefinition& othe
         health = other.health;
         damage = other.damage;
         speed = other.speed;
-        detection_radius = other.detection_radius;
-        attack_radius = other.attack_radius;
         scale = other.scale;
         anim_interval = other.anim_interval;
         aabb = other.aabb;

@@ -87,6 +87,15 @@ NLOHMANN_JSON_SERIALIZE_ENUM(LayerType, {
     {LayerType::UI, "UI"}
 });
 
+NLOHMANN_JSON_SERIALIZE_ENUM(TimeOfDay, {
+    {TimeOfDay::DAWN, "DAWN"},
+    {TimeOfDay::MORNING, "MORNING"},
+    {TimeOfDay::AFTERNOON, "AFTERNOON"},
+    {TimeOfDay::DUSK, "DUSK"},
+    {TimeOfDay::NIGHT, "NIGHT"},
+    {TimeOfDay::MIDNIGHT, "MIDNIGHT"}
+});
+
 NLOHMANN_JSON_SERIALIZE_ENUM(EasingType, {
     {EasingType::LINEAR, "LINEAR"},
     {EasingType::EASE_IN_QUAD, "EASE_IN_QUAD"},

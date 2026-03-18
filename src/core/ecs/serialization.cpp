@@ -112,10 +112,9 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
     def.health = j.value("health", 1);
     def.damage = j.value("damage", 0);
     def.speed = j.value("speed", 0);
-    def.detection_radius = j.value("detection_radius", 0.f);
-    def.attack_radius = j.value("attack_radius", 0.f);
     def.scale = j.value("scale", 1.f);
     def.anim_interval = j.value("anim_interval", 100.f);
+    def.spawn_time = j.value("spawn_time", std::vector<TimeOfDay>{});
 
     if (j.contains("aabb")) {
         const auto& aabb_j = j["aabb"];
