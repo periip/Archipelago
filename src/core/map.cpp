@@ -1,11 +1,16 @@
 #define CUTE_TILED_IMPLEMENTATION
 #include "map.hpp"
 
+#include <sstream>
+
 #include "core/ecs/registry.hpp"
 #include "core/randomizer.hpp"
 #include "player.hpp"
 #include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
+#include "spawn_point_generator.hpp"
+#include "systems/demo_system.hpp"
+#include "systems/puzzle/music_memory_puzzle_system.hpp"
 #include "systems/render_system.hpp"
 
 void Map::initialize() {
@@ -13,85 +18,37 @@ void Map::initialize() {
     init_map();
     init_tile_instances();
     init_collidable_set();
-    init_tile_storage();
     init_layer_data();
-    load_object_layers();
-    add_tiles_to_objects();
+    init_tile_storage();
+    load_object_locations();
+    load_spawn_zones();
+
+    // TODO(Perry): implement tile y-sorting and precise collisions for certain layers and/or tiles
     RenderSystem::get_instance()->pre_render_map(map->width * map->tilewidth, map->height * map->tileheight);
-}
-
-void Map::add_tiles_to_objects() {
-    const cute_tiled_layer_t* layer = map->layers;
-    while (layer) {
-        if (!layer->data || strcmp(layer->name.ptr, "Depth") != 0) {
-            layer = layer->next;
-            continue;
-        }
-
-        for (int i = 0; i < map->height; i++) {
-            for (int j = 0; j < map->width; j++) {
-                const int raw_id = layer->data[i * map->width + j];
-                const int tile_id = raw_id & 0x1FFFFFFF;  // strip tile orientation flags
-
-                if (tile_id == 0) {
-                    continue;
-                }
-
-                const Tileset* tex_to_use = nullptr;
-                for (auto& tex : tilesets) {
-                    if (tile_id >= tex.firstgid && tile_id < tex.firstgid + tex.tilecount) {
-                        tex_to_use = &tex;
-                        break;
-                    }
-                }
-                if (!tex_to_use) {
-                    continue;
-                }
-
-                const int tileset_columns = tex_to_use->tileset_width / map->tilewidth;
-                const int tile_row = (tile_id - tex_to_use->firstgid) / tileset_columns;
-                const int tile_col = (tile_id - tex_to_use->firstgid) % tileset_columns;
-
-                // Flip Y coordinate: calculate from bottom instead of top
-                const ivec2 src = {tile_col * map->tilewidth,
-                                   tex_to_use->tileset_height - (tile_row + 1) * map->tileheight};
-
-                // Create a subtexture from the spritesheet for this individual sprite
-                Texture sprite_texture(tex_to_use->texture, vec2(map->tilewidth, map->tileheight),
-                                       ivec2(map->tilewidth, map->tileheight), src, false);
-
-                const auto entity = Entity();
-                const float world_x = static_cast<float>(j * map->tilewidth) + static_cast<float>(map->tilewidth) / 2.f;
-                const float world_y = static_cast<float>((map_height - i - 1) * map->tileheight) +
-                                      static_cast<float>(map->tileheight) / 2.f;
-                ;
-                registry.transforms.emplace(entity, vec2(world_x, world_y), 0, vec2(1.0, -1.0));
-                registry.sprites.insert(
-                    entity, SpriteHandler::create_sprite(sprite_texture, LayerType::OBJECTS, Anchors::CENTER, 0, 0));
-            }
-        }
-
-        layer = layer->next;
-    }
 }
 
 void Map::init_tile_instances() {
     const cute_tiled_layer_t* layer = map->layers;
 
     while (layer) {
-        if (!layer->data || strcmp(layer->name.ptr, "Depth") == 0) {
+        if (!layer->data) {
             layer = layer->next;
             continue;
         }
 
-        for (int i = 0; i < map->height; i++) {
-            for (int j = 0; j < map->width; j++) {
-                const int raw_id = layer->data[i * map->width + j];
-                const int tile_id = raw_id & 0x1FFFFFFF;  // strip tile orientation flags
+        for (int y = 0; y < map->height; y++) {
+            for (int x = 0; x < map->width; x++) {
+                const int raw_id = layer->data[y * map->width + x];
+                const int tile_id = strip_flip_flags(raw_id);
 
                 if (tile_id == 0) {
                     continue;
                 }
+
+                // Extract flip flags from highest 3 bits
+                const bool h_flip = (raw_id & 0x80000000) != 0;
+                const bool v_flip = (raw_id & 0x40000000) != 0;
+                const bool diag_flip = (raw_id & 0x20000000) != 0;
 
                 const Tileset* tex_to_use = nullptr;
                 for (auto& tex : tilesets) {
@@ -108,9 +65,9 @@ void Map::init_tile_instances() {
                 const ivec2 src = {(tile_id - tex_to_use->firstgid) % tileset_columns * map->tilewidth,
                                    (tile_id - tex_to_use->firstgid) / tileset_columns * map->tileheight};
 
-                tile_instances.push_back(TileInstance{tex_to_use->texture.get_id(), src,
-                                                      ivec2(map->tilewidth, map->tileheight),
-                                                      ivec2(j * map->tilewidth, i * map->tileheight)});
+                tile_instances.push_back(
+                    TileInstance{tex_to_use->texture.get_id(), src, ivec2(map->tilewidth, map->tileheight),
+                                 ivec2(x * map->tilewidth, y * map->tileheight), h_flip, v_flip, diag_flip});
             }
         }
 
@@ -119,30 +76,31 @@ void Map::init_tile_instances() {
 }
 
 void Map::init_tile_storage() {
-    const cute_tiled_layer_t* layer = map->layers;
-    while (layer) {
-        if (!layer->data) {
-            layer = layer->next;
-            continue;
-        }
-
-        const std::string layer_name(layer->name.ptr);
-        tile_storage[layer_name] = std::vector<vec2>();
+    for (int i = 0; i < static_cast<int>(layer_data.size()); i++) {
         for (int y = 0; y < map->height; y++) {
             for (int x = 0; x < map->width; x++) {
-                const int tile_id = layer->data[y * map->width + x] & 0x1FFFFFFF;  // strip tile orientation flags
-                if (tile_id != 0 && !is_tile_collidable_at(ivec2(x, y))) {
+                const int idx = static_cast<int>(y) * map_width + static_cast<int>(x);
+
+                // checks from top to bottom whether the tile in layer i is visible
+                // if true, add tile position to tile_storage, otherwise skip
+                bool visible = true;
+                for (int j = static_cast<int>(layer_data.size()) - 1; j > i; j--) {
+                    const int gid = strip_flip_flags(layer_data[j].second[idx]);
+                    visible &= gid == 0;
+                }
+
+                const int curr_layer_gid = strip_flip_flags(layer_data[i].second[idx]);
+                if (curr_layer_gid != 0 && visible) {
                     const int world_x = x * map->tilewidth + map->tilewidth / 2;
                     const int world_y = (map_height - y - 1) * map->tileheight + map->tileheight / 2;
-                    tile_storage[layer_name].emplace_back(world_x, world_y);
+                    tile_storage[layer_data[i].first].emplace_back(world_x, world_y);
                 }
             }
         }
-
-        layer = layer->next;
     }
 }
 
+// Might be better to just strip the flip flags in the layer data...
 void Map::init_layer_data() {
     const cute_tiled_layer_t* layer = map->layers;
     while (layer) {
@@ -151,7 +109,9 @@ void Map::init_layer_data() {
             continue;
         }
 
-        layer_data.emplace_back(layer->data, layer->data + static_cast<ptrdiff_t>(map->width * map->height));
+        layer_data.emplace_back(
+            layer->name.ptr,
+            std::vector<int>(layer->data, layer->data + static_cast<ptrdiff_t>(map->width * map->height)));
         layer = layer->next;
     }
 }
@@ -163,6 +123,7 @@ void Map::init_collidable_set() {
             for (int p = 0; p < tile->property_count; p++) {
                 const cute_tiled_property_t& prop = tile->properties[p];
                 if (strcmp(prop.name.ptr, "collidable") == 0 && prop.data.boolean) {
+                    // tile->tile_index is the OFFSET from firstgid, which represents GID of first tile in  tileset
                     collidable_gids.insert(ts->firstgid + tile->tile_index);
                     break;
                 }
@@ -204,11 +165,12 @@ bool Map::is_tile_collidable_at(ivec2 tile_coords) const {
         return true;
     }
 
+    // Offsets by y map_width rows and x columns, getting tile within layer_data
     const int idx = tile_coords.y * map_width + tile_coords.x;
     for (int i = static_cast<int>(layer_data.size()) - 1; i >= 0; i--) {
-        const int gid = layer_data[i][idx] & 0x1FFFFFFF;  // strip tile orientation flags
+        const int gid = strip_flip_flags(layer_data[i].second[idx]);
         if (gid != 0) {
-            return collidable_gids.count(gid) > 0;
+            return collidable_gids.count(gid) > 0;  // checks if gid is collidable
         }
     }
 
@@ -221,12 +183,7 @@ bool Map::in_bounds(const vec2& position) {
 }
 
 bool Map::is_collidable_at(vec2 position) {
-    // Flip Y: world has (0,0) at bottom-left, Tiled has (0,0) at top-left
-    const auto map_height_pixels = static_cast<float>(map_height * map->tileheight);
-    const ivec2 tile_coords(
-        static_cast<int>(glm::floor(position.x / static_cast<float>(map->tilewidth))),
-        static_cast<int>(glm::floor((map_height_pixels - position.y) / static_cast<float>(map->tileheight))));
-    return is_tile_collidable_at(tile_coords);
+    return is_tile_collidable_at(get_tile_coords(position));
 }
 
 bool Map::is_collidable(vec2 hitbox_size, vec2 position) {
@@ -246,8 +203,8 @@ vec2 Map::get_random_valid_position(vec2 hitbox_size) {
     std::unordered_set<vec2, Vec2Hash> valid_set;
 
     // Valid tiles are only grass ground and dirt ground, subject to change
-    std::vector<vec2> valid_grass = get_valid_tiles("Grass Ground");
-    std::vector<vec2> valid_dirt = get_valid_tiles("Dirt Ground");
+    std::vector<vec2> valid_grass = get_valid_tiles("Grass");
+    std::vector<vec2> valid_dirt = get_valid_tiles("Beach");
 
     // Insert into set to remove duplicates
     valid_set.insert(valid_grass.begin(), valid_grass.end());
@@ -290,29 +247,94 @@ std::vector<ivec2> Map::get_collidable_tile_coords() const {
     return result;
 }
 
-void Map::load_object_layers() {
+void Map::load_object_locations() {
     const cute_tiled_layer_t* layer = map->layers;
     while (layer) {
-        // Object layers have the object field
-        if (!layer->objects) {
+        if (!layer->objects || strcmp(layer->name.ptr, "ObjectLocations") != 0) {
             layer = layer->next;
             continue;
         }
         const cute_tiled_object_t* obj = layer->objects;
         while (obj) {
             const std::string name(obj->name.ptr);
-            if (name == "StartingPoint") {
-                // Tiled Y is flipped compared to world space
-                const auto map_height_pixels = static_cast<float>(map->height * map->tileheight);
-                const auto x = static_cast<float>(obj->x);
-                const float y = map_height_pixels - static_cast<float>(obj->y);
+            const auto x = obj->x;
+            const float y = static_cast<float>(get_map_height()) - obj->y;
+
+            if (name == "starting_point") {
                 g_player.set_world_spawn(x, y);
-                logger.info("StartingPoint found at (%f, %f)", x, y);
+                logger.info("Starting point found at (%f, %f)", x, y);
+            } else if (name == "music_puzzle") {
+                MusicMemoryPuzzleSystem::get_instance()->set_position(x, y);
+            } else if (name == "map") {
+                DemoSystem::get_instance()->set_map_position(x, y);
             }
             obj = obj->next;
         }
         layer = layer->next;
     }
+}
+
+void Map::load_spawn_zones() {
+    const cute_tiled_layer_t* layer = map->layers;
+    while (layer) {
+        if (!layer->objects || strcmp(layer->name.ptr, "SpawnZones") != 0) {
+            layer = layer->next;
+            continue;
+        }
+        const cute_tiled_object_t* obj = layer->objects;
+        while (obj) {
+            SpawnZone spawn_zone;
+
+            // Set position and size from the Tiled object
+            spawn_zone.x = obj->x;
+            spawn_zone.y =
+                static_cast<float>(get_map_height()) - (obj->y + obj->height);  // makes object origin bottom left
+            spawn_zone.width = obj->width;
+            spawn_zone.height = obj->height;
+
+            for (int p = 0; p < obj->property_count; p++) {
+                const cute_tiled_property_t& prop = obj->properties[p];
+                if (strcmp(prop.name.ptr, "category") == 0) {
+                    spawn_zone.category = prop.data.string.ptr;
+                } else if (strcmp(prop.name.ptr, "density") == 0) {
+                    spawn_zone.density = prop.data.floating;
+                } else if (strcmp(prop.name.ptr, "layers") == 0) {
+                    spawn_zone.layers = parse_layers_from_string(prop.data.string.ptr);
+                } else if (strcmp(prop.name.ptr, "min_spacing") == 0) {
+                    spawn_zone.min_spacing = prop.data.integer;
+                } else if (strcmp(prop.name.ptr, "type") == 0) {
+                    spawn_zone.type = prop.data.string.ptr;
+                }
+            }
+
+            SpawnPointGenerator::get_instance()->add_spawn_zone(spawn_zone);
+            obj = obj->next;
+        }
+        layer = layer->next;
+    }
+}
+
+std::vector<std::string> Map::parse_layers_from_string(const std::string& layers_string) {
+    std::vector<std::string> layers;
+    std::stringstream ss(layers_string);
+    std::string token;
+
+    while (std::getline(ss, token, ',')) {
+        layers.push_back(token);
+    }
+
+    return layers;
+}
+
+std::string Map::get_tile_layer(vec2 tile_coords) {
+    const int idx = static_cast<int>(tile_coords.y) * map_width + static_cast<int>(tile_coords.x);
+    for (int i = static_cast<int>(layer_data.size()) - 1; i >= 0; i--) {
+        const int gid = strip_flip_flags(layer_data[i].second[idx]);
+        if (gid != 0) {
+            return layer_data[i].first;
+        }
+    }
+    return layer_data[0].first;
 }
 
 std::vector<vec2>& Map::get_all_tiles(const std::string& name) {
@@ -342,9 +364,7 @@ std::vector<vec2> Map::get_valid_tiles(const std::string& name) {
     // want the difference between valid_tiles and all other tiles below
     auto valid_tiles = get_sorted(name);
     subtract(valid_tiles, get_sorted("Structures"));
-    subtract(valid_tiles, get_sorted("House Ground"));
     subtract(valid_tiles, get_sorted("Plants"));
-    subtract(valid_tiles, get_sorted("Depth"));
     subtract(valid_tiles, get_sorted("Hills"));
 
     return valid_tiles;
@@ -358,8 +378,21 @@ int Map::get_tile_height() const {
     return map ? map->tileheight : 0;
 }
 
-int Map::get_map_height_px() const {
+int Map::get_map_width() const {
+    return map ? map_width * map->tilewidth : 0;
+}
+
+int Map::get_map_height() const {
     return map ? map_height * map->tileheight : 0;
+}
+
+ivec2 Map::get_tile_coords(vec2 pos) {
+    return {static_cast<int>(pos.x / static_cast<float>(map->tilewidth)),
+            static_cast<int>((static_cast<float>(get_map_height()) - pos.y) / static_cast<float>(map->tileheight))};
+}
+
+int Map::strip_flip_flags(int gid) const {
+    return gid & 0x1FFFFFFF;
 }
 
 vec2 Map::get_closest_valid_position(vec2 position) {

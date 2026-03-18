@@ -11,6 +11,7 @@
 #include "core/logger.hpp"
 #include "core/map.hpp"
 #include "core/sound_engine.hpp"
+#include "core/spawn_point_generator.hpp"
 #include "core/utilities.hpp"
 #include "systems/hud_system.hpp"
 #include "systems/systems.hpp"
@@ -24,6 +25,7 @@ int main() {
 
     load_item_definitions(config_path("items.json"));
     load_creature_definitions(config_path("creatures.json"));
+    load_note_definitions(config_path("notes.json"));
 
     logger.trace("Trace shouldn't be printed with default logging level");
 
@@ -44,6 +46,7 @@ int main() {
     /* Must run after PhysicsSystem */
     DamageSystem::get_instance()->initialize(-1);
     /* ================= */
+    SpawnPointGenerator::get_instance()->initialize();
     Map::get_instance()->initialize();
 
     TweenSystem::get_instance()->initialize();
@@ -58,6 +61,7 @@ int main() {
     CreatureSystem::get_instance()->initialize(0);
     HUDSystem::get_instance()->initialize(-1);
     AnimationSystem::get_instance()->initialize(-10);
+    LootSystem::get_instance()->initialize(-2);
     /* ================ */
     /* Cleanup system must run last */
     CleanupSystem::get_instance()->initialize(-9999);

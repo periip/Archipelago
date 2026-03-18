@@ -10,12 +10,14 @@
 #include "notification_system.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/ui/base_window.hpp"
+#include "render_system.hpp"
 #include "tween/keyframes.hpp"
 
 void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::on_key);
     mouse_button_listener_id = on_mouse_button.listen(this, &PlayerControlSystem::on_click);
     scroll_listener_id = ::on_scroll.listen(this, &PlayerControlSystem::on_scroll);
+    mouse_move_listener_id = ::on_mouse_move.listen(this, &PlayerControlSystem::on_mouse_move);
 
     g_player.initialize();
 
@@ -91,12 +93,7 @@ void PlayerControlSystem::handle_movement() {
 
     // Create the hell switch case for temporary texture swapping
     const int walk_state = (forward << 3) | (backward << 2) | (left << 1) | right;
-    const int FORWARD = 8, BACKWARD = 4, LEFT = 2, RIGHT = 1;
     auto& sprite = registry.sprites.get(g_player.entity());
-    const std::unordered_map<int, int> walk_state_to_channel{
-        {FORWARD, 0},  {FORWARD | RIGHT, 1}, {RIGHT, 2}, {BACKWARD | RIGHT, 3},
-        {BACKWARD, 4}, {BACKWARD | LEFT, 5}, {LEFT, 6},  {FORWARD | LEFT, 7}};
-
     if (walk_state_to_channel.count(walk_state)) {
         SpriteHandler::set_channel_of_sprite(sprite, walk_state_to_channel.at(walk_state));
     }
@@ -119,9 +116,26 @@ void PlayerControlSystem::handle_attack() {
     }
 
     const ItemType item = slots[g_player.active_hotbar_slot];
-    const auto& tool = item_definitions[static_cast<size_t>(item)].tool_definition.get();
+    const auto& tool = item_definitions[item].tool_definition.get();
 
     if (g_player.attack_cooldown_ms <= 0.f) {
+        // Sync player facing direction based on the mouse position relative to the center of the screen
+        // Calculate the unit vector between center of the screen and mouse position
+        const int window_width = RenderSystem::get_instance()->get_window_width();
+        const int window_height = RenderSystem::get_instance()->get_window_height();
+        const vec2 screen_center = vec2(window_width, window_height) / 2.f;
+        const vec2 mouse_pos = vec2(mouse_x_pos, mouse_y_pos);
+        const vec2 unit_direction = normalize(vec2(mouse_pos.x - screen_center.x, screen_center.y - mouse_pos.y));
+
+        // Round the unit vector to the nearest 8 directions
+        const float angle = glm::degrees(std::atan2(unit_direction.y, unit_direction.x));
+        const float rounded_angle = std::round(angle / 45.f) * 45.f;
+        const float final_rad = glm::radians(rounded_angle);
+        g_player.last_direction = vec2(std::cos(final_rad), std::sin(final_rad));
+
+        sync_player_facing_direction();
+
+        // Creative attack deadlys
         const float attack_angle_deg = degrees(atan(g_player.last_direction.y, g_player.last_direction.x));
         const vec2 attack_pos = g_player.transform().position;
 
@@ -131,7 +145,7 @@ void PlayerControlSystem::handle_attack() {
 
         // Add attack animation
         auto slash_entity = Entity();
-        registry.sprites.insert(slash_entity, SpriteHandler::create_sprite("slash", LayerType::EFFECTS));
+        registry.sprites.insert(slash_entity, SpriteHandler::create_sprite("effects/slash", LayerType::EFFECTS));
         registry.transforms.emplace(slash_entity, slash_entity, g_player.entity(),
                                     g_player.last_direction * (tool->range + TILE_SIZE / 4.f),
                                     degrees(attack_angle_deg) - 90.f, vec2(1.f), g_player.transform());
@@ -156,12 +170,24 @@ void PlayerControlSystem::handle_interact() {
 
     if (registry.items.has(nearest_entity)) {
         auto& [type, count] = registry.items.get(nearest_entity);
-        if (g_player.add_items(type, 1)) {
+
+        // notes should not be added in regular inventory
+        if (type == "NOTE") {
+            if (registry.note_items.has(nearest_entity)) {
+                const auto& note_item = registry.note_items.get(nearest_entity);
+                g_player.add_note(note_item.note_name);
+                create_tween_entity(nearest_entity, true, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
+                SoundEngine::get_instance()->play_sound_random_positional(
+                    "pickup", registry.transforms.get(nearest_entity).position, 50.f, 0.2f);
+                NotificationSystem::create_notification("Note");
+                registry.remove_all_components_of(nearest_entity);
+                can_pickup = false;
+            }
+        } else if (g_player.add_items(type, 1)) {
             // Create a tween animation for picking up an item
             create_tween_entity(nearest_entity, true, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
-
             // Handle rest of the logic
-            const auto& item = item_definitions[static_cast<size_t>(type)];
+            const auto& item = item_definitions[type];
             logger.info("Player picked up item: %.*s", static_cast<int>(item.clean_name.size()),
                         item.clean_name.data());
             SoundEngine::get_instance()->play_sound_random_positional(
@@ -169,7 +195,6 @@ void PlayerControlSystem::handle_interact() {
             // Remove the picked up entity
             registry.remove_all_components_of(nearest_entity);
             can_pickup = false;
-
             NotificationSystem::create_notification(std::string(item.clean_name));
         }
     } else {
@@ -256,6 +281,11 @@ void PlayerControlSystem::on_click(const int button, const int action, int) {
         return;
     }
 
+    // Disable left click attack when any window is open
+    if (BaseWindow::any_window_open()) {
+        return;
+    }
+
     if (button == GLFW_MOUSE_BUTTON_LEFT) {
         handle_attack();
     }
@@ -281,8 +311,24 @@ void PlayerControlSystem::on_scroll(const double /*xoffset*/, const double yoffs
     }
 }
 
+void PlayerControlSystem::on_mouse_move(const double xpos, const double ypos) {
+    mouse_x_pos = static_cast<float>(xpos);
+    mouse_y_pos = static_cast<float>(ypos);
+}
+
 int PlayerControlSystem::get_active_slot() const {
     return g_player.active_hotbar_slot;
+}
+
+void PlayerControlSystem::sync_player_facing_direction() {
+    const auto& last_direction = g_player.last_direction;
+    const int vertical = last_direction.y > 0.001f ? FORWARD : (last_direction.y < -0.001f ? BACKWARD : 0);
+    const int horizontal = last_direction.x > 0.001f ? RIGHT : (last_direction.x < -0.001f ? LEFT : 0);
+    const int walk_state = vertical | horizontal;
+    auto& sprite = registry.sprites.get(g_player.entity());
+    if (walk_state_to_channel.count(walk_state)) {
+        SpriteHandler::set_channel_of_sprite(sprite, walk_state_to_channel.at(walk_state));
+    }
 }
 
 void PlayerControlSystem::reset_input_state() {

@@ -9,6 +9,7 @@
 #include "crafting_window.hpp"
 #include "inventory_window.hpp"
 #include "map_window.hpp"
+#include "note_window.hpp"
 
 void UserInterface::initialize(GLFWwindow* window) {
     logger = Logger("ImGui", LoggerCategory::Render);
@@ -18,6 +19,7 @@ void UserInterface::initialize(GLFWwindow* window) {
     windows.push_back(std::make_unique<CraftingWindow>());
     windows.push_back(std::make_unique<InventoryWindow>());
     windows.push_back(std::make_unique<MapWindow>());
+    windows.push_back(std::make_unique<NoteWindow>());
 
     // Initialize windows
     for (const auto& ptr : windows) {

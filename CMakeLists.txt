@@ -78,6 +78,16 @@ endif ()
 # add the executable
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${EXTERNAL_FILES})
 
+# Disable console window on Windows for Release builds
+if (IS_OS_WINDOWS AND CMAKE_BUILD_TYPE STREQUAL "Release")
+    set_target_properties(${PROJECT_NAME} PROPERTIES WIN32_EXECUTABLE ON)
+    if (MSVC)
+        target_link_options(${PROJECT_NAME} PRIVATE "/ENTRY:mainCRTStartup")
+    elseif (MINGW)
+        target_link_options(${PROJECT_NAME} PRIVATE "-mwindows")
+    endif ()
+endif ()
+
 if (ENABLE_UNITY_BUILD)
     set_target_properties(${PROJECT_NAME} PROPERTIES UNITY_BUILD ON)
     set_source_files_properties(${EXTERNAL_FILES} PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
@@ -322,7 +332,7 @@ endif ()
 if (CMAKE_BUILD_TYPE STREQUAL "Debug" AND EXTRA_DEBUG_INFO MATCHES "ON")
     if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
         set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY
-                COMPILE_OPTIONS "-Wshadow;-Wformat-security;-Wfatal-errors;-g;-fsanitize=address,undefined;-fno-omit-frame-pointer;-D_GLIBCXX_DEBUG;-DDEBUG"
+                COMPILE_OPTIONS "-Wshadow;-Wno-error=shadow;-Wformat-security;-Wfatal-errors;-g;-fsanitize=address,undefined;-fno-omit-frame-pointer;-D_GLIBCXX_DEBUG;-DDEBUG"
         )
         target_link_options(${PROJECT_NAME} PRIVATE -fsanitize=address,undefined)
     elseif (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
@@ -336,3 +346,38 @@ if (CMAKE_BUILD_TYPE STREQUAL "Debug" AND EXTRA_DEBUG_INFO MATCHES "ON")
         message(FATAL_ERROR "Using an unknown or unsupported compiler type")
     endif ()
 endif ()
+
+# --- INSTALL & PACKAGING ---
+
+# Install the executable
+install(TARGETS ${PROJECT_NAME} DESTINATION .)
+
+# Install asset directories
+install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets" DESTINATION .)
+install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/configs" DESTINATION .)
+install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/shaders" DESTINATION .)
+
+if (IS_OS_WINDOWS)
+    install(FILES "${GLFW_DLL}" DESTINATION . RENAME "glfw3.dll")
+    install(FILES "${SDL_DLL}" DESTINATION . RENAME "SDL2.dll")
+    install(FILES "${SDLMIXER_DLL}" DESTINATION . RENAME "SDL2_mixer.dll")
+    install(FILES "${FREETYPE_DLL}" DESTINATION . RENAME "freetype.dll")
+    
+    if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        foreach (MINGW_RUNTIME_DLL IN LISTS MINGW_RUNTIME_DLLS)
+            set(MINGW_RUNTIME_DLL_PATH "${MINGW_BIN_DIR}/${MINGW_RUNTIME_DLL}")
+            if (EXISTS "${MINGW_RUNTIME_DLL_PATH}")
+                install(FILES "${MINGW_RUNTIME_DLL_PATH}" DESTINATION .)
+            endif()
+        endforeach()
+    endif()
+endif()
+
+# CPack configuration
+set(CPACK_GENERATOR "ZIP")
+set(CPACK_PACKAGE_NAME "${PROJECT_NAME}")
+set(CPACK_PACKAGE_VERSION "1.0.0")
+set(CPACK_PACKAGE_FILE_NAME "${PROJECT_NAME}-${CMAKE_SYSTEM_NAME}")
+set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY OFF)
+
+include(CPack)

@@ -59,6 +59,7 @@ bool Game::save(const std::string& path) {
     tutorial_data["tutorial_complete"] = tutorial_complete;
     tutorial_data["tutorial_goals"] = tutorial_goals;
     tutorial_data["axe_crafted"] = axe_crafted;
+    tutorial_data["axe_chopped_log"] = axe_chopped_log;
     tutorial_data["axe_attack_hints_spawned"] = axe_attack_hints_spawned;
     tutorial_data["hotbar_scroll_hint_dismissed"] = hotbar_scroll_hint_dismissed;
     game_data["tutorial"] = tutorial_data;
@@ -80,17 +81,6 @@ bool Game::save(const std::string& path) {
     json entities_json;
     for (const Entity& e : registry.saveables.entities) {
         for (const auto ci : registry.get_all_components()) {
-            // Skip any components this entity doesn't have
-            if (!ci->has(e)) {
-                continue;
-            }
-
-            // If struct is empty we will just seralize its existence
-            if (ci->component_size() == sizeof(EmptyStruct)) {
-                entities_json[std::to_string(e.id())][ci->get_component_name()] = true;
-                continue;
-            }
-
             // Serialize any components this entity does have that are serializable
             if (const json j = ci->serialize(e); !j.is_null()) {
                 entities_json[std::to_string(e.id())][ci->get_component_name()] = j;
@@ -187,6 +177,7 @@ bool Game::load(const std::string& path) {
             tutorial_complete = tutorial_data.value("tutorial_complete", false);
             tutorial_goals = tutorial_data.value("tutorial_goals", std::map<TutorialGoalId, TutorialGoal>());
             axe_crafted = tutorial_data.value("axe_crafted", false);
+            axe_chopped_log = tutorial_data.value("axe_chopped_log", false);
             axe_attack_hints_spawned = tutorial_data.value("axe_attack_hints_spawned", false);
             hotbar_scroll_hint_dismissed = tutorial_data.value("hotbar_scroll_hint_dismissed", false);
 

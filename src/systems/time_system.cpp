@@ -110,8 +110,17 @@ std::string TimeSystem::tide_to_string() const {
     }
 }
 
-float TimeSystem::get_time_percentage() {
+float TimeSystem::get_time_percentage() const {
     return Game::get_instance()->world.time_ms / Game::get_instance()->world.day_duration_ms;
+}
+
+bool TimeSystem::is_time_of_day(const TimeOfDay time_of_day) const {
+    const float time_percentage = get_time_percentage();
+    const auto& range = TIME_OF_DAY_INTERVALS[static_cast<size_t>(time_of_day)];
+    if (range.first < range.second) {
+        return range.first <= time_percentage && time_percentage < range.second;
+    }
+    return !(range.second <= time_percentage && time_percentage < range.first);
 }
 
 std::string TimeSystem::get_system_name() {

@@ -3,12 +3,16 @@
 #include <utility>
 
 #include "core/config.hpp"
+#include "core/ecs/components.hpp"
 #include "core/utilities.hpp"
-#include "render/common.hpp"
+#include "freetype/freetype.h"
+#include "freetype/fttypes.h"
+#include "glm/ext/matrix_float3x3.hpp"
+#include "glm/ext/matrix_float4x4.hpp"
+#include "render/font.hpp"
 #include "render/ui/user_interface.hpp"
+#include "render/vertices.hpp"
 #include "systems/game_system.hpp"
-
-class FontRenderer;
 
 /**
  * @brief Rendering system to handle all draw requests.
@@ -46,9 +50,15 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // Vertex Array Object
     GLuint vao;
 
-    // Shaders: String-keyed maps for easy lookup
+    // Text VAO and VBO for rendering text
+    GLuint text_vao;
+    GLuint text_vbo_id;
+    FT_Library ft;
+
+    // Shaders, textures, fonts: String-keyed maps for easy lookup
     std::unordered_map<std::string, GLuint> shaders;
     std::unordered_map<std::string, Texture> textures;
+    std::unordered_map<std::string, std::vector<Character>> fonts;
 
     // Sprite VBO and IBO
     std::vector<SpriteVertex> sprite_vbo;  // Vertex data
@@ -65,14 +75,12 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // User Interface
     UserInterface ui;
 
-    const mat4 flat_view_matrix = mat4(1.f);
+    // Flat matrix for UI
+    const mat3 flat_view_matrix = mat3(1.f);
     mat4 flat_projection_matrix;
 
     // Scenes
     std::unordered_map<std::string, Config> scenes;
-
-    // Font Renderer
-    std::unique_ptr<FontRenderer> font_renderer;
 
     // Key event listener
     int key_listener_id;
@@ -150,6 +158,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
      *
      */
     void load_all_scenes();
+    void load_all_fonts();
+    bool load_font(const std::string& path, const std::string& font_key);
+    void freetype_initialize();
     /**
      * @brief Bind buffers to OpenGL. Implementation referenced from A1.
      *
@@ -167,8 +178,19 @@ class RenderSystem : public GameSystem<RenderSystem> {
     void gl_create_layer_buffers();
     void gl_destroy_layer_buffers();
     void apply_pending_resize();
-    bool distance_check(const mat4& model_matrix);
-
+    bool distance_check(const mat3& model_matrix);
+    /**
+     * @brief Render text to screen. Implementation sort-of referenced from
+     * https://learnopengl.com/In-Practice/Text-Rendering
+     *
+     * @param text
+     * @param model_matrix
+     * @param view_matrix
+     * @param projection_matrix
+     * @param color
+     */
+    void render_text(const Text& text, const mat3& model_matrix, const mat3& view_matrix, const mat4& projection_matrix,
+                     const vec4& color);
     /**
      * @brief Render a sprite to screen
      *
@@ -179,7 +201,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param color
      * @param shape_only If true, only the silhouette will be rendered with color `color`
      */
-    void render_sprite(const Sprite& sprite, const mat4& model_matrix, const mat4& view_matrix,
+    void render_sprite(const Sprite& sprite, const mat3& model_matrix, const mat3& view_matrix,
                        const mat4& projection_matrix, const vec4& color = vec4(1.f), const bool shape_only = false);
     /**
      * @brief Render outline of a sprite
@@ -190,14 +212,13 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param projection_matrix
      * @param outline
      */
-    void render_outline(const Sprite& sprite, const mat4& model_matrix, const mat4& view_matrix,
+    void render_outline(const Sprite& sprite, const mat3& model_matrix, const mat3& view_matrix,
                         const mat4& projection_matrix, const Outline& outline);
     /**
      * @brief Render debug meshes for entities with DebugMesh component
      */
-    void render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix,
+    void render_debug_mesh(const TriangleMesh& mesh, const mat3& view_matrix, const mat4& projection_matrix,
                            const vec4& color = vec4(1.f, 0.f, 0.f, 1.f));
-
     /**
      * @brief Render all textures to their corresponding layers (frame buffers)
      *
@@ -231,6 +252,13 @@ class RenderSystem : public GameSystem<RenderSystem> {
     void calculate_performance_metrics(float dt);
 
     vec2 get_texture_normalized_world_size(const ivec2& image_size) const;
+
+    /**
+     * @brief Check if OpenGL returns some errors after OpenGL operations.
+     *
+     */
+    void gl_has_errors();
+    const char* get_ft_error(FT_Error error);
 
 public:
     bool toggle_fps;
@@ -286,12 +314,6 @@ public:
      * @return GLuint The returned textured map ID
      */
     GLuint pre_render_map(int map_width, int map_height);
-
-    /**
-     * @brief Check if OpenGL returns some errors after OpenGL operations.
-     *
-     */
-    void gl_has_errors();
 
     /**
      * Handle render events through keystrokes.
@@ -456,4 +478,5 @@ public:
     void toggle_debug_render();
 
     void render_performance_metrics();
+    vec2 normalized_to_screen_position(const vec2& normalized_position) const;
 };

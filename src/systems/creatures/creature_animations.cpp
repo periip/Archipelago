@@ -1,7 +1,7 @@
 #include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/registry.hpp"
-#include "core/player.hpp"
 #include "creatures_system.hpp"
+#include "render/sprite_handler.hpp"
 
 void CreatureSystem::animation_system() {
     registry.creatures.for_each([&](const Entity& e, Creature& creature) {
@@ -13,7 +13,7 @@ void CreatureSystem::animation_system() {
         const auto& motion = registry.motions.get(e);
         if (motion.velocity.x != 0.f) {
             auto& transform = registry.transforms.get(e);
-            const float base_scale = creature_definitions[static_cast<size_t>(creature.type)].scale;
+            const float base_scale = creature_definitions[creature.type].scale;
             transform.scale.x = base_scale * (motion.velocity.x < 0.f ? 1.f : -1.f);
         }
 
@@ -22,7 +22,7 @@ void CreatureSystem::animation_system() {
             return;
         }
 
-        const CreatureDefinition& def = creature_definitions[static_cast<size_t>(creature.type)];
+        const CreatureDefinition& def = creature_definitions[creature.type];
         auto it = def.textures.find(creature.ani_state);
 
         // if missing texture, idle fallback
@@ -33,7 +33,8 @@ void CreatureSystem::animation_system() {
         // apply texture
         if (it != def.textures.end()) {
             Sprite& sprite = registry.sprites.get(e);
-            SpriteHandler::set_texture_of_sprite(sprite, it->second);
+            const SpriteSheetInfo& info = it->second;
+            SpriteHandler::set_texture_of_sprite(sprite, info.path, info.row, 0);
 
             creature.last_ani_state = creature.ani_state;
         }

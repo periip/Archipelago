@@ -12,7 +12,7 @@ struct Recipe {
     const std::vector<CraftingEntry>* requirements;
 
     bool operator<(const Recipe& r) const {
-        return static_cast<int>(type) < static_cast<int>(r.type);
+        return type < r.type;
     }
 
     bool operator==(const Recipe& r) const {
@@ -23,7 +23,7 @@ struct Recipe {
 template <>
 struct std::hash<Recipe> {
     std::size_t operator()(const Recipe& r) const noexcept {
-        return (std::hash<int>()(static_cast<int>(r.type)));
+        return std::hash<std::string>()(r.type);
     }
 };
 

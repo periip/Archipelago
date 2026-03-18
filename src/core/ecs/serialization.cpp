@@ -33,8 +33,7 @@ void from_json(const nlohmann::json& j, Entity& e) {
             return;
         }
 
-        const auto clamped = std::min<uint64>(static_cast<uint64>(signed_id),
-                                                          std::numeric_limits<unsigned int>::max());
+        const auto clamped = std::min<uint64>(static_cast<uint64>(signed_id), std::numeric_limits<unsigned int>::max());
         old_id = static_cast<unsigned int>(clamped);
     } else {
         get_serial_logger().error("Unable to parse Entity: JSON value is not an integer");
@@ -71,6 +70,7 @@ void from_json(const nlohmann::json& j, ItemDefinition& def) {
     def.clean_name = j.value("clean_name", "");
     def.is_placeable = j.value("is_placeable", false);
     def.is_equipable = j.value("is_equipable", false);
+    def.is_resource_node = j.value("is_resource_node", false);
     def.tooltip = j.value("tooltip", "");
     def.max_stack = static_cast<int>(j.value("max_stack", MAX_STACK));
 
@@ -85,9 +85,8 @@ void from_json(const nlohmann::json& j, ItemDefinition& def) {
         std::vector<CreatureType> allowed_creatures;
         for (const auto& c : tj.value("allowed_creatures", std::vector<std::string>{})) {
             if (c == "MAX_CREATURES") {
-                for (int i = 0; i < static_cast<int>(CreatureType::COUNT); ++i) {
-                    allowed_creatures.push_back(static_cast<CreatureType>(i));
-                }
+                allowed_creatures = {"COUNT"};
+                break;
             } else {
                 allowed_creatures.push_back(nlohmann::json(c).get<CreatureType>());
             }
@@ -114,16 +113,17 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
     def.health = j.value("health", 1);
     def.damage = j.value("damage", 0);
     def.speed = j.value("speed", 0);
-    def.detection_radius = j.value("detection_radius", 0.f);
-    def.attack_radius = j.value("attack_radius", 0.f);
     def.scale = j.value("scale", 1.f);
     def.anim_interval = j.value("anim_interval", 100.f);
+    def.spawn_time = j.value("spawn_time", std::vector<TimeOfDay>{});
 
     if (j.contains("aabb")) {
         const auto& aabb_j = j["aabb"];
         const float half_height = aabb_j.value("half_height", 0.f);
         const float half_width = aabb_j.value("half_width", 0.f);
-        def.aabb = AABB(half_height, half_height, half_width, half_width);
+        const float offset_x = aabb_j.value("offset_x", 0.f);
+        const float offset_y = aabb_j.value("offset_y", 0.f);
+        def.aabb = AABB(half_height, half_height, half_width, half_width, {offset_x, offset_y});
     }
 
     if (j.contains("drops")) {
@@ -159,18 +159,26 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
                    [](unsigned char c) { return std::tolower(c); });
 
     const std::string base_path = "creatures/" + path_part + "/" + prefix + "/";
+    const int default_frames = j.value("frame_count", 4);
 
-    def.textures[AnimationState::IDLE] = base_path + "idle";
-    def.textures[AnimationState::WALK] = base_path + "walk";
-
-    if (ai_type == "passive_2" || def.name == "Chicken") {
-        if (def.name == "Chicken") {
-            def.textures[AnimationState::EAT] = base_path + "eat";
+    if (j.contains("texture_rows")) {
+        // Data-driven path: each animation state defined explicitly in JSON
+        for (const auto& [state_str, info] : j["texture_rows"].items()) {
+            const AnimationState state = nlohmann::json(state_str).get<AnimationState>();
+            const std::string tex_path = info.contains("path") ? info.value("path", "") : base_path + prefix;
+            const int row = info.value("row", 0);
+            const int frames = info.value("frames", default_frames);
+            def.textures[state] = {tex_path, row, frames};
         }
-    }
+    } else {
+        // Fallback: old strip-based path (single row, filename = animation name)
+        def.textures[AnimationState::IDLE] = {base_path + "idle", 0, default_frames};
+        def.textures[AnimationState::WALK] = {base_path + "walk", 0, default_frames};
 
-    if (def.behavior == CreatureBehavior::NEUTRAL || def.behavior == CreatureBehavior::HOSTILE) {
-        def.textures[AnimationState::ATTACK] = (ai_type == "mimic") ? base_path + "chew" : base_path + "attack";
-        def.textures[AnimationState::HURT] = base_path + "hurt";
+        if (def.behavior == CreatureBehavior::NEUTRAL || def.behavior == CreatureBehavior::HOSTILE) {
+            const std::string attack_anim = (ai_type == "mimic") ? "chew" : "attack";
+            def.textures[AnimationState::ATTACK] = {base_path + attack_anim, 0, default_frames};
+            def.textures[AnimationState::HURT] = {base_path + "hurt", 0, default_frames};
+        }
     }
 }

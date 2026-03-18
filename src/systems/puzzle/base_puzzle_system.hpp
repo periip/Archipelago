@@ -16,6 +16,7 @@ protected:
     Logger logger;
     ComponentContainer<Controller>* controllers;
     ~BasePuzzleSystem() override = default;
+    vec2 position;
 
 public:
     /**
@@ -84,5 +85,12 @@ public:
      */
     std::string get_system_name() override {
         return typeid(*this).name();
+    }
+
+    /**
+     * @brief Sets locataion of puzzle
+     */
+    void set_position(float x, float y) {
+        position = {x, y};
     }
 };

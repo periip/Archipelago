@@ -16,13 +16,12 @@ const ImVec4 requirement_missing_color = ImVec4(0.9f, 0.4f, 0.4f, 1.0f);
 void CraftingWindow::initialize() {
     initialize_window("Crafting Menu", "This is the Crafting window!", GLFW_KEY_C);
 
-    recipes.reserve(static_cast<size_t>(ItemType::COUNT));
-    for (size_t i = 0; i < static_cast<size_t>(ItemType::COUNT); ++i) {
-        if (item_definitions[i].recipe.empty()) {
+    recipes.reserve(item_definitions.size());
+    for (const auto& [item_type, definition] : item_definitions) {
+        if (definition.recipe.empty()) {
             continue;
         }
-        recipes.push_back(
-            Recipe{static_cast<ItemType>(i), item_definitions[i].clean_name, &item_definitions[i].recipe});
+        recipes.push_back(Recipe{item_type, definition.clean_name, &definition.recipe});
     }
 }
 
@@ -61,7 +60,7 @@ void CraftingWindow::draw_recipe(const Recipe& recipe, int id) {
 
     const ItemType required_type = recipe.type;
     const Texture& item_texture = RenderSystem::get_instance()->query_texture(
-        "icons/" + to_snake_case(std::string(item_definitions[static_cast<size_t>(required_type)].clean_name)));
+        "icons/" + to_snake_case(std::string(item_definitions[required_type].clean_name)));
     const vec4 ui_coords = item_texture.ui_texcoords();
 
     ImGui::Image(static_cast<ImTextureID>(item_texture.get_id()), ImVec2(64, 64), ImVec2(ui_coords.x, ui_coords.y),
@@ -105,7 +104,7 @@ void CraftingWindow::draw_requirement(const CraftingEntry& requirement, bool cut
 
     const ItemType required_type = requirement.first;
     const Texture& item_texture = RenderSystem::get_instance()->query_texture(
-        "icons/" + to_snake_case(std::string(item_definitions[static_cast<size_t>(required_type)].clean_name)));
+        "icons/" + to_snake_case(std::string(item_definitions[required_type].clean_name)));
     const vec4 ui_coords = item_texture.ui_texcoords();
 
     const int required_amount = requirement.second;
@@ -116,8 +115,7 @@ void CraftingWindow::draw_requirement(const CraftingEntry& requirement, bool cut
 
     const bool has_enough = current_amount >= required_amount;
     const ImVec4 color = has_enough ? requirement_ok_color : requirement_missing_color;
-    const std::string& requirement_name =
-        (cut_text) ? "" : item_definitions[static_cast<size_t>(required_type)].clean_name;
+    const std::string requirement_name = (cut_text) ? "" : std::string(item_definitions.at(required_type).clean_name);
 
     if (!cut_text) {
         ImGui::Bullet();
@@ -126,7 +124,8 @@ void CraftingWindow::draw_requirement(const CraftingEntry& requirement, bool cut
     ImGui::Image(static_cast<ImTextureID>(item_texture.get_id()), ImVec2(24, 24), ImVec2(ui_coords.x, ui_coords.y),
                  ImVec2(ui_coords.z, ui_coords.w));
     ImGui::SameLine();
-    ImGui::TextColored(color, "%s x%d/%d", requirement_name.c_str(), current_amount, required_amount);
+    ImGui::TextColored(color, "%.*s x%d/%d", static_cast<int>(requirement_name.size()), requirement_name.data(),
+                       current_amount, required_amount);
 }
 
 void CraftingWindow::draw_locked_recipes() {
@@ -142,7 +141,7 @@ void CraftingWindow::draw_locked_recipes() {
 }
 
 void CraftingWindow::draw_button(const Recipe& recipe, bool can_craft, bool already_has) {
-    const ItemDefinition& item = item_definitions[static_cast<size_t>(recipe.type)];
+    const ItemDefinition& item = item_definitions.at(recipe.type);
     const Texture& texture =
         RenderSystem::get_instance()->query_texture("icons/" + to_snake_case(std::string(item.clean_name)));
     const vec4 ui_coords = texture.ui_texcoords();
