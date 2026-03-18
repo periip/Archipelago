@@ -7,6 +7,7 @@
 #include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/ecs.hpp"
 #include "core/ecs/item_definitions.hpp"
+#include "core/ecs/particle_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/logger.hpp"
 #include "core/map.hpp"
@@ -25,6 +26,7 @@ int main() {
 
     load_item_definitions(config_path("items.json"));
     load_creature_definitions(config_path("creatures.json"));
+    load_particle_definitions(config_path("particles.json"));
     load_note_definitions(config_path("notes.json"));
 
     logger.trace("Trace shouldn't be printed with default logging level");
@@ -61,6 +63,7 @@ int main() {
     CreatureSystem::get_instance()->initialize(0);
     HUDSystem::get_instance()->initialize(-1);
     AnimationSystem::get_instance()->initialize(-10);
+    ParticleSystem::get_instance()->initialize(-5);
     LootSystem::get_instance()->initialize(-2);
     /* ================ */
     /* Cleanup system must run last */

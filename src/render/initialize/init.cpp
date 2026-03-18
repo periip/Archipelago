@@ -115,6 +115,8 @@ void RenderSystem::gl_initialize() {
     glGenVertexArrays(1, &vao);
     glBindVertexArray(vao);
 
+    glGenVertexArrays(1, &instanced_vao);
+
     gl_has_errors();
 
     // TODO(alex): Implement (i.e: copy from A1) these functions
