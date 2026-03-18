@@ -265,12 +265,12 @@
     "speed": 15,
     "detection_radius": 50.0,
     "attack_radius": 10.0,
-    "scale": 1.0,
+    "scale": 2.0,
     "anim_interval": 150.0,
     "aabb": {
-      "half_width": 1.0,
-      "half_height": 0.5,
-      "offset_y": -0.5
+      "half_width": 2.0,
+      "half_height": 1.0,
+      "offset_y": -6.0
     },
     "drops": [
       {
@@ -298,9 +298,9 @@
     "scale": 1.0,
     "anim_interval": 150.0,
     "aabb": {
-      "half_width": 1.0,
-      "half_height": 0.5,
-      "offset_y": -0.5
+      "half_width": 6.0,
+      "half_height": 2.0,
+      "offset_y": -3.5
     },
     "drops": [
       {

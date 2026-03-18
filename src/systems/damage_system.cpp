@@ -100,7 +100,7 @@ void DamageSystem::step(float /*dt*/) {
             }
 
             // scatter + spawn lambda
-            auto drop_item = [&](ItemType item_type, const std::string& item_sound_id) {
+            auto drop_item = [&](const ItemType& item_type, const std::string& item_sound_id) {
                 vec2 scatter_pos = position;
                 for (int attempt = 0; attempt < 20; ++attempt) {
                     const float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
@@ -156,7 +156,9 @@ void DamageSystem::step(float /*dt*/) {
             // Play its hurt sound
             SoundEngine::get_instance()->play_sound_random_positional("hurt/" + sound_id, position, 50.f, 0.4f);
             // Apply a short red flash on hurt
-            registry.tweens.emplace(other, false, TweenKeyframes::colour_flash(250.f, vec4(1.f, 0.f, 0.f, 1.f)));
+            if (!registry.tweens.has(other)) {
+                registry.tweens.emplace(other, false, TweenKeyframes::colour_flash(250.f, vec4(1.f, 0.f, 0.f, 1.f)));
+            }
         }
     });
 }
