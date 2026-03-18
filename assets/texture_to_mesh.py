@@ -127,6 +127,7 @@ def generate_mesh_from_texture(
         fig, ax = plt.subplots(1, 2)
         ax[0].set_ylim(0, frame.shape[0])
         ax[0].set_xlim(0, frame.shape[1])
+        ax[0].set_aspect("equal")
         ax[0].triplot(interest_points[:, 1], interest_points[:, 0], valid_triangles)
         ax[0].plot(interest_points[:, 1], interest_points[:, 0], "o")
 
@@ -171,6 +172,20 @@ def main():
     )
 
     parser.add_argument(
+        "--use-ratio",
+        type=bool,
+        default=False,
+        help="Whether to use default ratio cutting for bounding box",
+    )
+
+    parser.add_argument(
+        "--ratio",
+        type=float,
+        default=0.3,
+        help="The ratio to cut from the frame for bounding box (used when --use-ratio is True)",
+    )
+
+    parser.add_argument(
         "--bounding_box",
         nargs=4,
         default=[-1, -1, -1, -1],
@@ -191,9 +206,18 @@ def main():
         args.frame if args.transposed else args.channel,
         args.channel if args.transposed else args.frame,
         (
-            [0, 0, args.size[0], args.size[1]]
-            if args.bounding_box[0] == -1
-            else args.bounding_box
+            [
+                0,
+                args.size[1] - int(args.size[1] * args.ratio),
+                args.size[0],
+                int(args.size[1] * args.ratio),
+            ]
+            if args.use_ratio
+            else (
+                [0, 0, args.size[0], args.size[1]]
+                if args.bounding_box[0] == -1
+                else args.bounding_box
+            )
         ),
         args.output,
     )

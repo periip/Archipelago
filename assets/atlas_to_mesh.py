@@ -8,6 +8,8 @@ import json
 def generate_mesh_from_texture(
     image_path,
     name,
+    use_ratio,
+    ratio,
     bounding_box,
     output_file,
 ):
@@ -19,7 +21,8 @@ def generate_mesh_from_texture(
     x, y = sprite["position"]["x"], sprite["position"]["y"]
     w, h = sprite["imageSize"]["x"], sprite["imageSize"]["y"]
     frame = image_array[y : y + h, x : x + w]
-    print(frame.shape)
+    if use_ratio:
+        bounding_box = [0, h - int(h * ratio), w, int(h * ratio)]
     if bounding_box[0] != -1:
         new_frame = np.zeros(frame.shape)
         new_frame[
@@ -160,6 +163,20 @@ def main():
     parser.add_argument("name", help="Name of the frame to extract")
 
     parser.add_argument(
+        "--use-ratio",
+        type=bool,
+        default=False,
+        help="Whether to use default ratio cutting for bounding box",
+    )
+
+    parser.add_argument(
+        "--ratio",
+        type=float,
+        default=0.3,
+        help="The ratio to cut from the frame for bounding box (used when --use-ratio is True)",
+    )
+
+    parser.add_argument(
         "--bounding_box",
         nargs=4,
         default=[-1, -1, -1, -1],
@@ -176,6 +193,8 @@ def main():
     generate_mesh_from_texture(
         args.image,
         args.name,
+        args.use_ratio,
+        args.ratio,
         args.bounding_box,
         args.output,
     )
