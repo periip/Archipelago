@@ -48,6 +48,7 @@ public:
     ComponentContainer<Text> texts{"texts"};
     ComponentContainer<LootTable> loot_tables{"loot_tables"};
     ComponentContainer<NoteItem> note_items{"note_items"};
+    ComponentContainer<ResourceNode> resource_nodes{"resource_nodes"};
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -88,6 +89,7 @@ public:
         registry_list.push_back(&saveables);
         registry_list.push_back(&loot_tables);
         registry_list.push_back(&note_items);
+        registry_list.push_back(&resource_nodes);
     }
 
     void clear_all_components();

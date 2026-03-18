@@ -20,7 +20,7 @@ namespace {
 constexpr float HOTBAR_SLOT_SPACING = 75.f;
 constexpr float HOTBAR_SLOT_MARGIN_Y = 20.f;
 constexpr float HOTBAR_HINT_OFFSET_X = 75.f;
-constexpr float HOTBAR_HINT_Y = 26.f;
+constexpr float HOTBAR_HINT_Y = 10.f;
 constexpr float HOTBAR_HINT_SCALE = 3.f;
 constexpr float HOTBAR_HINT_ANIMATION_MS = 200.f;
 constexpr float HOTBAR_KEY_OFFSET_Y = 100.f;
@@ -221,7 +221,7 @@ void DemoSystem::spawn() {
     const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_points("tree", tree_aabb, TREE_SCALE);
 
     for (const auto& loc : tree_tiles) {
-         create_resource_node("LOG", loc, TREE_SCALE, 2, 4, 5, "ground/pixel_16_woods/round_tree", "arch_round_tree",
+         create_resource_node("TREE", {{"LOG", 2, 4, 1.f}}, loc, TREE_SCALE, 5, "ground/pixel_16_woods/round_tree", "arch_round_tree",
                              TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)));
     }
 

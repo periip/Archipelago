@@ -112,6 +112,10 @@ struct Item {
     int count = 1;
 };
 
+struct ResourceNode {
+    ItemType type = "TREE";
+};
+
 struct NoteItem {
     std::string note_name;
 };

@@ -36,18 +36,18 @@ void DamageSystem::step(float /*dt*/) {
         const auto& deadly = registry.deadlys.get(entity);
 
         // Check if this deadly is allowed to damage the other item
-        if (registry.items.has(other)) {
+        if (registry.resource_nodes.has(other)) {
             if (deadly.allowed_items.size() == 0) {
                 return;
             }
             // If the first item is "COUNT" they can attack all items
             if (deadly.allowed_items.at(0) != "COUNT" &&
-                std::find(deadly.allowed_items.begin(), deadly.allowed_items.end(), registry.items.get(other).type) ==
-                    deadly.allowed_items.end()) {
+                std::find(deadly.allowed_items.begin(), deadly.allowed_items.end(),
+                          registry.resource_nodes.get(other).type) == deadly.allowed_items.end()) {
                 return;
             }
-            // if this item is LOG, we can then mark the ATTACK tutorial has finished
-            if (registry.items.get(other).type == "LOG") {
+            // if this item is TREE, we can then mark the ATTACK tutorial has finished
+            if (registry.resource_nodes.get(other).type == "TREE") {
                 Game::get_instance()->axe_chopped_log = true;
             }
         }
@@ -85,8 +85,8 @@ void DamageSystem::step(float /*dt*/) {
         } else if (registry.creatures.has(other)) {
             const auto& creature = registry.creatures.get(other);
             sound_id = to_snake_case(std::string(creature_definitions.at(creature.type).name));
-        } else if (registry.items.has(other)) {
-            const auto& [type, count] = registry.items.get(other);
+        } else if (registry.resource_nodes.has(other)) {
+            const auto& [type] = registry.resource_nodes.get(other);
             sound_id = to_snake_case(std::string(item_definitions.at(type).clean_name));
         }
 

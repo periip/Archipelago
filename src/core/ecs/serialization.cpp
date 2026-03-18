@@ -70,6 +70,7 @@ void from_json(const nlohmann::json& j, ItemDefinition& def) {
     def.clean_name = j.value("clean_name", "");
     def.is_placeable = j.value("is_placeable", false);
     def.is_equipable = j.value("is_equipable", false);
+    def.is_resource_node = j.value("is_resource_node", false);
     def.tooltip = j.value("tooltip", "");
     def.max_stack = static_cast<int>(j.value("max_stack", MAX_STACK));
 

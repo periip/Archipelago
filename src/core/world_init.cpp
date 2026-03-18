@@ -101,10 +101,11 @@ Entity create_ground_item(const ItemType& item, const vec2& pos, const std::stri
     return entity;
 }
 
-void create_resource_node(const std::vector<DropEntry>& drops, const vec2& pos, float scale, const int hp,
-                          const std::string& texture, const std::string& mesh,
+void create_resource_node(const ItemType& type, const std::vector<DropEntry>& drops, const vec2& pos, float scale,
+                          const int hp, const std::string& texture, const std::string& mesh,
                           const std::vector<Keyframe>& death_frames) {
     const auto entity = Entity();
+    registry.resource_nodes.insert(entity, {type});
     registry.loot_tables.insert(entity, {drops});
     registry.healths.emplace(entity, hp);
     registry.transforms.emplace(entity, vec2(pos), 0.f, vec2(scale));
@@ -150,7 +151,7 @@ void create_attack_trigger(int damage, float range, const std::vector<ItemType>&
     // Only allow the projectile to live for one frame
     registry.lifespans.insert(attack, {0.f});
 
-    auto trigger_sprite = SpriteHandler::create_sprite("trigger", LayerType::EFFECTS, Anchors::LEFT);
+    auto trigger_sprite = SpriteHandler::create_sprite("effects/trigger", LayerType::EFFECTS, Anchors::LEFT);
     registry.sprites.insert(attack, trigger_sprite);
 
     const vec2 trigger_world_size = trigger_sprite.texture.get_size();

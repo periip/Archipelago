@@ -20,6 +20,7 @@ ItemDefinition::ItemDefinition(const ItemDefinition& other) :
     clean_name(other.clean_name),
     is_placeable(other.is_placeable),
     is_equipable(other.is_equipable),
+    is_resource_node(other.is_resource_node),
     tooltip(other.tooltip),
     recipe(other.recipe),
     max_stack(other.max_stack) {
@@ -33,6 +34,7 @@ ItemDefinition& ItemDefinition::operator=(const ItemDefinition& other) {
         clean_name = other.clean_name;
         is_placeable = other.is_placeable;
         is_equipable = other.is_equipable;
+        is_resource_node = other.is_resource_node;
         tooltip = other.tooltip;
         recipe = other.recipe;
         max_stack = other.max_stack;

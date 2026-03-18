@@ -1,4 +1,9 @@
 {
+  "TREE": {
+    "clean_name": "Tree",
+    "tooltip": "A tree, it looks like it could be chopped down for wood.",
+    "is_resource_node":  true
+  },
   "TWIG": {
     "clean_name": "Twig",
     "tooltip": "A small twig found on the ground."
@@ -115,7 +120,7 @@
       "damage": 1,
       "range": 1.3,
       "cooldown_ms": 500.0,
-      "allowed_items": [ "LOG" ],
+      "allowed_items": [ "TREE" ],
       "allowed_creatures": [
         "BUNNY",
         "COW",
@@ -398,10 +403,10 @@
     "max_stack": 1
   },
   "NOTE": {
-  "clean_name": "Note",
-  "is_placeable": false,
-  "is_equipable": false,
-  "tooltip": "A mysterious note.",
-  "max_stack": 1
+    "clean_name": "Note",
+    "is_placeable": false,
+    "is_equipable": false,
+    "tooltip": "A mysterious note.",
+    "max_stack": 1
   }
 }

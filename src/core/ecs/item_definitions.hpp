@@ -38,6 +38,8 @@ struct ItemDefinition {
     bool is_placeable = false;
     // can the item be held in the player's hot-bar
     bool is_equipable = false;
+    // is this item a resource node
+    bool is_resource_node = false;
     std::unique_ptr<ToolDefinition> tool_definition;
     // optional tooltip to include with this item
     std::string tooltip;
