@@ -22,20 +22,15 @@ vec2 get_local_aabb_size(const AABB& aabb) {
 }  // namespace
 
 void PhysicsSystem::init_coll_meshes() {
-    Config config(config_path("physics.json"));
-    auto json_array = config.get_optional<std::vector<std::string>>("meshNames");
+    const auto mesh_root_path = mesh_path("");
+    const std::filesystem::path mesh_directory = mesh_root_path;
 
-    if (json_array.has_value()) {
-        const std::vector<std::string>& mesh_names = json_array.value();
-
-        for (const std::string& name : mesh_names) {
-            const std::string file_path = mesh_path(name + ".obj");
-            TriangleMesh tm = {};
-            if (loadFromObjFile(file_path, tm)) {
-                collision_meshes[name] = tm;
-            } else {
-                continue;
-            }
+    for (const auto& entry : std::filesystem::recursive_directory_iterator(mesh_directory)) {
+        if (std::filesystem::is_regular_file(entry) && entry.path().extension() == ".obj") {
+            const std::string mesh_name = trim_path_prefix(entry.path(), mesh_directory);
+            logger.info("Loading collision mesh from %s with name %s", entry.path().string(), mesh_name);
+            assert(false);
+            loadFromObjFile(entry.path().string(), collision_meshes[mesh_name]);
         }
     }
 }
@@ -56,7 +51,7 @@ void PhysicsSystem::scale_local_points(TriangleMesh& tm, const vec2 scale) {
     }
 }
 
-TriangleMesh PhysicsSystem::get_new_coll_mesh(const std::string& mesh_name, const Texture& t, const vec2 offset) {
+TriangleMesh PhysicsSystem::get_new_coll_mesh(const std::string& mesh_name, const Texture& t, const vec2 /*offset*/) {
     TriangleMesh col_mesh = (collision_meshes[mesh_name]);
     col_mesh.mesh_name = mesh_name;
     col_mesh.texture_path = t.get_path();
