@@ -71,6 +71,7 @@ Entity GlobalPlayer::entity() {
 float GlobalPlayer::fov() const {
     return _FOV;
 }
+
 Transform& GlobalPlayer::transform() const {
     return registry.transforms.get(_entity);
 }
@@ -303,6 +304,18 @@ void GlobalPlayer::set_world_spawn(float x, float y) {
 
 vec2 GlobalPlayer::get_world_spawn() {
     return world_spawn;
+}
+
+void GlobalPlayer::reset() {
+    registry.remove_all_components_of(_entity);
+    registry.remove_all_components_of(coordinates_text_entity);
+    has_seen.clear();
+    available_recipe.clear();
+    equipable_slots.clear();
+    active_hotbar_slot = 0;
+    last_direction = {0.f, 1.f};
+    attack_cooldown_ms = 0.f;
+    initialize();
 }
 
 GlobalPlayer g_player;

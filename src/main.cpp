@@ -15,6 +15,7 @@
 #include "core/spawn_point_generator.hpp"
 #include "core/utilities.hpp"
 #include "systems/hud_system.hpp"
+#include "systems/start_screen_system.hpp"
 #include "systems/systems.hpp"
 
 int main() {
@@ -32,8 +33,6 @@ int main() {
     logger.trace("Trace shouldn't be printed with default logging level");
 
     logger.info("Hello %d", registry.items.size());
-
-    Game* game = Game::get_instance();
 
     Config config(config_path("core.json"));
     logger.info(config.to_json().dump(4));
@@ -63,6 +62,7 @@ int main() {
     CreatureSystem::get_instance()->initialize(0);
     HUDSystem::get_instance()->initialize(-1);
     AnimationSystem::get_instance()->initialize(-10);
+    StartScreenSystem::get_instance()->initialize(50);
     ParticleSystem::get_instance()->initialize(-5);
     LootSystem::get_instance()->initialize(-2);
     /* ================ */
@@ -75,8 +75,6 @@ int main() {
     sound_engine->play_music("main_theme");
 
     logger.info("All systems initialized, entering main loop");
-
-    game->state = Game::State::PLAYING;
 
     auto pt = std::chrono::high_resolution_clock::now();  // the timestamp from
                                                           // the last frame

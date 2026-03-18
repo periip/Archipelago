@@ -499,4 +499,11 @@ public:
 
     void render_performance_metrics();
     vec2 normalized_to_screen_position(const vec2& normalized_position) const;
+
+    void draw_fullscreen_texture(const std::string& texture_name);
+    void draw_text_screen_space(const std::string& text, const std::string& font_name, float x, float y, float scale,
+                                vec4 color);
+
+    void draw_rect_screen_space(float cx, float cy, float w, float h, vec4 color);
+    vec2 measure_text(const std::string& text, const std::string& font_name, float scale);
 };
