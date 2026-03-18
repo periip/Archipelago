@@ -70,6 +70,7 @@ void from_json(const nlohmann::json& j, ItemDefinition& def) {
     def.clean_name = j.value("clean_name", "");
     def.is_placeable = j.value("is_placeable", false);
     def.is_equipable = j.value("is_equipable", false);
+    def.is_resource_node = j.value("is_resource_node", false);
     def.tooltip = j.value("tooltip", "");
     def.max_stack = static_cast<int>(j.value("max_stack", MAX_STACK));
 
@@ -112,10 +113,9 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
     def.health = j.value("health", 1);
     def.damage = j.value("damage", 0);
     def.speed = j.value("speed", 0);
-    def.detection_radius = j.value("detection_radius", 0.f);
-    def.attack_radius = j.value("attack_radius", 0.f);
     def.scale = j.value("scale", 1.f);
     def.anim_interval = j.value("anim_interval", 100.f);
+    def.spawn_time = j.value("spawn_time", std::vector<TimeOfDay>{});
 
     if (j.contains("aabb")) {
         const auto& aabb_j = j["aabb"];

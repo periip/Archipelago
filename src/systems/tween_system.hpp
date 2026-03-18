@@ -5,7 +5,6 @@
 #include "core/ecs/components.hpp"
 #include "core/ecs/entity.hpp"
 #include "core/utilities.hpp"
-#include "render/common.hpp"
 #include "systems/game_system.hpp"
 
 /**
