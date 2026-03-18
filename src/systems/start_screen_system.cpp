@@ -7,10 +7,13 @@
 #include "systems/world_system.hpp"
 
 void StartScreenSystem::initialize(int a_priority) {
+    const std::string path = save_path("debug.json");
+    const bool has_save = std::filesystem::exists(path);
+
     buttons = {
-        {"NEW GAME", CENTER_X, BTN_TOP_Y, BTN_W, BTN_H},
-        {"LOAD GAME", CENTER_X, BTN_TOP_Y - BTN_SPACING, BTN_W, BTN_H},
-        {"SETTINGS", CENTER_X, BTN_TOP_Y - BTN_SPACING * 2, BTN_W, BTN_H},
+        {"NEW GAME", CENTER_X, BTN_TOP_Y, BTN_W, BTN_H, false, false},
+        {"LOAD GAME", CENTER_X, BTN_TOP_Y - BTN_SPACING, BTN_W, BTN_H, false, !has_save},
+        {"SETTINGS", CENTER_X, BTN_TOP_Y - BTN_SPACING * 2, BTN_W, BTN_H, false, true},
     };
     register_listeners();
     GameSystem::initialize(a_priority);
@@ -21,6 +24,8 @@ bool StartScreenSystem::is_active() const {
 }
 
 void StartScreenSystem::step(float dt) {
+    buttons[1].disabled = !std::filesystem::exists(save_path("debug.json"));
+
     if (!is_active()) {
         return;
     }
@@ -29,7 +34,7 @@ void StartScreenSystem::step(float dt) {
     float W = static_cast<float>(rs->get_window_width());
     float H = static_cast<float>(rs->get_window_height());
 
-    rs->draw_fullscreen_texture("start_screen");
+    rs->draw_fullscreen_texture("ui/start_screen");
 
     float TX = W * 0.5f;
     float TY = H * 0.82f;
@@ -60,9 +65,15 @@ void StartScreenSystem::step(float dt) {
     for (auto& b : buttons) {
         float cx = b.nx * W, cy = b.ny * H;
         float bw = b.nw * W, bh = b.nh * H;
-        draw_button_rect(cx, cy, bw, bh, b.hovered);
-        rs->draw_text_screen_space(b.label, FONT_BUTTON, cx + 1.f, cy - 1.f, 0.42f, DARK_BARK);
-        rs->draw_text_screen_space(b.label, FONT_BUTTON, cx, cy, 0.42f, PARCHMENT_GOLD);
+
+        if (b.disabled) {
+            draw_button_rect_disabled(cx, cy, bw, bh);
+            rs->draw_text_screen_space(b.label, FONT_BUTTON, cx, cy, 0.42f, {0.45f, 0.42f, 0.35f, 0.6f});
+        } else {
+            draw_button_rect(cx, cy, bw, bh, b.hovered);
+            rs->draw_text_screen_space(b.label, FONT_BUTTON, cx + 1.f, cy - 1.f, 0.42f, DARK_BARK);
+            rs->draw_text_screen_space(b.label, FONT_BUTTON, cx, cy, 0.42f, PARCHMENT_GOLD);
+        }
     }
 }
 

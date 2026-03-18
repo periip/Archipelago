@@ -10,6 +10,7 @@ struct ScreenButton {
     std::string label;
     float nx, ny, nw, nh;
     bool hovered = false;
+    bool disabled = false;
 };
 
 class BaseScreen {
@@ -40,6 +41,7 @@ public:
     void draw_screen(const std::string& background_texture);
 
     void draw_bordered_rect(float cx, float cy, float bw, float bh, vec4 fill, vec4 border, float border_px);
+    void draw_button_rect_disabled(float cx, float cy, float bw, float bh);
     void draw_panel(float cx, float cy, float pw, float ph);
 
     const vec4 DARK_ESPRESSO = {0.06f, 0.04f, 0.01f, 1.0f};
@@ -64,4 +66,6 @@ public:
     const vec4 PITCH_BLACK = {0.02f, 0.01f, 0.00f, 0.90f};
     const vec4 AMBER_GOLD = {0.72f, 0.55f, 0.18f, 1.0f};
     const vec4 SUNBLEACHED_GOLD = {0.90f, 0.78f, 0.40f, 0.50f};
+
+    const vec4 GREYED = {0.15f, 0.15f, 0.13f, 0.75f};
 };

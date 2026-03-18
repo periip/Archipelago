@@ -25,6 +25,9 @@ void BaseScreen::unregister_listeners() {
 }
 
 bool BaseScreen::hit_test(const ScreenButton& b, float mx, float my) const {
+    if (b.disabled) {
+        return false;
+    }
     auto* rs = RenderSystem::get_instance();
     float cx = b.nx * rs->get_window_width();
     float cy = b.ny * rs->get_window_height();
@@ -100,6 +103,12 @@ void BaseScreen::draw_button_rect(float cx, float cy, float bw, float bh, bool h
     rs->draw_rect_screen_space(cx, cy + bh * 0.5f - 5.f, bw - 10.f, 3.f, SAGE_HIGHLIGHT);
     // shadow
     rs->draw_rect_screen_space(cx, cy - bh * 0.5f + 4.f, bw - 10.f, 3.f, SHADOW_BLACK);
+}
+
+void BaseScreen::draw_button_rect_disabled(float cx, float cy, float bw, float bh) {
+    auto* rs = RenderSystem::get_instance();
+    rs->draw_rect_screen_space(cx, cy, bw, bh, DARK_MAHOGANY);
+    rs->draw_rect_screen_space(cx, cy, bw - 6.f, bh - 6.f, GREYED);
 }
 
 void BaseScreen::draw_panel(float cx, float cy, float pw, float ph) {
