@@ -80,10 +80,7 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     Creature& creature = registry.creatures.emplace(entity);
     creature.type = type;
     creature.speed = static_cast<float>(def.speed);
-    creature.detection_radius = def.detection_radius;
     // TODO(gurman): This can't be the same as attack radius because its the size of the attack projectile
-    // // TODO(gurman): Also add a config for attack cooldown
-    creature.attack_range = 1.2f;
     creature.attack_damage = def.damage;
     creature.state = CreatureState::IDLE;
     creature.wander_cooldown = Randomizer::get_random_float(0.f, WANDER_COOLDOWN);

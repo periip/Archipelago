@@ -28,8 +28,6 @@ struct CreatureDefinition {
     int health;
     int damage;
     int speed;
-    float detection_radius;
-    float attack_radius;
     float scale;
     float anim_interval;  // Time in milliseconds between animation frames (varies per creature)
     AABB aabb;            // Local-space collider box before transform scale is applied
