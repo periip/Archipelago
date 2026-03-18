@@ -18,6 +18,22 @@
       "half_height": 1,
       "offset_y": -1.0
     },
+    "mesh_bounds": [
+      [
+        "MOVEMENT",
+        {
+          "mesh_name": "bunny_coll",
+          "texture_path": "creatures/passive/bunny/idle"
+        }
+      ],
+      [
+        "ATTACK",
+        {
+          "mesh_name": "bunny",
+          "texture_path": "creatures/passive/bunny/idle"
+        }
+      ]
+    ],
     "drops": [
       {
         "item": "RABBIT_FOOT",
@@ -57,6 +73,22 @@
       "half_height": 2.0,
       "offset_y": -5.5
     },
+    "mesh_bounds": [
+      [
+        "MOVEMENT",
+        {
+          "mesh_name": "cow_coll",
+          "texture_path": "creatures/passive/cow/idle"
+        }
+      ],
+      [
+        "ATTACK",
+        {
+          "mesh_name": "cow",
+          "texture_path": "creatures/passive/cow/idle"
+        }
+      ]
+    ],
     "drops": [
       {
         "item": "BEEF",
@@ -96,6 +128,22 @@
       "half_height": 2.0,
       "offset_y": -2.0
     },
+    "mesh_bounds": [
+      [
+        "MOVEMENT",
+        {
+          "mesh_name": "chicken_coll",
+          "texture_path": "creatures/passive/chicken/idle"
+        }
+      ],
+      [
+        "ATTACK",
+        {
+          "mesh_name": "chicken",
+          "texture_path": "creatures/passive/chicken/idle"
+        }
+      ]
+    ],
     "drops": [
       {
         "item": "FEATHER",
