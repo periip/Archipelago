@@ -177,6 +177,22 @@
       "half_height": 3.0,
       "offset_y": -2.0
     },
+    "mesh_bounds": [
+      [
+        "MOVEMENT",
+        {
+          "mesh_name": "lightblue_slime_coll",
+          "texture_path": "creatures/hostile/lightblue_slime/idle"
+        }
+      ],
+      [
+        "ATTACK",
+        {
+          "mesh_name": "lightblue_slime",
+          "texture_path": "creatures/hostile/lightblue_slime/idle"
+        }
+      ]
+    ],
     "drops": [
       {
         "item": "SLIME_BALL",
