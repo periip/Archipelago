@@ -17,6 +17,7 @@ using glm::vec4;
 
 enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING, COUNT };
 enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK, HURT, COUNT };
+enum class CollisionType : char { MOVEMENT, ATTACK, COUNT };
 
 using CreatureType = std::string;
 enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE, COUNT };
@@ -92,11 +93,12 @@ struct Nearest {};
 // Stucture to store collision information
 struct Collision {
     // Note, the first object is stored in the ECS container.entities
+    CollisionType type;
     Entity other;  // the second object involved in the collision
 
-    Collision() : other(0) {}
+    Collision() : type(CollisionType::MOVEMENT), other(0) {}
 
-    Collision(Entity a_other) : other(a_other) {}
+    Collision(CollisionType a_type, Entity a_other) : type(a_type), other(a_other) {}
 };
 
 // inventory holds items and amounts
@@ -158,8 +160,6 @@ struct Motion {
 
     Motion(vec2 a_velocity = vec2(0.f)) : velocity(a_velocity) {}
 };
-
-enum CollisionType { MOVEMENT, ATTACK, COUNT };
 
 struct AABB {
     vec2 top_left = {-HITBOX_WIDTH, HITBOX_HEIGHT};
@@ -336,6 +336,7 @@ struct Notification {
     float fade_duration;     // duration of notification fading
 
     Notification() = default;
+
     Notification(const std::string& a_text) :
         text(a_text),
         texture_name(a_text),  // assuming right now that item name same as texture name

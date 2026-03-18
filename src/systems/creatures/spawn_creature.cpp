@@ -99,10 +99,8 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     registry.healths.emplace(entity, def.health);
     if (def.mesh_bounds.size()) {
         auto& c = registry.colliders.insert(
-            entity, Collider{PhysicsSystem::generate_aabb_from_mesh(def.mesh_bounds.at(CollisionType::MOVEMENT)),
+            entity, Collider{PhysicsSystem::generate_aabb_from_mesh(def.mesh_bounds.at(CollisionType::ATTACK)),
                              def.mesh_bounds});
-        logger.info("Meshes: %d", c.mesh_bounds.size());
-        logger.info("Movement Mesh Trigs: %d", c.mesh_bounds.at(CollisionType::MOVEMENT).trigs.size());
     } else {
         registry.colliders.insert(entity, Collider{def.aabb, {}});
     }

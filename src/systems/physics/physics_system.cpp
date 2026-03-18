@@ -2,6 +2,7 @@
 
 #include "core/common.hpp"
 #include "core/config.hpp"
+#include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "core/player.hpp"
@@ -160,6 +161,16 @@ void PhysicsSystem::step(const float dt) {
                 transform.position.y -= dy;
             }
         }
+    });
+
+    // Check all deadlys against other entities for collisions and apply damage
+    registry.deadlys.for_each([&](const Entity& entity, const auto&) {
+        if (!registry.transforms.has(entity) || !registry.colliders.has(entity)) {
+            logger.warn("Entity %d has deadly component but is missing transform or collider, skipping", entity.id());
+        }
+
+        const auto& transform = registry.transforms.get(entity);
+        check_collisions(entity, transform, CollisionType::ATTACK);
     });
 }
 
