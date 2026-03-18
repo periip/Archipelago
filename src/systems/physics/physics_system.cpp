@@ -27,9 +27,9 @@ void PhysicsSystem::init_coll_meshes() {
 
     for (const auto& entry : std::filesystem::recursive_directory_iterator(mesh_directory)) {
         if (std::filesystem::is_regular_file(entry) && entry.path().extension() == ".obj") {
-            const std::string mesh_name = trim_path_prefix(entry.path(), mesh_directory);
-            logger.info("Loading collision mesh from %s with name %s", entry.path().string(), mesh_name);
-            assert(false);
+            std::string mesh_name = trim_path_prefix(entry.path(), mesh_directory);
+            auto extension_length = entry.path().extension().string().length();
+            mesh_name = mesh_name.substr(0, mesh_name.length() - extension_length);
             loadFromObjFile(entry.path().string(), collision_meshes[mesh_name]);
         }
     }
