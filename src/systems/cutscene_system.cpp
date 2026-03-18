@@ -330,10 +330,9 @@ void CutsceneSystem::on_resize(int /*width*/, int /*height*/) {
         auto& t = registry.transforms.get(bg_entity);
         t.scale = vec2(static_cast<float>(w), static_cast<float>(h));
     }
-
     // Reposition subtitle to new window size
     if (registry.transforms.has(subtitle_entity)) {
-        const int w = RenderSystem::get_instance()->get_window_width();
+        // const int w = RenderSystem::get_instance()->get_window_width();
         auto& t = registry.transforms.get(subtitle_entity);
         t.position.x = 0.1f;
     }

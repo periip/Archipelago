@@ -33,7 +33,7 @@ int main() {
 
     logger.info("Hello %d", registry.items.size());
 
-    Game* game = Game::get_instance();
+    // Game* game = Game::get_instance();
 
     Config config(config_path("core.json"));
     logger.info(config.to_json().dump(4));
@@ -91,11 +91,11 @@ int main() {
         const float elapsed_ms =
             static_cast<float>((std::chrono::duration_cast<std::chrono::microseconds>(nt - pt)).count()) / 1000.f;
         // logger.info("Elapsed time: " + std::to_string(elapsed_ms));
-        const float capped_dt = std::min(elapsed_ms, 50.f);  // cap at 50ms max
-        WorldSystem::get_instance()->step(capped_dt);
-        pt = nt;
-        // WorldSystem::get_instance()->step(elapsed_ms);
+        // const float capped_dt = std::min(elapsed_ms, 50.f);  // cap at 50ms max
+        // WorldSystem::get_instance()->step(capped_dt);
         // pt = nt;
+        WorldSystem::get_instance()->step(elapsed_ms);
+        pt = nt;
     }
 
     return 0;
