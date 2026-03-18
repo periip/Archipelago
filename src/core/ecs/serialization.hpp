@@ -6,6 +6,7 @@
 #include "creature_definitions.hpp"
 #include "item_definitions.hpp"
 #include "nlohmann/detail/macro_scope.hpp"
+#include "particle_definitions.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "tween/easing_functions.hpp"
 
@@ -185,3 +186,4 @@ void from_json(const nlohmann::json& j, Entity& e);
 
 void from_json(const nlohmann::json& j, ItemDefinition& def);
 void from_json(const nlohmann::json& j, CreatureDefinition& def);
+void from_json(const nlohmann::json& j, ParticleDefinition& def);

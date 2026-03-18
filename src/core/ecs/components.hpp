@@ -155,8 +155,11 @@ struct Transform {
 // All data relevant to the shape and motion of entities
 struct Motion {
     vec2 velocity = {0, 0};
+    float angular_velocity = 0.f;
 
-    Motion(vec2 a_velocity = vec2(0.f)) : velocity(a_velocity) {}
+    Motion(vec2 a_velocity = vec2(0.f), float a_angular_velocity = 0.f) :
+        velocity(a_velocity),
+        angular_velocity(a_angular_velocity) {}
 };
 
 enum CollisionType { MOVEMENT, ATTACK, COUNT };
@@ -431,6 +434,26 @@ struct DropEntry {
 
 struct LootTable {
     std::vector<DropEntry> drops;
+};
+
+using ParticleType = std::string;
+
+struct ParticleGenerator {
+    ParticleType type;
+    float spawn_rate;  // in milliseconds
+    float timer;       // in milliseconds
+
+    ParticleGenerator(ParticleType a_type = "LEAF", float a_spawn_rate = 1000.f) :
+        type(a_type),
+        spawn_rate(a_spawn_rate),
+        timer(a_spawn_rate) {}
+};
+
+struct Particle {
+    vec4 color;
+    float life;
+
+    Particle(vec4 a_color = vec4(1.f), float a_life = 1000.f) : color(a_color), life(a_life) {}
 };
 
 struct Saveable {};

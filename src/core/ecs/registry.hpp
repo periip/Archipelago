@@ -46,6 +46,8 @@ public:
     ComponentContainer<Collider> colliders{"colliders"};
     ComponentContainer<Saveable> saveables{"saveables"};
     ComponentContainer<Text> texts{"texts"};
+    ComponentContainer<Particle> particles{"particles"};
+    ComponentContainer<ParticleGenerator> particle_generators{"particle_generators"};
     ComponentContainer<LootTable> loot_tables{"loot_tables"};
     ComponentContainer<NoteItem> note_items{"note_items"};
     ComponentContainer<ResourceNode> resource_nodes{"resource_nodes"};
@@ -87,6 +89,8 @@ public:
         registry_list.push_back(&colliders);
         registry_list.push_back(&texts);
         registry_list.push_back(&saveables);
+        registry_list.push_back(&particles);
+        registry_list.push_back(&particle_generators);
         registry_list.push_back(&loot_tables);
         registry_list.push_back(&note_items);
         registry_list.push_back(&resource_nodes);
