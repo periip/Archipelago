@@ -1,5 +1,6 @@
 #include "world_init.hpp"
 
+#include "common.hpp"
 #include "ecs/registry.hpp"
 #include "randomizer.hpp"
 #include "render/sprite_handler.hpp"
@@ -100,11 +101,11 @@ Entity create_ground_item(const ItemType& item, const vec2& pos, const std::stri
     return entity;
 }
 
-void create_resource_node(const ItemType& item, const vec2& pos, float scale, const int min_drops, const int max_drops,
-                          const int hp, const std::string& texture, const std::string& mesh,
+void create_resource_node(const std::vector<DropEntry>& drops, const vec2& pos, float scale, const int hp,
+                          const std::string& texture, const std::string& mesh,
                           const std::vector<Keyframe>& death_frames) {
     const auto entity = Entity();
-    registry.items.insert(entity, {item, Randomizer::get_random_int(min_drops, max_drops)});
+    registry.loot_tables.insert(entity, {drops});
     registry.healths.emplace(entity, hp);
     registry.transforms.emplace(entity, vec2(pos), 0.f, vec2(scale));
 
@@ -127,6 +128,16 @@ void create_resource_node(const ItemType& item, const vec2& pos, float scale, co
     }
 
     registry.saveables.emplace(entity);
+}
+
+void create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
+    const auto e = Entity();
+    registry.interactables.emplace(e);
+    registry.proximities.insert(e, {TILE_SIZE});
+    registry.transforms.emplace(e, pos, 0.f, vec2(1.f));
+    registry.sprites.insert(e, SpriteHandler::create_sprite("creatures/hostile/mimic/idle", LayerType::OBJECTS));
+    registry.loot_tables.insert(e, {drops});
+    registry.saveables.emplace(e);
 }
 
 void create_attack_trigger(int damage, float range, const std::vector<ItemType>& allowed_items,
