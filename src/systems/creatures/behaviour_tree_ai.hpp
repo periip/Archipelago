@@ -12,7 +12,7 @@ class BehaviourTreeAI final : public CreatureAI {
     std::unique_ptr<BTNode> root;
 
 public:
-    explicit BehaviourTreeAI(std::unique_ptr<BTNode> root) : root(std::move(root)) {}
+    explicit BehaviourTreeAI(std::unique_ptr<BTNode> a_root) : root(std::move(a_root)) {}
 
     void update(AIContext& ctx) override {
         root->tick(ctx);

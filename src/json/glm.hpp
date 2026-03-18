@@ -23,4 +23,8 @@ void from_json(const json& j, vec4& v);
 void to_json(json& j, const ivec2& v);
 
 void from_json(const json& j, ivec2& v);
+
+void to_json(json& j, const mat3& m);
+
+void from_json(const json& j, mat3& m);
 }  // namespace glm

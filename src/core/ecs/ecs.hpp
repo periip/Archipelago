@@ -9,7 +9,6 @@
 #include <utility>
 #include <vector>
 
-#include "core/common.hpp"
 #include "core/logger.hpp"
 #include "entity.hpp"
 
@@ -19,6 +18,11 @@ struct is_serializable : std::false_type {};
 
 template <typename T>
 struct is_serializable<T, std::void_t<decltype(nlohmann::json(std::declval<T>()))>> : std::true_type {};
+
+template <class T>
+using reference_optional = std::optional<std::reference_wrapper<T>>;
+
+struct EmptyStruct {};
 
 // Common interface to refer to all containers in the ECS registry
 struct ContainerInterface {
@@ -180,7 +184,8 @@ public:
                 try {
                     insert(e, j.template get<Component>());
                 } catch (const std::exception& exc) {
-                    logger.error("Failed to deserialize component %s for entity %u: %s", m_name, e.id(), exc.what());
+                    logger.fatal("Failed to deserialize component %s for entity %u: %s", m_name, e.id(), exc.what());
+                    assert(false);
                 }
             }
         }

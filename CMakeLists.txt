@@ -332,7 +332,7 @@ endif ()
 if (CMAKE_BUILD_TYPE STREQUAL "Debug" AND EXTRA_DEBUG_INFO MATCHES "ON")
     if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
         set_property(SOURCE ${SOURCE_FILES} APPEND PROPERTY
-                COMPILE_OPTIONS "-Wshadow;-Wformat-security;-Wfatal-errors;-g;-fsanitize=address,undefined;-fno-omit-frame-pointer;-D_GLIBCXX_DEBUG;-DDEBUG"
+                COMPILE_OPTIONS "-Wshadow;-Wno-error=shadow;-Wformat-security;-Wfatal-errors;-g;-fsanitize=address,undefined;-fno-omit-frame-pointer;-D_GLIBCXX_DEBUG;-DDEBUG"
         )
         target_link_options(${PROJECT_NAME} PRIVATE -fsanitize=address,undefined)
     elseif (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")

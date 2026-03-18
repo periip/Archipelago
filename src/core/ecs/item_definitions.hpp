@@ -4,6 +4,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <unordered_map>
 
 #include "components.hpp"
 
@@ -51,9 +52,18 @@ struct ItemDefinition {
     ItemDefinition& operator=(const ItemDefinition& other);
 };
 
-#include <unordered_map>
+struct NoteDefinition {
+    std::string name;     // e.g. "music puzzle note"
+    std::string texture;  // path to the texture e.g. "note/music_puzzle_note"
+    std::string description;
+};
 
 // Lookup table for items and their definitions
 extern std::unordered_map<std::string, ItemDefinition> item_definitions;
 
 void load_item_definitions(const std::string& path);
+
+// Lookup table for notes and their definitions
+extern std::vector<NoteDefinition> note_definitions;
+
+void load_note_definitions(const std::string& path);

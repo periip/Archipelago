@@ -3,8 +3,8 @@ out vec4 fragColor;
 
 in vec2 vTexCoord;
 
-uniform mat4 modelMatrix;
-uniform mat4 viewMatrix;
+uniform mat3 modelMatrix;
+uniform mat3 viewMatrix;
 uniform mat4 projectionMatrix;
 uniform vec2 worldSize;
 uniform vec2 anchor;
@@ -22,9 +22,13 @@ uniform ivec2 textureSize;
 void main()
 {
     // In a nutshell: we want conversion between texture space and screen space
-    vec4 horizontalMaxPos = (projectionMatrix * viewMatrix * modelMatrix * vec4((vec2(1.f / (1.f + outlineSize), 0.f) - anchor) * worldSize, 0.f, 1.f));
-    vec4 verticalMaxPos = (projectionMatrix * viewMatrix * modelMatrix * vec4((vec2(0.f, 1.f / (1.f + outlineSize)) - anchor) * worldSize, 0.f, 1.f));
-    vec4 originPos = (projectionMatrix * viewMatrix * modelMatrix * vec4((vec2(0.f) - anchor) * worldSize, 0.f, 1.f));
+    vec3 horizontalCameraMaxPos = viewMatrix * modelMatrix * vec3((vec2(1.f / (1.f + outlineSize), 0.f) - anchor) * worldSize, 1.f);
+    vec3 verticalCameraMaxPos = viewMatrix * modelMatrix * vec3((vec2(0.f, 1.f / (1.f + outlineSize)) - anchor) * worldSize, 1.f);
+    vec3 cameraOriginPos = viewMatrix * modelMatrix * vec3((vec2(0.f) - anchor) * worldSize, 1.f);
+
+    vec4 horizontalMaxPos = projectionMatrix * vec4(horizontalCameraMaxPos.xy, 0.f, 1.f);
+    vec4 verticalMaxPos = projectionMatrix * vec4(verticalCameraMaxPos.xy, 0.f, 1.f);
+    vec4 originPos = projectionMatrix * vec4(cameraOriginPos.xy, 0.f, 1.f);
 
     vec2 ndcHorizontalPos = horizontalMaxPos.xy / horizontalMaxPos.w;
     vec2 ndcVerticalPos = verticalMaxPos.xy / verticalMaxPos.w;
@@ -64,7 +68,8 @@ void main()
         discard;
     }
 
+
     // Do some simple lerping to avoid too sharp outline
-    // fragColor = vec4(outlineColor.xyz, clamp((weight - 0.1f) / 0.09f * outlineColor.a, 0.f, outlineColor.a));
-    fragColor = vec4(1.f);
+    fragColor = vec4(outlineColor.xyz, clamp((weight - 0.1f) / 0.09f * outlineColor.a, 0.f, outlineColor.a));
+    // fragColor = vec4(vec3(1.f), screenToImage );
 }
