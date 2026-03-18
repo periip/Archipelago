@@ -221,8 +221,8 @@ void DemoSystem::spawn() {
     const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_points("tree", tree_aabb, TREE_SCALE);
 
     for (const auto& loc : tree_tiles) {
-         create_resource_node({{"LOG", 2, 4, 1.f}}, loc, TREE_SCALE, 5, "pixel_16_woods/round_tree", "arch_round_tree",
-                             TweenKeyframes::rotate_and_fade());
+         create_resource_node("LOG", loc, TREE_SCALE, 2, 4, 5, "pixel_16_woods/round_tree", "arch_round_tree",
+                             TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)));
     }
 
     // spawn 50 bushes

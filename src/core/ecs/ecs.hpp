@@ -184,7 +184,8 @@ public:
                 try {
                     insert(e, j.template get<Component>());
                 } catch (const std::exception& exc) {
-                    logger.error("Failed to deserialize component %s for entity %u: %s", m_name, e.id(), exc.what());
+                    logger.fatal("Failed to deserialize component %s for entity %u: %s", m_name, e.id(), exc.what());
+                    assert(false);
                 }
             }
         }

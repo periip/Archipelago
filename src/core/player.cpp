@@ -14,7 +14,6 @@
 
 using glm::mat4;
 using glm::ortho;
-using glm::translate;
 
 void GlobalPlayer::initialize() {
     _entity = Entity();
@@ -96,14 +95,10 @@ Text& GlobalPlayer::coordinates_text() const {
     return registry.texts.get(coordinates_text_entity);
 }
 
-mat4 GlobalPlayer::get_view_matrix() {
+mat3 GlobalPlayer::get_view_matrix() {
     // Get player position
-    auto& self_transform = registry.transforms.get(_entity);
-    mat4 camera = mat4(1.f);
-
-    // Translate to player position (set player position as origin)
-    camera = translate(camera, -vec3(self_transform.position, 0.f));
-    return camera;
+    auto& self_transform = transform();
+    return {{1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {-self_transform.position, 1.f}};
 }
 
 mat4 GlobalPlayer::get_projection_matrix(float aspect_ratio) {

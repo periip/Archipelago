@@ -7,7 +7,7 @@
 #include "item_definitions.hpp"
 #include "nlohmann/detail/macro_scope.hpp"
 #include "systems/physics/physics_system.hpp"
-#include "systems/render_system.hpp"
+#include "tween/easing_functions.hpp"
 
 inline Logger& get_serial_logger() {
     static auto logger = Logger("Serialization", LoggerCategory::Core);
@@ -86,6 +86,12 @@ NLOHMANN_JSON_SERIALIZE_ENUM(LayerType, {
     {LayerType::OBJECTS_HUD, "OBJECTS_HUD"},
     {LayerType::UI, "UI"}
 });
+
+NLOHMANN_JSON_SERIALIZE_ENUM(EasingType, {
+    {EasingType::LINEAR, "LINEAR"},
+    {EasingType::EASE_IN_QUAD, "EASE_IN_QUAD"},
+    {EasingType::EASE_OUT_QUAD, "EASE_OUT_QUAD"}
+});
 // clang-format off
 
 // Struct serialization definitions
@@ -143,6 +149,9 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MusicMemoryController, is_activa
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MusicMemoryBlock, id);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Text, layer, color, font_name, data);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Sprite, layer, channel, frame, anchor, texture);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Keyframe, func, time, position, rotation, scale, pre_model, post_model, color, rotation_anchor, scale_anchor);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Tween, destroy_on_complete, loop, timer, index, curr_state, keyframes);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(DeathTween, frames);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(DropEntry, item, min, max, chance);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LootTable, drops);
 
