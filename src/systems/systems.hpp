@@ -5,6 +5,7 @@
 #include "demo_system.hpp"
 #include "footstep_system.hpp"
 #include "hud_system.hpp"
+#include "loot_system.hpp"
 #include "main_puzzle_system.hpp"
 #include "notification_system.hpp"
 #include "particle_system.hpp"

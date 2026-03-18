@@ -106,6 +106,24 @@ void RenderSystem::bind_vertices(GLuint program, const std::string& name, int si
     gl_has_errors();
 }
 
+void RenderSystem::bind_instance_mat3(GLuint program, const std::string& name, int stride, size_t offset, bool strict) {
+    const GLint int_attrib_loc = glGetAttribLocation(program, name.c_str());
+    if (strict && int_attrib_loc < 0) {
+        logger.fatal("Cannot bind attribute named '%s' to shader", name);
+        assert(false);
+    }
+
+    const auto uint_attrib_loc = static_cast<GLuint>(int_attrib_loc);
+
+    for (int i = 0; i < 3; i++) {
+        glEnableVertexAttribArray(uint_attrib_loc + i);
+        glVertexAttribPointer(uint_attrib_loc + i, 3, GL_FLOAT, GL_FALSE, stride,
+                              reinterpret_cast<void*>(offset + i * sizeof(glm::vec3)));
+        glVertexAttribDivisor(uint_attrib_loc + i, 1);
+    }
+    gl_has_errors();
+}
+
 void RenderSystem::bind_instance_mat4(GLuint program, const std::string& name, int stride, size_t offset, bool strict) {
     const GLint int_attrib_loc = glGetAttribLocation(program, name.c_str());
     if (strict && int_attrib_loc < 0) {

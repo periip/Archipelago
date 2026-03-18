@@ -5,12 +5,12 @@ out vec4 vColor;
 // attributes (per-vertex, different values per instance)
 in vec3 inPosition;
 in vec2 inTexCoord;
-in mat4 inModelMatrix;
+in mat3 inModelMatrix;
 in vec4 inColor;
 in ivec2 inSubspacePosition;
 
 // uniforms (per-draw call, same for all instances)
-uniform mat4 viewMatrix;
+uniform mat3 viewMatrix;
 uniform mat4 projectionMatrix;
 uniform vec2 worldSize;
 uniform vec2 anchor;
@@ -31,14 +31,16 @@ void main()
     vTexCoord = origin + axis * inTexCoord;
     vec4 marginOffset = vec4(margin.x, margin.y, margin.z, margin.w) / vec4(imageSize, imageSize);
 
-    vec4 bottomLeftPosition = inModelMatrix * vec4(vec2(-0.5f + marginOffset.x, -0.5f + marginOffset.y) * worldSize, 0.f, 1.f);
-    vec4 bottomRightPosition = inModelMatrix * vec4(vec2(0.5f - marginOffset.z, -0.5f + marginOffset.y) * worldSize, 0.f, 1.f);
-    vec4 topLeftPosition = inModelMatrix * vec4(vec2(-0.5f + marginOffset.x, 0.5f - marginOffset.w) * worldSize, 0.f, 1.f);
-    vec4 topRightPosition = inModelMatrix * vec4(vec2(0.5f - marginOffset.z, 0.5f - marginOffset.w) * worldSize, 0.f, 1.f);
+    vec3 bottomLeftPosition = inModelMatrix * vec3((-0.5f + marginOffset.x, -0.5f + marginOffset.y) * worldSize, 1.f);
+    vec3 bottomRightPosition = inModelMatrix * vec3((0.5f - marginOffset.z, -0.5f + marginOffset.y) * worldSize, 1.f);
+    vec3 topLeftPosition = inModelMatrix * vec3((-0.5f + marginOffset.x, 0.5f - marginOffset.w) * worldSize, 1.f);
+    vec3 topRightPosition = inModelMatrix * vec3((0.5f - marginOffset.z, 0.5f - marginOffset.w) * worldSize, 1.f);
 
-    vec4 worldPosition = inModelMatrix * vec4((inPosition.xy - anchor) * worldSize, 0.f, 1.f);
+    vec3 worldPosition = inModelMatrix * vec3((inPosition.xy - anchor) * worldSize, 1.f);
+    vec3 cameraPosition = viewMatrix * worldPosition;
 
-    worldPosition.z = -(min(bottomLeftPosition.y, min(bottomRightPosition.y, min(topLeftPosition.y, topRightPosition.y))));
-
-    gl_Position = projectionMatrix * viewMatrix * worldPosition;
+    // Choose z-value based on the lowest point of the sprite
+    cameraPosition.z = -(min(bottomLeftPosition.y, min(bottomRightPosition.y, min(topLeftPosition.y, topRightPosition.y))));
+    
+    gl_Position = projectionMatrix * vec4(cameraPosition, 1.f);
 }

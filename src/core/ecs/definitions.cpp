@@ -9,15 +9,20 @@
 using json = nlohmann::json;
 
 // Global instances
+
+std::vector<NoteDefinition> note_definitions;  // grows dynamically
 std::unordered_map<std::string, ItemDefinition> item_definitions;
 std::unordered_map<std::string, CreatureDefinition> creature_definitions;
 std::unordered_map<std::string, ParticleDefinition> particle_definitions;
+
+// std::unordered_map<std::string, NoteDefinition> note_definitions;
 
 // Copy constructors and assignment operators for deep copying unique_ptrs
 ItemDefinition::ItemDefinition(const ItemDefinition& other) :
     clean_name(other.clean_name),
     is_placeable(other.is_placeable),
     is_equipable(other.is_equipable),
+    is_resource_node(other.is_resource_node),
     tooltip(other.tooltip),
     recipe(other.recipe),
     max_stack(other.max_stack) {
@@ -31,6 +36,7 @@ ItemDefinition& ItemDefinition::operator=(const ItemDefinition& other) {
         clean_name = other.clean_name;
         is_placeable = other.is_placeable;
         is_equipable = other.is_equipable;
+        is_resource_node = other.is_resource_node;
         tooltip = other.tooltip;
         recipe = other.recipe;
         max_stack = other.max_stack;
@@ -49,8 +55,6 @@ CreatureDefinition::CreatureDefinition(const CreatureDefinition& other) :
     health(other.health),
     damage(other.damage),
     speed(other.speed),
-    detection_radius(other.detection_radius),
-    attack_radius(other.attack_radius),
     scale(other.scale),
     anim_interval(other.anim_interval),
     aabb(other.aabb),
@@ -64,8 +68,6 @@ CreatureDefinition& CreatureDefinition::operator=(const CreatureDefinition& othe
         health = other.health;
         damage = other.damage;
         speed = other.speed;
-        detection_radius = other.detection_radius;
-        attack_radius = other.attack_radius;
         scale = other.scale;
         anim_interval = other.anim_interval;
         aabb = other.aabb;
@@ -116,5 +118,18 @@ void load_particle_definitions(const std::string& path) {
         if (def.type.empty()) {
             def.type = key;
         }
+    }
+}
+
+void load_note_definitions(const std::string& path) {
+    Config cfg(path);
+    json data = cfg.to_json();
+
+    for (const auto& val : data["NOTES"]) {
+        NoteDefinition def;
+        def.name = val["name"].get<std::string>();
+        def.texture = val["texture"].get<std::string>();
+        def.description = val["description"].get<std::string>();
+        note_definitions.push_back(def);
     }
 }

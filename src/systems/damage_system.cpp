@@ -5,6 +5,7 @@
 #include "cleanup_system.hpp"
 #include "core/ecs/creature_definitions.hpp"
 #include "core/event.hpp"
+#include "core/game.hpp"
 #include "core/map.hpp"
 #include "core/randomizer.hpp"
 #include "core/sound_engine.hpp"
@@ -35,15 +36,19 @@ void DamageSystem::step(float /*dt*/) {
         const auto& deadly = registry.deadlys.get(entity);
 
         // Check if this deadly is allowed to damage the other item
-        if (registry.items.has(other)) {
+        if (registry.resource_nodes.has(other)) {
             if (deadly.allowed_items.size() == 0) {
                 return;
             }
             // If the first item is "COUNT" they can attack all items
             if (deadly.allowed_items.at(0) != "COUNT" &&
-                std::find(deadly.allowed_items.begin(), deadly.allowed_items.end(), registry.items.get(other).type) ==
-                    deadly.allowed_items.end()) {
+                std::find(deadly.allowed_items.begin(), deadly.allowed_items.end(),
+                          registry.resource_nodes.get(other).type) == deadly.allowed_items.end()) {
                 return;
+            }
+            // if this item is TREE, we can then mark the ATTACK tutorial has finished
+            if (registry.resource_nodes.get(other).type == "TREE") {
+                Game::get_instance()->axe_chopped_log = true;
             }
         }
 
@@ -80,8 +85,8 @@ void DamageSystem::step(float /*dt*/) {
         } else if (registry.creatures.has(other)) {
             const auto& creature = registry.creatures.get(other);
             sound_id = to_snake_case(std::string(creature_definitions.at(creature.type).name));
-        } else if (registry.items.has(other)) {
-            const auto& [type, count] = registry.items.get(other);
+        } else if (registry.resource_nodes.has(other)) {
+            const auto& [type] = registry.resource_nodes.get(other);
             sound_id = to_snake_case(std::string(item_definitions.at(type).clean_name));
         }
 
@@ -94,24 +99,51 @@ void DamageSystem::step(float /*dt*/) {
                 create_tween_entity(other, true, registry.death_tweens.get(other).frames);
             }
 
-            if (registry.items.has(other)) {
-                // Drop it's item drops
-                const auto& [type, count] = registry.items.get(other);
-                for (size_t i = 0; i < static_cast<size_t>(count); ++i) {
-                    vec2 scatter_pos = position;
-
-                    // Try to find a safe spot nearby
-                    for (int attempt = 0; attempt < 20; ++attempt) {
-                        const float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
-                        const float distance = Randomizer::get_random_float(1.0f, 2.5f);
-                        const vec2 candidate = position + vec2(cos(angle) * distance, sin(angle) * distance);
-
-                        if (!Map::get_instance()->is_collidable(vec2(0.1f), candidate)) {
-                            scatter_pos = candidate;
-                            break;
-                        }
+            // scatter + spawn lambda
+            auto drop_item = [&](const ItemType& item_type, const std::string& item_sound_id) {
+                vec2 scatter_pos = position;
+                for (int attempt = 0; attempt < 20; ++attempt) {
+                    const float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
+                    const float distance = Randomizer::get_random_float(1.0f, 2.5f);
+                    const vec2 candidate = position + vec2(cos(angle) * distance, sin(angle) * distance);
+                    if (!Map::get_instance()->is_collidable(vec2(0.1f), candidate)) {
+                        scatter_pos = candidate;
+                        break;
                     }
-                    create_ground_item(type, scatter_pos, sound_id);
+                }
+                create_ground_item(item_type, scatter_pos, item_sound_id);
+            };
+
+            // type + fixed count drop
+            if (registry.loot_tables.has(other)) {
+                const auto& loot = registry.loot_tables.get(other);
+                for (const auto& drop : loot.drops) {
+                    if (Randomizer::get_random_float(0.f, 1.f) > drop.chance) {
+                        continue;
+                    }
+                    const int count = Randomizer::get_random_int(drop.min, drop.max);
+                    const std::string item_sound_id =
+                        to_snake_case(std::string(item_definitions[drop.item].clean_name));
+                    for (int i = 0; i < count; ++i) {
+                        drop_item(drop.item, item_sound_id);
+                    }
+                }
+            }
+
+            // chance + count range drops
+            if (registry.creatures.has(other)) {
+                const auto& creature = registry.creatures.get(other);
+                const auto& def = creature_definitions[creature.type];
+                for (const auto& drop : def.drops) {
+                    if (Randomizer::get_random_float(0.f, 1.f) > drop.chance) {
+                        continue;
+                    }
+                    const int count = Randomizer::get_random_int(drop.min, drop.max);
+                    const std::string item_sound_id =
+                        to_snake_case(std::string(item_definitions[drop.item].clean_name));
+                    for (int i = 0; i < count; ++i) {
+                        drop_item(drop.item, item_sound_id);
+                    }
                 }
             }
 
@@ -124,7 +156,9 @@ void DamageSystem::step(float /*dt*/) {
             // Play its hurt sound
             SoundEngine::get_instance()->play_sound_random_positional("hurt/" + sound_id, position, 50.f, 0.4f);
             // Apply a short red flash on hurt
-            registry.tweens.emplace(other, false, TweenKeyframes::colour_flash(250.f, vec4(1.f, 0.f, 0.f, 1.f)));
+            if (!registry.tweens.has(other)) {
+                registry.tweens.emplace(other, false, TweenKeyframes::colour_flash(250.f, vec4(1.f, 0.f, 0.f, 1.f)));
+            }
         }
     });
 }
