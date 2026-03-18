@@ -4,6 +4,7 @@
 #include "core/ecs/registry.hpp"
 #include "core/randomizer.hpp"
 #include "core/sound_engine.hpp"
+#include "core/world_init.hpp"
 #include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
 
@@ -68,7 +69,7 @@ Entity MusicMemoryPuzzleSystem::create_puzzle() {
         registry.transforms.emplace(block_entity, block_entity, controller_entity, block_positions[i], 0.f, vec2(1.f),
                                     transform);
         registry.sprites.insert(block_entity,
-                                SpriteHandler::create_sprite("structure2", LayerType::OBJECTS, Anchors::CENTER));
+                                SpriteHandler::create_sprite("ground/structure2", LayerType::OBJECTS, Anchors::CENTER));
         auto& collider = registry.colliders.emplace(block_entity);
         collider.box = AABB(0.f, 12.f);
         registry.proximities.insert(block_entity, {TILE_SIZE});
@@ -98,6 +99,15 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, MusicMemoryController& 
                     logger.info("Player solved the music memory puzzle");
                     controller.is_completed = true;
                     SoundEngine::get_instance()->play_sound("bubbles_bursting", 1.f);
+                    // spawn a note after the player finished the puzzle at the center of the puzzle
+                    const Entity music_puzzle_note_entity =
+                        create_ground_item("NOTE", vec2(2025, 1409), "note", 1, NOTE_SCALE);
+                    registry.note_items.insert(music_puzzle_note_entity, {"MUSIC PUZZLE NOTE"});
+                    // TODO(Jeanette): spawn a note at the broken bridge (after the bridge is in the map)
+                    const Entity bridge_note_entity =
+                        create_ground_item("NOTE", vec2(2025, 1430), "note", 1, NOTE_SCALE);
+                    registry.note_items.insert(bridge_note_entity, {"BRIDGE NOTE"});
+
                 } else {
                     // Play sound sequence for current stage
                     controller.play_sound_timer = PLAY_SOUND_COOLDOWN;
@@ -145,7 +155,7 @@ void MusicMemoryPuzzleSystem::trigger_puzzle_block(const Entity& entity, const M
     auto note_entity = Entity();
     registry.transforms.emplace(note_entity, note_entity, entity, vec2(0.f, 4.f), 0.f, vec2(0.5), parent_transform);
     registry.sprites.insert(note_entity,
-                            SpriteHandler::create_sprite("musical_note", LayerType::OBJECTS_HUD, Anchors::BOTTOM));
+                            SpriteHandler::create_sprite("ui/musical_note", LayerType::OBJECTS_HUD, Anchors::BOTTOM));
     // Add some tweening effect to the note
     registry.tweens.insert(
         note_entity, Tween(true, {Keyframe(0.f, vec2(0.f, 0.f), 0.f, vec2(1.f), vec4(BLOCK_COLORS[block.id], 1.f)),

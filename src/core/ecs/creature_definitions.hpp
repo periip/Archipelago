@@ -9,13 +9,6 @@
 #include "components.hpp"
 #include "systems/creatures/creature_ai.hpp"
 
-struct DropEntry {
-    ItemType item;
-    int min = 1;
-    int max = 1;
-    float chance = 1.0f;
-};
-
 struct SpriteSheetInfo {
     std::string path;
     int row = 0;
