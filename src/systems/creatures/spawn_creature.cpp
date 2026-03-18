@@ -6,6 +6,7 @@
 #include "core/sound_engine.hpp"
 #include "core/spawn_point_generator.hpp"
 #include "creatures_system.hpp"
+#include "glm/ext/vector_float2.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/time_system.hpp"
@@ -55,6 +56,17 @@ void CreatureSystem::pre_spawn_creatures() {
     for (const vec2 pos : chicken_tiles) {
         spawn_creature(pos, "CHICKEN");
     }
+
+    const std::vector<vec2> valid_tiles = Map::get_instance()->get_valid_tiles("Grass");
+    const auto& skele_def = creature_definitions["SKELETON"];
+    const auto& skele_tiles = SpawnPointGenerator::get_instance()->get_random_valid_position(
+        to_lower_case(skele_def.name), skele_def.aabb, skele_def.scale);
+    for (int i = 0; i < 20; i++) {
+        const vec2 pos = valid_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_tiles.size()) - 1)];
+        if (pos != vec2(-1.f, -1.f)) {
+            spawn_creature(pos, "SKELETON");
+        }
+    }
 }
 
 bool CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
@@ -92,7 +104,7 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
 
     logger.info("Spawning at: (%s)", glm::to_string(pos).c_str());
 
-    registry.transforms.emplace(entity, pos, 0.f, vec2(def.scale));
+    registry.transforms.emplace(entity, pos, 0.f, vec2(def.scale, abs(def.scale)));
     auto& motion = registry.motions.emplace(entity);
     motion.velocity = {0.f, 0.f};
 

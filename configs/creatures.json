@@ -278,7 +278,7 @@
     "health": 10,
     "damage": 3,
     "speed": 10,
-    "scale": 3.0,
+    "scale": -3.0,
     "anim_interval": 200.0,
     "spawn_time": [
       "DUSK",
