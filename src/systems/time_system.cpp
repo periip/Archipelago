@@ -3,7 +3,15 @@
 #include "cleanup_system.hpp"
 #include "core/ecs/entity.hpp"
 #include "core/ecs/registry.hpp"
+#include "core/randomizer.hpp"
 #include "systems/game_system.hpp"
+
+namespace {
+constexpr vec4 DAWN_COLOUR = {1.0f, 0.6f, 0.3f, 1.0f};
+constexpr vec4 DAY_COLOUR = {1.0f, 1.0f, 1.0f, 1.0f};
+constexpr vec4 DUSK_COLOUR = {1.0f, 0.5f, 0.2f, 1.0f};
+constexpr vec4 NIGHT_COLOUR = {0.05f, 0.05f, 0.15f, 1.0f};
+}  // namespace
 
 void TimeSystem::initialize(int a_priority) {
     GameSystem::initialize(a_priority);
@@ -121,6 +129,27 @@ bool TimeSystem::is_time_of_day(const TimeOfDay time_of_day) const {
         return range.first <= time_percentage && time_percentage < range.second;
     }
     return !(range.second <= time_percentage && time_percentage < range.first);
+}
+
+glm::vec4 TimeSystem::get_ambient_colour() const {
+    glm::vec4 base_colour, next_colour;
+
+    if (is_time_of_day(TimeOfDay::DAWN)) {
+        base_colour = DAWN_COLOUR;
+        next_colour = DAY_COLOUR;
+    } else if (is_time_of_day(TimeOfDay::MORNING) || is_time_of_day(TimeOfDay::AFTERNOON)) {
+        base_colour = DAY_COLOUR;
+        next_colour = DUSK_COLOUR;
+    } else if (is_time_of_day(TimeOfDay::DUSK)) {
+        base_colour = DUSK_COLOUR;
+        next_colour = NIGHT_COLOUR;
+    } else {
+        base_colour = NIGHT_COLOUR;
+        next_colour = DAWN_COLOUR;
+    }
+
+    const float time_percentage = get_time_percentage();
+    return glm::mix(base_colour, next_colour, time_percentage);
 }
 
 std::string TimeSystem::get_system_name() {

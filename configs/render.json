@@ -16,10 +16,11 @@
   "flatViewLayers": [
     "ui"
   ],
-  "daynightLayers": [
+  "lightLayers": [
     "background",
     "groundObjects",
-    "objects"
+    "objects",
+    "effects"
   ],
   "distanceCheckLayers": [
     "groundObjects",

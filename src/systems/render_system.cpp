@@ -137,8 +137,8 @@ void RenderSystem::calculate_performance_metrics(float dt) {
     one_percent_low = 1000.0f / one_percent_low;  // convert to fps
 }
 
-void RenderSystem::post_processing_daynight() {
-    for (const auto& layer_idx : daynight_layers) {
+void RenderSystem::post_processing_light() {
+    for (const auto& layer_idx : light_layers) {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers.back());
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
@@ -146,12 +146,15 @@ void RenderSystem::post_processing_daynight() {
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA,
                     GL_ONE_MINUS_SRC_ALPHA);  // Alpha blending: Allows transparency
-        auto program = shaders.at("daynight");
+        auto program = shaders.at("light");
         glUseProgram(program);
         glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
         bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), 0);
-        bind_uniform(program, "timePercentage", TimeSystem::get_instance()->get_time_percentage());
+        bind_uniform(program, "lightColour", vec4(.2f, .2f, .2f, 1.f));
+        bind_uniform(program, "lightRadius", 0.f);
+        bind_uniform(program, "ambientColour", TimeSystem::get_instance()->get_ambient_colour());
+        bind_uniform(program, "playerPos", glm::vec2{0.5, 0.5});
         bind_texture(program, "screenTexture", frame_buffers[layer_idx].second, 0);
         glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
         gl_has_errors();
@@ -223,7 +226,7 @@ void RenderSystem::post_processing_outline() {
 }
 
 void RenderSystem::post_processing() {
-    post_processing_daynight();
+    post_processing_light();
     post_processing_outline();
 }
 
