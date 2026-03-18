@@ -66,7 +66,7 @@ void StartScreenSystem::step(float /*dt*/) {
 
         if (b.disabled) {
             draw_button_rect_disabled(cx, cy, bw, bh);
-            rs->draw_text_screen_space(b.label, FONT_BUTTON, cx, cy, 0.42f, {0.45f, 0.42f, 0.35f, 0.6f});
+            rs->draw_text_screen_space(b.label, FONT_BUTTON, cx, cy, 0.42f, GREYED_GOLD);
         } else {
             draw_button_rect(cx, cy, bw, bh, b.hovered);
             rs->draw_text_screen_space(b.label, FONT_BUTTON, cx + 1.f, cy - 1.f, 0.42f, DARK_BARK);

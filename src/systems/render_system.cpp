@@ -499,7 +499,7 @@ void RenderSystem::draw_text_screen_space(const std::string& text, const std::st
     t.color = color;
     t.layer = LayerType::UI;
 
-    render_text(t, to_model_matrix(tf), flat_view_matrix, flat_projection_matrix, color);
+    render_text(t, to_optimized_model_matrix(tf), flat_view_matrix, flat_projection_matrix, color);
 }
 
 void RenderSystem::draw_rect_screen_space(float cx, float cy, float w, float h, vec4 color) {
