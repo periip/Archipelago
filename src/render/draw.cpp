@@ -46,6 +46,63 @@ void RenderSystem::render_sprite(const Sprite& sprite, const mat4& model_matrix,
     gl_has_errors();
 }
 
+// Render Multiple Sprites Instanced (Single Rendering Call):
+void RenderSystem::render_sprites_instanced(const std::vector<InstanceData>& instances, const Sprite& sprite,
+                                            const mat4& view_matrix, const mat4& projection_matrix,
+                                            const bool shape_only) {
+    if (instances.empty()) {
+        return;
+    }
+
+    // Bind the instanced VAO
+    glBindVertexArray(instanced_vao);
+
+    auto program = shaders.at("sprite_instanced");
+    glUseProgram(program);
+
+    // 1. Bind base geometry
+    glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo_id);
+
+    // 3. Enable position and texCoord input (tells OpenGL how to read vertex
+    // positions from the buffer)
+    bind_vertices(program, "inPosition", 3, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex), 0);
+    bind_vertices(program, "inTexCoord", 2, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex),
+                  offsetof(SpriteVertex, tex_coord));
+
+    // 3. Create and bind instance VBO
+    GLuint instance_vbo;
+    glGenBuffers(1, &instance_vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, instance_vbo);
+    glBufferData(GL_ARRAY_BUFFER, instances.size() * sizeof(InstanceData), instances.data(), GL_DYNAMIC_DRAW);
+
+    // 4. Setup instance attributes (different for each instance)
+    bind_instance_mat4(program, "inModelMatrix", sizeof(InstanceData), 0);
+    bind_vertices(program, "inColor", 4, GL_FLOAT, GL_FALSE, sizeof(InstanceData), offsetof(InstanceData, color), true);
+    bind_vertices(program, "inSubspacePosition", 2, GL_INT, GL_FALSE, sizeof(InstanceData),
+                  offsetof(InstanceData, subspace_position), true);
+
+    // 5. Bind shared uniforms (same for all instances in batch)
+    bind_texture(program, "sampleTexture", sprite.texture.get_id(), 0);
+    bind_uniform(program, "viewMatrix", view_matrix);
+    bind_uniform(program, "projectionMatrix", projection_matrix);
+    bind_uniform(program, "sampleTextureSize", sprite.texture.get_size());
+    bind_uniform(program, "worldSize", sprite.texture.get_size());
+    bind_uniform(program, "anchor", sprite.anchor);
+    bind_uniform(program, "imageSize", sprite.texture.get_tex_size());
+    bind_uniform(program, "textureSize", sprite.texture.get_img_size());
+    bind_uniform(program, "shapeOnly", shape_only);
+    bind_uniform(program, "margin", sprite.texture.get_margin());
+
+    // 6. Draw all instances
+    glDrawElementsInstanced(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr,
+                            static_cast<int>(instances.size()));
+
+    glDeleteBuffers(1, &instance_vbo);
+    gl_has_errors();
+    glBindVertexArray(vao);
+}
+
 void RenderSystem::render_outline(const Sprite& sprite, const mat4& model_matrix, const mat4& view_matrix,
                                   const mat4& projection_matrix, const Outline& outline) {
     // 1. Bind buffer
@@ -89,7 +146,7 @@ bool RenderSystem::distance_check(const mat4& model_matrix) {
     const vec2 object_position = vec2(model_matrix[3]);
     const float distance_2 = glm::length2(player_position - object_position);
     // Should based on the fov of the player
-    const float max_distance_2 = 256.f * 256.f;
+    const float max_distance_2 = g_player.fov() * g_player.fov();
     return distance_2 <= max_distance_2;
 }
 
@@ -274,6 +331,7 @@ void RenderSystem::render() {
             }
         }
 
+        std::unordered_map<GLuint, std::pair<Sprite, std::vector<InstanceData>>> sprite_batches;
         registry.sprites.for_each([&](const Entity& entity, const Sprite& sprite) {
             // Check if it is our current layer target
             if (static_cast<int>(sprite.layer) != layer_idx) {
@@ -295,14 +353,25 @@ void RenderSystem::render() {
                 color = tween.curr_state.color;
             }
 
-            // TODO(Alex): should we apply normalized_to_screen_position for entities on flat layers?
+            bool is_particle = registry.particles.has(entity);
 
+            // TODO(Alex): should we apply normalized_to_screen_position for entities on flat layers?
             auto model_matrix = to_model_matrix(transform);
 
-            if (!is_distance_check_layer || distance_check(model_matrix)) {
+            if (!is_particle && (!is_distance_check_layer || distance_check(model_matrix))) {
                 render_sprite(sprite, model_matrix, view_matrix, projection_matrix, color);
+            } else if (is_particle) {  // no distance check since same particles are just one GPU call
+                GLuint texture_id = sprite.texture.get_id();
+                sprite_batches[texture_id].first = sprite;
+                sprite_batches[texture_id].second.push_back({model_matrix, color, sprite.texture.get_img_loc()});
             }
         });
+
+        for (auto& [texture_id, batch] : sprite_batches) {
+            const Sprite& sprite = batch.first;
+            const auto& instances = batch.second;
+            render_sprites_instanced(instances, sprite, view_matrix, projection_matrix);
+        }
 
         registry.texts.for_each([&](const Entity& entity, const Text& text) {
             // Check if it is our current layer target
