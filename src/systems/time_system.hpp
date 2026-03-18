@@ -28,7 +28,9 @@ public:
      * Get the current time of day as a percent
      * @return 0.0 if the day has just started and approaching 1.00 if it has just ended
      */
-    float get_time_percentage();
+    float get_time_percentage() const;
+
+    bool is_time_of_day(const TimeOfDay time_of_day) const;
 
     std::string tide_to_string() const;
 

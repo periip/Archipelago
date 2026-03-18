@@ -182,13 +182,12 @@ void RenderSystem::post_processing_outline() {
     registry.outlines.for_each([&](const Entity& entity, const Outline& outline) {
         const auto& sprite = registry.sprites.get(entity);
         auto transform = registry.transforms.get(entity);
-        if (registry.tweens.has(entity)) {
-            auto& tween = registry.tweens.get(entity);
-            transform.position += tween.curr_state.transform.position;
-            transform.scale *= tween.curr_state.transform.scale;
-            transform.rotation += tween.curr_state.transform.rotation;
+        auto model_matrix = to_optimized_model_matrix(transform);
+        const auto& tween = registry.tweens.get_const_optional(entity);
+        if (tween.has_value()) {
+            const auto& state = tween.value().get().curr_state;
+            model_matrix = state.post_model * model_matrix * state.pre_model;
         }
-        const auto& model_matrix = to_model_matrix(transform);
         render_sprite(sprite, model_matrix, game_view_matrix, game_projection_matrix, outline.color, true);
     });
 
@@ -203,18 +202,18 @@ void RenderSystem::post_processing_outline() {
     registry.outlines.for_each([&](const Entity& entity, const Outline& outline) {
         const auto& sprite = registry.sprites.get(entity);
         auto transform = registry.transforms.get(entity);
-        if (registry.tweens.has(entity)) {
-            auto& tween = registry.tweens.get(entity);
-            transform.position += tween.curr_state.transform.position;
-            transform.scale *= tween.curr_state.transform.scale;
-            transform.rotation += tween.curr_state.transform.rotation;
+        auto model_matrix = to_optimized_model_matrix(transform);
+        const auto& tween = registry.tweens.get_const_optional(entity);
+        if (tween.has_value()) {
+            const auto& state = tween.value().get().curr_state;
+            model_matrix = state.post_model * model_matrix * state.pre_model;
         }
-        transform.scale *= (1.f + outline.size);
+        model_matrix =
+            model_matrix * mat3{{1.f + outline.size, 0.f, 0.f}, {0.f, 1.f + outline.size, 0.f}, {0.f, 0.f, 1.f}};
         const bool is_flat_view = std::find(flat_view_layers.begin(), flat_view_layers.end(),
                                             static_cast<int>(sprite.layer)) != flat_view_layers.end();
-        const auto& model_matrix = to_model_matrix(transform);
         const auto& view_matrix = is_flat_view ? flat_view_matrix : game_view_matrix;
-        const auto& projection_matrix = is_flat_view ? flat_view_matrix : game_projection_matrix;
+        const auto& projection_matrix = is_flat_view ? flat_projection_matrix : game_projection_matrix;
 
         render_outline(sprite, model_matrix, view_matrix, projection_matrix, outline);
     });
