@@ -28,6 +28,7 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
     spawn_countdown = SPAWN_COOLDOWN;
 
     logger.debug("Spawning creatures...");
+
     for (const auto& [type, quota] : SPAWN_QUOTA) {
         bool is_time_of_day = false;
         for (const auto& time_of_day : creature_definitions[type].spawn_time) {

@@ -2,7 +2,7 @@
   "BUNNY": {
     "name": "Bunny",
     "behavior": "PASSIVE",
-    "health": 1,
+    "health": 3,
     "damage": 0,
     "speed": 25,
     "scale": 2.0,
@@ -23,13 +23,13 @@
         "item": "RABBIT_FOOT",
         "min": 1,
         "max": 1,
-        "chance": 0.2
+        "chance": 0.05
       },
       {
         "item": "RABBIT_MEAT",
         "min": 1,
         "max": 1,
-        "chance": 0.8
+        "chance": 0.7
       }
     ],
     "ai_type": "passive",
@@ -41,7 +41,7 @@
   "COW": {
     "name": "Cow",
     "behavior": "PASSIVE",
-    "health": 4,
+    "health": 10,
     "damage": 0,
     "speed": 5,
     "scale": 2.0,
@@ -66,9 +66,9 @@
       },
       {
         "item": "LEATHER",
-        "min": 0,
-        "max": 1,
-        "chance": 0.7
+        "min": 1,
+        "max": 2,
+        "chance": 0.6
       }
     ],
     "ai_type": "passive_2",
@@ -98,16 +98,16 @@
     },
     "drops": [
       {
-        "item": "FEATHERS",
+        "item": "FEATHER",
         "min": 1,
         "max": 3,
-        "chance": 1.0
+        "chance": 0.8
       },
       {
         "item": "POULTRY",
         "min": 1,
         "max": 1,
-        "chance": 1.0
+        "chance": 0.7
       }
     ],
     "ai_type": "passive_2",
@@ -119,7 +119,7 @@
   "GOOSE": {
     "name": "Goose",
     "behavior": "NEUTRAL",
-    "health": 5,
+    "health": 8,
     "damage": 1,
     "speed": 15,
     "scale": 3.0,
@@ -141,10 +141,10 @@
         "item": "BOSTON_CREAM_DOUGHNUT",
         "min": 1,
         "max": 1,
-        "chance": 0.2
+        "chance": 0.01
       },
       {
-        "item": "FEATHERS",
+        "item": "FEATHER",
         "min": 1,
         "max": 2,
         "chance": 1.0
@@ -159,7 +159,7 @@
   "SLIME": {
     "name": "Slime",
     "behavior": "HOSTILE",
-    "health": 2,
+    "health": 6,
     "damage": 3,
     "speed": 10,
     "scale": 0.75,
@@ -182,7 +182,7 @@
         "item": "SLIME_BALL",
         "min": 1,
         "max": 2,
-        "chance": 1.0
+        "chance": 0.8
       }
     ],
     "ai_type": "chase_attack",
@@ -195,7 +195,7 @@
   "SKELETON": {
     "name": "Skeleton",
     "behavior": "HOSTILE",
-    "health": 5,
+    "health": 10,
     "damage": 3,
     "speed": 10,
     "scale": 3.0,
@@ -215,7 +215,7 @@
         "item": "BONES",
         "min": 1,
         "max": 2,
-        "chance": 1.0
+        "chance": 0.8
       }
     ],
     "ai_type": "chase_attack",
@@ -256,5 +256,71 @@
       "attack_radius": 16.0
     },
     "texture_prefix": "mimic"
+  },
+  "SPIDER": {
+    "name": "Spider",
+    "behavior": "HOSTILE",
+    "health": 3,
+    "damange": 2,
+    "speed": 15,
+    "detection_radius": 50.0,
+    "attack_radius": 10.0,
+    "scale": 2.0,
+    "anim_interval": 150.0,
+    "aabb": {
+      "half_width": 2.0,
+      "half_height": 1.0,
+      "offset_y": -6.0
+    },
+    "drops": [
+      {
+        "item": "STRING",
+        "min": 1,
+        "max": 2,
+        "chance": 0.75
+      }
+    ],
+    "ai_type": "chase_attack",
+    "ai_params": {
+      "detection_radius": 50.0,
+      "attack_radius": 10.0
+    },
+    "texture_prefix": "spider"
+  },
+  "SCORPION": {
+    "name": "Scorpion",
+    "behavior": "NEUTRAL",
+    "health": 2,
+    "damange": 1,
+    "speed": 25,
+    "detection_radius": 25.0,
+    "attack_radius": 5.0,
+    "scale": 1.0,
+    "anim_interval": 150.0,
+    "aabb": {
+      "half_width": 6.0,
+      "half_height": 2.0,
+      "offset_y": -3.5
+    },
+    "drops": [
+      {
+        "item": "CHITIN",
+        "min": 1,
+        "max": 2,
+        "chance": 0.5
+      },
+      {
+        "item": "SCORPION_TAIL",
+        "min": 1,
+        "max": 1,
+        "chance": 0.1
+      }
+    ],
+    "ai_type": "chase_attack",
+    "ai_params": {
+      "detection_radius": 50.0,
+      "attack_radius": 10.0
+    },
+    "texture_prefix": "scorpion"
   }
 }

@@ -22,7 +22,6 @@ using CreatureType = std::string;
 enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE, COUNT };
 using ItemType = std::string;
 
-
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
     CreatureType type = "BUNNY";
@@ -111,6 +110,10 @@ struct Inventory {
 struct Item {
     ItemType type = "TWIG";
     int count = 1;
+};
+
+struct ResourceNode {
+    ItemType type = "TREE";
 };
 
 struct NoteItem {

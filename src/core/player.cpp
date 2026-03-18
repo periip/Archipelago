@@ -277,7 +277,6 @@ bool GlobalPlayer::has_items(const ItemType& type) const {
     return items.find(type) != items.end();
 }
 
-
 bool GlobalPlayer::add_note(const std::string& note_name) {
     if (has_note(note_name)) {
         logger.info("Player already has note: %s", note_name.c_str());
