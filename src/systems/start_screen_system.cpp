@@ -1,7 +1,5 @@
 #include "systems/start_screen_system.hpp"
 
-#include <fstream>
-
 #include "core/game.hpp"
 #include "systems/render_system.hpp"
 #include "systems/world_system.hpp"
@@ -23,7 +21,7 @@ bool StartScreenSystem::is_active() const {
     return Game::get_instance()->state == Game::State::START_SCREEN;
 }
 
-void StartScreenSystem::step(float dt) {
+void StartScreenSystem::step(float /*dt*/) {
     buttons[1].disabled = !std::filesystem::exists(save_path("debug.json"));
 
     if (!is_active()) {
@@ -31,13 +29,13 @@ void StartScreenSystem::step(float dt) {
     }
 
     auto* rs = RenderSystem::get_instance();
-    float W = static_cast<float>(rs->get_window_width());
-    float H = static_cast<float>(rs->get_window_height());
+    const auto W = static_cast<float>(rs->get_window_width());
+    const auto H = static_cast<float>(rs->get_window_height());
 
     rs->draw_fullscreen_texture("ui/start_screen");
 
-    float TX = W * 0.5f;
-    float TY = H * 0.82f;
+    const float TX = W * 0.5f;
+    const float TY = H * 0.82f;
 
     // title shadow
     rs->draw_text_screen_space(TITLE, FONT_TITLE, TX + 6.f, TY - 6.f, TS, PITCH_BLACK);
@@ -49,22 +47,22 @@ void StartScreenSystem::step(float dt) {
     rs->draw_text_screen_space(TITLE, FONT_TITLE, TX, TY + 2.f, TS, SUNBLEACHED_GOLD);
 
     // panel
-    float top = buttons.front().ny + buttons.front().nh * 0.5f + PAD_Y;
-    float bottom = buttons.back().ny - buttons.back().nh * 0.5f - PAD_Y;
-    float left = buttons.front().nx - buttons.front().nw * 0.5f - PAD_X;
-    float right = buttons.front().nx + buttons.front().nw * 0.5f + PAD_X;
+    const float top = buttons.front().ny + buttons.front().nh * 0.5f + PAD_Y;
+    const float bottom = buttons.back().ny - buttons.back().nh * 0.5f - PAD_Y;
+    const float left = buttons.front().nx - buttons.front().nw * 0.5f - PAD_X;
+    const float right = buttons.front().nx + buttons.front().nw * 0.5f + PAD_X;
 
-    float panel_cx = (left + right) * 0.5f * W;
-    float panel_cy = (top + bottom) * 0.5f * H;
-    float panel_w = (right - left) * W;
-    float panel_h = (top - bottom) * H;
+    const float panel_cx = (left + right) * 0.5f * W;
+    const float panel_cy = (top + bottom) * 0.5f * H;
+    const float panel_w = (right - left) * W;
+    const float panel_h = (top - bottom) * H;
 
     draw_panel(panel_cx, panel_cy, panel_w, panel_h);
 
     // buttons
     for (auto& b : buttons) {
-        float cx = b.nx * W, cy = b.ny * H;
-        float bw = b.nw * W, bh = b.nh * H;
+        const float cx = b.nx * W, cy = b.ny * H;
+        const float bw = b.nw * W, bh = b.nh * H;
 
         if (b.disabled) {
             draw_button_rect_disabled(cx, cy, bw, bh);

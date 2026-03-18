@@ -32,8 +32,6 @@ int main() {
 
     logger.info("Hello %d", registry.items.size());
 
-    Game* game = Game::get_instance();
-
     Config config(config_path("core.json"));
     logger.info(config.to_json().dump(4));
     logger.info("Version: %s", config.get<std::string>("version"));
