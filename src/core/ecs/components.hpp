@@ -215,6 +215,7 @@ struct TriangleMesh {
         trigs(t) {}
 };
 
+// TODO(Alex): Generalize AABB into triangle mesh
 // struct holds all related collisionbound(s) of the entity
 struct Collider {
     AABB box;
