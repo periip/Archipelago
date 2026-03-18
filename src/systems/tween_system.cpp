@@ -1,6 +1,10 @@
 #include "tween_system.hpp"
 
+#include "core/common.hpp"
 #include "core/ecs/registry.hpp"
+#include "core/pch.hpp"
+#include "glm/ext/matrix_float3x3.hpp"
+#include "tween/easing_functions.hpp"
 
 void TweenSystem::initialize(const Config& a_config) {
     config = a_config;
@@ -72,12 +76,32 @@ void TweenSystem::update_state(Tween& tween) {
 
     // Calculate the blending function
     auto time = tween.timer;
-    auto p = (*state.func)(time / next_frame.time);
+    auto p = get_easing_function(next_frame.func)(time / next_frame.time);
 
-    // Update the attributes
-    state.transform.scale = (1.f - p) * prev_frame.transform.scale + p * next_frame.transform.scale;
-    state.transform.position = (1.f - p) * prev_frame.transform.position + p * next_frame.transform.position;
-    state.transform.rotation = (1.f - p) * prev_frame.transform.rotation + p * next_frame.transform.rotation;
+    // Update the model matrix based on the tweening parameters
+    auto lerped_rotation = radians((1.f - p) * prev_frame.rotation + p * next_frame.rotation);
+    auto lerped_scale = (1.f - p) * prev_frame.scale + p * next_frame.scale;
+    auto scale_model = mat3{{lerped_scale.x, 0.f, 0.f}, {0.f, lerped_scale.y, 0.f}, {0.f, 0.f, 1.f}};
+    auto rotation_model = mat3{{cos(lerped_rotation), sin(lerped_rotation), 0.f},
+                               {-sin(lerped_rotation), cos(lerped_rotation), 0.f},
+                               {0.f, 0.f, 1.f}};
+    if (next_frame.scale_anchor != vec2(0.f)) {
+        auto scale_anchor_model = mat3{{1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {next_frame.scale_anchor, 1.f}};
+        state.pre_model = scale_anchor_model * scale_model * inverse(scale_anchor_model);
+    } else {
+        state.pre_model = scale_model;
+    }
+
+    if (next_frame.rotation_anchor != vec2(0.f)) {
+        auto rotation_anchor_model = mat3{{1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {next_frame.rotation_anchor, 1.f}};
+        state.pre_model = rotation_anchor_model * rotation_model * inverse(rotation_anchor_model) * state.pre_model;
+    } else {
+        state.pre_model = rotation_model * state.pre_model;
+    }
+
+    state.post_model = {{1.f, 0.f, 0.f},
+                        {0.f, 1.f, 0.f},
+                        {(1.f - p) * prev_frame.position + p * next_frame.position, 1.f}};
     state.color = (1.f - p) * prev_frame.color + p * next_frame.color;
 }
 

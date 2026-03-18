@@ -3,6 +3,7 @@
 #include <array>
 #include <memory>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "components.hpp"
@@ -34,9 +35,11 @@ struct ItemDefinition {
     // display name for UI/logging
     std::string clean_name;
     // can the item be placed on the map
-    bool is_placeable;
+    bool is_placeable = false;
     // can the item be held in the player's hot-bar
-    bool is_equipable;
+    bool is_equipable = false;
+    // is this item a resource node
+    bool is_resource_node = false;
     std::unique_ptr<ToolDefinition> tool_definition;
     // optional tooltip to include with this item
     std::string tooltip;
@@ -51,9 +54,18 @@ struct ItemDefinition {
     ItemDefinition& operator=(const ItemDefinition& other);
 };
 
-#include <unordered_map>
+struct NoteDefinition {
+    std::string name;     // e.g. "music puzzle note"
+    std::string texture;  // path to the texture e.g. "note/music_puzzle_note"
+    std::string description;
+};
 
 // Lookup table for items and their definitions
 extern std::unordered_map<std::string, ItemDefinition> item_definitions;
 
 void load_item_definitions(const std::string& path);
+
+// Lookup table for notes and their definitions
+extern std::vector<NoteDefinition> note_definitions;
+
+void load_note_definitions(const std::string& path);

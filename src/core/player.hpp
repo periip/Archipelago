@@ -29,6 +29,10 @@ public:
     std::unordered_set<ItemType> available_recipe;
     // this gets append when add_items() is successful
     std::vector<ItemType> equipable_slots;
+    // for player's notes inventory
+    std::vector<std::string> collected_notes;
+    bool add_note(const std::string& note_name);
+    bool has_note(const std::string& note_name) const;
 
     // Active hotbar slot index (0-2).
     int active_hotbar_slot = 0;
@@ -57,7 +61,7 @@ public:
      *
      * @return mat4 The view matrix
      */
-    mat4 get_view_matrix();
+    mat3 get_view_matrix();
     /**
      * @brief Get the orthgraphic camera matrix based on the aspect ratio
      *
