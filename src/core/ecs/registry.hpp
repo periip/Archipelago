@@ -47,6 +47,7 @@ public:
     ComponentContainer<Saveable> saveables{"saveables"};
     ComponentContainer<Text> texts{"texts"};
     ComponentContainer<NoteItem> note_items{"note_items"};
+    ComponentContainer<CutsceneEntity> cutscene_entities{"cutscene_entities", false};
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -86,6 +87,7 @@ public:
         registry_list.push_back(&texts);
         registry_list.push_back(&saveables);
         registry_list.push_back(&note_items);
+        registry_list.push_back(&cutscene_entities);
     }
 
     void clear_all_components();

@@ -1,0 +1,38 @@
+{
+  "CUTSCENES": [
+    {
+      "name": "intro",
+      "on_complete_music_id": "main_theme",
+      "on_complete_music_volume": 0.02,
+      "panels": [
+        {
+          "image_id": "cutscenes/panel_intro_1",
+          "subtitle": "You were enjoying your vacation on a cruise, while suddenly it ran into a huge reef!",
+          "music_id": "cutscenes/intro_storm",
+          "music_volume": 0.4,
+          "duration_ms": 5000,
+          "fade_transition": true,
+          "fade_duration_ms": 800
+        },
+        {
+          "image_id": "cutscenes/panel_intro_2",
+          "subtitle": "You tried your best to survive on the small wooden life boat, but the weather is too awful...",
+          "music_id": "cutscenes/intro_storm",
+          "music_volume": 0.4,
+          "duration_ms": 5000,
+          "fade_transition": true,
+          "fade_duration_ms": 800
+        },
+        {
+          "image_id": "cutscenes/panel_intro_3",
+          "subtitle": "!!!![*BOAT CRASHING SOUND*]",
+          "music_id": "cutscenes/intro_crash",
+          "music_volume": 0.5,
+          "duration_ms": 1500,
+          "fade_transition": false,
+          "fade_duration_ms": 0
+        }
+      ]
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/ecs/creature_definitions.hpp"
+#include "core/ecs/cutscene_definitions.hpp"
 #include "core/ecs/ecs.hpp"
 #include "core/ecs/item_definitions.hpp"
 #include "core/ecs/registry.hpp"
@@ -26,6 +27,7 @@ int main() {
     load_item_definitions(config_path("items.json"));
     load_creature_definitions(config_path("creatures.json"));
     load_note_definitions(config_path("notes.json"));
+    load_cutscene_definitions(config_path("cutscenes/intro.json"));
 
     logger.trace("Trace shouldn't be printed with default logging level");
 
@@ -60,6 +62,7 @@ int main() {
     DemoSystem::get_instance()->initialize(0);
     CreatureSystem::get_instance()->initialize(0);
     HUDSystem::get_instance()->initialize(-1);
+    CutsceneSystem::get_instance()->initialize(-50);
     AnimationSystem::get_instance()->initialize(-10);
     /* ================ */
     /* Cleanup system must run last */
@@ -68,11 +71,12 @@ int main() {
     auto sound_engine = SoundEngine::get_instance();
     sound_engine->initialize();
     sound_engine->set_music_volume(0.02f);
-    sound_engine->play_music("main_theme");
+    // sound_engine->play_music("main_theme");
 
     logger.info("All systems initialized, entering main loop");
-
-    game->state = Game::State::PLAYING;
+    // intro cutscene sets game state as playing
+    // game->state = Game::State::PLAYING;
+    CutsceneSystem::get_instance()->play("intro");
 
     auto pt = std::chrono::high_resolution_clock::now();  // the timestamp from
                                                           // the last frame
@@ -87,8 +91,11 @@ int main() {
         const float elapsed_ms =
             static_cast<float>((std::chrono::duration_cast<std::chrono::microseconds>(nt - pt)).count()) / 1000.f;
         // logger.info("Elapsed time: " + std::to_string(elapsed_ms));
-        WorldSystem::get_instance()->step(elapsed_ms);
+        const float capped_dt = std::min(elapsed_ms, 50.f);  // cap at 50ms max
+        WorldSystem::get_instance()->step(capped_dt);
         pt = nt;
+        // WorldSystem::get_instance()->step(elapsed_ms);
+        // pt = nt;
     }
 
     return 0;
