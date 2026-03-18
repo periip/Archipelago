@@ -39,7 +39,7 @@ const std::map<TutorialGoalId, KeyHintDef> KEY_HINTS = {
     {TutorialGoalId::MOVE_W, {4, 6, {0.f, 0.f}}},           {TutorialGoalId::MOVE_A, {2, 0, {0.f, 0.f}}},
     {TutorialGoalId::MOVE_S, {4, 2, {0.f, 0.f}}},           {TutorialGoalId::MOVE_D, {2, 3, {0.f, 0.f}}},
     {TutorialGoalId::OPEN_INVENTORY, {4, 0, {8.0f, 4.0f}}}, {TutorialGoalId::OPEN_CRAFTING, {2, 2, {-8.0f, 4.0f}}},
-    {TutorialGoalId::OPEN_MAP, {3, 4, {0.0f, 14.0f}}}};
+    {TutorialGoalId::OPEN_MAP, {3, 4, {0.0f, 14.0f}}},      {TutorialGoalId::OPEN_NOTE, {3, 5, {0.0f, -14.0f}}}};
 // clang-format off
 }  // namespace
 
@@ -87,7 +87,7 @@ void DemoSystem::complete_goal(TutorialGoalId id, const std::vector<Keyframe>& f
     goal.completed = true;
     if (registry.transforms.has(goal.hint_entity)) {
         const bool keep_parent = (id == TutorialGoalId::OPEN_INVENTORY || id == TutorialGoalId::OPEN_CRAFTING ||
-                                  id == TutorialGoalId::OPEN_MAP);
+                                  id == TutorialGoalId::OPEN_MAP || id == TutorialGoalId::OPEN_NOTE);
         finish_hint(goal.hint_entity, frames, keep_parent);
     }
     goal.active = false;
@@ -122,6 +122,11 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
                 complete_goal(TutorialGoalId::OPEN_MAP, TweenKeyframes::fade_out(500.f));
             }
             break;
+        case GLFW_KEY_N:
+            if (!g_player.collected_notes.empty()) {
+                complete_goal(TutorialGoalId::OPEN_NOTE, TweenKeyframes::fade_out(500.f));
+            }
+            break;
         case GLFW_KEY_1:
             complete_goal(TutorialGoalId::HOTBAR_1, TweenKeyframes::float_and_fade(600.f, vec2(0.f, 6.f)));
             break;
@@ -144,10 +149,12 @@ void DemoSystem::on_click(const int button, const int action, int) {
         return;
     }
 
-    if (!Game::get_instance()->axe_crafted || Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed || !g_player.is_holding_item("WOODEN_AXE")) {
+    if (!Game::get_instance()->axe_crafted || Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed || !g_player.is_holding_item("WOODEN_AXE")
+        || !Game::get_instance()->axe_chopped_log ) {
         return;
     }
 
+    // need to at least chop the log once to mark this as complete
     complete_goal(TutorialGoalId::ATTACK, {}); // No specific hint entity for ATTACK, it clears axe_attack_entities
     clear_axe_attack_hints(true);
 }
@@ -236,7 +243,7 @@ void DemoSystem::spawn() {
     }
     // Spawn the map, in the house
     create_ground_item("MAP", map_position, "map", 1, MAP_SCALE);
-
+    
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle();
 }
 
@@ -363,6 +370,7 @@ void DemoSystem::step(float /*dt*/) {
 
     try_activate_key_hint(TutorialGoalId::OPEN_INVENTORY, g_player.inventory().used_stacks > 0);
     try_activate_key_hint(TutorialGoalId::OPEN_CRAFTING, g_player.available_recipe.size() > 0);
+    try_activate_key_hint(TutorialGoalId::OPEN_NOTE, !g_player.collected_notes.empty());
     try_activate_key_hint(TutorialGoalId::OPEN_MAP, g_player.has_items("MAP"));
 
     if (!Game::get_instance()->axe_crafted && g_player.has_items("WOODEN_AXE")) {

@@ -282,6 +282,21 @@ bool GlobalPlayer::has_items(const ItemType& type) const {
     return items.find(type) != items.end();
 }
 
+
+bool GlobalPlayer::add_note(const std::string& note_name) {
+    if (has_note(note_name)) {
+        logger.info("Player already has note: %s", note_name.c_str());
+        return false;
+    }
+    collected_notes.push_back(note_name);
+    logger.info("Added note to player: %s", note_name.c_str());
+    return true;
+}
+
+bool GlobalPlayer::has_note(const std::string& note_name) const {
+    return std::find(collected_notes.begin(), collected_notes.end(), note_name) != collected_notes.end();
+}
+
 bool GlobalPlayer::is_holding_item(const ItemType& type) const {
     const int active_slot = PlayerControlSystem::get_instance()->get_active_slot();
     return active_slot >= 0 && active_slot < static_cast<int>(equipable_slots.size()) &&

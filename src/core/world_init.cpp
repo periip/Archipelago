@@ -82,8 +82,8 @@ void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& p
     }
 }
 
-void create_ground_item(const ItemType& item, const vec2& pos, const std::string& texture_name, const int variants,
-                        float scale) {
+Entity create_ground_item(const ItemType& item, const vec2& pos, const std::string& texture_name, const int variants,
+                          float scale) {
     const auto entity = Entity();
     registry.interactables.emplace(entity);
     registry.items.insert(entity, {item});
@@ -97,6 +97,7 @@ void create_ground_item(const ItemType& item, const vec2& pos, const std::string
     registry.sprites.insert(entity, SpriteHandler::create_sprite(texture, LayerType::GROUND_OBJECTS));
 
     registry.saveables.emplace(entity);
+    return entity;
 }
 
 void create_resource_node(const ItemType& item, const vec2& pos, float scale, const int min_drops, const int max_drops,

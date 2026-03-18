@@ -25,6 +25,7 @@ int main() {
 
     load_item_definitions(config_path("items.json"));
     load_creature_definitions(config_path("creatures.json"));
+    load_note_definitions(config_path("notes.json"));
 
     logger.trace("Trace shouldn't be printed with default logging level");
 

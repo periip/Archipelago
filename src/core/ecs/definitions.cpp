@@ -8,8 +8,11 @@
 using json = nlohmann::json;
 
 // Global instances
+
+std::vector<NoteDefinition> note_definitions;  // grows dynamically
 std::unordered_map<std::string, ItemDefinition> item_definitions;
 std::unordered_map<std::string, CreatureDefinition> creature_definitions;
+// std::unordered_map<std::string, NoteDefinition> note_definitions;
 
 // Copy constructors and assignment operators for deep copying unique_ptrs
 ItemDefinition::ItemDefinition(const ItemDefinition& other) :
@@ -96,5 +99,18 @@ void load_creature_definitions(const std::string& path) {
     for (auto& [key, val] : data.items()) {
         CreatureDefinition& def = creature_definitions[key];
         from_json(val, def);
+    }
+}
+
+void load_note_definitions(const std::string& path) {
+    Config cfg(path);
+    json data = cfg.to_json();
+
+    for (const auto& val : data["NOTES"]) {
+        NoteDefinition def;
+        def.name = val["name"].get<std::string>();
+        def.texture = val["texture"].get<std::string>();
+        def.description = val["description"].get<std::string>();
+        note_definitions.push_back(def);
     }
 }
