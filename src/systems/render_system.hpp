@@ -10,6 +10,7 @@
 #include "glm/ext/matrix_float3x3.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "render/font.hpp"
+#include "render/ui/pause_screen.hpp"
 #include "render/ui/user_interface.hpp"
 #include "render/vertices.hpp"
 #include "systems/game_system.hpp"
@@ -99,6 +100,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     // Debug render
     bool debug_render;
+
+    // Screens
+    PauseScreen pause_screen;
 
     RenderSystem();
     ~RenderSystem() override;
