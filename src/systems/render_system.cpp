@@ -45,9 +45,6 @@ void RenderSystem::initialize(Config a_config) {
 
     gl_initialize();
 
-    // Initialize the user interface
-    ui.initialize(window);
-
     // Initialize fonts
     freetype_initialize();
 
@@ -58,6 +55,11 @@ void RenderSystem::initialize(Config a_config) {
 
     // The render system shouldn't pause
     set_pauses(false);
+}
+
+void RenderSystem::ui_initialize() {
+    // Initialize the user interface
+    ui.initialize(window);
 }
 
 void RenderSystem::on_key(const int key, int, const int action, int) {

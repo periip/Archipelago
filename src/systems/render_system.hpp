@@ -267,6 +267,12 @@ public:
     void initialize(Config a_config = Config(config_path("render.json")));
 
     /**
+     * @brief Initialize ImGUI
+     *
+     */
+    void ui_initialize();
+
+    /**
      * @brief Render all entities with both Texture and Motion
      * components attached for each step.
      *

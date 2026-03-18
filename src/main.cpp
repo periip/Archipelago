@@ -1,4 +1,3 @@
-#include "systems/animation_system.hpp"
 #define SDL_MAIN_HANDLED
 #include <chrono>
 
@@ -30,6 +29,8 @@ int main() {
     load_item_definitions(config_path("items.json"));
     load_creature_definitions(config_path("creatures.json"));
     load_note_definitions(config_path("notes.json"));
+
+    RenderSystem::get_instance()->ui_initialize();
 
     logger.trace("Trace shouldn't be printed with default logging level");
 
