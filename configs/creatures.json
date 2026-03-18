@@ -136,6 +136,22 @@
       "half_height": 1.0,
       "offset_y": -2.0
     },
+    "mesh_bounds": [
+      [
+        "MOVEMENT",
+        {
+          "mesh_name": "goose_coll",
+          "texture_path": "creatures/neutral/goose/idle"
+        }
+      ],
+      [
+        "ATTACK",
+        {
+          "mesh_name": "goose",
+          "texture_path": "creatures/neutral/goose/idle"
+        }
+      ]
+    ],
     "drops": [
       {
         "item": "BOSTON_CREAM_DOUGHNUT",
