@@ -57,15 +57,10 @@ void PhysicsSystem::scale_local_points(TriangleMesh& tm, const vec2 scale) {
 }
 
 TriangleMesh PhysicsSystem::get_new_coll_mesh(const std::string& mesh_name, const Texture& t, const vec2 offset) {
-    const float default_size_x = RenderSystem::get_instance()->get_default_size().x;
-    const vec2 base_size = vec2(default_size_x, t.get_aspect_ratio() * default_size_x);
-
     TriangleMesh col_mesh = (collision_meshes[mesh_name]);
     col_mesh.mesh_name = mesh_name;
     col_mesh.texture_path = t.get_path();
-    col_mesh.offset = offset;
-    scale_local_points(col_mesh, t.get_size() / base_size);
-    translate_local_points(col_mesh, offset);
+    scale_local_points(col_mesh, t.get_size());
     return col_mesh;
 }
 
