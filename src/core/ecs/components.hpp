@@ -20,8 +20,8 @@ enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK, HURT, COUNT };
 
 using CreatureType = std::string;
 enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE, COUNT };
-
 using ItemType = std::string;
+
 
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
@@ -111,6 +111,10 @@ struct Inventory {
 struct Item {
     ItemType type = "TWIG";
     int count = 1;
+};
+
+struct NoteItem {
+    std::string note_name;
 };
 
 struct Transform {
@@ -329,8 +333,6 @@ struct Notification {
     float fade_duration;     // duration of notification fading
 
     Notification() = default;
-
-    // TODO(Jeanette): after Blake has linked the sprites with the tool items, need to change the following assume
     Notification(const std::string& a_text) :
         text(a_text),
         texture_name(a_text),  // assuming right now that item name same as texture name
@@ -415,6 +417,17 @@ struct MusicMemoryBlock {
     int id;
 
     MusicMemoryBlock(int a_id = 0) : id(a_id) {}
+};
+
+struct DropEntry {
+    ItemType item;
+    int min = 1;
+    int max = 1;
+    float chance = 1.0f;
+};
+
+struct LootTable {
+    std::vector<DropEntry> drops;
 };
 
 struct Saveable {};

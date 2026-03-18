@@ -7,9 +7,6 @@
 
 using namespace glm;
 
-template <class T>
-using reference_optional = std::optional<std::reference_wrapper<T>>;
-
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f
 #endif
@@ -21,5 +18,3 @@ const int WINDOW_WIDTH = 2880;
 const int WINDOW_HEIGHT = 2240;
 const int HITBOX_WIDTH = 8;
 const int HITBOX_HEIGHT = 8;
-
-struct EmptyStruct {};

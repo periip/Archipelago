@@ -5,6 +5,7 @@
 #include "cleanup_system.hpp"
 #include "core/ecs/creature_definitions.hpp"
 #include "core/event.hpp"
+#include "core/game.hpp"
 #include "core/map.hpp"
 #include "core/randomizer.hpp"
 #include "core/sound_engine.hpp"
@@ -44,6 +45,10 @@ void DamageSystem::step(float /*dt*/) {
                 std::find(deadly.allowed_items.begin(), deadly.allowed_items.end(), registry.items.get(other).type) ==
                     deadly.allowed_items.end()) {
                 return;
+            }
+            // if this item is LOG, we can then mark the ATTACK tutorial has finished
+            if (registry.items.get(other).type == "LOG") {
+                Game::get_instance()->axe_chopped_log = true;
             }
         }
 
@@ -110,11 +115,18 @@ void DamageSystem::step(float /*dt*/) {
             };
 
             // type + fixed count drop
-            if (registry.items.has(other)) {
-                const auto& [type, count] = registry.items.get(other);
-                const std::string item_sound_id = to_snake_case(std::string(item_definitions[type].clean_name));
-                for (int i = 0; i < count; ++i) {
-                    drop_item(type, item_sound_id);
+            if (registry.loot_tables.has(other)) {
+                const auto& loot = registry.loot_tables.get(other);
+                for (const auto& drop : loot.drops) {
+                    if (Randomizer::get_random_float(0.f, 1.f) > drop.chance) {
+                        continue;
+                    }
+                    const int count = Randomizer::get_random_int(drop.min, drop.max);
+                    const std::string item_sound_id =
+                        to_snake_case(std::string(item_definitions[drop.item].clean_name));
+                    for (int i = 0; i < count; ++i) {
+                        drop_item(drop.item, item_sound_id);
+                    }
                 }
             }
 
