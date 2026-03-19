@@ -11,7 +11,8 @@
     "x": 4.0
   },
   "depthTestLayers": [
-    "objects"
+    "objects",
+    "player"
   ],
   "flatViewLayers": [
     "ui"
@@ -25,6 +26,7 @@
   "distanceCheckLayers": [
     "groundObjects",
     "objects",
+    "player",
     "objectsHud"
   ],
   "opengl": {

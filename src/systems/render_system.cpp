@@ -1,4 +1,4 @@
-#include "systems/render_system.hpp"
+// #include "systems/render_system.hpp"
 
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
@@ -169,8 +169,7 @@ void RenderSystem::post_processing_light() {
         bind_uniform(program, "invViewProjection", inv_vp);
 
         // Player position
-        const vec2 flashlight_offset = g_player.transform().position + 5.f * g_player.last_direction;
-        bind_uniform(program, "playerPos", flashlight_offset);
+        bind_uniform(program, "playerPos", g_player.transform().position);
         // Ambient colour
         bind_uniform(program, "ambientColour", TimeSystem::get_instance()->get_ambient_colour());
         // Flashlight
