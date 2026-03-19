@@ -101,17 +101,14 @@ void PlayerControlSystem::handle_movement() {
         // We only pop stack when there are items inside the stack
         // For now, we assume that the player only has idle and walking animations
         if (velocity_mag < 1e-6 && animate.value().get().item_stack.size() > 1) {
-            logger.info("Stop walking animation");
             while (animate.value().get().item_stack.size() > 1) {
                 AnimationStateHandler::pop_animate_item(animate.value(), sprite);
             }
         } else if (velocity_mag >= 1e-6 && animate.value().get().item_stack.size() == 1) {
-            logger.info("Add walking animation");
             AnimationStateHandler::add_animate_item(
                 animate.value(), sprite,
                 RenderSystem::get_instance()->query_texture("character/character_orange_walking"), true,
                 FOOTSTEP_PERIOD_MS, 0, 0);
-            logger.info("Stack size: %d", registry.animates.get(g_player.entity()).item_stack.size());
         }
     }
 
