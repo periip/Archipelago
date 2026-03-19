@@ -47,6 +47,12 @@ std::string PlayerControlSystem::get_system_name() {
 }
 
 void PlayerControlSystem::step(const float dt) {
+    if (g_player.dead()) {
+        g_player.tick_death(dt);
+        reset_input_state();
+        return;
+    }
+
     handle_movement();
     handle_interact();
     g_player.attack_cooldown_ms -= dt;
@@ -204,6 +210,10 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
     }
     const bool pressed = action == GLFW_PRESS;
 
+    if (g_player.dead()) {
+        return;
+    }
+
     switch (key) {
         case GLFW_KEY_1:
             if (pressed) {
@@ -246,6 +256,13 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             }
             logger.debug("E key %s", pressed ? "pressed" : "released");
             break;
+#if ARCHI_DEBUG
+        case GLFW_KEY_F6:
+            if (pressed) {
+                g_player.on_death();
+            }
+            break;
+#endif
         default:
             break;
     }
@@ -253,6 +270,10 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
 
 void PlayerControlSystem::on_click(const int button, const int action, int) {
     if (action != GLFW_PRESS) {
+        return;
+    }
+
+    if (g_player.dead()) {
         return;
     }
 
@@ -267,6 +288,10 @@ void PlayerControlSystem::on_click(const int button, const int action, int) {
 }
 
 void PlayerControlSystem::on_scroll(const double /*xoffset*/, const double yoffset) {
+    if (g_player.dead()) {
+        return;
+    }
+
     // only allow scrolling when no window in open
     if (!BaseWindow::any_window_open()) {
         // yoffset > 0 means scroll up -> go to previous slot
@@ -299,5 +324,18 @@ void PlayerControlSystem::sync_player_facing_direction() {
     auto& sprite = registry.sprites.get(g_player.entity());
     if (walk_state_to_channel.count(walk_state)) {
         SpriteHandler::set_channel_of_sprite(sprite, walk_state_to_channel.at(walk_state));
+    }
+}
+
+void PlayerControlSystem::reset_input_state() {
+    forward = false;
+    left = false;
+    backward = false;
+    right = false;
+    interact = false;
+    can_pickup = true;
+
+    if (registry.motions.has(g_player.entity())) {
+        registry.motions.get(g_player.entity()).velocity = vec2(0.f);
     }
 }

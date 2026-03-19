@@ -93,7 +93,7 @@ void DemoSystem::complete_goal(TutorialGoalId id, const std::vector<Keyframe>& f
 }
 
 void DemoSystem::on_key(const int key, int, const int action, int) {
-    if (Game::get_instance()->tutorial_complete || action != GLFW_PRESS) {
+    if (g_player.dead() || Game::get_instance()->tutorial_complete || action != GLFW_PRESS) {
         return;
     }
 
@@ -144,7 +144,15 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
 }
 
 void DemoSystem::on_click(const int button, const int action, int) {
-    if (Game::get_instance()->tutorial_complete || action != GLFW_PRESS || button != GLFW_MOUSE_BUTTON_LEFT) {
+    if (Game::get_instance()->tutorial_complete) {
+        return;
+    }
+
+    if (g_player.dead()) {
+        return;
+    }
+
+    if (action != GLFW_PRESS || button != GLFW_MOUSE_BUTTON_LEFT) {
         return;
     }
 
@@ -159,9 +167,18 @@ void DemoSystem::on_click(const int button, const int action, int) {
 }
 
 void DemoSystem::on_scroll(const double /*xoffset*/, const double yoffset) {
-    if (Game::get_instance()->tutorial_complete || yoffset == 0.0 || Game::get_instance()->tutorial_goals[TutorialGoalId::SCROLL_HOTBAR].completed) {
+    if (Game::get_instance()->tutorial_complete || Game::get_instance()->tutorial_goals[TutorialGoalId::SCROLL_HOTBAR].completed) {
         return;
     }
+
+    if (g_player.dead()) {
+        return;
+    }
+
+    if (yoffset == 0.0) {
+        return;
+    }
+
     complete_goal(TutorialGoalId::SCROLL_HOTBAR, TweenKeyframes::float_and_fade(600.f, vec2(0.f, 6.f)));
     Game::get_instance()->hotbar_scroll_hint_dismissed = true;
 }

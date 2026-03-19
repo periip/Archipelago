@@ -21,97 +21,98 @@
         [],
         [],
         [],
-        [
-            {
-                "spriteName": "keys_ui/key_q",
-                "anchor": "bottomRight",
-                "transform": {
-                    "position": {
-                        "x": 880,
-                        "y": 118
-                    },
-                    "scale": {
-                        "x": 4,
-                        "y": 4
-                    },
-                    "rotation": 0
-                }
+      [
+        {
+          "spriteName": "keys_ui/key_q",
+          "anchor": "bottomRight",
+          "transform": {
+            "position": {
+              "x": 880,
+              "y": 118
             },
-            {
-                "spriteName": "keys_ui/key_w",
-                "anchor": "bottomRight",
-                "transform": {
-                    "position": {
-                        "x": 950,
-                        "y": 108
-                    },
-                    "scale": {
-                        "x": 0.6,
-                        "y": 0.6
-                    },
-                    "rotation": 0
-                }
+            "scale": {
+              "x": 4,
+              "y": 4
             },
-            {
-                "spriteName": "keys_ui/key_s",
-                "anchor": "bottomRight",
-                "transform": {
-                    "position": {
-                        "x": 958,
-                        "y": 48
-                    },
-                    "scale": {
-                        "x": 0.6,
-                        "y": 0.6
-                    },
-                    "rotation": 0
-                }
+            "rotation": 0
+          }
+        },
+        {
+          "spriteName": "keys_ui/key_w",
+          "anchor": "bottomRight",
+          "transform": {
+            "position": {
+              "x": 950,
+              "y": 108
             },
-                        {
-                "spriteName": "keys_ui/key_a",
-                "anchor": "bottomRight",
-                "transform": {
-                    "position": {
-                        "x": 894,
-                        "y": 48
-                    },
-                    "scale": {
-                        "x": 0.6,
-                        "y": 0.6
-                    },
-                    "rotation": 0
-                }
+            "scale": {
+              "x": 0.6,
+              "y": 0.6
             },
-            {
-                "spriteName": "keys_ui/key_d",
-                "anchor": "bottomRight",
-                "transform": {
-                    "position": {
-                        "x": 1022,
-                        "y": 48
-                    },
-                    "scale": {
-                        "x": 0.6,
-                        "y": 0.6
-                    },
-                    "rotation": 0
-                }
+            "rotation": 0
+          }
+        },
+        {
+          "spriteName": "keys_ui/key_s",
+          "anchor": "bottomRight",
+          "transform": {
+            "position": {
+              "x": 958,
+              "y": 48
             },
-            {
-                "spriteName": "keys_ui/key_c",
-                "anchor": "bottomRight",
-                "transform": {
-                    "position": {
-                        "x": 1030,
-                        "y": 0
-                    },
-                    "scale": {
-                        "x": 4,
-                        "y": 4
-                    },
-                    "rotation": 0
-                }
-            }
-        ]
+            "scale": {
+              "x": 0.6,
+              "y": 0.6
+            },
+            "rotation": 0
+          }
+        },
+        {
+          "spriteName": "keys_ui/key_a",
+          "anchor": "bottomRight",
+          "transform": {
+            "position": {
+              "x": 894,
+              "y": 48
+            },
+            "scale": {
+              "x": 0.6,
+              "y": 0.6
+            },
+            "rotation": 0
+          }
+        },
+        {
+          "spriteName": "keys_ui/key_d",
+          "anchor": "bottomRight",
+          "transform": {
+            "position": {
+              "x": 1022,
+              "y": 48
+            },
+            "scale": {
+              "x": 0.6,
+              "y": 0.6
+            },
+            "rotation": 0
+          }
+        },
+        {
+          "spriteName": "keys_ui/key_c",
+          "anchor": "bottomRight",
+          "transform": {
+            "position": {
+              "x": 1030,
+              "y": 0
+            },
+            "scale": {
+              "x": 4,
+              "y": 4
+            },
+            "rotation": 0
+          }
+        }
+      ],
+      []
     ]
 }

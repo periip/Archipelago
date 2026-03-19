@@ -1,5 +1,7 @@
 #pragma once
 
+#include <core/player.hpp>
+
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "systems/creatures/behaviour_tree.hpp"
@@ -65,6 +67,15 @@ struct IsPlayerOutOfRange : BTNode {
     }
 };
 
+struct IsPlayerAlive : BTNode {
+    BTStatus tick(AIContext& /*ctx*/) override {
+        if (g_player.dead()) {
+            return BTStatus::FAILURE;
+        }
+        return BTStatus::SUCCESS;
+    }
+};
+
 struct IsAggro : BTNode {
     BTStatus tick(AIContext& ctx) override {
         if (ctx.creature.is_aggro) {
@@ -125,6 +136,10 @@ struct ChasePlayer : BTNode {
 struct AttackPlayer : BTNode {
     // set attacking state (which will set velocity to 0), then apply damage in CreatureSystem based on attack cooldown
     BTStatus tick(AIContext& ctx) override {
+        if (g_player.dead()) {
+            AIHelpers::set_idle(ctx, WANDER_COOLDOWN);
+            return BTStatus::FAILURE;
+        }
         AIHelpers::set_attacking(ctx);
         return BTStatus::SUCCESS;
     }
