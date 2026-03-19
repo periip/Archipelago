@@ -18,6 +18,22 @@
       "half_height": 1,
       "offset_y": -1.0
     },
+    "mesh_bounds": [
+      [
+        "MOVEMENT",
+        {
+          "mesh_name": "bunny_coll",
+          "texture_path": "creatures/passive/bunny/idle"
+        }
+      ],
+      [
+        "ATTACK",
+        {
+          "mesh_name": "bunny",
+          "texture_path": "creatures/passive/bunny/idle"
+        }
+      ]
+    ],
     "drops": [
       {
         "item": "RABBIT_FOOT",
@@ -57,6 +73,22 @@
       "half_height": 2.0,
       "offset_y": -5.5
     },
+    "mesh_bounds": [
+      [
+        "MOVEMENT",
+        {
+          "mesh_name": "cow_coll",
+          "texture_path": "creatures/passive/cow/idle"
+        }
+      ],
+      [
+        "ATTACK",
+        {
+          "mesh_name": "cow",
+          "texture_path": "creatures/passive/cow/idle"
+        }
+      ]
+    ],
     "drops": [
       {
         "item": "BEEF",
@@ -96,6 +128,22 @@
       "half_height": 2.0,
       "offset_y": -2.0
     },
+    "mesh_bounds": [
+      [
+        "MOVEMENT",
+        {
+          "mesh_name": "chicken_coll",
+          "texture_path": "creatures/passive/chicken/idle"
+        }
+      ],
+      [
+        "ATTACK",
+        {
+          "mesh_name": "chicken",
+          "texture_path": "creatures/passive/chicken/idle"
+        }
+      ]
+    ],
     "drops": [
       {
         "item": "FEATHER",
@@ -136,6 +184,22 @@
       "half_height": 1.0,
       "offset_y": -2.0
     },
+    "mesh_bounds": [
+      [
+        "MOVEMENT",
+        {
+          "mesh_name": "goose_coll",
+          "texture_path": "creatures/neutral/goose/idle"
+        }
+      ],
+      [
+        "ATTACK",
+        {
+          "mesh_name": "goose",
+          "texture_path": "creatures/neutral/goose/idle"
+        }
+      ]
+    ],
     "drops": [
       {
         "item": "BOSTON_CREAM_DOUGHNUT",
@@ -177,6 +241,22 @@
       "half_height": 3.0,
       "offset_y": -2.0
     },
+    "mesh_bounds": [
+      [
+        "MOVEMENT",
+        {
+          "mesh_name": "lightblue_slime_coll",
+          "texture_path": "creatures/hostile/lightblue_slime/idle"
+        }
+      ],
+      [
+        "ATTACK",
+        {
+          "mesh_name": "lightblue_slime",
+          "texture_path": "creatures/hostile/lightblue_slime/idle"
+        }
+      ]
+    ],
     "drops": [
       {
         "item": "SLIME_BALL",
@@ -198,8 +278,8 @@
     "health": 10,
     "damage": 3,
     "speed": 10,
-    "scale": 3.0,
-    "anim_interval": 300.0,
+    "scale": -3.0,
+    "anim_interval": 200.0,
     "spawn_time": [
       "DUSK",
       "NIGHT",
@@ -210,6 +290,22 @@
       "half_height": 1.45,
       "offset_y": -2.0
     },
+    "mesh_bounds": [
+      [
+        "MOVEMENT",
+        {
+          "mesh_name": "skeleton_coll",
+          "texture_path": "creatures/hostile/skeleton/idle"
+        }
+      ],
+      [
+        "ATTACK",
+        {
+          "mesh_name": "skeleton",
+          "texture_path": "creatures/hostile/skeleton/attack"
+        }
+      ]
+    ],
     "drops": [
       {
         "item": "BONES",
@@ -220,7 +316,7 @@
     ],
     "ai_type": "chase_attack",
     "ai_params": {
-      "detection_radius": 50.0,
+      "detection_radius": 96.0,
       "attack_radius": 16.0
     },
     "texture_prefix": "skeleton"
@@ -261,7 +357,7 @@
     "name": "Spider",
     "behavior": "HOSTILE",
     "health": 3,
-    "damange": 2,
+    "damage": 2,
     "speed": 15,
     "detection_radius": 50.0,
     "attack_radius": 10.0,
@@ -291,7 +387,7 @@
     "name": "Scorpion",
     "behavior": "NEUTRAL",
     "health": 2,
-    "damange": 1,
+    "damage": 1,
     "speed": 25,
     "detection_radius": 25.0,
     "attack_radius": 5.0,

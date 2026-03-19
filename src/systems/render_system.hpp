@@ -10,6 +10,7 @@
 #include "glm/ext/matrix_float3x3.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "render/font.hpp"
+#include "render/ui/pause_screen.hpp"
 #include "render/ui/user_interface.hpp"
 #include "render/vertices.hpp"
 #include "systems/game_system.hpp"
@@ -103,6 +104,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
     float death_vignette_max_alpha = 0.85f;
     float death_vignette_radius = 0.5f;
     float death_vignette_softness = 0.45f;
+
+    // Screens
+    PauseScreen pause_screen;
 
     RenderSystem();
     ~RenderSystem() override;
@@ -286,6 +290,12 @@ public:
      * configs/render.json).
      */
     void initialize(Config a_config = Config(config_path("render.json")));
+
+    /**
+     * @brief Initialize ImGUI
+     *
+     */
+    void ui_initialize();
 
     /**
      * @brief Render all entities with both Texture and Motion

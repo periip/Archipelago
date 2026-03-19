@@ -14,7 +14,6 @@
 #include "render/vertices.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/time_system.hpp"
-PauseScreen pause_screen;
 
 RenderSystem::RenderSystem() = default;
 
@@ -53,9 +52,6 @@ void RenderSystem::initialize(Config a_config) {
 
     gl_initialize();
 
-    // Initialize the user interface
-    ui.initialize(window);
-
     // Initialize fonts
     freetype_initialize();
 
@@ -66,6 +62,11 @@ void RenderSystem::initialize(Config a_config) {
 
     // The render system shouldn't pause
     set_pauses(false);
+}
+
+void RenderSystem::ui_initialize() {
+    // Initialize the user interface
+    ui.initialize(window);
 }
 
 void RenderSystem::on_key(const int key, int, const int action, int) {
@@ -535,7 +536,7 @@ void RenderSystem::draw_text_screen_space(const std::string& text, const std::st
         return;
     }
 
-    vec2 size = measure_text(text, font_name, scale);
+    const vec2 size = measure_text(text, font_name, scale);
     // x = horizontal center, y = vertical center
     // offset left by half width, down by half ascender
     Transform tf;
