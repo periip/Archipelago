@@ -1,19 +1,31 @@
 #pragma once
 
+#include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
+#include "render/animation_state_handler.hpp"
 #include "systems/creatures/behaviour_tree.hpp"
 #include "systems/creatures/creature_ai_helpers.hpp"
 #include "systems/creatures/creature_constants.hpp"
 
+inline Logger& get_decision_tree_logger() {
+    static Logger logger = Logger("CreatureBTNodes", LoggerCategory::System);
+    return logger;
+}
+
 // Status nodes
 struct IsLowHealth : BTNode {
+    float ratio;
+
+    explicit IsLowHealth(float a_ratio = 0.1f) : ratio(a_ratio) {}
+
     BTStatus tick(AIContext& ctx) override {
         if (!registry.healths.has(ctx.entity)) {
             return BTStatus::FAILURE;
         }
 
-        if (registry.healths.get(ctx.entity).hp <= HEALTH_TO_FLEE_THRESHOLD) {
+        const auto& [hp, max_hp] = registry.healths.get(ctx.entity);
+        if (hp <= std::max(1, static_cast<int>(static_cast<float>(max_hp) * ratio))) {
             // flee when low health
             return BTStatus::SUCCESS;
         }
@@ -107,7 +119,7 @@ struct FleeFromPlayer : BTNode {
         // set fleeing state and target position opposite of player, then apply movement immediately
         const vec2 away = AIHelpers::safe_normalize(ctx.transform.position - ctx.player_pos);
         AIHelpers::set_fleeing(ctx, away * FLEE_DISTANCE);
-        AIHelpers::apply_movement(ctx, ctx.creature.wander_cooldown);
+        AIHelpers::apply_movement(ctx, ctx.creature.timers.wander_cooldown);
         return BTStatus::SUCCESS;
     }
 };
@@ -117,7 +129,7 @@ struct ChasePlayer : BTNode {
         // set chasing state and target position towards player, then apply movement immediately
         ctx.creature.target_position = Map::get_instance()->get_closest_valid_position(ctx.player_pos);
         AIHelpers::set_chasing(ctx);
-        AIHelpers::apply_movement(ctx, ctx.creature.wander_cooldown);
+        AIHelpers::apply_movement(ctx, ctx.creature.timers.wander_cooldown);
         return BTStatus::SUCCESS;
     }
 };
@@ -125,7 +137,39 @@ struct ChasePlayer : BTNode {
 struct AttackPlayer : BTNode {
     // set attacking state (which will set velocity to 0), then apply damage in CreatureSystem based on attack cooldown
     BTStatus tick(AIContext& ctx) override {
+        // If currently in the middle of an attack, do not update attack cooldown and cannot attack
+        if (ctx.creature.timers.attack_timer > 0.f) {
+            return BTStatus::FAILURE;
+        }
+
+        // Reduce the cooldown timer
+        ctx.creature.timers.attack_cooldown -= ctx.elapsed_ms;
+        if (ctx.creature.timers.attack_cooldown > 0.f) {
+            // still in cooldown, cannot attack yet
+            return BTStatus::FAILURE;
+        }
+
+        // TODO(Alex): add unique attack cooldown for each mobs
+        ctx.creature.timers.attack_cooldown = ATTACK_COOLDOWN;
+        // TODO(Alex): add attack window duration for each mobs
+        ctx.creature.timers.attack_timer = ATTACK_COOLDOWN;
+        // TODO(Alex): add attack delay for each mobs
+        ctx.creature.timers.hit_timer = ATTACK_COOLDOWN / 2.f;
         AIHelpers::set_attacking(ctx);
+
+        // Push an attack animation
+        const auto& def = creature_definitions[ctx.creature.type];
+        auto it = def.textures.find(CreatureState::ATTACK);
+        if (it == def.textures.end()) {
+            assert(it != def.textures.end() && "Creature must have IDLE fallback texture");
+            get_decision_tree_logger().warn(
+                "Creature '%s' has no ATTACK texture, using IDLE texture as fallback check creatures.json", def.name);
+            it = def.textures.find(CreatureState::IDLE);
+        }
+        assert(registry.animates.has(ctx.entity) && "Creature must have Animate component to play attack animation");
+        const SpriteSheetInfo& attack_info = it->second;
+        AnimationStateHandler::add_animate_item(registry.animates.get(ctx.entity), attack_info.path, false,
+                                                def.anim_interval, attack_info.row, 0, true);
         return BTStatus::SUCCESS;
     }
 };

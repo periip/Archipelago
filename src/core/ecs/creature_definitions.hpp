@@ -28,7 +28,7 @@ struct CreatureDefinition {
     std::vector<TimeOfDay> spawn_time;
     std::vector<DropEntry> drops;
     std::unique_ptr<CreatureAI> ai_update;
-    std::unordered_map<AnimationState, SpriteSheetInfo> textures;
+    std::unordered_map<CreatureState, SpriteSheetInfo> textures;
 
     CreatureDefinition() = default;
     CreatureDefinition(const CreatureDefinition& other);
