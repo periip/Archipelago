@@ -11964,7 +11964,7 @@
                         {
                          "name":"type",
                          "type":"string",
-                         "value":"snake"
+                         "value":"camel"
                         }],
                  "rotation":0,
                  "type":"",
