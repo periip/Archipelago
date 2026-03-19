@@ -60,8 +60,8 @@ void CreatureSystem::pre_spawn_creatures() {
 
     const std::vector<vec2> valid_tiles = Map::get_instance()->get_valid_tiles("Grass");
     const auto& skele_def = creature_definitions["SKELETON"];
-    const auto& skele_tiles = SpawnPointGenerator::get_instance()->get_random_valid_position(
-        to_lower_case(skele_def.name), skele_def.aabb, skele_def.scale);
+    SpawnPointGenerator::get_instance()->get_random_valid_position(to_lower_case(skele_def.name), skele_def.aabb,
+                                                                   skele_def.scale);
     for (int i = 0; i < 20; i++) {
         const vec2 pos = valid_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_tiles.size()) - 1)];
         if (pos != vec2(-1.f, -1.f)) {
@@ -109,7 +109,7 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
 
     registry.healths.emplace(entity, def.health);
     if (def.mesh_bounds.size()) {
-        auto& c = registry.colliders.insert(
+        registry.colliders.insert(
             entity, Collider{PhysicsSystem::generate_aabb_from_mesh(def.mesh_bounds.at(CollisionType::ATTACK)),
                              def.mesh_bounds});
     } else {

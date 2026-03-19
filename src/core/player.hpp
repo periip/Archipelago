@@ -16,6 +16,9 @@ class GlobalPlayer {
     float _vfov;
     vec2 world_spawn = {512.f, 500.f};  // default spawn
     Entity coordinates_text_entity;
+    bool is_dead = false;
+    float death_elapsed_ms = 0.f;
+    float death_respawn_delay_ms = 1500.f;
 
 public:
     Entity entity();
@@ -117,10 +120,22 @@ public:
      */
     bool is_holding_item(const ItemType& type) const;
 
+    /**
+     * Handles the players death.
+     * Plays the death animation and shows the death screen.
+     */
+    void on_death();
+    void respawn();
+    bool dead() const;
+    void tick_death(float dt);
+    bool can_respawn() const;
+    void set_death_respawn_delay_ms(float delay_ms);
+    float get_death_elapsed_ms() const;
+    float get_death_respawn_delay_ms() const;
+
     void set_world_spawn(float x, float y);
     vec2 get_world_spawn();
 
-    static constexpr int MIN_HP = 0;
     static constexpr int MAX_HP = 10;
     static constexpr int STARTING_HP = 2;
     static constexpr int NUM_HOTBAR_SLOTS = 3;

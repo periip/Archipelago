@@ -1,7 +1,5 @@
 #pragma once
 
-#include "core/game.hpp"
-#include "core/randomizer.hpp"
 #include "core/world_time.hpp"
 #include "systems/game_system.hpp"
 
@@ -34,6 +32,10 @@ public:
 
     std::string tide_to_string() const;
 
+    glm::vec4 get_ambient_colour() const;
+
 private:
     void randomize_weather();
+    void update_time_of_day();
+    float get_time_percentage_until(const TimeOfDay until_time_of_day) const;
 };
