@@ -18,10 +18,4 @@ private:
 
     float offset_x = 0.f;
     float target_offset_x = 0.f;
-    const float SLIDE_SPEED = 8.f;
-
-    const float PANEL_NX = 0.18f;
-    const float PANEL_NY = 0.50f;
-    const float PANEL_NW = 0.28f;
-    const float PANEL_NH = 0.70f;
 };

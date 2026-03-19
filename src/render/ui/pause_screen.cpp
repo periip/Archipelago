@@ -3,6 +3,15 @@
 #include "core/game.hpp"
 #include "systems/render_system.hpp"
 
+namespace {
+const float SLIDE_SPEED = 8.f;
+
+const float PANEL_NX = 0.18f;
+const float PANEL_NY = 0.50f;
+const float PANEL_NW = 0.28f;
+const float PANEL_NH = 0.70f;
+}  // namespace
+
 PauseScreen::PauseScreen() {
     logger = Logger("PauseScreen", LoggerCategory::Core);
     buttons = {{"Resume", PANEL_NX, 0.52f, 0.20f, 0.07f},

@@ -27,15 +27,6 @@ private:
     bool visible = false;
     std::function<void()> on_title;
 
-    const float PANEL_NX = 0.50f;
-    const float PANEL_NY = 0.82f;
-    const float PANEL_NW = 0.36f;
-    const float PANEL_NH = 0.22f;
-
-    const float TITLE_NY = 0.88f;
-    const float SUBTITLE_NY = 0.84f;
-    const float HINT_NY = 0.79f;
-
     int death_message_idx = 0;
     std::vector<std::string> death_messages;
 };

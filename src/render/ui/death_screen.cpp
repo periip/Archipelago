@@ -5,6 +5,17 @@
 #include "core/randomizer.hpp"
 #include "systems/render_system.hpp"
 
+namespace {
+const float PANEL_NX = 0.5f;
+const float PANEL_NY = 0.81f;
+const float PANEL_NW = 0.36f;
+const float PANEL_NH = 0.22f;
+
+const float TITLE_NY = 0.87f;
+const float SUBTITLE_NY = 0.81f;
+const float HINT_NY = 0.76f;
+}  // namespace
+
 DeathScreen::DeathScreen() {
     logger = Logger("DeathScreen", LoggerCategory::Render);
 
@@ -103,6 +114,6 @@ void DeathScreen::draw() {
     rs->draw_text_screen_space("Press any key to respawn", "SourceSansPro-Regular", sx, sy, hint_size, PARCHMENT_GOLD);
 }
 
-void DeathScreen::on_button_click(const std::string& label) {
+void DeathScreen::on_button_click(const std::string& /*label*/) {
     // stub
 }
