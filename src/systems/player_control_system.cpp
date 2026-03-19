@@ -93,16 +93,10 @@ void PlayerControlSystem::handle_movement() {
     }
 
     // Create the hell switch case for temporary texture swapping
-    const int walk_state = (forward << 3) | (backward << 2) | (left << 1) | right;
+    auto animate = registry.animates.get_optional(g_player.entity());
     auto& sprite = registry.sprites.get(g_player.entity());
-    int channel = -1;
-    if (walk_state_to_channel.count(walk_state)) {
-        channel = walk_state_to_channel.at(walk_state);
-        SpriteHandler::set_channel_of_sprite(sprite, walk_state_to_channel.at(walk_state));
-    }
 
     const float velocity_mag = length2(velocity);
-    auto animate = registry.animates.get_optional(g_player.entity());
     if (animate.has_value()) {
         // We only pop stack when there are items inside the stack
         // For now, we assume that the player only has idle and walking animations
@@ -116,10 +110,12 @@ void PlayerControlSystem::handle_movement() {
             AnimationStateHandler::add_animate_item(
                 animate.value(), sprite,
                 RenderSystem::get_instance()->query_texture("character/character_orange_walking"), true,
-                FOOTSTEP_PERIOD_MS, channel, 0);
+                FOOTSTEP_PERIOD_MS, 0, 0);
             logger.info("Stack size: %d", registry.animates.get(g_player.entity()).item_stack.size());
         }
     }
+
+    sync_player_facing_direction();
 }
 
 void PlayerControlSystem::handle_attack() {
