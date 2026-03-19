@@ -18,8 +18,8 @@ std::unordered_map<CreatureType, int> spawn_counts;
 // Quota for each creature type. Once the number of a creature type reaches the quota, no more of that type will be
 // spawned
 static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {{"BUNNY", 20}, {"COW", 20},      {"CHICKEN", 20},
-                                                                  {"GOOSE", 10}, {"SLIME", 15},    {"SKELETON", 50},
-                                                                  {"MIMIC", 5},  {"SCORPION", 60}, {"SPIDER", 60}};
+                                                                  {"GOOSE", 10}, {"SLIME", 15},    {"SKELETON", 125},
+                                                                  {"MIMIC", 5},  {"SCORPION", 75}, {"SPIDER", 75}};
 
 // Spawns creatures at random locations on the map at a fixed interval, until the quota for each creature type is met
 void CreatureSystem::spawn_system(const float elapsed_ms) {
