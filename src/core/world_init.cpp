@@ -119,7 +119,7 @@ void create_resource_node(const ItemType& type, const std::vector<DropEntry>& dr
 
         // enable the line below to render mesh to screen
         registry.debug_meshes.emplace(entity);
-        mesh_bounds[MOVEMENT] = entity_mesh;
+        mesh_bounds[CollisionType::MOVEMENT] = entity_mesh;
     }
     const Collider col = {aabb, mesh_bounds};
     registry.colliders.insert(entity, col);

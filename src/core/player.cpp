@@ -1,7 +1,5 @@
 #include "player.hpp"
 
-#include <glm/mat4x4.hpp>
-
 #include "ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
 #include "logger.hpp"
@@ -62,6 +60,70 @@ void GlobalPlayer::initialize() {
 
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");
+}
+
+void GlobalPlayer::on_death() {
+    if (is_dead) {
+        return;
+    }
+
+    logger.info("Player has died.");
+
+    // TODO(peyton): Play the death animation
+
+    is_dead = true;
+    death_elapsed_ms = 0.f;
+    attack_cooldown_ms = 0.f;
+
+    health() = 0.f;
+    motion().velocity = vec2(0.f);
+
+    if (registry.animates.has(_entity)) {
+        registry.animates.remove(_entity);
+    }
+
+    NotificationSystem::get_instance()->create_notification("You have died");
+}
+
+void GlobalPlayer::respawn() {
+    registry.transforms.get(_entity).position = world_spawn;
+    registry.healths.get(_entity).hp = STARTING_HP;
+    registry.motions.get(_entity).velocity = vec2(0.f);
+    attack_cooldown_ms = 0.f;
+
+    is_dead = false;
+    death_elapsed_ms = 0.f;
+
+    if (registry.sprites.has(_entity)) {
+        SpriteHandler::set_texture_of_sprite(registry.sprites.get(_entity), "character/character_orange", -1, 0);
+    }
+}
+
+bool GlobalPlayer::dead() const {
+    return is_dead;
+}
+
+void GlobalPlayer::tick_death(const float dt) {
+    if (!is_dead) {
+        return;
+    }
+    death_elapsed_ms += dt;
+}
+
+bool GlobalPlayer::can_respawn() const {
+    return is_dead && death_elapsed_ms >= death_respawn_delay_ms;
+}
+
+void GlobalPlayer::set_death_respawn_delay_ms(const float delay_ms) {
+    death_respawn_delay_ms = max(1.f, delay_ms);
+}
+
+float GlobalPlayer::get_death_elapsed_ms() const {
+    return death_elapsed_ms;
+}
+
+float GlobalPlayer::get_death_respawn_delay_ms() const {
+    return death_respawn_delay_ms;
 }
 
 Entity GlobalPlayer::entity() {
