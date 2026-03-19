@@ -138,6 +138,11 @@ void RenderSystem::calculate_performance_metrics(float dt) {
 }
 
 void RenderSystem::post_processing_light() {
+    auto view_matrix = mat4(1.f);
+    view_matrix[3] = vec4(-g_player.transform().position, 0.f, 1.f);
+    auto projection_matrix = g_player.get_projection_matrix(aspect_ratio);
+    auto inv_vp = glm::inverse(projection_matrix * view_matrix);
+
     for (const auto& layer_idx : light_layers) {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers.back());
@@ -150,12 +155,24 @@ void RenderSystem::post_processing_light() {
         glUseProgram(program);
         glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
+
         bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), 0);
-        bind_uniform(program, "lightColour", vec4(.2f, .2f, .2f, 1.f));
-        bind_uniform(program, "lightRadius", 0.f);
-        bind_uniform(program, "ambientColour", TimeSystem::get_instance()->get_ambient_colour());
-        bind_uniform(program, "playerPos", glm::vec2{0.5, 0.5});
         bind_texture(program, "screenTexture", frame_buffers[layer_idx].second, 0);
+
+        // Matrices
+        bind_uniform(program, "invViewProjection", inv_vp);
+
+        // Player position
+        vec2 flashlight_offset = g_player.transform().position + 5.f * g_player.last_direction;
+        bind_uniform(program, "playerPos", flashlight_offset);
+        // Ambient colour
+        bind_uniform(program, "ambientColour", TimeSystem::get_instance()->get_ambient_colour());
+        // Flashlight
+        bind_uniform(program, "flashDir", g_player.last_direction);
+        bind_uniform(program, "flashLength", 200.f);
+        bind_uniform(program, "flashAngle", cosf(glm::radians(30.f)));
+        bind_uniform(program, "flashColor", vec4(1.f, 1.f, 0.8f, 1.f));
+
         glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
         gl_has_errors();
 
