@@ -1,9 +1,16 @@
 #include "systems/creatures/creature_ai_helpers.hpp"
 
 #include "core/ecs/components.hpp"
+#include "core/ecs/creature_definitions.hpp"
+#include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "core/randomizer.hpp"
+#include "render/animation_state_handler.hpp"
 #include "systems/creatures/creature_constants.hpp"
+
+namespace {
+static Logger logger = Logger("CreatureAIHelpers", LoggerCategory::Creature);
+};
 
 namespace AIHelpers {
 
@@ -26,16 +33,11 @@ void apply_movement(const AIContext& ctx, float wander_cooldown_ms) {
             // Set the velocity exactly to the target position to avoid overshooting and oscillation around the target
             // when close
             ctx.motion.velocity = (ctx.creature.target_position - ctx.transform.position) / ctx.elapsed_ms;
-            ctx.creature.timers.wander_cooldown = wander_cooldown_ms;
-            ctx.creature.state = CreatureState::IDLE;
-            return;
+        } else {
+            ctx.motion.velocity = glm::normalize(dir) * ctx.creature.speed;
         }
-        ctx.motion.velocity = glm::normalize(dir) * ctx.creature.speed;
-        ctx.creature.state = CreatureState::WALK;
     } else {
-        ctx.motion.velocity = {0.f, 0.f};
-        ctx.creature.timers.wander_cooldown = wander_cooldown_ms;
-        ctx.creature.state = CreatureState::IDLE;
+        set_idle(ctx, wander_cooldown_ms);
     }
 }
 
@@ -54,7 +56,7 @@ void tick_wander(const AIContext& ctx, float wander_cooldown_ms, float wander_ra
 
     // Change to walking state
     ctx.creature.timers.wander_cooldown = wander_cooldown_ms;
-    ctx.creature.state = CreatureState::WALK;
+    set_walking(ctx);
 
     const float angle = Randomizer::get_random_float(0.f, 2.f * M_PI);
     const float radius = Randomizer::get_random_float(1.f, wander_radius);
@@ -87,33 +89,88 @@ void check_stuckness(const AIContext& ctx, float wander_radius) {
     ctx.creature.last_position = ctx.transform.position;
 }
 
+void push_animation(const AIContext& ctx, CreatureState state, bool loop, bool reset_stack) {
+    const auto& def = creature_definitions[ctx.creature.type];
+    auto it = def.textures.find(state);
+    if (it == def.textures.end()) {
+        assert(it != def.textures.end() && "Creature must have idle fallback texture");
+        logger.warn("Creature '%s' has no texture for state %d, using IDLE texture as fallback check creatures.json",
+                    def.name, static_cast<int>(state));
+        it = def.textures.find(CreatureState::IDLE);
+    }
+    assert(registry.animates.has(ctx.entity) && "Creature must have Animate component to play animation");
+    const SpriteSheetInfo& info = it->second;
+
+    auto& animate = registry.animates.get(ctx.entity);
+    auto& sprite = registry.sprites.get(ctx.entity);
+    if (reset_stack) {
+        while (animate.item_stack.size() > 1) {
+            AnimationStateHandler::pop_animate_item(animate, sprite);
+        }
+    }
+    AnimationStateHandler::add_animate_item(animate, sprite, info.path, loop, def.anim_interval, info.row, 0, true);
+}
+
 // If the creature is close enough to its target position, set it to idle and reset the wander cooldown; otherwise, set
 void set_idle(const AIContext& ctx, float wander_cooldown_ms) {
+    if (ctx.creature.state == CreatureState::IDLE) {
+        return;
+    }
+
     ctx.creature.state = CreatureState::IDLE;
     ctx.motion.velocity = {0.f, 0.f};
     ctx.creature.timers.wander_cooldown = wander_cooldown_ms;
+
+    // Clear the stack
+    auto& animate = registry.animates.get(ctx.entity);
+    auto& sprite = registry.sprites.get(ctx.entity);
+    while (animate.item_stack.size() > 1) {
+        AnimationStateHandler::pop_animate_item(animate, sprite);
+    }
 }
 
 // Set the creature to walking state and update animation
 void set_walking(const AIContext& ctx) {
-    ctx.creature.state = CreatureState::WALK;
+    if (ctx.creature.state == CreatureState::WALK) {
+        return;
+    }
+
+    // Push a walking animation
+    push_animation(ctx, ctx.creature.state = CreatureState::WALK, true, true);
 }
 
 // Set the creature to Chasing state, update animation
 void set_chasing(const AIContext& ctx) {
-    ctx.creature.state = CreatureState::WALK;
+    if (ctx.creature.state == CreatureState::WALK) {
+        return;
+    }
+
+    // Push a walking animation
+    push_animation(ctx, ctx.creature.state = CreatureState::WALK, true, true);
 }
 
 // Set the creature to Attacking state, update animation, and set velocity to 0
 void set_attacking(const AIContext& ctx) {
-    ctx.creature.state = CreatureState::ATTACK;
+    if (ctx.creature.state == CreatureState::ATTACK) {
+        return;
+    }
     ctx.motion.velocity = {0.f, 0.f};
+
+    // Push an attack animation
+    if (ctx.entity.id() == 438) {
+        logger.debug("Setting creature %d to ATTACK state", ctx.entity.id());
+    }
+    push_animation(ctx, ctx.creature.state = CreatureState::ATTACK, false, true);
 }
 
 // Set the creature to Fleeing state, update animation, and set target position opposite of player
 void set_fleeing(const AIContext& ctx, const vec2 direction) {
-    ctx.creature.state = CreatureState::WALK;
+    if (ctx.creature.state == CreatureState::WALK) {
+        return;
+    }
+
     ctx.creature.target_position = ctx.transform.position + direction;
+    push_animation(ctx, ctx.creature.state = CreatureState::WALK, true, true);
 }
 
 // If the vector is very small, return a default direction to avoid instability in movement logic
