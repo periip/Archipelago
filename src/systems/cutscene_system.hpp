@@ -22,6 +22,7 @@ class CutsceneSystem final : public GameSystem<CutsceneSystem> {
     Entity bg_entity;
     Entity image_entity;
     Entity subtitle_entity;
+    Entity skip_hint_entity;
 
     // Event listener IDs
     int key_listener_id = -1;
@@ -33,8 +34,6 @@ class CutsceneSystem final : public GameSystem<CutsceneSystem> {
     void destroy_panel_entities();
     void update_image_transform();
     void advance_panel();
-    void apply_fade_in(const CutscenePanelDefinition& panel);
-    void apply_fade_out(const CutscenePanelDefinition& panel);
 
 public:
     void initialize(int a_priority) override;

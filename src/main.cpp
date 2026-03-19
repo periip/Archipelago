@@ -70,12 +70,11 @@ int main() {
 
     auto sound_engine = SoundEngine::get_instance();
     sound_engine->initialize();
-    sound_engine->set_music_volume(0.02f);
+    // sound_engine->set_music_volume(0.02f);
     // sound_engine->play_music("main_theme");
 
     logger.info("All systems initialized, entering main loop");
     // intro cutscene sets game state as playing
-    // game->state = Game::State::PLAYING;
     CutsceneSystem::get_instance()->play("intro");
 
     auto pt = std::chrono::high_resolution_clock::now();  // the timestamp from
@@ -92,8 +91,6 @@ int main() {
             static_cast<float>((std::chrono::duration_cast<std::chrono::microseconds>(nt - pt)).count()) / 1000.f;
         // logger.info("Elapsed time: " + std::to_string(elapsed_ms));
         // const float capped_dt = std::min(elapsed_ms, 50.f);  // cap at 50ms max
-        // WorldSystem::get_instance()->step(capped_dt);
-        // pt = nt;
         WorldSystem::get_instance()->step(elapsed_ms);
         pt = nt;
     }

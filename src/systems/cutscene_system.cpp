@@ -1,7 +1,5 @@
 #include "cutscene_system.hpp"
 
-#include <iostream>
-
 #include "core/ecs/cutscene_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
@@ -62,6 +60,18 @@ void CutsceneSystem::play(const std::string& cutscene_name) {
 
     Game::get_instance()->state = Game::State::CUTSCENE;
 
+    // Text hint for skipping the cutscene
+    skip_hint_entity = Entity();
+    Text hint_text;
+    hint_text.layer = LayerType::UI;
+    hint_text.color = vec4(1.f, 1.f, 1.f, 0.6f);  // slightly transparent white
+    hint_text.font_name = "Antonio-Bold";
+    hint_text.data = "Press SPACE to skip the whole cutscene";
+    registry.texts.insert(skip_hint_entity, hint_text);
+    registry.transforms.emplace(skip_hint_entity, vec2(0.f, 0.95f), 0.f, vec2(0.5f));
+    registry.cutscene_entities.emplace(skip_hint_entity);
+
+    // play panels
     const auto& first_panel = def.panels[0];
     phase = first_panel.fade_transition ? Phase::FADE_IN : Phase::DISPLAY;
     spawn_panel_entities(first_panel);
@@ -71,6 +81,8 @@ void CutsceneSystem::play(const std::string& cutscene_name) {
 
 // cleans up everything
 void CutsceneSystem::stop() {
+    registry.remove_all_components_of(skip_hint_entity);
+    skip_hint_entity = Entity(0);
     destroy_panel_entities();
     SoundEngine::get_instance()->stop_music();
     last_music_id = "";
@@ -116,27 +128,48 @@ void CutsceneSystem::step(float dt) {
     // drives the phase state machine
     if (phase == Phase::FADE_IN) {
         fade_timer_ms += dt;
+        const float alpha = glm::clamp(fade_timer_ms / panel.fade_duration_ms, 0.f, 1.f);
+        // the text fades in faster than the image...
+        const float subtitle_alpha = glm::clamp((fade_timer_ms - 200.f) / panel.fade_duration_ms, 0.f, 1.f);
+        if (registry.tweens.has(image_entity)) {
+            registry.tweens.get(image_entity).curr_state.color = vec4(1.f, 1.f, 1.f, alpha);
+        }
+        if (registry.tweens.has(subtitle_entity)) {
+            registry.tweens.get(subtitle_entity).curr_state.color = vec4(1.f, 1.f, 1.f, subtitle_alpha);
+        }
         if (fade_timer_ms >= panel.fade_duration_ms) {
             phase = Phase::DISPLAY;
             fade_timer_ms = 0.f;
         }
-
     } else if (phase == Phase::DISPLAY) {
+        if (registry.tweens.has(image_entity)) {
+            registry.tweens.get(image_entity).curr_state.color = vec4(1.f, 1.f, 1.f, 1.f);
+        }
+        if (registry.tweens.has(subtitle_entity)) {
+            registry.tweens.get(subtitle_entity).curr_state.color = vec4(1.f, 1.f, 1.f, 1.f);
+        }
+
         panel_timer_ms += dt;
         if (panel_timer_ms >= panel.duration_ms) {
             panel_timer_ms = 0.f;
             if (panel.fade_transition) {
                 phase = Phase::FADE_OUT;
                 fade_timer_ms = 0.f;
-                apply_fade_out(panel);
             } else {
-                // a phase completes
                 advance_panel();
             }
         }
-
     } else if (phase == Phase::FADE_OUT) {
         fade_timer_ms += dt;
+        const float alpha = glm::clamp(1.f - (fade_timer_ms / panel.fade_duration_ms), 0.f, 1.f);
+        // the text fades out slower than the image...
+        const float subtitle_alpha = glm::clamp(1.f - ((fade_timer_ms + 100.f) / panel.fade_duration_ms), 0.f, 1.f);
+        if (registry.tweens.has(image_entity)) {
+            registry.tweens.get(image_entity).curr_state.color = vec4(1.f, 1.f, 1.f, alpha);
+        }
+        if (registry.tweens.has(subtitle_entity)) {
+            registry.tweens.get(subtitle_entity).curr_state.color = vec4(1.f, 1.f, 1.f, subtitle_alpha);
+        }
         if (fade_timer_ms >= panel.fade_duration_ms) {
             fade_timer_ms = 0.f;
             advance_panel();
@@ -167,7 +200,9 @@ void CutsceneSystem::spawn_panel_entities(const CutscenePanelDefinition& panel) 
     if (!panel.image_id.empty()) {
         registry.sprites.insert(image_entity,
                                 SpriteHandler::create_sprite(panel.image_id, LayerType::UI, Anchors::CENTER));
-        registry.transforms.emplace(image_entity, vec2(0.f), 0.f, vec2(1.f));
+        registry.transforms.emplace(image_entity, vec2(0.f), 0.f, vec2(2.f));
+        registry.tweens.insert(image_entity, Tween(false, {Keyframe(0.f, Transform(), vec4(1.f, 1.f, 1.f, 0.f)),
+                                                           Keyframe(99999.f, Transform(), vec4(1.f, 1.f, 1.f, 0.f))}));
         registry.cutscene_entities.emplace(image_entity);
         update_image_transform();  // fit to window
     }
@@ -181,27 +216,30 @@ void CutsceneSystem::spawn_panel_entities(const CutscenePanelDefinition& panel) 
         text.font_name = "Antonio-Bold";        // TODO(Jeanette): maybe we need another storyful font?
         text.data = panel.subtitle;
         registry.texts.insert(subtitle_entity, text);
-        registry.transforms.emplace(subtitle_entity, vec2(0.1f, 0.08f), 0.f, vec2(0.4f));
+        registry.transforms.emplace(subtitle_entity, vec2(0.1f, 0.08f), 0.f, vec2(0.5f));
+        registry.tweens.insert(subtitle_entity,
+                               Tween(false, {Keyframe(0.f, Transform(), vec4(1.f, 1.f, 1.f, 0.f)),
+                                             Keyframe(99999.f, Transform(), vec4(1.f, 1.f, 1.f, 0.f))}));
         registry.cutscene_entities.emplace(subtitle_entity);
     }
 
     // Start music if the panel has a music_id different from last_music_id
     if (!panel.music_id.empty() && panel.music_id != last_music_id) {
-        SoundEngine::get_instance()->play_music(panel.music_id);
+        SoundEngine::get_instance()->play_music(panel.music_id, panel.music_loop ? -1 : 0);
         SoundEngine::get_instance()->set_music_volume(panel.music_volume);
         last_music_id = panel.music_id;
     }
-
-    apply_fade_in(panel);
 }
 
 void CutsceneSystem::destroy_panel_entities() {
     registry.remove_all_components_of(bg_entity);
     registry.remove_all_components_of(image_entity);
     registry.remove_all_components_of(subtitle_entity);
+    // registry.remove_all_components_of(skip_hint_entity);
     bg_entity = Entity(0);
     image_entity = Entity(0);
     subtitle_entity = Entity(0);
+    // skip_hint_entity = Entity(0);
 }
 
 // recomputes the story image's Transform.scale to fit centered within the current window size
@@ -256,51 +294,6 @@ void CutsceneSystem::advance_panel() {
     fade_timer_ms = 0.f;
     phase = next_panel.fade_transition ? Phase::FADE_IN : Phase::DISPLAY;
     spawn_panel_entities(next_panel);
-}
-
-// Using Tween to create this fading effect
-void CutsceneSystem::apply_fade_in(const CutscenePanelDefinition& panel) {
-    if (!panel.fade_transition) {
-        return;
-    }
-    if (registry.sprites.has(image_entity)) {
-        if (registry.tweens.has(image_entity)) {
-            registry.tweens.remove(image_entity);
-        }
-        registry.tweens.insert(image_entity,
-                               Tween(false, {Keyframe(0.f, Transform(), vec4(0.f, 0.f, 0.f, 0.f)),
-                                             Keyframe(panel.fade_duration_ms, Transform(), vec4(1.f, 1.f, 1.f, 1.f))}));
-    }
-    if (registry.texts.has(subtitle_entity)) {
-        if (registry.tweens.has(subtitle_entity)) {
-            registry.tweens.remove(subtitle_entity);
-        }
-        registry.tweens.insert(subtitle_entity,
-                               Tween(false, {Keyframe(0.f, Transform(), vec4(1.f, 1.f, 1.f, 0.f)),
-                                             Keyframe(panel.fade_duration_ms, Transform(), vec4(1.f, 1.f, 1.f, 1.f))}));
-    }
-}
-
-void CutsceneSystem::apply_fade_out(const CutscenePanelDefinition& panel) {
-    if (!panel.fade_transition) {
-        return;
-    }
-    if (registry.sprites.has(image_entity)) {
-        if (registry.tweens.has(image_entity)) {
-            registry.tweens.remove(image_entity);
-        }
-        registry.tweens.insert(image_entity,
-                               Tween(false, {Keyframe(0.f, Transform(), vec4(1.f, 1.f, 1.f, 1.f)),
-                                             Keyframe(panel.fade_duration_ms, Transform(), vec4(0.f, 0.f, 0.f, 0.f))}));
-    }
-    if (registry.texts.has(subtitle_entity)) {
-        if (registry.tweens.has(subtitle_entity)) {
-            registry.tweens.remove(subtitle_entity);
-        }
-        registry.tweens.insert(subtitle_entity,
-                               Tween(false, {Keyframe(0.f, Transform(), vec4(1.f, 1.f, 1.f, 1.f)),
-                                             Keyframe(panel.fade_duration_ms, Transform(), vec4(1.f, 1.f, 1.f, 0.f))}));
-    }
 }
 
 // Event handlers

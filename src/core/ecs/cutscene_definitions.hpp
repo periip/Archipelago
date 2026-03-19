@@ -9,6 +9,7 @@ struct CutscenePanelDefinition {
     std::string subtitle;            // optional, empty = no subtitle
     std::string music_id;            // optional, empty = keep current music
     float music_volume = 1.f;        // normalized 0-1 volume for this panel's music
+    bool music_loop = true;          // true = loop forever, false = play once
     float duration_ms = 3000.f;      // how long this panel displays
     bool fade_transition = true;     // true = fade in/out, false = instant cut
     float fade_duration_ms = 500.f;  // only relevant if fade_transition = true

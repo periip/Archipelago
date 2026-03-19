@@ -258,8 +258,12 @@ void RenderSystem::draw() {
 void RenderSystem::step(float dt) {
     // Update text entity with coordinates for debug
 #ifdef ARCHI_DEBUG
-    g_player.coordinates_text().data =
-        format("x: %.0f, y: %.0f", g_player.transform().position.x, g_player.transform().position.y);
+    if (Game::get_instance()->state == Game::State::PLAYING) {
+        g_player.coordinates_text().data =
+            format("x: %.0f, y: %.0f", g_player.transform().position.x, g_player.transform().position.y);
+    } else {
+        g_player.coordinates_text().data = "";
+    }
 #endif
     apply_pending_resize();
     render();                           // Render all layers to framebuffers

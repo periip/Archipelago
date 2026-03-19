@@ -134,6 +134,7 @@ void load_cutscene_definitions(const std::string& path) {
             p.subtitle = panel.value("subtitle", "");
             p.music_id = panel.value("music_id", "");
             p.music_volume = panel.value("music_volume", 1.f);
+            p.music_loop = panel.value("music_loop", true);
             p.duration_ms = panel.value("duration_ms", 3000.f);
             p.fade_transition = panel.value("fade_transition", true);
             p.fade_duration_ms = panel.value("fade_duration_ms", 500.f);
