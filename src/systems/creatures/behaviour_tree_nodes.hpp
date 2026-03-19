@@ -79,7 +79,7 @@ struct IsPlayerOutOfRange : BTNode {
 };
 
 struct IsPlayerAlive : BTNode {
-    BTStatus tick(AIContext& ctx) override {
+    BTStatus tick(AIContext& /*ctx*/) override {
         if (g_player.dead()) {
             return BTStatus::FAILURE;
         }

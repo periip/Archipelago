@@ -11,12 +11,11 @@ void CreatureSystem::attack_player_system(float /*elapsed_ms*/) {
 
     if (g_player.dead()) {
         registry.creatures.for_each([&](const Entity& creature, Creature& c) {
-            if (c.state != CreatureState::ATTACKING) {
+            if (c.state != CreatureState::ATTACK) {
                 return;
             }
 
             c.state = CreatureState::IDLE;
-            c.ani_state = AnimationState::IDLE;
             if (registry.motions.has(creature)) {
                 registry.motions.get(creature).velocity = {0.f, 0.f};
             }
