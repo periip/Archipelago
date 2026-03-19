@@ -88,22 +88,7 @@ void UserInterface::render() {
     NotificationSystem::get_instance()->draw_notifications();
     HUDSystem::get_instance()->draw_time_hud();
 
-    // TODO(User Interface): This cannot be ImGUI when we submit but we don't have UI code yet
-    if (renderer->is_death_prompt_visible()) {
-        const ImVec2 pos = ImVec2(static_cast<float>(renderer->get_window_width()) / 2.f,
-                                  static_cast<float>(renderer->get_window_height()) / 4.f);
-        ImGui::SetNextWindowPos(pos, ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-        ImGui::SetNextWindowBgAlpha(8.f);
-        ImGui::Begin("DeathPrompt", nullptr,
-                     ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoMove |
-                         ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings);
-        ImGui::SetWindowFontScale(2.0f);
-        ImGui::TextUnformatted("You Died");
-        ImGui::SetWindowFontScale(1.0f);
-        ImGui::Spacing();
-        ImGui::TextUnformatted("Press any key to respawn");
-        ImGui::End();
-    }
+    death_screen.draw();
 
     // Render ImGui
     // Converts UI commands into draw data

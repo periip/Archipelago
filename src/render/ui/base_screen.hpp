@@ -57,6 +57,7 @@ public:
     const vec4 SHADOW_BLACK = {0.05f, 0.03f, 0.01f, 0.50f};
 
     const vec4 PARCHMENT_GOLD = {0.92f, 0.88f, 0.62f, 1.0f};
+    const vec4 BLOODIED_GOLD = {0.72f, 0.38f, 0.12f, 1.0f};
     const vec4 DARK_BARK = {0.04f, 0.02f, 0.01f, 0.90f};
 
     const vec4 MOSS_GREEN = {0.52f, 0.60f, 0.22f, 1.0f};
