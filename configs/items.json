@@ -2,7 +2,22 @@
   "TREE": {
     "clean_name": "Tree",
     "tooltip": "A tree, it looks like it could be chopped down for wood.",
-    "is_resource_node":  true
+    "is_resource_node": true
+  },
+  "CACTUS": {
+    "clean_name": "Cactus",
+    "tooltip": "a neat thing walking into these isn't lethal",
+    "is_resource_node": true
+  },
+  "SANDSTONE": {
+    "clean_name": "Sandstone Rock",
+    "tooltip": "if you think about it, sandstone is sand ice",
+    "is_resource_node": true
+  },
+  "SAND_DUNE": {
+    "clean_name": "Sand Dune",
+    "tooltip": "",
+    "is_resource_node": true
   },
   "TWIG": {
     "clean_name": "Twig",
@@ -16,29 +31,17 @@
     "clean_name": "Log",
     "tooltip": "A sturdy, firm log, cut from the tree."
   },
-  "CACTUS_SPINE": {
-    "clean_name": "Cactus Spine",
+  "PRICKLY_PEAR": {
+    "clean_name": "Prickly Pear",
     "is_placeable": false,
     "is_equipable": false,
-    "tooltip": "where did the rest of the cactus go ?"
-  },
-  "FLINT": {
-    "clean_name": "Flint",
-    "is_placeable": false,
-    "is_equipable": false,
-    "tooltip": "may negatively affect the lifetime of flammable items"
+    "tooltip": "despite the name, it's more of a dragonfruit"
   },
   "OASIS_WATER": {
     "clean_name": "Oasis Water",
     "is_placeable": false,
     "is_equipable": false,
     "tooltip": "may or may not have come from a tap"
-  },
-  "SAND": {
-    "clean_name": "Sand",
-    "is_placeable": false,
-    "is_equipable": false,
-    "tooltip": "well now it's gotten everywhere and it's irritating. are you happy ?"
   },
   "SEASHELL": {
     "clean_name": "Seashell",
@@ -144,7 +147,7 @@
       "damage": 1,
       "range": 1.3,
       "cooldown_ms": 500.0,
-      "allowed_items": [ "TREE" ],
+      "allowed_items": [ "TREE", "CACTUS" ],
       "allowed_creatures": [
         "BUNNY",
         "COW",
