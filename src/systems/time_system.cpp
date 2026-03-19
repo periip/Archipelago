@@ -55,8 +55,17 @@ void TimeSystem::update_time_of_day() {
     const auto tp = get_time_percentage();
     for (size_t i = 0; i < TIME_OF_DAY_INTERVALS.size(); i++) {
         const auto& range = TIME_OF_DAY_INTERVALS[i];
-        if (range.first >= tp && range.second <= tp) {
+        bool in_range = false;
+        if (range.first < range.second) {
+            in_range = tp >= range.first && tp < range.second;
+        } else {
+            // Wrapping range (e.g., 0.85 to 0.10)
+            in_range = tp >= range.first || tp < range.second;
+        }
+
+        if (in_range) {
             Game::get_instance()->world.time_of_day = static_cast<TimeOfDay>(i);
+            return;
         }
     }
 }
@@ -141,14 +150,25 @@ bool TimeSystem::is_time_of_day(const TimeOfDay time_of_day) const {
 }
 
 float TimeSystem::get_time_percentage_until(const TimeOfDay until_time_of_day) const {
-    const float time_percentage = get_time_percentage();
-    const auto& range = TIME_OF_DAY_INTERVALS[static_cast<size_t>(until_time_of_day)];
-    const auto& current_range = TIME_OF_DAY_INTERVALS[static_cast<size_t>(Game::get_instance()->world.time_of_day)];
-    if (range.first < time_percentage) {
-        return (1.f - (1.f - (time_percentage - range.first)) / (1.f - (range.first - current_range.first)));
+    const float tp = get_time_percentage();
+    const size_t current_idx = static_cast<size_t>(Game::get_instance()->world.time_of_day);
+    const auto& current_range = TIME_OF_DAY_INTERVALS[current_idx];
+    const auto& next_range = TIME_OF_DAY_INTERVALS[static_cast<size_t>(until_time_of_day)];
+
+    float start = current_range.first;
+    float end = next_range.first;
+
+    float t;
+    if (start < end) {
+        t = (tp - start) / (end - start);
     } else {
-        return 1.f - ((range.first - time_percentage) / (current_range.first - range.first));
+        // Wrapping case
+        float duration = (1.0f - start) + end;
+        float progress = (tp >= start) ? (tp - start) : (1.0f - start + tp);
+        t = progress / duration;
     }
+
+    return std::clamp(t, 0.0f, 1.0f);
 }
 
 glm::vec4 TimeSystem::get_ambient_colour() const {
@@ -172,8 +192,6 @@ glm::vec4 TimeSystem::get_ambient_colour() const {
         next_colour = DAWN_COLOUR;
         percentage_complete = get_time_percentage_until(TimeOfDay::DAWN);
     }
-
-    logger.info("BLENDING: %.2f", percentage_complete);
 
     return glm::mix(base_colour, next_colour, percentage_complete);
 }
