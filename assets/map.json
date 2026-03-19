@@ -6794,7 +6794,7 @@
                  "y":2177.75
                 }, 
                 {
-                 "height":808.5,
+                 "height":704.5,
                  "id":20,
                  "name":"skellies",
                  "properties":[
@@ -6806,12 +6806,12 @@
                         {
                          "name":"density",
                          "type":"float",
-                         "value":0.8
+                         "value":0.5
                         }, 
                         {
                          "name":"layers",
                          "type":"string",
-                         "value":"Grass"
+                         "value":"DesertSand"
                         }, 
                         {
                          "name":"min_spacing",
@@ -6826,9 +6826,9 @@
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":1279,
-                 "x":1016.5,
-                 "y":2649.75
+                 "width":1047,
+                 "x":3564.5,
+                 "y":2681.75
                 }, 
                 {
                  "height":570.5,
@@ -7016,7 +7016,7 @@
                  "y":2962.62121212121
                 }, 
                 {
-                 "height":3235,
+                 "height":2529.90909090909,
                  "id":41,
                  "name":"desert_cactus",
                  "properties":[
@@ -7048,9 +7048,9 @@
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":3656,
-                 "x":4518.66666666667,
-                 "y":1466.5
+                 "width":3210.78787878788,
+                 "x":4842.66666666667,
+                 "y":1875.59090909091
                 }, 
                 {
                  "height":416.469633733156,
@@ -11639,6 +11639,376 @@
                  "width":88.7979999999998,
                  "x":6067.601,
                  "y":3310.02198333333
+                }, 
+                {
+                 "height":2908.74242424242,
+                 "id":200,
+                 "name":"spiders",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"creature"
+                        }, 
+                        {
+                         "name":"density",
+                         "type":"float",
+                         "value":0.6
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"DesertSand"
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":16
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"spider"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":957.181818181818,
+                 "x":7137.71212121212,
+                 "y":1847.38636363636
+                }, 
+                {
+                 "height":2444.74,
+                 "id":202,
+                 "name":"spiders",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"creature"
+                        }, 
+                        {
+                         "name":"density",
+                         "type":"float",
+                         "value":0.6
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"DesertSand"
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":16
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"spider"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":813.182,
+                 "x":4637.409,
+                 "y":1633.63
+                }, 
+                {
+                 "height":624.74,
+                 "id":203,
+                 "name":"spiders",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"creature"
+                        }, 
+                        {
+                         "name":"density",
+                         "type":"float",
+                         "value":0.6
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"DesertSand"
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":16
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"spider"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":1661.182,
+                 "x":5461.409,
+                 "y":1645.63
+                }, 
+                {
+                 "height":620.74,
+                 "id":204,
+                 "name":"spiders",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"creature"
+                        }, 
+                        {
+                         "name":"density",
+                         "type":"float",
+                         "value":0.6
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"DesertSand"
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":16
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"spider"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":2881.18,
+                 "x":4885.41,
+                 "y":3827.63
+                }, 
+                {
+                 "height":3016.5,
+                 "id":205,
+                 "name":"scorpions",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"creature"
+                        }, 
+                        {
+                         "name":"density",
+                         "type":"float",
+                         "value":0.4
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"DesertSand"
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":24
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"scorpion"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":3295,
+                 "x":4780.5,
+                 "y":1595.75
+                }, 
+                {
+                 "height":1194.74,
+                 "id":206,
+                 "name":"snakes",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"creature"
+                        }, 
+                        {
+                         "name":"density",
+                         "type":"float",
+                         "value":0.6
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"DesertSand"
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":16
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"snake"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":1225.182,
+                 "x":5741.409,
+                 "y":2457.63
+                }, 
+                {
+                 "height":100.361,
+                 "id":207,
+                 "name":"oasis_flora",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"resource"
+                        }, 
+                        {
+                         "name":"density",
+                         "type":"float",
+                         "value":0.8
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"DesertSand"
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":16
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"desert_flora"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":179.269,
+                 "x":5852.3655,
+                 "y":3662.3195
+                }, 
+                {
+                 "height":53.3609999999999,
+                 "id":208,
+                 "name":"oasis_flora",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"resource"
+                        }, 
+                        {
+                         "name":"density",
+                         "type":"float",
+                         "value":0.8
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"DesertSand"
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":16
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"desert_flora"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":95.2690000000002,
+                 "x":6428.3655,
+                 "y":3730.8195
+                }, 
+                {
+                 "height":1294.74,
+                 "id":209,
+                 "name":"camels",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"creature"
+                        }, 
+                        {
+                         "name":"density",
+                         "type":"float",
+                         "value":0.4
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"DesertSand"
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":16
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"snake"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":1297.90727272727,
+                 "x":5575.28878787879,
+                 "y":2475.35727272727
+                }, 
+                {
+                 "height":2792.5,
+                 "id":210,
+                 "name":"skellies",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"creature"
+                        }, 
+                        {
+                         "name":"density",
+                         "type":"float",
+                         "value":0.5
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"DesertSand"
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":16
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"skeleton"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":3271,
+                 "x":4732.5,
+                 "y":1695.75
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -11647,7 +12017,7 @@
          "y":0
         }],
  "nextlayerid":40,
- "nextobjectid":200,
+ "nextobjectid":211,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.11.2",
