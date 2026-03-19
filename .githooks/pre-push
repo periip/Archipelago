@@ -115,8 +115,6 @@ if uses_msvc_toolchain "$compdb_dir"; then
 
   compdb_dir="$root/out/build/linting"
 
-  echo "$PATH"
-
   cmake -S "$root" -B "$compdb_dir" -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DENABLE_CLANG_TIDY=ON >&2
 
   if [ ! -f "$compdb_dir/compile_commands.json" ]; then
