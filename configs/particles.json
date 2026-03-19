@@ -1,0 +1,26 @@
+{
+  "LEAF": {
+    "type": "leaf",
+    "generator_type": "stream",
+    "particles_per_second": 1,
+    "life_time": 1500.0,
+    "start_time": 0.0,
+    "speed": 20.0,
+    "speed_range": 0.0,
+    "direction_range": 20.0,
+    "direction": { "x": 0.0, "y": -1.0 },
+    "spawn_offset": { "x": 0.0, "y": 0.0 },
+    "spawn_offset_range": { "x": 10.0, "y": 0.0 },
+    "angular_speed": 0.0,
+    "angular_speed_range": 0.0,
+    "angular_start_range": 360.0,
+    "scaling_speed": 0.0,
+    "scaling_speed_range": 0.0,
+    "scaling_start_range": 0.0,
+    "wobble_width": 0.0,
+    "wobble_speed": 0.0,
+    "flicker_on_time": 0.0,
+    "flicker_off_time": 0.0,
+    "opacity": 1.0
+  }
+}

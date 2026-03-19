@@ -2,6 +2,7 @@
 #include "core/logger.hpp"
 #include "creature_definitions.hpp"
 #include "item_definitions.hpp"
+#include "particle_definitions.hpp"
 #include "serialization.hpp"
 #include "systems/creatures/behaviour_tree_ai.hpp"
 
@@ -12,6 +13,7 @@ using json = nlohmann::json;
 std::vector<NoteDefinition> note_definitions;  // grows dynamically
 std::unordered_map<std::string, ItemDefinition> item_definitions;
 std::unordered_map<std::string, CreatureDefinition> creature_definitions;
+std::unordered_map<std::string, ParticleDefinition> particle_definitions;
 
 // std::unordered_map<std::string, NoteDefinition> note_definitions;
 
@@ -75,6 +77,10 @@ CreatureDefinition& CreatureDefinition::operator=(const CreatureDefinition& othe
     return *this;
 }
 
+ParticleDefinition::ParticleDefinition(const ParticleDefinition& other) = default;
+
+ParticleDefinition& ParticleDefinition::operator=(const ParticleDefinition& other) = default;
+
 namespace {
 Logger logger = Logger("Definitions", LoggerCategory::Core);
 }  // namespace
@@ -98,6 +104,20 @@ void load_creature_definitions(const std::string& path) {
     for (auto& [key, val] : data.items()) {
         CreatureDefinition& def = creature_definitions[key];
         from_json(val, def);
+    }
+}
+
+void load_particle_definitions(const std::string& path) {
+    Config cfg(path);
+    json data = cfg.to_json();
+    particle_definitions.clear();
+
+    for (auto& [key, val] : data.items()) {
+        ParticleDefinition& def = particle_definitions[key];
+        from_json(val, def);
+        if (def.type.empty()) {
+            def.type = key;
+        }
     }
 }
 
