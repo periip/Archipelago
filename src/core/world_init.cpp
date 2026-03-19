@@ -3,6 +3,7 @@
 #include "common.hpp"
 #include "ecs/registry.hpp"
 #include "randomizer.hpp"
+#include "render/animation_state_handler.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/utilities.hpp"
 #include "systems/physics/physics_system.hpp"
@@ -79,7 +80,8 @@ void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& p
     registry.sprites.insert(entity, sprite);
 
     if (animate) {
-        registry.animates.emplace(entity, 400.f, true);
+        auto& animate = registry.animates.emplace(entity);
+        AnimationStateHandler::add_animate_item(animate, sprite, true, 100.f);
     }
 }
 
