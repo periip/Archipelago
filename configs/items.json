@@ -246,7 +246,7 @@
       "damage": 1,
       "range": 1.5,
       "cooldown_ms": 250.0,
-      "allowed_items": [ "STONE", "FLINT" ],
+      "allowed_items": [ "STONE", "FLINT", "SANDSTONE" ],
       "allowed_creatures": []
     },
     "tooltip": "A sword harderned with flint and the thorns of a cactus, can break through tougher materials",
@@ -273,7 +273,7 @@
       "damage": 1,
       "range": 1.5,
       "cooldown_ms": 250.0,
-      "allowed_items": [ "SAND" ],
+      "allowed_items": [ "SAND", "SAND_DUNE" ],
       "allowed_creatures": []
     },
     "tooltip": "A shovel that can break through the tough sand dunes of the desert",
