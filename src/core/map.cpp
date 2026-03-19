@@ -19,7 +19,6 @@ void Map::initialize() {
     logger = Logger("Map", LoggerCategory::Core);
     init_map();
     init_tile_instances();
-    init_collidable_set();
     init_layer_data();
     init_tile_storage();
     init_tile_hitboxes();
@@ -120,25 +119,6 @@ void Map::init_layer_data() {
     }
 }
 
-void Map::init_collidable_set() {
-    for (const cute_tiled_tileset_t* ts = map->tilesets; ts; ts = ts->next) {
-        const cute_tiled_tile_descriptor_t* tile = ts->tiles;
-        while (tile) {
-            for (int p = 0; p < tile->property_count; p++) {
-                const cute_tiled_property_t& prop = tile->properties[p];
-                if (strcmp(prop.name.ptr, "collidable") == 0 && prop.data.boolean) {
-                    // tile->tile_index is the OFFSET from firstgid, which represents GID of first tile in tileset
-                    // ts->firstgid + tile->tile_index is the tile GID
-
-                    collidable_gids.insert(ts->firstgid + tile->tile_index);
-                    break;
-                }
-            }
-            tile = tile->next;
-        }
-    }
-}
-
 void Map::init_tile_hitboxes() {
     for (const cute_tiled_tileset_t* ts = map->tilesets; ts; ts = ts->next) {
         const cute_tiled_tile_descriptor_t* tile = ts->tiles;
@@ -209,57 +189,13 @@ const std::vector<TileInstance>& Map::get_tile_instances() {
     return tile_instances;
 }
 
-// bool Map::is_tile_collidable_at(vec2 pos, ivec2 tile_coords) const {
-//     // Offsets by y map_columns rows and x columns, getting tile within layer_data
-//     const int idx = tile_coords.y * map_columns + tile_coords.x;
-//     for (int i = static_cast<int>(layer_data.size()) - 1; i >= 0; i--) {
-//         const int gid = strip_flip_flags(layer_data[i].second[idx]);
-//         if (gid != 0) {
-//             // return collidable_gids.count(gid) > 0;  // checks if gid is collidable
-//             bool is_colliding = false;
-//             for (const auto& hitbox : tile_hitboxes.at(gid)) {
-//                 Transform transform(pos);
-//                 const mat3& model_matrix = to_optimized_model_matrix(transform);
-//                 AABB box = PhysicsSystem::get_world_aabb(tile_hitbox, model_matrix);
-
-//                 vec2 other_pos = get_world_coords(tile_coords);
-//                 Transform other_transform(other_pos);
-//                 const mat3& other_model_matrix = to_optimized_model_matrix(other_transform);
-//                 AABB tile_box = PhysicsSystem::get_world_aabb(tile_hitbox, model_matrix);
-
-//                 is_colliding |= PhysicsSystem::collides(tile_hitbox, world_aabb);
-//             }
-//             return is_colliding;
-//         }
-//     }
-
-//     return false;
-// }
-
 bool Map::in_bounds(const vec2& position) {
     return position.x >= 0.f && position.x < static_cast<float>(get_map_width()) && position.y >= 0.f &&
            position.y < static_cast<float>(get_map_height());
 }
 
-// bool Map::is_collidable_at(vec2 position) {
-//     return is_tile_collidable_at(get_tile_coords(position));
-// }
-
 // might want to pass in transform later
 bool Map::is_collidable(AABB hitbox, vec2 position) {
-    // const vec2 tl = position + vec2(-hitbox_size.x / 2.f, hitbox_size.y / 2.f);
-    // const vec2 tr = position + vec2(hitbox_size.x / 2.f, hitbox_size.y / 2.f);
-    // const vec2 bl = position + vec2(-hitbox_size.x / 2.f, -hitbox_size.y / 2.f);
-    // const vec2 br = position + vec2(hitbox_size.x / 2.f, -hitbox_size.y / 2.f);
-
-    // if (!in_bounds(tl) || !in_bounds(tr) || !in_bounds(bl) || !in_bounds(br)) {
-    //     return true;
-    // }
-
-    // return is_collidable_at(tl) || is_collidable_at(tr) || is_collidable_at(bl) || is_collidable_at(br);
-
-    // return is_tile_collidable_at()
-
     Transform transform(position);
     const mat3& model_matrix = to_optimized_model_matrix(transform);
     AABB box = PhysicsSystem::get_world_aabb(hitbox, model_matrix);
@@ -306,54 +242,6 @@ bool Map::is_collidable(AABB hitbox, vec2 position) {
 
     return false;
 }
-
-// vec2 Map::get_random_valid_position(vec2 hitbox_size) {
-//     std::unordered_set<vec2, Vec2Hash> valid_set;
-
-//     // Valid tiles are only grass ground and dirt ground, subject to change
-//     std::vector<vec2> valid_grass = get_valid_tiles("Grass");
-//     std::vector<vec2> valid_dirt = get_valid_tiles("Beach");
-
-//     // Insert into set to remove duplicates
-//     valid_set.insert(valid_grass.begin(), valid_grass.end());
-//     valid_set.insert(valid_dirt.begin(), valid_dirt.end());
-
-//     // Turn back into vector to access by index
-//     std::vector<vec2> valid_pos(valid_set.begin(), valid_set.end());
-//     for (int i = 0; i < 25; i++) {
-//         auto test = valid_pos[Randomizer::get_random_int(0, static_cast<int>(valid_pos.size()) - 1)];
-//         if (is_collidable(hitbox_size, test)) {
-//             continue;
-//         }
-//         bool may_collide = false;
-//         registry.colliders.for_each([&](const auto& entity, const auto&) {
-//             if (registry.transforms.has(entity)) {
-//                 const auto& transform = registry.transforms.get(entity);
-//                 if (glm::length2(transform.position - test) < 128.f * 128.f) {
-//                     may_collide = true;
-//                     return;
-//                 }
-//             }
-//         });
-//         if (!may_collide) {
-//             return test;
-//         }
-//     }
-
-//     return {-1, -1};
-// }
-
-// std::vector<ivec2> Map::get_collidable_tile_coords() const {
-//     std::vector<ivec2> result;
-//     for (int y = 0; y < map_rows; y++) {
-//         for (int x = 0; x < map_columns; x++) {
-//             if (is_tile_collidable_at({x, y})) {
-//                 result.emplace_back(x, y);
-//             }
-//         }
-//     }
-//     return result;
-// }
 
 void Map::load_object_locations() {
     const cute_tiled_layer_t* layer = map->layers;
@@ -524,12 +412,12 @@ float Map::invert_world_y(float y) const {
     return static_cast<float>(get_map_height()) - y;
 }
 
-int Map::invert_rows(int y) const {
-    return map_rows - y;
+float Map::invert_tile_y(float y) const {
+    return static_cast<float>(get_tile_height()) - y;
 }
 
-int Map::invert_tile_y(int y) const {
-    return get_tile_height() - y;
+int Map::invert_rows(int y) const {
+    return map_rows - y;
 }
 
 ivec2 Map::get_tile_coords(vec2 pos) {

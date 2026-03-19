@@ -45,10 +45,6 @@ class Map : public Singleton<Map> {
     // Stores all tilesets
     std::vector<Tileset> tilesets;
 
-    // gonna scrap this MFER
-    // GIDs of tiles marked collidable through the "collidable" property
-    std::unordered_set<int> collidable_gids;
-
     // GIDs mapped to tile hitboxes that have the "collidable" property
     std::unordered_map<int, std::vector<AABB>> tile_hitboxes;
 
@@ -63,13 +59,6 @@ class Map : public Singleton<Map> {
     cute_tiled_map_t* map;
 
     /**
-     * @brief Returns collision status of topmpost non-zero GID tile
-     *
-     * @param tile_coords tile coordiantes
-     */
-    // bool is_tile_collidable_at(vec2 pos, ivec2 tile_coords) const;
-
-    /**
      * @brief Populates tile instances with positions and texture regions
      */
     void init_tile_instances();
@@ -78,11 +67,6 @@ class Map : public Singleton<Map> {
      * @brief Initialize the map and load all tilesets
      */
     void init_map();
-
-    /**
-     * @brief Reads each tileset's per-tile custom properties and fills collidable_gids
-     */
-    void init_collidable_set();
 
     /**
      * @brief Reads each tileset's per-tile collision info and fills tile_hitboxes
@@ -103,13 +87,6 @@ class Map : public Singleton<Map> {
      * @brief Loads object data from the map
      */
     void load_object_locations();
-
-    /**
-     * @brief Converts position to tile coordinates to check if tile is collidable
-     *
-     * @param position position in world space
-     */
-    // bool is_collidable_at(vec2 position);
 
     /**
      * @brief Loads and adds spawn zones to SpawnPointGenerator
@@ -136,11 +113,6 @@ class Map : public Singleton<Map> {
     int strip_flip_flags(int gid) const;
 
 public:
-    // /**
-    //  * @brief Gets tile coordinates of all collidable tiles
-    //  */
-    // std::vector<ivec2> get_collidable_tile_coords() const;
-
     int get_tile_width() const;
     int get_tile_height() const;
     int get_map_width() const;
@@ -148,8 +120,8 @@ public:
 
     // FOR FKING INVERTING EVERYTHING
     float invert_world_y(float y) const;
+    float invert_tile_y(float y) const;
     int invert_rows(int y) const;
-    int invert_tile_y(int y) const;
 
     void initialize();
 
@@ -174,7 +146,6 @@ public:
     /**
      * @brief Returns a random non-collidable position
      */
-    // vec2 get_random_valid_position(vec2 hitbox_size);
     vec2 get_closest_valid_position(vec2 position);
 
     /**
