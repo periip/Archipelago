@@ -56,8 +56,8 @@ void DeathScreen::draw() {
     }
 
     auto* rs = RenderSystem::get_instance();
-    const float W = static_cast<float>(rs->get_window_width());
-    const float H = static_cast<float>(rs->get_window_height());
+    const auto W = static_cast<float>(rs->get_window_width());
+    const auto H = static_cast<float>(rs->get_window_height());
 
     const float reference_height = 1080.0f;
     const float base_scale = H / reference_height;
