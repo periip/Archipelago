@@ -24,7 +24,7 @@ DeathScreen::DeathScreen() {
         Config cfg(path);
         death_messages = cfg.get<std::vector<std::string>>("messages");
     } catch (...) {
-        death_messages.push_back("Darkness takes you.");
+        death_messages.emplace_back("Darkness takes you.");
         logger.error("Did not load death_messages.json");
     }
 }
