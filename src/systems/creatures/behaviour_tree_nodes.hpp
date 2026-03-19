@@ -124,7 +124,7 @@ struct FleeFromPlayer : BTNode {
         ctx.creature.speed = static_cast<float>(creature_definitions[ctx.creature.type].speed) * 1.5f;
         const vec2 away = AIHelpers::safe_normalize(ctx.transform.position - ctx.player_pos);
         AIHelpers::set_fleeing(ctx, away * FLEE_DISTANCE);
-        AIHelpers::apply_movement(ctx, ctx.creature.timers.wander_cooldown);
+        AIHelpers::apply_movement(ctx, 0.f);
         return BTStatus::SUCCESS;
     }
 };
@@ -140,7 +140,7 @@ struct ChasePlayer : BTNode {
         ctx.creature.speed = static_cast<float>(creature_definitions[ctx.creature.type].speed) * 2.f;
         ctx.creature.target_position = Map::get_instance()->get_closest_valid_position(ctx.player_pos);
         AIHelpers::set_chasing(ctx);
-        AIHelpers::apply_movement(ctx, ctx.creature.timers.wander_cooldown);
+        AIHelpers::apply_movement(ctx, 0.f);
         return BTStatus::SUCCESS;
     }
 };
@@ -148,8 +148,8 @@ struct ChasePlayer : BTNode {
 struct AttackPlayer : BTNode {
     // set attacking state (which will set velocity to 0), then apply damage in CreatureSystem based on attack cooldown
     BTStatus tick(AIContext& ctx) override {
-        // If currently in the middle of an attack, do not update attack cooldown and cannot attack
-        if (ctx.creature.timers.attack_timer > 0.f) {
+        // If currently in the middle of an attack and cannot attack
+        if (ctx.creature.state == CreatureState::ATTACK) {
             return BTStatus::FAILURE;
         }
 
@@ -158,8 +158,6 @@ struct AttackPlayer : BTNode {
             return BTStatus::FAILURE;
         }
 
-        // TODO(Alex): add unique attack cooldown for each mobs
-        ctx.creature.timers.attack_cooldown = ATTACK_COOLDOWN;
         // TODO(Alex): add attack window duration for each mobs
         ctx.creature.timers.attack_timer = ATTACK_COOLDOWN;
         // TODO(Alex): add attack delay for each mobs
