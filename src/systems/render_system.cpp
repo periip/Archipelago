@@ -143,6 +143,9 @@ void RenderSystem::post_processing_light() {
     auto projection_matrix = g_player.get_projection_matrix(aspect_ratio);
     auto inv_vp = glm::inverse(projection_matrix * view_matrix);
 
+    // Only fire the flashlight if the player is holding it
+    float flash_length = g_player.is_holding_item("FLASHLIGHT") ? 200.f : 0.f;
+
     for (const auto& layer_idx : light_layers) {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers.back());
