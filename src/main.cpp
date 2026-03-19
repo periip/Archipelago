@@ -78,8 +78,6 @@ int main() {
     // sound_engine->play_music("main_theme");
 
     logger.info("All systems initialized, entering main loop");
-    // intro cutscene sets game state as playing
-    CutsceneSystem::get_instance()->play("intro");
 
     auto pt = std::chrono::high_resolution_clock::now();  // the timestamp from
                                                           // the last frame

@@ -1,5 +1,7 @@
 #include "cutscene_system.hpp"
 
+#include <iostream>
+
 #include "core/ecs/cutscene_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
@@ -60,6 +62,18 @@ void CutsceneSystem::play(const std::string& cutscene_name) {
 
     Game::get_instance()->state = Game::State::CUTSCENE;
 
+    // Black background - created once for entire cutscene
+    bg_entity = Entity();
+    registry.sprites.insert(bg_entity,
+                            SpriteHandler::create_sprite("white_pixel", LayerType::UI, Anchors::BOTTOM_LEFT));
+    const int w = RenderSystem::get_instance()->get_window_width();
+    const int h = RenderSystem::get_instance()->get_window_height();
+    registry.transforms.emplace(bg_entity, vec2(0.f, 0.f), 0.f, vec2(static_cast<float>(w), static_cast<float>(h)));
+    registry.tweens.insert(bg_entity,
+                           Tween(false, {Keyframe(0.f, vec2(0.f), 0.f, vec2(1.f), vec4(0.f, 0.f, 0.f, 1.f)),
+                                         Keyframe(99999.f, vec2(0.f), 0.f, vec2(1.f), vec4(0.f, 0.f, 0.f, 1.f))}));
+    registry.cutscene_entities.emplace(bg_entity);
+
     // Text hint for skipping the cutscene
     skip_hint_entity = Entity();
     Text hint_text;
@@ -83,6 +97,8 @@ void CutsceneSystem::play(const std::string& cutscene_name) {
 void CutsceneSystem::stop() {
     registry.remove_all_components_of(skip_hint_entity);
     skip_hint_entity = Entity(0);
+    registry.remove_all_components_of(bg_entity);
+    bg_entity = Entity(0);
     destroy_panel_entities();
     SoundEngine::get_instance()->stop_music();
     last_music_id = "";
@@ -130,7 +146,7 @@ void CutsceneSystem::step(float dt) {
         fade_timer_ms += dt;
         const float alpha = glm::clamp(fade_timer_ms / panel.fade_duration_ms, 0.f, 1.f);
         // the text fades in faster than the image...
-        const float subtitle_alpha = glm::clamp((fade_timer_ms - 200.f) / panel.fade_duration_ms, 0.f, 1.f);
+        const float subtitle_alpha = glm::clamp((fade_timer_ms - 300.f) / panel.fade_duration_ms, 0.f, 1.f);
         if (registry.tweens.has(image_entity)) {
             registry.tweens.get(image_entity).curr_state.color = vec4(1.f, 1.f, 1.f, alpha);
         }
@@ -182,17 +198,6 @@ void CutsceneSystem::spawn_panel_entities(const CutscenePanelDefinition& panel) 
     const int w = RenderSystem::get_instance()->get_window_width();
     const int h = RenderSystem::get_instance()->get_window_height();
 
-    // Black background
-    bg_entity = Entity();
-    registry.sprites.insert(bg_entity,
-                            // tweaking on a 1x1 white pixel for the background color
-                            SpriteHandler::create_sprite("white_pixel", LayerType::UI, Anchors::BOTTOM_LEFT));
-    registry.transforms.emplace(bg_entity, vec2(0.f, 0.f), 0.f, vec2(static_cast<float>(w), static_cast<float>(h)));
-    registry.tweens.insert(bg_entity,
-                           Tween(false, {Keyframe(0.f, vec2(0.f), 0.f, vec2(1.f), vec4(0.f, 0.f, 0.f, 1.f)),
-                                         Keyframe(99999.f, vec2(0.f), 0.f, vec2(1.f), vec4(0.f, 0.f, 0.f, 1.f))}));
-    registry.cutscene_entities.emplace(bg_entity);
-
     // Story image
     image_entity = Entity();
     if (!panel.image_id.empty()) {
@@ -231,14 +236,10 @@ void CutsceneSystem::spawn_panel_entities(const CutscenePanelDefinition& panel) 
 }
 
 void CutsceneSystem::destroy_panel_entities() {
-    registry.remove_all_components_of(bg_entity);
     registry.remove_all_components_of(image_entity);
     registry.remove_all_components_of(subtitle_entity);
-    // registry.remove_all_components_of(skip_hint_entity);
-    bg_entity = Entity(0);
     image_entity = Entity(0);
     subtitle_entity = Entity(0);
-    // skip_hint_entity = Entity(0);
 }
 
 // recomputes the story image's Transform.scale to fit centered within the current window size

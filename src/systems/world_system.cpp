@@ -1,10 +1,9 @@
 #include "systems/world_system.hpp"
 
-
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/player.hpp"
-
+#include "systems/cutscene_system.hpp"
 
 Logger WorldSystem::logger("WorldSystem", LoggerCategory::System);
 std::vector<BaseSystem*> WorldSystem::systems = {};
@@ -80,6 +79,7 @@ void WorldSystem::start_new_game() {
 
     // Reset player
     g_player.reset();
-
-    game->state = Game::State::PLAYING;
+    CutsceneSystem::get_instance()->play("intro");
+    // intro cutscene sets game state as playing
+    // game->state = Game::State::PLAYING;
 }
