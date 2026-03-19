@@ -15,13 +15,22 @@ using glm::vec2;
 using glm::vec3;
 using glm::vec4;
 
-enum class CreatureState { IDLE, WANDERING, FLEEING, ATTACKING, CHASING, COUNT };
-enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK, HURT, COUNT };
+enum class CreatureState : char { IDLE, WALK, ATTACK, DEAD, COUNT };
 enum class CollisionType : char { MOVEMENT, ATTACK, COUNT };
 
 using CreatureType = std::string;
-enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE, COUNT };
+enum class CreatureBehavior : char { PASSIVE, NEUTRAL, HOSTILE, COUNT };
 using ItemType = std::string;
+
+// Countdown timers for creature actions and states
+struct CreatureTimer {
+    float wander_cooldown = 0.f;           // time until next wander action can be taken
+    float attack_cooldown = 0.f;           // time until next attack can be made
+    float hit_timer = 0.f;                 // time until the creature applies damage
+    float attack_timer = 0.f;              // time until attack state wears off
+    float stuck_timer = STUCK_TIME_LIMIT;  // time the creature has been stuck in the same position (not moving enough)
+                                           // before we consider it stuck
+};
 
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
@@ -32,19 +41,13 @@ struct Creature {
     float detection_radius = 0.f;
     float attack_range = 1.f;
     int attack_damage = 1;
-    float wander_cooldown = 0.f;
 
     CreatureState state = CreatureState::IDLE;
-    AnimationState ani_state = AnimationState::IDLE;
-    AnimationState last_ani_state = AnimationState::COUNT;
     bool is_aggro = false;
     bool is_triggered = false;
 
     vec2 last_position = {0, 0};
-    // Timer to track how long the creature has been stuck
-    float stuck_timer = STUCK_TIME_LIMIT;
-
-    float attack_cooldown = 0.f;
+    CreatureTimer timers;
 };
 
 // used for Entities that cause damage
@@ -354,14 +357,31 @@ struct Notification {
         fade_duration(NOTIFICATION_FADE_DURATION) {}
 };
 
-struct Animate {
+struct AnimateItem {
     bool loop;
-    float timer;
+    bool pop_when_complete;
+    bool propagate_frame;
     float interval;  // In milliseconds
+    Texture texture;
+    int channel;
+    int frame;
 
-    Animate() : loop(false), timer(1000), interval(1000) {}
+    AnimateItem() = default;
 
-    Animate(float a_interval, bool a_loop) : loop(a_loop), timer(a_interval), interval(a_interval) {}
+    AnimateItem(bool a_loop, bool a_pop_when_complete, bool a_propagate_frame, float a_interval, Texture a_texture,
+                int a_channel, int a_frame) :
+        loop(a_loop),
+        pop_when_complete(a_pop_when_complete),
+        propagate_frame(a_propagate_frame),
+        interval(a_interval),
+        texture(std::move(a_texture)),
+        channel(a_channel),
+        frame(a_frame) {}
+};
+
+struct Animate {
+    float timer = 0.f;
+    std::vector<AnimateItem> item_stack;
 };
 
 struct Footstep {
