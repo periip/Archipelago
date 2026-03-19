@@ -2,10 +2,10 @@
 
 in vec2 inPosition;
 
-uniform mat4 viewMatrix;
+uniform mat3 viewMatrix;
 uniform mat4 projectionMatrix;
 
 void main()
 {
-    gl_Position = projectionMatrix * viewMatrix * vec4(inPosition, -inPosition.y, 1.0);
+    gl_Position = projectionMatrix * vec4(vec2(viewMatrix * vec3(inPosition, 1.0)), 0.f, 1.f);
 }

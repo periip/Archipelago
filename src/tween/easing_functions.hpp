@@ -3,8 +3,11 @@
 
 using EasingFunction = std::function<float(float)>;
 
-namespace EasingFunctions {
-extern EasingFunction linear;
-extern EasingFunction ease_in_quad;
-extern EasingFunction ease_out_quad;
-};  // namespace EasingFunctions
+enum class EasingType : char {
+    LINEAR,
+    EASE_IN_QUAD,
+    EASE_OUT_QUAD,
+    EASING_FUNCTION_COUNT,
+};
+
+EasingFunction get_easing_function(EasingType func_enum);

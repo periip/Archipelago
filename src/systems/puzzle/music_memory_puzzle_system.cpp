@@ -69,7 +69,7 @@ Entity MusicMemoryPuzzleSystem::create_puzzle() {
         registry.transforms.emplace(block_entity, block_entity, controller_entity, block_positions[i], 0.f, vec2(1.f),
                                     transform);
         registry.sprites.insert(block_entity,
-                                SpriteHandler::create_sprite("structure2", LayerType::OBJECTS, Anchors::CENTER));
+                                SpriteHandler::create_sprite("ground/structure2", LayerType::OBJECTS, Anchors::CENTER));
         auto& collider = registry.colliders.emplace(block_entity);
         collider.box = AABB(0.f, 12.f);
         registry.proximities.insert(block_entity, {TILE_SIZE});
@@ -155,7 +155,7 @@ void MusicMemoryPuzzleSystem::trigger_puzzle_block(const Entity& entity, const M
     auto note_entity = Entity();
     registry.transforms.emplace(note_entity, note_entity, entity, vec2(0.f, 4.f), 0.f, vec2(0.5), parent_transform);
     registry.sprites.insert(note_entity,
-                            SpriteHandler::create_sprite("musical_note", LayerType::OBJECTS_HUD, Anchors::BOTTOM));
+                            SpriteHandler::create_sprite("ui/musical_note", LayerType::OBJECTS_HUD, Anchors::BOTTOM));
     // Add some tweening effect to the note
     registry.tweens.insert(
         note_entity, Tween(true, {Keyframe(0.f, vec2(0.f, 0.f), 0.f, vec2(1.f), vec4(BLOCK_COLORS[block.id], 1.f)),

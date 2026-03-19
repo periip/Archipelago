@@ -38,4 +38,5 @@ public:
     static void register_system(BaseSystem* system);
     static float get_physical_time();
     static float get_time_scale();
+    static void start_new_game();
 };

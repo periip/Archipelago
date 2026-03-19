@@ -33,11 +33,11 @@ class Game final : public Singleton<Game> {
     int key_listener_id = -1;
 
 public:
-    enum class State { PLAYING, PAUSED, CUTSCENE, COUNT };
+    enum class State { START_SCREEN, PLAYING, PAUSED, CUTSCENE, COUNT };
 
     explicit Game();
 
-    State state = State::PAUSED;
+    State state = State::START_SCREEN;
 
     // Time state
     WorldTime world;

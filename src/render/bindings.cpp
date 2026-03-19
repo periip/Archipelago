@@ -81,7 +81,7 @@ void RenderSystem::bind_texture(GLuint program, const std::string& name, GLuint 
 }
 
 void RenderSystem::bind_vertices(GLuint program, const std::string& name, int size, int type, int normalized,
-                                 int stride, size_t offset, bool strict) {
+                                 int stride, size_t offset, bool is_instanced, bool strict) {
     const GLint int_attrib_loc = glGetAttribLocation(program, name.c_str());
     if (strict && int_attrib_loc < 0) {
         logger.fatal("Cannot bind attribute named '%s' to shader", name);
@@ -91,6 +91,53 @@ void RenderSystem::bind_vertices(GLuint program, const std::string& name, int si
     const auto uint_attrib_loc = static_cast<GLuint>(int_attrib_loc);
 
     glEnableVertexAttribArray(uint_attrib_loc);
-    glVertexAttribPointer(uint_attrib_loc, size, type, normalized, stride, reinterpret_cast<void*>(offset));
+
+    // Use glVertexAttribIPointer for integer types
+    if (type == GL_INT || type == GL_UNSIGNED_INT || type == GL_SHORT || type == GL_UNSIGNED_SHORT || type == GL_BYTE ||
+        type == GL_UNSIGNED_BYTE) {
+        glVertexAttribIPointer(uint_attrib_loc, size, type, stride, reinterpret_cast<void*>(offset));
+    } else {
+        glVertexAttribPointer(uint_attrib_loc, size, type, normalized, stride, reinterpret_cast<void*>(offset));
+    }
+
+    if (is_instanced) {
+        glVertexAttribDivisor(uint_attrib_loc, 1);
+    }
+    gl_has_errors();
+}
+
+void RenderSystem::bind_instance_mat3(GLuint program, const std::string& name, int stride, size_t offset, bool strict) {
+    const GLint int_attrib_loc = glGetAttribLocation(program, name.c_str());
+    if (strict && int_attrib_loc < 0) {
+        logger.fatal("Cannot bind attribute named '%s' to shader", name);
+        assert(false);
+    }
+
+    const auto uint_attrib_loc = static_cast<GLuint>(int_attrib_loc);
+
+    for (int i = 0; i < 3; i++) {
+        glEnableVertexAttribArray(uint_attrib_loc + i);
+        glVertexAttribPointer(uint_attrib_loc + i, 3, GL_FLOAT, GL_FALSE, stride,
+                              reinterpret_cast<void*>(offset + i * sizeof(glm::vec3)));
+        glVertexAttribDivisor(uint_attrib_loc + i, 1);
+    }
+    gl_has_errors();
+}
+
+void RenderSystem::bind_instance_mat4(GLuint program, const std::string& name, int stride, size_t offset, bool strict) {
+    const GLint int_attrib_loc = glGetAttribLocation(program, name.c_str());
+    if (strict && int_attrib_loc < 0) {
+        logger.fatal("Cannot bind attribute named '%s' to shader", name);
+        assert(false);
+    }
+
+    const auto uint_attrib_loc = static_cast<GLuint>(int_attrib_loc);
+
+    for (int i = 0; i < 4; i++) {
+        glEnableVertexAttribArray(uint_attrib_loc + i);
+        glVertexAttribPointer(uint_attrib_loc + i, 4, GL_FLOAT, GL_FALSE, stride,
+                              reinterpret_cast<void*>(offset + i * sizeof(vec4)));
+        glVertexAttribDivisor(uint_attrib_loc + i, 1);
+    }
     gl_has_errors();
 }

@@ -8,6 +8,7 @@
 #include "core/ecs/cutscene_definitions.hpp"
 #include "core/ecs/ecs.hpp"
 #include "core/ecs/item_definitions.hpp"
+#include "core/ecs/particle_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/logger.hpp"
 #include "core/map.hpp"
@@ -15,6 +16,7 @@
 #include "core/spawn_point_generator.hpp"
 #include "core/utilities.hpp"
 #include "systems/hud_system.hpp"
+#include "systems/start_screen_system.hpp"
 #include "systems/systems.hpp"
 
 int main() {
@@ -26,14 +28,13 @@ int main() {
 
     load_item_definitions(config_path("items.json"));
     load_creature_definitions(config_path("creatures.json"));
+    load_particle_definitions(config_path("particles.json"));
     load_note_definitions(config_path("notes.json"));
     load_cutscene_definitions(config_path("cutscenes/intro.json"));
 
     logger.trace("Trace shouldn't be printed with default logging level");
 
     logger.info("Hello %d", registry.items.size());
-
-    // Game* game = Game::get_instance();
 
     Config config(config_path("core.json"));
     logger.info(config.to_json().dump(4));
@@ -64,6 +65,9 @@ int main() {
     HUDSystem::get_instance()->initialize(-1);
     CutsceneSystem::get_instance()->initialize(-50);
     AnimationSystem::get_instance()->initialize(-10);
+    StartScreenSystem::get_instance()->initialize(50);
+    ParticleSystem::get_instance()->initialize(-5);
+    LootSystem::get_instance()->initialize(-2);
     /* ================ */
     /* Cleanup system must run last */
     CleanupSystem::get_instance()->initialize(-9999);

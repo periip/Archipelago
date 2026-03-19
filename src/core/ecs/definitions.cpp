@@ -3,6 +3,7 @@
 #include "creature_definitions.hpp"
 #include "cutscene_definitions.hpp"
 #include "item_definitions.hpp"
+#include "particle_definitions.hpp"
 #include "serialization.hpp"
 #include "systems/creatures/behaviour_tree_ai.hpp"
 
@@ -14,12 +15,14 @@ std::vector<NoteDefinition> note_definitions;  // grows dynamically
 std::unordered_map<std::string, ItemDefinition> item_definitions;
 std::unordered_map<std::string, CreatureDefinition> creature_definitions;
 std::unordered_map<std::string, CutsceneDefinition> cutscene_definitions;
+std::unordered_map<std::string, ParticleDefinition> particle_definitions;
 
 // Copy constructors and assignment operators for deep copying unique_ptrs
 ItemDefinition::ItemDefinition(const ItemDefinition& other) :
     clean_name(other.clean_name),
     is_placeable(other.is_placeable),
     is_equipable(other.is_equipable),
+    is_resource_node(other.is_resource_node),
     tooltip(other.tooltip),
     recipe(other.recipe),
     max_stack(other.max_stack) {
@@ -33,6 +36,7 @@ ItemDefinition& ItemDefinition::operator=(const ItemDefinition& other) {
         clean_name = other.clean_name;
         is_placeable = other.is_placeable;
         is_equipable = other.is_equipable;
+        is_resource_node = other.is_resource_node;
         tooltip = other.tooltip;
         recipe = other.recipe;
         max_stack = other.max_stack;
@@ -51,8 +55,6 @@ CreatureDefinition::CreatureDefinition(const CreatureDefinition& other) :
     health(other.health),
     damage(other.damage),
     speed(other.speed),
-    detection_radius(other.detection_radius),
-    attack_radius(other.attack_radius),
     scale(other.scale),
     anim_interval(other.anim_interval),
     aabb(other.aabb),
@@ -66,8 +68,6 @@ CreatureDefinition& CreatureDefinition::operator=(const CreatureDefinition& othe
         health = other.health;
         damage = other.damage;
         speed = other.speed;
-        detection_radius = other.detection_radius;
-        attack_radius = other.attack_radius;
         scale = other.scale;
         anim_interval = other.anim_interval;
         aabb = other.aabb;
@@ -76,6 +76,10 @@ CreatureDefinition& CreatureDefinition::operator=(const CreatureDefinition& othe
     }
     return *this;
 }
+
+ParticleDefinition::ParticleDefinition(const ParticleDefinition& other) = default;
+
+ParticleDefinition& ParticleDefinition::operator=(const ParticleDefinition& other) = default;
 
 namespace {
 Logger logger = Logger("Definitions", LoggerCategory::Core);
@@ -100,6 +104,20 @@ void load_creature_definitions(const std::string& path) {
     for (auto& [key, val] : data.items()) {
         CreatureDefinition& def = creature_definitions[key];
         from_json(val, def);
+    }
+}
+
+void load_particle_definitions(const std::string& path) {
+    Config cfg(path);
+    json data = cfg.to_json();
+    particle_definitions.clear();
+
+    for (auto& [key, val] : data.items()) {
+        ParticleDefinition& def = particle_definitions[key];
+        from_json(val, def);
+        if (def.type.empty()) {
+            def.type = key;
+        }
     }
 }
 

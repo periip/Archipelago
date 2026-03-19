@@ -1,12 +1,12 @@
 #pragma once
 
-#include <glm/matrix.hpp>
 #include <string>
 
 #include "logger.hpp"
 #include "stb_image.h"
 
 using glm::ivec2;
+using glm::vec2;
 using glm::vec4;
 
 class Image {
@@ -23,9 +23,9 @@ public:
     Image();
     Image(std::string a_file_path, bool flip_vertically = false);
     ~Image();
-    vec4 get_pixel(int w, int h);
+    glm::vec4 get_pixel(int w, int h);
     stbi_uc* get_raw_data();
     int get_width();
     int get_height();
-    ivec2 get_size();
+    glm::ivec2 get_size();
 };
