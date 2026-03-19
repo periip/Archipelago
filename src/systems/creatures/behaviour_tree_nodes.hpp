@@ -3,7 +3,6 @@
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
-#include "render/animation_state_handler.hpp"
 #include "systems/creatures/behaviour_tree.hpp"
 #include "systems/creatures/creature_ai_helpers.hpp"
 #include "systems/creatures/creature_constants.hpp"
@@ -135,6 +134,7 @@ struct ChasePlayer : BTNode {
             // if currently attacking, cannot chase
             return BTStatus::FAILURE;
         }
+
         // set chasing state and target position towards player, then apply movement immediately
         ctx.creature.target_position = Map::get_instance()->get_closest_valid_position(ctx.player_pos);
         AIHelpers::set_chasing(ctx);
@@ -165,20 +165,6 @@ struct AttackPlayer : BTNode {
         // TODO(Alex): add attack delay for each mobs
         ctx.creature.timers.hit_timer = ATTACK_COOLDOWN / 2.f;
         AIHelpers::set_attacking(ctx);
-
-        // Push an attack animation
-        const auto& def = creature_definitions[ctx.creature.type];
-        auto it = def.textures.find(CreatureState::ATTACK);
-        if (it == def.textures.end()) {
-            assert(it != def.textures.end() && "Creature must have IDLE fallback texture");
-            get_decision_tree_logger().warn(
-                "Creature '%s' has no ATTACK texture, using IDLE texture as fallback check creatures.json", def.name);
-            it = def.textures.find(CreatureState::IDLE);
-        }
-        assert(registry.animates.has(ctx.entity) && "Creature must have Animate component to play attack animation");
-        const SpriteSheetInfo& attack_info = it->second;
-        AnimationStateHandler::add_animate_item(registry.animates.get(ctx.entity), registry.sprites.get(ctx.entity),
-                                                attack_info.path, false, def.anim_interval, attack_info.row, 0, true);
         return BTStatus::SUCCESS;
     }
 };
@@ -195,6 +181,11 @@ struct WanderAround : BTNode {
     // if wander cooldown is up, pick a new random target position within wander radius; then apply movement towards
     // target position
     BTStatus tick(AIContext& ctx) override {
+        if (ctx.creature.state == CreatureState::ATTACK) {
+            // Block wandering if currently attacking
+            return BTStatus::FAILURE;
+        }
+
         AIHelpers::tick_wander(ctx, WANDER_COOLDOWN, 80.f);
         AIHelpers::apply_movement(ctx, WANDER_COOLDOWN);
         return BTStatus::SUCCESS;
