@@ -116,6 +116,11 @@ struct SetTriggered : BTNode {
 
 struct FleeFromPlayer : BTNode {
     BTStatus tick(AIContext& ctx) override {
+        if (ctx.creature.state == CreatureState::ATTACK) {
+            // if currently attacking, cannot flee
+            return BTStatus::FAILURE;
+        }
+
         // set fleeing state and target position opposite of player, then apply movement immediately
         const vec2 away = AIHelpers::safe_normalize(ctx.transform.position - ctx.player_pos);
         AIHelpers::set_fleeing(ctx, away * FLEE_DISTANCE);
@@ -126,6 +131,10 @@ struct FleeFromPlayer : BTNode {
 
 struct ChasePlayer : BTNode {
     BTStatus tick(AIContext& ctx) override {
+        if (ctx.creature.state == CreatureState::ATTACK) {
+            // if currently attacking, cannot chase
+            return BTStatus::FAILURE;
+        }
         // set chasing state and target position towards player, then apply movement immediately
         ctx.creature.target_position = Map::get_instance()->get_closest_valid_position(ctx.player_pos);
         AIHelpers::set_chasing(ctx);
@@ -168,8 +177,8 @@ struct AttackPlayer : BTNode {
         }
         assert(registry.animates.has(ctx.entity) && "Creature must have Animate component to play attack animation");
         const SpriteSheetInfo& attack_info = it->second;
-        AnimationStateHandler::add_animate_item(registry.animates.get(ctx.entity), attack_info.path, false,
-                                                def.anim_interval, attack_info.row, 0, true);
+        AnimationStateHandler::add_animate_item(registry.animates.get(ctx.entity), registry.sprites.get(ctx.entity),
+                                                attack_info.path, false, def.anim_interval, attack_info.row, 0, true);
         return BTStatus::SUCCESS;
     }
 };
