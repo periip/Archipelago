@@ -1,4 +1,4 @@
-#include "systems/render_system.hpp"
+// #include "systems/render_system.hpp"
 
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
@@ -148,8 +148,16 @@ void RenderSystem::calculate_performance_metrics(float dt) {
     one_percent_low = 1000.0f / one_percent_low;  // convert to fps
 }
 
-void RenderSystem::post_processing_daynight() {
-    for (const auto& layer_idx : daynight_layers) {
+void RenderSystem::post_processing_light() {
+    auto view_matrix = mat4(1.f);
+    view_matrix[3] = vec4(-g_player.transform().position, 0.f, 1.f);
+    auto projection_matrix = g_player.get_projection_matrix(aspect_ratio);
+    auto inv_vp = glm::inverse(projection_matrix * view_matrix);
+
+    // Only fire the flashlight if the player is holding it
+    const float flash_length = g_player.is_holding_item("FLASHLIGHT") ? 200.f : 0.f;
+
+    for (const auto& layer_idx : light_layers) {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers.back());
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
@@ -157,13 +165,27 @@ void RenderSystem::post_processing_daynight() {
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA,
                     GL_ONE_MINUS_SRC_ALPHA);  // Alpha blending: Allows transparency
-        auto program = shaders.at("daynight");
+        auto program = shaders.at("light");
         glUseProgram(program);
         glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
+
         bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), 0);
-        bind_uniform(program, "timePercentage", TimeSystem::get_instance()->get_time_percentage());
         bind_texture(program, "screenTexture", frame_buffers[layer_idx].second, 0);
+
+        // Matrices
+        bind_uniform(program, "invViewProjection", inv_vp);
+
+        // Player position
+        bind_uniform(program, "playerPos", g_player.transform().position);
+        // Ambient colour
+        bind_uniform(program, "ambientColour", TimeSystem::get_instance()->get_ambient_colour());
+        // Flashlight
+        bind_uniform(program, "flashDir", g_player.last_direction);
+        bind_uniform(program, "flashLength", flash_length);
+        bind_uniform(program, "flashAngle", cosf(glm::radians(30.f)));
+        bind_uniform(program, "flashColor", vec4(1.f, 1.f, 0.8f, 1.f));
+
         glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
         gl_has_errors();
 
@@ -234,7 +256,7 @@ void RenderSystem::post_processing_outline() {
 }
 
 void RenderSystem::post_processing() {
-    post_processing_daynight();
+    post_processing_light();
     post_processing_outline();
 }
 

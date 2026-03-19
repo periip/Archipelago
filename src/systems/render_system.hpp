@@ -41,7 +41,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // Depth test layers storing which layers perform depth test
     std::vector<int> depth_test_layers;
     std::vector<int> flat_view_layers;
-    std::vector<int> daynight_layers;
+    std::vector<int> light_layers;
     std::vector<int> distance_check_layers;
 
     // Geometry buffers
@@ -245,10 +245,10 @@ class RenderSystem : public GameSystem<RenderSystem> {
      */
     void render();
     /**
-     * @brief Apply daynight post-processing effect to the layers.
+     * @brief Apply light post-processing effect to the layers.
      *
      */
-    void post_processing_daynight();
+    void post_processing_light();
     /**
      * @brief Add outlines to sprites and render to outline layer.
      *
