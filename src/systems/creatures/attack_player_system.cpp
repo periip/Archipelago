@@ -20,9 +20,6 @@ void CreatureSystem::attack_player_system(float elapsed_ms) {
             return;
         }
 
-        c.timers.hit_timer -= elapsed_ms;
-        c.timers.attack_timer -= elapsed_ms;
-
         // Switch back to idle state after the attack timer is over
         if (c.timers.attack_timer < 0.f) {
             // TODO(Alex): change to more sophisticated FSM so that timers don't have to reset manually

@@ -121,6 +121,7 @@ struct FleeFromPlayer : BTNode {
         }
 
         // set fleeing state and target position opposite of player, then apply movement immediately
+        ctx.creature.speed = static_cast<float>(creature_definitions[ctx.creature.type].speed) * 1.5f;
         const vec2 away = AIHelpers::safe_normalize(ctx.transform.position - ctx.player_pos);
         AIHelpers::set_fleeing(ctx, away * FLEE_DISTANCE);
         AIHelpers::apply_movement(ctx, ctx.creature.timers.wander_cooldown);
@@ -136,6 +137,7 @@ struct ChasePlayer : BTNode {
         }
 
         // set chasing state and target position towards player, then apply movement immediately
+        ctx.creature.speed = static_cast<float>(creature_definitions[ctx.creature.type].speed) * 2.f;
         ctx.creature.target_position = Map::get_instance()->get_closest_valid_position(ctx.player_pos);
         AIHelpers::set_chasing(ctx);
         AIHelpers::apply_movement(ctx, ctx.creature.timers.wander_cooldown);
@@ -151,8 +153,6 @@ struct AttackPlayer : BTNode {
             return BTStatus::FAILURE;
         }
 
-        // Reduce the cooldown timer
-        ctx.creature.timers.attack_cooldown -= ctx.elapsed_ms;
         if (ctx.creature.timers.attack_cooldown > 0.f) {
             // still in cooldown, cannot attack yet
             return BTStatus::FAILURE;
@@ -186,6 +186,7 @@ struct WanderAround : BTNode {
             return BTStatus::FAILURE;
         }
 
+        ctx.creature.speed = static_cast<float>(creature_definitions[ctx.creature.type].speed);
         AIHelpers::tick_wander(ctx, WANDER_COOLDOWN, 80.f);
         AIHelpers::apply_movement(ctx, WANDER_COOLDOWN);
         return BTStatus::SUCCESS;

@@ -49,7 +49,6 @@ void tick_wander(const AIContext& ctx, float wander_cooldown_ms, float wander_ra
     }
 
     // Do not allow wandering until the cooldown is over
-    ctx.creature.timers.wander_cooldown -= ctx.elapsed_ms;
     if (ctx.creature.timers.wander_cooldown > 0.f) {
         return;
     }
@@ -73,7 +72,6 @@ void begin_chase(const AIContext& ctx) {
 // If the creature has been stuck for longer than the time limit, pick a new random target position within wander radius
 // and set it to idle to reset movement
 void check_stuckness(const AIContext& ctx, float wander_radius) {
-    ctx.creature.timers.stuck_timer -= ctx.elapsed_ms;
     if (ctx.creature.timers.stuck_timer > 0.f) {
         return;
     }
