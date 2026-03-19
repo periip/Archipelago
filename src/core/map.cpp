@@ -28,7 +28,7 @@ void Map::initialize() {
     load_spawn_zones();
 
     // TODO(Perry): implement tile y-sorting and precise collisions for certain layers and/or tiles
-    RenderSystem::get_instance()->pre_render_map(map->width * map->tilewidth, map->height * map->tileheight);
+    RenderSystem::get_instance()->pre_render_map(get_map_width(), get_map_height(), tile_instances);
 }
 
 void Map::init_tile_instances() {
@@ -96,7 +96,7 @@ void Map::init_tile_storage() {
                 const int curr_layer_gid = strip_flip_flags(layer_data[i].second[idx]);
                 if (curr_layer_gid != 0 && visible) {
                     const int world_x = x * map->tilewidth + map->tilewidth / 2;
-                    const int world_y = (map_rows - y - 1) * map->tileheight + map->tileheight / 2;
+                    const int world_y = (invert_rows(y) - 1) * map->tileheight + map->tileheight / 2;
                     tile_storage[layer_data[i].first].emplace_back(world_x, world_y);
                 }
             }
@@ -161,8 +161,11 @@ void Map::init_tile_hitboxes() {
                     const cute_tiled_object_t* obj = layer->objects;
                     while (obj) {
                         // Note: Tiled's y-axis is inverted, (x, y) is top-left of object
-                        const float center_x = obj->x + obj->width / 2.f;
-                        const float center_y = static_cast<float>(get_tile_height()) - obj->y - obj->height / 2.f;
+                        const float x = obj->x;
+                        const float y = invert_tile_y(obj->y);
+
+                        const float center_x = x + obj->width / 2.f;
+                        const float center_y = y - obj->height / 2.f;
 
                         const float offset_x = center_x - get_tile_width() / 2.f;
                         const float offset_y = center_y - get_tile_height() / 2.f;
@@ -234,8 +237,8 @@ const std::vector<TileInstance>& Map::get_tile_instances() {
 // }
 
 bool Map::in_bounds(const vec2& position) {
-    return position.x >= 0.f && position.x < static_cast<float>(map_columns * map->tilewidth) && position.y >= 0.f &&
-           position.y < static_cast<float>(map_rows * map->tileheight);
+    return position.x >= 0.f && position.x < static_cast<float>(get_map_width()) && position.y >= 0.f &&
+           position.y < static_cast<float>(get_map_height());
 }
 
 // bool Map::is_collidable_at(vec2 position) {
@@ -271,7 +274,6 @@ bool Map::is_collidable(AABB hitbox, vec2 position) {
     ivec2 tile_min = get_tile_coords(vec2(min_x, max_y));  // max y in tile_min bc of inverted tile_coords
     ivec2 tile_max = get_tile_coords(vec2(max_x, min_y));
 
-    // TODO(Perry): PLEASE SYNC THE COORDINATE SYSTEMS IN M4, IM GETTING SO CONFUSED I DONT WANT TO GO BACK AND FORTH
     for (int tx = tile_min.x; tx <= tile_max.x; tx++) {
         for (int ty = tile_min.y; ty <= tile_max.y; ty++) {
             if (tx < 0 || tx >= map_columns || ty < 0 || ty >= map_rows) {
@@ -393,8 +395,7 @@ void Map::load_spawn_zones() {
 
             // Set position and size from the Tiled object
             spawn_zone.x = obj->x;
-            spawn_zone.y =
-                static_cast<float>(get_map_height()) - (obj->y + obj->height);  // makes object origin bottom left
+            spawn_zone.y = invert_world_y(obj->y) - obj->height;  // makes object origin bottom left
             spawn_zone.width = obj->width;
             spawn_zone.height = obj->height;
 
@@ -519,15 +520,27 @@ int Map::get_map_height() const {
     return map ? map_rows * map->tileheight : 0;
 }
 
+float Map::invert_world_y(float y) const {
+    return static_cast<float>(get_map_height()) - y;
+}
+
+int Map::invert_rows(int y) const {
+    return map_rows - y;
+}
+
+int Map::invert_tile_y(int y) const {
+    return get_tile_height() - y;
+}
+
 ivec2 Map::get_tile_coords(vec2 pos) {
     return {static_cast<int>(pos.x / static_cast<float>(map->tilewidth)),
-            static_cast<int>((static_cast<float>(get_map_height()) - pos.y) / static_cast<float>(map->tileheight))};
+            static_cast<int>(static_cast<float>(invert_world_y(pos.y)) / static_cast<float>(map->tileheight))};
 }
 
 vec2 Map::get_world_coords(ivec2 tile_coords) {
     // Tile coordinates are indexed from the map's top-left, while world space uses bottom-left origin.
     const float world_x = (static_cast<float>(tile_coords.x) + 0.5f) * static_cast<float>(map->tilewidth);
-    const float world_y = (static_cast<float>(map_rows - tile_coords.y) - 0.5f) * static_cast<float>(map->tileheight);
+    const float world_y = (static_cast<float>(invert_rows(tile_coords.y)) - 0.5f) * static_cast<float>(map->tileheight);
     return vec2(world_x, world_y);
 }
 

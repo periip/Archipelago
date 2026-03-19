@@ -136,15 +136,20 @@ class Map : public Singleton<Map> {
     int strip_flip_flags(int gid) const;
 
 public:
-    /**
-     * @brief Gets tile coordinates of all collidable tiles
-     */
-    std::vector<ivec2> get_collidable_tile_coords() const;
+    // /**
+    //  * @brief Gets tile coordinates of all collidable tiles
+    //  */
+    // std::vector<ivec2> get_collidable_tile_coords() const;
 
     int get_tile_width() const;
     int get_tile_height() const;
     int get_map_width() const;
     int get_map_height() const;
+
+    // FOR FKING INVERTING EVERYTHING
+    float invert_world_y(float y) const;
+    int invert_rows(int y) const;
+    int invert_tile_y(int y) const;
 
     void initialize();
 
