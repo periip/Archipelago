@@ -184,15 +184,13 @@ void CutsceneSystem::spawn_panel_entities(const CutscenePanelDefinition& panel) 
 
     // Black background
     bg_entity = Entity();
-    registry.sprites.insert(
-        bg_entity,
-        // tweaking on a 1x1 white pixel for the background color
-        SpriteHandler::create_sprite("white_pixel", LayerType::UI, Anchors::BOTTOM_LEFT));  // TODO(Jeanette)
+    registry.sprites.insert(bg_entity,
+                            // tweaking on a 1x1 white pixel for the background color
+                            SpriteHandler::create_sprite("white_pixel", LayerType::UI, Anchors::BOTTOM_LEFT));
     registry.transforms.emplace(bg_entity, vec2(0.f, 0.f), 0.f, vec2(static_cast<float>(w), static_cast<float>(h)));
     registry.tweens.insert(bg_entity,
-                           Tween(false, {Keyframe(0.f, Transform(), vec4(0.f, 0.f, 0.f, 1.f)),
-                                         // make the duration very long so it never expires during the cutscene
-                                         Keyframe(99999.f, Transform(), vec4(0.f, 0.f, 0.f, 1.f))}));
+                           Tween(false, {Keyframe(0.f, vec2(0.f), 0.f, vec2(1.f), vec4(0.f, 0.f, 0.f, 1.f)),
+                                         Keyframe(99999.f, vec2(0.f), 0.f, vec2(1.f), vec4(0.f, 0.f, 0.f, 1.f))}));
     registry.cutscene_entities.emplace(bg_entity);
 
     // Story image
@@ -201,8 +199,9 @@ void CutsceneSystem::spawn_panel_entities(const CutscenePanelDefinition& panel) 
         registry.sprites.insert(image_entity,
                                 SpriteHandler::create_sprite(panel.image_id, LayerType::UI, Anchors::CENTER));
         registry.transforms.emplace(image_entity, vec2(0.f), 0.f, vec2(2.f));
-        registry.tweens.insert(image_entity, Tween(false, {Keyframe(0.f, Transform(), vec4(1.f, 1.f, 1.f, 0.f)),
-                                                           Keyframe(99999.f, Transform(), vec4(1.f, 1.f, 1.f, 0.f))}));
+        registry.tweens.insert(image_entity,
+                               Tween(false, {Keyframe(0.f, vec2(0.f), 0.f, vec2(1.f), vec4(1.f, 1.f, 1.f, 0.f)),
+                                             Keyframe(99999.f, vec2(0.f), 0.f, vec2(1.f), vec4(1.f, 1.f, 1.f, 0.f))}));
         registry.cutscene_entities.emplace(image_entity);
         update_image_transform();  // fit to window
     }
@@ -218,8 +217,8 @@ void CutsceneSystem::spawn_panel_entities(const CutscenePanelDefinition& panel) 
         registry.texts.insert(subtitle_entity, text);
         registry.transforms.emplace(subtitle_entity, vec2(0.1f, 0.08f), 0.f, vec2(0.5f));
         registry.tweens.insert(subtitle_entity,
-                               Tween(false, {Keyframe(0.f, Transform(), vec4(1.f, 1.f, 1.f, 0.f)),
-                                             Keyframe(99999.f, Transform(), vec4(1.f, 1.f, 1.f, 0.f))}));
+                               Tween(false, {Keyframe(0.f, vec2(0.f), 0.f, vec2(1.f), vec4(1.f, 1.f, 1.f, 0.f)),
+                                             Keyframe(99999.f, vec2(0.f), 0.f, vec2(1.f), vec4(1.f, 1.f, 1.f, 0.f))}));
         registry.cutscene_entities.emplace(subtitle_entity);
     }
 

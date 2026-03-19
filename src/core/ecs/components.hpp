@@ -89,7 +89,6 @@ struct Nearby {};
 
 struct Nearest {};
 
-// TODO(Jeanette): touching this will trigger cutscene
 struct CutsceneEntity {};
 
 // Stucture to store collision information

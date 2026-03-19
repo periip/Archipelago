@@ -22,26 +22,25 @@ void WorldSystem::step(float dt) {
 
     const bool is_start_screen = Game::get_instance()->state == Game::State::START_SCREEN;
 
-for (auto system : systems) {
-    if (!system->is_enabled()) {
-        continue;
-    }
-
-    const bool is_start_screen_system =
-        system->get_system_name() == "StartScreenSystem" || 
-        system->get_system_name() == "RenderSystem";
-
-    if (is_start_screen) {
-        // Only run start screen and render systems during start screen
-        if (is_start_screen_system) {
-            system->step(dt);
+    for (auto system : systems) {
+        if (!system->is_enabled()) {
+            continue;
         }
-    } else {
-        // Run all non-pausing systems, plus pauseable systems during PLAYING or CUTSCENE
-        if (!system->get_pauses() || 
-            Game::get_instance()->state == Game::State::PLAYING ||
-            Game::get_instance()->state == Game::State::CUTSCENE) {
-            system->step(dt);
+
+        const bool is_start_screen_system =
+            system->get_system_name() == "StartScreenSystem" || system->get_system_name() == "RenderSystem";
+
+        if (is_start_screen) {
+            // Only run start screen and render systems during start screen
+            if (is_start_screen_system) {
+                system->step(dt);
+            }
+        } else {
+            // Run all non-pausing systems, plus pauseable systems during PLAYING or CUTSCENE
+            if (!system->get_pauses() || Game::get_instance()->state == Game::State::PLAYING ||
+                Game::get_instance()->state == Game::State::CUTSCENE) {
+                system->step(dt);
+            }
         }
     }
 }
