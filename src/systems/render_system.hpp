@@ -10,6 +10,7 @@
 #include "glm/ext/matrix_float3x3.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "render/font.hpp"
+#include "render/ui/pause_screen.hpp"
 #include "render/ui/user_interface.hpp"
 #include "render/vertices.hpp"
 #include "systems/game_system.hpp"
@@ -40,7 +41,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // Depth test layers storing which layers perform depth test
     std::vector<int> depth_test_layers;
     std::vector<int> flat_view_layers;
-    std::vector<int> daynight_layers;
+    std::vector<int> light_layers;
     std::vector<int> distance_check_layers;
 
     // Geometry buffers
@@ -103,6 +104,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
     float death_vignette_max_alpha = 0.85f;
     float death_vignette_radius = 0.5f;
     float death_vignette_softness = 0.45f;
+
+    // Screens
+    PauseScreen pause_screen;
 
     RenderSystem();
     ~RenderSystem() override;
@@ -241,10 +245,10 @@ class RenderSystem : public GameSystem<RenderSystem> {
      */
     void render();
     /**
-     * @brief Apply daynight post-processing effect to the layers.
+     * @brief Apply light post-processing effect to the layers.
      *
      */
-    void post_processing_daynight();
+    void post_processing_light();
     /**
      * @brief Add outlines to sprites and render to outline layer.
      *
@@ -286,6 +290,12 @@ public:
      * configs/render.json).
      */
     void initialize(Config a_config = Config(config_path("render.json")));
+
+    /**
+     * @brief Initialize ImGUI
+     *
+     */
+    void ui_initialize();
 
     /**
      * @brief Render all entities with both Texture and Motion

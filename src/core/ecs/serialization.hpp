@@ -90,11 +90,9 @@ NLOHMANN_JSON_SERIALIZE_ENUM(LayerType, {
 
 NLOHMANN_JSON_SERIALIZE_ENUM(TimeOfDay, {
     {TimeOfDay::DAWN, "DAWN"},
-    {TimeOfDay::MORNING, "MORNING"},
-    {TimeOfDay::AFTERNOON, "AFTERNOON"},
+    {TimeOfDay::DAY, "DAY"},
     {TimeOfDay::DUSK, "DUSK"},
     {TimeOfDay::NIGHT, "NIGHT"},
-    {TimeOfDay::MIDNIGHT, "MIDNIGHT"}
 });
 
 NLOHMANN_JSON_SERIALIZE_ENUM(EasingType, {

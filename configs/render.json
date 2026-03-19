@@ -11,19 +11,22 @@
     "x": 4.0
   },
   "depthTestLayers": [
-    "objects"
+    "objects",
+    "player"
   ],
   "flatViewLayers": [
     "ui"
   ],
-  "daynightLayers": [
+  "lightLayers": [
     "background",
     "groundObjects",
-    "objects"
+    "objects",
+    "effects"
   ],
   "distanceCheckLayers": [
     "groundObjects",
     "objects",
+    "player",
     "objectsHud"
   ],
   "death": {
