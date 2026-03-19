@@ -195,9 +195,6 @@ void CutsceneSystem::step(float dt) {
 
 // Panel entity management
 void CutsceneSystem::spawn_panel_entities(const CutscenePanelDefinition& panel) {
-    const int w = RenderSystem::get_instance()->get_window_width();
-    const int h = RenderSystem::get_instance()->get_window_height();
-
     // Story image
     image_entity = Entity();
     if (!panel.image_id.empty()) {
