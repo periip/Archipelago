@@ -23,6 +23,10 @@ void DamageSystem::step(float /*dt*/) {
         return;
     }
     registry.collisions.for_each([&](const Entity& entity, const Collision& collision) {
+        if (collision.type != CollisionType::ATTACK) {
+            return;
+        }
+
         const Entity& other = collision.other;
 
         // entity inflicts damage onto other

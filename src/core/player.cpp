@@ -27,8 +27,8 @@ void GlobalPlayer::initialize() {
     // increase scale to make mesh hitbox more visible
     registry.transforms.emplace(_entity, world_spawn, 0.f, vec2(1.f));
     registry.motions.emplace(_entity, vec2(0.f));
-    const Sprite& sp = registry.sprites.insert(
-        _entity, SpriteHandler::create_sprite("character/character_orange", LayerType::OBJECTS));
+    const Sprite& sp =
+        registry.sprites.insert(_entity, SpriteHandler::create_sprite("character/character_orange", LayerType::PLAYER));
     // enable the line below to render mesh to screen
     registry.debug_meshes.emplace(_entity);
 
