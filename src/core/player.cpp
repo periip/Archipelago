@@ -14,7 +14,6 @@
 
 using glm::mat4;
 using glm::ortho;
-using glm::translate;
 
 void GlobalPlayer::initialize() {
     _entity = Entity();
@@ -72,6 +71,7 @@ Entity GlobalPlayer::entity() {
 float GlobalPlayer::fov() const {
     return _FOV;
 }
+
 Transform& GlobalPlayer::transform() const {
     return registry.transforms.get(_entity);
 }
@@ -96,14 +96,10 @@ Text& GlobalPlayer::coordinates_text() const {
     return registry.texts.get(coordinates_text_entity);
 }
 
-mat4 GlobalPlayer::get_view_matrix() {
+mat3 GlobalPlayer::get_view_matrix() {
     // Get player position
-    auto& self_transform = registry.transforms.get(_entity);
-    mat4 camera = mat4(1.f);
-
-    // Translate to player position (set player position as origin)
-    camera = translate(camera, -vec3(self_transform.position, 0.f));
-    return camera;
+    auto& self_transform = transform();
+    return {{1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {-self_transform.position, 1.f}};
 }
 
 mat4 GlobalPlayer::get_projection_matrix(float aspect_ratio) {
@@ -282,6 +278,20 @@ bool GlobalPlayer::has_items(const ItemType& type) const {
     return items.find(type) != items.end();
 }
 
+bool GlobalPlayer::add_note(const std::string& note_name) {
+    if (has_note(note_name)) {
+        logger.info("Player already has note: %s", note_name.c_str());
+        return false;
+    }
+    collected_notes.push_back(note_name);
+    logger.info("Added note to player: %s", note_name.c_str());
+    return true;
+}
+
+bool GlobalPlayer::has_note(const std::string& note_name) const {
+    return std::find(collected_notes.begin(), collected_notes.end(), note_name) != collected_notes.end();
+}
+
 bool GlobalPlayer::is_holding_item(const ItemType& type) const {
     const int active_slot = PlayerControlSystem::get_instance()->get_active_slot();
     return active_slot >= 0 && active_slot < static_cast<int>(equipable_slots.size()) &&
@@ -294,6 +304,18 @@ void GlobalPlayer::set_world_spawn(float x, float y) {
 
 vec2 GlobalPlayer::get_world_spawn() {
     return world_spawn;
+}
+
+void GlobalPlayer::reset() {
+    registry.remove_all_components_of(_entity);
+    registry.remove_all_components_of(coordinates_text_entity);
+    has_seen.clear();
+    available_recipe.clear();
+    equipable_slots.clear();
+    active_hotbar_slot = 0;
+    last_direction = {0.f, 1.f};
+    attack_cooldown_ms = 0.f;
+    initialize();
 }
 
 GlobalPlayer g_player;

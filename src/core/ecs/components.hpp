@@ -4,6 +4,7 @@
 
 #include "core/common.hpp"
 #include "core/format.hpp"
+#include "core/pch.hpp"
 #include "entity.hpp"
 #include "render/layers.hpp"
 #include "render/texture.hpp"
@@ -19,7 +20,6 @@ enum class AnimationState { IDLE, WALK, TURN, EAT, ATTACK, HURT, COUNT };
 
 using CreatureType = std::string;
 enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE, COUNT };
-
 using ItemType = std::string;
 
 // NPCs like bunnies, Yeti, wolves
@@ -112,6 +112,14 @@ struct Item {
     int count = 1;
 };
 
+struct ResourceNode {
+    ItemType type = "TREE";
+};
+
+struct NoteItem {
+    std::string note_name;
+};
+
 struct Transform {
     vec2 position = {0, 0};
     float rotation = 0.f;
@@ -147,8 +155,11 @@ struct Transform {
 // All data relevant to the shape and motion of entities
 struct Motion {
     vec2 velocity = {0, 0};
+    float angular_velocity = 0.f;
 
-    Motion(vec2 a_velocity = vec2(0.f)) : velocity(a_velocity) {}
+    Motion(vec2 a_velocity = vec2(0.f), float a_angular_velocity = 0.f) :
+        velocity(a_velocity),
+        angular_velocity(a_angular_velocity) {}
 };
 
 enum CollisionType { MOVEMENT, ATTACK, COUNT };
@@ -219,33 +230,53 @@ struct DebugMesh {};
 
 // Keyframe struct which stores how basic attributes should be interpolated to
 struct Keyframe {
+    // Blending function
+    EasingType func;
     float time;
-    // Change in position (not actual location)
-    // Change in scale (vec2(1.f) is the base)
-    // Change in rotation
-    Transform transform;
+    // Change in world position (not actual location)
+    vec2 position;
+    // Change in local rotation
+    float rotation;
+    // Change in local scale (vec2(1.f) is the base)
+    vec2 scale;
+    mat3 pre_model;
+    mat3 post_model;
     // EXACT color transition (not offset)
     vec4 color;
-    // Blending function
-    EasingFunction* func;
+    vec2 rotation_anchor;
+    vec2 scale_anchor;
 
     Keyframe(float a_time, vec2 a_position, float a_rotation, vec2 a_scale, vec4 a_color = vec4(1.f),
-             EasingFunction* a_func = &EasingFunctions::linear) :
+             EasingType a_func = EasingType::LINEAR, vec2 a_rotation_anchor = vec2(0.f),
+             vec2 a_scale_anchor = vec2(0.f)) :
+        func(a_func),
         time(a_time),
-        transform(a_position, a_rotation, a_scale),
+        position(a_position),
+        rotation(a_rotation),
+        scale(a_scale),
+        pre_model({{scale.x * glm::cos(rotation), -scale.y * glm::sin(rotation), 0.f},
+                   {scale.x * glm::sin(rotation), scale.y * glm::cos(rotation), 0.f},
+                   {0.f, 0.f, 1.f}}),
+        post_model({{1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {position, 1.f}}),
         color(a_color),
-        func(a_func) {}
+        rotation_anchor(a_rotation_anchor),
+        scale_anchor(a_scale_anchor) {}
 
-    Keyframe(float a_time = 0.f, const Transform& a_transform = Transform(), vec4 a_color = vec4(1.f),
-             EasingFunction* a_func = &EasingFunctions::linear) :
-        time(a_time),
-        transform(a_transform),
-        color(a_color),
-        func(a_func) {}
+    Keyframe() :
+        func(EasingType::LINEAR),
+        time(0.f),
+        position(vec2(0.f)),
+        rotation(0.f),
+        scale(vec2(1.f)),
+        pre_model(1.f),
+        post_model(1.f),
+        color(vec4(1.f)),
+        rotation_anchor(vec2(0.f)),
+        scale_anchor(vec2(0.f)) {}
 
     operator std::string() const {
-        return format("[Keyframe[time=%.2f, transform: %s, color=(%.2f, %.2f, %.2f, %.2f)]]", time,
-                      std::string(transform), color.r, color.g, color.b, color.a);
+        return format("[Keyframe[time=%.2f, transform: %s | %s, color=(%.2f, %.2f, %.2f, %.2f)]]", time,
+                      glm::to_string(pre_model), glm::to_string(post_model), color.r, color.g, color.b, color.a);
     }
 };
 
@@ -308,8 +339,6 @@ struct Notification {
     float fade_duration;     // duration of notification fading
 
     Notification() = default;
-
-    // TODO(Jeanette): after Blake has linked the sprites with the tool items, need to change the following assume
     Notification(const std::string& a_text) :
         text(a_text),
         texture_name(a_text),  // assuming right now that item name same as texture name
@@ -394,6 +423,37 @@ struct MusicMemoryBlock {
     int id;
 
     MusicMemoryBlock(int a_id = 0) : id(a_id) {}
+};
+
+struct DropEntry {
+    ItemType item;
+    int min = 1;
+    int max = 1;
+    float chance = 1.0f;
+};
+
+struct LootTable {
+    std::vector<DropEntry> drops;
+};
+
+using ParticleType = std::string;
+
+struct ParticleGenerator {
+    ParticleType type;
+    float spawn_rate;  // in milliseconds
+    float timer;       // in milliseconds
+
+    ParticleGenerator(ParticleType a_type = "LEAF", float a_spawn_rate = 1000.f) :
+        type(a_type),
+        spawn_rate(a_spawn_rate),
+        timer(a_spawn_rate) {}
+};
+
+struct Particle {
+    vec4 color;
+    float life;
+
+    Particle(vec4 a_color = vec4(1.f), float a_life = 1000.f) : color(a_color), life(a_life) {}
 };
 
 struct Saveable {};

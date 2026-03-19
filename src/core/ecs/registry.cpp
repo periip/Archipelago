@@ -27,7 +27,6 @@ void ECSRegistry::list_all_components_of(Entity e) {
 }
 
 void ECSRegistry::remove_all_components_of(Entity e) {
-    logger.debug("Removing all components for entity %d...", e.id());
     if (transforms.has(e)) {
         const auto& self_transform = transforms.get(e);
         if (self_transform.parent.id() > 0) {
