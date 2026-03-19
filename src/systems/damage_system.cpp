@@ -70,6 +70,11 @@ void DamageSystem::step(float /*dt*/) {
             return;
         }
 
+        // Ignore incoming damage while the player is in their dead state.
+        if (other == g_player.entity() && g_player.dead()) {
+            return;
+        }
+
         const int damage = deadly.damage;
 
         auto& [hp, _] = registry.healths.get(other);
@@ -94,6 +99,12 @@ void DamageSystem::step(float /*dt*/) {
 
         // The entity has died, handle death behavior
         if (hp <= 0) {
+            if (other == g_player.entity()) {
+                g_player.on_death();
+                SoundEngine::get_instance()->play_sound_random_positional("death/" + sound_id, position, 50.f, 0.8f);
+                return;
+            }
+
             // Apply its tween
             if (registry.death_tweens.has(other)) {
                 create_tween_entity(other, true, registry.death_tweens.get(other).frames);
