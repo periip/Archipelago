@@ -20,6 +20,7 @@ void AnimationSystem::step(float dt) {
             return;
         }
 
+        // Sync animate to sprite
         auto& sprite = registry.sprites.get(entity);
 
         animate.timer -= dt;

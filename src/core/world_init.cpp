@@ -75,9 +75,8 @@ void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& p
         registry.transforms.emplace(entity, pos, 0.f, vec2(scale));
     }
 
-    auto sprite = SpriteHandler::create_sprite("keys_ui/mouse_animated", layer);
+    auto& sprite = registry.sprites.emplace(entity, SpriteHandler::create_sprite("keys_ui/mouse_animated", layer));
     SpriteHandler::set_channel_of_sprite(sprite, channel);
-    registry.sprites.insert(entity, sprite);
 
     if (animate) {
         auto& animate = registry.animates.emplace(entity);

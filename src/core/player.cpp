@@ -5,6 +5,7 @@
 #include "ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
 #include "logger.hpp"
+#include "render/animation_state_handler.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/notification_system.hpp"
@@ -29,8 +30,10 @@ void GlobalPlayer::initialize() {
     // increase scale to make mesh hitbox more visible
     registry.transforms.emplace(_entity, world_spawn, 0.f, vec2(1.f));
     registry.motions.emplace(_entity, vec2(0.f));
-    const Sprite& sp = registry.sprites.insert(
+    Sprite& sp = registry.sprites.insert(
         _entity, SpriteHandler::create_sprite("character/character_orange", LayerType::OBJECTS));
+    Animate& animate = registry.animates.emplace(_entity);
+    AnimationStateHandler::add_animate_item(animate, sp, true, 100.f);
     // enable the line below to render mesh to screen
     registry.debug_meshes.emplace(_entity);
 

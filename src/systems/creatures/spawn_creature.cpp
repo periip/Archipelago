@@ -125,7 +125,7 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     }
 
     const SpriteSheetInfo& idle_info = idle_it->second;
-    const auto& sprite = registry.sprites.emplace(
+    auto& sprite = registry.sprites.emplace(
         entity, SpriteHandler::create_sprite(idle_info.path, LayerType::OBJECTS, Anchors::CENTER, idle_info.row, 0));
     auto& animate = registry.animates.emplace(entity);
     AnimationStateHandler::add_animate_item(animate, sprite, true, def.anim_interval);

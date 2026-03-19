@@ -100,14 +100,18 @@ void PlayerControlSystem::handle_movement() {
     if (animate.has_value()) {
         // We only pop stack when there are items inside the stack
         // For now, we assume that the player only has idle and walking animations
-        if (velocity_mag < 1e-6) {
+        if (velocity_mag < 1e-6 && animate.value().get().item_stack.size() > 1) {
+            logger.info("Stop walking animation");
             while (animate.value().get().item_stack.size() > 1) {
                 AnimationStateHandler::pop_animate_item(animate.value(), sprite);
             }
         } else if (velocity_mag >= 1e-6 && animate.value().get().item_stack.size() == 1) {
+            logger.info("Add walking animation");
             AnimationStateHandler::add_animate_item(
-                animate.value(), RenderSystem::get_instance()->query_texture("character/character_orange_walking"),
-                true, FOOTSTEP_PERIOD_MS, channel, 0);
+                animate.value(), sprite,
+                RenderSystem::get_instance()->query_texture("character/character_orange_walking"), true,
+                FOOTSTEP_PERIOD_MS, channel, 0);
+            logger.info("Stack size: %d", registry.animates.get(g_player.entity()).item_stack.size());
         }
     }
 }
@@ -149,8 +153,8 @@ void PlayerControlSystem::handle_attack() {
 
         // Add attack animation
         auto slash_entity = Entity();
-        const auto& sprite =
-            registry.sprites.insert(slash_entity, SpriteHandler::create_sprite("effects/slash", LayerType::EFFECTS));
+        auto& sprite =
+            registry.sprites.emplace(slash_entity, SpriteHandler::create_sprite("effects/slash", LayerType::EFFECTS));
         registry.transforms.emplace(slash_entity, slash_entity, g_player.entity(),
                                     g_player.last_direction * (tool->range + TILE_SIZE / 4.f),
                                     degrees(attack_angle_deg) - 90.f, vec2(1.f), g_player.transform());
