@@ -1,10 +1,8 @@
 #include "systems/world_system.hpp"
 
-
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/player.hpp"
-
 
 Logger WorldSystem::logger("WorldSystem", LoggerCategory::System);
 std::vector<BaseSystem*> WorldSystem::systems = {};

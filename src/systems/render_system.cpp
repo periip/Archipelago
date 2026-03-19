@@ -34,6 +34,12 @@ RenderSystem::~RenderSystem() {
 void RenderSystem::initialize(Config a_config) {
     logger = Logger("RenderSystem", LoggerCategory::Render);
     config = std::move(a_config);
+    death_vignette_fade_duration_ms =
+        max(1.f, config.get_optional<float>("death", "vignetteFadeDurationMs").value_or(1500.f));
+    death_vignette_max_alpha = clamp(config.get_optional<float>("death", "vignetteMaxAlpha").value_or(0.85f), 0.f, 1.f);
+    death_vignette_radius = clamp(config.get_optional<float>("death", "vignetteRadius").value_or(0.5f), 0.f, 1.f);
+    death_vignette_softness = max(0.001f, config.get_optional<float>("death", "vignetteSoftness").value_or(0.45f));
+    g_player.set_death_respawn_delay_ms(death_vignette_fade_duration_ms);
     key_listener_id = -1;
     resize_listener_id = -1;
     resize_pending = false;
@@ -64,6 +70,10 @@ void RenderSystem::initialize(Config a_config) {
 
 void RenderSystem::on_key(const int key, int, const int action, int) {
     if (action != GLFW_RELEASE) {
+        return;
+    }
+
+    if (g_player.dead()) {
         return;
     }
 
@@ -253,6 +263,34 @@ void RenderSystem::draw() {
         glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
         gl_has_errors();
     }
+
+    draw_death_vignette_overlay();
+}
+
+void RenderSystem::draw_death_vignette_overlay() {
+    if (!g_player.dead()) {
+        return;
+    }
+
+    const float progress = get_death_vignette_progress();
+    if (progress <= 0.f) {
+        return;
+    }
+
+    glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_DEPTH_TEST);
+
+    auto program = shaders.at("death_vignette");
+    glUseProgram(program);
+    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), 0);
+    bind_uniform(program, "vignetteStrength", progress * death_vignette_max_alpha);
+    bind_uniform(program, "vignetteRadius", death_vignette_radius);
+    bind_uniform(program, "vignetteSoftness", death_vignette_softness);
+    glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
+    gl_has_errors();
 }
 
 // Called every frame
@@ -291,6 +329,18 @@ void RenderSystem::step(float dt) {
 
 GLFWwindow* RenderSystem::get_window() {
     return window;
+}
+
+float RenderSystem::get_death_vignette_progress() const {
+    if (!g_player.dead()) {
+        return 0.f;
+    }
+
+    return clamp(g_player.get_death_elapsed_ms() / death_vignette_fade_duration_ms, 0.f, 1.f);
+}
+
+bool RenderSystem::is_death_prompt_visible() const {
+    return g_player.dead() && get_death_vignette_progress() >= 1.f;
 }
 
 Texture& RenderSystem::query_texture(const std::string& sprite_name) {
