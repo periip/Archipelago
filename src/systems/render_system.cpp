@@ -14,7 +14,7 @@
 #include "render/vertices.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/time_system.hpp"
-PauseScreen pause_screen;
+PauseScreen static pause_screen;
 
 RenderSystem::RenderSystem() = default;
 
@@ -485,7 +485,7 @@ void RenderSystem::draw_text_screen_space(const std::string& text, const std::st
         return;
     }
 
-    vec2 size = measure_text(text, font_name, scale);
+    const vec2 size = measure_text(text, font_name, scale);
     // x = horizontal center, y = vertical center
     // offset left by half width, down by half ascender
     Transform tf;
