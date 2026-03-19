@@ -9,8 +9,7 @@
     "anim_interval": 150.0,
     "spawn_time": [
       "DAWN",
-      "MORNING",
-      "AFTERNOON",
+      "DAY",
       "DUSK"
     ],
     "aabb": {
@@ -48,8 +47,7 @@
     "anim_interval": 100.0,
     "spawn_time": [
       "DAWN",
-      "MORNING",
-      "AFTERNOON",
+      "DAY",
       "DUSK"
     ],
     "aabb": {
@@ -87,8 +85,7 @@
     "anim_interval": 150.0,
     "spawn_time": [
       "DAWN",
-      "MORNING",
-      "AFTERNOON",
+      "DAY",
       "DUSK"
     ],
     "aabb": {
@@ -126,8 +123,7 @@
     "anim_interval": 100.0,
     "spawn_time": [
       "DAWN",
-      "MORNING",
-      "AFTERNOON",
+      "DAY",
       "DUSK",
       "NIGHT"
     ],
@@ -166,11 +162,9 @@
     "anim_interval": 150.0,
     "spawn_time": [
       "DAWN",
-      "MORNING",
-      "AFTERNOON",
+      "DAY",
       "DUSK",
-      "NIGHT",
-      "MIDNIGHT"
+      "NIGHT"
     ],
     "aabb": {
       "half_width": 8.0,
@@ -202,8 +196,7 @@
     "anim_interval": 300.0,
     "spawn_time": [
       "DUSK",
-      "NIGHT",
-      "MIDNIGHT"
+      "NIGHT"
     ],
     "aabb": {
       "half_width": 1.45,

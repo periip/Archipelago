@@ -36,4 +36,6 @@ public:
 
 private:
     void randomize_weather();
+    void update_time_of_day();
+    float get_time_percentage_until(const TimeOfDay until_time_of_day) const;
 };
