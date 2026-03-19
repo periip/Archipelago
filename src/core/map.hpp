@@ -45,16 +45,20 @@ class Map : public Singleton<Map> {
     // Stores all tilesets
     std::vector<Tileset> tilesets;
 
+    // gonna scrap this MFER
     // GIDs of tiles marked collidable through the "collidable" property
     std::unordered_set<int> collidable_gids;
+
+    // GIDs mapped to tile hitboxes that have the "collidable" property
+    std::unordered_map<int, std::vector<AABB>> tile_hitboxes;
 
     // map of layer name to list of tile positions
     std::unordered_map<std::string, std::vector<vec2>> tile_storage;
 
     // map of layer name to list of tile GIDs
     std::vector<std::pair<std::string, std::vector<int>>> layer_data;
-    int map_width;
-    int map_height;
+    int map_columns;
+    int map_rows;
 
     cute_tiled_map_t* map;
 
@@ -63,7 +67,7 @@ class Map : public Singleton<Map> {
      *
      * @param tile_coords tile coordiantes
      */
-    bool is_tile_collidable_at(ivec2 tile_coords) const;
+    // bool is_tile_collidable_at(vec2 pos, ivec2 tile_coords) const;
 
     /**
      * @brief Populates tile instances with positions and texture regions
@@ -79,6 +83,11 @@ class Map : public Singleton<Map> {
      * @brief Reads each tileset's per-tile custom properties and fills collidable_gids
      */
     void init_collidable_set();
+
+    /**
+     * @brief Reads each tileset's per-tile collision info and fills tile_hitboxes
+     */
+    void init_tile_hitboxes();
 
     /**
      * @brief Initializes tile storage mapping layer to collidable tile positions
@@ -100,12 +109,17 @@ class Map : public Singleton<Map> {
      *
      * @param position position in world space
      */
-    bool is_collidable_at(vec2 position);
+    // bool is_collidable_at(vec2 position);
 
     /**
      * @brief Loads and adds spawn zones to SpawnPointGenerator
      */
     void load_spawn_zones();
+
+    /**
+     * @brief Loads AABBs of collidable tiles as debug meshes to render
+     */
+    void load_tile_debug_meshes();
 
     /**
      * @brief Parses layers string from Tiled based on comma
@@ -135,6 +149,7 @@ public:
     void initialize();
 
     ivec2 get_tile_coords(vec2 pos);
+    vec2 get_world_coords(ivec2 tile_coords);
 
     /**
      * @brief Checks if position is within bounds of map
@@ -149,12 +164,12 @@ public:
      * @param hitbox_size x and y magnitude of hitbox
      * @param position position in world space
      */
-    bool is_collidable(vec2 hitbox_size, vec2 position);
+    bool is_collidable(AABB hitbox, vec2 position);
 
     /**
      * @brief Returns a random non-collidable position
      */
-    vec2 get_random_valid_position(vec2 hitbox_size);
+    // vec2 get_random_valid_position(vec2 hitbox_size);
     vec2 get_closest_valid_position(vec2 position);
 
     /**

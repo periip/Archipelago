@@ -183,7 +183,7 @@ struct AABB {
     explicit AABB(vec2 texture_size, bool blocks_movement = true, vec2 off = {0.f, 0.f}) :
         block_movement(blocks_movement),
         offset(off) {
-        const vec2 half_size = glm::abs(texture_size) * 0.5f;
+        const vec2 half_size = abs(texture_size) * 0.5f;
         top_left = {-half_size.x + off.x, half_size.y + off.y};
         top_right = {half_size.x + off.x, half_size.y + off.y};
         bottom_left = {-half_size.x + off.x, -half_size.y + off.y};
@@ -196,6 +196,10 @@ struct AABB {
         bottom_left(bl),
         bottom_right(br),
         offset(off) {}
+
+    AABB operator*(const vec2& scale) const {
+        return AABB(top_left * scale, top_right * scale, bottom_left * scale, bottom_right * scale, offset * scale);
+    }
 };
 
 struct Triangle {

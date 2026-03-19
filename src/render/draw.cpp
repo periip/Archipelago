@@ -217,7 +217,7 @@ void RenderSystem::render_text(const Text& text, const mat3& model_matrix, const
 
 void RenderSystem::render_collision_debug() {
     auto* tmap = Map::get_instance();
-    const auto tiles = tmap->get_collidable_tile_coords();
+    // const auto tiles = tmap->get_collidable_tile_coords();
     // const int tw = tmap->get_tile_width();
     // const int th = tmap->get_tile_height();
     // const auto map_h = static_cast<float>(tmap->get_map_height());
