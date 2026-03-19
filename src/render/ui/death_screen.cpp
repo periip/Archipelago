@@ -56,36 +56,51 @@ void DeathScreen::draw() {
     }
 
     auto* rs = RenderSystem::get_instance();
-    const auto W = static_cast<float>(rs->get_window_width());
-    const auto H = static_cast<float>(rs->get_window_height());
+    const float W = static_cast<float>(rs->get_window_width());
+    const float H = static_cast<float>(rs->get_window_height());
 
-    // Full-screen dim
+    const float reference_height = 1080.0f;
+    const float base_scale = H / reference_height;
+
     rs->draw_rect_screen_space(W * 0.5f, H * 0.5f, W, H, DIMED_BACKGROUND);
 
-    // Panel
+    // dim
     draw_panel(PANEL_NX * W, PANEL_NY * H, PANEL_NW * W, PANEL_NH * H);
 
     // you died
     const float tx = W * 0.5f;
     const float ty = H * TITLE_NY;
-    rs->draw_text_screen_space("You Died", "SourceSansPro-Regular", tx + 2.f, ty - 2.f, 1.5f, DARK_BARK);
-    rs->draw_text_screen_space("You Died", "SourceSansPro-Regular", tx, ty, 1.5f, BLOODIED_GOLD);
+    const float title_size = 1.5f * base_scale;
+    const float title_offset = 2.0f * base_scale;
 
-    // random death message
+    // shadow
+    rs->draw_text_screen_space("You Died", "SourceSansPro-Regular", tx + title_offset, ty - title_offset, title_size,
+                               DARK_BARK);
+    // text
+    rs->draw_text_screen_space("You Died", "SourceSansPro-Regular", tx, ty, title_size, BLOODIED_GOLD);
+
+    // death message
     if (!death_messages.empty()) {
         const std::string& msg = death_messages[death_message_idx];
         const float mx = W * 0.5f;
         const float my = H * SUBTITLE_NY;
-        rs->draw_text_screen_space(msg, "SourceSansPro-Regular", mx + 1.f, my - 1.f, 0.5f, DARK_BARK);
-        rs->draw_text_screen_space(msg, "SourceSansPro-Regular", mx, my, 0.5f, PARCHMENT_GOLD);
+        const float msg_size = 0.5f * base_scale;
+        const float msg_offset = 1.0f * base_scale;
+
+        rs->draw_text_screen_space(msg, "SourceSansPro-Regular", mx + msg_offset, my - msg_offset, msg_size, DARK_BARK);
+
+        rs->draw_text_screen_space(msg, "SourceSansPro-Regular", mx, my, msg_size, PARCHMENT_GOLD);
     }
 
-    // press any key
+    // any key
     const float sx = W * 0.5f;
     const float sy = H * HINT_NY;
-    rs->draw_text_screen_space("Press any key to respawn", "SourceSansPro-Regular", sx + 1.f, sy - 1.f, 0.5f,
-                               DARK_BARK);
-    rs->draw_text_screen_space("Press any key to respawn", "SourceSansPro-Regular", sx, sy, 0.5f, PARCHMENT_GOLD);
+    const float hint_size = 0.7f * base_scale;
+    const float hint_offset = 1.0f * base_scale;
+
+    rs->draw_text_screen_space("Press any key to respawn", "SourceSansPro-Regular", sx + hint_offset, sy - hint_offset,
+                               hint_size, DARK_BARK);
+    rs->draw_text_screen_space("Press any key to respawn", "SourceSansPro-Regular", sx, sy, hint_size, PARCHMENT_GOLD);
 }
 
 void DeathScreen::on_button_click(const std::string& label) {
