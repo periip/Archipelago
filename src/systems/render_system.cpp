@@ -14,7 +14,10 @@
 #include "render/vertices.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/time_system.hpp"
-PauseScreen static pause_screen;
+
+namespace {
+    PauseScreen pause_screen;
+}
 
 RenderSystem::RenderSystem() = default;
 
