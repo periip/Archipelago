@@ -211,10 +211,6 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
     const bool pressed = action == GLFW_PRESS;
 
     if (g_player.dead()) {
-        if (pressed && g_player.can_respawn()) {
-            g_player.respawn();
-            reset_input_state();
-        }
         return;
     }
 

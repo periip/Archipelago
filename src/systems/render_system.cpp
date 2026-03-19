@@ -75,6 +75,7 @@ void RenderSystem::on_key(const int key, int, const int action, int) {
     }
 
     if (g_player.dead()) {
+        ui.get_death_screen().handle_key(key, action);
         return;
     }
 
@@ -339,6 +340,12 @@ void RenderSystem::step(float dt) {
         draw();             // Composite layers to screen
 
         pause_screen.draw();  //  after draw() so it renders on top
+
+        if (is_death_prompt_visible() && !ui.get_death_screen().is_active()) {
+            ui.get_death_screen().show();
+        } else if (!is_death_prompt_visible() && ui.get_death_screen().is_active()) {
+            ui.get_death_screen().hide();
+        }
 
         calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
         ui.render();                        // UI on top of everything
