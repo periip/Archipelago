@@ -16,7 +16,7 @@
 #include "systems/time_system.hpp"
 
 namespace {
-    PauseScreen pause_screen;
+PauseScreen pause_screen;
 }
 
 RenderSystem::RenderSystem() = default;
