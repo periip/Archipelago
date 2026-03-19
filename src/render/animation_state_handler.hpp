@@ -20,8 +20,9 @@ public:
      * @param pop_when_complete Whether to pop the item when complete
      * @param propagate_frame Whether to propagate the frame to the next item when popping.
      */
-    static void add_animate_item(Animate& animate, Texture texture, bool loop, float interval, int channel,
-                                 int frame = -1, bool pop_when_complete = false, bool propagate_frame = false);
+    static void add_animate_item(Animate& animate, Sprite& sprite, Texture texture, bool loop, float interval,
+                                 int channel, int frame = -1, bool pop_when_complete = false,
+                                 bool propagate_frame = false);
 
     /**
      * @brief Adds a new AnimateItem to the animate stack.
@@ -35,8 +36,8 @@ public:
      * @param pop_when_complete Whether to pop the item when complete
      * @param propagate_frame Whether to propagate the frame to the next item when popping.
      */
-    static void add_animate_item(Animate& animate, const std::string& texture_name, bool loop, float interval,
-                                 int channel, int frame = -1, bool pop_when_complete = false,
+    static void add_animate_item(Animate& animate, Sprite& sprite, const std::string& texture_name, bool loop,
+                                 float interval, int channel, int frame = -1, bool pop_when_complete = false,
                                  bool propagate_frame = false);
 
     /**
@@ -49,7 +50,7 @@ public:
      * @param pop_when_complete Whether to pop the item when complete
      * @param propagate_frame Whether to propagate the frame to the next item when popping.
      */
-    static void add_animate_item(Animate& animate, const Sprite& sprite, bool loop, float interval,
+    static void add_animate_item(Animate& animate, Sprite& sprite, bool loop, float interval,
                                  bool pop_when_complete = false, bool propagate_frame = false);
 
     static void pop_animate_item(Animate& animate, Sprite& sprite);

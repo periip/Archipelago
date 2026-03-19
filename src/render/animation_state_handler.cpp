@@ -2,33 +2,37 @@
 
 #include <string>
 
+#include "core/ecs/components.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/render_system.hpp"
 
 Logger AnimationStateHandler::logger = Logger("AnimationStateHandler", LoggerCategory::Render);
 
-void AnimationStateHandler::add_animate_item(Animate& animate, Texture texture, bool loop, float interval, int channel,
-                                             int frame, bool pop_when_complete, bool propagate_to_next_frame) {
+void AnimationStateHandler::add_animate_item(Animate& animate, Sprite& sprite, Texture texture, bool loop,
+                                             float interval, int channel, int frame, bool pop_when_complete,
+                                             bool propagate_to_next_frame) {
     if (frame == -1) {
         frame = animate.item_stack.empty() ? 0 : animate.item_stack.back().frame;
     } else {
         // Start from scratch, reset the timer
         animate.timer = interval;
     }
+
+    SpriteHandler::set_texture_of_sprite(sprite, texture, channel, frame);
     animate.item_stack.emplace_back(loop, pop_when_complete, propagate_to_next_frame, interval, std::move(texture),
                                     channel, frame);
 }
 
-void AnimationStateHandler::add_animate_item(Animate& animate, const std::string& texture_name, bool loop,
-                                             float interval, int channel, int frame, bool pop_when_complete,
+void AnimationStateHandler::add_animate_item(Animate& animate, Sprite& sprite, const std::string& texture_name,
+                                             bool loop, float interval, int channel, int frame, bool pop_when_complete,
                                              bool propagate_to_next_frame) {
-    add_animate_item(animate, RenderSystem::get_instance()->query_texture(texture_name), loop, interval, channel, frame,
-                     pop_when_complete, propagate_to_next_frame);
+    add_animate_item(animate, sprite, RenderSystem::get_instance()->query_texture(texture_name), loop, interval,
+                     channel, frame, pop_when_complete, propagate_to_next_frame);
 }
 
-void AnimationStateHandler::add_animate_item(Animate& animate, const Sprite& sprite, bool loop, float interval,
+void AnimationStateHandler::add_animate_item(Animate& animate, Sprite& sprite, bool loop, float interval,
                                              bool pop_when_complete, bool propagate_to_next_frame) {
-    add_animate_item(animate, sprite.texture, loop, interval, sprite.channel, sprite.frame, pop_when_complete,
+    add_animate_item(animate, sprite, sprite.texture, loop, interval, sprite.channel, sprite.frame, pop_when_complete,
                      propagate_to_next_frame);
 }
 
