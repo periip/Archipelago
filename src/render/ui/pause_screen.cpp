@@ -56,7 +56,7 @@ void PauseScreen::draw() {
     const float H = static_cast<float>(rs->get_window_height());
 
     // Dim background overlay
-    rs->draw_rect_screen_space(W * 0.5f, H * 0.5f, W, H, {0.f, 0.f, 0.f, 0.45f});
+    rs->draw_rect_screen_space(W * 0.5f, H * 0.5f, W, H, DIMED_BACKGROUND);
 
     const float px = PANEL_NX * W + offset_x;
     const float py = PANEL_NY * H;

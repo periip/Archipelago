@@ -68,4 +68,7 @@ public:
     const vec4 SUNBLEACHED_GOLD = {0.90f, 0.78f, 0.40f, 0.50f};
 
     const vec4 GREYED = {0.15f, 0.15f, 0.13f, 0.75f};
+    const vec4 GREYED_GOLD = {0.45f, 0.42f, 0.35f, 0.6f};
+
+    const vec4 DIMED_BACKGROUND = {0.f, 0.f, 0.f, 0.45f};
 };

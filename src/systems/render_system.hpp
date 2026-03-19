@@ -7,6 +7,8 @@
 #include "core/utilities.hpp"
 #include "freetype/freetype.h"
 #include "freetype/fttypes.h"
+#include "glm/ext/matrix_float3x3.hpp"
+#include "glm/ext/matrix_float4x4.hpp"
 #include "render/font.hpp"
 #include "render/ui/user_interface.hpp"
 #include "render/vertices.hpp"
@@ -47,6 +49,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     // Vertex Array Object
     GLuint vao;
+    GLuint instanced_vao;  // VAO for instanced sprite rendering
 
     // Text VAO and VBO for rendering text
     GLuint text_vao;
@@ -74,7 +77,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     UserInterface ui;
 
     // Flat matrix for UI
-    const mat4 flat_view_matrix = mat4(1.f);
+    const mat3 flat_view_matrix = mat3(1.f);
     mat4 flat_projection_matrix;
 
     // Scenes
@@ -172,7 +175,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     void gl_create_layer_buffers();
     void gl_destroy_layer_buffers();
     void apply_pending_resize();
-    bool distance_check(const mat4& model_matrix);
+    bool distance_check(const mat3& model_matrix);
     /**
      * @brief Render text to screen. Implementation sort-of referenced from
      * https://learnopengl.com/In-Practice/Text-Rendering
@@ -183,8 +186,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param projection_matrix
      * @param color
      */
-    void render_text(const Text& text, const mat4& model_matrix, const mat4& view_matrix, const mat4& projection_matrix,
+    void render_text(const Text& text, const mat3& model_matrix, const mat3& view_matrix, const mat4& projection_matrix,
                      const vec4& color);
+
     /**
      * @brief Render a sprite to screen
      *
@@ -195,8 +199,22 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param color
      * @param shape_only If true, only the silhouette will be rendered with color `color`
      */
-    void render_sprite(const Sprite& sprite, const mat4& model_matrix, const mat4& view_matrix,
+    void render_sprite(const Sprite& sprite, const mat3& model_matrix, const mat3& view_matrix,
                        const mat4& projection_matrix, const vec4& color = vec4(1.f), const bool shape_only = false);
+
+    /**
+     * @brief Render matching sprite instances to screen
+     *
+     * @param sprite
+     * @param model_matrix
+     * @param view_matrix
+     * @param projection_matrix
+     * @param color
+     * @param shape_only If true, only the silhouette will be rendered with color `color`
+     */
+    void render_sprites_instanced(const std::vector<InstanceData>& instances, const Sprite& sprite,
+                                  const mat3& view_matrix, const mat4& projection_matrix,
+                                  const bool shape_only = false);
     /**
      * @brief Render outline of a sprite
      *
@@ -206,12 +224,12 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param projection_matrix
      * @param outline
      */
-    void render_outline(const Sprite& sprite, const mat4& model_matrix, const mat4& view_matrix,
+    void render_outline(const Sprite& sprite, const mat3& model_matrix, const mat3& view_matrix,
                         const mat4& projection_matrix, const Outline& outline);
     /**
      * @brief Render debug meshes for entities with DebugMesh component
      */
-    void render_debug_mesh(const TriangleMesh& mesh, const mat4& view_matrix, const mat4& projection_matrix,
+    void render_debug_mesh(const TriangleMesh& mesh, const mat3& view_matrix, const mat4& projection_matrix,
                            const vec4& color = vec4(1.f, 0.f, 0.f, 1.f));
     /**
      * @brief Render all textures to their corresponding layers (frame buffers)
@@ -451,7 +469,19 @@ public:
      * @param strict If true, it ensures the vertices are passed to shader
      */
     void bind_vertices(GLuint program, const std::string& name, int size, int type, int normalized, int stride,
-                       size_t offset, bool strict = false);
+                       size_t offset, bool is_instanced = false, bool strict = false);
+    /**
+     * @brief Bind mat3 function
+     *
+     * @param program The shader program OpenGL ID
+     * @param name The name of the input variable
+
+     * @param stride How much should it skip to go to the next vertex
+     * @param offset The starting offset
+     * @param strict If true, it ensures the mat3 is passed to shader
+     */
+    void bind_instance_mat3(GLuint program, const std::string& name, int stride, size_t offset, bool strict = false);
+    void bind_instance_mat4(GLuint program, const std::string& name, int stride, size_t offset, bool strict = false);
 
     /**
      * @param data Buffer data

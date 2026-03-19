@@ -13,6 +13,7 @@ enum class TutorialGoalId {
     OPEN_INVENTORY,
     OPEN_CRAFTING,
     OPEN_MAP,
+    OPEN_NOTE,
     ATTACK,
     SCROLL_HOTBAR,
     HOTBAR_1,
@@ -47,6 +48,7 @@ public:
     bool tutorial_complete = false;
     std::map<TutorialGoalId, TutorialGoal> tutorial_goals;
     bool axe_crafted = false;
+    bool axe_chopped_log = false;
     bool axe_attack_hints_spawned = false;
     bool hotbar_scroll_hint_dismissed = false;
 

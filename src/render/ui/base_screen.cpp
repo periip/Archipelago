@@ -29,21 +29,21 @@ bool BaseScreen::hit_test(const ScreenButton& b, float mx, float my) const {
         return false;
     }
     auto* rs = RenderSystem::get_instance();
-    float cx = b.nx * rs->get_window_width();
-    float cy = b.ny * rs->get_window_height();
-    float hw = b.nw * rs->get_window_width() * 0.5f;
-    float hh = b.nh * rs->get_window_height() * 0.5f;
+    const float cx = b.nx * static_cast<float>(rs->get_window_width());
+    const float cy = b.ny * static_cast<float>(rs->get_window_height());
+    const float hw = b.nw * static_cast<float>(rs->get_window_width()) * 0.5f;
+    const float hh = b.nh * static_cast<float>(rs->get_window_height()) * 0.5f;
     return mx >= cx - hw && mx <= cx + hw && my >= cy - hh && my <= cy + hh;
 }
 
 void BaseScreen::draw_buttons() {
     auto* rs = RenderSystem::get_instance();
-    float W = static_cast<float>(rs->get_window_width());
-    float H = static_cast<float>(rs->get_window_height());
+    const auto W = static_cast<float>(rs->get_window_width());
+    const auto H = static_cast<float>(rs->get_window_height());
 
     for (auto& b : buttons) {
-        float cx = b.nx * W, cy = b.ny * H;
-        float bw = b.nw * W, bh = b.nh * H;
+        const float cx = b.nx * W, cy = b.ny * H;
+        const float bw = b.nw * W, bh = b.nh * H;
         draw_button_rect(cx, cy, bw, bh, b.hovered);
         rs->draw_text_screen_space(b.label, "SourceSansPro-Regular", cx, cy, 0.45f, DARK_BARK);
         rs->draw_text_screen_space(b.label, "SourceSansPro-Regular", cx, cy, 0.45f, PARCHMENT_GOLD);
@@ -68,7 +68,7 @@ void BaseScreen::handle_mouse_move(double mx, double my) {
     }
 }
 
-void BaseScreen::handle_mouse_click(int btn, int action, int mods) {
+void BaseScreen::handle_mouse_click(int btn, int action, int /*mods*/) {
     if (!is_active()) {
         return;
     }

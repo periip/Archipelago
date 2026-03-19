@@ -12,7 +12,7 @@ class StartScreenSystem : public GameSystem<StartScreenSystem>, public BaseScree
 
 public:
     using GameSystem<StartScreenSystem>::initialize;
-    void initialize(int a_priority = 50) override;
+    void initialize(int a_priority) override;
     void step(float dt) override;
 
     std::string get_system_name() override {

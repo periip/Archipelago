@@ -135,14 +135,14 @@ void PhysicsSystem::step(const float dt) {
 
         const auto& p_transform = g_player.transform();
 
-        if (glm::length2(p_transform.position - transform.position) > 100.f * 100.f) {
+        if (length2(p_transform.position - transform.position) > g_player.fov() * g_player.fov()) {
             return;
         }
 
         const bool has_collider = registry.colliders.has(entity);
-        vec2 hitbox_size = registry.sprites.get(entity).texture.get_size() * glm::abs(transform.scale);
+        vec2 hitbox_size = registry.sprites.get(entity).texture.get_size() * abs(transform.scale);
         if (has_collider) {
-            hitbox_size = get_local_aabb_size(registry.colliders.get(entity).box) * glm::abs(transform.scale);
+            hitbox_size = get_local_aabb_size(registry.colliders.get(entity).box) * abs(transform.scale);
         }
 
         const float dx = motion.velocity.x * step_seconds;

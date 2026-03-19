@@ -12,7 +12,6 @@
 #include "puzzle/music_memory_puzzle_system.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
-#include "render/utilities.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/render_system.hpp"
 #include "tween/keyframes.hpp"
@@ -21,7 +20,7 @@ namespace {
 constexpr float HOTBAR_SLOT_SPACING = 75.f;
 constexpr float HOTBAR_SLOT_MARGIN_Y = 20.f;
 constexpr float HOTBAR_HINT_OFFSET_X = 75.f;
-constexpr float HOTBAR_HINT_Y = 26.f;
+constexpr float HOTBAR_HINT_Y = 10.f;
 constexpr float HOTBAR_HINT_SCALE = 3.f;
 constexpr float HOTBAR_HINT_ANIMATION_MS = 200.f;
 constexpr float HOTBAR_KEY_OFFSET_Y = 100.f;
@@ -39,7 +38,7 @@ const std::map<TutorialGoalId, KeyHintDef> KEY_HINTS = {
     {TutorialGoalId::MOVE_W, {4, 6, {0.f, 0.f}}},           {TutorialGoalId::MOVE_A, {2, 0, {0.f, 0.f}}},
     {TutorialGoalId::MOVE_S, {4, 2, {0.f, 0.f}}},           {TutorialGoalId::MOVE_D, {2, 3, {0.f, 0.f}}},
     {TutorialGoalId::OPEN_INVENTORY, {4, 0, {8.0f, 4.0f}}}, {TutorialGoalId::OPEN_CRAFTING, {2, 2, {-8.0f, 4.0f}}},
-    {TutorialGoalId::OPEN_MAP, {3, 4, {0.0f, 14.0f}}}};
+    {TutorialGoalId::OPEN_MAP, {3, 4, {0.0f, 14.0f}}},      {TutorialGoalId::OPEN_NOTE, {3, 5, {0.0f, -14.0f}}}};
 // clang-format off
 }  // namespace
 
@@ -87,7 +86,7 @@ void DemoSystem::complete_goal(TutorialGoalId id, const std::vector<Keyframe>& f
     goal.completed = true;
     if (registry.transforms.has(goal.hint_entity)) {
         const bool keep_parent = (id == TutorialGoalId::OPEN_INVENTORY || id == TutorialGoalId::OPEN_CRAFTING ||
-                                  id == TutorialGoalId::OPEN_MAP);
+                                  id == TutorialGoalId::OPEN_MAP || id == TutorialGoalId::OPEN_NOTE);
         finish_hint(goal.hint_entity, frames, keep_parent);
     }
     goal.active = false;
@@ -122,6 +121,11 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
                 complete_goal(TutorialGoalId::OPEN_MAP, TweenKeyframes::fade_out(500.f));
             }
             break;
+        case GLFW_KEY_N:
+            if (!g_player.collected_notes.empty()) {
+                complete_goal(TutorialGoalId::OPEN_NOTE, TweenKeyframes::fade_out(500.f));
+            }
+            break;
         case GLFW_KEY_1:
             complete_goal(TutorialGoalId::HOTBAR_1, TweenKeyframes::float_and_fade(600.f, vec2(0.f, 6.f)));
             break;
@@ -144,10 +148,12 @@ void DemoSystem::on_click(const int button, const int action, int) {
         return;
     }
 
-    if (!Game::get_instance()->axe_crafted || Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed || !g_player.is_holding_item("WOODEN_AXE")) {
+    if (!Game::get_instance()->axe_crafted || Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed || !g_player.is_holding_item("WOODEN_AXE")
+        || !Game::get_instance()->axe_chopped_log ) {
         return;
     }
 
+    // need to at least chop the log once to mark this as complete
     complete_goal(TutorialGoalId::ATTACK, {}); // No specific hint entity for ATTACK, it clears axe_attack_entities
     clear_axe_attack_hints(true);
 }
@@ -209,14 +215,14 @@ void DemoSystem::spawn() {
     }
 
     // Generate tree spawn points in zones
-    const Sprite tree_sprite = SpriteHandler::create_sprite("pixel_16_woods/round_tree", LayerType::OBJECTS);
+    const Sprite tree_sprite = SpriteHandler::create_sprite("ground/pixel_16_woods/round_tree", LayerType::OBJECTS);
     const TriangleMesh& tree_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", tree_sprite.texture);
     const AABB tree_aabb = PhysicsSystem::generate_aabb_from_mesh(tree_mesh);
     const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_points("tree", tree_aabb, TREE_SCALE);
 
     for (const auto& loc : tree_tiles) {
-         create_resource_node("LOG", loc, TREE_SCALE, 2, 4, 5, "pixel_16_woods/round_tree", "arch_round_tree",
-                             TweenKeyframes::rotate_and_fade());
+         create_resource_node("TREE", {{"LOG", 2, 4, 1.f}}, loc, TREE_SCALE, 5, "ground/pixel_16_woods/round_tree", "arch_round_tree",
+                             TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)), "LEAF");
     }
 
     // spawn 50 bushes
@@ -224,7 +230,7 @@ void DemoSystem::spawn() {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
         const auto tree = Entity();
         registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(BUSH_SCALE));
-        registry.sprites.insert(tree, SpriteHandler::create_sprite("pixel_16_woods/bush", LayerType::OBJECTS));
+        registry.sprites.insert(tree, SpriteHandler::create_sprite("ground/pixel_16_woods/bush", LayerType::OBJECTS));
         registry.saveables.emplace(tree);
     }
 
@@ -234,9 +240,14 @@ void DemoSystem::spawn() {
         auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
         create_ground_item("SEASHELL", loc, "seashell", 1, SEASHELL_SCALE);
     }
+
+    for (int i = 0; i < 5; i++) {
+        auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
+        create_chest(loc, {{"SEASHELL", 1, 3, 1.f}});
+    }
     // Spawn the map, in the house
     create_ground_item("MAP", map_position, "map", 1, MAP_SCALE);
-
+    
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle();
 }
 
@@ -363,6 +374,7 @@ void DemoSystem::step(float /*dt*/) {
 
     try_activate_key_hint(TutorialGoalId::OPEN_INVENTORY, g_player.inventory().used_stacks > 0);
     try_activate_key_hint(TutorialGoalId::OPEN_CRAFTING, g_player.available_recipe.size() > 0);
+    try_activate_key_hint(TutorialGoalId::OPEN_NOTE, !g_player.collected_notes.empty());
     try_activate_key_hint(TutorialGoalId::OPEN_MAP, g_player.has_items("MAP"));
 
     if (!Game::get_instance()->axe_crafted && g_player.has_items("WOODEN_AXE")) {

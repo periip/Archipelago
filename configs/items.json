@@ -1,95 +1,182 @@
 {
+  "TREE": {
+    "clean_name": "Tree",
+    "tooltip": "A tree, it looks like it could be chopped down for wood.",
+    "is_resource_node":  true
+  },
   "TWIG": {
     "clean_name": "Twig",
-    "is_placeable": true,
-    "is_equipable": false,
     "tooltip": "A small twig found on the ground."
   },
   "PEBBLE": {
     "clean_name": "Pebble",
-    "is_placeable": true,
-    "is_equipable": false,
     "tooltip": "A little rock, it glistens in the sunlight."
   },
   "LOG": {
     "clean_name": "Log",
-    "is_placeable": false,
-    "is_equipable": false,
     "tooltip": "A sturdy, firm log, cut from the tree."
   },
   "SEASHELL": {
     "clean_name": "Seashell",
-    "is_placeable": true,
-    "is_equipable": false,
     "tooltip": "She sells seashells by the seashore."
   },
   "APPLE": {
     "clean_name": "Apple",
-    "is_placeable": true,
-    "is_equipable": false,
     "tooltip": "Cosmic Crisp is my favorite type of apple."
+  },
+  "RABBIT_FOOT": {
+    "clean_name": "Rabbit Foot",
+    "tooltip": "A lucky rabbit foot, it brings good fortune."
+  },
+  "RABBIT_MEAT": {
+    "clean_name": "Rabbit Meat",
+    "tooltip": "Rabbit meat, it's a little gamey but it'll do in a pinch."
+  },
+  "BEEF": {
+    "clean_name": "Beef",
+    "tooltip": "Beef, medium rare or bust."
+  },
+  "LEATHER": {
+    "clean_name": "Leather",
+    "tooltip": "Leather, fancyy"
+  },
+  "FEATHER": {
+    "clean_name": "Feather",
+    "tooltip": "A little feather, it tickles when you hold it."
+  },
+  "POULTRY": {
+    "clean_name": "Chicken",
+    "tooltip": "Chicken, it's clucking delicious."
+  },
+  "BOSTON_CREAM_DOUGHNUT": {
+    "clean_name": "Boston Cream Doughnut",
+    "tooltip": "A Boston Cream Doughnut, its chocolate glaze isn't stuck on the bag"
+  },
+  "PELT": {
+    "clean_name": "Pelt",
+    "tooltip": "A pelt, it's soft and warm to the touch."
+  },
+  "SLIME_BALL": {
+    "clean_name": "Slime Ball",
+    "tooltip": "Squish squash bish bosh"
+  },
+  "BONES": {
+    "clean_name": "Bones",
+    "tooltip": "A bone"
+  },
+  "BLUE_MOON_WEED_FLOWER": {
+    "clean_name": "Blue Moon Weed Flower",
+    "tooltip": "Himmel's Heart"
+  },
+  "FLINT": {
+    "clean_name": "Flint",
+    "tooltip": "A piece of flint, it's sharp and can be used to harden tools"
+  },
+  "CACTUS_SPINE": {
+    "clean_name": "Cactus Spine",
+    "tooltip": "Owch..."
+  },
+  "STRING": {
+    "clean_name": "String",
+    "tooltip": "String from the belly of a spider, it's rather sticky"
+  },
+  "SCORPION_TAIL": {
+    "clean_name": "Scorpion Tail",
+    "tooltip": "A sharp and deadly scorpions tail, this will be useful"
+  },
+  "CHITIN": {
+    "clean_name": "Chitin",
+    "tooltip": "This is one tough polysaccharide"
+  },
+  "SAND": {
+    "clean_name": "Sand",
+    "tooltip": "Sand from sandstone, as if the sand on the ground wasn't enough"
+  },
+  "GLASS": {
+    "clean_name": "Glass",
+    "tooltip": "It's glass, what more do you want?"
+  },
+  "GLASS_BOTTLE": {
+    "clean_name": "Glass Bottle",
+    "tooltip": "A glass bottle just asking to be filled"
+  },
+  "BOTTLED_WATER": {
+    "clean_name": "Bottled Water",
+    "tooltip": "Bottled water from the waters of the oasis"
+  },
+  "ROCK": {
+    "clean_name": "Rock",
+    "tooltip": "A rock, it's hard"
+  },
+  "MAP": {
+    "clean_name": "Map",
+    "tooltip": "A tattered map of the archipelago",
+    "max_stack": 1
   },
   "WOODEN_AXE": {
     "clean_name": "Wooden Axe",
-    "is_placeable": false,
     "is_equipable": true,
     "tool_definition": {
       "damage": 1,
       "range": 1.3,
       "cooldown_ms": 500.0,
-      "allowed_items": [
-        "LOG"
-      ],
+      "allowed_items": [ "TREE" ],
       "allowed_creatures": [
-        "MAX_CREATURES"
+        "BUNNY",
+        "COW",
+        "CHICKEN",
+        "GOOSE",
+        "SLIME"
       ]
     },
     "tooltip": "A wooden axe, can cut down trees, eventually...",
     "recipe": [
       {
         "item": "TWIG",
-        "quantity": 3
+        "quantity": 8
       },
       {
         "item": "PEBBLE",
-        "quantity": 5
+        "quantity": 10
       }
     ],
     "max_stack": 1
   },
   "SHELL_SWORD": {
     "clean_name": "Shell Sword",
-    "is_placeable": false,
     "is_equipable": true,
     "tool_definition": {
-      "damage": 1,
+      "damage": 2,
       "range": 1.4,
       "cooldown_ms": 250.0,
       "allowed_items": [],
       "allowed_creatures": [
-        "MAX_CREATURES"
+        "BUNNY",
+        "COW",
+        "CHICKEN",
+        "GOOSE",
+        "SLIME"
       ]
     },
-    "tooltip": "A sword crafted from sharpened shells.",
+    "tooltip": "A sword crafted from sharpened shells. It can't get through much...'",
     "recipe": [
       {
         "item": "LOG",
-        "quantity": 2
+        "quantity": 10
       },
       {
         "item": "SEASHELL",
-        "quantity": 4
+        "quantity": 6
       },
       {
         "item": "TWIG",
-        "quantity": 2
+        "quantity": 4
       }
     ],
     "max_stack": 1
   },
-  "BONE_SWORD": {
-    "clean_name": "Bone Sword",
-    "is_placeable": false,
+  "CACTUS_SWORD": {
+    "clean_name": "Cactus Sword",
     "is_equipable": true,
     "tool_definition": {
       "damage": 2,
@@ -97,18 +184,84 @@
       "cooldown_ms": 250.0,
       "allowed_items": [],
       "allowed_creatures": [
-        "MAX_CREATURES"
+        "BUNNY",
+        "COW",
+        "CHICKEN",
+        "GOOSE",
+        "SLIME",
+        "SKELETON",
+        "MIMIC",
+        "SPIDER",
+        "SCORPION"
       ]
     },
-    "tooltip": "A sword crafted from sharpened bones.",
+    "tooltip": "A sword harderned with flint and the thorns of a cactus, can break through tougher materials",
     "recipe": [
       {
-        "item": "BONES",
-        "quantity": 2
+        "item": "FLINT",
+        "quantity": 8
       },
       {
-        "item": "SHELL_SWORD",
-        "quantity": 1
+        "item": "LOG",
+        "quantity": 10
+      },
+      {
+        "item": "CACTUS_SPINE",
+        "quantity": 6
+      }
+    ],
+    "max_stack": 1
+  },
+  "BONE_PICKAXE": {
+    "clean_name": "Bone Pickaxe",
+    "is_equipable": true,
+    "tool_definition": {
+      "damage": 1,
+      "range": 1.5,
+      "cooldown_ms": 250.0,
+      "allowed_items": [ "STONE", "FLINT" ],
+      "allowed_creatures": []
+    },
+    "tooltip": "A sword harderned with flint and the thorns of a cactus, can break through tougher materials",
+    "recipe": [
+      {
+        "item": "BONE",
+        "quantity": 12
+      },
+      {
+        "item": "PEBBLE",
+        "quantity": 10
+      },
+      {
+        "item": "LOG",
+        "quantity": 8
+      }
+    ],
+    "max_stack": 1
+  },
+  "FLINT_SHOVEL": {
+    "clean_name": "Flint Shovel",
+    "is_equipable": true,
+    "tool_definition": {
+      "damage": 1,
+      "range": 1.5,
+      "cooldown_ms": 250.0,
+      "allowed_items": [ "SAND" ],
+      "allowed_creatures": []
+    },
+    "tooltip": "A shovel that can break through the tough sand dunes of the desert",
+    "recipe": [
+      {
+        "item": "FLINT",
+        "quantity": 6
+      },
+      {
+        "item": "STRING",
+        "quantity": 6
+      },
+      {
+        "item": "LOG",
+        "quantity": 4
       }
     ],
     "max_stack": 1
@@ -116,97 +269,144 @@
   "SLEEPING_BAG": {
     "clean_name": "Sleeping bag",
     "is_placeable": true,
-    "is_equipable": false,
-    "tooltip": "A sleeping bag that let you pass time.",
+    "is_equipable": true,
+    "tooltip": "A sleeping bag that let you pass time more quickly.",
     "recipe": [
       {
-        "item": "FEATHERS",
+        "item": "FEATHER",
         "quantity": 10
       },
       {
         "item": "PELT",
+        "quantity": 4
+      },
+      {
+        "item": "LEATHER",
+        "quantity": 8
+      }
+    ],
+    "max_stack": 1
+  },
+  "BINOCULARS": {
+    "clean_name": "Binoculars",
+    "is_equipable": true,
+    "tooltip": "With these bionoculars I will see things so so far away",
+    "recipe": [
+      {
+        "item": "STRING",
+        "quantity": 6
+      },
+      {
+        "item": "GLASS",
+        "quantity": 8
+      },
+      {
+        "item": "LEATHER",
+        "quantity": 4
+      }
+    ],
+    "max_stack": 1
+  },
+  "FLASHLIGHT": {
+    "clean_name": "Flashlight",
+    "is_equipable": true,
+    "tooltip": "Finally, a way to end the dark nights",
+    "recipe": [
+      {
+        "item": "ROCK",
+        "quantity": 4
+      },
+      {
+        "item": "GLASS",
+        "quantity": 12
+      },
+      {
+        "item": "LOG",
+        "quantity": 6
+      }
+    ],
+    "max_stack": 1
+  },
+  "FLINT_ARROW": {
+    "clean_name": "Flint Tipped Arrow",
+    "tool_definition": {
+      "damage": 1,
+      "range": 1.5,
+      "cooldown_ms": 250.0,
+      "allowed_items": [],
+      "allowed_creatures": [
+        "BUNNY",
+        "COW",
+        "CHICKEN",
+        "GOOSE",
+        "SLIME",
+        "SKELETON",
+        "MIMIC",
+        "SPIDER",
+        "SCORPION"
+      ]
+    },
+    "tooltip": "An arrow tipped with flint",
+    "recipe": [
+      {
+        "item": "FLINT",
+        "quantity": 1
+      },
+      {
+        "item": "TWIG",
+        "quantity": 2
+      },
+      {
+        "item": "FEATHER",
+        "quantity": 1
+      }
+    ],
+    "max_stack": 1
+  },
+  "BOW": {
+    "clean_name": "Bow",
+    "is_equipable": true,
+    "tooltip": "Needs arrows to fire",
+    "recipe": [
+      {
+        "item": "TWIG",
+        "quantity": 16
+      },
+      {
+        "item": "LOG",
+        "quantity": 10
+      },
+      {
+        "item": "STRING",
+        "quantity": 14
+      }
+    ],
+    "max_stack": 1
+  },
+  "HEALING_POTION": {
+    "clean_name": "Healing Potion",
+    "tooltip": "This suspicious concoction restores large amounts of health",
+    "recipe": [
+      {
+        "item": "BLUE_MOON_WEED_FLOWER",
+        "quantity": 2
+      },
+      {
+        "item": "SLIME",
+        "quantity": 5
+      },
+      {
+        "item": "BOTTLED_WATER",
         "quantity": 2
       }
     ],
     "max_stack": 1
   },
-  "RABBIT_FOOT": {
-    "clean_name": "Rabbit Foot",
+  "NOTE": {
+    "clean_name": "Note",
     "is_placeable": false,
     "is_equipable": false,
-    "tooltip": "A lucky rabbit foot, it brings good fortune."
-  },
-  "RABBIT_MEAT": {
-    "clean_name": "Rabbit Meat",
-    "is_placeable": false,
-    "is_equipable": false,
-    "tooltip": "Rabbit meat, it's a little gamey but it'll do in a pinch."
-  },
-  "WINGS": {
-    "clean_name": "Wings",
-    "is_placeable": false,
-    "is_equipable": false,
-    "tooltip": "A pair of wings, they look like they could still fly."
-  },
-  "BEEF": {
-    "clean_name": "Beef",
-    "is_placeable": false,
-    "is_equipable": false,
-    "tooltip": "Beef, medium rare or bust."
-  },
-  "LEATHER": {
-    "clean_name": "Leather",
-    "is_placeable": false,
-    "is_equipable": false,
-    "tooltip": "Leather, fancyy"
-  },
-  "FEATHERS": {
-    "clean_name": "Feathers",
-    "is_placeable": false,
-    "is_equipable": false,
-    "tooltip": "A handful of feathers, they tickle when you hold them."
-  },
-  "POULTRY": {
-    "clean_name": "Poultry",
-    "is_placeable": false,
-    "is_equipable": false,
-    "tooltip": "Chicken, it's clucking delicious."
-  },
-  "BOSTON_CREAM_DOUGHNUT": {
-    "clean_name": "Boston Cream Doughnut",
-    "is_placeable": false,
-    "is_equipable": false,
-    "tooltip": "A Boston Cream Doughnut, its chocolate glaze isn't stuck on the bag"
-  },
-  "PELT": {
-    "clean_name": "Pelt",
-    "is_placeable": false,
-    "is_equipable": false,
-    "tooltip": "A pelt, it's soft and warm to the touch."
-  },
-  "SLIME_BALL": {
-    "clean_name": "Slime Ball",
-    "is_placeable": false,
-    "is_equipable": false,
-    "tooltip": "Squish squash bish bosh"
-  },
-  "BONES": {
-    "clean_name": "Bones",
-    "is_placeable": false,
-    "is_equipable": false,
-    "tooltip": "A bone"
-  },
-  "BLUE_MOON_WEED_FLOWER": {
-    "clean_name": "Blue Moon Weed Flower",
-    "is_placeable": false,
-    "is_equipable": false,
-    "tooltip": "Himmel's Heart"
-  },
-  "MAP": {
-    "clean_name": "Map",
-    "is_placeable": false,
-    "is_equipable": false,
-    "tooltip": "A tattered map of the archipelago",
+    "tooltip": "A mysterious note.",
     "max_stack": 1
   }
 }
