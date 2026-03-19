@@ -151,20 +151,20 @@ bool TimeSystem::is_time_of_day(const TimeOfDay time_of_day) const {
 
 float TimeSystem::get_time_percentage_until(const TimeOfDay until_time_of_day) const {
     const float tp = get_time_percentage();
-    const size_t current_idx = static_cast<size_t>(Game::get_instance()->world.time_of_day);
+    const auto current_idx = static_cast<size_t>(Game::get_instance()->world.time_of_day);
     const auto& current_range = TIME_OF_DAY_INTERVALS[current_idx];
     const auto& next_range = TIME_OF_DAY_INTERVALS[static_cast<size_t>(until_time_of_day)];
 
-    float start = current_range.first;
-    float end = next_range.first;
+    const float start = current_range.first;
+    const float end = next_range.first;
 
     float t;
     if (start < end) {
         t = (tp - start) / (end - start);
     } else {
         // Wrapping case
-        float duration = (1.0f - start) + end;
-        float progress = (tp >= start) ? (tp - start) : (1.0f - start + tp);
+        const float duration = (1.0f - start) + end;
+        const float progress = (tp >= start) ? (tp - start) : (1.0f - start + tp);
         t = progress / duration;
     }
 

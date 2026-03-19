@@ -14,7 +14,10 @@
 #include "render/vertices.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/time_system.hpp"
+
+namespace {
 PauseScreen pause_screen;
+}  // namespace
 
 RenderSystem::RenderSystem() = default;
 
@@ -144,7 +147,7 @@ void RenderSystem::post_processing_light() {
     auto inv_vp = glm::inverse(projection_matrix * view_matrix);
 
     // Only fire the flashlight if the player is holding it
-    float flash_length = g_player.is_holding_item("FLASHLIGHT") ? 200.f : 0.f;
+    const float flash_length = g_player.is_holding_item("FLASHLIGHT") ? 200.f : 0.f;
 
     for (const auto& layer_idx : light_layers) {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
@@ -166,13 +169,13 @@ void RenderSystem::post_processing_light() {
         bind_uniform(program, "invViewProjection", inv_vp);
 
         // Player position
-        vec2 flashlight_offset = g_player.transform().position + 5.f * g_player.last_direction;
+        const vec2 flashlight_offset = g_player.transform().position + 5.f * g_player.last_direction;
         bind_uniform(program, "playerPos", flashlight_offset);
         // Ambient colour
         bind_uniform(program, "ambientColour", TimeSystem::get_instance()->get_ambient_colour());
         // Flashlight
         bind_uniform(program, "flashDir", g_player.last_direction);
-        bind_uniform(program, "flashLength", 200.f);
+        bind_uniform(program, "flashLength", flash_length);
         bind_uniform(program, "flashAngle", cosf(glm::radians(30.f)));
         bind_uniform(program, "flashColor", vec4(1.f, 1.f, 0.8f, 1.f));
 
@@ -508,7 +511,7 @@ void RenderSystem::draw_text_screen_space(const std::string& text, const std::st
         return;
     }
 
-    vec2 size = measure_text(text, font_name, scale);
+    const vec2 size = measure_text(text, font_name, scale);
     // x = horizontal center, y = vertical center
     // offset left by half width, down by half ascender
     Transform tf;
