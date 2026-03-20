@@ -5,7 +5,6 @@
 #include "core/event.hpp"
 #include "core/glad.hpp"
 #include "core/logger.hpp"
-#include "core/map.hpp"
 #include "core/player.hpp"
 #include "json/common.hpp"
 #include "render/layers.hpp"
@@ -169,8 +168,10 @@ void RenderSystem::post_processing_light() {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers.back());
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
-        glClear(GL_COLOR_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
         glEnable(GL_BLEND);
+
+        // --- 1. Ambient Light ---
         glBlendFunc(GL_SRC_ALPHA,
                     GL_ONE_MINUS_SRC_ALPHA);  // Alpha blending: Allows transparency
         auto program = shaders.at("light");
@@ -188,16 +189,57 @@ void RenderSystem::post_processing_light() {
         bind_uniform(program, "playerPos", g_player.transform().position);
         // Ambient colour
         bind_uniform(program, "ambientColour", TimeSystem::get_instance()->get_ambient_colour());
-        // Flashlight
-        bind_uniform(program, "flashDir", g_player.last_direction);
-        bind_uniform(program, "flashLength", flash_length);
-        bind_uniform(program, "flashAngle", cosf(glm::radians(30.f)));
-        bind_uniform(program, "flashColor", vec4(1.f, 1.f, 0.8f, 1.f));
 
         glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
         gl_has_errors();
 
+        // --- 2. Flashlight ---
+        if (flash_length > 0.f &&
+            std::find(flashlight_layers.begin(), flashlight_layers.end(), layer_idx) != flashlight_layers.end()) {
+            // Render player silhouette only to the stencil buffer
+            glEnable(GL_STENCIL_TEST);
+            glStencilFunc(GL_ALWAYS, 1, 0xFF);
+            glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+            glStencilMask(0xFF);
+            glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+            glDisable(GL_DEPTH_TEST);
+            gl_has_errors();
+
+            const auto& model_matrix = to_optimized_model_matrix(g_player.transform());
+            const float bottom_y = get_bottom_y(g_player.entity(), model_matrix);
+            render_sprite(g_player.sprite(), model_matrix, g_player.get_view_matrix(), projection_matrix, bottom_y,
+                          vec4(1.f), true);
+
+            // Re-enable color and setup stencil mask for the flashlight quad
+            glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+            glStencilMask(0x00);
+            glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
+
+            glBlendFunc(GL_ONE, GL_ONE);  // Additive blending for light accumulation
+
+            auto flash_program = shaders.at("flashlight");
+            glUseProgram(flash_program);
+
+            glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
+            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
+            bind_vertices(flash_program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), 0);
+            bind_texture(flash_program, "screenTexture", frame_buffers[layer_idx].second, 0);
+
+            bind_uniform(flash_program, "invViewProjection", inv_vp);
+            bind_uniform(flash_program, "playerPos", g_player.transform().position);
+            bind_uniform(flash_program, "flashDir", g_player.last_direction);
+            bind_uniform(flash_program, "flashLength", flash_length);
+            bind_uniform(flash_program, "flashAngle", cosf(glm::radians(30.f)));
+            bind_uniform(flash_program, "flashColor", vec4(1.f, 1.f, 0.8f, 1.f));
+
+            glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
+            gl_has_errors();
+
+            glDisable(GL_STENCIL_TEST);
+        }
+
         std::swap(frame_buffers[layer_idx], frame_buffers.back());
+        std::swap(render_buffers[layer_idx], render_buffers.back());
     }
 }
 
@@ -229,7 +271,8 @@ void RenderSystem::post_processing_outline() {
             const auto& state = tween.value().get().curr_state;
             model_matrix = state.post_model * model_matrix * state.pre_model;
         }
-        render_sprite(sprite, model_matrix, game_view_matrix, game_projection_matrix, outline.color, true);
+        const float bottom_y = get_bottom_y(entity, model_matrix);
+        render_sprite(sprite, model_matrix, game_view_matrix, game_projection_matrix, bottom_y, outline.color, true);
     });
 
     // 2. Render outline with stencil mask
@@ -328,8 +371,12 @@ void RenderSystem::draw_death_vignette_overlay() {
 void RenderSystem::step(float dt) {
     // Update text entity with coordinates for debug
 #ifdef ARCHI_DEBUG
-    g_player.coordinates_text().data =
-        format("x: %.0f, y: %.0f", g_player.transform().position.x, g_player.transform().position.y);
+    if (Game::get_instance()->state == Game::State::PLAYING) {
+        g_player.coordinates_text().data =
+            format("x: %.0f, y: %.0f", g_player.transform().position.x, g_player.transform().position.y);
+    } else {
+        g_player.coordinates_text().data = "";
+    }
 #endif
     apply_pending_resize();
 
@@ -362,7 +409,7 @@ void RenderSystem::step(float dt) {
         ui.render();                        // UI on top of everything
     }
     if (debug_collision) {
-        render_collision_debug();
+        render_transform_positions();
     }
 
     glfwSwapBuffers(window);  // Present the final image to display
@@ -404,9 +451,7 @@ std::string RenderSystem::get_system_name() {
     return "RenderSystem";
 }
 
-GLuint RenderSystem::pre_render_map(int map_width, int map_height) {
-    const auto& instances = Map::get_instance()->get_tile_instances();
-
+GLuint RenderSystem::pre_render_map(int map_width, int map_height, std::vector<TileInstance>& instances) {
     const std::vector<float> quad_verts = {-1.f, -1.f, 1.f, -1.f, 1.f, 1.f, -1.f, 1.f};
     const std::vector<uint16_t> quad_indices = {0, 1, 2, 0, 2, 3};
 
@@ -531,6 +576,22 @@ vec2 RenderSystem::get_default_size() {
 
 void RenderSystem::toggle_debug_render() {
     debug_render = !debug_render;
+}
+
+float RenderSystem::get_bottom_y(Entity entity, const mat3& model_matrix) const {
+    if (registry.colliders.has(entity)) {
+        Collider col = registry.colliders.get(entity);
+        AABB box = col.box;
+        if (col.mesh_bounds.find(CollisionType::MOVEMENT) != col.mesh_bounds.end()) {
+            box = PhysicsSystem::generate_aabb_from_mesh(col.mesh_bounds[CollisionType::MOVEMENT]);
+        }
+        const AABB world_box = PhysicsSystem::get_world_aabb(box, model_matrix);
+        return std::min(
+            {world_box.top_left.y, world_box.top_right.y, world_box.bottom_left.y, world_box.bottom_right.y});
+    }
+
+    // TODO(Perry): should also offset by texture size I guess
+    return model_matrix[2].y;  // Fallback to using the y translation of the model matrix
 }
 
 void RenderSystem::draw_fullscreen_texture(const std::string& texture_name) {

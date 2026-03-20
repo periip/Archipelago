@@ -33,7 +33,7 @@ class Game final : public Singleton<Game> {
     int key_listener_id = -1;
 
 public:
-    enum class State { START_SCREEN, PLAYING, PAUSED, DEAD, COUNT };
+    enum class State { START_SCREEN, PLAYING, PAUSED, CUTSCENE, DEAD, COUNT };
 
     explicit Game();
 

@@ -49,6 +49,8 @@ public:
 
     void add_spawn_zone(const SpawnZone& spawn_zone);
 
+    std::vector<ivec2> get_valid_tiles(const SpawnZone& zone, const AABB& aabb, float scale);
+
     /**
      * @brief Gets a random valid spawn point for the given type
      */
