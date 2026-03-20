@@ -8,19 +8,30 @@
 #include "time_system.hpp"
 
 // Hotbar layout constants
-static constexpr float SLOT_SPACING = 85.f;       // px between slots
-static constexpr float SLOT_MARGIN_Y = 10.f;      // px from bottom
-static constexpr float SLOT_SCALE = 5.5f;         // outer frame scale
-static constexpr float HIGHLIGHT_SCALE = 4.75f;   // inner highlight frame scale
-static constexpr float HIGHLIGHT_Y_OFFSET = 6.f;  // shift highlight up to center it
-static constexpr float HEART_MARGIN = 20.f;       // px from top and left
-static constexpr float HEART_SPACING = 25.f;      // px between hearts
-static constexpr float HEART_SCALE = 3.f;         // heart scale
-static constexpr float ITEM_SCALE = 4.f;      // item sprite scale inside slot (need to change this number after Blake)
-static constexpr float ITEM_Y_OFFSET = 12.f;  // px from slot bottom
+namespace {
+constexpr float SLOT_SPACING = 85.f;       // px between slots
+constexpr float SLOT_MARGIN_Y = 10.f;      // px from bottom
+constexpr float SLOT_SCALE = 5.5f;         // outer frame scale
+constexpr float HIGHLIGHT_SCALE = 4.75f;   // inner highlight frame scale
+constexpr float HIGHLIGHT_Y_OFFSET = 6.f;  // shift highlight up to center it
+constexpr float HEART_Y = 150.f;           // px from bottom (above hotbar)
+constexpr float HEART_SPACING = 25.f;      // px between hearts
+constexpr float HEART_SCALE = 3.f;         // heart scale
+constexpr float HUNGER_Y = 95.f;           // px from bottom
+constexpr float HUNGER_SPACING = 25.f;     // px between hearts
+constexpr float HUNGER_SCALE = 3.f;        // heart scale
+constexpr float THIRST_Y = 65.f;           // px from bottom
+constexpr float THIRST_SPACING = 25.f;     // px between hearts
+constexpr float THIRST_SCALE = 3.f;        // heart scale
+constexpr float HUD_X_OFFSET = 130.f;      // px from center for items next to hotbar
+constexpr float ITEM_SCALE = 4.f;          // item sprite scale inside slot (need to change this number after Blake)
+constexpr float ITEM_Y_OFFSET = 12.f;      // px from slot bottom
+}  // namespace
 
 void HUDSystem::initialize(int a_priority) {
     last_hp = GlobalPlayer::STARTING_HP;
+    last_hunger = GlobalPlayer::MAX_HUNGER;
+    last_thirst = GlobalPlayer::MAX_THIRST;
     last_active_slot = PlayerControlSystem::get_instance()->get_active_slot();
 
     // Initialize dimensions from RenderSystem
@@ -28,6 +39,8 @@ void HUDSystem::initialize(int a_priority) {
     window_height = RenderSystem::get_instance()->get_window_height();
 
     update_hearts(GlobalPlayer::STARTING_HP);
+    update_hunger(GlobalPlayer::MAX_HUNGER);
+    update_thirst(GlobalPlayer::MAX_THIRST);
     update_highlight(last_active_slot);
     update_slots();
     update_slot_items();
@@ -43,6 +56,20 @@ void HUDSystem::step(float /*dt*/) {
     if (current_hp != last_hp) {
         update_hearts(current_hp);
         last_hp = current_hp;
+    }
+
+    // --- Hunger update ---
+    const int current_hunger = g_player.vitals().hunger;
+    if (current_hunger != last_hunger) {
+        update_hunger(current_hunger);
+        last_hunger = current_hunger;
+    }
+
+    // --- Thirst update ---
+    const int current_thirst = g_player.vitals().thirst;
+    if (current_thirst != last_thirst) {
+        update_thirst(current_thirst);
+        last_thirst = current_thirst;
     }
 
     // --- Highlight update ---
@@ -68,37 +95,43 @@ void HUDSystem::on_window_resize(int width, int height) {
 
     // Reposition everything
     update_hearts(last_hp);
+    update_hunger(last_hunger);
+    update_thirst(last_thirst);
     update_highlight(last_active_slot);
     update_slots();
     update_slot_items();
 }
 
-void HUDSystem::update_hearts(int hp) {
-    hp = std::clamp(hp, 0, GlobalPlayer::MAX_HP);
-
+void HUDSystem::update_entities(int current, int max, const std::string& resource_name, float x_pos, float y_pos,
+                                int spacing, int scale, std::vector<Entity>& entities, bool centered, bool from_bottom,
+                                bool from_right) {
     const auto screen_height = static_cast<float>(window_height);
 
-    // 2 hp = 1 heart
-    const int num_hearts = (GlobalPlayer::MAX_HP + 1) / 2;
+    // One vital icon represents 2 points
+    const int total_display = (max + 1) / 2;
 
-    // Create heart entities if they don't exist
-    if (heart_entities.empty()) {
-        for (int i = 0; i < num_hearts; i++) {
-            heart_entities.emplace_back();
+    // Create entities if they don't exist
+    if (entities.empty()) {
+        for (size_t i = 0; i < static_cast<size_t>(total_display); i++) {
+            entities.emplace_back();
         }
     }
 
-    for (int i = 0; i < num_hearts; i++) {
-        const auto& entity = heart_entities[i];
-        const int hp_index = i * 2;
+    const float center_x = static_cast<float>(window_width) / 2.f;
+    const float total_width = static_cast<float>(total_display - 1) * (static_cast<float>(spacing) * 2.f + 16.f) - 16.f;
+    const float start_x = centered ? center_x - (total_width / 2.f) : x_pos;
+
+    for (size_t i = 0; i < static_cast<size_t>(total_display); i++) {
+        const auto& entity = entities[i];
+        const size_t index = i * 2;
         std::string sprite_name;
 
-        if (hp >= hp_index + 2) {
-            sprite_name = "character/heart_full";
-        } else if (hp >= hp_index + 1) {
-            sprite_name = "character/heart_half";
+        if (static_cast<size_t>(current) >= index + 2) {
+            sprite_name = "ui/hud/" + resource_name + "_full";
+        } else if (static_cast<size_t>(current) >= index + 1) {
+            sprite_name = "ui/hud/" + resource_name + "_half";
         } else {
-            sprite_name = "character/heart_empty";
+            sprite_name = "ui/hud/" + resource_name + "_empty";
         }
 
         // Update or insert sprite
@@ -109,20 +142,50 @@ void HUDSystem::update_hearts(int hp) {
                                     SpriteHandler::create_sprite(sprite_name, LayerType::UI, Anchors::TOP_LEFT));
         }
 
-        const vec2 position =
-            vec2(HEART_MARGIN + static_cast<float>(i) * (HEART_SPACING * 2.f), screen_height - HEART_MARGIN);
+        const float y_coord = from_bottom ? y_pos : screen_height - y_pos;
+        const float offset_x = static_cast<float>(i) * (static_cast<float>(spacing) * 2.f);
+        const float x_coord = from_right ? static_cast<float>(window_width) - (start_x + offset_x) : start_x + offset_x;
+
+        const vec2 position = vec2(x_coord, y_coord);
 
         // Update or insert transform
         if (registry.transforms.has(entity)) {
             auto& transform = registry.transforms.get(entity);
             transform.position = position;
-            transform.scale = vec2(HEART_SCALE);
+            transform.scale = vec2(static_cast<float>(scale));
         } else {
-            registry.transforms.emplace(entity, position, 0.f, vec2(HEART_SCALE));
+            registry.transforms.emplace(entity, position, 0.f, vec2(static_cast<float>(scale)));
         }
     }
+}
+
+void HUDSystem::update_hearts(int hp) {
+    hp = std::clamp(hp, 0, GlobalPlayer::MAX_HP);
+
+    update_entities(hp, GlobalPlayer::MAX_HP, "heart", 0.f, HEART_Y, HEART_SPACING, HEART_SCALE, heart_entities, true,
+                    true);
 
     logger.debug("Updated heart UI: %d/%d hp", hp, GlobalPlayer::MAX_HP);
+}
+
+void HUDSystem::update_hunger(int hunger) {
+    hunger = std::clamp(hunger, 0, GlobalPlayer::MAX_HUNGER);
+
+    const float start_x = static_cast<float>(window_width) / 2.f + HUD_X_OFFSET;
+    update_entities(hunger, GlobalPlayer::MAX_HUNGER, "hunger", start_x, HUNGER_Y, HUNGER_SPACING, HUNGER_SCALE,
+                    hunger_entities, false, true);
+
+    logger.debug("Updated hunger UI: %d/%d", hunger, GlobalPlayer::MAX_HUNGER);
+}
+
+void HUDSystem::update_thirst(int thirst) {
+    thirst = std::clamp(thirst, 0, GlobalPlayer::MAX_THIRST);
+
+    const float start_x = static_cast<float>(window_width) / 2.f + HUD_X_OFFSET;
+    update_entities(thirst, GlobalPlayer::MAX_HUNGER, "thirst", start_x, THIRST_Y, THIRST_SPACING, THIRST_SCALE,
+                    thirst_entities, false, true);
+
+    logger.debug("Updated thirst UI: %d/%d", thirst, GlobalPlayer::MAX_HUNGER);
 }
 
 void HUDSystem::update_slots() {
