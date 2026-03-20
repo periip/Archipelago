@@ -4,6 +4,7 @@
 
 #include "core/config.hpp"
 #include "core/ecs/components.hpp"
+#include "core/map.hpp"
 #include "core/utilities.hpp"
 #include "freetype/freetype.h"
 #include "freetype/fttypes.h"
@@ -97,7 +98,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     std::deque<float> frame_times;
 
     bool debug_collision = false;
-    void render_collision_debug();
+    void render_transform_positions();
 
     // Debug render
     bool debug_render;
@@ -327,20 +328,12 @@ public:
     GLuint query_shader(const std::string& shader_name);
 
     /**
-     * @brief Attach texture according to the pixel color of the map
+     * @brief Attach texture according based on extracted TileInstance from map.json
      *
      * @param map
      * @return GLuint The returned textured map ID
      */
-    GLuint pre_render_map(const Texture& map);
-
-    /**
-     * @brief Attach texture according to the pixel color of the map
-     *
-     * @param map
-     * @return GLuint The returned textured map ID
-     */
-    GLuint pre_render_map(int map_width, int map_height);
+    GLuint pre_render_map(int map_width, int map_height, std::vector<TileInstance>& instances);
 
     /**
      * Handle render events through keystrokes.

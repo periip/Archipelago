@@ -5,7 +5,6 @@
 #include "core/event.hpp"
 #include "core/glad.hpp"
 #include "core/logger.hpp"
-#include "core/map.hpp"
 #include "core/player.hpp"
 #include "json/common.hpp"
 #include "render/layers.hpp"
@@ -374,7 +373,7 @@ void RenderSystem::step(float dt) {
         ui.render();                        // UI on top of everything
     }
     if (debug_collision) {
-        render_collision_debug();
+        render_transform_positions();
     }
 
     glfwSwapBuffers(window);  // Present the final image to display
@@ -416,9 +415,7 @@ std::string RenderSystem::get_system_name() {
     return "RenderSystem";
 }
 
-GLuint RenderSystem::pre_render_map(int map_width, int map_height) {
-    const auto& instances = Map::get_instance()->get_tile_instances();
-
+GLuint RenderSystem::pre_render_map(int map_width, int map_height, std::vector<TileInstance>& instances) {
     const std::vector<float> quad_verts = {-1.f, -1.f, 1.f, -1.f, 1.f, 1.f, -1.f, 1.f};
     const std::vector<uint16_t> quad_indices = {0, 1, 2, 0, 2, 3};
 

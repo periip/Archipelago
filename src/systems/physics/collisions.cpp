@@ -153,7 +153,7 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
             return;
         }
 
-        if (!registry.transforms.has(other)) {
+        if (!registry.transforms.has(other) || o_col.is_debug) {
             return;
         }
 

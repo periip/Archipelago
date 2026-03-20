@@ -122,7 +122,9 @@ void DamageSystem::step(float /*dt*/) {
                     const float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
                     const float distance = Randomizer::get_random_float(1.0f, 2.5f);
                     const vec2 candidate = position + vec2(cos(angle) * distance, sin(angle) * distance);
-                    if (!Map::get_instance()->is_collidable(vec2(0.1f), candidate)) {
+                    const float half_size = 0.1f / 2;
+                    if (!Map::get_instance()->is_collidable(AABB(half_size, half_size, half_size, half_size),
+                                                            candidate)) {
                         scatter_pos = candidate;
                         break;
                     }

@@ -215,13 +215,7 @@ void RenderSystem::render_text(const Text& text, const mat3& model_matrix, const
     glBindVertexArray(vao);
 }
 
-void RenderSystem::render_collision_debug() {
-    auto* tmap = Map::get_instance();
-    const auto tiles = tmap->get_collidable_tile_coords();
-    // const int tw = tmap->get_tile_width();
-    // const int th = tmap->get_tile_height();
-    // const auto map_h = static_cast<float>(tmap->get_map_height());
-
+void RenderSystem::render_transform_positions() {
     auto view = g_player.get_view_matrix();
     auto proj = g_player.get_projection_matrix(aspect_ratio);
 
@@ -246,17 +240,6 @@ void RenderSystem::render_collision_debug() {
     bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), 0);
     bind_uniform(program, "viewMatrix", view);
     bind_uniform(program, "projectionMatrix", proj);
-
-    // Draw collision tiles (red), commented out for now because it's laggy asf and don't need it
-    // bind_uniform(program, "tileSize", vec2(static_cast<float>(tw), static_cast<float>(th)));
-    // bind_uniform(program, "debugColor", vec4(1.f, 0.f, 0.f, 0.35f));
-
-    // for (const auto& tile : tiles) {
-    //     const float world_x = static_cast<float>(tile.x * tw) + static_cast<float>(tw) * 0.5f;
-    //     const float world_y = map_h - (static_cast<float>(tile.y * th) + static_cast<float>(th) * 0.5f);
-    //     bind_uniform(program, "tileOffset", vec2(world_x, world_y));
-    //     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
-    // }
 
     // Draw entity position markers (cyan circles, small)
     const float marker_size = 8.f;
