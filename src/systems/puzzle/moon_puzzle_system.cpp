@@ -1,11 +1,11 @@
 #include "moon_puzzle_system.hpp"
 
+#include "core/map.hpp"
 #include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
-#include "systems/creatures/creatures_system.hpp"
-#include "core/map.hpp"
-#include "systems/physics/physics_system.hpp"
 #include "systems/cleanup_system.hpp"
+#include "systems/creatures/creatures_system.hpp"
+#include "systems/physics/physics_system.hpp"
 
 MoonPuzzleSystem::MoonPuzzleSystem() {
     initialize(0);
@@ -24,7 +24,8 @@ void MoonPuzzleSystem::spawn_nearby(vec2 loc, MoonPuzzleController& controller) 
     Transform& t = registry.transforms.emplace(verify_entity, loc, 0.f, vec2(1.f));
     const Collider& col = registry.colliders.insert(verify_entity, Collider{def.aabb, {}});
 
-    const vec2 hitbox_size = vec2(col.box.bottom_right.x - col.box.bottom_left.x, col.box.top_left.y - col.box.bottom_left.y);
+    const vec2 hitbox_size =
+        vec2(col.box.bottom_right.x - col.box.bottom_left.x, col.box.top_left.y - col.box.bottom_left.y);
 
     vec2 start_position = t.position;
     for (int attempt = 0; attempt < 20; ++attempt) {
@@ -58,11 +59,11 @@ void MoonPuzzleSystem::handle_controller(float dt, const Entity& entity, MoonPuz
     }
 
     if (registry.nearbys.has(entity)) {
-        //if (!controller.is_activated) {
-        //    logger.debug("Player entered proximity of music memory puzzle, activating puzzle %d", entity.id());
-        //    // Reset puzzle state when player enters proximity
-        //    enable_interactions(controller);
-        //}
+        // if (!controller.is_activated) {
+        //     logger.debug("Player entered proximity of music memory puzzle, activating puzzle %d", entity.id());
+        //     // Reset puzzle state when player enters proximity
+        //     enable_interactions(controller);
+        // }
 
         if (controller.stage == controller.final_stage) {
             if (controller.max_spawn == controller.spawned_amount) {
@@ -99,9 +100,6 @@ void MoonPuzzleSystem::handle_controller(float dt, const Entity& entity, MoonPuz
             }
         }
 
-        
-        
-
     } else {
         controller.is_activated = false;
     }
@@ -121,31 +119,30 @@ Entity MoonPuzzleSystem::create_puzzle(vec2 puzzle_loc) {
     //// Construct the pillars
     for (size_t i = 0; i < BLOCK_POSITIONS.size(); i++) {
         auto block_entity = Entity();
-        registry.moon_puzzle_blocks.emplace(block_entity, i+1);
+        registry.moon_puzzle_blocks.emplace(block_entity, i + 1);
         registry.transforms.emplace(block_entity, block_entity, controller_entity, block_positions[i], 0.f, vec2(1.f),
                                     controller_transform);
         registry.sprites.insert(block_entity,
-                                SpriteHandler::create_sprite("ground/structure2", LayerType::OBJECTS,
-                                Anchors::CENTER));
+                                SpriteHandler::create_sprite("ground/structure2", LayerType::OBJECTS, Anchors::CENTER));
         registry.proximities.insert(block_entity, {TILE_SIZE * 2.f});
         registry.saveables.emplace(block_entity);
         controller.children.push_back(block_entity);
     }
 
-    //// TODO Construct Indicators 
+    //// TODO Construct Indicators
 
     return controller_entity;
 }
 
-void MoonPuzzleSystem::check_button(float dt, const Entity& controller_entity, MoonPuzzleController& controller, const Entity& button_entity,
-                                    const MoonPuzzleBlock& button) {
+void MoonPuzzleSystem::check_button(float dt, const Entity& controller_entity, MoonPuzzleController& controller,
+                                    const Entity& button_entity, const MoonPuzzleBlock& button) {
     if (registry.interacteds.has(button_entity)) {
         // Remove the interacted (count as resolved)
         registry.interacteds.remove(button_entity);
 
         // TODO include activation effect function here
         logger.debug("Activated button %d", button.stage);
-    
+
         if (button.stage == controller.stage + 1) {
             // TODO VISUAL EFFECT
             controller.stage = button.stage;
@@ -153,7 +150,9 @@ void MoonPuzzleSystem::check_button(float dt, const Entity& controller_entity, M
         } else {
             // fail
             logger.debug("Player chose wrong answer. Spawning an enemy");
-            spawn_nearby(registry.transforms.get(button_entity).position + registry.transforms.get(controller_entity).position, controller);
+            spawn_nearby(
+                registry.transforms.get(button_entity).position + registry.transforms.get(controller_entity).position,
+                controller);
         }
     }
 }

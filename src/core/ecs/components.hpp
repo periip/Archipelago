@@ -5,12 +5,12 @@
 #include "core/common.hpp"
 #include "core/format.hpp"
 #include "core/pch.hpp"
+#include "core/randomizer.hpp"
 #include "entity.hpp"
 #include "render/layers.hpp"
 #include "render/texture.hpp"
 #include "systems/creatures/creature_constants.hpp"
 #include "tween/easing_functions.hpp"
-#include "core/randomizer.hpp"
 
 using glm::vec2;
 using glm::vec3;
@@ -390,7 +390,6 @@ struct AIContext {
 
 using AIUpdate = std::function<void(AIContext&)>;
 
-
 // marks something (creature or node) as something
 // that needs to be removed to progress a puzzle
 struct ObjectiveTarget {
@@ -445,7 +444,8 @@ struct MoonPuzzleController {
     std::vector<Entity> children;
     std::vector<Entity> indicators;
 
-    MoonPuzzleController(int stage = 0, int fs = 6, int max_spawn = 20, int a_controller_id = 0, float spawn_interval = 125.f) :
+    MoonPuzzleController(int stage = 0, int fs = 6, int max_spawn = 20, int a_controller_id = 0,
+                         float spawn_interval = 125.f) :
         is_activated(false),
         is_completed(false),
         stage(stage),

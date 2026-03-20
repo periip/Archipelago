@@ -17,7 +17,8 @@ class MoonPuzzleSystem final : public BasePuzzleSystem<MoonPuzzleSystem, MoonPuz
     const std::vector<CreatureType> SPAWN_POOL{"SKELETON"};
 
     void spawn_nearby(vec2 loc, MoonPuzzleController& controller);
-    void check_button(float dt, const Entity& controller_entity, MoonPuzzleController& controller, const Entity& button_entity, const MoonPuzzleBlock& button);
+    void check_button(float dt, const Entity& controller_entity, MoonPuzzleController& controller,
+                      const Entity& button_entity, const MoonPuzzleBlock& button);
     int check_objectives(MoonPuzzleController& controller);
 
 public:
