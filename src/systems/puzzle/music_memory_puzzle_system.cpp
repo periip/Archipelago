@@ -154,6 +154,16 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controlle
             controller.solve_state = 0;
             controller.play_sound_timer = PLAY_SOUND_COOLDOWN;
             controller.play_sound_idx = 0;
+            auto effect_entity = Entity();
+            const auto& controller_transform = registry.transforms.get(controller_entity);
+            registry.transforms.emplace(effect_entity, controller_transform.position, 0.f,
+                                        controller_transform.scale * 2.f);
+            auto& effect_sprite = registry.sprites.insert(
+                effect_entity, SpriteHandler::create_sprite("effects/altar_failed", LayerType::OBJECTS_HUD));
+            registry.tweens.emplace(effect_entity, true, TweenKeyframes::float_pos(500.f, vec2(0.f, -TILE_SIZE / 2.f)));
+
+            auto& animate = registry.animates.emplace(effect_entity);
+            AnimationStateHandler::add_animate_item(animate, effect_sprite, false, 100.f, false);
         }
     }
 }
