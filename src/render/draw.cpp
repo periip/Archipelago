@@ -344,7 +344,7 @@ void RenderSystem::render() {
 
             if (!is_particle && (!is_distance_check_layer || distance_check(model_matrix))) {
                 const bool is_map_sortable = registry.map_sortables.has(entity);
-                float bottom_y =
+                const float bottom_y =
                     is_map_sortable ? registry.map_sortables.get(entity).bottom_y : get_bottom_y(entity, model_matrix);
                 render_sprite(sprite, model_matrix, view_matrix, projection_matrix, bottom_y, color);
             } else if (is_particle) {  // no distance check since same particles are just one GPU call

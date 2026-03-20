@@ -221,7 +221,7 @@ void RenderSystem::post_processing_outline() {
             const auto& state = tween.value().get().curr_state;
             model_matrix = state.post_model * model_matrix * state.pre_model;
         }
-        float bottom_y = get_bottom_y(entity, model_matrix);
+        const float bottom_y = get_bottom_y(entity, model_matrix);
         render_sprite(sprite, model_matrix, game_view_matrix, game_projection_matrix, bottom_y, outline.color, true);
     });
 

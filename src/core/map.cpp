@@ -50,14 +50,14 @@ void Map::init_tile_instances() {
                     continue;
                 }
 
-                constexpr int H_FLIP_FLAG = 0x80000000;
-                constexpr int V_FLIP_FLAG = 0x40000000;
-                constexpr int DIAG_FLIP_FLAG = 0x20000000;
+                constexpr int H_FLIP_FLAG = 0x80000000u;
+                constexpr int V_FLIP_FLAG = 0x40000000u;
+                constexpr int DIAG_FLIP_FLAG = 0x20000000u;
 
                 // Extract flip flags from highest 3 bits
-                const bool h_flip = (raw_id & H_FLIP_FLAG) != 0;
-                const bool v_flip = (raw_id & V_FLIP_FLAG) != 0;
-                const bool diag_flip = (raw_id & DIAG_FLIP_FLAG) != 0;
+                const bool h_flip = (static_cast<uint32_t>(raw_id) & H_FLIP_FLAG) != 0;
+                const bool v_flip = (static_cast<uint32_t>(raw_id) & V_FLIP_FLAG) != 0;
+                const bool diag_flip = (static_cast<uint32_t>(raw_id) & DIAG_FLIP_FLAG) != 0;
 
                 const Tileset* tex_to_use = nullptr;
                 for (auto& tex : tilesets) {
@@ -368,7 +368,7 @@ void Map::load_sortable_tiles() {
     for (const cute_tiled_tileset_t* ts = map->tilesets; ts; ts = ts->next) {
         const cute_tiled_tile_descriptor_t* tile = ts->tiles;
         while (tile) {
-            int gid = ts->firstgid + tile->tile_index;
+            const int gid = ts->firstgid + tile->tile_index;
 
             for (int p = 0; p < tile->property_count; p++) {
                 const cute_tiled_property_t& prop = tile->properties[p];
