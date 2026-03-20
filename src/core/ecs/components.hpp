@@ -22,6 +22,9 @@ using CreatureType = std::string;
 enum class CreatureBehavior : char { PASSIVE, NEUTRAL, HOSTILE, COUNT };
 using ItemType = std::string;
 
+// The item required and the quantity required
+using CraftingEntry = std::pair<ItemType, int>;
+
 // Countdown timers for creature actions and states
 struct CreatureTimer {
     float wander_cooldown = 0.f;           // time until next wander action can be taken
@@ -188,7 +191,7 @@ struct AABB {
     explicit AABB(vec2 texture_size, bool blocks_movement = true, vec2 off = {0.f, 0.f}) :
         block_movement(blocks_movement),
         offset(off) {
-        const vec2 half_size = glm::abs(texture_size) * 0.5f;
+        const vec2 half_size = abs(texture_size) * 0.5f;
         top_left = {-half_size.x + off.x, half_size.y + off.y};
         top_right = {half_size.x + off.x, half_size.y + off.y};
         bottom_left = {-half_size.x + off.x, -half_size.y + off.y};
@@ -201,6 +204,10 @@ struct AABB {
         bottom_left(bl),
         bottom_right(br),
         offset(off) {}
+
+    AABB operator*(const vec2& scale) const {
+        return AABB(top_left * scale, top_right * scale, bottom_left * scale, bottom_right * scale, offset * scale);
+    }
 };
 
 struct Triangle {
@@ -228,8 +235,12 @@ struct TriangleMesh {
 struct Collider {
     AABB box;
     std::unordered_map<CollisionType, TriangleMesh> mesh_bounds;
+    bool is_debug;  // To help save my poor ass computer's performance, don't check collision if this is true
 
-    Collider(AABB b = {}, std::unordered_map<CollisionType, TriangleMesh> mb = {}) : box(b), mesh_bounds(mb) {}
+    Collider(AABB b = {}, std::unordered_map<CollisionType, TriangleMesh> mb = {}, bool debug = false) :
+        box(b),
+        mesh_bounds(mb),
+        is_debug(debug) {}
 };
 
 struct DebugMesh {};
@@ -480,6 +491,19 @@ struct Particle {
     Particle(vec4 a_color = vec4(1.f), float a_life = 1000.f) : color(a_color), life(a_life) {}
 };
 
+struct Repairable {
+    std::vector<CraftingEntry> requirements;
+    std::string label;
+    float interaction_radius = 10.f;
+    bool repaired = false;
+};
+
 struct Saveable {};
+
+// Marker for map tiles spawned dynamically for y-sorted rendering.
+struct MapSortable {
+    std::string instance_key;
+    float bottom_y;
+};
 
 using ModelMatrix = glm::mat3;

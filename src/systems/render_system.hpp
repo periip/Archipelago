@@ -4,11 +4,10 @@
 
 #include "core/config.hpp"
 #include "core/ecs/components.hpp"
+#include "core/map.hpp"
 #include "core/utilities.hpp"
 #include "freetype/freetype.h"
 #include "freetype/fttypes.h"
-#include "glm/ext/matrix_float3x3.hpp"
-#include "glm/ext/matrix_float4x4.hpp"
 #include "render/font.hpp"
 #include "render/ui/pause_screen.hpp"
 #include "render/ui/user_interface.hpp"
@@ -42,6 +41,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     std::vector<int> depth_test_layers;
     std::vector<int> flat_view_layers;
     std::vector<int> light_layers;
+    std::vector<int> flashlight_layers;
     std::vector<int> distance_check_layers;
 
     // Geometry buffers
@@ -96,7 +96,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     std::deque<float> frame_times;
 
     bool debug_collision = false;
-    void render_collision_debug();
+    void render_transform_positions();
 
     // Debug render
     bool debug_render;
@@ -208,7 +208,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param shape_only If true, only the silhouette will be rendered with color `color`
      */
     void render_sprite(const Sprite& sprite, const mat3& model_matrix, const mat3& view_matrix,
-                       const mat4& projection_matrix, const vec4& color = vec4(1.f), const bool shape_only = false);
+                       const mat4& projection_matrix, const float bottom_y, const vec4& color = vec4(1.f),
+                       const bool shape_only = false);
 
     /**
      * @brief Render matching sprite instances to screen
@@ -273,6 +274,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     vec2 get_texture_normalized_world_size(const ivec2& image_size) const;
 
+    float get_bottom_y(Entity entity, const mat3& model_matrix) const;
+
     /**
      * @brief Check if OpenGL returns some errors after OpenGL operations.
      *
@@ -326,20 +329,12 @@ public:
     GLuint query_shader(const std::string& shader_name);
 
     /**
-     * @brief Attach texture according to the pixel color of the map
+     * @brief Attach texture according based on extracted TileInstance from map.json
      *
      * @param map
      * @return GLuint The returned textured map ID
      */
-    GLuint pre_render_map(const Texture& map);
-
-    /**
-     * @brief Attach texture according to the pixel color of the map
-     *
-     * @param map
-     * @return GLuint The returned textured map ID
-     */
-    GLuint pre_render_map(int map_width, int map_height);
+    GLuint pre_render_map(int map_width, int map_height, std::vector<TileInstance>& instances);
 
     /**
      * Handle render events through keystrokes.
