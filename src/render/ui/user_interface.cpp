@@ -1,5 +1,6 @@
 #include "user_interface.hpp"
 
+#include "../../core/game.hpp"
 #include "../../ext/imgui/imgui.h"
 #include "../../ext/imgui/imgui_impl_glfw.h"
 #include "../../ext/imgui/imgui_impl_opengl3.h"
@@ -87,8 +88,12 @@ void UserInterface::render() {
     }
 
     NotificationSystem::get_instance()->draw_notifications();
-    HUDSystem::get_instance()->draw_time_hud();
     RepairSystem::get_instance()->draw();
+
+    if (Game::get_instance()->state == Game::State::PLAYING) {
+        HUDSystem::get_instance()->draw_time_hud();
+    }
+
 
     death_screen.draw();
 

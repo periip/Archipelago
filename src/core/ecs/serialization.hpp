@@ -18,7 +18,8 @@ inline Logger& get_serial_logger() {
 // clang-format off
 NLOHMANN_JSON_SERIALIZE_ENUM(Game::State, {
     {Game::State::PLAYING, "PLAYING"},
-    {Game::State::PAUSED, "PAUSED"}
+    {Game::State::PAUSED, "PAUSED"},
+    {Game::State::CUTSCENE, "CUTSCENE"}
 });
 
 NLOHMANN_JSON_SERIALIZE_ENUM(WeatherType, {

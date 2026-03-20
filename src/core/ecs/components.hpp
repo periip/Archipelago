@@ -98,6 +98,8 @@ struct Nearby {};
 
 struct Nearest {};
 
+struct CutsceneEntity {};
+
 // Stucture to store collision information
 struct Collision {
     // Note, the first object is stored in the ECS container.entities
