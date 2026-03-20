@@ -8,8 +8,6 @@
 #include "core/utilities.hpp"
 #include "freetype/freetype.h"
 #include "freetype/fttypes.h"
-#include "glm/ext/matrix_float3x3.hpp"
-#include "glm/ext/matrix_float4x4.hpp"
 #include "render/font.hpp"
 #include "render/ui/pause_screen.hpp"
 #include "render/ui/user_interface.hpp"
