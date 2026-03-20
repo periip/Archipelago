@@ -22,8 +22,8 @@ void RepairWindow::set_target(std::optional<Entity> entity) {
 // get coords to draw window above entity
 vec2 RepairWindow::world_to_screen(const vec2& world_pos) {
     RenderSystem* renderer = RenderSystem::get_instance();
-    const float w = static_cast<float>(renderer->get_window_width());
-    const float h = static_cast<float>(renderer->get_window_height());
+    const auto w = static_cast<float>(renderer->get_window_width());
+    const auto h = static_cast<float>(renderer->get_window_height());
     const float aspect = w / h;
 
     mat4 view = mat4(1.f);
@@ -32,7 +32,7 @@ vec2 RepairWindow::world_to_screen(const vec2& world_pos) {
     const vec4 clip = proj * view * vec4(world_pos, 0.f, 1.f);
     const vec2 ndc = vec2(clip.x / clip.w, clip.y / clip.w);
 
-    return vec2((ndc.x * 0.5f + 0.5f) * w, (1.f - (ndc.y * 0.5f + 0.5f)) * h);
+    return {(ndc.x * 0.5f + 0.5f) * w, (1.f - (ndc.y * 0.5f + 0.5f)) * h};
 }
 
 void RepairWindow::draw_contents() {
