@@ -344,8 +344,6 @@ struct Outline {
     vec4 color;
 };
 
-// TODO: Perry - will expand to different types of notifications once needed
-// Right now just supporting basic item pick ups
 struct Notification {
     std::string text;
     std::string texture_name;
@@ -490,7 +488,7 @@ struct Particle {
 
 struct Saveable {};
 
-// Marker for map tiles spawned dynamically for y-sorted rendering.
+// Map tiles that are grouped by instance_key for y-sorted rendering
 struct MapSortable {
     std::string instance_key;
     float bottom_y;

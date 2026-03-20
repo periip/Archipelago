@@ -300,7 +300,6 @@ void Map::load_spawn_zones() {
         while (obj) {
             SpawnZone spawn_zone;
 
-            // Set position and size from the Tiled object
             spawn_zone.x = obj->x;
             spawn_zone.y = invert_world_y(obj->y) - obj->height;  // makes object origin bottom left
             spawn_zone.width = obj->width;
