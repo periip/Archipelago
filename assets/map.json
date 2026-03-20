@@ -1552,7 +1552,7 @@
                 }],
          "opacity":1,
          "type":"objectgroup",
-         "visible":true,
+         "visible":false,
          "x":0,
          "y":0
         }, 
@@ -1896,7 +1896,7 @@
                 }],
          "opacity":1,
          "type":"objectgroup",
-         "visible":true,
+         "visible":false,
          "x":0,
          "y":0
         }],
@@ -1947,7 +1947,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -1990,7 +1989,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -2022,7 +2020,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -2065,7 +2062,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -2097,7 +2093,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -2129,7 +2124,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -2172,7 +2166,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":3,
                      "name":"",
                      "objects":[
                             {
@@ -2204,7 +2197,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -2411,7 +2403,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -2454,7 +2445,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -2486,7 +2476,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -2529,7 +2518,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -2561,7 +2549,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -2593,7 +2580,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -2636,7 +2622,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -2668,7 +2653,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -2711,7 +2695,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -2754,7 +2737,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":3,
                      "name":"",
                      "objects":[
                             {
@@ -2786,7 +2768,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -2829,7 +2810,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -2861,7 +2841,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":3,
                      "name":"",
                      "objects":[
                             {
@@ -2893,7 +2872,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -2925,7 +2903,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -2957,7 +2934,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":4,
                      "name":"",
                      "objects":[
                             {
@@ -2989,7 +2965,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -3021,7 +2996,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":4,
                      "name":"",
                      "objects":[
                             {
@@ -3064,7 +3038,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -3096,7 +3069,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":3,
                      "name":"",
                      "objects":[
                             {
@@ -3219,7 +3191,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -3262,7 +3233,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -3294,7 +3264,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":3,
                      "name":"",
                      "objects":[
                             {
@@ -3337,7 +3306,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -3369,7 +3337,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -3401,7 +3368,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -3444,7 +3410,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -3476,7 +3441,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":3,
                      "name":"",
                      "objects":[
                             {
@@ -3677,7 +3641,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -3720,7 +3683,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -3752,7 +3714,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -3795,7 +3756,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -3827,7 +3787,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -3859,7 +3818,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -3902,7 +3860,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -3934,7 +3891,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -4004,7 +3960,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -4036,7 +3991,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -4068,7 +4022,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -4111,7 +4064,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":4,
                      "name":"",
                      "objects":[
                             {
@@ -4154,7 +4106,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":4,
                      "name":"",
                      "objects":[
                             {
@@ -4197,7 +4148,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":3,
                      "name":"",
                      "objects":[
                             {
@@ -4229,7 +4179,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -4272,7 +4221,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":3,
                      "name":"",
                      "objects":[
                             {
@@ -4304,7 +4252,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -4336,7 +4283,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -4379,7 +4325,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -4411,7 +4356,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -4454,7 +4398,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":3,
                      "name":"",
                      "objects":[
                             {
@@ -4530,7 +4473,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -4562,7 +4504,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":3,
                      "name":"",
                      "objects":[
                             {
@@ -4638,7 +4579,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -4664,7 +4604,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -4690,7 +4629,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":4,
                      "name":"",
                      "objects":[
                             {
@@ -4883,6 +4821,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
@@ -4892,6 +4835,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
@@ -4901,6 +4849,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
@@ -4910,6 +4863,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
@@ -4919,6 +4877,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
@@ -4928,6 +4891,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
@@ -4937,6 +4905,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
@@ -4946,60 +4919,233 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
                  "id":10,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":3,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":2,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":6,
+                             "x":10,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
                  "properties":[
                         {
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
                  "id":11,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
                  "properties":[
                         {
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
                  "id":12,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
                  "properties":[
                         {
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
                  "id":13,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
                  "properties":[
                         {
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
                  "id":14,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":6,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
                  "properties":[
                         {
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
                  "id":15,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":6,
+                             "x":10,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
                  "properties":[
                         {
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
@@ -5009,6 +5155,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
@@ -5018,6 +5169,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
@@ -5027,24 +5183,85 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
                  "id":19,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":6,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
                  "properties":[
                         {
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
                  "id":20,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":6,
+                             "x":10,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
                  "properties":[
                         {
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
@@ -5054,6 +5271,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
@@ -5063,6 +5285,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
@@ -5072,19 +5299,75 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
                  "id":24,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":6,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
                  "properties":[
                         {
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"house"
                         }]
                 }, 
                 {
                  "id":25,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":9,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":6,
+                             "x":10,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
                  "properties":[
                         {
                          "name":"collidable",
@@ -5094,6 +5377,29 @@
                 }, 
                 {
                  "id":26,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":8,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
                  "properties":[
                         {
                          "name":"collidable",
@@ -5103,6 +5409,29 @@
                 }, 
                 {
                  "id":27,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":9,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
                  "properties":[
                         {
                          "name":"collidable",
@@ -5112,6 +5441,29 @@
                 }, 
                 {
                  "id":28,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":8,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
                  "properties":[
                         {
                          "name":"collidable",
@@ -5121,6 +5473,29 @@
                 }, 
                 {
                  "id":29,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":8,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":6,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
                  "properties":[
                         {
                          "name":"collidable",
@@ -5149,6 +5524,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"well"
                         }]
                 }, 
                 {
@@ -5158,6 +5538,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"well"
                         }]
                 }, 
                 {
@@ -5221,6 +5606,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"well"
                         }]
                 }, 
                 {
@@ -5230,6 +5620,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"well"
                         }]
                 }, 
                 {
@@ -5291,7 +5686,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -5316,6 +5710,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"well"
                         }]
                 }, 
                 {
@@ -5323,7 +5722,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -5348,6 +5746,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"well"
                         }]
                 }, 
                 {
@@ -6089,7 +6492,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":5,
                      "name":"",
                      "objects":[
                             {
@@ -6121,7 +6523,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -6419,7 +6820,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -6471,7 +6871,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":4,
                      "name":"",
                      "objects":[
                             {
@@ -6541,7 +6940,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":5,
                      "name":"",
                      "objects":[
                             {
@@ -6582,7 +6980,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -6641,7 +7038,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -6684,7 +7080,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -6738,7 +7133,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -7267,36 +7661,36 @@
                  "id":0,
                  "properties":[
                         {
-                         "name":"collidable",
-                         "type":"bool",
-                         "value":true
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"moai"
                         }]
                 }, 
                 {
                  "id":1,
                  "properties":[
                         {
-                         "name":"collidable",
-                         "type":"bool",
-                         "value":true
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"moai"
                         }]
                 }, 
                 {
                  "id":2,
                  "properties":[
                         {
-                         "name":"collidable",
-                         "type":"bool",
-                         "value":false
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"moai"
                         }]
                 }, 
                 {
                  "id":3,
                  "properties":[
                         {
-                         "name":"collidable",
-                         "type":"bool",
-                         "value":true
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"moai"
                         }]
                 }, 
                 {
@@ -7382,6 +7776,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"water_box"
                         }]
                 }, 
                 {
@@ -7391,6 +7790,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"water_box"
                         }]
                 }, 
                 {
@@ -7400,6 +7804,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"water_box"
                         }]
                 }, 
                 {
@@ -7409,6 +7818,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"water_box"
                         }]
                 }, 
                 {
@@ -7418,6 +7832,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"water_box"
                         }]
                 }, 
                 {
@@ -7427,6 +7846,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"water_box"
                         }]
                 }, 
                 {
@@ -7434,7 +7858,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":4,
                      "name":"",
                      "objects":[
                             {
@@ -7470,6 +7893,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"water_box"
                         }]
                 }, 
                 {
@@ -7477,7 +7905,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -7513,6 +7940,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"water_box"
                         }]
                 }, 
                 {
@@ -7520,7 +7952,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -7563,7 +7994,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":2,
                      "name":"",
                      "objects":[
                             {
@@ -7801,6 +8231,1099 @@
          "spacing":0,
          "tilecount":1260,
          "tileheight":16,
+         "tiles":[
+                {
+                 "id":48,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":49,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":50,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":92,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":93,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":94,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":95,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":96,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":137,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":138,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":139,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":140,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":141,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":182,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":183,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":184,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":185,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":186,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":225,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":226,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":227,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":228,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":229,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":230,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":231,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":232,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":233,
+                 "properties":[
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":270,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":12,
+                             "x":4,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":271,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":272,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":273,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":274,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":275,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":3,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":2,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":276,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":277,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":278,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":4,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":315,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":11,
+                             "x":5,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":316,
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":317,
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":318,
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":319,
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":320,
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":321,
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":322,
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":323,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":4,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":360,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":13,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":11,
+                             "x":5,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":361,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":13,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":362,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":13,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":5,
+                             "x":0,
+                             "y":0
+                            }, 
+                            {
+                             "height":15,
+                             "id":2,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":11,
+                             "x":5,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":363,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":4,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":3,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":364,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":16,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":365,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":15,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":366,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":15,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":367,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":14,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }, 
+                {
+                 "id":368,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":13,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":4,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"sort_group",
+                         "type":"string",
+                         "value":"chicken_coop"
+                        }]
+                }],
          "tilewidth":16
         }],
  "tilewidth":16,

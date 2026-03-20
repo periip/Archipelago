@@ -9,8 +9,7 @@ uniform mat3 viewMatrix;
 uniform mat4 projectionMatrix;
 uniform vec2 worldSize;
 uniform vec2 anchor;
-uniform vec4 margin;
-uniform float minY;
+uniform float bottomY;
 
 uniform sampler2D sampleTexture;
 
@@ -24,20 +23,11 @@ void main()
     vec2 origin = vec2(subspacePosition) / vec2(textureSize);
 
     vTexCoord = origin + axis * inTexCoord;
-    // vTexCoord = vec2(originX + axisX * inTexCoord.x, originY + axisY * inTexCoord.y);
-    vec4 marginOffset = vec4(margin.x, margin.y, margin.z, margin.w) / vec4(imageSize, imageSize);
-
-    vec3 bottomLeftPosition = modelMatrix * vec3((-0.5f + marginOffset.x, -0.5f + marginOffset.y) * worldSize, 1.f);
-    vec3 bottomRightPosition = modelMatrix * vec3((0.5f - marginOffset.z, -0.5f + marginOffset.y) * worldSize, 1.f);
-    vec3 topLeftPosition = modelMatrix * vec3((-0.5f + marginOffset.x, 0.5f - marginOffset.w) * worldSize, 1.f);
-    vec3 topRightPosition = modelMatrix * vec3((0.5f - marginOffset.z, 0.5f - marginOffset.w) * worldSize, 1.f);
-
     vec3 worldPosition = modelMatrix * vec3((inPosition.xy - anchor) * worldSize, 1.f);
     vec3 cameraPosition = viewMatrix * worldPosition;
 
     // Choose z-value based on the lowest point of the sprite
-    // cameraPosition.z = -(min(bottomLeftPosition.y, min(bottomRightPosition.y, min(topLeftPosition.y, topRightPosition.y))));
-    cameraPosition.z = -minY;    
+    cameraPosition.z = -bottomY;    
 
     gl_Position = projectionMatrix * vec4(cameraPosition, 1.f);
 }

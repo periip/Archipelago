@@ -1,6 +1,7 @@
 #define CUTE_TILED_IMPLEMENTATION
 #include "map.hpp"
 
+#include <queue>
 #include <sstream>
 
 #include "core/ecs/registry.hpp"
@@ -18,8 +19,9 @@
 void Map::initialize() {
     logger = Logger("Map", LoggerCategory::Core);
     init_map();
-    init_tile_instances();
     init_layer_data();
+    load_sortable_tiles();
+    init_tile_instances();
     init_tile_storage();
     init_tile_hitboxes();
     load_tile_debug_meshes();
@@ -42,20 +44,24 @@ void Map::init_tile_instances() {
         for (int y = 0; y < map->height; y++) {
             for (int x = 0; x < map->width; x++) {
                 const int raw_id = layer->data[y * map->width + x];
-                const int tile_id = strip_flip_flags(raw_id);
+                const int gid = strip_flip_flags(raw_id);
 
-                if (tile_id == 0) {
+                if (gid == 0 || sort_groups.find(gid) != sort_groups.end()) {
                     continue;
                 }
 
+                constexpr int H_FLIP_FLAG = 0x80000000;
+                constexpr int V_FLIP_FLAG = 0x40000000;
+                constexpr int DIAG_FLIP_FLAG = 0x20000000;
+
                 // Extract flip flags from highest 3 bits
-                const bool h_flip = (raw_id & 0x80000000) != 0;
-                const bool v_flip = (raw_id & 0x40000000) != 0;
-                const bool diag_flip = (raw_id & 0x20000000) != 0;
+                const bool h_flip = (raw_id & H_FLIP_FLAG) != 0;
+                const bool v_flip = (raw_id & V_FLIP_FLAG) != 0;
+                const bool diag_flip = (raw_id & DIAG_FLIP_FLAG) != 0;
 
                 const Tileset* tex_to_use = nullptr;
                 for (auto& tex : tilesets) {
-                    if (tile_id >= tex.firstgid && tile_id < tex.firstgid + tex.tilecount) {
+                    if (gid >= tex.firstgid && gid < tex.firstgid + tex.tilecount) {
                         tex_to_use = &tex;
                         break;
                     }
@@ -65,8 +71,8 @@ void Map::init_tile_instances() {
                 }
 
                 const int tileset_columns = tex_to_use->tileset_width / map->tilewidth;
-                const ivec2 src = {(tile_id - tex_to_use->firstgid) % tileset_columns * map->tilewidth,
-                                   (tile_id - tex_to_use->firstgid) / tileset_columns * map->tileheight};
+                const ivec2 src = {(gid - tex_to_use->firstgid) % tileset_columns * map->tilewidth,
+                                   (gid - tex_to_use->firstgid) / tileset_columns * map->tileheight};
 
                 tile_instances.push_back(
                     TileInstance{tex_to_use->texture.get_id(), src, ivec2(map->tilewidth, map->tileheight),
@@ -128,7 +134,7 @@ void Map::init_tile_hitboxes() {
             for (int p = 0; p < tile->property_count; p++) {
                 const cute_tiled_property_t& prop = tile->properties[p];
                 if (strcmp(prop.name.ptr, "collidable") == 0 && prop.data.boolean) {
-                    // tile->tile_index is the OFFSET from firstgid, which represents GID of first tile in  tileset
+                    // tile->tile_index is the OFFSET from firstgid, which represents GID of first tile in tileset
                     is_collidable = true;
                     break;
                 }
@@ -358,6 +364,151 @@ void Map::load_tile_debug_meshes() {
     }
 }
 
+void Map::load_sortable_tiles() {
+    for (const cute_tiled_tileset_t* ts = map->tilesets; ts; ts = ts->next) {
+        const cute_tiled_tile_descriptor_t* tile = ts->tiles;
+        while (tile) {
+            int gid = ts->firstgid + tile->tile_index;
+
+            for (int p = 0; p < tile->property_count; p++) {
+                const cute_tiled_property_t& prop = tile->properties[p];
+                if (strcmp(prop.name.ptr, "sort_group") == 0) {
+                    const std::string sort_group = prop.data.string.ptr;
+                    sort_groups[gid] = sort_group;
+                    break;
+                }
+            }
+            tile = tile->next;
+        }
+    }
+
+    std::unordered_map<std::string, SortableTileGroup> sortable_tiles;
+
+    // constexpr int H_FLIP_FLAG = 0x80000000;
+    // constexpr int V_FLIP_FLAG = 0x40000000;
+    // constexpr int DIAG_FLIP_FLAG = 0x20000000;
+
+    for (int layer_idx = static_cast<int>(layer_data.size()) - 1; layer_idx >= 0; layer_idx--) {
+        std::unordered_set<ivec2, IVec2Hash> visited;
+        visited.reserve(static_cast<size_t>(map_columns) * static_cast<size_t>(map_rows));
+
+        for (int tile_x = 0; tile_x < map_columns; tile_x++) {
+            for (int tile_y = 0; tile_y < map_rows; tile_y++) {
+                const ivec2 tile_coords = {tile_x, tile_y};
+                const int idx = tile_coords.y * map_columns + tile_coords.x;
+                if (visited.count(tile_coords) != 0) {
+                    continue;
+                }
+
+                const int raw_gid = layer_data[layer_idx].second[idx];
+                const int gid = strip_flip_flags(raw_gid);
+                auto group_it = sort_groups.find(gid);
+                if (gid == 0 || group_it == sort_groups.end()) {
+                    continue;
+                }
+
+                const std::string group_name = group_it->second;
+                const std::string instance_key = group_name + "_" + std::to_string(cluster_id++);
+                std::vector<Entity> cluster_entities;
+                float min_bottom_y = FLT_MAX;
+
+                std::queue<ivec2> q;
+                visited.insert(tile_coords);
+                q.push(tile_coords);
+
+                while (!q.empty()) {
+                    const ivec2 curr = q.front();
+                    q.pop();
+
+                    if (curr.x < 0 || curr.x >= map_columns || curr.y < 0 || curr.y >= map_rows) {
+                        continue;
+                    }
+
+                    const int curr_idx = curr.y * map_columns + curr.x;
+                    const int curr_raw_gid = layer_data[layer_idx].second[curr_idx];
+                    const int curr_gid = strip_flip_flags(curr_raw_gid);
+                    auto curr_group_it = sort_groups.find(curr_gid);
+                    if (curr_gid == 0 || curr_group_it == sort_groups.end() || curr_group_it->second != group_name) {
+                        continue;
+                    }
+
+                    sortable_tiles[instance_key].sort_group = group_name;
+                    sortable_tiles[instance_key].tiles.push_back(SortableTile{curr_gid, curr});
+
+                    // const bool h_flip = (curr_raw_gid & H_FLIP_FLAG) != 0;
+                    // const bool v_flip = (curr_raw_gid & V_FLIP_FLAG) != 0;
+                    // const bool diag_flip = (curr_raw_gid & DIAG_FLIP_FLAG) != 0;
+
+                    const Tileset* tex_to_use = nullptr;
+                    for (auto& tex : tilesets) {
+                        if (curr_gid >= tex.firstgid && curr_gid < tex.firstgid + tex.tilecount) {
+                            tex_to_use = &tex;
+                            break;
+                        }
+                    }
+                    if (!tex_to_use) {
+                        continue;
+                    }
+
+                    const int tileset_columns = tex_to_use->tileset_width / map->tilewidth;
+                    const int tile_row = (curr_gid - tex_to_use->firstgid) / tileset_columns;
+                    const int tile_col = (curr_gid - tex_to_use->firstgid) % tileset_columns;
+
+                    const ivec2 src = {tile_col * map->tilewidth,
+                                       tex_to_use->tileset_height - (tile_row + 1) * map->tileheight};
+
+                    Texture tile_texture(tex_to_use->texture, vec2(map->tilewidth, map->tileheight),
+                                         ivec2(map->tilewidth, map->tileheight), src);
+
+                    vec2 scale(1.f);
+                    // if (h_flip) {
+                    //     scale.x *= -1.f;
+                    // }
+                    // if (v_flip) {
+                    //     scale.y *= -1.f;
+                    // }
+                    auto entity = Entity();
+                    registry.transforms.emplace(entity, get_world_coords(curr), 0.f, vec2(1.0, -1.0));
+                    registry.sprites.insert(entity, SpriteHandler::create_sprite(tile_texture, LayerType::OBJECTS));
+                    registry.map_sortables.emplace(entity, MapSortable{instance_key, 0.f});
+                    cluster_entities.push_back(entity);
+
+                    const vec2 world_pos = get_world_coords(curr);
+                    const float tile_bottom_y = world_pos.y - static_cast<float>(map->tileheight) * 0.5f;
+                    min_bottom_y = std::min(min_bottom_y, tile_bottom_y);
+
+                    const ivec2 directions[] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+                    for (const ivec2& dir : directions) {
+                        const ivec2 neighbor = curr + dir;
+                        if (neighbor.x < 0 || neighbor.x >= map_columns || neighbor.y < 0 || neighbor.y >= map_rows) {
+                            continue;
+                        }
+
+                        const int n_idx = neighbor.y * map_columns + neighbor.x;
+                        if (visited.count(neighbor) != 0) {
+                            continue;
+                        }
+
+                        const int n_gid = strip_flip_flags(layer_data[layer_idx].second[n_idx]);
+                        auto n_group_it = sort_groups.find(n_gid);
+                        if (n_gid != 0 && n_group_it != sort_groups.end() && n_group_it->second == group_name) {
+                            visited.insert(neighbor);
+                            q.push(neighbor);
+                        }
+                    }
+                }
+
+                if (!cluster_entities.empty()) {
+                    for (const Entity& entity : cluster_entities) {
+                        registry.map_sortables.get(entity).bottom_y = min_bottom_y;
+                    }
+                }
+            }
+        }
+    }
+
+    logger.info("Loaded %d sortable groups", static_cast<int>(sortable_tiles.size()));
+}
 std::vector<std::string> Map::parse_layers_from_string(const std::string& layers_string) {
     std::vector<std::string> layers;
     std::stringstream ss(layers_string);

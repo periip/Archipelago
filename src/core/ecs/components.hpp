@@ -490,4 +490,10 @@ struct Particle {
 
 struct Saveable {};
 
+// Marker for map tiles spawned dynamically for y-sorted rendering.
+struct MapSortable {
+    std::string instance_key;
+    float bottom_y;
+};
+
 using ModelMatrix = glm::mat3;

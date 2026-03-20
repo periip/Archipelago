@@ -208,8 +208,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param color
      * @param shape_only If true, only the silhouette will be rendered with color `color`
      */
-    void render_sprite(const Sprite& sprite, const AABB& box, const mat3& model_matrix, const mat3& view_matrix,
-                       const mat4& projection_matrix, const vec4& color = vec4(1.f), const bool shape_only = false);
+    void render_sprite(const Sprite& sprite, const mat3& model_matrix, const mat3& view_matrix,
+                       const mat4& projection_matrix, const float bottom_y, const vec4& color = vec4(1.f),
+                       const bool shape_only = false);
 
     /**
      * @brief Render matching sprite instances to screen
@@ -273,6 +274,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
     void calculate_performance_metrics(float dt);
 
     vec2 get_texture_normalized_world_size(const ivec2& image_size) const;
+
+    float get_bottom_y(Entity entity, const mat3& model_matrix) const;
 
     /**
      * @brief Check if OpenGL returns some errors after OpenGL operations.

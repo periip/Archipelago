@@ -281,8 +281,7 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
 }
 
 void PlayerControlSystem::on_click(const int button, const int action, int) {
-    if (Game::get_instance()->state == Game::State::CUTSCENE ||
-        Game::get_instance()->state == Game::State::START_SCREEN) {
+    if (Game::get_instance()->state == Game::State::CUTSCENE) {
         return;
     }
     if (action != GLFW_PRESS) {
