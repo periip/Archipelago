@@ -148,6 +148,10 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
 }
 
 void DemoSystem::on_click(const int button, const int action, int) {
+    if (Game::get_instance()->state == Game::State::START_SCREEN || Game::get_instance()->state == Game::State::CUTSCENE) {
+        return;
+    }
+    
     if (Game::get_instance()->tutorial_complete) {
         return;
     }
@@ -160,8 +164,7 @@ void DemoSystem::on_click(const int button, const int action, int) {
         return;
     }
 
-    if (!Game::get_instance()->axe_crafted || Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed || !g_player.is_holding_item("WOODEN_AXE")
-        || !Game::get_instance()->axe_chopped_log ) {
+    if (!Game::get_instance()->axe_chopped_log || !Game::get_instance()->axe_crafted || !g_player.is_holding_item("WOODEN_AXE") || Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed) {
         return;
     }
 
@@ -171,15 +174,15 @@ void DemoSystem::on_click(const int button, const int action, int) {
 }
 
 void DemoSystem::on_scroll(const double /*xoffset*/, const double yoffset) {
-    if (Game::get_instance()->tutorial_complete || Game::get_instance()->tutorial_goals[TutorialGoalId::SCROLL_HOTBAR].completed) {
-        return;
-    }
-
     if (g_player.dead()) {
         return;
     }
 
     if (yoffset == 0.0) {
+        return;
+    }
+    
+    if (Game::get_instance()->tutorial_complete || Game::get_instance()->tutorial_goals[TutorialGoalId::SCROLL_HOTBAR].completed || !Game::get_instance()->axe_crafted || !g_player.is_holding_item("WOODEN_AXE")) {
         return;
     }
 
