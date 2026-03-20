@@ -55,7 +55,7 @@ Entity MusicMemoryPuzzleSystem::create_puzzle() {
     controller.correct_sequence.back() = Randomizer::get_instance()->get_random_int(0, 5);
     Randomizer::shuffle(controller.correct_sequence);
 
-    auto& transform = registry.transforms.emplace(controller_entity, position, 0.f, vec2(1.f));
+    registry.transforms.emplace(controller_entity, position, 0.f, vec2(1.f));
     // Add proximity to allow triggering only within a certain distance
     registry.proximities.insert(controller_entity, {PUZZLE_RADIUS * 2.f});
     registry.saveables.emplace(controller_entity);

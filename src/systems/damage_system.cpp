@@ -79,16 +79,22 @@ void DamageSystem::step(float /*dt*/) {
             return;
         }
 
-        hurt(other, deadly.damage);
+        hurt(other, deadly.damage, &entity);
     });
 }
 
-void DamageSystem::hurt(const Entity& entity, int damage) {
+void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker) {
     auto& [hp, _] = registry.healths.get(entity);
 
-    hp -= damage;
+    const int hp_after_damage = hp - damage;
+    if (attacker != nullptr) {
+        logger.info("Entity %d has inflicted %d damage on Entity %d who now has hp %d", attacker->id(), damage,
+                    entity.id(), hp_after_damage);
+    } else {
+        logger.info("Entity %d has taken %d damage and now has hp %d", entity.id(), damage, hp_after_damage);
+    }
 
-    logger.info("Entity %d has taken %d damage and now has hp %d", entity.id(), damage, hp);
+    hp -= damage;
 
     // Determine entity type for sounds and item drops
     std::string sound_id = "error";

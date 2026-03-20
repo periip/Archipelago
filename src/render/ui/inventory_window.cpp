@@ -1,5 +1,7 @@
 #include "inventory_window.hpp"
 
+#include <cstdio>
+
 #include "core/player.hpp"
 #include "imgui.h"
 #include "render/texture.hpp"
@@ -104,17 +106,24 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
         }
         ImGui::EndTooltip();
     }
-    ImGui::SetCursorPos(ImVec2(image_pos.x + 24, image_pos.y + 24));
-    ImGui::SetNextWindowBgAlpha(0.25f);
-    ImGui::SetNextWindowSize(ImVec2(32.0, 24.0));
-    ImGui::PushID(id + 1);
-    ImGui::BeginChild(id + 1, ImVec2(0.0, 0.0), false, ImGuiWindowFlags_NoScrollbar);
-    ImGui::Text("x%d", item.count);
-    ImGui::EndChild();
+    char count_text[32];
+    std::snprintf(count_text, sizeof(count_text), "x%d", item.count);
+
+    const ImVec2 text_size = ImGui::CalcTextSize(count_text);
+    const ImVec2 text_pos_local =
+        ImVec2(image_pos.x + 48.f - text_size.x - 2.f, image_pos.y + 48.f - text_size.y - 1.f);
+    const ImVec2 window_pos = ImGui::GetWindowPos();
+    const ImVec2 text_pos = ImVec2(window_pos.x + text_pos_local.x, window_pos.y + text_pos_local.y);
+    const ImVec2 bg_min = ImVec2(text_pos.x - 2.f, text_pos.y - 1.f);
+    const ImVec2 bg_max = ImVec2(text_pos.x + text_size.x + 2.f, text_pos.y + text_size.y + 1.f);
+
+    ImDrawList* draw_list = ImGui::GetWindowDrawList();
+    draw_list->AddRectFilled(bg_min, bg_max, IM_COL32(0, 0, 0, 64), 2.f);
+    draw_list->AddText(text_pos, IM_COL32(255, 255, 255, 255), count_text);
+
     ImGui::SetCursorPos(image_pos);
     ImGui::Dummy(ImVec2(56, 0.0));
     ImGui::SameLine();
-    ImGui::PopID();
     // TODO(peyton): Add drop functionality and re-enable this button
     // ImGui::TableSetColumnIndex(1);
     //  if (ImGui::SmallButton("Drop")) {

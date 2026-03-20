@@ -126,9 +126,9 @@ void HUDSystem::update_entities(int current, int max, const std::string& resourc
         const size_t index = i * 2;
         std::string sprite_name;
 
-        if (current >= index + 2) {
+        if (static_cast<size_t>(current) >= index + 2) {
             sprite_name = "ui/hud/" + resource_name + "_full";
-        } else if (current >= index + 1) {
+        } else if (static_cast<size_t>(current) >= index + 1) {
             sprite_name = "ui/hud/" + resource_name + "_half";
         } else {
             sprite_name = "ui/hud/" + resource_name + "_empty";
