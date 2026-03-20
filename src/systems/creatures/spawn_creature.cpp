@@ -60,7 +60,7 @@ void CreatureSystem::pre_spawn_creatures() {
     }
 
     const auto& skele_def = creature_definitions["SKELETON"];
-                                                                   
+
     for (int i = 0; i < 20; i++) {
         const vec2 pos = SpawnPointGenerator::get_instance()->get_random_valid_position(
             to_lower_case(skele_def.name), skele_def.aabb, skele_def.scale);
