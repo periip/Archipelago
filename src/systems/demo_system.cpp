@@ -10,6 +10,7 @@
 #include "core/world_init.hpp"
 #include "GLFW/glfw3.h"
 #include "puzzle/music_memory_puzzle_system.hpp"
+#include "render/animation_state_handler.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
@@ -408,14 +409,14 @@ void DemoSystem::step(float /*dt*/) {
         auto& scroll_goal = Game::get_instance()->tutorial_goals[TutorialGoalId::SCROLL_HOTBAR];
         if (!scroll_goal.completed && !scroll_goal.active && (Game::get_instance()->axe_attack_hints_spawned || !Game::get_instance()->hotbar_scroll_hint_dismissed)) {
             scroll_goal.active = true;
-            auto sprite = SpriteHandler::create_sprite("keys_ui/mouse_animated", LayerType::UI, Anchors::BOTTOM);
+            auto& sprite = registry.sprites.emplace(scroll_goal.hint_entity, SpriteHandler::create_sprite("keys_ui/mouse_animated", LayerType::UI, Anchors::BOTTOM));
             SpriteHandler::set_channel_of_sprite(sprite, 3);
-            registry.sprites.insert(scroll_goal.hint_entity, sprite);
-            registry.animates.emplace(scroll_goal.hint_entity, HOTBAR_HINT_ANIMATION_MS, true);
+            auto& animate = registry.animates.emplace(scroll_goal.hint_entity);
+            AnimationStateHandler::add_animate_item(animate, sprite, true, HOTBAR_HINT_ANIMATION_MS); 
             // Position will be set by update_hotbar_hints_position
             registry.transforms.emplace(scroll_goal.hint_entity, vec2(0.f), 0.f, vec2(HOTBAR_HINT_SCALE));
         }
-
+        
         // Handle 1, 2, 3 Key Hints
         const TutorialGoalId key_goals[] = {TutorialGoalId::HOTBAR_1, TutorialGoalId::HOTBAR_2, TutorialGoalId::HOTBAR_3};
         for (int i = 0; i < 3; ++i) {
