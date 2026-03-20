@@ -275,7 +275,7 @@ void DemoSystem::spawn() {
         registry.repairables.emplace(rock, Repairable{
             {{"TWIG", 2}, {"PEBBLE", 3}}, // reqgs
             "Broken Rock Pile",           // label
-            10.f,                         // interaction_radius
+            200.f,                         // interaction_radius
             false                         // is repaired
         });
         registry.saveables.emplace(rock);
