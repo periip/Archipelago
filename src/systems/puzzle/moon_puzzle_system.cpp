@@ -17,7 +17,7 @@ void MoonPuzzleSystem::initialize(int a_priority) {
 }
 
 void MoonPuzzleSystem::spawn_nearby(vec2 loc, MoonPuzzleController& controller) {
-    const CreatureType ct = SPAWN_POOL[Randomizer::get_instance()->get_random_int(0, SPAWN_POOL.size() - 1)];
+    const CreatureType ct = SPAWN_POOL[Randomizer::get_instance()->get_random_int(0, static_cast<int>(SPAWN_POOL.size()) - 1)];
     const CreatureDefinition& def = creature_definitions[ct];
 
     const Entity verify_entity = Entity();
@@ -27,7 +27,7 @@ void MoonPuzzleSystem::spawn_nearby(vec2 loc, MoonPuzzleController& controller) 
     const vec2 hitbox_size =
         vec2(col.box.bottom_right.x - col.box.bottom_left.x, col.box.top_left.y - col.box.bottom_left.y);
 
-    vec2 start_position = t.position;
+    const vec2 start_position = t.position;
     for (int attempt = 0; attempt < 20; ++attempt) {
         if (!Map::get_instance()->is_collidable(hitbox_size, t.position) &&
             !PhysicsSystem::get_instance()->check_collisions(verify_entity, t)) {
@@ -54,8 +54,7 @@ int MoonPuzzleSystem::check_objectives(MoonPuzzleController& controller) {
     return count;
 }
 
-void MoonPuzzleSystem::update_sprites(bool alternate, const Entity& controller_entity,
-                                      MoonPuzzleController& controller) {
+void MoonPuzzleSystem::update_sprites(bool alternate, MoonPuzzleController& controller) {
     if (controller.alt_state != alternate) {
         controller.alt_state = alternate;
 
@@ -89,7 +88,7 @@ void MoonPuzzleSystem::handle_controller(float dt, const Entity& entity, MoonPuz
         if (controller.stage == controller.final_stage) {
             if (controller.max_spawn == controller.spawned_amount) {
                 if (check_objectives(controller) == 0) {
-                    update_sprites(false, entity, controller);
+                    update_sprites(false, controller);
                     controller.is_completed = true;
                 }
             } else {
@@ -104,14 +103,14 @@ void MoonPuzzleSystem::handle_controller(float dt, const Entity& entity, MoonPuz
                 }
             }
         } else if (controller.stage == controller.final_stage - 1) {
-            update_sprites(true, entity, controller);
+            update_sprites(true, controller);
             disable_interactions(controller);
             controller.stage += 1;
         } else if (check_objectives(controller) > 0) {
-            update_sprites(true, entity, controller);
+            update_sprites(true, controller);
             disable_interactions(controller);
         } else if (controller.stage < controller.final_stage) {
-            update_sprites(false, entity, controller);
+            update_sprites(false, controller);
             enable_interactions(controller);
             for (const auto& block_entity : controller.children) {
                 // Iterate each puzzle block to check for updates
@@ -126,7 +125,7 @@ void MoonPuzzleSystem::handle_controller(float dt, const Entity& entity, MoonPuz
     }
 }
 
-Entity MoonPuzzleSystem::create_puzzle(vec2 puzzle_loc) {
+Entity MoonPuzzleSystem::create_puzzle(vec2 /*puzzle_loc*/) {
     auto controller_entity = Entity();
     auto& controller = controllers->emplace(controller_entity, 1, PUZZLE_STAGES, AMBUSH_SPAWN_AMOUNT);
 
@@ -162,7 +161,7 @@ Entity MoonPuzzleSystem::create_puzzle(vec2 puzzle_loc) {
     return controller_entity;
 }
 
-void MoonPuzzleSystem::check_button(float dt, const Entity& controller_entity, MoonPuzzleController& controller,
+void MoonPuzzleSystem::check_button(float /*dt*/, const Entity& controller_entity, MoonPuzzleController& controller,
                                     const Entity& button_entity, const MoonPuzzleBlock& button) {
     if (registry.interacteds.has(button_entity)) {
         registry.interacteds.remove(button_entity);

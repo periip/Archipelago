@@ -21,7 +21,7 @@ class MoonPuzzleSystem final : public BasePuzzleSystem<MoonPuzzleSystem, MoonPuz
                       const Entity& button_entity, const MoonPuzzleBlock& button);
     int check_objectives(MoonPuzzleController& controller);
 
-    void update_sprites(bool alternate, const Entity& controller_entity, MoonPuzzleController& controller);
+    void update_sprites(bool alternate, MoonPuzzleController& controller);
 
 public:
     MoonPuzzleSystem();
