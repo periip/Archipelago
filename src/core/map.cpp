@@ -50,9 +50,9 @@ void Map::init_tile_instances() {
                     continue;
                 }
 
-                constexpr int H_FLIP_FLAG = 0x80000000u;
-                constexpr int V_FLIP_FLAG = 0x40000000u;
-                constexpr int DIAG_FLIP_FLAG = 0x20000000u;
+                constexpr uint32_t H_FLIP_FLAG = 0x80000000u;
+                constexpr uint32_t V_FLIP_FLAG = 0x40000000u;
+                constexpr uint32_t DIAG_FLIP_FLAG = 0x20000000u;
 
                 // Extract flip flags from highest 3 bits
                 const bool h_flip = (static_cast<uint32_t>(raw_id) & H_FLIP_FLAG) != 0;
