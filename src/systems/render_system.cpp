@@ -240,7 +240,8 @@ void RenderSystem::post_processing_outline() {
             const auto& state = tween.value().get().curr_state;
             model_matrix = state.post_model * model_matrix * state.pre_model;
         }
-        render_sprite(sprite, model_matrix, game_view_matrix, game_projection_matrix, outline.color, true);
+        const float bottom_y = get_bottom_y(entity, model_matrix);
+        render_sprite(sprite, model_matrix, game_view_matrix, game_projection_matrix, bottom_y, outline.color, true);
     });
 
     // 2. Render outline with stencil mask
@@ -540,6 +541,22 @@ vec2 RenderSystem::get_default_size() {
 
 void RenderSystem::toggle_debug_render() {
     debug_render = !debug_render;
+}
+
+float RenderSystem::get_bottom_y(Entity entity, const mat3& model_matrix) const {
+    if (registry.colliders.has(entity)) {
+        Collider col = registry.colliders.get(entity);
+        AABB box = col.box;
+        if (col.mesh_bounds.find(CollisionType::MOVEMENT) != col.mesh_bounds.end()) {
+            box = PhysicsSystem::generate_aabb_from_mesh(col.mesh_bounds[CollisionType::MOVEMENT]);
+        }
+        const AABB world_box = PhysicsSystem::get_world_aabb(box, model_matrix);
+        return std::min(
+            {world_box.top_left.y, world_box.top_right.y, world_box.bottom_left.y, world_box.bottom_right.y});
+    }
+
+    // TODO(Perry): should also offset by texture size I guess
+    return model_matrix[2].y;  // Fallback to using the y translation of the model matrix
 }
 
 void RenderSystem::draw_fullscreen_texture(const std::string& texture_name) {

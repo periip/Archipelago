@@ -29,8 +29,9 @@ void GlobalPlayer::initialize() {
     registry.transforms.emplace(_entity, world_spawn, 0.f, vec2(1.f));
     registry.motions.emplace(_entity, vec2(0.f));
 
-    Sprite& sp =
-        registry.sprites.insert(_entity, SpriteHandler::create_sprite("character/character_orange", LayerType::PLAYER));
+    Sprite& sp = registry.sprites.insert(
+        _entity, SpriteHandler::create_sprite("character/character_orange", LayerType::OBJECTS));
+
     Animate& animate = registry.animates.emplace(_entity);
     AnimationStateHandler::add_animate_item(animate, sp, true, 100.f);
 

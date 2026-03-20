@@ -9,7 +9,8 @@
 
 // Render Single Sprite (Core Drawing Function):
 void RenderSystem::render_sprite(const Sprite& sprite, const mat3& model_matrix, const mat3& view_matrix,
-                                 const mat4& projection_matrix, const vec4& color, const bool shape_only) {
+                                 const mat4& projection_matrix, const float bottom_y, const vec4& color,
+                                 const bool shape_only) {
     // 1. Bind buffer
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo_id);
@@ -39,7 +40,7 @@ void RenderSystem::render_sprite(const Sprite& sprite, const mat3& model_matrix,
     bind_uniform(program, "subspacePosition", sprite.texture.get_img_loc());
     bind_uniform(program, "textureSize", sprite.texture.get_img_size());
     bind_uniform(program, "shapeOnly", shape_only);
-    bind_uniform(program, "margin", sprite.texture.get_margin());
+    bind_uniform(program, "bottomY", bottom_y);
 
     // 6. Draw
     glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
@@ -311,7 +312,8 @@ void RenderSystem::render() {
             const auto model_matrix = to_optimized_model_matrix(scene_transform);
 
             if (!is_distance_check_layer || distance_check(model_matrix)) {
-                render_sprite(screen_sprite, model_matrix, view_matrix, projection_matrix);
+                // not sure what to pass in to get_bottom_y here...
+                render_sprite(screen_sprite, model_matrix, view_matrix, projection_matrix, model_matrix[2].y);
             }
         }
 
@@ -341,7 +343,10 @@ void RenderSystem::render() {
             // TODO(Alex): should we apply normalized_to_screen_position for entities on flat layers?
 
             if (!is_particle && (!is_distance_check_layer || distance_check(model_matrix))) {
-                render_sprite(sprite, model_matrix, view_matrix, projection_matrix, color);
+                const bool is_map_sortable = registry.map_sortables.has(entity);
+                const float bottom_y =
+                    is_map_sortable ? registry.map_sortables.get(entity).bottom_y : get_bottom_y(entity, model_matrix);
+                render_sprite(sprite, model_matrix, view_matrix, projection_matrix, bottom_y, color);
             } else if (is_particle) {  // no distance check since same particles are just one GPU call
                 const GLuint texture_id = sprite.texture.get_id();
                 sprite_batches[texture_id].first = sprite;

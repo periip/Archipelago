@@ -28,9 +28,20 @@ struct TileInstance {
     bool diag_flip;  // anti-diagonal flip (for 180° rotation)
 };
 
-struct Vec2Hash {
-    size_t operator()(const vec2& v) const noexcept {
-        return std::hash<float>{}(v.x) ^ std::hash<float>{}(v.y);
+struct SortableTile {
+    int gid;
+    ivec2 pos;
+};
+
+// GROUPED TILES HAVE TO BE CONTIGUOUS
+struct SortableTileGroup {
+    std::string sort_group;
+    std::vector<SortableTile> tiles;
+};
+
+struct IVec2Hash {
+    size_t operator()(const ivec2& v) const {
+        return std::hash<int>()(v.x) ^ (std::hash<int>()(v.y) << 1);
     }
 };
 
@@ -56,6 +67,9 @@ class Map : public Singleton<Map> {
     std::vector<std::pair<std::string, std::vector<int>>> layer_data;
     int map_columns;
     int map_rows;
+
+    std::unordered_map<int, std::string> sort_groups;
+    int cluster_id = 0;
 
     cute_tiled_map_t* map;
 
@@ -98,6 +112,11 @@ class Map : public Singleton<Map> {
      * @brief Loads AABBs of collidable tiles as debug meshes to render
      */
     void load_tile_debug_meshes();
+
+    /**
+     * @brief Loads sortable tiles from the map
+     */
+    void load_sortable_tiles();
 
     /**
      * @brief Parses layers string from Tiled based on comma
