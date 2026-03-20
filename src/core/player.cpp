@@ -161,10 +161,6 @@ Vitals& GlobalPlayer::vitals() const {
     return registry.vitals.get(_entity);
 }
 
-Text& GlobalPlayer::coordinates_text() const {
-    return registry.texts.get(coordinates_text_entity);
-}
-
 mat3 GlobalPlayer::get_view_matrix() {
     // Get player position
     auto& self_transform = transform();

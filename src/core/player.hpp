@@ -58,7 +58,6 @@ public:
     Inventory& inventory() const;
     AABB& bounding_box() const;
     float fov() const;
-    Text& coordinates_text() const;
 
     /**
      * @brief Get the view matrix based on the position of the player.
