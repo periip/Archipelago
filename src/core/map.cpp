@@ -460,7 +460,6 @@ void Map::load_sortable_tiles() {
                     Texture tile_texture(tex_to_use->texture, vec2(map->tilewidth, map->tileheight),
                                          ivec2(map->tilewidth, map->tileheight), src);
 
-                    vec2 scale(1.f);
                     // if (h_flip) {
                     //     scale.x *= -1.f;
                     // }
@@ -468,6 +467,7 @@ void Map::load_sortable_tiles() {
                     //     scale.y *= -1.f;
                     // }
                     auto entity = Entity();
+                    // TODO(Perry): weird ass hack to get it to read the right tile, I gotta figure this out
                     registry.transforms.emplace(entity, get_world_coords(curr), 0.f, vec2(1.0, -1.0));
                     registry.sprites.insert(entity, SpriteHandler::create_sprite(tile_texture, LayerType::OBJECTS));
                     registry.map_sortables.emplace(entity, MapSortable{instance_key, 0.f});
