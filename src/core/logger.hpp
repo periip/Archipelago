@@ -21,6 +21,7 @@ enum class LoggerCategory : std::uint32_t {
     Player = 1u << 3,
     Config = 1u << 4,
     Puzzle = 1u << 5,
+    Creature = 1u << 6,
     All = Core | System | Render | Player | Config | Puzzle
 };
 

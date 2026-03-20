@@ -51,7 +51,7 @@ int main() {
     NotificationSystem::get_instance()->initialize(0);
     MainPuzzleSystem::get_instance()->initialize(-2);
     DemoSystem::get_instance()->initialize(0);
-    CreatureSystem::get_instance()->initialize(0);
+    CreatureSystem::get_instance()->initialize(1);  // Decide the action before player
     HUDSystem::get_instance()->initialize(-1);
     AnimationSystem::get_instance()->initialize(-10);
     StartScreenSystem::get_instance()->initialize(50);
