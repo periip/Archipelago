@@ -81,10 +81,10 @@ std::vector<vec2> SpawnPointGenerator::generate_points(const std::string& type, 
 
     // Factors in AABB checks for persistent spatial hash (compared to existing entities)
     for (const auto& candidate : candidate_cells) {
-        bool collision = spatial_hash.has_neighbour(candidate + aabb.top_left * scale, cross_type_spacing) ||
-            spatial_hash.has_neighbour(candidate + aabb.top_right * scale, cross_type_spacing) ||
-            spatial_hash.has_neighbour(candidate + aabb.bottom_left * scale, cross_type_spacing) ||
-            spatial_hash.has_neighbour(candidate + aabb.bottom_right * scale, cross_type_spacing);
+        const bool collision = spatial_hash.has_neighbour(candidate + aabb.top_left * scale, cross_type_spacing) ||
+                               spatial_hash.has_neighbour(candidate + aabb.top_right * scale, cross_type_spacing) ||
+                               spatial_hash.has_neighbour(candidate + aabb.bottom_left * scale, cross_type_spacing) ||
+                               spatial_hash.has_neighbour(candidate + aabb.bottom_right * scale, cross_type_spacing);
 
         if (!collision) {
             spatial_hash.insert(candidate + aabb.top_left * scale);
