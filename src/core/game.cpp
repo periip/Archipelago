@@ -20,6 +20,10 @@ void Game::on_key(const int key, int, const int action, int) {
         return;
     }
 
+    if (g_player.dead()) {
+        return;
+    }
+
     switch (key) {
         case GLFW_KEY_F7:
             save(save_path("debug.json"));

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "animation_system.hpp"
 #include "cleanup_system.hpp"
 #include "cutscene_system.hpp"
 #include "damage_system.hpp"

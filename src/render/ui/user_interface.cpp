@@ -91,6 +91,8 @@ void UserInterface::render() {
         HUDSystem::get_instance()->draw_time_hud();
     }
 
+    death_screen.draw();
+
     // Render ImGui
     // Converts UI commands into draw data
     ImGui::Render();

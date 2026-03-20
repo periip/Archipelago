@@ -1,4 +1,3 @@
-#include "systems/animation_system.hpp"
 #define SDL_MAIN_HANDLED
 #include <chrono>
 
@@ -26,27 +25,20 @@ int main() {
     Logger logger("Main", LoggerCategory::Core);
     logger.info("Logger initialized");
 
+    WorldSystem::get_instance()->initialize(0.0f, 1.0f);
+    PhysicsSystem::get_instance()->initialize(0);
+    RenderSystem::get_instance()->initialize();
+
     load_item_definitions(config_path("items.json"));
     load_creature_definitions(config_path("creatures.json"));
     load_particle_definitions(config_path("particles.json"));
     load_note_definitions(config_path("notes.json"));
     load_cutscene_definitions(config_path("cutscenes/intro.json"));
 
+    RenderSystem::get_instance()->ui_initialize();
+
     logger.trace("Trace shouldn't be printed with default logging level");
 
-    logger.info("Hello %d", registry.items.size());
-
-    Config config(config_path("core.json"));
-    logger.info(config.to_json().dump(4));
-    logger.info("Version: %s", config.get<std::string>("version"));
-    logger.info("test.value1: %d", config.get<int>("test", "value1"));
-    logger.info("No key: " + config.get_optional<std::string>("nokey").value_or("default"));
-
-    WorldSystem::get_instance()->initialize(0.0f, 1.0f);
-    RenderSystem::get_instance()->initialize();
-    PhysicsSystem::get_instance()->initialize(0);
-    /* Collision Systems */
-    /* Must run after PhysicsSystem */
     DamageSystem::get_instance()->initialize(-1);
     /* ================= */
     SpawnPointGenerator::get_instance()->initialize();
@@ -61,7 +53,7 @@ int main() {
     NotificationSystem::get_instance()->initialize(0);
     MainPuzzleSystem::get_instance()->initialize(-2);
     DemoSystem::get_instance()->initialize(0);
-    CreatureSystem::get_instance()->initialize(0);
+    CreatureSystem::get_instance()->initialize(1);  // Decide the action before player
     HUDSystem::get_instance()->initialize(-1);
     CutsceneSystem::get_instance()->initialize(-50);
     AnimationSystem::get_instance()->initialize(-10);

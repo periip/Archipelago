@@ -13,6 +13,14 @@ void CreatureSystem::ai_system(const float elapsed_ms) {
             return;
         }
 
+        // Update timers
+        // "Best code ever"
+        creature.timers.wander_cooldown = std::max(-60.f, creature.timers.wander_cooldown - elapsed_ms);
+        creature.timers.attack_cooldown = std::max(-60.f, creature.timers.attack_cooldown - elapsed_ms);
+        creature.timers.attack_timer = std::max(-60.f, creature.timers.attack_timer - elapsed_ms);
+        creature.timers.hit_timer = std::max(-60.f, creature.timers.hit_timer - elapsed_ms);
+        creature.timers.stuck_timer = std::max(-60.f, creature.timers.stuck_timer - elapsed_ms);
+
         const Transform& transform = registry.transforms.get(e);
         Motion& motion = registry.motions.get(e);
 

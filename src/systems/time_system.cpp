@@ -1,9 +1,20 @@
 #include "time_system.hpp"
 
+#include <iomanip>
+
 #include "cleanup_system.hpp"
 #include "core/ecs/entity.hpp"
 #include "core/ecs/registry.hpp"
+#include "core/randomizer.hpp"
+#include "core/world_time.hpp"
 #include "systems/game_system.hpp"
+
+namespace {
+constexpr vec4 DAWN_COLOUR = {1.0f, 0.6f, 0.3f, 1.0f};
+constexpr vec4 DAY_COLOUR = {1.0f, 1.0f, 1.0f, 1.0f};
+constexpr vec4 DUSK_COLOUR = {1.0f, 0.5f, 0.2f, 1.0f};
+constexpr vec4 NIGHT_COLOUR = {0.05f, 0.05f, 0.15f, 1.0f};
+}  // namespace
 
 void TimeSystem::initialize(int a_priority) {
     GameSystem::initialize(a_priority);
@@ -23,6 +34,7 @@ void TimeSystem::step(float elapsed_ms) {
     Game::get_instance()->world.day_progress_ms =
         Game::get_instance()->world.time_ms / Game::get_instance()->world.day_duration_ms;
 
+    update_time_of_day();
     update_tides(elapsed_ms);
 
     // Process entities with a lifespan
@@ -37,6 +49,25 @@ void TimeSystem::step(float elapsed_ms) {
 void TimeSystem::new_day() {
     logger.info("New day has started");
     randomize_weather();
+}
+
+void TimeSystem::update_time_of_day() {
+    const auto tp = get_time_percentage();
+    for (size_t i = 0; i < TIME_OF_DAY_INTERVALS.size(); i++) {
+        const auto& range = TIME_OF_DAY_INTERVALS[i];
+        bool in_range = false;
+        if (range.first < range.second) {
+            in_range = tp >= range.first && tp < range.second;
+        } else {
+            // Wrapping range (e.g., 0.85 to 0.10)
+            in_range = tp >= range.first || tp < range.second;
+        }
+
+        if (in_range) {
+            Game::get_instance()->world.time_of_day = static_cast<TimeOfDay>(i);
+            return;
+        }
+    }
 }
 
 void TimeSystem::update_tides(float /*elapsed_ms*/) {
@@ -115,12 +146,54 @@ float TimeSystem::get_time_percentage() const {
 }
 
 bool TimeSystem::is_time_of_day(const TimeOfDay time_of_day) const {
-    const float time_percentage = get_time_percentage();
-    const auto& range = TIME_OF_DAY_INTERVALS[static_cast<size_t>(time_of_day)];
-    if (range.first < range.second) {
-        return range.first <= time_percentage && time_percentage < range.second;
+    return Game::get_instance()->world.time_of_day == time_of_day;
+}
+
+float TimeSystem::get_time_percentage_until(const TimeOfDay until_time_of_day) const {
+    const float tp = get_time_percentage();
+    const auto current_idx = static_cast<size_t>(Game::get_instance()->world.time_of_day);
+    const auto& current_range = TIME_OF_DAY_INTERVALS[current_idx];
+    const auto& next_range = TIME_OF_DAY_INTERVALS[static_cast<size_t>(until_time_of_day)];
+
+    const float start = current_range.first;
+    const float end = next_range.first;
+
+    float t;
+    if (start < end) {
+        t = (tp - start) / (end - start);
+    } else {
+        // Wrapping case
+        const float duration = (1.0f - start) + end;
+        const float progress = (tp >= start) ? (tp - start) : (1.0f - start + tp);
+        t = progress / duration;
     }
-    return !(range.second <= time_percentage && time_percentage < range.first);
+
+    return std::clamp(t, 0.0f, 1.0f);
+}
+
+glm::vec4 TimeSystem::get_ambient_colour() const {
+    glm::vec4 base_colour, next_colour;
+    float percentage_complete;
+
+    if (is_time_of_day(TimeOfDay::DAWN)) {
+        base_colour = DAWN_COLOUR;
+        next_colour = DAY_COLOUR;
+        percentage_complete = get_time_percentage_until(TimeOfDay::DAY);
+    } else if (is_time_of_day(TimeOfDay::DAY)) {
+        base_colour = DAY_COLOUR;
+        next_colour = DUSK_COLOUR;
+        percentage_complete = get_time_percentage_until(TimeOfDay::DUSK);
+    } else if (is_time_of_day(TimeOfDay::DUSK)) {
+        base_colour = DUSK_COLOUR;
+        next_colour = NIGHT_COLOUR;
+        percentage_complete = get_time_percentage_until(TimeOfDay::NIGHT);
+    } else {
+        base_colour = NIGHT_COLOUR;
+        next_colour = DAWN_COLOUR;
+        percentage_complete = get_time_percentage_until(TimeOfDay::DAWN);
+    }
+
+    return glm::mix(base_colour, next_colour, percentage_complete);
 }
 
 std::string TimeSystem::get_system_name() {

@@ -1,4 +1,4 @@
-#include "systems/render_system.hpp"
+// #include "systems/render_system.hpp"
 
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
@@ -14,7 +14,6 @@
 #include "render/vertices.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/time_system.hpp"
-PauseScreen pause_screen;
 
 RenderSystem::RenderSystem() = default;
 
@@ -34,6 +33,12 @@ RenderSystem::~RenderSystem() {
 void RenderSystem::initialize(Config a_config) {
     logger = Logger("RenderSystem", LoggerCategory::Render);
     config = std::move(a_config);
+    death_vignette_fade_duration_ms =
+        max(1.f, config.get_optional<float>("death", "vignetteFadeDurationMs").value_or(1500.f));
+    death_vignette_max_alpha = clamp(config.get_optional<float>("death", "vignetteMaxAlpha").value_or(0.85f), 0.f, 1.f);
+    death_vignette_radius = clamp(config.get_optional<float>("death", "vignetteRadius").value_or(0.5f), 0.f, 1.f);
+    death_vignette_softness = max(0.001f, config.get_optional<float>("death", "vignetteSoftness").value_or(0.45f));
+    g_player.set_death_respawn_delay_ms(death_vignette_fade_duration_ms);
     key_listener_id = -1;
     resize_listener_id = -1;
     resize_pending = false;
@@ -47,9 +52,6 @@ void RenderSystem::initialize(Config a_config) {
 
     gl_initialize();
 
-    // Initialize the user interface
-    ui.initialize(window);
-
     // Initialize fonts
     freetype_initialize();
 
@@ -62,8 +64,18 @@ void RenderSystem::initialize(Config a_config) {
     set_pauses(false);
 }
 
+void RenderSystem::ui_initialize() {
+    // Initialize the user interface
+    ui.initialize(window);
+}
+
 void RenderSystem::on_key(const int key, int, const int action, int) {
     if (action != GLFW_RELEASE) {
+        return;
+    }
+
+    if (g_player.dead()) {
+        ui.get_death_screen().handle_key(key, action);
         return;
     }
 
@@ -137,8 +149,16 @@ void RenderSystem::calculate_performance_metrics(float dt) {
     one_percent_low = 1000.0f / one_percent_low;  // convert to fps
 }
 
-void RenderSystem::post_processing_daynight() {
-    for (const auto& layer_idx : daynight_layers) {
+void RenderSystem::post_processing_light() {
+    auto view_matrix = mat4(1.f);
+    view_matrix[3] = vec4(-g_player.transform().position, 0.f, 1.f);
+    auto projection_matrix = g_player.get_projection_matrix(aspect_ratio);
+    auto inv_vp = glm::inverse(projection_matrix * view_matrix);
+
+    // Only fire the flashlight if the player is holding it
+    const float flash_length = g_player.is_holding_item("FLASHLIGHT") ? 200.f : 0.f;
+
+    for (const auto& layer_idx : light_layers) {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers.back());
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
@@ -146,13 +166,27 @@ void RenderSystem::post_processing_daynight() {
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA,
                     GL_ONE_MINUS_SRC_ALPHA);  // Alpha blending: Allows transparency
-        auto program = shaders.at("daynight");
+        auto program = shaders.at("light");
         glUseProgram(program);
         glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
+
         bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), 0);
-        bind_uniform(program, "timePercentage", TimeSystem::get_instance()->get_time_percentage());
         bind_texture(program, "screenTexture", frame_buffers[layer_idx].second, 0);
+
+        // Matrices
+        bind_uniform(program, "invViewProjection", inv_vp);
+
+        // Player position
+        bind_uniform(program, "playerPos", g_player.transform().position);
+        // Ambient colour
+        bind_uniform(program, "ambientColour", TimeSystem::get_instance()->get_ambient_colour());
+        // Flashlight
+        bind_uniform(program, "flashDir", g_player.last_direction);
+        bind_uniform(program, "flashLength", flash_length);
+        bind_uniform(program, "flashAngle", cosf(glm::radians(30.f)));
+        bind_uniform(program, "flashColor", vec4(1.f, 1.f, 0.8f, 1.f));
+
         glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
         gl_has_errors();
 
@@ -223,7 +257,7 @@ void RenderSystem::post_processing_outline() {
 }
 
 void RenderSystem::post_processing() {
-    post_processing_daynight();
+    post_processing_light();
     post_processing_outline();
 }
 
@@ -253,6 +287,34 @@ void RenderSystem::draw() {
         glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
         gl_has_errors();
     }
+
+    draw_death_vignette_overlay();
+}
+
+void RenderSystem::draw_death_vignette_overlay() {
+    if (!g_player.dead()) {
+        return;
+    }
+
+    const float progress = get_death_vignette_progress();
+    if (progress <= 0.f) {
+        return;
+    }
+
+    glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_DEPTH_TEST);
+
+    auto program = shaders.at("death_vignette");
+    glUseProgram(program);
+    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), 0);
+    bind_uniform(program, "vignetteStrength", progress * death_vignette_max_alpha);
+    bind_uniform(program, "vignetteRadius", death_vignette_radius);
+    bind_uniform(program, "vignetteSoftness", death_vignette_softness);
+    glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
+    gl_has_errors();
 }
 
 // Called every frame
@@ -283,6 +345,12 @@ void RenderSystem::step(float dt) {
 
         pause_screen.draw();  //  after draw() so it renders on top
 
+        if (is_death_prompt_visible() && !ui.get_death_screen().is_active()) {
+            ui.get_death_screen().show();
+        } else if (!is_death_prompt_visible() && ui.get_death_screen().is_active()) {
+            ui.get_death_screen().hide();
+        }
+
         calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
         ui.render();                        // UI on top of everything
     }
@@ -295,6 +363,18 @@ void RenderSystem::step(float dt) {
 
 GLFWwindow* RenderSystem::get_window() {
     return window;
+}
+
+float RenderSystem::get_death_vignette_progress() const {
+    if (!g_player.dead()) {
+        return 0.f;
+    }
+
+    return clamp(g_player.get_death_elapsed_ms() / death_vignette_fade_duration_ms, 0.f, 1.f);
+}
+
+bool RenderSystem::is_death_prompt_visible() const {
+    return g_player.dead() && get_death_vignette_progress() >= 1.f;
 }
 
 Texture& RenderSystem::query_texture(const std::string& sprite_name) {
@@ -489,7 +569,7 @@ void RenderSystem::draw_text_screen_space(const std::string& text, const std::st
         return;
     }
 
-    vec2 size = measure_text(text, font_name, scale);
+    const vec2 size = measure_text(text, font_name, scale);
     // x = horizontal center, y = vertical center
     // offset left by half width, down by half ascender
     Transform tf;

@@ -10,6 +10,7 @@
 #include "core/world_init.hpp"
 #include "GLFW/glfw3.h"
 #include "puzzle/music_memory_puzzle_system.hpp"
+#include "render/animation_state_handler.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
@@ -96,7 +97,7 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
     if (Game::get_instance()->state == Game::State::CUTSCENE) {
         return;
     }
-    if (Game::get_instance()->tutorial_complete || action != GLFW_PRESS) {
+    if (g_player.dead() || Game::get_instance()->tutorial_complete || action != GLFW_PRESS) {
         return;
     }
 
@@ -147,7 +148,15 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
 }
 
 void DemoSystem::on_click(const int button, const int action, int) {
-    if (Game::get_instance()->tutorial_complete || action != GLFW_PRESS || button != GLFW_MOUSE_BUTTON_LEFT) {
+    if (Game::get_instance()->tutorial_complete) {
+        return;
+    }
+
+    if (g_player.dead()) {
+        return;
+    }
+
+    if (action != GLFW_PRESS || button != GLFW_MOUSE_BUTTON_LEFT) {
         return;
     }
 
@@ -162,9 +171,18 @@ void DemoSystem::on_click(const int button, const int action, int) {
 }
 
 void DemoSystem::on_scroll(const double /*xoffset*/, const double yoffset) {
-    if (Game::get_instance()->tutorial_complete || yoffset == 0.0 || Game::get_instance()->tutorial_goals[TutorialGoalId::SCROLL_HOTBAR].completed) {
+    if (Game::get_instance()->tutorial_complete || Game::get_instance()->tutorial_goals[TutorialGoalId::SCROLL_HOTBAR].completed) {
         return;
     }
+
+    if (g_player.dead()) {
+        return;
+    }
+
+    if (yoffset == 0.0) {
+        return;
+    }
+
     complete_goal(TutorialGoalId::SCROLL_HOTBAR, TweenKeyframes::float_and_fade(600.f, vec2(0.f, 6.f)));
     Game::get_instance()->hotbar_scroll_hint_dismissed = true;
 }
@@ -394,14 +412,14 @@ void DemoSystem::step(float /*dt*/) {
         auto& scroll_goal = Game::get_instance()->tutorial_goals[TutorialGoalId::SCROLL_HOTBAR];
         if (!scroll_goal.completed && !scroll_goal.active && (Game::get_instance()->axe_attack_hints_spawned || !Game::get_instance()->hotbar_scroll_hint_dismissed)) {
             scroll_goal.active = true;
-            auto sprite = SpriteHandler::create_sprite("keys_ui/mouse_animated", LayerType::UI, Anchors::BOTTOM);
+            auto& sprite = registry.sprites.emplace(scroll_goal.hint_entity, SpriteHandler::create_sprite("keys_ui/mouse_animated", LayerType::UI, Anchors::BOTTOM));
             SpriteHandler::set_channel_of_sprite(sprite, 3);
-            registry.sprites.insert(scroll_goal.hint_entity, sprite);
-            registry.animates.emplace(scroll_goal.hint_entity, HOTBAR_HINT_ANIMATION_MS, true);
+            auto& animate = registry.animates.emplace(scroll_goal.hint_entity);
+            AnimationStateHandler::add_animate_item(animate, sprite, true, HOTBAR_HINT_ANIMATION_MS); 
             // Position will be set by update_hotbar_hints_position
             registry.transforms.emplace(scroll_goal.hint_entity, vec2(0.f), 0.f, vec2(HOTBAR_HINT_SCALE));
         }
-
+        
         // Handle 1, 2, 3 Key Hints
         const TutorialGoalId key_goals[] = {TutorialGoalId::HOTBAR_1, TutorialGoalId::HOTBAR_2, TutorialGoalId::HOTBAR_3};
         for (int i = 0; i < 3; ++i) {

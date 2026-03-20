@@ -1,6 +1,7 @@
 #include "animation_system.hpp"
 
 #include "core/ecs/registry.hpp"
+#include "render/animation_state_handler.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/animation_system.hpp"
 
@@ -14,23 +15,28 @@ void AnimationSystem::step(float dt) {
             logger.error("Animate component requires Sprite but entity %d does not have one, skipping", entity.id());
         }
 
+        if (!registry.sprites.has(entity)) {
+            logger.warn("Animate component on entity %d has no Sprite, skipping animation update", entity.id());
+            return;
+        }
+
+        // Sync animate to sprite
         auto& sprite = registry.sprites.get(entity);
+
         animate.timer -= dt;
         while (animate.timer < 0.f) {
-            animate.timer += animate.interval;
-            const bool verdict = SpriteHandler::set_frame_of_sprite(sprite, sprite.frame + 1, !animate.loop);
+            auto& animate_item = animate.item_stack.back();
+            animate.timer += animate_item.interval;
+            const bool verdict = SpriteHandler::set_frame_of_sprite(sprite, sprite.frame + 1, !animate_item.loop);
             if (!verdict) {
                 // Animation is not a loop and it has been completed
-                clear_list.push_back(entity);
+                if (animate_item.pop_when_complete) {
+                    AnimationStateHandler::pop_animate_item(animate, sprite);
+                }
+                // Else just stay at the last frame, do nothing
             }
         }
     });
-
-    for (const auto& entity : clear_list) {
-        registry.animates.remove(entity);
-    }
-
-    clear_list.clear();
 }
 
 std::string AnimationSystem::get_system_name() {
