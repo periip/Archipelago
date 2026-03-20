@@ -150,6 +150,8 @@ void RenderSystem::calculate_performance_metrics(float dt) {
 }
 
 void RenderSystem::post_processing_light() {
+    // Avoid applying post processing lighting to player
+
     auto view_matrix = mat4(1.f);
     view_matrix[3] = vec4(-g_player.transform().position, 0.f, 1.f);
     auto projection_matrix = g_player.get_projection_matrix(aspect_ratio);
@@ -163,6 +165,35 @@ void RenderSystem::post_processing_light() {
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers.back());
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
         glClear(GL_COLOR_BUFFER_BIT);
+
+        if (layer_idx == static_cast<int>(LayerType::OBJECTS)) {
+            // Draw the original texture layer
+            auto screen_program = shaders.at("screen");
+            glUseProgram(screen_program);
+            glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
+            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
+            bind_vertices(screen_program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), 0);
+            bind_texture(screen_program, "screenTexture", frame_buffers[layer_idx].second, 0);
+            glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
+
+            glEnable(GL_STENCIL_TEST);
+            glDisable(GL_DEPTH_TEST);
+            glStencilFunc(GL_ALWAYS, 1, 0xFF);
+            glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+            glStencilMask(0xFF);
+            glClear(GL_STENCIL_BUFFER_BIT);
+            glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+            gl_has_errors();
+
+            render_sprite(g_player.sprite(), to_optimized_model_matrix(g_player.transform()),
+                          g_player.get_view_matrix(), projection_matrix, vec4(1.f), true);
+
+            glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+            glStencilMask(0x00);
+            glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
+        }
+        gl_has_errors();
+
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA,
                     GL_ONE_MINUS_SRC_ALPHA);  // Alpha blending: Allows transparency
@@ -191,6 +222,8 @@ void RenderSystem::post_processing_light() {
         gl_has_errors();
 
         std::swap(frame_buffers[layer_idx], frame_buffers.back());
+        std::swap(render_buffers[layer_idx], render_buffers.back());
+        glDisable(GL_STENCIL_TEST);
     }
 }
 
