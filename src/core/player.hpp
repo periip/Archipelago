@@ -54,6 +54,7 @@ public:
     Motion& motion() const;
     Sprite& sprite() const;
     Health& health() const;
+    Vitals& vitals() const;
     Inventory& inventory() const;
     AABB& bounding_box() const;
     float fov() const;
@@ -137,7 +138,9 @@ public:
     vec2 get_world_spawn();
 
     static constexpr int MAX_HP = 10;
-    static constexpr int STARTING_HP = 2;
+    static constexpr int MAX_HUNGER = 10;
+    static constexpr int MAX_THIRST = 10;
+    static constexpr int STARTING_HP = 5;
     static constexpr int NUM_HOTBAR_SLOTS = 3;
     static constexpr float MAX_VELOCITY = 80.f;
     // Cap Hor+ expansion (at ultra-wide) so you can't just keep increasing horizontal vision.

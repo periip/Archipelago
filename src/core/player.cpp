@@ -50,18 +50,13 @@ void GlobalPlayer::initialize() {
     const Collider col = {b, mesh_bounds};
     registry.colliders.insert(_entity, col);
 
-    // When the game starts, the player only has 2 hp, 1 heart
+    // When the game starts, the player has reduced hp
     registry.healths.emplace(_entity, STARTING_HP);
+    registry.vitals.emplace(_entity, MAX_HUNGER, MAX_THIRST);
 
     registry.footsteps.emplace(_entity, "player/grass", 333.f, 0.3f);
 
     registry.saveables.emplace(_entity);
-
-#ifdef ARCHI_DEBUG
-    coordinates_text_entity = Entity();
-    registry.transforms.emplace(coordinates_text_entity, vec2(0.875f, 0.01f), 0.f, vec2(0.5f));
-    registry.texts.insert(coordinates_text_entity, {LayerType::UI, vec4(1.f), "Antonio-Bold", ""});
-#endif
 
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");
@@ -91,9 +86,10 @@ void GlobalPlayer::on_death() {
 }
 
 void GlobalPlayer::respawn() {
-    registry.transforms.get(_entity).position = world_spawn;
-    registry.healths.get(_entity).hp = STARTING_HP;
-    registry.motions.get(_entity).velocity = vec2(0.f);
+    transform().position = world_spawn;
+    health().hp = MAX_HP;
+    vitals() = {MAX_HUNGER, MAX_THIRST};
+    motion().velocity = vec2(0.f);
     attack_cooldown_ms = 0.f;
 
     is_dead = false;
@@ -159,6 +155,10 @@ AABB& GlobalPlayer::bounding_box() const {
 
 Health& GlobalPlayer::health() const {
     return registry.healths.get(_entity);
+}
+
+Vitals& GlobalPlayer::vitals() const {
+    return registry.vitals.get(_entity);
 }
 
 Text& GlobalPlayer::coordinates_text() const {

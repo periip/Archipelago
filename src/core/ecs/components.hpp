@@ -72,6 +72,15 @@ struct Health {
     Health(int a_hp) : hp(a_hp), max_hp(a_hp) {}
 };
 
+struct Vitals {
+    int hunger = -1;
+    int thirst = -1;
+
+    Vitals() : hunger(-1), thirst(-1) {}
+
+    Vitals(int a_hunger, int a_thirst) : hunger(a_hunger), thirst(a_thirst) {}
+};
+
 // Entities that can be interacted with by the player
 struct Interactable {
     std::vector<ItemType> a_requisites;

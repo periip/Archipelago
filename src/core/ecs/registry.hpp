@@ -19,6 +19,7 @@ public:
     ComponentContainer<Creature> creatures{"creatures"};
     ComponentContainer<Deadly> deadlys{"deadlys"};
     ComponentContainer<Health> healths{"healths"};
+    ComponentContainer<Vitals> vitals{"vitals"};
     ComponentContainer<Lifespan> lifespans{"lifespans"};
     ComponentContainer<Interactable> interactables{"interactables"};
     ComponentContainer<vec3> colors{"colors"};
@@ -62,6 +63,7 @@ public:
         registry_list.push_back(&creatures);
         registry_list.push_back(&deadlys);
         registry_list.push_back(&healths);
+        registry_list.push_back(&vitals);
         registry_list.push_back(&lifespans);
         registry_list.push_back(&interactables);
         registry_list.push_back(&colors);
