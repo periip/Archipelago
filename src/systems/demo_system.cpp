@@ -279,12 +279,14 @@ void DemoSystem::spawn() {
     }
     // Spawn the map, in the house
     create_ground_item("MAP", map_position, "map", 1, MAP_SCALE);
+
+    // old man pawns at house
     old_man = Entity();
     registry.transforms.emplace(old_man, vec2(1316, 1658), 0.f, vec2(1.f));
-    registry.sprites.insert(old_man, SpriteHandler::create_sprite("old_man", LayerType::OBJECTS, Anchors::CENTER, true, 0));
 
+    auto& sprite = registry.sprites.emplace(old_man, SpriteHandler::create_sprite("old_man", LayerType::OBJECTS, Anchors::CENTER, 0, 0));
     auto& animate = registry.animates.emplace(old_man);
-    AnimationStateHandler::add_animate_item(animate, registry.sprites.get(old_man), true, 150.0f);
+    AnimationStateHandler::add_animate_item(animate, sprite, true, 150.0f);
 
     registry.interactables.emplace(old_man);
     Proximity prox;
