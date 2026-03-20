@@ -1,12 +1,15 @@
 #include "music_memory_puzzle_system.hpp"
 
+#include "core/common.hpp"
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/randomizer.hpp"
 #include "core/sound_engine.hpp"
 #include "core/world_init.hpp"
 #include "render/anchors.hpp"
+#include "render/animation_state_handler.hpp"
 #include "render/sprite_handler.hpp"
+#include "tween/keyframes.hpp"
 
 MusicMemoryPuzzleSystem::MusicMemoryPuzzleSystem() {
     initialize(0);
@@ -42,7 +45,7 @@ void MusicMemoryPuzzleSystem::handle_controller(float dt, const Entity& entity, 
             // Iterate each puzzle block to check for updates
             assert(registry.music_memory_blocks.has(block_entity));
             auto& block = registry.music_memory_blocks.get(block_entity);
-            handle_puzzle_block(dt, controller, block_entity, block);
+            handle_puzzle_block(dt, entity, controller, block_entity, block);
         }
     } else {
         controller.is_activated = false;
@@ -96,7 +99,8 @@ Entity MusicMemoryPuzzleSystem::create_puzzle() {
     return controller_entity;
 }
 
-void MusicMemoryPuzzleSystem::handle_puzzle_block(float, MusicMemoryController& controller, const Entity& entity,
+void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controller_entity,
+                                                  MusicMemoryController& controller, const Entity& entity,
                                                   MusicMemoryBlock& puzzle_block) {
     if (registry.interacteds.has(entity)) {
         // Disable interactions
@@ -113,6 +117,18 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, MusicMemoryController& 
                 sync_altar_progress(controller);
                 reset_sequence(controller);
                 disable_interactions(controller);
+
+                auto effect_entity = Entity();
+                const auto& controller_transform = registry.transforms.get(controller_entity);
+                registry.transforms.emplace(effect_entity, controller_transform.position, 0.f,
+                                            controller_transform.scale * 2.f);
+                auto& effect_sprite = registry.sprites.insert(
+                    effect_entity, SpriteHandler::create_sprite("effects/altar_success", LayerType::OBJECTS_HUD));
+                registry.tweens.emplace(effect_entity, true,
+                                        TweenKeyframes::float_pos(500.f, vec2(0.f, TILE_SIZE / 2.f)));
+
+                auto& animate = registry.animates.emplace(effect_entity);
+                AnimationStateHandler::add_animate_item(animate, effect_sprite, false, 100.f, false);
                 if (static_cast<size_t>(controller.solve_stage) > controller.correct_sequence.size()) {
                     logger.info("Player solved the music memory puzzle");
                     controller.is_completed = true;
@@ -125,7 +141,6 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, MusicMemoryController& 
                     const Entity bridge_note_entity =
                         create_ground_item("NOTE", vec2(2025, 1430), "note", 1, NOTE_SCALE);
                     registry.note_items.insert(bridge_note_entity, {"BRIDGE NOTE"});
-
                 } else {
                     // Play sound sequence for current stage
                     controller.play_sound_timer = PLAY_SOUND_COOLDOWN;

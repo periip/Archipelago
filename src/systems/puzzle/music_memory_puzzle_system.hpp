@@ -16,8 +16,8 @@ class MusicMemoryPuzzleSystem final : public BasePuzzleSystem<MusicMemoryPuzzleS
     const std::vector<vec3> BLOCK_COLORS = {vec3(0.9f, 0.5f, 0.5f), vec3(0.5f, 0.9f, 0.5f), vec3(0.5f, 0.5f, 0.9f),
                                             vec3(0.9f, 0.9f, 0.5f), vec3(0.9f, 0.5f, 0.9f)};
 
-    void handle_puzzle_block(float dt, MusicMemoryController& controller, const Entity& entity,
-                             MusicMemoryBlock& puzzle_block);
+    void handle_puzzle_block(float dt, const Entity& controller_entity, MusicMemoryController& controller,
+                             const Entity& entity, MusicMemoryBlock& puzzle_block);
     void handle_play_sound_sequence(float dt, MusicMemoryController& controller);
     void trigger_puzzle_block(const Entity& entity, const MusicMemoryBlock& block);
     void reset_sequence(MusicMemoryController& controller);
