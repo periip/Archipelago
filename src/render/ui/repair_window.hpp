@@ -1,7 +1,5 @@
 #pragma once
 
-#include <optional>
-
 #include "core/ecs/registry.hpp"
 
 class RepairWindow {

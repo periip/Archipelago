@@ -2,15 +2,10 @@
 
 #include "../render/ui/crafting_window.hpp"
 #include "core/common.hpp"
-#include "core/ecs/item_definitions.hpp"
 #include "core/ecs/registry.hpp"
-#include "core/event.hpp"
 #include "core/player.hpp"
 #include "core/sound_engine.hpp"
-#include "core/utilities.hpp"
-#include "GLFW/glfw3.h"
 #include "imgui.h"
-#include "systems/render_system.hpp"
 
 void RepairSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &RepairSystem::on_key);

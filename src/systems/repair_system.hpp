@@ -1,7 +1,5 @@
 #pragma once
 
-#include <optional>
-
 #include "../render/ui/repair_window.hpp"
 #include "core/ecs/registry.hpp"
 #include "systems/game_system.hpp"
