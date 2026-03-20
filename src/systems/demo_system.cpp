@@ -148,6 +148,7 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
 }
 
 void DemoSystem::on_click(const int button, const int action, int) {
+    
     if (Game::get_instance()->state == Game::State::START_SCREEN || Game::get_instance()->state == Game::State::CUTSCENE) {
         return;
     }

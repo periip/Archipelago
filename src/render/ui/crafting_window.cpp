@@ -183,6 +183,8 @@ void CraftingWindow::draw_button(const Recipe& recipe, bool can_craft, bool alre
 
 void CraftingWindow::draw_tooltip(const Recipe& recipe, bool already_has) {
     ImGui::BeginTooltip();
+    ImGui::TextUnformatted(recipe.name.data(), recipe.name.data() + recipe.name.size());
+    ImGui::Separator();
     if (already_has) {
         ImGui::TextColored(requirement_missing_color, "Already Owned!");
     }
