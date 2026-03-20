@@ -2,16 +2,15 @@
 
 #include <optional>
 
-#include "base_window.hpp"
 #include "core/ecs/registry.hpp"
 
-class RepairWindow : public BaseWindow {
+class RepairWindow {
 public:
-    void initialize() override;
-    void draw_contents() override;
+    void draw_contents();
 
-    // Called each frame by RepairSystem based on proximity.
     void set_target(std::optional<Entity> entity);
+
+    vec2 world_to_screen(const vec2& world_pos);
 
 private:
     void draw_repair_panel(Entity entity);

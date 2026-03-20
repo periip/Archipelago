@@ -15,14 +15,24 @@ const ImVec4 requirement_missing_color = ImVec4(0.9f, 0.4f, 0.4f, 1.0f);
 const ImVec4 repaired_color = ImVec4(0.3f, 0.9f, 0.3f, 1.0f);
 }  // namespace
 
-void RepairWindow::initialize() {
-    initialize_window("Repair", "Repair nearby objects", -1);
-}
-
 void RepairWindow::set_target(std::optional<Entity> entity) {
     target_entity = entity;
-    // open close automatically when valid item nearby
-    set_open(entity.has_value());
+}
+
+// get coords to draw window above entity
+vec2 RepairWindow::world_to_screen(const vec2& world_pos) {
+    RenderSystem* renderer = RenderSystem::get_instance();
+    const float w = static_cast<float>(renderer->get_window_width());
+    const float h = static_cast<float>(renderer->get_window_height());
+    const float aspect = w / h;
+
+    mat4 view = mat4(1.f);
+    view[3] = vec4(-g_player.transform().position, 0.f, 1.f);
+    const mat4 proj = g_player.get_projection_matrix(aspect);
+    const vec4 clip = proj * view * vec4(world_pos, 0.f, 1.f);
+    const vec2 ndc = vec2(clip.x / clip.w, clip.y / clip.w);
+
+    return vec2((ndc.x * 0.5f + 0.5f) * w, (1.f - (ndc.y * 0.5f + 0.5f)) * h);
 }
 
 void RepairWindow::draw_contents() {
@@ -39,24 +49,35 @@ void RepairWindow::draw_contents() {
 }
 
 void RepairWindow::draw_repair_panel(Entity entity) {
-    Repairable& repairable = registry.repairables.get(entity);
+    Repairable& rep = registry.repairables.get(entity);
 
-    if (repairable.repaired) {
+    const vec2 screen_pos = world_to_screen(registry.transforms.get(entity).position);
+
+    ImGui::SetNextWindowPos(ImVec2(screen_pos.x, screen_pos.y - 10.f), ImGuiCond_Always, ImVec2(0.5f, 1.f));
+    ImGui::SetNextWindowSize(ImVec2(0.f, 0.f), ImGuiCond_Always);
+    ImGui::SetNextWindowBgAlpha(0.75f);
+
+    ImGui::Begin("##repair", nullptr,
+                 ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+                     ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoCollapse |
+                     ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs |
+                     ImGuiWindowFlags_AlwaysAutoResize);
+
+    if (rep.repaired) {
         ImGui::TextColored(repaired_color, "Already repaired!");
+        ImGui::End();
         return;
     }
 
-    ImGui::Text("Repair: %s", repairable.label.c_str());
+    ImGui::Text("%s", rep.label.c_str());
     ImGui::Separator();
     ImGui::Spacing();
-
     ImGui::TextColored(requirements_header_color, "Requires:");
 
     bool can_repair = true;
-    for (const CraftingEntry& req : repairable.requirements) {
+    for (const CraftingEntry& req : rep.requirements) {
         CraftingWindow::draw_requirement(req);
 
-        // Check whether the player has enough of each material.
         const auto& inventory_items = g_player.inventory().items;
         const auto it = inventory_items.find(req.first);
         const int current_amount = (it != inventory_items.end()) ? it->second : 0;
@@ -69,21 +90,11 @@ void RepairWindow::draw_repair_panel(Entity entity) {
     ImGui::Separator();
     ImGui::Spacing();
 
-    ImGui::BeginDisabled(!can_repair);
-    const bool clicked = ImGui::Button("Repair");
-
-    if (!can_repair && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
-        ImGui::SetTooltip("You don't have the required materials.");
+    if (can_repair) {
+        ImGui::TextColored(requirement_ok_color, "[E] Repair");
+    } else {
+        ImGui::TextColored(requirement_missing_color, "Missing materials");
     }
-    ImGui::EndDisabled();
 
-    if (clicked && can_repair) {
-        // Consume materials from inventory.
-        for (const CraftingEntry& req : repairable.requirements) {
-            g_player.remove_items(req.first, req.second);
-        }
-        repairable.repaired = true;
-        SoundEngine::get_instance()->play_sound("ui/click");
-        logger.info(std::string("Repaired: ") + repairable.label);
-    }
+    ImGui::End();
 }

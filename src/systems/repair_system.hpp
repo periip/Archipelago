@@ -2,6 +2,7 @@
 
 #include <optional>
 
+#include "../render/ui/repair_window.hpp"
 #include "core/ecs/registry.hpp"
 #include "systems/game_system.hpp"
 
@@ -22,9 +23,7 @@ private:
     void on_key(const int key, int, const int action, int);
     void try_repair();
 
-    void draw_repair_window(Entity entity, Repairable& rep);
-    vec2 world_to_screen(const vec2& world_pos);
-
+    RepairWindow repair_window;
     std::optional<Entity> current_target;
     int key_listener_id = -1;
 };
