@@ -52,7 +52,7 @@ void RepairWindow::draw_repair_panel(Entity entity) {
 
     ImGui::TextColored(requirements_header_color, "Requires:");
 
-    const bool can_repair = true;
+    bool can_repair = true;
     for (const CraftingEntry& req : repairable.requirements) {
         CraftingWindow::draw_requirement(req);
 
