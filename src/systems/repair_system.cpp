@@ -98,7 +98,7 @@ void RepairSystem::draw() {
         return;
     }
 
-    Entity entity = current_target.value();
+    const Entity entity = current_target.value();
     if (!registry.repairables.has(entity)) {
         return;
     }
@@ -107,10 +107,10 @@ void RepairSystem::draw() {
 }
 
 // get coords to draw window above eneity
-static vec2 world_to_screen(const vec2& world_pos) {
+vec2 RepairSystem::world_to_screen(const vec2& world_pos) {
     RenderSystem* renderer = RenderSystem::get_instance();
-    const float w = static_cast<float>(renderer->get_window_width());
-    const float h = static_cast<float>(renderer->get_window_height());
+    const auto w = static_cast<float>(renderer->get_window_width());
+    const auto h = static_cast<float>(renderer->get_window_height());
     const float aspect = w / h;
 
     mat4 view = mat4(1.f);

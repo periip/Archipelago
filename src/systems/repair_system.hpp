@@ -23,6 +23,7 @@ private:
     void try_repair();
 
     void draw_repair_window(Entity entity, Repairable& rep);
+    vec2 world_to_screen(const vec2& world_pos);
 
     std::optional<Entity> current_target;
     int key_listener_id = -1;
