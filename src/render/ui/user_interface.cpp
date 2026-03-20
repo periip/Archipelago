@@ -7,6 +7,7 @@
 #include "../../systems/hud_system.hpp"
 #include "../../systems/notification_system.hpp"
 #include "../../systems/render_system.hpp"
+#include "../../systems/repair_system.hpp"
 #include "crafting_window.hpp"
 #include "inventory_window.hpp"
 #include "map_window.hpp"
@@ -87,9 +88,12 @@ void UserInterface::render() {
     }
 
     NotificationSystem::get_instance()->draw_notifications();
+    RepairSystem::get_instance()->draw();
+
     if (Game::get_instance()->state == Game::State::PLAYING) {
         HUDSystem::get_instance()->draw_time_hud();
     }
+
 
     death_screen.draw();
 

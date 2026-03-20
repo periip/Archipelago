@@ -268,6 +268,24 @@ void DemoSystem::spawn() {
     }
     // Spawn the map, in the house
     create_ground_item("MAP", map_position, "map", 1, MAP_SCALE);
+
+
+    // temp just to showcase repair mechanic, to be replaced
+    auto spawn_repairable_rock = [&](vec2 pos) {
+        const Entity rock = Entity();
+        registry.transforms.emplace(rock, pos, 0.f, vec2(1.f));
+        registry.sprites.insert(rock, SpriteHandler::create_sprite("ground/pebble", LayerType::OBJECTS));
+        registry.repairables.emplace(rock, Repairable{
+            {{"TWIG", 2}, {"PEBBLE", 3}}, // reqgs
+            "Broken Rock Pile",           // label
+            200.f,                         // interaction_radius
+            false                         // is repaired
+        });
+        registry.saveables.emplace(rock);
+    };
+
+    spawn_repairable_rock({400.f, 1200.f});
+    spawn_repairable_rock({500.f, 1200.f});
     
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle();
 }

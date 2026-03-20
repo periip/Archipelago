@@ -10,9 +10,6 @@
 
 constexpr size_t MAX_STACK = 64;
 
-// The item required and the quantity required
-typedef std::pair<ItemType, int> CraftingEntry;
-
 // A tool is an item that has a Tool Definition
 struct ToolDefinition {
     int damage;
