@@ -28,7 +28,9 @@ void MusicMemoryPuzzleSystem::handle_controller(float dt, const Entity& entity, 
             // Reset puzzle state when player enters proximity
             controller.is_activated = true;
             controller.solve_state = 0;
-            controller.solve_stage = 1;
+
+            reset_sequence(controller);
+
             controller.play_sound_idx = 0;
             controller.play_sound_timer = PLAY_SOUND_COOLDOWN + PLAY_SOUND_INITIAL_DELAY;
             disable_interactions(controller);
@@ -51,9 +53,7 @@ Entity MusicMemoryPuzzleSystem::create_puzzle() {
     // Construct the controller
     auto controller_entity = Entity();
     auto& controller = controllers->emplace(controller_entity, MEMORY_LENGTH);
-    std::iota(controller.correct_sequence.begin(), controller.correct_sequence.end(), 0);
-    controller.correct_sequence.back() = Randomizer::get_instance()->get_random_int(0, 5);
-    Randomizer::shuffle(controller.correct_sequence);
+    reset_sequence(controller);
 
     auto& transform = registry.transforms.emplace(controller_entity, position, 0.f, vec2(1.f));
     // Add proximity to allow triggering only within a certain distance
@@ -61,6 +61,18 @@ Entity MusicMemoryPuzzleSystem::create_puzzle() {
     registry.saveables.emplace(controller_entity);
     auto block_positions = BLOCK_POSITIONS;
     Randomizer::get_instance()->shuffle(block_positions);
+
+    // Create a progress altar
+    const auto altar_entity = Entity();
+    registry.transforms.emplace(altar_entity, altar_entity, controller_entity, vec2(0.f, 0.f), 0.f, vec2(2.f),
+                                transform);
+    registry.sprites.insert(altar_entity,
+                            SpriteHandler::create_sprite("ground/altar", LayerType::OBJECTS, Anchors::CENTER));
+    auto& altar_collider = registry.colliders.emplace(altar_entity);
+    altar_collider.box = AABB(0.f, 8.f);
+    registry.music_memory_blocks.emplace(altar_entity, -1);
+    registry.saveables.emplace(altar_entity);
+    controller.children.push_back(altar_entity);
 
     // Construct the pillars
     for (size_t i = 0; i < BLOCK_POSITIONS.size(); i++) {
@@ -98,6 +110,8 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, MusicMemoryController& 
                 logger.info("Player cleared stage %d in music memory puzzle", controller.solve_stage);
                 controller.solve_stage++;
                 controller.solve_state = 0;
+                sync_altar_progress(controller);
+                reset_sequence(controller);
                 disable_interactions(controller);
                 if (static_cast<size_t>(controller.solve_stage) > controller.correct_sequence.size()) {
                     logger.info("Player solved the music memory puzzle");
@@ -167,6 +181,24 @@ void MusicMemoryPuzzleSystem::trigger_puzzle_block(const Entity& entity, const M
                                   Keyframe(100.f, vec2(0.f, 2.f), 0.f, vec2(1.f), vec4(BLOCK_COLORS[block.id], 0.f))}));
     // Add sound effect
     SoundEngine::get_instance()->play_sound(format("harpo/%d", block.id), 1.f);
+}
+
+void MusicMemoryPuzzleSystem::reset_sequence(MusicMemoryController& controller) {
+    for (auto& element : controller.correct_sequence) {
+        element = Randomizer::get_instance()->get_random_int(0, static_cast<int>(BLOCK_POSITIONS.size()) - 1);
+    }
+}
+
+void MusicMemoryPuzzleSystem::sync_altar_progress(const MusicMemoryController& controller) {
+    for (auto& child_entity : controller.children) {
+        assert(registry.music_memory_blocks.has(child_entity));
+        auto& block = registry.music_memory_blocks.get(child_entity);
+        if (block.id == -1) {
+            auto& sprite = registry.sprites.get(child_entity);
+            SpriteHandler::set_frame_of_sprite(sprite, controller.solve_stage - 1);
+            break;
+        }
+    }
 }
 
 std::string MusicMemoryPuzzleSystem::get_system_name() {

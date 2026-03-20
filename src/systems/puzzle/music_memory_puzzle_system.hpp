@@ -6,21 +6,22 @@ class MusicMemoryPuzzleSystem final : public BasePuzzleSystem<MusicMemoryPuzzleS
 
     const float PLAY_SOUND_COOLDOWN = 1000.f;
     const float PLAY_SOUND_INITIAL_DELAY = 1000.f;
-    const int MEMORY_LENGTH = 7;
+    const int MEMORY_LENGTH = 6;
     const float PUZZLE_RADIUS = 50.f;
-    const std::vector<vec2> BLOCK_POSITIONS = {vec2(cos(radians(0.f)), sin(radians(0.f))) * PUZZLE_RADIUS,
-                                               vec2(cos(radians(60.f)), sin(radians(60.f))) * PUZZLE_RADIUS,
-                                               vec2(cos(radians(120.f)), sin(radians(120.f))) * PUZZLE_RADIUS,
-                                               vec2(cos(radians(180.f)), sin(radians(180.f))) * PUZZLE_RADIUS,
-                                               vec2(cos(radians(240.f)), sin(radians(240.f))) * PUZZLE_RADIUS,
-                                               vec2(cos(radians(300.f)), sin(radians(300.f))) * PUZZLE_RADIUS};
+    const std::vector<vec2> BLOCK_POSITIONS = {vec2(cos(radians(90.f)), sin(radians(90.f))) * PUZZLE_RADIUS,
+                                               vec2(cos(radians(162.f)), sin(radians(162.f))) * PUZZLE_RADIUS,
+                                               vec2(cos(radians(234.f)), sin(radians(234.f))) * PUZZLE_RADIUS,
+                                               vec2(cos(radians(306.f)), sin(radians(306.f))) * PUZZLE_RADIUS,
+                                               vec2(cos(radians(18.f)), sin(radians(18.f))) * PUZZLE_RADIUS};
     const std::vector<vec3> BLOCK_COLORS = {vec3(0.9f, 0.5f, 0.5f), vec3(0.5f, 0.9f, 0.5f), vec3(0.5f, 0.5f, 0.9f),
-                                            vec3(0.9f, 0.9f, 0.5f), vec3(0.9f, 0.5f, 0.9f), vec3(0.5f, 0.9f, 0.9f)};
+                                            vec3(0.9f, 0.9f, 0.5f), vec3(0.9f, 0.5f, 0.9f)};
 
     void handle_puzzle_block(float dt, MusicMemoryController& controller, const Entity& entity,
                              MusicMemoryBlock& puzzle_block);
     void handle_play_sound_sequence(float dt, MusicMemoryController& controller);
     void trigger_puzzle_block(const Entity& entity, const MusicMemoryBlock& block);
+    void reset_sequence(MusicMemoryController& controller);
+    void sync_altar_progress(const MusicMemoryController& controller);
 
     MusicMemoryPuzzleSystem();
 
