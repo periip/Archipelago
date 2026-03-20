@@ -18,18 +18,4 @@ public:
     std::string get_system_name() override {
         return "StartScreenSystem";
     }
-
-    const float CENTER_X = 0.50f;
-    const float BTN_TOP_Y = 0.55f;
-    const float BTN_SPACING = 0.115f;
-    const float BTN_W = 0.24f;
-    const float BTN_H = 0.08f;
-
-    const std::string TITLE = "ARCHIPELAGO";
-    const std::string FONT_TITLE = "MedievalSharp-Regular";
-    const std::string FONT_BUTTON = "SourceSansPro-Regular";
-    const float TS = 2.0f;
-
-    const float PAD_X = 0.04f;
-    const float PAD_Y = 0.07f;
 };

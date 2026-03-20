@@ -1,7 +1,9 @@
 #include "serialization.hpp"
 
 #include <algorithm>
+#include <unordered_map>
 
+#include "components.hpp"
 #include "registry.hpp"
 #include "systems/creatures/behaviour_tree_ai.hpp"
 
@@ -126,6 +128,8 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
         def.aabb = AABB(half_height, half_height, half_width, half_width, {offset_x, offset_y});
     }
 
+    def.mesh_bounds = j.value<std::unordered_map<CollisionType, TriangleMesh>>("mesh_bounds", {});
+
     if (j.contains("drops")) {
         def.drops.clear();
         for (const auto& d : j["drops"]) {
@@ -164,7 +168,7 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
     if (j.contains("texture_rows")) {
         // Data-driven path: each animation state defined explicitly in JSON
         for (const auto& [state_str, info] : j["texture_rows"].items()) {
-            const AnimationState state = nlohmann::json(state_str).get<AnimationState>();
+            const CreatureState state = nlohmann::json(state_str).get<CreatureState>();
             const std::string tex_path = info.contains("path") ? info.value("path", "") : base_path + prefix;
             const int row = info.value("row", 0);
             const int frames = info.value("frames", default_frames);
@@ -172,13 +176,11 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
         }
     } else {
         // Fallback: old strip-based path (single row, filename = animation name)
-        def.textures[AnimationState::IDLE] = {base_path + "idle", 0, default_frames};
-        def.textures[AnimationState::WALK] = {base_path + "walk", 0, default_frames};
+        def.textures[CreatureState::IDLE] = {base_path + "idle", 0, default_frames};
+        def.textures[CreatureState::WALK] = {base_path + "walk", 0, default_frames};
 
         if (def.behavior == CreatureBehavior::NEUTRAL || def.behavior == CreatureBehavior::HOSTILE) {
-            const std::string attack_anim = (ai_type == "mimic") ? "chew" : "attack";
-            def.textures[AnimationState::ATTACK] = {base_path + attack_anim, 0, default_frames};
-            def.textures[AnimationState::HURT] = {base_path + "hurt", 0, default_frames};
+            def.textures[CreatureState::ATTACK] = {base_path + "attack", 0, default_frames};
         }
     }
 }

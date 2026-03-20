@@ -6,6 +6,8 @@
 #include "core/sound_engine.hpp"
 #include "core/spawn_point_generator.hpp"
 #include "creatures_system.hpp"
+#include "glm/ext/vector_float2.hpp"
+#include "render/animation_state_handler.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/time_system.hpp"
@@ -55,6 +57,17 @@ void CreatureSystem::pre_spawn_creatures() {
     for (const vec2 pos : chicken_tiles) {
         spawn_creature(pos, "CHICKEN");
     }
+
+    const std::vector<vec2> valid_tiles = Map::get_instance()->get_valid_tiles("Grass");
+    const auto& skele_def = creature_definitions["SKELETON"];
+    SpawnPointGenerator::get_instance()->get_random_valid_position(to_lower_case(skele_def.name), skele_def.aabb,
+                                                                   skele_def.scale);
+    for (int i = 0; i < 20; i++) {
+        const vec2 pos = valid_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_tiles.size()) - 1)];
+        if (pos != vec2(-1.f, -1.f)) {
+            spawn_creature(pos, "SKELETON");
+        }
+    }
 }
 
 bool CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
@@ -84,34 +97,38 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     // TODO(gurman): This can't be the same as attack radius because its the size of the attack projectile
     creature.attack_damage = def.damage;
     creature.state = CreatureState::IDLE;
-    creature.wander_cooldown = Randomizer::get_random_float(0.f, WANDER_COOLDOWN);
-    creature.ani_state = AnimationState::IDLE;
-    creature.last_ani_state = AnimationState::IDLE;
+    creature.timers.wander_cooldown = Randomizer::get_random_float(0.f, WANDER_COOLDOWN);
     creature.is_aggro = false;
     creature.is_triggered = false;
 
     logger.info("Spawning at: (%s)", glm::to_string(pos).c_str());
 
-    registry.transforms.emplace(entity, pos, 0.f, vec2(def.scale));
+    registry.transforms.emplace(entity, pos, 0.f, vec2(def.scale, abs(def.scale)));
     auto& motion = registry.motions.emplace(entity);
     motion.velocity = {0.f, 0.f};
 
     registry.healths.emplace(entity, def.health);
-    registry.colliders.emplace(entity, Collider{def.aabb, {}});
+    if (def.mesh_bounds.size()) {
+        registry.colliders.insert(
+            entity, Collider{PhysicsSystem::generate_aabb_from_mesh(def.mesh_bounds.at(CollisionType::ATTACK)),
+                             def.mesh_bounds});
+    } else {
+        registry.colliders.insert(entity, Collider{def.aabb, {}});
+    }
+
     registry.debug_meshes.emplace(entity);
 
-    const auto idle_it = def.textures.find(AnimationState::IDLE);
+    const auto idle_it = def.textures.find(CreatureState::IDLE);
     if (idle_it == def.textures.end()) {
         logger.error("Creature '%s' has no IDLE texture  check creatures.json", def.name.c_str());
         return;
     }
 
     const SpriteSheetInfo& idle_info = idle_it->second;
-    registry.sprites.emplace(
+    auto& sprite = registry.sprites.emplace(
         entity, SpriteHandler::create_sprite(idle_info.path, LayerType::OBJECTS, Anchors::CENTER, idle_info.row, 0));
-    creature.ani_state = AnimationState::IDLE;
-    creature.last_ani_state = AnimationState::IDLE;
-    registry.animates.emplace(entity, def.anim_interval, true);
+    auto& animate = registry.animates.emplace(entity);
+    AnimationStateHandler::add_animate_item(animate, sprite, true, def.anim_interval);
 
     registry.saveables.emplace(entity);
 }

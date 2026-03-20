@@ -1,10 +1,9 @@
 #include "systems/world_system.hpp"
 
-
 #include "core/common.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/player.hpp"
-
+#include "systems/cutscene_system.hpp"
 
 Logger WorldSystem::logger("WorldSystem", LoggerCategory::System);
 std::vector<BaseSystem*> WorldSystem::systems = {};
@@ -31,11 +30,14 @@ void WorldSystem::step(float dt) {
             system->get_system_name() == "StartScreenSystem" || system->get_system_name() == "RenderSystem";
 
         if (is_start_screen) {
+            // Only run start screen and render systems during start screen
             if (is_start_screen_system) {
                 system->step(dt);
             }
         } else {
-            if (!system->get_pauses() || Game::get_instance()->state == Game::State::PLAYING) {
+            // Run all non-pausing systems, plus pauseable systems during PLAYING or CUTSCENE
+            if (!system->get_pauses() || Game::get_instance()->state == Game::State::PLAYING ||
+                Game::get_instance()->state == Game::State::CUTSCENE) {
                 system->step(dt);
             }
         }
@@ -78,5 +80,12 @@ void WorldSystem::start_new_game() {
     // Reset player
     g_player.reset();
 
-    game->state = Game::State::PLAYING;
+    // Reset cutscene(just in case) and its finished flags
+    CutsceneSystem::get_instance()->reset();
+    for (auto& [name, def] : cutscene_definitions) {
+        def.finished = false;
+    }
+    CutsceneSystem::get_instance()->play("intro");
+    // intro cutscene sets game state as playing
+    // game->state = Game::State::PLAYING;
 }

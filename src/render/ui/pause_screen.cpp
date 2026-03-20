@@ -3,6 +3,15 @@
 #include "core/game.hpp"
 #include "systems/render_system.hpp"
 
+namespace {
+const float SLIDE_SPEED = 8.f;
+
+const float PANEL_NX = 0.18f;
+const float PANEL_NY = 0.50f;
+const float PANEL_NW = 0.28f;
+const float PANEL_NH = 0.70f;
+}  // namespace
+
 PauseScreen::PauseScreen() {
     logger = Logger("PauseScreen", LoggerCategory::Core);
     buttons = {{"Resume", PANEL_NX, 0.52f, 0.20f, 0.07f},
@@ -18,7 +27,7 @@ bool PauseScreen::is_active() const {
 
 void PauseScreen::show() {
     auto* rs = RenderSystem::get_instance();
-    offset_x = -PANEL_NW * rs->get_window_width() * 1.5f;
+    offset_x = -PANEL_NW * static_cast<float>(rs->get_window_width()) * 1.5f;
     target_offset_x = 0.f;
     visible = true;
     register_listeners();
@@ -26,7 +35,7 @@ void PauseScreen::show() {
 
 void PauseScreen::hide() {
     auto* rs = RenderSystem::get_instance();
-    target_offset_x = -PANEL_NW * rs->get_window_width() * 1.5f;
+    target_offset_x = -PANEL_NW * static_cast<float>(rs->get_window_width()) * 1.5f;
 }
 
 void PauseScreen::update(float dt) {
@@ -39,7 +48,7 @@ void PauseScreen::update(float dt) {
 
     // Deactivate once fully slid off to the left
     auto* rs = RenderSystem::get_instance();
-    const float fully_out = -PANEL_NW * rs->get_window_width() * 1.4f;
+    const float fully_out = -PANEL_NW * static_cast<float>(rs->get_window_width()) * 1.4f;
     if (target_offset_x < 0.f && offset_x <= fully_out) {
         visible = false;
         unregister_listeners();
@@ -52,8 +61,8 @@ void PauseScreen::draw() {
     }
 
     auto* rs = RenderSystem::get_instance();
-    const float W = static_cast<float>(rs->get_window_width());
-    const float H = static_cast<float>(rs->get_window_height());
+    const auto W = static_cast<float>(rs->get_window_width());
+    const auto H = static_cast<float>(rs->get_window_height());
 
     // Dim background overlay
     rs->draw_rect_screen_space(W * 0.5f, H * 0.5f, W, H, DIMED_BACKGROUND);

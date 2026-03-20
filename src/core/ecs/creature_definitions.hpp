@@ -24,10 +24,11 @@ struct CreatureDefinition {
     float scale;
     float anim_interval;  // Time in milliseconds between animation frames (varies per creature)
     AABB aabb;            // Local-space collider box before transform scale is applied
+    std::unordered_map<CollisionType, TriangleMesh> mesh_bounds;
     std::vector<TimeOfDay> spawn_time;
     std::vector<DropEntry> drops;
     std::unique_ptr<CreatureAI> ai_update;
-    std::unordered_map<AnimationState, SpriteSheetInfo> textures;
+    std::unordered_map<CreatureState, SpriteSheetInfo> textures;
 
     CreatureDefinition() = default;
     CreatureDefinition(const CreatureDefinition& other);

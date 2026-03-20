@@ -20,6 +20,10 @@ void Game::on_key(const int key, int, const int action, int) {
         return;
     }
 
+    if (g_player.dead()) {
+        return;
+    }
+
     switch (key) {
         case GLFW_KEY_F7:
             save(save_path("debug.json"));
@@ -28,8 +32,11 @@ void Game::on_key(const int key, int, const int action, int) {
             load(save_path("debug.json"));
             break;
         case GLFW_KEY_ESCAPE:
-            state = (state == State::PLAYING) ? State::PAUSED : State::PLAYING;
-            logger.info("Game %s", (state == State::PLAYING) ? "resumed" : "paused");
+            // make sure escape don't break the cutscene
+            if (state != State::CUTSCENE) {
+                state = (state == State::PLAYING) ? State::PAUSED : State::PLAYING;
+                logger.info("Game %s", (state == State::PLAYING) ? "resumed" : "paused");
+            }
             break;
         default:
             break;

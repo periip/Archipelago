@@ -2,6 +2,7 @@
 
 #include "core/common.hpp"
 #include "core/config.hpp"
+#include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "core/player.hpp"
@@ -22,20 +23,15 @@ vec2 get_local_aabb_size(const AABB& aabb) {
 }  // namespace
 
 void PhysicsSystem::init_coll_meshes() {
-    Config config(config_path("physics.json"));
-    auto json_array = config.get_optional<std::vector<std::string>>("meshNames");
+    const auto mesh_root_path = mesh_path("");
+    const std::filesystem::path mesh_directory = mesh_root_path;
 
-    if (json_array.has_value()) {
-        const std::vector<std::string>& mesh_names = json_array.value();
-
-        for (const std::string& name : mesh_names) {
-            const std::string file_path = mesh_path(name + ".obj");
-            TriangleMesh tm = {};
-            if (loadFromObjFile(file_path, tm)) {
-                collision_meshes[name] = tm;
-            } else {
-                continue;
-            }
+    for (const auto& entry : std::filesystem::recursive_directory_iterator(mesh_directory)) {
+        if (std::filesystem::is_regular_file(entry) && entry.path().extension() == ".obj") {
+            std::string mesh_name = trim_path_prefix(entry.path(), mesh_directory);
+            auto extension_length = entry.path().extension().string().length();
+            mesh_name = mesh_name.substr(0, mesh_name.length() - extension_length);
+            loadFromObjFile(entry.path().string(), collision_meshes[mesh_name]);
         }
     }
 }
@@ -56,16 +52,11 @@ void PhysicsSystem::scale_local_points(TriangleMesh& tm, const vec2 scale) {
     }
 }
 
-TriangleMesh PhysicsSystem::get_new_coll_mesh(const std::string& mesh_name, const Texture& t, const vec2 offset) {
-    const float default_size_x = RenderSystem::get_instance()->get_default_size().x;
-    const vec2 base_size = vec2(default_size_x, t.get_aspect_ratio() * default_size_x);
-
+TriangleMesh PhysicsSystem::get_new_coll_mesh(const std::string& mesh_name, const Texture& t, const vec2 /*offset*/) {
     TriangleMesh col_mesh = (collision_meshes[mesh_name]);
     col_mesh.mesh_name = mesh_name;
     col_mesh.texture_path = t.get_path();
-    col_mesh.offset = offset;
-    scale_local_points(col_mesh, t.get_size() / base_size);
-    translate_local_points(col_mesh, offset);
+    scale_local_points(col_mesh, t.get_size());
     return col_mesh;
 }
 
@@ -155,9 +146,6 @@ void PhysicsSystem::step(const float dt) {
 
         const float dx = motion.velocity.x * step_seconds;
         transform.position.x += dx;
-        // if (g_player.entity().id() == entity.id()) {  // TODO(PERRY): VERY HACKY
-        //     hitbox_size = {HITBOX_WIDTH, HITBOX_HEIGHT};
-        // }
 
         if (Map::get_instance()->is_collidable(hitbox, transform.position)) {
             transform.position.x -= dx;
@@ -178,6 +166,16 @@ void PhysicsSystem::step(const float dt) {
                 transform.position.y -= dy;
             }
         }
+    });
+
+    // Check all deadlys against other entities for collisions and apply damage
+    registry.deadlys.for_each([&](const Entity& entity, const auto&) {
+        if (!registry.transforms.has(entity) || !registry.colliders.has(entity)) {
+            logger.warn("Entity %d has deadly component but is missing transform or collider, skipping", entity.id());
+        }
+
+        const auto& transform = registry.transforms.get(entity);
+        check_collisions(entity, transform, CollisionType::ATTACK);
     });
 }
 

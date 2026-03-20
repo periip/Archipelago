@@ -1,19 +1,32 @@
 #pragma once
 
+#include <core/player.hpp>
+
+#include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "systems/creatures/behaviour_tree.hpp"
 #include "systems/creatures/creature_ai_helpers.hpp"
 #include "systems/creatures/creature_constants.hpp"
 
+inline Logger& get_decision_tree_logger() {
+    static Logger logger = Logger("CreatureBTNodes", LoggerCategory::System);
+    return logger;
+}
+
 // Status nodes
 struct IsLowHealth : BTNode {
+    float ratio;
+
+    explicit IsLowHealth(float a_ratio = 0.1f) : ratio(a_ratio) {}
+
     BTStatus tick(AIContext& ctx) override {
         if (!registry.healths.has(ctx.entity)) {
             return BTStatus::FAILURE;
         }
 
-        if (registry.healths.get(ctx.entity).hp <= HEALTH_TO_FLEE_THRESHOLD) {
+        const auto& [hp, max_hp] = registry.healths.get(ctx.entity);
+        if (hp <= std::max(1, static_cast<int>(static_cast<float>(max_hp) * ratio))) {
             // flee when low health
             return BTStatus::SUCCESS;
         }
@@ -65,6 +78,15 @@ struct IsPlayerOutOfRange : BTNode {
     }
 };
 
+struct IsPlayerAlive : BTNode {
+    BTStatus tick(AIContext& /*ctx*/) override {
+        if (g_player.dead()) {
+            return BTStatus::FAILURE;
+        }
+        return BTStatus::SUCCESS;
+    }
+};
+
 struct IsAggro : BTNode {
     BTStatus tick(AIContext& ctx) override {
         if (ctx.creature.is_aggro) {
@@ -104,20 +126,32 @@ struct SetTriggered : BTNode {
 
 struct FleeFromPlayer : BTNode {
     BTStatus tick(AIContext& ctx) override {
+        if (ctx.creature.state == CreatureState::ATTACK) {
+            // if currently attacking, cannot flee
+            return BTStatus::FAILURE;
+        }
+
         // set fleeing state and target position opposite of player, then apply movement immediately
+        ctx.creature.speed = static_cast<float>(creature_definitions[ctx.creature.type].speed) * 1.5f;
         const vec2 away = AIHelpers::safe_normalize(ctx.transform.position - ctx.player_pos);
         AIHelpers::set_fleeing(ctx, away * FLEE_DISTANCE);
-        AIHelpers::apply_movement(ctx, ctx.creature.wander_cooldown);
+        AIHelpers::apply_movement(ctx, 0.f);
         return BTStatus::SUCCESS;
     }
 };
 
 struct ChasePlayer : BTNode {
     BTStatus tick(AIContext& ctx) override {
+        if (ctx.creature.state == CreatureState::ATTACK) {
+            // if currently attacking, cannot chase
+            return BTStatus::FAILURE;
+        }
+
         // set chasing state and target position towards player, then apply movement immediately
+        ctx.creature.speed = static_cast<float>(creature_definitions[ctx.creature.type].speed) * 2.f;
         ctx.creature.target_position = Map::get_instance()->get_closest_valid_position(ctx.player_pos);
         AIHelpers::set_chasing(ctx);
-        AIHelpers::apply_movement(ctx, ctx.creature.wander_cooldown);
+        AIHelpers::apply_movement(ctx, 0.f);
         return BTStatus::SUCCESS;
     }
 };
@@ -125,6 +159,27 @@ struct ChasePlayer : BTNode {
 struct AttackPlayer : BTNode {
     // set attacking state (which will set velocity to 0), then apply damage in CreatureSystem based on attack cooldown
     BTStatus tick(AIContext& ctx) override {
+        // If the player is dead cannot attack
+        if (g_player.dead()) {
+            AIHelpers::set_idle(ctx, WANDER_COOLDOWN);
+            return BTStatus::FAILURE;
+        }
+
+        // If currently in the middle of an attack and cannot attack
+        if (ctx.creature.state == CreatureState::ATTACK) {
+            return BTStatus::FAILURE;
+        }
+
+        if (ctx.creature.timers.attack_cooldown > 0.f) {
+            // still in cooldown, cannot attack yet
+            return BTStatus::FAILURE;
+        }
+
+        // TODO(Alex): add attack window duration for each mobs
+        ctx.creature.timers.attack_timer = ATTACK_COOLDOWN;
+        // TODO(Alex): add attack delay for each mobs
+        ctx.creature.timers.hit_timer = ATTACK_COOLDOWN / 2.f;
+
         AIHelpers::set_attacking(ctx);
         return BTStatus::SUCCESS;
     }
@@ -142,6 +197,12 @@ struct WanderAround : BTNode {
     // if wander cooldown is up, pick a new random target position within wander radius; then apply movement towards
     // target position
     BTStatus tick(AIContext& ctx) override {
+        if (ctx.creature.state == CreatureState::ATTACK) {
+            // Block wandering if currently attacking
+            return BTStatus::FAILURE;
+        }
+
+        ctx.creature.speed = static_cast<float>(creature_definitions[ctx.creature.type].speed);
         AIHelpers::tick_wander(ctx, WANDER_COOLDOWN, 80.f);
         AIHelpers::apply_movement(ctx, WANDER_COOLDOWN);
         return BTStatus::SUCCESS;

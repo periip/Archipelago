@@ -74,7 +74,7 @@ void HUDSystem::on_window_resize(int width, int height) {
 }
 
 void HUDSystem::update_hearts(int hp) {
-    hp = std::clamp(hp, GlobalPlayer::MIN_HP, GlobalPlayer::MAX_HP);
+    hp = std::clamp(hp, 0, GlobalPlayer::MAX_HP);
 
     const auto screen_height = static_cast<float>(window_height);
 
@@ -246,6 +246,35 @@ void HUDSystem::draw_time_hud() const {
     ImGui::Text("%.0f, %.0f", g_player.transform().position.x, g_player.transform().position.y);
 
     ImGui::End();
+}
+
+// adjusting the transparency of the hud
+void HUDSystem::set_visible(bool visible) {
+    const float alpha = visible ? 1.f : 0.f;
+    auto set_alpha = [&](const Entity& e) {
+        if (registry.sprites.has(e)) {
+            // use tween to control alpha
+            if (registry.tweens.has(e)) {
+                registry.tweens.remove(e);
+            }
+            registry.tweens.insert(
+                e, Tween(false, {Keyframe(0.f, vec2(0.f), 0.f, vec2(1.f), vec4(1.f, 1.f, 1.f, alpha)),
+                                 Keyframe(99999.f, vec2(0.f), 0.f, vec2(1.f), vec4(1.f, 1.f, 1.f, alpha))}));
+        }
+    };
+
+    for (const auto& e : heart_entities) {
+        set_alpha(e);
+    }
+    for (const auto& e : slot_entities) {
+        set_alpha(e);
+    }
+    for (const auto& e : slot_item_entities) {
+        set_alpha(e);
+    }
+    if (highlight_active) {
+        set_alpha(highlight_entity);
+    }
 }
 
 HUDSystem::~HUDSystem() {
