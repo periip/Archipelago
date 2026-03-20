@@ -221,7 +221,8 @@ void RenderSystem::post_processing_outline() {
             const auto& state = tween.value().get().curr_state;
             model_matrix = state.post_model * model_matrix * state.pre_model;
         }
-        render_sprite(sprite, model_matrix, game_view_matrix, game_projection_matrix, outline.color, true);
+        AABB aabb;
+        render_sprite(sprite, aabb, model_matrix, game_view_matrix, game_projection_matrix, outline.color, true);
     });
 
     // 2. Render outline with stencil mask

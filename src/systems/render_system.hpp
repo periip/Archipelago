@@ -208,7 +208,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param color
      * @param shape_only If true, only the silhouette will be rendered with color `color`
      */
-    void render_sprite(const Sprite& sprite, const mat3& model_matrix, const mat3& view_matrix,
+    void render_sprite(const Sprite& sprite, const AABB& box, const mat3& model_matrix, const mat3& view_matrix,
                        const mat4& projection_matrix, const vec4& color = vec4(1.f), const bool shape_only = false);
 
     /**
