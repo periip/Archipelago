@@ -11,8 +11,7 @@
     "x": 4.0
   },
   "depthTestLayers": [
-    "objects",
-    "player"
+    "objects"
   ],
   "flatViewLayers": [
     "ui"
@@ -21,7 +20,6 @@
     "background",
     "groundObjects",
     "objects",
-    "player",
     "effects"
   ],
   "flashlightLayers": [
@@ -33,7 +31,6 @@
   "distanceCheckLayers": [
     "groundObjects",
     "objects",
-    "player",
     "objectsHud"
   ],
   "death": {
