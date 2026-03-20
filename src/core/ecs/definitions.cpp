@@ -23,6 +23,8 @@ ItemDefinition::ItemDefinition(const ItemDefinition& other) :
     is_placeable(other.is_placeable),
     is_equipable(other.is_equipable),
     is_resource_node(other.is_resource_node),
+    is_consumable(other.is_consumable),
+    consume_config(other.consume_config),
     tooltip(other.tooltip),
     recipe(other.recipe),
     max_stack(other.max_stack) {
@@ -37,6 +39,8 @@ ItemDefinition& ItemDefinition::operator=(const ItemDefinition& other) {
         is_placeable = other.is_placeable;
         is_equipable = other.is_equipable;
         is_resource_node = other.is_resource_node;
+        is_consumable = other.is_consumable;
+        consume_config = other.consume_config;
         tooltip = other.tooltip;
         recipe = other.recipe;
         max_stack = other.max_stack;
