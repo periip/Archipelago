@@ -226,8 +226,12 @@ struct TriangleMesh {
 struct Collider {
     AABB box;
     std::unordered_map<CollisionType, TriangleMesh> mesh_bounds;
+    bool is_debug;  // To help save my poor ass computer's performance, don't check collision if this is true
 
-    Collider(AABB b = {}, std::unordered_map<CollisionType, TriangleMesh> mb = {}) : box(b), mesh_bounds(mb) {}
+    Collider(AABB b = {}, std::unordered_map<CollisionType, TriangleMesh> mb = {}, bool debug = false) :
+        box(b),
+        mesh_bounds(mb),
+        is_debug(debug) {}
 };
 
 struct DebugMesh {};

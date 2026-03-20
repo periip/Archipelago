@@ -46,6 +46,7 @@ class Map : public Singleton<Map> {
     std::vector<Tileset> tilesets;
 
     // GIDs mapped to tile hitboxes that have the "collidable" property
+    // Note: PS, if you're using Tiled, plz make the tile hitboxes min(width, height) = 2px
     std::unordered_map<int, std::vector<AABB>> tile_hitboxes;
 
     // map of layer name to list of tile positions

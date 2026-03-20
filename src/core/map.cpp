@@ -137,6 +137,11 @@ void Map::init_tile_hitboxes() {
             if (is_collidable) {
                 // Parse through collision objects
                 const cute_tiled_layer_t* layer = tile->objectgroup;
+                // ILL ONLY ENABLE IF RLLY NEEDED, itll RLLY be a pain in the ass and remove all the properties from
+                // tiles that shouldn't be collidable if (!layer) {
+                //     // If no collision objects found, whole tile is collidable
+                //     tile_hitboxes[gid].emplace_back(vec2(map->tilewidth, map->tileheight));
+                // }
                 while (layer) {
                     const cute_tiled_object_t* obj = layer->objects;
                     while (obj) {
@@ -150,7 +155,6 @@ void Map::init_tile_hitboxes() {
                         const float offset_x = center_x - get_tile_width() / 2.f;
                         const float offset_y = center_y - get_tile_height() / 2.f;
                         tile_hitboxes[gid].emplace_back(vec2(obj->width, obj->height), true, vec2(offset_x, offset_y));
-                        ;
 
                         obj = obj->next;
                     }
@@ -216,13 +220,18 @@ bool Map::is_collidable(AABB hitbox, vec2 position) {
                 continue;
             }
 
+            // Only iterate until FIRST non-empty tile except when from top to bottom layer
+            // If first non-empty tile is part of "Structures" layer, iterate until NEXT non-empty tile
             const int idx = ty * map_columns + tx;
             for (int i = static_cast<int>(layer_data.size()) - 1; i >= 0; i--) {
                 const int gid = strip_flip_flags(layer_data[i].second[idx]);
                 if (gid != 0) {
                     auto it = tile_hitboxes.find(gid);
                     if (it == tile_hitboxes.end()) {
-                        continue;
+                        if (layer_data[i].first == "Structures") {
+                            continue;
+                        }
+                        break;
                     }
 
                     vec2 other_pos = get_world_coords(ivec2(tx, ty));
@@ -235,6 +244,10 @@ bool Map::is_collidable(AABB hitbox, vec2 position) {
                             return true;
                         }
                     }
+                    if (layer_data[i].first == "Structures") {
+                        continue;
+                    }
+                    break;
                 }
             }
         }
@@ -315,21 +328,30 @@ void Map::load_tile_debug_meshes() {
             const ivec2 tile_coords = {tile_x, tile_y};
             const int idx = static_cast<int>(tile_coords.y) * map_columns + static_cast<int>(tile_coords.x);
 
+            // Only iterate until FIRST non-empty tile from top to bottom layer
+            // If first non-empty tile is part of "Structures" layer, iterate until NEXT non-empty tile
             for (int i = static_cast<int>(layer_data.size()) - 1; i >= 0; i--) {
                 const int gid = strip_flip_flags(layer_data[i].second[idx]);
                 if (gid != 0) {
                     auto it = tile_hitboxes.find(gid);
                     if (it == tile_hitboxes.end()) {
-                        continue;
+                        if (layer_data[i].first == "Structures") {
+                            continue;
+                        }
+                        break;
                     }
 
                     for (const auto& tile_hitbox : it->second) {
                         auto entity = Entity();
                         registry.transforms.emplace(entity, get_world_coords(tile_coords), 0.f, vec2(1.f));
                         registry.debug_meshes.emplace(entity);
-                        const Collider col = {tile_hitbox};
+                        const Collider col = {tile_hitbox, {}, true};
                         registry.colliders.insert(entity, col);
                     }
+                    if (layer_data[i].first == "Structures") {
+                        continue;
+                    }
+                    break;
                 }
             }
         }
