@@ -1,6 +1,7 @@
 #define CUTE_TILED_IMPLEMENTATION
 #include "map.hpp"
 
+#include <queue>
 #include <sstream>
 
 #include "core/ecs/registry.hpp"
@@ -8,23 +9,27 @@
 #include "player.hpp"
 #include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
+#include "render/utilities.hpp"
 #include "spawn_point_generator.hpp"
 #include "systems/demo_system.hpp"
+#include "systems/physics/physics_system.hpp"
 #include "systems/puzzle/music_memory_puzzle_system.hpp"
 #include "systems/render_system.hpp"
 
 void Map::initialize() {
     logger = Logger("Map", LoggerCategory::Core);
     init_map();
-    init_tile_instances();
-    init_collidable_set();
     init_layer_data();
+    load_sortable_tiles();
+    init_tile_instances();
     init_tile_storage();
+    init_tile_hitboxes();
+    load_tile_debug_meshes();
     load_object_locations();
     load_spawn_zones();
 
     // TODO(Perry): implement tile y-sorting and precise collisions for certain layers and/or tiles
-    RenderSystem::get_instance()->pre_render_map(map->width * map->tilewidth, map->height * map->tileheight);
+    RenderSystem::get_instance()->pre_render_map(get_map_width(), get_map_height(), tile_instances);
 }
 
 void Map::init_tile_instances() {
@@ -39,20 +44,24 @@ void Map::init_tile_instances() {
         for (int y = 0; y < map->height; y++) {
             for (int x = 0; x < map->width; x++) {
                 const int raw_id = layer->data[y * map->width + x];
-                const int tile_id = strip_flip_flags(raw_id);
+                const int gid = strip_flip_flags(raw_id);
 
-                if (tile_id == 0) {
+                if (gid == 0 || sort_groups.find(gid) != sort_groups.end()) {
                     continue;
                 }
 
+                constexpr uint32_t H_FLIP_FLAG = 0x80000000u;
+                constexpr uint32_t V_FLIP_FLAG = 0x40000000u;
+                constexpr uint32_t DIAG_FLIP_FLAG = 0x20000000u;
+
                 // Extract flip flags from highest 3 bits
-                const bool h_flip = (raw_id & 0x80000000) != 0;
-                const bool v_flip = (raw_id & 0x40000000) != 0;
-                const bool diag_flip = (raw_id & 0x20000000) != 0;
+                const bool h_flip = (static_cast<uint32_t>(raw_id) & H_FLIP_FLAG) != 0;
+                const bool v_flip = (static_cast<uint32_t>(raw_id) & V_FLIP_FLAG) != 0;
+                const bool diag_flip = (static_cast<uint32_t>(raw_id) & DIAG_FLIP_FLAG) != 0;
 
                 const Tileset* tex_to_use = nullptr;
                 for (auto& tex : tilesets) {
-                    if (tile_id >= tex.firstgid && tile_id < tex.firstgid + tex.tilecount) {
+                    if (gid >= tex.firstgid && gid < tex.firstgid + tex.tilecount) {
                         tex_to_use = &tex;
                         break;
                     }
@@ -62,8 +71,8 @@ void Map::init_tile_instances() {
                 }
 
                 const int tileset_columns = tex_to_use->tileset_width / map->tilewidth;
-                const ivec2 src = {(tile_id - tex_to_use->firstgid) % tileset_columns * map->tilewidth,
-                                   (tile_id - tex_to_use->firstgid) / tileset_columns * map->tileheight};
+                const ivec2 src = {(gid - tex_to_use->firstgid) % tileset_columns * map->tilewidth,
+                                   (gid - tex_to_use->firstgid) / tileset_columns * map->tileheight};
 
                 tile_instances.push_back(
                     TileInstance{tex_to_use->texture.get_id(), src, ivec2(map->tilewidth, map->tileheight),
@@ -79,7 +88,7 @@ void Map::init_tile_storage() {
     for (int i = 0; i < static_cast<int>(layer_data.size()); i++) {
         for (int y = 0; y < map->height; y++) {
             for (int x = 0; x < map->width; x++) {
-                const int idx = static_cast<int>(y) * map_width + static_cast<int>(x);
+                const int idx = static_cast<int>(y) * map_columns + static_cast<int>(x);
 
                 // checks from top to bottom whether the tile in layer i is visible
                 // if true, add tile position to tile_storage, otherwise skip
@@ -92,7 +101,7 @@ void Map::init_tile_storage() {
                 const int curr_layer_gid = strip_flip_flags(layer_data[i].second[idx]);
                 if (curr_layer_gid != 0 && visible) {
                     const int world_x = x * map->tilewidth + map->tilewidth / 2;
-                    const int world_y = (map_height - y - 1) * map->tileheight + map->tileheight / 2;
+                    const int world_y = (invert_rows(y) - 1) * map->tileheight + map->tileheight / 2;
                     tile_storage[layer_data[i].first].emplace_back(world_x, world_y);
                 }
             }
@@ -116,16 +125,46 @@ void Map::init_layer_data() {
     }
 }
 
-void Map::init_collidable_set() {
+void Map::init_tile_hitboxes() {
     for (const cute_tiled_tileset_t* ts = map->tilesets; ts; ts = ts->next) {
         const cute_tiled_tile_descriptor_t* tile = ts->tiles;
         while (tile) {
+            const int gid = ts->firstgid + tile->tile_index;
+            bool is_collidable = false;
             for (int p = 0; p < tile->property_count; p++) {
                 const cute_tiled_property_t& prop = tile->properties[p];
                 if (strcmp(prop.name.ptr, "collidable") == 0 && prop.data.boolean) {
-                    // tile->tile_index is the OFFSET from firstgid, which represents GID of first tile in  tileset
-                    collidable_gids.insert(ts->firstgid + tile->tile_index);
+                    // tile->tile_index is the OFFSET from firstgid, which represents GID of first tile in tileset
+                    is_collidable = true;
                     break;
+                }
+            }
+
+            if (is_collidable) {
+                // Parse through collision objects
+                const cute_tiled_layer_t* layer = tile->objectgroup;
+                // ILL ONLY ENABLE IF RLLY NEEDED, itll RLLY be a pain in the ass and remove all the properties from
+                // tiles that shouldn't be collidable if (!layer) {
+                //     // If no collision objects found, whole tile is collidable
+                //     tile_hitboxes[gid].emplace_back(vec2(map->tilewidth, map->tileheight));
+                // }
+                while (layer) {
+                    const cute_tiled_object_t* obj = layer->objects;
+                    while (obj) {
+                        // Note: Tiled's y-axis is inverted, (x, y) is top-left of object
+                        const float x = obj->x;
+                        const float y = invert_tile_y(obj->y);
+
+                        const float center_x = x + obj->width / 2.f;
+                        const float center_y = y - obj->height / 2.f;
+
+                        const float offset_x = center_x - static_cast<float>(get_tile_width()) / 2.f;
+                        const float offset_y = center_y - static_cast<float>(get_tile_height()) / 2.f;
+                        tile_hitboxes[gid].emplace_back(vec2(obj->width, obj->height), true, vec2(offset_x, offset_y));
+
+                        obj = obj->next;
+                    }
+                    layer = layer->next;
                 }
             }
             tile = tile->next;
@@ -152,99 +191,75 @@ void Map::init_map() {
         ts = ts->next;
     }
 
-    map_width = map->width;
-    map_height = map->height;
+    map_columns = map->width;
+    map_rows = map->height;
 }
 
 const std::vector<TileInstance>& Map::get_tile_instances() {
     return tile_instances;
 }
 
-bool Map::is_tile_collidable_at(ivec2 tile_coords) const {
-    if (tile_coords.x < 0 || tile_coords.x >= map_width || tile_coords.y < 0 || tile_coords.y >= map_height) {
-        return true;
-    }
+bool Map::in_bounds(const vec2& position) {
+    return position.x >= 0.f && position.x < static_cast<float>(get_map_width()) && position.y >= 0.f &&
+           position.y < static_cast<float>(get_map_height());
+}
 
-    // Offsets by y map_width rows and x columns, getting tile within layer_data
-    const int idx = tile_coords.y * map_width + tile_coords.x;
-    for (int i = static_cast<int>(layer_data.size()) - 1; i >= 0; i--) {
-        const int gid = strip_flip_flags(layer_data[i].second[idx]);
-        if (gid != 0) {
-            return collidable_gids.count(gid) > 0;  // checks if gid is collidable
+// might want to pass in transform later
+bool Map::is_collidable(AABB hitbox, vec2 position) {
+    const Transform transform(position);
+    const mat3& model_matrix = to_optimized_model_matrix(transform);
+    const AABB box = PhysicsSystem::get_world_aabb(hitbox, model_matrix);
+
+    // Get the four AABB corners to determine which tiles to check.
+    const float min_x = std::min({box.top_left.x, box.top_right.x, box.bottom_left.x, box.bottom_right.x});
+    const float max_x = std::max({box.top_left.x, box.top_right.x, box.bottom_left.x, box.bottom_right.x});
+    const float min_y = std::min({box.top_left.y, box.top_right.y, box.bottom_left.y, box.bottom_right.y});
+    const float max_y = std::max({box.top_left.y, box.top_right.y, box.bottom_left.y, box.bottom_right.y});
+
+    // Check all tiles that this query AABB might overlap
+    const ivec2 tile_min = get_tile_coords(vec2(min_x, max_y));  // max y in tile_min bc of inverted tile_coords
+    const ivec2 tile_max = get_tile_coords(vec2(max_x, min_y));
+
+    for (int tx = tile_min.x; tx <= tile_max.x; tx++) {
+        for (int ty = tile_min.y; ty <= tile_max.y; ty++) {
+            if (tx < 0 || tx >= map_columns || ty < 0 || ty >= map_rows) {
+                continue;
+            }
+
+            // Only iterate until FIRST non-empty tile except when from top to bottom layer
+            // If first non-empty tile is part of "Structures" layer, iterate until NEXT non-empty tile
+            const int idx = ty * map_columns + tx;
+            for (int i = static_cast<int>(layer_data.size()) - 1; i >= 0; i--) {
+                const int gid = strip_flip_flags(layer_data[i].second[idx]);
+                if (gid != 0) {
+                    auto it = tile_hitboxes.find(gid);
+                    if (it == tile_hitboxes.end()) {
+                        if (layer_data[i].first == "Structures") {
+                            continue;
+                        }
+                        break;
+                    }
+
+                    const vec2 other_pos = get_world_coords(ivec2(tx, ty));
+                    const Transform other_transform(other_pos);
+                    const mat3& other_model_matrix = to_optimized_model_matrix(other_transform);
+
+                    for (const auto& tile_hitbox : it->second) {
+                        const AABB tile_box = PhysicsSystem::get_world_aabb(tile_hitbox, other_model_matrix);
+                        if (PhysicsSystem::collides(box, tile_box)) {
+                            return true;
+                        }
+                    }
+                    if (layer_data[i].first == "Structures") {
+                        continue;
+                    }
+                    break;
+                }
+            }
         }
     }
 
     return false;
-}
-
-bool Map::in_bounds(const vec2& position) {
-    return position.x >= 0.f && position.x < static_cast<float>(map_width * map->tilewidth) && position.y >= 0.f &&
-           position.y < static_cast<float>(map_height * map->tileheight);
-}
-
-bool Map::is_collidable_at(vec2 position) {
-    return is_tile_collidable_at(get_tile_coords(position));
-}
-
-bool Map::is_collidable(vec2 hitbox_size, vec2 position) {
-    const vec2 tl = position + vec2(-hitbox_size.x / 2.f, hitbox_size.y / 2.f);
-    const vec2 tr = position + vec2(hitbox_size.x / 2.f, hitbox_size.y / 2.f);
-    const vec2 bl = position + vec2(-hitbox_size.x / 2.f, -hitbox_size.y / 2.f);
-    const vec2 br = position + vec2(hitbox_size.x / 2.f, -hitbox_size.y / 2.f);
-
-    if (!in_bounds(tl) || !in_bounds(tr) || !in_bounds(bl) || !in_bounds(br)) {
-        return true;
-    }
-
-    return is_collidable_at(tl) || is_collidable_at(tr) || is_collidable_at(bl) || is_collidable_at(br);
-}
-
-vec2 Map::get_random_valid_position(vec2 hitbox_size) {
-    std::unordered_set<vec2, Vec2Hash> valid_set;
-
-    // Valid tiles are only grass ground and dirt ground, subject to change
-    std::vector<vec2> valid_grass = get_valid_tiles("Grass");
-    std::vector<vec2> valid_dirt = get_valid_tiles("Beach");
-
-    // Insert into set to remove duplicates
-    valid_set.insert(valid_grass.begin(), valid_grass.end());
-    valid_set.insert(valid_dirt.begin(), valid_dirt.end());
-
-    // Turn back into vector to access by index
-    std::vector<vec2> valid_pos(valid_set.begin(), valid_set.end());
-    for (int i = 0; i < 25; i++) {
-        auto test = valid_pos[Randomizer::get_random_int(0, static_cast<int>(valid_pos.size()) - 1)];
-        if (is_collidable(hitbox_size, test)) {
-            continue;
-        }
-        bool may_collide = false;
-        registry.colliders.for_each([&](const auto& entity, const auto&) {
-            if (registry.transforms.has(entity)) {
-                const auto& transform = registry.transforms.get(entity);
-                if (glm::length2(transform.position - test) < 128.f * 128.f) {
-                    may_collide = true;
-                    return;
-                }
-            }
-        });
-        if (!may_collide) {
-            return test;
-        }
-    }
-
-    return {-1, -1};
-}
-
-std::vector<ivec2> Map::get_collidable_tile_coords() const {
-    std::vector<ivec2> result;
-    for (int y = 0; y < map_height; y++) {
-        for (int x = 0; x < map_width; x++) {
-            if (is_tile_collidable_at({x, y})) {
-                result.emplace_back(x, y);
-            }
-        }
-    }
-    return result;
 }
 
 void Map::load_object_locations() {
@@ -287,8 +302,7 @@ void Map::load_spawn_zones() {
 
             // Set position and size from the Tiled object
             spawn_zone.x = obj->x;
-            spawn_zone.y =
-                static_cast<float>(get_map_height()) - (obj->y + obj->height);  // makes object origin bottom left
+            spawn_zone.y = invert_world_y(obj->y) - obj->height;  // makes object origin bottom left
             spawn_zone.width = obj->width;
             spawn_zone.height = obj->height;
 
@@ -314,6 +328,187 @@ void Map::load_spawn_zones() {
     }
 }
 
+void Map::load_tile_debug_meshes() {
+    for (int tile_x = 0; tile_x < map_columns; tile_x++) {
+        for (int tile_y = 0; tile_y < map_rows; tile_y++) {
+            const ivec2 tile_coords = {tile_x, tile_y};
+            const int idx = static_cast<int>(tile_coords.y) * map_columns + static_cast<int>(tile_coords.x);
+
+            // Only iterate until FIRST non-empty tile from top to bottom layer
+            // If first non-empty tile is part of "Structures" layer, iterate until NEXT non-empty tile
+            for (int i = static_cast<int>(layer_data.size()) - 1; i >= 0; i--) {
+                const int gid = strip_flip_flags(layer_data[i].second[idx]);
+                if (gid != 0) {
+                    auto it = tile_hitboxes.find(gid);
+                    if (it == tile_hitboxes.end()) {
+                        if (layer_data[i].first == "Structures") {
+                            continue;
+                        }
+                        break;
+                    }
+
+                    for (const auto& tile_hitbox : it->second) {
+                        auto entity = Entity();
+                        registry.transforms.emplace(entity, get_world_coords(tile_coords), 0.f, vec2(1.f));
+                        registry.debug_meshes.emplace(entity);
+                        const Collider col = {tile_hitbox, {}, true};
+                        registry.colliders.insert(entity, col);
+                    }
+                    if (layer_data[i].first == "Structures") {
+                        continue;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+}
+
+void Map::load_sortable_tiles() {
+    for (const cute_tiled_tileset_t* ts = map->tilesets; ts; ts = ts->next) {
+        const cute_tiled_tile_descriptor_t* tile = ts->tiles;
+        while (tile) {
+            const int gid = ts->firstgid + tile->tile_index;
+
+            for (int p = 0; p < tile->property_count; p++) {
+                const cute_tiled_property_t& prop = tile->properties[p];
+                if (strcmp(prop.name.ptr, "sort_group") == 0) {
+                    const std::string sort_group = prop.data.string.ptr;
+                    sort_groups[gid] = sort_group;
+                    break;
+                }
+            }
+            tile = tile->next;
+        }
+    }
+
+    std::unordered_map<std::string, SortableTileGroup> sortable_tiles;
+
+    // constexpr int H_FLIP_FLAG = 0x80000000;
+    // constexpr int V_FLIP_FLAG = 0x40000000;
+    // constexpr int DIAG_FLIP_FLAG = 0x20000000;
+
+    for (int layer_idx = static_cast<int>(layer_data.size()) - 1; layer_idx >= 0; layer_idx--) {
+        std::unordered_set<ivec2, IVec2Hash> visited;
+        visited.reserve(static_cast<size_t>(map_columns) * static_cast<size_t>(map_rows));
+
+        for (int tile_x = 0; tile_x < map_columns; tile_x++) {
+            for (int tile_y = 0; tile_y < map_rows; tile_y++) {
+                const ivec2 tile_coords = {tile_x, tile_y};
+                const int idx = tile_coords.y * map_columns + tile_coords.x;
+                if (visited.count(tile_coords) != 0) {
+                    continue;
+                }
+
+                const int raw_gid = layer_data[layer_idx].second[idx];
+                const int gid = strip_flip_flags(raw_gid);
+                auto group_it = sort_groups.find(gid);
+                if (gid == 0 || group_it == sort_groups.end()) {
+                    continue;
+                }
+
+                const std::string group_name = group_it->second;
+                const std::string instance_key = group_name + "_" + std::to_string(cluster_id++);
+                std::vector<Entity> cluster_entities;
+                float min_bottom_y = FLT_MAX;
+
+                std::queue<ivec2> q;
+                visited.insert(tile_coords);
+                q.push(tile_coords);
+
+                while (!q.empty()) {
+                    const ivec2 curr = q.front();
+                    q.pop();
+
+                    if (curr.x < 0 || curr.x >= map_columns || curr.y < 0 || curr.y >= map_rows) {
+                        continue;
+                    }
+
+                    const int curr_idx = curr.y * map_columns + curr.x;
+                    const int curr_raw_gid = layer_data[layer_idx].second[curr_idx];
+                    const int curr_gid = strip_flip_flags(curr_raw_gid);
+                    auto curr_group_it = sort_groups.find(curr_gid);
+                    if (curr_gid == 0 || curr_group_it == sort_groups.end() || curr_group_it->second != group_name) {
+                        continue;
+                    }
+
+                    sortable_tiles[instance_key].sort_group = group_name;
+                    sortable_tiles[instance_key].tiles.push_back(SortableTile{curr_gid, curr});
+
+                    // const bool h_flip = (curr_raw_gid & H_FLIP_FLAG) != 0;
+                    // const bool v_flip = (curr_raw_gid & V_FLIP_FLAG) != 0;
+                    // const bool diag_flip = (curr_raw_gid & DIAG_FLIP_FLAG) != 0;
+
+                    const Tileset* tex_to_use = nullptr;
+                    for (auto& tex : tilesets) {
+                        if (curr_gid >= tex.firstgid && curr_gid < tex.firstgid + tex.tilecount) {
+                            tex_to_use = &tex;
+                            break;
+                        }
+                    }
+                    if (!tex_to_use) {
+                        continue;
+                    }
+
+                    const int tileset_columns = tex_to_use->tileset_width / map->tilewidth;
+                    const int tile_row = (curr_gid - tex_to_use->firstgid) / tileset_columns;
+                    const int tile_col = (curr_gid - tex_to_use->firstgid) % tileset_columns;
+
+                    const ivec2 src = {tile_col * map->tilewidth,
+                                       tex_to_use->tileset_height - (tile_row + 1) * map->tileheight};
+
+                    Texture tile_texture(tex_to_use->texture, vec2(map->tilewidth, map->tileheight),
+                                         ivec2(map->tilewidth, map->tileheight), src);
+
+                    // if (h_flip) {
+                    //     scale.x *= -1.f;
+                    // }
+                    // if (v_flip) {
+                    //     scale.y *= -1.f;
+                    // }
+                    auto entity = Entity();
+                    // TODO(Perry): weird ass hack to get it to read the right tile, I gotta figure this out
+                    registry.transforms.emplace(entity, get_world_coords(curr), 0.f, vec2(1.0, -1.0));
+                    registry.sprites.insert(entity, SpriteHandler::create_sprite(tile_texture, LayerType::OBJECTS));
+                    registry.map_sortables.emplace(entity, MapSortable{instance_key, 0.f});
+                    cluster_entities.push_back(entity);
+
+                    const vec2 world_pos = get_world_coords(curr);
+                    const float tile_bottom_y = world_pos.y - static_cast<float>(map->tileheight) * 0.5f;
+                    min_bottom_y = std::min(min_bottom_y, tile_bottom_y);
+
+                    const ivec2 directions[] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+                    for (const ivec2& dir : directions) {
+                        const ivec2 neighbor = curr + dir;
+                        if (neighbor.x < 0 || neighbor.x >= map_columns || neighbor.y < 0 || neighbor.y >= map_rows) {
+                            continue;
+                        }
+
+                        const int n_idx = neighbor.y * map_columns + neighbor.x;
+                        if (visited.count(neighbor) != 0) {
+                            continue;
+                        }
+
+                        const int n_gid = strip_flip_flags(layer_data[layer_idx].second[n_idx]);
+                        auto n_group_it = sort_groups.find(n_gid);
+                        if (n_gid != 0 && n_group_it != sort_groups.end() && n_group_it->second == group_name) {
+                            visited.insert(neighbor);
+                            q.push(neighbor);
+                        }
+                    }
+                }
+
+                if (!cluster_entities.empty()) {
+                    for (const Entity& entity : cluster_entities) {
+                        registry.map_sortables.get(entity).bottom_y = min_bottom_y;
+                    }
+                }
+            }
+        }
+    }
+
+    logger.info("Loaded %d sortable groups", static_cast<int>(sortable_tiles.size()));
+}
 std::vector<std::string> Map::parse_layers_from_string(const std::string& layers_string) {
     std::vector<std::string> layers;
     std::stringstream ss(layers_string);
@@ -327,7 +522,7 @@ std::vector<std::string> Map::parse_layers_from_string(const std::string& layers
 }
 
 std::string Map::get_tile_layer(vec2 tile_coords) {
-    const int idx = static_cast<int>(tile_coords.y) * map_width + static_cast<int>(tile_coords.x);
+    const int idx = static_cast<int>(tile_coords.y) * map_columns + static_cast<int>(tile_coords.x);
     for (int i = static_cast<int>(layer_data.size()) - 1; i >= 0; i--) {
         const int gid = strip_flip_flags(layer_data[i].second[idx]);
         if (gid != 0) {
@@ -379,16 +574,35 @@ int Map::get_tile_height() const {
 }
 
 int Map::get_map_width() const {
-    return map ? map_width * map->tilewidth : 0;
+    return map ? map_columns * map->tilewidth : 0;
 }
 
 int Map::get_map_height() const {
-    return map ? map_height * map->tileheight : 0;
+    return map ? map_rows * map->tileheight : 0;
+}
+
+float Map::invert_world_y(float y) const {
+    return static_cast<float>(get_map_height()) - y;
+}
+
+float Map::invert_tile_y(float y) const {
+    return static_cast<float>(get_tile_height()) - y;
+}
+
+int Map::invert_rows(int y) const {
+    return map_rows - y;
 }
 
 ivec2 Map::get_tile_coords(vec2 pos) {
     return {static_cast<int>(pos.x / static_cast<float>(map->tilewidth)),
-            static_cast<int>((static_cast<float>(get_map_height()) - pos.y) / static_cast<float>(map->tileheight))};
+            static_cast<int>(static_cast<float>(invert_world_y(pos.y)) / static_cast<float>(map->tileheight))};
+}
+
+vec2 Map::get_world_coords(ivec2 tile_coords) {
+    // Tile coordinates are indexed from the map's top-left, while world space uses bottom-left origin.
+    const float world_x = (static_cast<float>(tile_coords.x) + 0.5f) * static_cast<float>(map->tilewidth);
+    const float world_y = (static_cast<float>(invert_rows(tile_coords.y)) - 0.5f) * static_cast<float>(map->tileheight);
+    return {world_x, world_y};
 }
 
 int Map::strip_flip_flags(int gid) const {
@@ -396,7 +610,8 @@ int Map::strip_flip_flags(int gid) const {
 }
 
 vec2 Map::get_closest_valid_position(vec2 position) {
-    if (!is_collidable(vec2(1.f, 1.f), position)) {
+    const float half_size = 0.1f / 2;
+    if (!is_collidable(AABB(half_size, half_size, half_size, half_size), position)) {
         return position;
     }
     constexpr int MAX_RADIUS = 5;
@@ -404,7 +619,7 @@ vec2 Map::get_closest_valid_position(vec2 position) {
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dy = -radius; dy <= radius; dy++) {
                 const vec2 candidate_position = position + vec2(dx, dy);
-                if (!is_collidable(vec2(1.f, 1.f), candidate_position)) {
+                if (!is_collidable(AABB(half_size, half_size, half_size, half_size), candidate_position)) {
                     return candidate_position;
                 }
             }
