@@ -98,6 +98,20 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
         return;
     }
 
+    if (key == GLFW_KEY_E) {
+        if (registry.transforms.has(old_man) && 
+            !RenderSystem::get_instance()->get_ui().get_old_man_screen().is_active()) {
+            const vec2 player_pos = g_player.transform().position;
+            const vec2 old_man_pos = registry.transforms.get(old_man).position;
+            const float dist = glm::length2(player_pos - old_man_pos);
+            if (dist < 400.f) {
+                RenderSystem::get_instance()->get_ui().get_old_man_screen().show();
+                Game::get_instance()->state = Game::State::PAUSED;
+            }
+        }
+        return;
+    }
+
     switch (key) {
         case GLFW_KEY_W:
             complete_goal(TutorialGoalId::MOVE_W, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
@@ -265,6 +279,19 @@ void DemoSystem::spawn() {
     }
     // Spawn the map, in the house
     create_ground_item("MAP", map_position, "map", 1, MAP_SCALE);
+    old_man = Entity();
+    registry.transforms.emplace(old_man, vec2(1316, 1658), 0.f, vec2(1.f));
+    registry.sprites.insert(old_man, SpriteHandler::create_sprite("old_man", LayerType::OBJECTS, Anchors::CENTER, true, 0));
+
+    auto& animate = registry.animates.emplace(old_man);
+    AnimationStateHandler::add_animate_item(animate, registry.sprites.get(old_man), true, 150.0f);
+
+    registry.interactables.emplace(old_man);
+    Proximity prox;
+    prox.threshold_distance = 20.f;
+    registry.proximities.insert(old_man, prox);
+    registry.colliders.emplace(old_man, AABB(vec2(8.f, 16.f)));
+    registry.saveables.emplace(old_man);
     
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle();
 }
