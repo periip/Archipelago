@@ -79,103 +79,103 @@ void DamageSystem::step(float /*dt*/) {
             return;
         }
 
-        const int damage = deadly.damage;
-
-        auto& [hp, _] = registry.healths.get(other);
-
-        logger.info("Entity %d has inflicted %d damage on Entity %d who now has hp %d", entity.id(), damage, other.id(),
-                    hp - damage);
-        hp -= damage;
-
-        // Determine entity type for sounds and item drops
-        std::string sound_id = "error";
-        if (other == g_player.entity()) {
-            sound_id = "player";
-        } else if (registry.creatures.has(other)) {
-            const auto& creature = registry.creatures.get(other);
-            sound_id = to_snake_case(std::string(creature_definitions.at(creature.type).name));
-        } else if (registry.resource_nodes.has(other)) {
-            const auto& [type] = registry.resource_nodes.get(other);
-            sound_id = to_snake_case(std::string(item_definitions.at(type).clean_name));
-        }
-
-        const vec2 position = registry.transforms.get(other).position;
-
-        // The entity has died, handle death behavior
-        if (hp <= 0) {
-            if (other == g_player.entity()) {
-                g_player.on_death();
-                SoundEngine::get_instance()->play_sound_random_positional("death/" + sound_id, position, 50.f, 0.8f);
-                return;
-            }
-
-            // Apply its tween
-            if (registry.death_tweens.has(other)) {
-                create_tween_entity(other, true, registry.death_tweens.get(other).frames);
-            }
-
-            // scatter + spawn lambda
-            auto drop_item = [&](const ItemType& item_type, const std::string& item_sound_id) {
-                vec2 scatter_pos = position;
-                for (int attempt = 0; attempt < 20; ++attempt) {
-                    const float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
-                    const float distance = Randomizer::get_random_float(1.0f, 2.5f);
-                    const vec2 candidate = position + vec2(cos(angle) * distance, sin(angle) * distance);
-                    if (!Map::get_instance()->is_collidable(vec2(0.1f), candidate)) {
-                        scatter_pos = candidate;
-                        break;
-                    }
-                }
-                create_ground_item(item_type, scatter_pos, item_sound_id);
-            };
-
-            // type + fixed count drop
-            if (registry.loot_tables.has(other)) {
-                const auto& loot = registry.loot_tables.get(other);
-                for (const auto& drop : loot.drops) {
-                    if (Randomizer::get_random_float(0.f, 1.f) > drop.chance) {
-                        continue;
-                    }
-                    const int count = Randomizer::get_random_int(drop.min, drop.max);
-                    const std::string item_sound_id =
-                        to_snake_case(std::string(item_definitions[drop.item].clean_name));
-                    for (int i = 0; i < count; ++i) {
-                        drop_item(drop.item, item_sound_id);
-                    }
-                }
-            }
-
-            // chance + count range drops
-            if (registry.creatures.has(other)) {
-                const auto& creature = registry.creatures.get(other);
-                const auto& def = creature_definitions[creature.type];
-                for (const auto& drop : def.drops) {
-                    if (Randomizer::get_random_float(0.f, 1.f) > drop.chance) {
-                        continue;
-                    }
-                    const int count = Randomizer::get_random_int(drop.min, drop.max);
-                    const std::string item_sound_id =
-                        to_snake_case(std::string(item_definitions[drop.item].clean_name));
-                    for (int i = 0; i < count; ++i) {
-                        drop_item(drop.item, item_sound_id);
-                    }
-                }
-            }
-
-            // Play its death sound
-            SoundEngine::get_instance()->play_sound_random_positional("death/" + sound_id, position, 50.f, 0.8f);
-            // Mark it for cleanup
-            CleanupSystem::to_remove.insert(other);
-            logger.info(format("Entity %d has died.", other.id()));
-        } else {
-            // Play its hurt sound
-            SoundEngine::get_instance()->play_sound_random_positional("hurt/" + sound_id, position, 50.f, 0.4f);
-            // Apply a short red flash on hurt
-            if (!registry.tweens.has(other)) {
-                registry.tweens.emplace(other, false, TweenKeyframes::colour_flash(250.f, vec4(1.f, 0.f, 0.f, 1.f)));
-            }
-        }
+        hurt(other, deadly.damage);
     });
+}
+
+void DamageSystem::hurt(const Entity& entity, int damage) {
+    auto& [hp, _] = registry.healths.get(entity);
+
+    hp -= damage;
+
+    logger.info("Entity %d has taken %d damage and now has hp %d", entity.id(), damage, hp - damage);
+
+    // Determine entity type for sounds and item drops
+    std::string sound_id = "error";
+    if (entity == g_player.entity()) {
+        sound_id = "player";
+    } else if (registry.creatures.has(entity)) {
+        const auto& creature = registry.creatures.get(entity);
+        sound_id = to_snake_case(std::string(creature_definitions.at(creature.type).name));
+    } else if (registry.resource_nodes.has(entity)) {
+        const auto& [type] = registry.resource_nodes.get(entity);
+        sound_id = to_snake_case(std::string(item_definitions.at(type).clean_name));
+    }
+
+    const vec2 position = registry.transforms.get(entity).position;
+
+    // The entity has died, handle death behavior
+    if (hp <= 0) {
+        if (entity == g_player.entity()) {
+            g_player.on_death();
+            SoundEngine::get_instance()->play_sound_random_positional("death/" + sound_id, position, 50.f, 0.8f);
+            return;
+        }
+
+        // Apply its tween
+        if (registry.death_tweens.has(entity)) {
+            create_tween_entity(entity, true, registry.death_tweens.get(entity).frames);
+        }
+
+        // scatter + spawn lambda
+        auto drop_item = [&](const ItemType& item_type, const std::string& item_sound_id) {
+            vec2 scatter_pos = position;
+            for (int attempt = 0; attempt < 20; ++attempt) {
+                const float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
+                const float distance = Randomizer::get_random_float(1.0f, 2.5f);
+                const vec2 candidate = position + vec2(cos(angle) * distance, sin(angle) * distance);
+                if (!Map::get_instance()->is_collidable(vec2(0.1f), candidate)) {
+                    scatter_pos = candidate;
+                    break;
+                }
+            }
+            create_ground_item(item_type, scatter_pos, item_sound_id);
+        };
+
+        // type + fixed count drop
+        if (registry.loot_tables.has(entity)) {
+            const auto& loot = registry.loot_tables.get(entity);
+            for (const auto& drop : loot.drops) {
+                if (Randomizer::get_random_float(0.f, 1.f) > drop.chance) {
+                    continue;
+                }
+                const int count = Randomizer::get_random_int(drop.min, drop.max);
+                const std::string item_sound_id = to_snake_case(std::string(item_definitions[drop.item].clean_name));
+                for (int i = 0; i < count; ++i) {
+                    drop_item(drop.item, item_sound_id);
+                }
+            }
+        }
+
+        // chance + count range drops
+        if (registry.creatures.has(entity)) {
+            const auto& creature = registry.creatures.get(entity);
+            const auto& def = creature_definitions[creature.type];
+            for (const auto& drop : def.drops) {
+                if (Randomizer::get_random_float(0.f, 1.f) > drop.chance) {
+                    continue;
+                }
+                const int count = Randomizer::get_random_int(drop.min, drop.max);
+                const std::string item_sound_id = to_snake_case(std::string(item_definitions[drop.item].clean_name));
+                for (int i = 0; i < count; ++i) {
+                    drop_item(drop.item, item_sound_id);
+                }
+            }
+        }
+
+        // Play its death sound
+        SoundEngine::get_instance()->play_sound_random_positional("death/" + sound_id, position, 50.f, 0.8f);
+        // Mark it for cleanup
+        CleanupSystem::to_remove.insert(entity);
+        logger.info(format("Entity %d has died.", entity.id()));
+    } else {
+        // Play its hurt sound
+        SoundEngine::get_instance()->play_sound_random_positional("hurt/" + sound_id, position, 50.f, 0.4f);
+        // Apply a short red flash on hurt
+        if (!registry.tweens.has(entity)) {
+            registry.tweens.emplace(entity, false, TweenKeyframes::colour_flash(250.f, vec4(1.f, 0.f, 0.f, 1.f)));
+        }
+    }
 }
 
 std::string DamageSystem::get_system_name() {
