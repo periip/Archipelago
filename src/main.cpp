@@ -50,6 +50,7 @@ int main() {
     ProximitySystem::get_instance()->initialize(0);
 
     TimeSystem::get_instance()->initialize(0);
+    VitalsSystem::get_instance()->initialize(0);
     NotificationSystem::get_instance()->initialize(0);
     MainPuzzleSystem::get_instance()->initialize(-2);
     DemoSystem::get_instance()->initialize(0);

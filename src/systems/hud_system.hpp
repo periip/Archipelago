@@ -10,7 +10,11 @@
 class HUDSystem final : public GameSystem<HUDSystem> {
     // they need Sprite and Transform
     std::vector<Entity> heart_entities;
+    std::vector<Entity> hunger_entities;
+    std::vector<Entity> thirst_entities;
     int last_hp = 0;
+    int last_hunger = 0;
+    int last_thirst = 0;
 
     // Hotbar slot entities
     std::vector<Entity> slot_entities;
@@ -27,7 +31,12 @@ class HUDSystem final : public GameSystem<HUDSystem> {
     int window_width = 0;
     int window_height = 0;
 
+    void update_entities(int current, int max, const std::string& resource_name, float x_pos, float y_pos, int spacing,
+                         int scale, std::vector<Entity>& entities, bool centered = false, bool from_bottom = true,
+                         bool from_right = false);
     void update_hearts(int hp);
+    void update_hunger(int hunger);
+    void update_thirst(int thirst);
     void update_slots();
     void update_slot_items();
     void update_highlight(int active_slot);
