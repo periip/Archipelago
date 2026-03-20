@@ -23,6 +23,10 @@ void MainPuzzleSystem::register_puzzle_system(BaseSystem* puzzle_system) {
     puzzle_systems.push_back(puzzle_system);
 }
 
+void MainPuzzleSystem::complete_puzzle() {
+    completed_puzzles++;
+}
+
 std::string MainPuzzleSystem::get_system_name() {
     return "MainPuzzleSystem";
 }

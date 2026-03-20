@@ -7,10 +7,12 @@
 
 class MainPuzzleSystem final : public GameSystem<MainPuzzleSystem> {
     std::vector<BaseSystem*> puzzle_systems;
+    int completed_puzzles = 0;
 
 public:
     void initialize(int a_priority) override;
     void step(float dt) override;
     void register_puzzle_system(BaseSystem* puzzle_system);
+    void complete_puzzle();
     std::string get_system_name() override;
 };
