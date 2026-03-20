@@ -44,6 +44,7 @@ public:
     // public entry point called externally to start a cutscene
     void play(const std::string& cutscene_name);
     void stop();
+    void reset();
 
     // listens for Space bar press to skip the cutscene
     void on_key(int key, int scancode, int action, int mods);

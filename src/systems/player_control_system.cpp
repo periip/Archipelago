@@ -199,6 +199,9 @@ void PlayerControlSystem::handle_interact() {
 }
 
 void PlayerControlSystem::on_key(const int key, int, const int action, int) {
+    if (Game::get_instance()->state == Game::State::CUTSCENE) {
+        return;
+    }
     if (action != GLFW_PRESS && action != GLFW_RELEASE) {
         return;
     }
@@ -252,6 +255,9 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
 }
 
 void PlayerControlSystem::on_click(const int button, const int action, int) {
+    if (Game::get_instance()->state == Game::State::CUTSCENE) {
+        return;
+    }
     if (action != GLFW_PRESS) {
         return;
     }
@@ -267,6 +273,9 @@ void PlayerControlSystem::on_click(const int button, const int action, int) {
 }
 
 void PlayerControlSystem::on_scroll(const double /*xoffset*/, const double yoffset) {
+    if (Game::get_instance()->state == Game::State::CUTSCENE) {
+        return;
+    }
     // only allow scrolling when no window in open
     if (!BaseWindow::any_window_open()) {
         // yoffset > 0 means scroll up -> go to previous slot

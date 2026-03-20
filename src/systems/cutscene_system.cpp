@@ -7,6 +7,7 @@
 #include "core/event.hpp"
 #include "core/game.hpp"
 #include "core/sound_engine.hpp"
+#include "hud_system.hpp"
 #include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
 #include "render_system.hpp"
@@ -60,9 +61,10 @@ void CutsceneSystem::play(const std::string& cutscene_name) {
     fade_timer_ms = 0.f;
     last_music_id = "";
 
+    HUDSystem::get_instance()->set_visible(false);
     Game::get_instance()->state = Game::State::CUTSCENE;
 
-    // Black background - created once for entire cutscene
+    // Black background: created once for entire cutscene
     bg_entity = Entity();
     registry.sprites.insert(bg_entity,
                             SpriteHandler::create_sprite("white_pixel", LayerType::UI, Anchors::BOTTOM_LEFT));
@@ -93,7 +95,17 @@ void CutsceneSystem::play(const std::string& cutscene_name) {
     logger.info("Playing cutscene '%s'", cutscene_name.c_str());
 }
 
-// cleans up everything
+void CutsceneSystem::reset() {
+    // Reset all internal state
+    current_cutscene_name = "";
+    current_panel_index = 0;
+    panel_timer_ms = 0.f;
+    fade_timer_ms = 0.f;
+    last_music_id = "";
+    phase = Phase::FADE_IN;
+}
+
+// stops the cutscene and cleans up everything
 void CutsceneSystem::stop() {
     registry.remove_all_components_of(skip_hint_entity);
     skip_hint_entity = Entity(0);
@@ -122,6 +134,7 @@ void CutsceneSystem::stop() {
     fade_timer_ms = 0.f;
 
     Game::get_instance()->state = Game::State::PLAYING;
+    HUDSystem::get_instance()->set_visible(true);
     // SoundEngine::get_instance()->play_music("main_theme");
     logger.info("Cutscene stopped, returning to PLAYING with corresponding music");
 }

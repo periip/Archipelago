@@ -93,6 +93,9 @@ void DemoSystem::complete_goal(TutorialGoalId id, const std::vector<Keyframe>& f
 }
 
 void DemoSystem::on_key(const int key, int, const int action, int) {
+    if (Game::get_instance()->state == Game::State::CUTSCENE) {
+        return;
+    }
     if (Game::get_instance()->tutorial_complete || action != GLFW_PRESS) {
         return;
     }

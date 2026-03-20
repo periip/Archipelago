@@ -17,7 +17,7 @@
         },
         {
           "image_id": "cutscenes/panel_intro_2",
-          "subtitle": "You tried your best to survive on the small wooden life boat, but the weather is too awful...",
+          "subtitle": "You tried your best to survive on the small wooden life boat, but the weather was too awful...",
           "music_id": "cutscenes/intro_storm",
           "music_volume": 0.4,
           "music_loop": false,

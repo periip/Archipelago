@@ -50,14 +50,15 @@ void BaseWindow::set_open(const bool should_open) {
 }
 
 void BaseWindow::toggle_open() {
-    if (Game::get_instance()->state == Game::State::PAUSED) {
+    if (Game::get_instance()->state == Game::State::PAUSED || Game::get_instance()->state == Game::State::CUTSCENE) {
         return;
     }
     set_open(!is_open());
 }
 
 void BaseWindow::draw() {
-    if (!open || Game::get_instance()->state == Game::State::PAUSED) {
+    if (!open || Game::get_instance()->state == Game::State::PAUSED ||
+        Game::get_instance()->state == Game::State::CUTSCENE) {
         return;
     }
 

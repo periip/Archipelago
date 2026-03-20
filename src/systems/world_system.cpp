@@ -79,6 +79,12 @@ void WorldSystem::start_new_game() {
 
     // Reset player
     g_player.reset();
+
+    // Reset cutscene(just in case) and its finished flags
+    CutsceneSystem::get_instance()->reset();
+    for (auto& [name, def] : cutscene_definitions) {
+        def.finished = false;
+    }
     CutsceneSystem::get_instance()->play("intro");
     // intro cutscene sets game state as playing
     // game->state = Game::State::PLAYING;
