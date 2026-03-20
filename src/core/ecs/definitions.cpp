@@ -1,6 +1,7 @@
 #include "core/config.hpp"
 #include "core/logger.hpp"
 #include "creature_definitions.hpp"
+#include "cutscene_definitions.hpp"
 #include "item_definitions.hpp"
 #include "particle_definitions.hpp"
 #include "serialization.hpp"
@@ -13,9 +14,8 @@ using json = nlohmann::json;
 std::vector<NoteDefinition> note_definitions;  // grows dynamically
 std::unordered_map<std::string, ItemDefinition> item_definitions;
 std::unordered_map<std::string, CreatureDefinition> creature_definitions;
+std::unordered_map<std::string, CutsceneDefinition> cutscene_definitions;
 std::unordered_map<std::string, ParticleDefinition> particle_definitions;
-
-// std::unordered_map<std::string, NoteDefinition> note_definitions;
 
 // Copy constructors and assignment operators for deep copying unique_ptrs
 ItemDefinition::ItemDefinition(const ItemDefinition& other) :
@@ -135,5 +135,34 @@ void load_note_definitions(const std::string& path) {
         def.texture = val["texture"].get<std::string>();
         def.description = val["description"].get<std::string>();
         note_definitions.push_back(def);
+    }
+}
+
+void load_cutscene_definitions(const std::string& path) {
+    Config cfg(path);
+    json data = cfg.to_json();
+    cutscene_definitions.clear();
+
+    for (const auto& val : data["CUTSCENES"]) {
+        CutsceneDefinition def;
+        def.name = val["name"].get<std::string>();
+        def.on_complete_music_id = val.value("on_complete_music_id", "");
+        def.on_complete_music_volume = val.value("on_complete_music_volume", 1.f);
+        def.finished = false;
+
+        for (const auto& panel : val["panels"]) {
+            CutscenePanelDefinition p;
+            p.image_id = panel.value("image_id", "");
+            p.subtitle = panel.value("subtitle", "");
+            p.music_id = panel.value("music_id", "");
+            p.music_volume = panel.value("music_volume", 1.f);
+            p.music_loop = panel.value("music_loop", true);
+            p.duration_ms = panel.value("duration_ms", 3000.f);
+            p.fade_transition = panel.value("fade_transition", true);
+            p.fade_duration_ms = panel.value("fade_duration_ms", 500.f);
+            def.panels.push_back(p);
+        }
+
+        cutscene_definitions[def.name] = def;
     }
 }

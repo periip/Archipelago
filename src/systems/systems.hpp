@@ -2,6 +2,7 @@
 
 #include "animation_system.hpp"
 #include "cleanup_system.hpp"
+#include "cutscene_system.hpp"
 #include "damage_system.hpp"
 #include "demo_system.hpp"
 #include "footstep_system.hpp"

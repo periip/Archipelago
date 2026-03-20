@@ -53,4 +53,5 @@ public:
      * Must be called within an active ImGui frame (between NewFrame and Render).
      */
     void draw_time_hud() const;
+    void set_visible(bool visible);
 };

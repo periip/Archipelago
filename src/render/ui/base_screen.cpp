@@ -59,6 +59,9 @@ void BaseScreen::draw_screen(const std::string& background_texture) {
 }
 
 void BaseScreen::handle_mouse_move(double mx, double my) {
+    if (Game::get_instance()->state == Game::State::CUTSCENE) {
+        return;
+    }
     if (!is_active()) {
         return;
     }
@@ -69,6 +72,9 @@ void BaseScreen::handle_mouse_move(double mx, double my) {
 }
 
 void BaseScreen::handle_mouse_click(int btn, int action, int /*mods*/) {
+    if (Game::get_instance()->state == Game::State::CUTSCENE) {
+        return;
+    }
     if (!is_active()) {
         return;
     }
