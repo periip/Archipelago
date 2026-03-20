@@ -11,6 +11,7 @@
 #include "GLFW/glfw3.h"
 #include "puzzle/moon_puzzle_system.hpp"
 #include "puzzle/music_memory_puzzle_system.hpp"
+#include "render/animation_state_handler.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
@@ -94,6 +95,9 @@ void DemoSystem::complete_goal(TutorialGoalId id, const std::vector<Keyframe>& f
 }
 
 void DemoSystem::on_key(const int key, int, const int action, int) {
+    if (Game::get_instance()->state == Game::State::CUTSCENE) {
+        return;
+    }
     if (g_player.dead() || Game::get_instance()->tutorial_complete || action != GLFW_PRESS) {
         return;
     }
@@ -253,7 +257,7 @@ void DemoSystem::spawn() {
         if (type % 3 == 2) {
             drops.push_back({"PRICKLY_PEAR", 3, 3, 1.f});
         }
-        create_resource_node("CACTUS", drops, loc, 1.f, 2, "desert_cacti/cactus" + std::to_string(type), "",
+        create_resource_node("CACTUS", drops, loc, 1.f, 2, "ground/desert_cacti/cactus" + std::to_string(type), "",
                              TweenKeyframes::bounce(0.5f, loc - vec2(10.f,0.f)), "");
     }
 
@@ -261,21 +265,13 @@ void DemoSystem::spawn() {
     const std::vector<vec2> sandstone_tiles = SpawnPointGenerator::get_instance()->generate_points("sandstone", cactus_aabb, 1.f);
     for (const auto& loc : sandstone_tiles) {
         // int type = rand() % 2 + 1;
-        create_resource_node("SANDSTONE", {{"FLINT", 2, 4, 1.f}}, loc, 1.f, 8, "sandstone_rocks/rocks" + std::to_string(rand() % 2 + 1), "",
+        create_resource_node("SANDSTONE", {{"FLINT", 2, 4, 1.f}}, loc, 1.f, 8, "ground/sandstone_rocks/rocks" + std::to_string(rand() % 2 + 1), "",
                              TweenKeyframes::fade_out(1.f), "");
     }
 
-    // spawn oasis water
-    // disabled for the time being to reconsider how oasis water should be collected
-    /*const std::vector<vec2> oasis_tiles = SpawnPointGenerator::get_instance()->generate_points("oasiswater", cactus_aabb, 1.f);
-    for (const auto& loc : oasis_tiles) {
-        create_resource_node("OASIS_WATER", loc, 1.f, 2, 4, 1, "sparklewater", "",
-                             TweenKeyframes::float_and_fade(1.f, loc + vec2(0.f,1.f)));
-    }*/
-
     const std::vector<vec2> sanddune_tiles = SpawnPointGenerator::get_instance()->generate_points("sanddune", cactus_aabb, 1.f);
     for (const auto& loc : sanddune_tiles) {
-        create_resource_node("SAND_DUNE", {{"SAND", 2, 4, 1.f}}, loc, 1.f, 1, "sanddune", "",
+        create_resource_node("SAND_DUNE", {{"SAND", 2, 4, 1.f}}, loc, 1.f, 1, "ground/sanddune", "",
                              TweenKeyframes::fade_out(1.f), "");
     }
 
@@ -294,7 +290,7 @@ void DemoSystem::spawn() {
     for (const auto& loc : flora_tiles) {
         const auto flora = Entity();
         registry.transforms.emplace(flora, vec2(loc), 0.f, vec2(BUSH_SCALE));
-        registry.sprites.insert(flora, SpriteHandler::create_sprite("desert_flora/desert_flora" + std::to_string(rand() % 7 + 1), LayerType::OBJECTS));
+        registry.sprites.insert(flora, SpriteHandler::create_sprite("ground/desert_flora/desert_flora" + std::to_string(rand() % 7 + 1), LayerType::OBJECTS));
         registry.saveables.emplace(flora);
     }
 
@@ -304,7 +300,7 @@ void DemoSystem::spawn() {
     for (const auto& loc : fossil_tiles) {
         const auto fossil = Entity();
         registry.transforms.emplace(fossil, vec2(loc), 0.f, vec2(2.f, 1.f));
-        registry.sprites.insert(fossil, SpriteHandler::create_sprite("fossils/fossil" + std::to_string(rand() % 3 + 1), LayerType::OBJECTS));
+        registry.sprites.insert(fossil, SpriteHandler::create_sprite("ground/fossils/fossil" + std::to_string(rand() % 3 + 1), LayerType::OBJECTS));
         registry.saveables.emplace(fossil);
     }
 
@@ -466,14 +462,14 @@ void DemoSystem::step(float /*dt*/) {
         auto& scroll_goal = Game::get_instance()->tutorial_goals[TutorialGoalId::SCROLL_HOTBAR];
         if (!scroll_goal.completed && !scroll_goal.active && (Game::get_instance()->axe_attack_hints_spawned || !Game::get_instance()->hotbar_scroll_hint_dismissed)) {
             scroll_goal.active = true;
-            auto sprite = SpriteHandler::create_sprite("keys_ui/mouse_animated", LayerType::UI, Anchors::BOTTOM);
+            auto& sprite = registry.sprites.emplace(scroll_goal.hint_entity, SpriteHandler::create_sprite("keys_ui/mouse_animated", LayerType::UI, Anchors::BOTTOM));
             SpriteHandler::set_channel_of_sprite(sprite, 3);
-            registry.sprites.insert(scroll_goal.hint_entity, sprite);
-            registry.animates.emplace(scroll_goal.hint_entity, HOTBAR_HINT_ANIMATION_MS, true);
+            auto& animate = registry.animates.emplace(scroll_goal.hint_entity);
+            AnimationStateHandler::add_animate_item(animate, sprite, true, HOTBAR_HINT_ANIMATION_MS); 
             // Position will be set by update_hotbar_hints_position
             registry.transforms.emplace(scroll_goal.hint_entity, vec2(0.f), 0.f, vec2(HOTBAR_HINT_SCALE));
         }
-
+        
         // Handle 1, 2, 3 Key Hints
         const TutorialGoalId key_goals[] = {TutorialGoalId::HOTBAR_1, TutorialGoalId::HOTBAR_2, TutorialGoalId::HOTBAR_3};
         for (int i = 0; i < 3; ++i) {

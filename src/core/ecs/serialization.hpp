@@ -18,7 +18,8 @@ inline Logger& get_serial_logger() {
 // clang-format off
 NLOHMANN_JSON_SERIALIZE_ENUM(Game::State, {
     {Game::State::PLAYING, "PLAYING"},
-    {Game::State::PAUSED, "PAUSED"}
+    {Game::State::PAUSED, "PAUSED"},
+    {Game::State::CUTSCENE, "CUTSCENE"}
 });
 
 NLOHMANN_JSON_SERIALIZE_ENUM(WeatherType, {
@@ -52,19 +53,9 @@ NLOHMANN_JSON_SERIALIZE_ENUM(TutorialGoalId, {
 
 NLOHMANN_JSON_SERIALIZE_ENUM(CreatureState, {
     {CreatureState::IDLE, "IDLE"},
-    {CreatureState::WANDERING, "WANDERING"},
-    {CreatureState::FLEEING, "FLEEING"},
-    {CreatureState::ATTACKING, "ATTACKING"},
-    {CreatureState::CHASING, "CHASING"}
-});
-
-NLOHMANN_JSON_SERIALIZE_ENUM(AnimationState, {
-    {AnimationState::IDLE, "IDLE"},
-    {AnimationState::WALK, "WALK"},
-    {AnimationState::TURN, "TURN"},
-    {AnimationState::EAT, "EAT"},
-    {AnimationState::ATTACK, "ATTACK"},
-    {AnimationState::HURT, "HURT"}
+    {CreatureState::WALK, "WALK"},
+    {CreatureState::ATTACK, "ATTACK"},
+    {CreatureState::DEAD, "DEAD"}
 });
 
 
@@ -111,9 +102,8 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(TutorialGoal, completed);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(WorldTime, day_duration_ms, time_ms, day, day_progress_ms, todays_weather, tide, current_tide);
 
 // Components
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Creature, type, target_position, speed, detection_radius, attack_range,
-                                                attack_damage, wander_cooldown, state, ani_state, last_ani_state,
-                                                is_aggro, is_triggered, last_position, stuck_timer, attack_cooldown);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(CreatureTimer, wander_cooldown, attack_cooldown, hit_timer, attack_timer, stuck_timer);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Creature, type, target_position, speed, detection_radius, attack_range, attack_damage, state, is_aggro, is_triggered, last_position, timers);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Deadly, damage, allowed_items, allowed_creatures, damage_player);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Lifespan, ms);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Health, hp, max_hp);
@@ -150,7 +140,8 @@ inline void from_json(const nlohmann::json& j, TriangleMesh& tm) {
 }
 
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Collider, box, mesh_bounds);
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Animate, loop, timer, interval);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(AnimateItem, loop, pop_when_complete, propagate_frame, interval, texture, channel, frame);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Animate, timer, item_stack);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Footstep, sound_group_id, frequency_ms, timer_ms, volume);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MusicMemoryController, is_activated, is_completed, solve_state,
                                                 solve_stage, play_sound_timer, play_sound_idx, correct_sequence,

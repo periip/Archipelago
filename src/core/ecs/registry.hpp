@@ -55,6 +55,7 @@ public:
     ComponentContainer<ParticleGenerator> particle_generators{"particle_generators"};
     ComponentContainer<LootTable> loot_tables{"loot_tables"};
     ComponentContainer<NoteItem> note_items{"note_items"};
+    ComponentContainer<CutsceneEntity> cutscene_entities{"cutscene_entities", false};
     ComponentContainer<ResourceNode> resource_nodes{"resource_nodes"};
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
@@ -103,6 +104,7 @@ public:
         registry_list.push_back(&particle_generators);
         registry_list.push_back(&loot_tables);
         registry_list.push_back(&note_items);
+        registry_list.push_back(&cutscene_entities);
         registry_list.push_back(&resource_nodes);
     }
 

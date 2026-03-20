@@ -3,6 +3,7 @@
 #include "common.hpp"
 #include "ecs/registry.hpp"
 #include "randomizer.hpp"
+#include "render/animation_state_handler.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/utilities.hpp"
 #include "systems/physics/physics_system.hpp"
@@ -74,12 +75,12 @@ void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& p
         registry.transforms.emplace(entity, pos, 0.f, vec2(scale));
     }
 
-    auto sprite = SpriteHandler::create_sprite("keys_ui/mouse_animated", layer);
+    auto& sprite = registry.sprites.emplace(entity, SpriteHandler::create_sprite("keys_ui/mouse_animated", layer));
     SpriteHandler::set_channel_of_sprite(sprite, channel);
-    registry.sprites.insert(entity, sprite);
 
     if (animate) {
-        registry.animates.emplace(entity, 400.f, true);
+        auto& animate = registry.animates.emplace(entity);
+        AnimationStateHandler::add_animate_item(animate, sprite, true, 100.f);
     }
 }
 

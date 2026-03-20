@@ -10,7 +10,7 @@ void apply_movement(const AIContext& ctx, float wander_cooldown_ms);
 void tick_wander(const AIContext& ctx, float wander_cooldown_ms, float wander_radius);
 void begin_chase(const AIContext& ctx);
 void check_stuckness(const AIContext& ctx, float wander_radius);
-
+void push_animation(const AIContext& ctx, CreatureState state, bool loop, bool reset_stack);
 void set_idle(const AIContext& ctx, float wander_cooldown_ms);
 void set_walking(const AIContext& ctx);
 void set_chasing(const AIContext& ctx);

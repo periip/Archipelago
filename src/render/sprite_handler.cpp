@@ -62,6 +62,19 @@ void SpriteHandler::set_texture_of_sprite(Sprite& sprite, const std::string& tex
     sprite.texture.set_img_loc(sprite.channel, sprite.frame);
 }
 
+void SpriteHandler::set_texture_of_sprite(Sprite& sprite, const Texture& texture, int channel, int start_frame) {
+    // Updates channel and frame if needed
+    if (channel != -1) {
+        sprite.channel = channel;
+    }
+    if (start_frame != -1) {
+        sprite.frame = start_frame;
+    }
+
+    sprite.texture = texture;
+    sprite.texture.set_img_loc(sprite.channel, sprite.frame);
+}
+
 bool SpriteHandler::set_channel_of_sprite(Sprite& sprite, int channel, int start_frame, bool strict) {
     if (sprite.channel == channel && start_frame == -1) {
         return true;
