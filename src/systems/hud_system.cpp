@@ -118,12 +118,12 @@ void HUDSystem::update_entities(int current, int max, const std::string& resourc
     }
 
     const float center_x = static_cast<float>(window_width) / 2.f;
-    const float total_width = static_cast<float>(total_display - 1) * (spacing * 2.f + 16.f) - 16.f;
+    const float total_width = static_cast<float>(total_display - 1) * (static_cast<float>(spacing) * 2.f + 16.f) - 16.f;
     const float start_x = centered ? center_x - (total_width / 2.f) : x_pos;
 
     for (size_t i = 0; i < static_cast<size_t>(total_display); i++) {
         const auto& entity = entities[i];
-        const int index = i * 2;
+        const size_t index = i * 2;
         std::string sprite_name;
 
         if (current >= index + 2) {
@@ -143,7 +143,7 @@ void HUDSystem::update_entities(int current, int max, const std::string& resourc
         }
 
         const float y_coord = from_bottom ? y_pos : screen_height - y_pos;
-        const float offset_x = static_cast<float>(i) * (spacing * 2.f);
+        const float offset_x = static_cast<float>(i) * (static_cast<float>(spacing) * 2.f);
         const float x_coord = from_right ? static_cast<float>(window_width) - (start_x + offset_x) : start_x + offset_x;
 
         const vec2 position = vec2(x_coord, y_coord);
@@ -152,9 +152,9 @@ void HUDSystem::update_entities(int current, int max, const std::string& resourc
         if (registry.transforms.has(entity)) {
             auto& transform = registry.transforms.get(entity);
             transform.position = position;
-            transform.scale = vec2(scale);
+            transform.scale = vec2(static_cast<float>(scale));
         } else {
-            registry.transforms.emplace(entity, position, 0.f, vec2(scale));
+            registry.transforms.emplace(entity, position, 0.f, vec2(static_cast<float>(scale)));
         }
     }
 }

@@ -1,5 +1,6 @@
 #include "player.hpp"
 
+#include "../core/sound_engine.hpp"
 #include "ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
 #include "logger.hpp"
@@ -52,7 +53,7 @@ void GlobalPlayer::initialize() {
 
     // When the game starts, the player has reduced hp
     registry.healths.emplace(_entity, STARTING_HP);
-    registry.vitals.emplace(_entity, MAX_HUNGER, 60.f * 1000.f, MAX_THIRST, 45.f * 1000.f);
+    registry.vitals.emplace(_entity, MAX_HUNGER, 30.f * 1000.f, MAX_THIRST, 45.f * 1000.f);
 
     registry.footsteps.emplace(_entity, "player/grass", 333.f, 0.3f);
 
@@ -362,6 +363,13 @@ bool GlobalPlayer::consume_item(const ItemType& type) {
     }
     auto& h = health();
     h.hp = std::min(GlobalPlayer::MAX_HP, h.hp + def.consume_config.hp);
+
+    // If the item has a hunger play the eat sound, otherwise assume its a drink of some sort (water/potion)
+    if (def.consume_config.hunger > 0) {
+        SoundEngine::get_instance()->play_sound("misc/eat", 0.5f);
+    } else if (def.consume_config.thirst > 0 || def.consume_config.hp > 0) {
+        SoundEngine::get_instance()->play_sound("misc/drink", 0.5f);
+    }
 
     logger.info("Consumed %s", def.clean_name.data());
     return remove_items(type, 1);

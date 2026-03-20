@@ -24,7 +24,7 @@ constexpr float HOTBAR_HINT_OFFSET_X = 75.f;
 constexpr float HOTBAR_HINT_Y = 10.f;
 constexpr float HOTBAR_HINT_SCALE = 3.f;
 constexpr float HOTBAR_HINT_ANIMATION_MS = 200.f;
-constexpr float HOTBAR_KEY_OFFSET_Y = 100.f;
+constexpr float HOTBAR_KEY_OFFSET_Y = 150.f;
 constexpr float HOTBAR_KEY_SCALE = 3.f;
 
 struct KeyHintDef {
@@ -346,7 +346,7 @@ void DemoSystem::update_hotbar_hints_position() const {
     // Update Scroll Hint
     const auto& scroll_goal = Game::get_instance()->tutorial_goals.at(TutorialGoalId::SCROLL_HOTBAR);
     if (registry.transforms.has(scroll_goal.hint_entity)) {
-        const float rightmost_slot_x = hotbar_center_x + center_offset * HOTBAR_SLOT_SPACING;
+        const float rightmost_slot_x = hotbar_center_x - center_offset * HOTBAR_SLOT_SPACING;
         auto& transform = registry.transforms.get(scroll_goal.hint_entity);
         transform.position = vec2(rightmost_slot_x + HOTBAR_HINT_OFFSET_X, HOTBAR_SLOT_MARGIN_Y + HOTBAR_HINT_Y);
     }
