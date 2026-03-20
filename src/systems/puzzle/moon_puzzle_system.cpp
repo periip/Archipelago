@@ -17,7 +17,8 @@ void MoonPuzzleSystem::initialize(int a_priority) {
 }
 
 void MoonPuzzleSystem::spawn_nearby(vec2 loc, MoonPuzzleController& controller) {
-    const CreatureType ct = SPAWN_POOL[Randomizer::get_instance()->get_random_int(0, static_cast<int>(SPAWN_POOL.size()) - 1)];
+    const CreatureType ct =
+        SPAWN_POOL[Randomizer::get_instance()->get_random_int(0, static_cast<int>(SPAWN_POOL.size()) - 1)];
     const CreatureDefinition& def = creature_definitions[ct];
 
     const Entity verify_entity = Entity();
