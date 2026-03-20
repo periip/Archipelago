@@ -4,6 +4,7 @@
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/ecs/creature_definitions.hpp"
+#include "core/ecs/cutscene_definitions.hpp"
 #include "core/ecs/ecs.hpp"
 #include "core/ecs/item_definitions.hpp"
 #include "core/ecs/particle_definitions.hpp"
@@ -32,6 +33,7 @@ int main() {
     load_creature_definitions(config_path("creatures.json"));
     load_particle_definitions(config_path("particles.json"));
     load_note_definitions(config_path("notes.json"));
+    load_cutscene_definitions(config_path("cutscenes/intro.json"));
 
     RenderSystem::get_instance()->ui_initialize();
 
@@ -53,6 +55,7 @@ int main() {
     DemoSystem::get_instance()->initialize(0);
     CreatureSystem::get_instance()->initialize(1);  // Decide the action before player
     HUDSystem::get_instance()->initialize(-1);
+    CutsceneSystem::get_instance()->initialize(-50);
     AnimationSystem::get_instance()->initialize(-10);
     StartScreenSystem::get_instance()->initialize(50);
     ParticleSystem::get_instance()->initialize(-5);
@@ -63,8 +66,8 @@ int main() {
 
     auto sound_engine = SoundEngine::get_instance();
     sound_engine->initialize();
-    sound_engine->set_music_volume(0.02f);
-    sound_engine->play_music("main_theme");
+    // sound_engine->set_music_volume(0.02f);
+    // sound_engine->play_music("main_theme");
 
     logger.info("All systems initialized, entering main loop");
 
@@ -81,6 +84,7 @@ int main() {
         const float elapsed_ms =
             static_cast<float>((std::chrono::duration_cast<std::chrono::microseconds>(nt - pt)).count()) / 1000.f;
         // logger.info("Elapsed time: " + std::to_string(elapsed_ms));
+        // const float capped_dt = std::min(elapsed_ms, 50.f);  // cap at 50ms max
         WorldSystem::get_instance()->step(elapsed_ms);
         pt = nt;
     }
