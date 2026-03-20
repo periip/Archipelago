@@ -248,6 +248,35 @@ void HUDSystem::draw_time_hud() const {
     ImGui::End();
 }
 
+// adjusting the transparency of the hud
+void HUDSystem::set_visible(bool visible) {
+    const float alpha = visible ? 1.f : 0.f;
+    auto set_alpha = [&](const Entity& e) {
+        if (registry.sprites.has(e)) {
+            // use tween to control alpha
+            if (registry.tweens.has(e)) {
+                registry.tweens.remove(e);
+            }
+            registry.tweens.insert(
+                e, Tween(false, {Keyframe(0.f, vec2(0.f), 0.f, vec2(1.f), vec4(1.f, 1.f, 1.f, alpha)),
+                                 Keyframe(99999.f, vec2(0.f), 0.f, vec2(1.f), vec4(1.f, 1.f, 1.f, alpha))}));
+        }
+    };
+
+    for (const auto& e : heart_entities) {
+        set_alpha(e);
+    }
+    for (const auto& e : slot_entities) {
+        set_alpha(e);
+    }
+    for (const auto& e : slot_item_entities) {
+        set_alpha(e);
+    }
+    if (highlight_active) {
+        set_alpha(highlight_entity);
+    }
+}
+
 HUDSystem::~HUDSystem() {
     if (resize_listener_id != -1) {
         on_resize.remove(resize_listener_id);

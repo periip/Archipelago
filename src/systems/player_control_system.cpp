@@ -8,6 +8,7 @@
 #include "core/sound_engine.hpp"
 #include "core/world_init.hpp"
 #include "notification_system.hpp"
+#include "render/animation_state_handler.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/ui/base_window.hpp"
 #include "render_system.hpp"
@@ -92,20 +93,26 @@ void PlayerControlSystem::handle_movement() {
     }
 
     // Create the hell switch case for temporary texture swapping
-    const int walk_state = (forward << 3) | (backward << 2) | (left << 1) | right;
+    auto animate = registry.animates.get_optional(g_player.entity());
     auto& sprite = registry.sprites.get(g_player.entity());
-    if (walk_state_to_channel.count(walk_state)) {
-        SpriteHandler::set_channel_of_sprite(sprite, walk_state_to_channel.at(walk_state));
-    }
 
     const float velocity_mag = length2(velocity);
-    if (velocity_mag < 1e-6 && registry.animates.has(g_player.entity())) {
-        registry.animates.remove(g_player.entity());
-        SpriteHandler::set_texture_of_sprite(sprite, "character/character_orange", -1, 0);
-    } else if (velocity_mag >= 1e-6 && !registry.animates.has(g_player.entity())) {
-        SpriteHandler::set_texture_of_sprite(sprite, "character/character_orange_walking");
-        registry.animates.emplace(g_player.entity(), FOOTSTEP_PERIOD_MS, true);
+    if (animate.has_value()) {
+        // We only pop stack when there are items inside the stack
+        // For now, we assume that the player only has idle and walking animations
+        if (velocity_mag < 1e-6 && animate.value().get().item_stack.size() > 1) {
+            while (animate.value().get().item_stack.size() > 1) {
+                AnimationStateHandler::pop_animate_item(animate.value(), sprite);
+            }
+        } else if (velocity_mag >= 1e-6 && animate.value().get().item_stack.size() == 1) {
+            AnimationStateHandler::add_animate_item(
+                animate.value(), sprite,
+                RenderSystem::get_instance()->query_texture("character/character_orange_walking"), true,
+                FOOTSTEP_PERIOD_MS, 0, 0);
+        }
     }
+
+    sync_player_facing_direction();
 }
 
 void PlayerControlSystem::handle_attack() {
@@ -145,11 +152,13 @@ void PlayerControlSystem::handle_attack() {
 
         // Add attack animation
         auto slash_entity = Entity();
-        registry.sprites.insert(slash_entity, SpriteHandler::create_sprite("effects/slash", LayerType::EFFECTS));
+        auto& sprite =
+            registry.sprites.emplace(slash_entity, SpriteHandler::create_sprite("effects/slash", LayerType::EFFECTS));
         registry.transforms.emplace(slash_entity, slash_entity, g_player.entity(),
                                     g_player.last_direction * (tool->range + TILE_SIZE / 4.f),
                                     degrees(attack_angle_deg) - 90.f, vec2(1.f), g_player.transform());
-        registry.animates.emplace(slash_entity, 25.f, false);
+        auto& animate = registry.animates.emplace(slash_entity);
+        AnimationStateHandler::add_animate_item(animate, sprite, false, 25.f);
         registry.lifespans.insert(slash_entity, {200.f});
 
         // Play the swipe sound
@@ -205,6 +214,9 @@ void PlayerControlSystem::handle_interact() {
 }
 
 void PlayerControlSystem::on_key(const int key, int, const int action, int) {
+    if (Game::get_instance()->state == Game::State::CUTSCENE) {
+        return;
+    }
     if (action != GLFW_PRESS && action != GLFW_RELEASE) {
         return;
     }
@@ -269,6 +281,9 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
 }
 
 void PlayerControlSystem::on_click(const int button, const int action, int) {
+    if (Game::get_instance()->state == Game::State::CUTSCENE) {
+        return;
+    }
     if (action != GLFW_PRESS) {
         return;
     }
@@ -288,9 +303,15 @@ void PlayerControlSystem::on_click(const int button, const int action, int) {
 }
 
 void PlayerControlSystem::on_scroll(const double /*xoffset*/, const double yoffset) {
+
+    if (Game::get_instance()->state == Game::State::CUTSCENE) {
+        return;
+    }
+
     if (g_player.dead()) {
         return;
     }
+
 
     // only allow scrolling when no window in open
     if (!BaseWindow::any_window_open()) {

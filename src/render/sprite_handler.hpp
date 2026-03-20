@@ -52,6 +52,15 @@ public:
     static void set_texture_of_sprite(Sprite& sprite, const std::string& texture_name, int channel = -1,
                                       int start_frame = -1);
     /**
+     * @brief Set the texture of sprite object
+     *
+     * @param sprite
+     * @param texture
+     * @param channel If the value equals to -1, then channel will be inheritted
+     * @param start_frame If the value equals to -1, then the frame will be inheritted
+     */
+    static void set_texture_of_sprite(Sprite& sprite, const Texture& texture, int channel = -1, int start_frame = -1);
+    /**
      * @brief Set the channel of the animation of the sprite object
      *
      * @param sprite

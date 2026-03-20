@@ -271,7 +271,7 @@
     "behavior": "HOSTILE",
     "health": 10,
     "damage": 3,
-    "speed": 10,
+    "speed": 24,
     "scale": -3.0,
     "anim_interval": 200.0,
     "spawn_time": [
@@ -310,7 +310,7 @@
     "ai_type": "chase_attack",
     "ai_params": {
       "detection_radius": 96.0,
-      "attack_radius": 16.0
+      "attack_radius": 24.0
     },
     "texture_prefix": "skeleton"
   },

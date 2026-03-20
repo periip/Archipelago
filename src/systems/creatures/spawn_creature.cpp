@@ -7,6 +7,7 @@
 #include "core/spawn_point_generator.hpp"
 #include "creatures_system.hpp"
 #include "glm/ext/vector_float2.hpp"
+#include "render/animation_state_handler.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/time_system.hpp"
@@ -97,9 +98,7 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     // TODO(gurman): This can't be the same as attack radius because its the size of the attack projectile
     creature.attack_damage = def.damage;
     creature.state = CreatureState::IDLE;
-    creature.wander_cooldown = Randomizer::get_random_float(0.f, WANDER_COOLDOWN);
-    creature.ani_state = AnimationState::IDLE;
-    creature.last_ani_state = AnimationState::IDLE;
+    creature.timers.wander_cooldown = Randomizer::get_random_float(0.f, WANDER_COOLDOWN);
     creature.is_aggro = false;
     creature.is_triggered = false;
 
@@ -120,18 +119,17 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
 
     registry.debug_meshes.emplace(entity);
 
-    const auto idle_it = def.textures.find(AnimationState::IDLE);
+    const auto idle_it = def.textures.find(CreatureState::IDLE);
     if (idle_it == def.textures.end()) {
         logger.error("Creature '%s' has no IDLE texture  check creatures.json", def.name.c_str());
         return;
     }
 
     const SpriteSheetInfo& idle_info = idle_it->second;
-    registry.sprites.emplace(
+    auto& sprite = registry.sprites.emplace(
         entity, SpriteHandler::create_sprite(idle_info.path, LayerType::OBJECTS, Anchors::CENTER, idle_info.row, 0));
-    creature.ani_state = AnimationState::IDLE;
-    creature.last_ani_state = AnimationState::IDLE;
-    registry.animates.emplace(entity, def.anim_interval, true);
+    auto& animate = registry.animates.emplace(entity);
+    AnimationStateHandler::add_animate_item(animate, sprite, true, def.anim_interval);
 
     registry.saveables.emplace(entity);
 }
