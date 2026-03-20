@@ -52,6 +52,7 @@ public:
     ComponentContainer<NoteItem> note_items{"note_items"};
     ComponentContainer<CutsceneEntity> cutscene_entities{"cutscene_entities", false};
     ComponentContainer<ResourceNode> resource_nodes{"resource_nodes"};
+    ComponentContainer<MapSortable> map_sortables{"map_sortables"};
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -96,6 +97,7 @@ public:
         registry_list.push_back(&note_items);
         registry_list.push_back(&cutscene_entities);
         registry_list.push_back(&resource_nodes);
+        registry_list.push_back(&map_sortables);
     }
 
     void clear_all_components();

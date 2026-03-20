@@ -9,7 +9,8 @@
 
 // Render Single Sprite (Core Drawing Function):
 void RenderSystem::render_sprite(const Sprite& sprite, const mat3& model_matrix, const mat3& view_matrix,
-                                 const mat4& projection_matrix, const vec4& color, const bool shape_only) {
+                                 const mat4& projection_matrix, const float bottom_y, const vec4& color,
+                                 const bool shape_only) {
     // 1. Bind buffer
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo_id);
@@ -39,7 +40,7 @@ void RenderSystem::render_sprite(const Sprite& sprite, const mat3& model_matrix,
     bind_uniform(program, "subspacePosition", sprite.texture.get_img_loc());
     bind_uniform(program, "textureSize", sprite.texture.get_img_size());
     bind_uniform(program, "shapeOnly", shape_only);
-    bind_uniform(program, "margin", sprite.texture.get_margin());
+    bind_uniform(program, "bottomY", bottom_y);
 
     // 6. Draw
     glDrawElements(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
@@ -215,13 +216,7 @@ void RenderSystem::render_text(const Text& text, const mat3& model_matrix, const
     glBindVertexArray(vao);
 }
 
-void RenderSystem::render_collision_debug() {
-    auto* tmap = Map::get_instance();
-    const auto tiles = tmap->get_collidable_tile_coords();
-    // const int tw = tmap->get_tile_width();
-    // const int th = tmap->get_tile_height();
-    // const auto map_h = static_cast<float>(tmap->get_map_height());
-
+void RenderSystem::render_transform_positions() {
     auto view = g_player.get_view_matrix();
     auto proj = g_player.get_projection_matrix(aspect_ratio);
 
@@ -246,17 +241,6 @@ void RenderSystem::render_collision_debug() {
     bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), 0);
     bind_uniform(program, "viewMatrix", view);
     bind_uniform(program, "projectionMatrix", proj);
-
-    // Draw collision tiles (red), commented out for now because it's laggy asf and don't need it
-    // bind_uniform(program, "tileSize", vec2(static_cast<float>(tw), static_cast<float>(th)));
-    // bind_uniform(program, "debugColor", vec4(1.f, 0.f, 0.f, 0.35f));
-
-    // for (const auto& tile : tiles) {
-    //     const float world_x = static_cast<float>(tile.x * tw) + static_cast<float>(tw) * 0.5f;
-    //     const float world_y = map_h - (static_cast<float>(tile.y * th) + static_cast<float>(th) * 0.5f);
-    //     bind_uniform(program, "tileOffset", vec2(world_x, world_y));
-    //     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
-    // }
 
     // Draw entity position markers (cyan circles, small)
     const float marker_size = 8.f;
@@ -328,7 +312,8 @@ void RenderSystem::render() {
             const auto model_matrix = to_optimized_model_matrix(scene_transform);
 
             if (!is_distance_check_layer || distance_check(model_matrix)) {
-                render_sprite(screen_sprite, model_matrix, view_matrix, projection_matrix);
+                // not sure what to pass in to get_bottom_y here...
+                render_sprite(screen_sprite, model_matrix, view_matrix, projection_matrix, model_matrix[2].y);
             }
         }
 
@@ -358,7 +343,10 @@ void RenderSystem::render() {
             // TODO(Alex): should we apply normalized_to_screen_position for entities on flat layers?
 
             if (!is_particle && (!is_distance_check_layer || distance_check(model_matrix))) {
-                render_sprite(sprite, model_matrix, view_matrix, projection_matrix, color);
+                const bool is_map_sortable = registry.map_sortables.has(entity);
+                const float bottom_y =
+                    is_map_sortable ? registry.map_sortables.get(entity).bottom_y : get_bottom_y(entity, model_matrix);
+                render_sprite(sprite, model_matrix, view_matrix, projection_matrix, bottom_y, color);
             } else if (is_particle) {  // no distance check since same particles are just one GPU call
                 const GLuint texture_id = sprite.texture.get_id();
                 sprite_batches[texture_id].first = sprite;
@@ -400,6 +388,7 @@ void RenderSystem::render() {
     }
 
     if (debug_render) {
+#ifndef NDEBUG
         registry.debug_meshes.for_each([&](const Entity& entity, DebugMesh&) {
             if (registry.colliders.has(entity)) {
                 assert(registry.transforms.has(entity));
@@ -417,5 +406,6 @@ void RenderSystem::render() {
                 render_debug_mesh(aabb_mesh, game_view_matrix, game_projection_matrix, vec4(1, 1, 0, 1));
             }
         });
+#endif
     }
 }

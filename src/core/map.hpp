@@ -28,9 +28,20 @@ struct TileInstance {
     bool diag_flip;  // anti-diagonal flip (for 180° rotation)
 };
 
-struct Vec2Hash {
-    size_t operator()(const vec2& v) const noexcept {
-        return std::hash<float>{}(v.x) ^ std::hash<float>{}(v.y);
+struct SortableTile {
+    int gid;
+    ivec2 pos;
+};
+
+// GROUPED TILES HAVE TO BE CONTIGUOUS
+struct SortableTileGroup {
+    std::string sort_group;
+    std::vector<SortableTile> tiles;
+};
+
+struct IVec2Hash {
+    size_t operator()(const ivec2& v) const {
+        return std::hash<int>()(v.x) ^ (std::hash<int>()(v.y) << 1);
     }
 };
 
@@ -45,25 +56,22 @@ class Map : public Singleton<Map> {
     // Stores all tilesets
     std::vector<Tileset> tilesets;
 
-    // GIDs of tiles marked collidable through the "collidable" property
-    std::unordered_set<int> collidable_gids;
+    // GIDs mapped to tile hitboxes that have the "collidable" property
+    // Note: PS, if you're using Tiled, plz make the tile hitboxes min(width, height) = 2px
+    std::unordered_map<int, std::vector<AABB>> tile_hitboxes;
 
     // map of layer name to list of tile positions
     std::unordered_map<std::string, std::vector<vec2>> tile_storage;
 
     // map of layer name to list of tile GIDs
     std::vector<std::pair<std::string, std::vector<int>>> layer_data;
-    int map_width;
-    int map_height;
+    int map_columns;
+    int map_rows;
+
+    std::unordered_map<int, std::string> sort_groups;
+    int cluster_id = 0;
 
     cute_tiled_map_t* map;
-
-    /**
-     * @brief Returns collision status of topmpost non-zero GID tile
-     *
-     * @param tile_coords tile coordiantes
-     */
-    bool is_tile_collidable_at(ivec2 tile_coords) const;
 
     /**
      * @brief Populates tile instances with positions and texture regions
@@ -76,9 +84,9 @@ class Map : public Singleton<Map> {
     void init_map();
 
     /**
-     * @brief Reads each tileset's per-tile custom properties and fills collidable_gids
+     * @brief Reads each tileset's per-tile collision info and fills tile_hitboxes
      */
-    void init_collidable_set();
+    void init_tile_hitboxes();
 
     /**
      * @brief Initializes tile storage mapping layer to collidable tile positions
@@ -96,16 +104,19 @@ class Map : public Singleton<Map> {
     void load_object_locations();
 
     /**
-     * @brief Converts position to tile coordinates to check if tile is collidable
-     *
-     * @param position position in world space
-     */
-    bool is_collidable_at(vec2 position);
-
-    /**
      * @brief Loads and adds spawn zones to SpawnPointGenerator
      */
     void load_spawn_zones();
+
+    /**
+     * @brief Loads AABBs of collidable tiles as debug meshes to render
+     */
+    void load_tile_debug_meshes();
+
+    /**
+     * @brief Loads sortable tiles from the map
+     */
+    void load_sortable_tiles();
 
     /**
      * @brief Parses layers string from Tiled based on comma
@@ -122,19 +133,20 @@ class Map : public Singleton<Map> {
     int strip_flip_flags(int gid) const;
 
 public:
-    /**
-     * @brief Gets tile coordinates of all collidable tiles
-     */
-    std::vector<ivec2> get_collidable_tile_coords() const;
-
     int get_tile_width() const;
     int get_tile_height() const;
     int get_map_width() const;
     int get_map_height() const;
 
+    // FOR FKING INVERTING EVERYTHING
+    float invert_world_y(float y) const;
+    float invert_tile_y(float y) const;
+    int invert_rows(int y) const;
+
     void initialize();
 
     ivec2 get_tile_coords(vec2 pos);
+    vec2 get_world_coords(ivec2 tile_coords);
 
     /**
      * @brief Checks if position is within bounds of map
@@ -149,12 +161,11 @@ public:
      * @param hitbox_size x and y magnitude of hitbox
      * @param position position in world space
      */
-    bool is_collidable(vec2 hitbox_size, vec2 position);
+    bool is_collidable(AABB hitbox, vec2 position);
 
     /**
      * @brief Returns a random non-collidable position
      */
-    vec2 get_random_valid_position(vec2 hitbox_size);
     vec2 get_closest_valid_position(vec2 position);
 
     /**
