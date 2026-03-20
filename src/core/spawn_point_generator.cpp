@@ -31,11 +31,10 @@ vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, con
         const float aabb_height = (aabb.top_left.y - aabb.bottom_left.y) * scale;
         const float cross_type_spacing = max(max(aabb_width, aabb_height), 2.f);
 
-
-        bool collision = spatial_hash.has_neighbour(candidate + aabb.top_left * scale, cross_type_spacing) ||
-            spatial_hash.has_neighbour(candidate + aabb.top_right * scale, cross_type_spacing) ||
-            spatial_hash.has_neighbour(candidate + aabb.bottom_left * scale, cross_type_spacing) ||
-            spatial_hash.has_neighbour(candidate + aabb.bottom_right * scale, cross_type_spacing);
+        const bool collision = spatial_hash.has_neighbour(candidate + aabb.top_left * scale, cross_type_spacing) ||
+                               spatial_hash.has_neighbour(candidate + aabb.top_right * scale, cross_type_spacing) ||
+                               spatial_hash.has_neighbour(candidate + aabb.bottom_left * scale, cross_type_spacing) ||
+                               spatial_hash.has_neighbour(candidate + aabb.bottom_right * scale, cross_type_spacing);
 
         if (!collision) {
             spatial_hash.insert(candidate + aabb.top_left * scale);

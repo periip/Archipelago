@@ -96,7 +96,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     std::deque<float> frame_times;
 
     bool debug_collision = false;
-    void render_collision_debug();
+    void render_transform_positions();
 
     // Debug render
     bool debug_render;

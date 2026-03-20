@@ -123,7 +123,7 @@ void Map::init_tile_hitboxes() {
     for (const cute_tiled_tileset_t* ts = map->tilesets; ts; ts = ts->next) {
         const cute_tiled_tile_descriptor_t* tile = ts->tiles;
         while (tile) {
-            int gid = ts->firstgid + tile->tile_index;
+            const int gid = ts->firstgid + tile->tile_index;
             bool is_collidable = false;
             for (int p = 0; p < tile->property_count; p++) {
                 const cute_tiled_property_t& prop = tile->properties[p];
@@ -152,8 +152,8 @@ void Map::init_tile_hitboxes() {
                         const float center_x = x + obj->width / 2.f;
                         const float center_y = y - obj->height / 2.f;
 
-                        const float offset_x = center_x - get_tile_width() / 2.f;
-                        const float offset_y = center_y - get_tile_height() / 2.f;
+                        const float offset_x = center_x - static_cast<float>(get_tile_width()) / 2.f;
+                        const float offset_y = center_y - static_cast<float>(get_tile_height()) / 2.f;
                         tile_hitboxes[gid].emplace_back(vec2(obj->width, obj->height), true, vec2(offset_x, offset_y));
 
                         obj = obj->next;
@@ -200,19 +200,19 @@ bool Map::in_bounds(const vec2& position) {
 
 // might want to pass in transform later
 bool Map::is_collidable(AABB hitbox, vec2 position) {
-    Transform transform(position);
+    const Transform transform(position);
     const mat3& model_matrix = to_optimized_model_matrix(transform);
-    AABB box = PhysicsSystem::get_world_aabb(hitbox, model_matrix);
+    const AABB box = PhysicsSystem::get_world_aabb(hitbox, model_matrix);
 
-    // Get the query AABB extents to determine which tiles to check.
+    // Get the four AABB corners to determine which tiles to check.
     const float min_x = std::min({box.top_left.x, box.top_right.x, box.bottom_left.x, box.bottom_right.x});
     const float max_x = std::max({box.top_left.x, box.top_right.x, box.bottom_left.x, box.bottom_right.x});
     const float min_y = std::min({box.top_left.y, box.top_right.y, box.bottom_left.y, box.bottom_right.y});
     const float max_y = std::max({box.top_left.y, box.top_right.y, box.bottom_left.y, box.bottom_right.y});
 
     // Check all tiles that this query AABB might overlap
-    ivec2 tile_min = get_tile_coords(vec2(min_x, max_y));  // max y in tile_min bc of inverted tile_coords
-    ivec2 tile_max = get_tile_coords(vec2(max_x, min_y));
+    const ivec2 tile_min = get_tile_coords(vec2(min_x, max_y));  // max y in tile_min bc of inverted tile_coords
+    const ivec2 tile_max = get_tile_coords(vec2(max_x, min_y));
 
     for (int tx = tile_min.x; tx <= tile_max.x; tx++) {
         for (int ty = tile_min.y; ty <= tile_max.y; ty++) {
@@ -234,12 +234,12 @@ bool Map::is_collidable(AABB hitbox, vec2 position) {
                         break;
                     }
 
-                    vec2 other_pos = get_world_coords(ivec2(tx, ty));
-                    Transform other_transform(other_pos);
+                    const vec2 other_pos = get_world_coords(ivec2(tx, ty));
+                    const Transform other_transform(other_pos);
                     const mat3& other_model_matrix = to_optimized_model_matrix(other_transform);
 
                     for (const auto& tile_hitbox : it->second) {
-                        AABB tile_box = PhysicsSystem::get_world_aabb(tile_hitbox, other_model_matrix);
+                        const AABB tile_box = PhysicsSystem::get_world_aabb(tile_hitbox, other_model_matrix);
                         if (PhysicsSystem::collides(box, tile_box)) {
                             return true;
                         }
@@ -451,7 +451,7 @@ vec2 Map::get_world_coords(ivec2 tile_coords) {
     // Tile coordinates are indexed from the map's top-left, while world space uses bottom-left origin.
     const float world_x = (static_cast<float>(tile_coords.x) + 0.5f) * static_cast<float>(map->tilewidth);
     const float world_y = (static_cast<float>(invert_rows(tile_coords.y)) - 0.5f) * static_cast<float>(map->tileheight);
-    return vec2(world_x, world_y);
+    return {world_x, world_y};
 }
 
 int Map::strip_flip_flags(int gid) const {
