@@ -10,6 +10,7 @@
 #include "core/world_init.hpp"
 #include "GLFW/glfw3.h"
 #include "puzzle/music_memory_puzzle_system.hpp"
+#include "puzzle/moon_puzzle_system.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
@@ -322,6 +323,7 @@ void DemoSystem::spawn() {
     create_ground_item("MAP", map_position, "map", 1, MAP_SCALE);
     
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle();
+    MoonPuzzleSystem::get_instance()->create_puzzle(vec2(0.f,0.f));
 }
 
 std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const {

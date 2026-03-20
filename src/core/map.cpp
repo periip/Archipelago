@@ -11,6 +11,7 @@
 #include "spawn_point_generator.hpp"
 #include "systems/demo_system.hpp"
 #include "systems/puzzle/music_memory_puzzle_system.hpp"
+#include "systems/puzzle/moon_puzzle_system.hpp"
 #include "systems/render_system.hpp"
 
 void Map::initialize() {
@@ -267,6 +268,9 @@ void Map::load_object_locations() {
                 MusicMemoryPuzzleSystem::get_instance()->set_position(x, y);
             } else if (name == "map") {
                 DemoSystem::get_instance()->set_map_position(x, y);
+            } else if (name == "moon_ambush_puzzle") {
+                MoonPuzzleSystem::get_instance()->set_position(x, y);
+                //MoonPuzzleSystem::get_instance()->create_puzzle(vec2(x, y));
             }
             obj = obj->next;
         }

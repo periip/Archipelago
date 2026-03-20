@@ -86,7 +86,7 @@ bool CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
     return true;
 }
 
-void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
+Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     const CreatureDefinition& def = creature_definitions[type];
 
     auto entity = Entity();
@@ -123,7 +123,7 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     const auto idle_it = def.textures.find(AnimationState::IDLE);
     if (idle_it == def.textures.end()) {
         logger.error("Creature '%s' has no IDLE texture  check creatures.json", def.name.c_str());
-        return;
+        return Entity();
     }
 
     const SpriteSheetInfo& idle_info = idle_it->second;
@@ -134,4 +134,6 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     registry.animates.emplace(entity, def.anim_interval, true);
 
     registry.saveables.emplace(entity);
+
+    return entity;
 }

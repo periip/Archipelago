@@ -10,6 +10,7 @@
 #include "render/texture.hpp"
 #include "systems/creatures/creature_constants.hpp"
 #include "tween/easing_functions.hpp"
+#include "core/randomizer.hpp"
 
 using glm::vec2;
 using glm::vec3;
@@ -389,6 +390,15 @@ struct AIContext {
 
 using AIUpdate = std::function<void(AIContext&)>;
 
+
+// marks something (creature or node) as something
+// that needs to be removed to progress a puzzle
+struct ObjectiveTarget {
+    int controller_id;
+
+    ObjectiveTarget(int controller_id = 0) : controller_id(controller_id) {}
+};
+
 // Puzzle-related components
 struct MusicMemoryController {
     bool is_activated;
@@ -421,10 +431,49 @@ struct MusicMemoryController {
         children({}) {}
 };
 
+struct MoonPuzzleController {
+    bool is_activated;
+    bool is_completed;
+    int stage;
+    // not useful for puzzle itself but may help with any systems trying to determine puzzle progress
+    int final_stage;
+    int controller_id;
+    int max_spawn;
+    int spawned_amount;
+    float spawn_interval;
+    float spawn_timer;
+    std::vector<Entity> children;
+    std::vector<Entity> indicators;
+
+    MoonPuzzleController(int stage = 0, int fs = 6, int max_spawn = 20, int a_controller_id = 0, float spawn_interval = 125.f) :
+        is_activated(false),
+        is_completed(false),
+        stage(stage),
+        final_stage(fs),
+        max_spawn(max_spawn),
+        spawned_amount(0),
+        spawn_interval(spawn_interval),
+        spawn_timer(0),
+        children({}),
+        indicators({}) {
+        if (a_controller_id != 0) {
+            controller_id = a_controller_id;
+        } else {
+            controller_id = Randomizer::get_instance()->get_random_int(-INT_MAX, INT_MAX);
+        }
+    }
+};
+
 struct MusicMemoryBlock {
     int id;
 
     MusicMemoryBlock(int a_id = 0) : id(a_id) {}
+};
+
+struct MoonPuzzleBlock {
+    int stage;
+
+    MoonPuzzleBlock(int stage = 0) : stage(stage) {}
 };
 
 struct DropEntry {
