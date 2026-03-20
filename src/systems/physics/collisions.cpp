@@ -153,7 +153,7 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
             return;
         }
 
-        if (!registry.transforms.has(other)) {
+        if (!registry.transforms.has(other) || o_col.is_debug) {
             return;
         }
 
@@ -165,15 +165,11 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
         if (PhysicsSystem::collides(aabb, other_aabb)) {
             // logger.debug("%f %f %f %f", other_aabb.top_left.x, other_aabb.top_left.y, other_aabb.bottom_right.x,
             //              other_aabb.bottom_right.y);
-            TriangleMesh e_tm = (e_col.mesh_bounds.find(col_type) != e_col.mesh_bounds.end())
-                                    ? e_col.mesh_bounds[col_type]
-                                    : TriangleMesh{};
-            const bool e_has_tm = (e_tm.trigs.size() > 0);
+            const bool e_has_tm = (e_col.mesh_bounds.find(col_type) != e_col.mesh_bounds.end());
+            auto e_tm = (e_has_tm) ? e_col.mesh_bounds[col_type] : TriangleMesh{};
 
-            TriangleMesh o_tm = (o_col.mesh_bounds.find(col_type) != o_col.mesh_bounds.end())
-                                    ? o_col.mesh_bounds[col_type]
-                                    : TriangleMesh{};
-            const bool o_has_tm = o_tm.trigs.size() > 0;
+            const bool o_has_tm = o_col.mesh_bounds.find(col_type) != o_col.mesh_bounds.end();
+            auto o_tm = (o_has_tm) ? o_col.mesh_bounds[col_type] : TriangleMesh{};
 
             if (o_has_tm) {
                 o_tm = get_world_mesh(o_tm, model_matrix_other);

@@ -1,8 +1,8 @@
 #pragma once
 
-#include "core/ecs/components.hpp"
 #include <core/player.hpp>
 
+#include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "systems/creatures/behaviour_tree.hpp"
@@ -164,7 +164,7 @@ struct AttackPlayer : BTNode {
             AIHelpers::set_idle(ctx, WANDER_COOLDOWN);
             return BTStatus::FAILURE;
         }
-      
+
         // If currently in the middle of an attack and cannot attack
         if (ctx.creature.state == CreatureState::ATTACK) {
             return BTStatus::FAILURE;

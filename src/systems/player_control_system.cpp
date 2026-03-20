@@ -303,7 +303,6 @@ void PlayerControlSystem::on_click(const int button, const int action, int) {
 }
 
 void PlayerControlSystem::on_scroll(const double /*xoffset*/, const double yoffset) {
-
     if (Game::get_instance()->state == Game::State::CUTSCENE) {
         return;
     }
@@ -311,7 +310,6 @@ void PlayerControlSystem::on_scroll(const double /*xoffset*/, const double yoffs
     if (g_player.dead()) {
         return;
     }
-
 
     // only allow scrolling when no window in open
     if (!BaseWindow::any_window_open()) {
