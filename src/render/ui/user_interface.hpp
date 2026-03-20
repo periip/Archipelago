@@ -4,11 +4,13 @@
 #include "core/logger.hpp"
 #include "core/singleton.hpp"
 #include "death_screen.hpp"
+#include "render/ui/old_man_screen.hpp"
 
 class UserInterface final : Singleton<UserInterface> {
     // Windows
     std::vector<std::unique_ptr<BaseWindow>> windows;
     DeathScreen death_screen;
+    OldManScreen old_man_screen;
 
 public:
     Logger logger;
@@ -28,5 +30,9 @@ public:
 
     DeathScreen& get_death_screen() {
         return death_screen;
+    }
+
+    OldManScreen& get_old_man_screen() {
+        return old_man_screen;
     }
 };
