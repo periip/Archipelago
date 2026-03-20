@@ -119,7 +119,7 @@ vec2 RepairSystem::world_to_screen(const vec2& world_pos) {
     const vec4 clip = proj * view * vec4(world_pos, 0.f, 1.f);
     const vec2 ndc = vec2(clip.x / clip.w, clip.y / clip.w);
 
-    return vec2((ndc.x * 0.5f + 0.5f) * w, (1.f - (ndc.y * 0.5f + 0.5f)) * h);
+    return {(ndc.x * 0.5f + 0.5f) * w, (1.f - (ndc.y * 0.5f + 0.5f)) * h};
 }
 
 void RepairSystem::draw_repair_window(Entity entity, Repairable& rep) {
