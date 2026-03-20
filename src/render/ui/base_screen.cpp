@@ -68,7 +68,7 @@ void BaseScreen::handle_mouse_move(double mx, double my) {
     }
     my = RenderSystem::get_instance()->get_window_height() - my;
     for (auto& b : buttons) {
-        bool new_hovered = hit_test(b, static_cast<float>(mx), static_cast<float>(my));
+        const bool new_hovered = hit_test(b, static_cast<float>(mx), static_cast<float>(my));
         if (new_hovered && !b.hovered) {
             SoundEngine::get_instance()->play_sound("ui/hover_2", 0.75f);
         }

@@ -42,6 +42,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     std::vector<int> depth_test_layers;
     std::vector<int> flat_view_layers;
     std::vector<int> light_layers;
+    std::vector<int> flashlight_layers;
     std::vector<int> distance_check_layers;
 
     // Geometry buffers

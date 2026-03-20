@@ -21,6 +21,13 @@
     "background",
     "groundObjects",
     "objects",
+    "player",
+    "effects"
+  ],
+  "flashlightLayers": [
+    "background",
+    "groundObjects",
+    "objects",
     "effects"
   ],
   "distanceCheckLayers": [
