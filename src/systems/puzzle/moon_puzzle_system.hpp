@@ -5,14 +5,14 @@ class MoonPuzzleSystem final : public BasePuzzleSystem<MoonPuzzleSystem, MoonPuz
     friend class Singleton<MoonPuzzleSystem>;
 
     const int PUZZLE_STAGES = 6;
-    const float PUZZLE_RADIUS = 96.f;
+    const float PUZZLE_RADIUS = 80.f;
     const int AMBUSH_SPAWN_AMOUNT = 10;
 
-    const std::vector<vec2> BLOCK_POSITIONS = {vec2(cos(radians(0.f)), sin(radians(0.f))) * PUZZLE_RADIUS,
-                                               vec2(cos(radians(72.f)), sin(radians(72.f))) * PUZZLE_RADIUS,
-                                               vec2(cos(radians(144.f)), sin(radians(144.f))) * PUZZLE_RADIUS,
-                                               vec2(cos(radians(216.f)), sin(radians(216.f))) * PUZZLE_RADIUS,
-                                               vec2(cos(radians(288.f)), sin(radians(288.f))) * PUZZLE_RADIUS};
+    const std::vector<vec2> BLOCK_POSITIONS = {vec2(cos(radians(-30.f)), sin(radians(-30.f))) * PUZZLE_RADIUS,
+                                               vec2(cos(radians(42.f)), sin(radians(42.f))) * PUZZLE_RADIUS,
+                                               vec2(cos(radians(114.f)), sin(radians(114.f))) * PUZZLE_RADIUS,
+                                               vec2(cos(radians(186.f)), sin(radians(186.f))) * PUZZLE_RADIUS,
+                                               vec2(cos(radians(258.f)), sin(radians(258.f))) * PUZZLE_RADIUS};
 
     const std::vector<CreatureType> SPAWN_POOL{"SKELETON"};
 

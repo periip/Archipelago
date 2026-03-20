@@ -30,7 +30,7 @@ if (ENABLE_COMPILER_CACHE)
     else ()
         message(STATUS "ENABLE_COMPILER_CACHE=ON but no ccache/sccache executable was found")
     endif ()
-endif () 
+endif ()
 
 # Prioritize fast linkers: mold > lld > default
 find_program(MOLD_EXE NAMES mold)

@@ -66,13 +66,6 @@ void MoonPuzzleSystem::update_sprites(bool alternate, MoonPuzzleController& cont
         }
 
         for (const Entity& block_entity : controller.children) {
-            // registry.sprites.remove(block_entity);
-            // const MoonPuzzleBlock block = registry.moon_puzzle_blocks.get(block_entity);
-            // const std::string block_name = (alternate) ? "block_alt" : "block";
-            // const std::string text_name = "moon_puzzle_block/" + block_name + std::to_string(block.stage);
-            // registry.sprites.insert(
-            //     block_entity, SpriteHandler::create_sprite(text_name, LayerType::OBJECTS, Anchors::CENTER));
-
             Sprite& block_sp = registry.sprites.get(block_entity);
             const ivec2 offset = (alternate) ? ivec2(0, -16) : ivec2(0, 16);
             block_sp.texture.shift_img_loc(offset);
@@ -144,7 +137,7 @@ Entity MoonPuzzleSystem::create_puzzle(vec2 /*puzzle_loc*/) {
         registry.transforms.emplace(block_entity, block_entity, controller_entity, block_positions[i], 0.f, vec2(1.5f),
                                     controller_transform);
         registry.sprites.insert(block_entity,
-                                SpriteHandler::create_sprite("moon_puzzle_block/block" + std::to_string(i + 1),
+                                SpriteHandler::create_sprite("ground/moon_puzzle_block/block" + std::to_string(i + 1),
                                                              LayerType::OBJECTS, Anchors::CENTER));
         registry.proximities.insert(block_entity, {TILE_SIZE * 2.f});
         registry.saveables.emplace(block_entity);
@@ -155,7 +148,7 @@ Entity MoonPuzzleSystem::create_puzzle(vec2 /*puzzle_loc*/) {
     controller.indicators.push_back(indicator_entity);
     registry.transforms.emplace(indicator_entity, indicator_entity, controller_entity, vec2(0.f), 0.f, vec2(3.f),
                                 controller_transform);
-    registry.sprites.insert(indicator_entity, SpriteHandler::create_sprite("moon_puzzle_center/moon1",
+    registry.sprites.insert(indicator_entity, SpriteHandler::create_sprite("ground/moon_puzzle_center/moon1",
                                                                            LayerType::OBJECTS, Anchors::CENTER));
     registry.saveables.emplace(indicator_entity);
 

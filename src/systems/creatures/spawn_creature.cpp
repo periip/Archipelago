@@ -59,12 +59,11 @@ void CreatureSystem::pre_spawn_creatures() {
         spawn_creature(pos, "CHICKEN");
     }
 
-    const std::vector<vec2> valid_tiles = Map::get_instance()->get_valid_tiles("Grass");
     const auto& skele_def = creature_definitions["SKELETON"];
-    SpawnPointGenerator::get_instance()->get_random_valid_position(to_lower_case(skele_def.name), skele_def.aabb,
-                                                                   skele_def.scale);
+                                                                   
     for (int i = 0; i < 20; i++) {
-        const vec2 pos = valid_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_tiles.size()) - 1)];
+        const vec2 pos = SpawnPointGenerator::get_instance()->get_random_valid_position(
+            to_lower_case(skele_def.name), skele_def.aabb, skele_def.scale);
         if (pos != vec2(-1.f, -1.f)) {
             spawn_creature(pos, "SKELETON");
         }
