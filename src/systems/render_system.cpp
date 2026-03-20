@@ -163,6 +163,8 @@ void RenderSystem::post_processing_light() {
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
         glClear(GL_COLOR_BUFFER_BIT);
         glEnable(GL_BLEND);
+
+        // --- 1. Ambient Light ---
         glBlendFunc(GL_SRC_ALPHA,
                     GL_ONE_MINUS_SRC_ALPHA);  // Alpha blending: Allows transparency
         auto program = shaders.at("light");
@@ -180,14 +182,31 @@ void RenderSystem::post_processing_light() {
         bind_uniform(program, "playerPos", g_player.transform().position);
         // Ambient colour
         bind_uniform(program, "ambientColour", TimeSystem::get_instance()->get_ambient_colour());
-        // Flashlight
-        bind_uniform(program, "flashDir", g_player.last_direction);
-        bind_uniform(program, "flashLength", flash_length);
-        bind_uniform(program, "flashAngle", cosf(glm::radians(30.f)));
-        bind_uniform(program, "flashColor", vec4(1.f, 1.f, 0.8f, 1.f));
 
         glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
         gl_has_errors();
+
+        // --- 2. Flashlight ---
+        if (flash_length > 0.f &&
+            std::find(flashlight_layers.begin(), flashlight_layers.end(), layer_idx) != flashlight_layers.end()) {
+            glBlendFunc(GL_ONE, GL_ONE);  // Additive blending for light accumulation
+
+            auto flash_program = shaders.at("flashlight");
+            glUseProgram(flash_program);
+
+            bind_vertices(flash_program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), 0);
+            bind_texture(flash_program, "screenTexture", frame_buffers[layer_idx].second, 0);
+
+            bind_uniform(flash_program, "invViewProjection", inv_vp);
+            bind_uniform(flash_program, "playerPos", g_player.transform().position);
+            bind_uniform(flash_program, "flashDir", g_player.last_direction);
+            bind_uniform(flash_program, "flashLength", flash_length);
+            bind_uniform(flash_program, "flashAngle", cosf(glm::radians(30.f)));
+            bind_uniform(flash_program, "flashColor", vec4(1.f, 1.f, 0.8f, 1.f));
+
+            glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
+            gl_has_errors();
+        }
 
         std::swap(frame_buffers[layer_idx], frame_buffers.back());
     }

@@ -99,7 +99,8 @@ void DamageSystem::step(float /*dt*/) {
             sound_id = to_snake_case(std::string(item_definitions.at(type).clean_name));
         }
 
-        const vec2 position = registry.transforms.get(other).position;
+        const auto& other_transform = registry.transforms.get(other);
+        const auto position = other_transform.position;
 
         // The entity has died, handle death behavior
         if (hp <= 0) {
@@ -166,8 +167,16 @@ void DamageSystem::step(float /*dt*/) {
 
             // Play its death sound
             SoundEngine::get_instance()->play_sound_random_positional("death/" + sound_id, position, 50.f, 0.8f);
+
             // Mark it for cleanup
+            if (registry.creatures.has(other)) {
+                auto visual_entity = Entity();
+                registry.transforms.insert(visual_entity, other_transform);
+                registry.sprites.emplace(visual_entity, registry.sprites.get(other));
+                registry.tweens.emplace(visual_entity, true, TweenKeyframes::death_fade(3000.f));
+            }
             CleanupSystem::to_remove.insert(other);
+
             logger.info(format("Entity %d has died.", other.id()));
         } else {
             // Play its hurt sound
