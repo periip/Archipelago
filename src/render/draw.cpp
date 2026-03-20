@@ -400,6 +400,7 @@ void RenderSystem::render() {
     }
 
     if (debug_render) {
+#ifndef NDEBUG
         registry.debug_meshes.for_each([&](const Entity& entity, DebugMesh&) {
             if (registry.colliders.has(entity)) {
                 assert(registry.transforms.has(entity));
@@ -417,5 +418,6 @@ void RenderSystem::render() {
                 render_debug_mesh(aabb_mesh, game_view_matrix, game_projection_matrix, vec4(1, 1, 0, 1));
             }
         });
+#endif
     }
 }
