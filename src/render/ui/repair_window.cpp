@@ -49,7 +49,7 @@ void RepairWindow::draw_contents() {
 }
 
 void RepairWindow::draw_repair_panel(Entity entity) {
-    Repairable& rep = registry.repairables.get(entity);
+    const Repairable& rep = registry.repairables.get(entity);
 
     const vec2 screen_pos = world_to_screen(registry.transforms.get(entity).position);
 
