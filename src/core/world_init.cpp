@@ -149,26 +149,27 @@ void create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
 void create_attack_trigger(int damage, float range, const std::vector<ItemType>& allowed_items,
                            const std::vector<CreatureType>& allowed_creatures, bool damage_player, const vec2& origin,
                            const float angle) {
+    const vec2 unit_direction = vec2(cos(radians(angle)), sin(radians(angle)));
+    const float offset = TILE_SIZE * range / 2.f;
+    // Place the deadly in the direction of player
     const Entity attack;
-    registry.transforms.emplace(attack, origin, angle, vec2(range, 1.0f));
+    registry.transforms.emplace(attack, origin + offset * unit_direction, angle);
     registry.deadlys.insert(attack, {damage, allowed_items, allowed_creatures, damage_player});
 
     // Only allow the projectile to live for one frame
     registry.lifespans.insert(attack, {0.f});
 
-    auto trigger_sprite = SpriteHandler::create_sprite("effects/trigger", LayerType::EFFECTS, Anchors::LEFT);
+    auto trigger_sprite = SpriteHandler::create_sprite("effects/trigger", LayerType::EFFECTS);
     registry.sprites.insert(attack, trigger_sprite);
 
-    const vec2 trigger_world_size = trigger_sprite.texture.get_size();
+    auto mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("attack/square", trigger_sprite.texture);
+    PhysicsSystem::scale_local_points(mesh, vec2(range, 1.f));
+
+    const auto aabb = PhysicsSystem::get_instance()->generate_aabb_from_mesh(mesh);
     auto& collider = registry.colliders.emplace(attack);
-    auto aabb = AABB();
-    aabb.block_movement = false;
-    // Ensure the aabb matches the trigger position
-    aabb.top_left = {0.f, trigger_world_size.y / 2.f};
-    aabb.top_right = {trigger_world_size.x, trigger_world_size.y / 2.f};
-    aabb.bottom_left = {0.f, -trigger_world_size.y / 2.f};
-    aabb.bottom_right = {trigger_world_size.x, -trigger_world_size.y / 2.f};
     collider.box = aabb;
+    collider.mesh_bounds[CollisionType::MOVEMENT] = {};
+    collider.mesh_bounds[CollisionType::ATTACK] = mesh;
 
     // Add a small velocity to the projectile so its physics simulated for collisions (hack)
     registry.motions.emplace(attack, vec2(1e-2f, 0.f));

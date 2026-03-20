@@ -137,7 +137,7 @@ public:
     vec2 get_world_spawn();
 
     static constexpr int MAX_HP = 10;
-    static constexpr int STARTING_HP = 2;
+    static constexpr int STARTING_HP = 6;
     static constexpr int NUM_HOTBAR_SLOTS = 3;
     static constexpr float MAX_VELOCITY = 80.f;
     // Cap Hor+ expansion (at ultra-wide) so you can't just keep increasing horizontal vision.

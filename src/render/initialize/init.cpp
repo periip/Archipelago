@@ -82,12 +82,15 @@ void RenderSystem::gl_initialize() {
     const auto& depth_test_layer_names = config.get<std::vector<std::string>>("depthTestLayers");
     const auto& flat_view_layer_names = config.get<std::vector<std::string>>("flatViewLayers");
     const auto& light_layer_names = config.get<std::vector<std::string>>("lightLayers");
+    const auto& flashlight_layer_names = config.get<std::vector<std::string>>("flashlightLayers");
     const auto& distance_check_layer_names = config.get<std::vector<std::string>>("distanceCheckLayers");
     std::transform(depth_test_layer_names.begin(), depth_test_layer_names.end(), std::back_inserter(depth_test_layers),
                    [](const std::string& name) { return static_cast<int>(string_to_layer_type(name)); });
     std::transform(flat_view_layer_names.begin(), flat_view_layer_names.end(), std::back_inserter(flat_view_layers),
                    [](const std::string& name) { return static_cast<int>(string_to_layer_type(name)); });
     std::transform(light_layer_names.begin(), light_layer_names.end(), std::back_inserter(light_layers),
+                   [](const std::string& name) { return static_cast<int>(string_to_layer_type(name)); });
+    std::transform(flashlight_layer_names.begin(), flashlight_layer_names.end(), std::back_inserter(flashlight_layers),
                    [](const std::string& name) { return static_cast<int>(string_to_layer_type(name)); });
     std::transform(distance_check_layer_names.begin(), distance_check_layer_names.end(),
                    std::back_inserter(distance_check_layers),

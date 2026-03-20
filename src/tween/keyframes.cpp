@@ -46,4 +46,8 @@ const std::vector<Keyframe> colour_flash(const float time, const vec4& colour) {
     return {Keyframe(), Keyframe(0.f, vec2(0.f), 0.f, vec2(1.f), vec4(colour)),
             Keyframe(time, vec2(0.f), 0.f, vec2(1.f), vec4(1.f), EasingType::EASE_OUT_QUAD)};
 }
+
+const std::vector<Keyframe> death_fade(const float time) {
+    return {Keyframe(), Keyframe(time, vec2(0.f), 0.f, vec2(1.f), vec4(vec3(1.f, 0.f, 0.f), 0.f), EasingType::LINEAR)};
+}
 };  // namespace TweenKeyframes
