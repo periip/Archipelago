@@ -66,8 +66,12 @@ Entity MusicMemoryPuzzleSystem::create_puzzle() {
     for (size_t i = 0; i < BLOCK_POSITIONS.size(); i++) {
         auto block_entity = Entity();
         registry.music_memory_blocks.emplace(block_entity, i);
-        registry.transforms.emplace(block_entity, block_entity, controller_entity, block_positions[i], 0.f, vec2(1.f),
-                                    transform);
+
+        // Passing a reference to parent transform crashed the program after I added more transforms elsewhere,
+        // reallocation might've invalidated it.
+        auto& block_transform = registry.transforms.emplace(block_entity, block_positions[i], 0.f, vec2(1.f));
+        block_transform.parent = controller_entity;
+        registry.transforms.get(controller_entity).children.push_back(block_entity);
         registry.sprites.insert(block_entity,
                                 SpriteHandler::create_sprite("ground/structure2", LayerType::OBJECTS, Anchors::CENTER));
         auto& collider = registry.colliders.emplace(block_entity);

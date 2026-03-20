@@ -10,11 +10,11 @@ constexpr float DAY_DURATION_MS = 1000.f * 60.f * 2.f;  // 2 minutes
 
 struct WorldTime {
     float day_duration_ms = DAY_DURATION_MS;
-    float time_ms = 0.0f;
+    float time_ms = DAY_DURATION_MS * 0.5f;
     int day = 1;
 
-    float day_progress_ms = 0.0f;
-    TimeOfDay time_of_day = TimeOfDay::NIGHT;
+    float day_progress_ms = 0.5f;
+    TimeOfDay time_of_day = TimeOfDay::DAY;
 
     WeatherType todays_weather = WeatherType::CLEAR;
 
