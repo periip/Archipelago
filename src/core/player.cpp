@@ -28,12 +28,12 @@ void GlobalPlayer::initialize() {
     // increase scale to make mesh hitbox more visible
     registry.transforms.emplace(_entity, world_spawn, 0.f, vec2(1.f));
     registry.motions.emplace(_entity, vec2(0.f));
-  
-    Sprite& sp = registry.sprites.insert(
-        _entity, SpriteHandler::create_sprite("character/character_orange", LayerType::PLAYER));
+
+    Sprite& sp =
+        registry.sprites.insert(_entity, SpriteHandler::create_sprite("character/character_orange", LayerType::PLAYER));
     Animate& animate = registry.animates.emplace(_entity);
     AnimationStateHandler::add_animate_item(animate, sp, true, 100.f);
-  
+
     // enable the line below to render mesh to screen
     registry.debug_meshes.emplace(_entity);
 
@@ -100,9 +100,9 @@ void GlobalPlayer::respawn() {
     death_elapsed_ms = 0.f;
 
     if (registry.sprites.has(_entity)) {
-        auto& sp = registry.sprites.get(_entity);
         auto& animate = registry.animates.emplace(_entity);
-        AnimationStateHandler::add_animate_item(animate, sp, true, 100.f);
+        auto& sprite = registry.sprites.get(_entity);
+        AnimationStateHandler::add_animate_item(animate, sprite, "character/character_orange", true, 100.f, 0, -1);
     }
 }
 
