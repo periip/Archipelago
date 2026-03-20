@@ -283,7 +283,8 @@ void DemoSystem::spawn() {
     // Spawn the map, in the house
     create_ground_item("MAP", map_position, "map", 1, MAP_SCALE);
 
-    // old man pawns at house
+
+    // old man spawns at house
     old_man = Entity();
     registry.transforms.emplace(old_man, vec2(1316, 1658), 0.f, vec2(1.f));
 
@@ -297,6 +298,25 @@ void DemoSystem::spawn() {
     registry.proximities.insert(old_man, prox);
     registry.colliders.emplace(old_man, AABB(vec2(8.f, 16.f)));
     registry.saveables.emplace(old_man);
+
+
+    // temp just to showcase repair mechanic, to be replaced
+    auto spawn_repairable_rock = [&](vec2 pos) {
+        const Entity rock = Entity();
+        registry.transforms.emplace(rock, pos, 0.f, vec2(1.f));
+        registry.sprites.insert(rock, SpriteHandler::create_sprite("ground/pebble", LayerType::OBJECTS));
+        registry.repairables.emplace(rock, Repairable{
+            {{"TWIG", 2}, {"PEBBLE", 3}}, // reqgs
+            "Broken Rock Pile",           // label
+            200.f,                         // interaction_radius
+            false                         // is repaired
+        });
+        registry.saveables.emplace(rock);
+    };
+
+    spawn_repairable_rock({400.f, 1200.f});
+    spawn_repairable_rock({500.f, 1200.f});
+
     
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle();
 }

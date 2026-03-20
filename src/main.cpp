@@ -60,6 +60,7 @@ int main() {
     StartScreenSystem::get_instance()->initialize(50);
     ParticleSystem::get_instance()->initialize(-5);
     LootSystem::get_instance()->initialize(-2);
+    RepairSystem::get_instance()->initialize(0);
     /* ================ */
     /* Cleanup system must run last */
     CleanupSystem::get_instance()->initialize(-9999);

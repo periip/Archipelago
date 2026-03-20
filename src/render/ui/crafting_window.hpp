@@ -38,8 +38,6 @@ class CraftingWindow final : public BaseWindow {
     void draw_recipes();
     void draw_recipe(const Recipe& recipe, int id);
 
-    void draw_requirement(const CraftingEntry& requirement, bool cut_text = false);
-
     void draw_locked_recipes();
     void draw_button(const Recipe& recipe, bool can_craft, bool already_has = false);
 
@@ -47,4 +45,6 @@ class CraftingWindow final : public BaseWindow {
 
 public:
     void initialize() override;
+
+    static void draw_requirement(const CraftingEntry& requirement, bool cut_text = false);
 };
