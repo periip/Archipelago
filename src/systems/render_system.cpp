@@ -73,6 +73,13 @@ void RenderSystem::on_key(const int key, int, const int action, int) {
         return;
     }
 
+    if (ui.get_old_man_screen().is_active()) {
+        if (key != GLFW_KEY_E) {
+            ui.get_old_man_screen().handle_key(key, action);
+        }
+        return;
+    }
+
     if (g_player.dead()) {
         ui.get_death_screen().handle_key(key, action);
         return;
@@ -366,7 +373,9 @@ void RenderSystem::step(float dt) {
 
     if (Game::get_instance()->state != Game::State::START_SCREEN) {
         if (Game::get_instance()->state == Game::State::PAUSED && !pause_screen.is_active()) {
-            pause_screen.show();
+            if (!ui.get_old_man_screen().is_active()) {
+                pause_screen.show();
+            }
         } else if (Game::get_instance()->state == Game::State::PLAYING && pause_screen.is_active()) {
             pause_screen.hide();
         }
@@ -385,6 +394,8 @@ void RenderSystem::step(float dt) {
             ui.get_death_screen().hide();
         }
 
+        ui.get_old_man_screen().draw();
+        
         calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
         ui.render();                        // UI on top of everything
     }
