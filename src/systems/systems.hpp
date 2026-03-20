@@ -13,6 +13,7 @@
 #include "player_control_system.hpp"
 #include "proximity_system.hpp"
 #include "render_system.hpp"
+#include "repair_system.hpp"
 #include "systems/creatures/creatures_system.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/start_screen_system.hpp"

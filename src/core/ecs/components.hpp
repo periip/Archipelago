@@ -23,6 +23,9 @@ using CreatureType = std::string;
 enum class CreatureBehavior { PASSIVE, NEUTRAL, HOSTILE, COUNT };
 using ItemType = std::string;
 
+// The item required and the quantity required
+using CraftingEntry = std::pair<ItemType, int>;
+
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
     CreatureType type = "BUNNY";
@@ -456,6 +459,13 @@ struct Particle {
     float life;
 
     Particle(vec4 a_color = vec4(1.f), float a_life = 1000.f) : color(a_color), life(a_life) {}
+};
+
+struct Repairable {
+    std::vector<CraftingEntry> requirements;
+    std::string label;
+    float interaction_radius = 10.f;
+    bool repaired = false;
 };
 
 struct Saveable {};
