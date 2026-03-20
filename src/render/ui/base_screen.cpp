@@ -1,5 +1,6 @@
 #include "base_screen.hpp"
 
+#include "../../core/sound_engine.hpp"
 #include "core/glad.hpp"
 #include "render/utilities.hpp"
 #include "systems/render_system.hpp"
@@ -67,7 +68,11 @@ void BaseScreen::handle_mouse_move(double mx, double my) {
     }
     my = RenderSystem::get_instance()->get_window_height() - my;
     for (auto& b : buttons) {
-        b.hovered = hit_test(b, static_cast<float>(mx), static_cast<float>(my));
+        bool new_hovered = hit_test(b, static_cast<float>(mx), static_cast<float>(my));
+        if (new_hovered && !b.hovered) {
+            SoundEngine::get_instance()->play_sound("ui/hover_2", 0.75f);
+        }
+        b.hovered = new_hovered;
     }
 }
 
@@ -86,6 +91,7 @@ void BaseScreen::handle_mouse_click(int btn, int action, int /*mods*/) {
     my = RenderSystem::get_instance()->get_window_height() - my;
     for (auto& b : buttons) {
         if (hit_test(b, static_cast<float>(mx), static_cast<float>(my))) {
+            SoundEngine::get_instance()->play_sound("ui/click", 0.75f);
             on_button_click(b.label);
             return;
         }
