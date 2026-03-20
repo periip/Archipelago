@@ -6,7 +6,7 @@ class MoonPuzzleSystem final : public BasePuzzleSystem<MoonPuzzleSystem, MoonPuz
 
     const int PUZZLE_STAGES = 6;
     const float PUZZLE_RADIUS = 96.f;
-    const int AMBUSH_SPAWN_AMOUNT = 20;
+    const int AMBUSH_SPAWN_AMOUNT = 10;
 
     const std::vector<vec2> BLOCK_POSITIONS = {vec2(cos(radians(0.f)), sin(radians(0.f))) * PUZZLE_RADIUS,
                                                vec2(cos(radians(72.f)), sin(radians(72.f))) * PUZZLE_RADIUS,
@@ -20,6 +20,8 @@ class MoonPuzzleSystem final : public BasePuzzleSystem<MoonPuzzleSystem, MoonPuz
     void check_button(float dt, const Entity& controller_entity, MoonPuzzleController& controller,
                       const Entity& button_entity, const MoonPuzzleBlock& button);
     int check_objectives(MoonPuzzleController& controller);
+
+    void update_sprites(bool alternate, const Entity& controller_entity, MoonPuzzleController& controller);
 
 public:
     MoonPuzzleSystem();

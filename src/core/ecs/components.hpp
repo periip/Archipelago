@@ -433,6 +433,7 @@ struct MusicMemoryController {
 struct MoonPuzzleController {
     bool is_activated;
     bool is_completed;
+    bool alt_state;
     int stage;
     // not useful for puzzle itself but may help with any systems trying to determine puzzle progress
     int final_stage;
@@ -448,6 +449,7 @@ struct MoonPuzzleController {
                          float spawn_interval = 125.f) :
         is_activated(false),
         is_completed(false),
+        alt_state(false),
         stage(stage),
         final_stage(fs),
         max_spawn(max_spawn),
