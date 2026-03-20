@@ -44,8 +44,14 @@ void InventoryWindow::draw_tools() {
         const Texture& texture = RenderSystem::get_instance()->query_texture(tool.item_texture);
         const vec4 ui_coords = texture.ui_texcoords();
 
-        ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48), ImVec2(ui_coords.x, ui_coords.y),
-                     ImVec2(ui_coords.z, ui_coords.w));
+        ImGui::PushID(tool.type.c_str());
+        const bool clicked =
+            ImGui::ImageButton(tool.type.data(), static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48),
+                               ImVec2(ui_coords.x, ui_coords.y), ImVec2(ui_coords.z, ui_coords.w));
+        if (clicked) {
+            g_player.equip_item(tool.type);
+        }
+
         if (ImGui::IsItemHovered()) {
             ImGui::BeginTooltip();
             if (tool.detail.empty()) {
@@ -54,8 +60,10 @@ void InventoryWindow::draw_tools() {
                 ImGui::BulletText("%.*s (%.*s)", static_cast<int>(tool.name.size()), tool.name.data(),
                                   static_cast<int>(tool.detail.size()), tool.detail.data());
             }
+            ImGui::TextDisabled("Click to equip");
             ImGui::EndTooltip();
         }
+        ImGui::PopID();
 
         ImGui::SameLine();
     }
@@ -70,13 +78,29 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     const vec4 ui_coords = texture.ui_texcoords();
 
     const ImVec2 image_pos = ImGui::GetCursorPos();
-    ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48), ImVec2(ui_coords.x, ui_coords.y),
-                 ImVec2(ui_coords.z, ui_coords.w));
+    const bool is_consumable = item_definitions.at(item.type).is_consumable;
+
+    bool clicked = false;
+    if (is_consumable) {
+        clicked = ImGui::ImageButton(item.type.data(), static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48),
+                                     ImVec2(ui_coords.x, ui_coords.y), ImVec2(ui_coords.z, ui_coords.w));
+    } else {
+        ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48), ImVec2(ui_coords.x, ui_coords.y),
+                     ImVec2(ui_coords.z, ui_coords.w));
+    }
+
+    if (clicked) {
+        g_player.consume_item(item.type);
+    }
+
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenOverlapped)) {
         ImGui::BeginTooltip();
         ImGui::Text("%.*s", static_cast<int>(item.name.size()), item.name.data());
         if (!item.tooltip.empty()) {
             ImGui::Text("%.*s", static_cast<int>(item.tooltip.size()), item.tooltip.data());
+        }
+        if (is_consumable) {
+            ImGui::TextDisabled("Click to consume");
         }
         ImGui::EndTooltip();
     }
@@ -112,7 +136,7 @@ std::vector<InventoryWindow::ResourceItem> InventoryWindow::get_resources() {
             continue;
         }
 
-        out.push_back(ResourceItem{item_definition.clean_name, amount, item_definition.tooltip,
+        out.push_back(ResourceItem{item_type, item_definition.clean_name, amount, item_definition.tooltip,
                                    "icons/" + to_snake_case(std::string(item_definition.clean_name))});
     }
 
@@ -130,7 +154,7 @@ std::vector<InventoryWindow::ToolItem> InventoryWindow::get_tools() {
             continue;
         }
 
-        out.push_back(ToolItem{item_definition.clean_name, item_definition.tooltip,
+        out.push_back(ToolItem{item_type, item_definition.clean_name, item_definition.tooltip,
                                "icons/" + to_snake_case(std::string(item_definition.clean_name))});
     }
 

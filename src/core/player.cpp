@@ -343,6 +343,35 @@ bool GlobalPlayer::has_items(const ItemType& type) const {
     return items.find(type) != items.end();
 }
 
+bool GlobalPlayer::consume_item(const ItemType& type) {
+    if (!has_items(type)) {
+        return false;
+    }
+    const auto& def = item_definitions.at(type);
+    if (!def.is_consumable) {
+        return false;
+    }
+
+    // Apply effects
+    auto& v = vitals();
+    if (v.hunger >= 0) {
+        v.hunger = std::min(GlobalPlayer::MAX_HUNGER, v.hunger + def.consume_config.hunger);
+    }
+    if (v.thirst >= 0) {
+        v.thirst = std::min(GlobalPlayer::MAX_THIRST, v.thirst + def.consume_config.thirst);
+    }
+    auto& h = health();
+    h.hp = std::min(GlobalPlayer::MAX_HP, h.hp + def.consume_config.hp);
+
+    logger.info("Consumed %s", def.clean_name.data());
+    return remove_items(type, 1);
+}
+
+bool GlobalPlayer::equip_item(const ItemType& /*type*/) {
+    // TODO(Peyton): handle equipping items
+    return true;
+}
+
 bool GlobalPlayer::add_note(const std::string& note_name) {
     if (has_note(note_name)) {
         logger.info("Player already has note: %s", note_name.c_str());
