@@ -101,7 +101,8 @@ void ProximitySystem::update_nearest(const Entity& nearest_entity, const vec2& n
     auto nearest_transform = registry.transforms.get(nearest_entity);
 
     registry.transforms.emplace(
-        e, nearest_transform.position + sign(lateral) * vec2(-nearest_sprite.texture.get_width(), 0.f));
+        e, nearest_transform.position + sign(lateral) * vec2(-nearest_sprite.texture.get_width(), 0.f), 0.f,
+        vec2(0.75f));
 }
 
 void ProximitySystem::clear_all_nearest() {

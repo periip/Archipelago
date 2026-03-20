@@ -100,9 +100,9 @@ void GlobalPlayer::respawn() {
     death_elapsed_ms = 0.f;
 
     if (registry.sprites.has(_entity)) {
-        auto& sp = registry.sprites.get(_entity);
         auto& animate = registry.animates.emplace(_entity);
-        AnimationStateHandler::add_animate_item(animate, sp, true, 100.f);
+        auto& sprite = registry.sprites.get(_entity);
+        AnimationStateHandler::add_animate_item(animate, sprite, "character/character_orange", true, 100.f, 0, -1);
     }
 }
 
