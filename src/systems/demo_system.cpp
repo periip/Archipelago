@@ -108,6 +108,10 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
             return;
         }
 
+        if (Game::get_instance()->state == Game::State::PAUSED) {
+            return;
+        }
+
         if (registry.transforms.has(old_man)) {
             const vec2 player_pos = g_player.transform().position;
             const vec2 old_man_pos = registry.transforms.get(old_man).position;
