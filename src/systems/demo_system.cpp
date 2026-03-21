@@ -377,13 +377,21 @@ std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const
     std::vector<std::pair<float, Entity>> tree_distances;
     const vec2 player_position = g_player.transform().position;
 
-    registry.items.for_each([&](const Entity& entity, const Item& item) {
-        if (item.type != "LOG" || !registry.healths.has(entity) || !registry.transforms.has(entity)) {
+    registry.healths.for_each([&](const Entity& entity, const auto&) {
+        if (!registry.transforms.has(entity))
+        { 
             return;
         }
-
-        const vec2 tree_position = registry.transforms.get(entity).position;
-        tree_distances.emplace_back(distance2(player_position, tree_position), entity);
+        if (!registry.resource_nodes.has(entity))
+        { 
+            return; 
+        }
+        if (registry.resource_nodes.get(entity).type != "TREE") {
+            return;
+        }
+        
+        const vec2 pos = registry.transforms.get(entity).position;
+        tree_distances.emplace_back(distance2(player_position, pos), entity);
     });
 
     std::sort(tree_distances.begin(), tree_distances.end(),
