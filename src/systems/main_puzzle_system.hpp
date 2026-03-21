@@ -14,5 +14,7 @@ public:
     void step(float dt) override;
     void register_puzzle_system(BaseSystem* puzzle_system);
     void complete_puzzle();
+    int get_completed_puzzles() const;
+    void set_completed_puzzles(int count);
     std::string get_system_name() override;
 };

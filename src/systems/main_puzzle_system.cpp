@@ -27,6 +27,14 @@ void MainPuzzleSystem::complete_puzzle() {
     completed_puzzles++;
 }
 
+int MainPuzzleSystem::get_completed_puzzles() const {
+    return completed_puzzles;
+}
+
+void MainPuzzleSystem::set_completed_puzzles(int count) {
+    completed_puzzles = count;
+}
+
 std::string MainPuzzleSystem::get_system_name() {
     return "MainPuzzleSystem";
 }
