@@ -142,8 +142,8 @@ std::vector<vec2> SpawnPointGenerator::generate_random(const SpawnZone& zone, co
 
 // Based off https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf
 // Will likely fail if there's too many invalid tiles
-// TODO(Leave)(Perry): should factor in AABB checks for spatial hash, but fine for now since this is used only for resources
-// which pre-spawn
+// TODO(Leave)(Perry): should factor in AABB checks for spatial hash, but fine for now since this is used only for
+// resources which pre-spawn
 std::vector<vec2> SpawnPointGenerator::generate_poisson_disk(const SpawnZone& zone, const AABB& aabb, float scale) {
     // Density inversely proportional to spacing
     const float spacing = static_cast<float>(zone.min_spacing) / zone.density;
@@ -183,8 +183,8 @@ std::vector<vec2> SpawnPointGenerator::generate_poisson_disk(const SpawnZone& zo
                 continue;
             }
 
-            // TODO(Leave)(Perry): this only checks current position - should fix to use AABB later too, but redundant since
-            // checked by is_valid_spawn
+            // TODO(Leave)(Perry): this only checks current position - should fix to use AABB later too, but redundant
+            // since checked by is_valid_spawn
             if (local_hash.has_neighbour(candidate, spacing)) {
                 continue;
             }
@@ -254,12 +254,8 @@ bool SpawnPointGenerator::is_valid_spawn(vec2 pos, const SpawnZone& zone, const 
     const vec2 bottom_left = aabb.bottom_left * scale;
     const vec2 bottom_right = aabb.bottom_right * scale;
 
-    const AABB scaled_aabb = {
-        aabb.top_left     * scale,
-        aabb.top_right    * scale,
-        aabb.bottom_left  * scale,
-        aabb.bottom_right * scale
-    };
+    const AABB scaled_aabb = {aabb.top_left * scale, aabb.top_right * scale, aabb.bottom_left * scale,
+                              aabb.bottom_right * scale};
 
     const std::vector<vec2> check_points = {pos, pos + top_left, pos + top_right, pos + bottom_left,
                                             pos + bottom_right};
@@ -269,8 +265,8 @@ bool SpawnPointGenerator::is_valid_spawn(vec2 pos, const SpawnZone& zone, const 
             return false;
         }
 
-        // TODO(Leave) Would prevent creatures spawning in stuff but this is super expensive function and tanks fps, need more effiecent caching
-        // if (Map::get_instance()->is_collidable(scaled_aabb, pos)) {
+        // TODO(Leave) Would prevent creatures spawning in stuff but this is super expensive function and REDUCES fps,
+        // need more effiecent caching if (Map::get_instance()->is_collidable(scaled_aabb, pos)) {
         //     return false;
         // }
     }
