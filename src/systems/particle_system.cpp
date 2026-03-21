@@ -94,7 +94,7 @@ void ParticleSystem::load_generator(const Entity& entity, ParticleGenerator& gen
         generators_loaded[entity].push_back(LoadStatus::PENDING);
     }
 
-    LoadStatus status = generators_loaded[entity][index];
+    const LoadStatus status = generators_loaded[entity][index];
 
     if (status != LoadStatus::PENDING) {
         return;
@@ -189,7 +189,7 @@ void ParticleSystem::create_stream_particle(vec2 start_pos, const ParticleDefini
     registry.transforms.emplace(particle_entity, spawn_pos, 0.f, vec2(def.scale));
     registry.motions.emplace(particle_entity, direction * speed, 0, def.acceleration);
 
-    // TODO(Perry): add an option to switch between variant particle textures
+    // TODO(Perry) (nice to have): add an option to switch between variant particle textures
     const Sprite sprite = SpriteHandler::create_sprite("effects/" + def.type, LayerType::EFFECTS);
     registry.sprites.insert(particle_entity, sprite);
 

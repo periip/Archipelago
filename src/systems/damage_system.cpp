@@ -117,7 +117,7 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
         sound_id = to_snake_case(std::string(item_definitions.at(type).clean_name));
         if (type == "TREE") {
             ParticleGeneratorGroup& group = registry.particle_generator_groups.get_or_emplace(entity);
-            AABB box = registry.colliders.get(entity).box;
+            const AABB box = registry.colliders.get(entity).box;
             ParticleSpawnParams params;
 
             // Offset particle spawn to top of tree AABB
