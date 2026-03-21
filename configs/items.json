@@ -112,7 +112,7 @@
   },
   "SAND": {
     "clean_name": "Sand",
-    "tooltip": "Sand from sandstone, as if the sand on the ground wasn't enough"
+    "tooltip": "Sand from the desert, as if the sand on the ground wasn't enough"
   },
   "GLASS": {
     "clean_name": "Glass",

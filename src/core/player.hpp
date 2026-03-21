@@ -154,7 +154,12 @@ public:
     static constexpr int MAX_HUNGER = 10;
     static constexpr int MAX_THIRST = 10;
     static constexpr int STARTING_HP = 5;
-    static constexpr int NUM_HOTBAR_SLOTS = 3;
+    static constexpr int MAX_HOTBAR_SLOTS = 6;
+    int num_hotbar_slots = 3;
+
+    void set_num_hotbar_slots(int n) {
+        num_hotbar_slots = std::clamp(n, 1, MAX_HOTBAR_SLOTS);
+    }
     static constexpr float MAX_VELOCITY = 80.f;
     // Cap Hor+ expansion (at ultra-wide) so you can't just keep increasing horizontal vision.
     static constexpr float MAX_CAMERA_ASPECT_RATIO = 32.f / 9.f;

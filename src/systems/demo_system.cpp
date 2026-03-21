@@ -260,7 +260,7 @@ void DemoSystem::spawn() {
     const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_points("tree", tree_aabb, TREE_SCALE);
 
     for (const auto& loc : tree_tiles) {
-         create_resource_node("TREE", {{"LOG", 2, 4, 1.f}}, loc, TREE_SCALE, 5, "ground/pixel_16_woods/round_tree", "arch_round_tree",
+         create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE",1, 2, 0.2f}}, loc, TREE_SCALE, 5, "ground/pixel_16_woods/round_tree", "arch_round_tree",
                              TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)), "LEAF");
     }
 
@@ -304,7 +304,7 @@ void DemoSystem::spawn() {
     registry.saveables.emplace(old_man);
 
 
-    // temp just to showcase repair mechanic, to be replaced
+    // TODO(Gurma): temp just to showcase repair mechanic, to be replaced
     auto spawn_repairable_rock = [&](vec2 pos) {
         const Entity rock = Entity();
         registry.transforms.emplace(rock, pos, 0.f, vec2(1.f));
@@ -397,7 +397,7 @@ void DemoSystem::clear_axe_attack_hints(const bool with_tween) {
 void DemoSystem::update_hotbar_hints_position() const {
     const int window_width = RenderSystem::get_instance()->get_window_width();
     const float hotbar_center_x = static_cast<float>(window_width) / 2.f;
-    const float center_offset = (static_cast<float>(GlobalPlayer::NUM_HOTBAR_SLOTS) - 1.f) / 2.f;
+    const float center_offset = (static_cast<float>(g_player.num_hotbar_slots) - 1.f) / 2.f;
 
     // Update Scroll Hint
     const auto& scroll_goal = Game::get_instance()->tutorial_goals.at(TutorialGoalId::SCROLL_HOTBAR);
