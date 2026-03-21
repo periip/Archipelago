@@ -18,10 +18,13 @@ const float TS = 2.0f;
 
 const float PAD_X = 0.04f;
 const float PAD_Y = 0.07f;
+
+// TODO(peyton): Add more save slots & a second UI screen for it
+const std::string SAVE_PATH = save_path("slot_1.json");
 }  // namespace
 
 void StartScreenSystem::initialize(int a_priority) {
-    const std::string path = save_path("debug.json");
+    const std::string path = SAVE_PATH;
     const bool has_save = std::filesystem::exists(path);
 
     buttons = {
@@ -38,7 +41,7 @@ bool StartScreenSystem::is_active() const {
 }
 
 void StartScreenSystem::step(float /*dt*/) {
-    buttons[1].disabled = !std::filesystem::exists(save_path("debug.json"));
+    buttons[1].disabled = !std::filesystem::exists(SAVE_PATH);
 
     if (!is_active()) {
         return;
@@ -93,13 +96,13 @@ void StartScreenSystem::step(float /*dt*/) {
 
 void StartScreenSystem::on_button_click(const std::string& label) {
     if (label == "NEW GAME") {
-        const std::string path = save_path("debug.json");
+        const std::string path = SAVE_PATH;
         if (std::filesystem::exists(path)) {
             std::filesystem::remove(path);
         }
         WorldSystem::start_new_game();
     } else if (label == "LOAD GAME") {
-        const std::string path = save_path("debug.json");
+        const std::string path = SAVE_PATH;
         // Check a save exists before loading
         if (std::filesystem::exists(path)) {
             Game::get_instance()->load(path);
