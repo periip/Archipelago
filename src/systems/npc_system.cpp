@@ -12,6 +12,11 @@ void NPCSystem::initialize(const int a_priority) {
 }
 
 void NPCSystem::step(float /*dt*/) {
+    // Disable interaction if the game is paused
+    if (Game::get_instance()->state == Game::State::PAUSED) {
+        return;
+    }
+
     registry.npcs.for_each([&](const Entity& entity, const auto& npc) {
         if (!registry.interacteds.has(entity)) {
             return;

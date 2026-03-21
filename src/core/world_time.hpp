@@ -6,7 +6,7 @@ enum class TideState { LOW, INCREASING, HIGH, DECREASING, COUNT };
 
 enum class TimeOfDay : char { DAWN, DAY, DUSK, NIGHT, COUNT };
 
-constexpr float DAY_DURATION_MS = 1000.f * 60.f * 2.f;  // 2 minutes
+constexpr float DAY_DURATION_MS = 1000.f * 60.f * 5.f;  // 5 minutes
 
 struct WorldTime {
     float day_duration_ms = DAY_DURATION_MS;
