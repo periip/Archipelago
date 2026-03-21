@@ -327,6 +327,7 @@ void DemoSystem::spawn() {
     AnimationStateHandler::add_animate_item(animate, sprite, true, 150.0f);
 
     registry.interactables.emplace(old_man);
+    registry.npcs.insert(old_man, {"Old Man"});
     Proximity prox;
     prox.threshold_distance = 20.f;
     registry.proximities.insert(old_man, prox);

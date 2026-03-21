@@ -9,16 +9,17 @@ void NPCSystem::initialize(const int a_priority) {
 }
 
 void NPCSystem::step(float /*dt*/) {
-    registry.interacteds.for_each([&](const Entity& entity, const auto&) {
-        if (!registry.npcs.has(entity)) {
+    registry.npcs.for_each([&](const Entity& entity, const auto& npc) {
+        if (!registry.interacteds.has(entity)) {
             return;
         }
 
-        const auto& npc = registry.npcs.get(entity);
         if (npc.name == "Old Man") {
             RenderSystem::get_instance()->get_ui().get_old_man_screen().show();
             Game::get_instance()->state = Game::State::PAUSED;
         }
+
+        registry.interacteds.remove(entity);
     });
 }
 
