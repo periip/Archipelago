@@ -8,6 +8,7 @@
 #include "core/ecs/serialization.hpp"
 #include "event.hpp"
 #include "player.hpp"
+#include "systems/main_puzzle_system.hpp"
 
 Game::Game() {
     logger = Logger("Game", LoggerCategory::Core);
@@ -51,6 +52,7 @@ bool Game::save(const std::string& path) {
 
     // Game state
     game_data["state"] = state;
+    game_data["completed_puzzles"] = MainPuzzleSystem::get_instance()->get_completed_puzzles();
 
     // World state
     game_data["world"] = world;
@@ -205,6 +207,11 @@ bool Game::load(const std::string& path) {
         g_player.attack_cooldown_ms = player_data.value("attack_cooldown_ms", 0.f);
         g_player.last_direction = player_data.value("last_direction", glm::vec2{0.f, 1.f});
         g_player._entity = player_data["entity"];
+    }
+
+    // Puzzle completion
+    if (data.contains("completed_puzzles")) {
+        MainPuzzleSystem::get_instance()->set_completed_puzzles(data["completed_puzzles"]);
     }
 
     // Reset the global mapping pointer
