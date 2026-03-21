@@ -101,20 +101,6 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
         return;
     }
 
-    if (key == GLFW_KEY_E) {
-        if (registry.transforms.has(old_man) && 
-            !RenderSystem::get_instance()->get_ui().get_old_man_screen().is_active()) {
-            const vec2 player_pos = g_player.transform().position;
-            const vec2 old_man_pos = registry.transforms.get(old_man).position;
-            const float dist = glm::length2(player_pos - old_man_pos);
-            if (dist < 400.f) {
-                RenderSystem::get_instance()->get_ui().get_old_man_screen().show();
-                Game::get_instance()->state = Game::State::PAUSED;
-            }
-        }
-        return;
-    }
-
     switch (key) {
         case GLFW_KEY_W:
             complete_goal(TutorialGoalId::MOVE_W, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
