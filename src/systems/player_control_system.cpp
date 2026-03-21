@@ -287,6 +287,11 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             logger.debug("E key %s", pressed ? "pressed" : "released");
             break;
 #if ARCHI_DEBUG
+        case GLFW_KEY_F3:
+            if (pressed) {
+                RenderSystem::get_instance()->toggle_debug_render();
+            }
+            break;
         case GLFW_KEY_R:
             if (pressed) {
                 g_player.add_items("SHELL_SWORD", 1);

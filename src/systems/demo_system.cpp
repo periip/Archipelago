@@ -162,9 +162,6 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
         case GLFW_KEY_3:
             complete_goal(TutorialGoalId::HOTBAR_3, TweenKeyframes::float_and_fade(600.f, vec2(0.f, 6.f)));
             break;
-        case GLFW_KEY_F3:
-            RenderSystem::get_instance()->toggle_debug_render();
-            break;
         default:
             break;
     }
