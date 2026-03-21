@@ -378,9 +378,12 @@ std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const
         { 
             return;
         }
-        if (registry.items.has(entity)) 
+        if (!registry.resource_nodes.has(entity))
         { 
             return; 
+        }
+        if (registry.resource_nodes.get(entity).type != "TREE") {
+            return;
         }
         
         const vec2 pos = registry.transforms.get(entity).position;
