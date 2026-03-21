@@ -23,7 +23,7 @@ public:
 
     void decrement_count(CreatureType& type);
 
-    // manage spawn rates and distances
+    // manage spawn rates and distances to player
     const float MIN_DISTANCE_FROM_PLAYER = 20000.0f;
     const float PER_TYPE_SPAWN_COOLDOWN = 5000.f;
     const int MAX_SPAWNS_PER_TICK = 2;

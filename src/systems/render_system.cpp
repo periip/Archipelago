@@ -197,6 +197,8 @@ void RenderSystem::post_processing_light() {
             glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
             glDisable(GL_DEPTH_TEST);
             gl_has_errors();
+
+            // only call this when player not dead
             if (!g_player.dead()) {
                 const auto& model_matrix = to_optimized_model_matrix(g_player.transform());
                 const float bottom_y = get_bottom_y(g_player.entity(), model_matrix);

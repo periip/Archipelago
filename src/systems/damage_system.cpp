@@ -179,6 +179,7 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
             }
         }
 
+        // reduce count of creature
         if (registry.creatures.has(entity)) {
             CreatureSystem::get_instance()->decrement_count(registry.creatures.get(entity).type);
         }

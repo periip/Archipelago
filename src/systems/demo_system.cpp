@@ -317,6 +317,7 @@ void DemoSystem::spawn() {
         create_ground_item("SEASHELL", loc, "seashell", 1, SEASHELL_SCALE);
     }
 
+    // do not spawn chests on the tutorial
     const vec2 world_spawn = g_player.get_world_spawn();
     std::vector<vec2> valid_sand_tiles;
     for (const auto& tile : sand_tiles) {

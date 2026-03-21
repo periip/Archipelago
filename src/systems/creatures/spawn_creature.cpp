@@ -39,7 +39,7 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
     spawn_countdown = SPAWN_COOLDOWN;
 
     int spawns_this_tick = 0;
-
+    // spawn only max spawn creatures per tick
     for (const auto& [type, quota] : SPAWN_QUOTA) {
         if (spawns_this_tick >= MAX_SPAWNS_PER_TICK) {
             break;

@@ -91,7 +91,7 @@ void GlobalPlayer::on_death() {
         registry.sprites.remove(_entity);
     }
 
-    // tween
+    // tween player
     auto visual_entity = Entity();
     Transform visual_transform = entity_transform;
     registry.transforms.insert(visual_entity, visual_transform);
