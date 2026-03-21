@@ -67,8 +67,8 @@ class Map : public Singleton<Map> {
     std::unordered_map<int, Texture> repaired_tex;
 
     // repairtype->repair costs
-    std::unordered_map<int, std::vector<CraftingEntry>> REPAIR_REQS = {{1, {{"LOG", 1}, {"PEBBLE", 2}}},
-                                                                       {2, {{"LOG", 2}}}};
+    std::unordered_map<int, std::vector<CraftingEntry>> REPAIR_REQS = {{1, {{"LOG", 1}, {"SLIME_BALL", 2}}},
+                                                                       {2, {{"LOG", 2}, {"SLIME_BALL", 1}}}};
 
     // map of layer name to list of tile positions
     std::unordered_map<std::string, std::vector<vec2>> tile_storage;
