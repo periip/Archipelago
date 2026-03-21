@@ -20,7 +20,6 @@ vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, con
 
     const int MAX_ATTEMPTS = 30;
     for (int k = 0; k < MAX_ATTEMPTS; k++) {
-        // Find random valid point
         const ivec2 random_tile_coord =
             valid_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_tiles.size()) - 1)];
         const int random_offset_x = Randomizer::get_random_int(0, TILE_SIZE - 1);
@@ -51,7 +50,6 @@ vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, con
     return {-1.f, -1.f};
 }
 
-// The opengl window background is lowkey green
 std::vector<vec2> SpawnPointGenerator::generate_points(const std::string& type, const AABB& aabb, float scale) {
     const std::vector<SpawnZone> spawn_zones = get_spawn_zones_by_type(type);
 

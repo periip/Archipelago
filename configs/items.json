@@ -179,7 +179,8 @@
         "COW",
         "CHICKEN",
         "GOOSE",
-        "SLIME"
+        "SLIME",
+        "GOD_COW"
       ]
     },
     "tooltip": "A wooden axe, can cut down trees, eventually...",
@@ -208,7 +209,8 @@
         "COW",
         "CHICKEN",
         "GOOSE",
-        "SLIME"
+        "SLIME",
+        "GOD_COW"
       ]
     },
     "tooltip": "A sword crafted from sharpened shells. It can't get through much...'",
@@ -245,7 +247,8 @@
         "SKELETON",
         "MIMIC",
         "SPIDER",
-        "SCORPION"
+        "SCORPION",
+        "GOD_COW"
       ]
     },
     "tooltip": "A sword harderned with flint and the thorns of a cactus, can break through tougher materials",

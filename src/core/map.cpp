@@ -207,6 +207,9 @@ bool Map::in_bounds(const vec2& position) {
 
 // might want to pass in transform later
 bool Map::is_collidable(AABB hitbox, vec2 position) {
+    if (!hitbox.block_movement) {
+        return false;
+    }
     const Transform transform(position);
     const mat3& model_matrix = to_optimized_model_matrix(transform);
     const AABB box = PhysicsSystem::get_world_aabb(hitbox, model_matrix);
@@ -304,7 +307,6 @@ void Map::load_spawn_zones() {
         while (obj) {
             SpawnZone spawn_zone;
 
-            // Set position and size from the Tiled object
             spawn_zone.x = obj->x;
             spawn_zone.y = invert_world_y(obj->y) - obj->height;  // makes object origin bottom left
             spawn_zone.width = obj->width;

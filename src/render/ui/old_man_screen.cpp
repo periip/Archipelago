@@ -1,6 +1,5 @@
 #include "old_man_screen.hpp"
 
-
 #include "core/ecs/registry.hpp"
 #include "core/glad.hpp"
 #include "core/randomizer.hpp"
@@ -64,7 +63,6 @@ void OldManScreen::hide() {
     buttons.clear();
     Game::get_instance()->state = Game::State::PLAYING;
     registry.interacteds.clear();
-
 }
 
 void OldManScreen::draw() {
@@ -101,5 +99,4 @@ void OldManScreen::draw() {
 
 void OldManScreen::on_button_click(const std::string& label) {
     // stub
-
 }
