@@ -124,6 +124,10 @@ void PlayerControlSystem::handle_attack() {
     const ItemType item = slots[g_player.active_hotbar_slot];
     const auto& tool = item_definitions[item].tool_definition.get();
 
+    if (!tool) {
+        return;
+    }
+
     if (g_player.attack_cooldown_ms <= 0.f) {
         // Sync player facing direction based on the mouse position relative to the center of the screen
         // Calculate the unit vector between center of the screen and mouse position
