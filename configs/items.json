@@ -49,7 +49,12 @@
   },
   "APPLE": {
     "clean_name": "Apple",
-    "tooltip": "Cosmic Crisp is my favorite type of apple."
+    "tooltip": "Cosmic Crisp is my favorite type of apple.",
+    "is_consumable": true,
+    "consume_config": {
+      "hunger": 1,
+      "thirst": 1
+    }
   },
   "RABBIT_FOOT": {
     "clean_name": "Rabbit Foot",
@@ -57,11 +62,19 @@
   },
   "RABBIT_MEAT": {
     "clean_name": "Rabbit Meat",
-    "tooltip": "Rabbit meat, it's a little gamey but it'll do in a pinch."
+    "tooltip": "Rabbit meat, it's a little gamey but it'll do in a pinch.",
+    "is_consumable": true,
+    "consume_config": {
+      "hunger": 2
+    }
   },
   "BEEF": {
     "clean_name": "Beef",
-    "tooltip": "Beef, medium rare or bust."
+    "tooltip": "Beef, medium rare or bust.",
+    "is_consumable": true,
+    "consume_config": {
+      "hunger": 3
+    }
   },
   "LEATHER": {
     "clean_name": "Leather",
@@ -73,11 +86,20 @@
   },
   "POULTRY": {
     "clean_name": "Chicken",
-    "tooltip": "Chicken, it's clucking delicious."
+    "tooltip": "Chicken, it's clucking delicious.",
+    "is_consumable": true,
+    "consume_config": {
+      "hunger": 1
+    }
   },
   "BOSTON_CREAM_DOUGHNUT": {
     "clean_name": "Boston Cream Doughnut",
-    "tooltip": "A Boston Cream Doughnut, its chocolate glaze isn't stuck on the bag"
+    "tooltip": "A Boston Cream Doughnut, its chocolate glaze isn't stuck on the bag",
+    "is_consumable": true,
+    "consume_config": {
+      "hunger": 10,
+      "hp": 5
+    }
   },
   "PELT": {
     "clean_name": "Pelt",
@@ -129,7 +151,11 @@
   },
   "BOTTLED_WATER": {
     "clean_name": "Bottled Water",
-    "tooltip": "Bottled water from the waters of the oasis"
+    "tooltip": "Bottled water from the waters of the oasis",
+    "is_consumable": true,
+    "consume_config": {
+      "thirst": 4
+    }
   },
   "ROCK": {
     "clean_name": "Rock",
@@ -427,7 +453,11 @@
         "quantity": 2
       }
     ],
-    "max_stack": 1
+    "max_stack": 1,
+    "is_consumable": true,
+    "consume_config": {
+      "hp": 5
+    }
   },
   "NOTE": {
     "clean_name": "Note",

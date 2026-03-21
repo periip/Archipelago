@@ -12,16 +12,6 @@
 
 constexpr float EPSILON = 1e-6;
 
-namespace {
-vec2 get_local_aabb_size(const AABB& aabb) {
-    const float min_x = std::min({aabb.top_left.x, aabb.top_right.x, aabb.bottom_left.x, aabb.bottom_right.x});
-    const float max_x = std::max({aabb.top_left.x, aabb.top_right.x, aabb.bottom_left.x, aabb.bottom_right.x});
-    const float min_y = std::min({aabb.top_left.y, aabb.top_right.y, aabb.bottom_left.y, aabb.bottom_right.y});
-    const float max_y = std::max({aabb.top_left.y, aabb.top_right.y, aabb.bottom_left.y, aabb.bottom_right.y});
-    return {max_x - min_x, max_y - min_y};
-}
-}  // namespace
-
 void PhysicsSystem::init_coll_meshes() {
     const auto mesh_root_path = mesh_path("");
     const std::filesystem::path mesh_directory = mesh_root_path;
@@ -131,18 +121,23 @@ void PhysicsSystem::step(const float dt) {
         }
 
         const bool has_collider = registry.colliders.has(entity);
-        vec2 hitbox_size = registry.sprites.get(entity).texture.get_size() * abs(transform.scale);
+        const vec2 texture_size = registry.sprites.get(entity).texture.get_size() * abs(transform.scale);
+        AABB hitbox = AABB(texture_size, true);
         if (has_collider) {
-            hitbox_size = get_local_aabb_size(registry.colliders.get(entity).box) * abs(transform.scale);
+            Collider& col = registry.colliders.get(entity);
+            hitbox = col.box;
+
+            if (col.mesh_bounds.find(CollisionType::MOVEMENT) != col.mesh_bounds.end()) {
+                hitbox = generate_aabb_from_mesh(col.mesh_bounds[CollisionType::MOVEMENT]);
+            }
+
+            hitbox = hitbox * abs(transform.scale);
         }
 
         const float dx = motion.velocity.x * step_seconds;
         transform.position.x += dx;
-        if (g_player.entity().id() == entity.id()) {  // TODO(PERRY): VERY HACKY
-            hitbox_size = {HITBOX_WIDTH, HITBOX_HEIGHT};
-        }
 
-        if (Map::get_instance()->is_collidable(hitbox_size, transform.position)) {
+        if (Map::get_instance()->is_collidable(hitbox, transform.position)) {
             transform.position.x -= dx;
         }
         if (has_collider && check_collisions(entity, transform)) {
@@ -153,7 +148,7 @@ void PhysicsSystem::step(const float dt) {
 
         const float dy = motion.velocity.y * step_seconds;
         transform.position.y += dy;
-        if (Map::get_instance()->is_collidable(hitbox_size, transform.position)) {
+        if (Map::get_instance()->is_collidable(hitbox, transform.position)) {
             transform.position.y -= dy;
         }
         if (has_collider && check_collisions(entity, transform)) {

@@ -25,12 +25,9 @@ void MoonPuzzleSystem::spawn_nearby(vec2 loc, MoonPuzzleController& controller) 
     Transform& t = registry.transforms.emplace(verify_entity, loc, 0.f, vec2(1.f));
     const Collider& col = registry.colliders.insert(verify_entity, Collider{def.aabb, {}});
 
-    const vec2 hitbox_size =
-        vec2(col.box.bottom_right.x - col.box.bottom_left.x, col.box.top_left.y - col.box.bottom_left.y);
-
     const vec2 start_position = t.position;
     for (int attempt = 0; attempt < 20; ++attempt) {
-        if (!Map::get_instance()->is_collidable(hitbox_size, t.position) &&
+        if (!Map::get_instance()->is_collidable(col.box, t.position) &&
             !PhysicsSystem::get_instance()->check_collisions(verify_entity, t)) {
             const Entity& creature = CreatureSystem::get_instance()->spawn_creature(t.position, ct);
             registry.objective_targets.emplace(creature, controller.controller_id);

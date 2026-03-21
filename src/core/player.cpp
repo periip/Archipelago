@@ -1,5 +1,6 @@
 #include "player.hpp"
 
+#include "../core/sound_engine.hpp"
 #include "ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
 #include "logger.hpp"
@@ -28,12 +29,13 @@ void GlobalPlayer::initialize() {
     // increase scale to make mesh hitbox more visible
     registry.transforms.emplace(_entity, world_spawn, 0.f, vec2(1.f));
     registry.motions.emplace(_entity, vec2(0.f));
-  
+
     Sprite& sp = registry.sprites.insert(
-        _entity, SpriteHandler::create_sprite("character/character_orange", LayerType::PLAYER));
+        _entity, SpriteHandler::create_sprite("character/character_orange", LayerType::OBJECTS));
+
     Animate& animate = registry.animates.emplace(_entity);
     AnimationStateHandler::add_animate_item(animate, sp, true, 100.f);
-  
+
     // enable the line below to render mesh to screen
     registry.debug_meshes.emplace(_entity);
 
@@ -50,18 +52,13 @@ void GlobalPlayer::initialize() {
     const Collider col = {b, mesh_bounds};
     registry.colliders.insert(_entity, col);
 
-    // When the game starts, the player only has 2 hp, 1 heart
+    // When the game starts, the player has reduced hp
     registry.healths.emplace(_entity, STARTING_HP);
+    registry.vitals.emplace(_entity, MAX_HUNGER, 30.f * 1000.f, MAX_THIRST, 45.f * 1000.f);
 
     registry.footsteps.emplace(_entity, "player/grass", 333.f, 0.3f);
 
     registry.saveables.emplace(_entity);
-
-#ifdef ARCHI_DEBUG
-    coordinates_text_entity = Entity();
-    registry.transforms.emplace(coordinates_text_entity, vec2(0.875f, 0.01f), 0.f, vec2(0.5f));
-    registry.texts.insert(coordinates_text_entity, {LayerType::UI, vec4(1.f), "Antonio-Bold", ""});
-#endif
 
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");
@@ -91,18 +88,19 @@ void GlobalPlayer::on_death() {
 }
 
 void GlobalPlayer::respawn() {
-    registry.transforms.get(_entity).position = world_spawn;
-    registry.healths.get(_entity).hp = STARTING_HP;
-    registry.motions.get(_entity).velocity = vec2(0.f);
+    transform().position = world_spawn;
+    health().hp = MAX_HP;
+    vitals() = {MAX_HUNGER, MAX_THIRST};
+    motion().velocity = vec2(0.f);
     attack_cooldown_ms = 0.f;
 
     is_dead = false;
     death_elapsed_ms = 0.f;
 
     if (registry.sprites.has(_entity)) {
-        auto& sp = registry.sprites.get(_entity);
         auto& animate = registry.animates.emplace(_entity);
-        AnimationStateHandler::add_animate_item(animate, sp, true, 100.f);
+        auto& sprite = registry.sprites.get(_entity);
+        AnimationStateHandler::add_animate_item(animate, sprite, "character/character_orange", true, 100.f, 0, -1);
     }
 }
 
@@ -161,8 +159,8 @@ Health& GlobalPlayer::health() const {
     return registry.healths.get(_entity);
 }
 
-Text& GlobalPlayer::coordinates_text() const {
-    return registry.texts.get(coordinates_text_entity);
+Vitals& GlobalPlayer::vitals() const {
+    return registry.vitals.get(_entity);
 }
 
 mat3 GlobalPlayer::get_view_matrix() {
@@ -345,6 +343,42 @@ bool GlobalPlayer::has_items(const ItemType& type) const {
     const auto& items = g_player.inventory().items;
 
     return items.find(type) != items.end();
+}
+
+bool GlobalPlayer::consume_item(const ItemType& type) {
+    if (!has_items(type)) {
+        return false;
+    }
+    const auto& def = item_definitions.at(type);
+    if (!def.is_consumable) {
+        return false;
+    }
+
+    // Apply effects
+    auto& v = vitals();
+    if (v.hunger >= 0) {
+        v.hunger = std::min(GlobalPlayer::MAX_HUNGER, v.hunger + def.consume_config.hunger);
+    }
+    if (v.thirst >= 0) {
+        v.thirst = std::min(GlobalPlayer::MAX_THIRST, v.thirst + def.consume_config.thirst);
+    }
+    auto& h = health();
+    h.hp = std::min(GlobalPlayer::MAX_HP, h.hp + def.consume_config.hp);
+
+    // If the item has a hunger play the eat sound, otherwise assume its a drink of some sort (water/potion)
+    if (def.consume_config.hunger > 0) {
+        SoundEngine::get_instance()->play_sound("misc/eat", 0.5f);
+    } else if (def.consume_config.thirst > 0 || def.consume_config.hp > 0) {
+        SoundEngine::get_instance()->play_sound("misc/drink", 0.5f);
+    }
+
+    logger.info("Consumed %s", def.clean_name.data());
+    return remove_items(type, 1);
+}
+
+bool GlobalPlayer::equip_item(const ItemType& /*type*/) {
+    // TODO(Peyton): handle equipping items
+    return true;
 }
 
 bool GlobalPlayer::add_note(const std::string& note_name) {
