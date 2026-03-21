@@ -73,6 +73,15 @@ void from_json(const nlohmann::json& j, ItemDefinition& def) {
     def.is_placeable = j.value("is_placeable", false);
     def.is_equipable = j.value("is_equipable", false);
     def.is_resource_node = j.value("is_resource_node", false);
+    def.is_consumable = j.value("is_consumable", false);
+    if (j.contains("consume_config")) {
+        const auto& cj = j["consume_config"];
+        def.consume_config.hunger = cj.value("hunger", 0);
+        def.consume_config.thirst = cj.value("thirst", 0);
+        def.consume_config.hp = cj.value("hp", 0);
+    } else {
+        def.consume_config = ConsumeConfig();
+    }
     def.tooltip = j.value("tooltip", "");
     def.max_stack = static_cast<int>(j.value("max_stack", MAX_STACK));
 

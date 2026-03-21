@@ -19,6 +19,7 @@ public:
     ComponentContainer<Creature> creatures{"creatures"};
     ComponentContainer<Deadly> deadlys{"deadlys"};
     ComponentContainer<Health> healths{"healths"};
+    ComponentContainer<Vitals> vitals{"vitals"};
     ComponentContainer<Lifespan> lifespans{"lifespans"};
     ComponentContainer<Interactable> interactables{"interactables"};
     ComponentContainer<vec3> colors{"colors"};
@@ -52,7 +53,9 @@ public:
     ComponentContainer<NoteItem> note_items{"note_items"};
     ComponentContainer<CutsceneEntity> cutscene_entities{"cutscene_entities", false};
     ComponentContainer<ResourceNode> resource_nodes{"resource_nodes"};
+    ComponentContainer<Repairable> repairables{"repairables"};
     ComponentContainer<MapSortable> map_sortables{"map_sortables"};
+
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -64,6 +67,7 @@ public:
         registry_list.push_back(&creatures);
         registry_list.push_back(&deadlys);
         registry_list.push_back(&healths);
+        registry_list.push_back(&vitals);
         registry_list.push_back(&lifespans);
         registry_list.push_back(&interactables);
         registry_list.push_back(&colors);
@@ -97,6 +101,7 @@ public:
         registry_list.push_back(&note_items);
         registry_list.push_back(&cutscene_entities);
         registry_list.push_back(&resource_nodes);
+        registry_list.push_back(&repairables);
         registry_list.push_back(&map_sortables);
     }
 

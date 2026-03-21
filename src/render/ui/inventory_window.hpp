@@ -5,9 +5,11 @@
 #include <vector>
 
 #include "base_window.hpp"
+#include "core/ecs/components.hpp"
 
 class InventoryWindow final : public BaseWindow {
     struct ResourceItem {
+        ItemType type;
         std::string_view name;
         int count = 0;
         std::string_view tooltip;
@@ -15,6 +17,7 @@ class InventoryWindow final : public BaseWindow {
     };
 
     struct ToolItem {
+        ItemType type;
         std::string_view name;
         std::string_view detail;
         std::string item_texture;

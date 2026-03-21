@@ -73,6 +73,13 @@ void RenderSystem::on_key(const int key, int, const int action, int) {
         return;
     }
 
+    if (ui.get_old_man_screen().is_active()) {
+        if (key != GLFW_KEY_E) {
+            ui.get_old_man_screen().handle_key(key, action);
+        }
+        return;
+    }
+
     if (g_player.dead()) {
         ui.get_death_screen().handle_key(key, action);
         return;
@@ -362,20 +369,13 @@ void RenderSystem::draw_death_vignette_overlay() {
 
 // Called every frame
 void RenderSystem::step(float dt) {
-    // Update text entity with coordinates for debug
-#ifdef ARCHI_DEBUG
-    if (Game::get_instance()->state == Game::State::PLAYING) {
-        g_player.coordinates_text().data =
-            format("x: %.0f, y: %.0f", g_player.transform().position.x, g_player.transform().position.y);
-    } else {
-        g_player.coordinates_text().data = "";
-    }
-#endif
     apply_pending_resize();
 
     if (Game::get_instance()->state != Game::State::START_SCREEN) {
         if (Game::get_instance()->state == Game::State::PAUSED && !pause_screen.is_active()) {
-            pause_screen.show();
+            if (!ui.get_old_man_screen().is_active()) {
+                pause_screen.show();
+            }
         } else if (Game::get_instance()->state == Game::State::PLAYING && pause_screen.is_active()) {
             pause_screen.hide();
         }
@@ -394,6 +394,8 @@ void RenderSystem::step(float dt) {
             ui.get_death_screen().hide();
         }
 
+        ui.get_old_man_screen().draw();
+        
         calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
         ui.render();                        // UI on top of everything
     }
