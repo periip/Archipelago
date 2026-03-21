@@ -81,6 +81,7 @@ void MoonPuzzleSystem::handle_controller(float dt, const Entity& entity, MoonPuz
                 if (check_objectives(controller) == 0) {
                     update_sprites(false, controller);
                     controller.is_completed = true;
+                    MainPuzzleSystem::get_instance()->complete_puzzle();
                 }
             } else {
                 if (controller.spawn_timer < 0.f) {

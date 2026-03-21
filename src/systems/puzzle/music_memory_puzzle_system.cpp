@@ -133,6 +133,8 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controlle
                 if (static_cast<size_t>(controller.solve_stage) > controller.correct_sequence.size()) {
                     logger.info("Player solved the music memory puzzle");
                     controller.is_completed = true;
+                    MainPuzzleSystem::get_instance()->complete_puzzle();
+
                     SoundEngine::get_instance()->play_sound("bubbles_bursting", 1.f);
                     // increase the item slot to the max
                     g_player.set_num_hotbar_slots(GlobalPlayer::MAX_HOTBAR_SLOTS);

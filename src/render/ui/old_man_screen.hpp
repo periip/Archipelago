@@ -15,7 +15,7 @@ public:
     }
 
     void draw();
-    void handle_key(int key, int action);
+    void handle_key(int key, int, int action, int);
 
 protected:
     void on_button_click(const std::string& label) override;
@@ -23,8 +23,7 @@ protected:
 private:
     void next_line();
     bool active = false;
+    bool loop;
     int line_idx = 0;
     std::vector<std::string> lines;
-
-    std::unordered_set<int> used_indices;
 };

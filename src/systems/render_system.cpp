@@ -69,13 +69,6 @@ void RenderSystem::ui_initialize() {
 }
 
 void RenderSystem::on_key(const int key, int, const int action, int) {
-    if (ui.get_old_man_screen().is_active()) {
-        if (action == GLFW_PRESS) {
-            ui.get_old_man_screen().handle_key(key, action);
-        }
-        return;
-    }
-
     if (action != GLFW_RELEASE) {
         return;
     }

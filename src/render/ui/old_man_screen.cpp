@@ -1,8 +1,12 @@
 #include "old_man_screen.hpp"
 
+#include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
-#include "core/glad.hpp"
+#include "core/event.hpp"
 #include "core/randomizer.hpp"
+#include "GLFW/glfw3.h"
+#include "systems/main_puzzle_system.hpp"
+#include "systems/proximity_system.hpp"
 #include "systems/render_system.hpp"
 
 OldManScreen::OldManScreen() {
@@ -13,6 +17,7 @@ OldManScreen::OldManScreen() {
     } catch (...) {
         lines.emplace_back("Go away! I'm busy...");
     }
+    on_key_pressed.listen(this, &OldManScreen::handle_key);
 }
 
 void OldManScreen::show() {
@@ -20,12 +25,16 @@ void OldManScreen::show() {
         return;
     }
     active = true;
-    register_listeners();
     buttons.clear();
+    Game::get_instance()->state = Game::State::PAUSED;
 
-    if (!lines.empty()) {
-        line_idx = Randomizer::get_random_int(0, static_cast<int>(lines.size()) - 1);
-        used_indices.insert(line_idx);
+    line_idx = 0;
+    if (MainPuzzleSystem::get_instance()->get_completed_puzzles() >= 2) {
+        lines = {"Congratulations, you've completed my puzzles...", "Now, get your reward.."};
+        loop = false;
+    } else {
+        Randomizer::shuffle(lines);
+        loop = true;
     }
 }
 
@@ -34,23 +43,37 @@ void OldManScreen::next_line() {
         return;
     }
 
-    // reset if all lines have been shown
-    if (used_indices.size() >= lines.size()) {
-        used_indices.clear();
+    if (loop) {
+        line_idx = (line_idx + 1) % static_cast<int>(lines.size());
+    } else if (line_idx + 1 == static_cast<int>(lines.size())) {
+        hide();
+    } else {
+        line_idx++;
     }
-
-    int next;
-    do {
-        next = Randomizer::get_random_int(0, static_cast<int>(lines.size()) - 1);
-    } while (used_indices.count(next));
-
-    line_idx = next;
-    used_indices.insert(line_idx);
 }
 
-void OldManScreen::handle_key(int key, int /*action*/) {
-    if (key == GLFW_KEY_SPACE) {
-        next_line();
+void OldManScreen::handle_key(int key, int, int action, int) {
+    if (action == GLFW_RELEASE) {
+        if (active) {
+            if (key == GLFW_KEY_SPACE) {
+                next_line();
+            } else if (key == GLFW_KEY_E || key == GLFW_KEY_ESCAPE) {
+                hide();
+            }
+        } else {
+            if (key == GLFW_KEY_E) {
+                Entity old_man(0);
+                registry.npcs.for_each([&](const Entity& entity, const auto& npc) {
+                    if (npc.name == "Old Man") {
+                        old_man = entity;
+                    }
+                });
+                if (registry.nearests.has(old_man)) {
+                    ProximitySystem::get_instance()->clear_all_nearest();
+                    show();
+                }
+            }
+        }
     }
 }
 
@@ -59,10 +82,8 @@ void OldManScreen::hide() {
         return;
     }
     active = false;
-    unregister_listeners();
     buttons.clear();
     Game::get_instance()->state = Game::State::PLAYING;
-    registry.interacteds.clear();
 }
 
 void OldManScreen::draw() {
@@ -80,16 +101,24 @@ void OldManScreen::draw() {
     const float cx = W * 0.5f;
     const float cy = bh * 0.5f + 20.f;
 
-    const float hint_scale = 0.35f;
-
     draw_panel(cx, cy, bw, bh);
 
     // name tag
     rs->draw_text_screen_space("Old Man", "SourceSansPro-Regular", cx, cy + bh * 0.28f, 0.42f, NAME_COLOUR);
 
     // line
-    const std::string& line = lines.empty() ? "Hello there" : lines[line_idx];
-    rs->draw_text_screen_space(line, "SourceSansPro-Regular", cx, cy, 0.52f, DIALOGE_COLOUR);
+    if (MainPuzzleSystem::get_instance()->get_completed_puzzles() >= 2) {
+        rs->draw_text_screen_space(lines[line_idx], "SourceSansPro-Regular", cx, cy - bh * 0.05f, 0.52f,
+                                   DIALOGE_COLOUR);
+        registry.npcs.for_each([&](const Entity& entity, const auto& npc) {
+            if (npc.name == "Final Chest" && !registry.interactables.has(entity)) {
+                registry.interactables.emplace(entity);
+            }
+        });
+    } else {
+        const std::string& line = lines.empty() ? "Hello there" : lines[line_idx];
+        rs->draw_text_screen_space(line, "SourceSansPro-Regular", cx, cy - bh * 0.05f, 0.52f, DIALOGE_COLOUR);
+    }
 
     // close hint
     rs->draw_text_screen_space("[SPACE] Next  [E] Close", "SourceSansPro-Regular", cx, cy - bh * 0.3f, 0.35f,

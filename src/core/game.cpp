@@ -8,6 +8,7 @@
 #include "core/ecs/serialization.hpp"
 #include "event.hpp"
 #include "player.hpp"
+#include "systems/main_puzzle_system.hpp"
 
 Game::Game() {
     logger = Logger("Game", LoggerCategory::Core);
@@ -36,10 +37,6 @@ void Game::on_key(const int key, int, const int action, int) {
         case GLFW_KEY_ESCAPE:
             // make sure escape don't break the cutscene
             if (state != State::CUTSCENE) {
-                if (RenderSystem::get_instance()->get_ui().get_old_man_screen().is_active()) {
-                    RenderSystem::get_instance()->get_ui().get_old_man_screen().hide();
-                    break;
-                }
                 state = (state == State::PLAYING) ? State::PAUSED : State::PLAYING;
                 logger.info("Game %s", (state == State::PLAYING) ? "resumed" : "paused");
             }
@@ -57,6 +54,7 @@ bool Game::save(const std::string& path) {
 
     // Game state
     game_data["state"] = state;
+    game_data["completed_puzzles"] = MainPuzzleSystem::get_instance()->get_completed_puzzles();
 
     // World state
     game_data["world"] = world;
@@ -83,6 +81,8 @@ bool Game::save(const std::string& path) {
     player_data["equipable_slots"] = g_player.equipable_slots;
     player_data["attack_cooldown_ms"] = g_player.attack_cooldown_ms;
     player_data["last_direction"] = g_player.last_direction;
+    player_data["walk_path"] = g_player.walk_path;
+    player_data["idle_path"] = g_player.idle_path;
 
     data["player"] = player_data;
 
@@ -170,6 +170,7 @@ bool Game::load(const std::string& path) {
     // Game state
     if (data.contains("game")) {
         const json& game_data = data["game"];
+        MainPuzzleSystem::get_instance()->set_completed_puzzles(game_data.value("completed_puzzles", 0));
         world = game_data.value("world", WorldTime());
         physical_time = game_data.value("physical_time", 0.f);
         time_scale = game_data.value("time_scale", 1.f);
@@ -211,6 +212,8 @@ bool Game::load(const std::string& path) {
         g_player.attack_cooldown_ms = player_data.value("attack_cooldown_ms", 0.f);
         g_player.last_direction = player_data.value("last_direction", glm::vec2{0.f, 1.f});
         g_player._entity = player_data["entity"];
+        g_player.walk_path = player_data.value("walk_path", "character/character_orange_walking");
+        g_player.idle_path = player_data.value("idle_path", "character/character_orange");
     }
 
     // Reset the global mapping pointer
