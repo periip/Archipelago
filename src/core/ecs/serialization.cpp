@@ -155,6 +155,10 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
         }
     }
 
+    if (ai_type == "stay_still_for_me") {
+        def.ai_update = make_stay_still_tree();
+    }
+
     const std::string prefix = j.value("texture_prefix", "");
 
     // Convert behavior enum to lowercase string for the folder path
@@ -188,8 +192,9 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
 void from_json(const nlohmann::json& j, ParticleDefinition& def) {
     def.type = j.value("type", "");
     def.generator_type = j.value("generator_type", "stream");
+    def.generator_lifetime = j.value("generator_lifetime", 0.f);
+    def.lifetime = j.value("lifetime", 0.f);
     def.particles_per_second = j.value("particles_per_second", 0);
-    def.life_time = j.value("life_time", 0.f);
     def.start_time = j.value("start_time", 0.f);
 
     def.speed = j.value("speed", 0.f);
