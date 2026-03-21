@@ -93,7 +93,7 @@ void GlobalPlayer::on_death() {
 
     // tween player
     auto visual_entity = Entity();
-    Transform visual_transform = entity_transform;
+    const Transform& visual_transform = entity_transform;
     registry.transforms.insert(visual_entity, visual_transform);
     registry.sprites.insert(visual_entity, entity_sprite);
     registry.tweens.emplace(visual_entity, true, TweenKeyframes::death_fade(1000.f));
