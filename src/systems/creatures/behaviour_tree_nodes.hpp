@@ -167,7 +167,7 @@ struct AttackPlayer : BTNode {
 
         // If currently in the middle of an attack and cannot attack
         if (ctx.creature.state == CreatureState::ATTACK) {
-            return BTStatus::FAILURE;
+            return BTStatus::SUCCESS;
         }
 
         if (ctx.creature.timers.attack_cooldown > 0.f) {
@@ -175,9 +175,9 @@ struct AttackPlayer : BTNode {
             return BTStatus::FAILURE;
         }
 
-        // TODO(Alex): add attack window duration for each mobs
+        // TODO(Leave)(Alex): add attack window duration for each mobs
         ctx.creature.timers.attack_timer = ATTACK_COOLDOWN;
-        // TODO(Alex): add attack delay for each mobs
+        // TODO(Leave)(Alex): add attack delay for each mobs
         ctx.creature.timers.hit_timer = ATTACK_COOLDOWN / 2.f;
 
         AIHelpers::set_attacking(ctx);

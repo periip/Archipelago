@@ -842,7 +842,7 @@ typedef struct FT_PaintSolid_ {
 typedef struct FT_PaintLinearGradient_ {
     FT_ColorLine colorline;
 
-    /* TODO: Potentially expose those as x0, y0 etc. */
+    /* TODO(Leave): Potentially expose those as x0, y0 etc. */
     FT_Vector p0;
     FT_Vector p1;
     FT_Vector p2;

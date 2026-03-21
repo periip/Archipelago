@@ -11,7 +11,7 @@ const float PANEL_NY = 0.50f;
 const float PANEL_NW = 0.28f;
 const float PANEL_NH = 0.70f;
 
-// TODO(peyton): Add more save slots & a second UI screen for it
+// TODO(Leave)(peyton): Add more save slots & a second UI screen for it
 const std::string SAVE_PATH = save_path("slot_1.json");
 }  // namespace
 

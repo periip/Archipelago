@@ -574,7 +574,7 @@ float RenderSystem::get_bottom_y(Entity entity, const mat3& model_matrix) const 
             {world_box.top_left.y, world_box.top_right.y, world_box.bottom_left.y, world_box.bottom_right.y});
     }
 
-    // TODO(Perry): should also offset by texture size I guess
+    // TODO(Leave)(Perry): should also offset by texture size I guess
     return model_matrix[2].y;  // Fallback to using the y translation of the model matrix
 }
 

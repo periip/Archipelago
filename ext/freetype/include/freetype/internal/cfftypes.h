@@ -305,7 +305,7 @@ typedef struct CFF_SubFontRec_ {
 typedef struct CFF_FontRec_ {
     FT_Library library;
     FT_Stream stream;
-    FT_Memory memory;     /* TODO: take this from stream->memory? */
+    FT_Memory memory;     /* TODO(Leave): take this from stream->memory? */
     FT_ULong base_offset; /* offset to start of CFF */
     FT_UInt num_faces;
     FT_UInt num_glyphs;

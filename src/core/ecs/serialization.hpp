@@ -166,7 +166,7 @@ inline void from_json(const nlohmann::json& j, Texture& t) {
     t = RenderSystem::get_instance()->query_texture(path);
 }
 
-// TODO(peyton): How to save tweens w/ function pointers?
+// TODO(Leave)(peyton): How to save tweens w/ function pointers?
 
 // Global pointer to a map used during loading to translate old IDs to new ones
 inline std::unordered_map<unsigned int, Entity>* g_load_id_map = nullptr;
