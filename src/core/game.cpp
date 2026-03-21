@@ -168,6 +168,7 @@ bool Game::load(const std::string& path) {
     // Game state
     if (data.contains("game")) {
         const json& game_data = data["game"];
+        MainPuzzleSystem::get_instance()->set_completed_puzzles(game_data.value("completed_puzzles", 0));
         world = game_data.value("world", WorldTime());
         physical_time = game_data.value("physical_time", 0.f);
         time_scale = game_data.value("time_scale", 1.f);
@@ -211,11 +212,6 @@ bool Game::load(const std::string& path) {
         g_player._entity = player_data["entity"];
         g_player.walk_path = player_data.value("walk_path", "character/character_orange_walking");
         g_player.idle_path = player_data.value("idle_path", "character/character_orange");
-    }
-
-    // Puzzle completion
-    if (data.contains("completed_puzzles")) {
-        MainPuzzleSystem::get_instance()->set_completed_puzzles(data["completed_puzzles"]);
     }
 
     // Reset the global mapping pointer
