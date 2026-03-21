@@ -13,3 +13,7 @@
 - `creatures/neutral/goose/*`: https://duckhive.itch.io/goose
 - `creatures/hostile/skeleton/*`: https://micaellebritto.itch.io/skeleton-sprite
 - `creatures/hostile/mimic/*`: https://inspired-goblin.itch.io/chest-mimic
+- `icons/glass.png`, `icons/cactus_spine.png`, `icons/cactus_sword.png`, `icons/chitin.png`, `icons/scorpion_tail.png`, `icons/string.png`: https://glionox.itch.io/items16 
+- `icons/rock.png`, `icons/flint.png`, `icons/stone.png`, `icons/bone_pickaxe.png`, `icons/flint_shovel.png`, `icons/sand.png`: https://polar-34.itch.io/16x-item-sprites
+- `icons/flashlight.png`, `icons/binoculars.png`: https://pixie.haus/ 
+- `icons/glass_bottle`, `icons/bottled_water.png`: https://chrisppop.itch.io/colorful-potion-and-elixir-pack
