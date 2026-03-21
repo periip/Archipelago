@@ -1,4 +1,5 @@
 #define SDL_MAIN_HANDLED
+#include <algorithm>
 #include <chrono>
 
 #include "core/common.hpp"
@@ -75,22 +76,31 @@ int main() {
 
     logger.info("All systems initialized, entering main loop");
 
-    auto pt = std::chrono::high_resolution_clock::now();  // the timestamp from
-                                                          // the last frame
+    // Worst case simulate at 60fps
+    constexpr float MAX_FRAME_ELAPSED_MS = 1000.f / 60.f;
+    auto pt = std::chrono::steady_clock::now();  // monotonic timestamp from last frame
+    auto* window = RenderSystem::get_instance()->get_window();
+
     // Loop continues until the window is closed
-    while (!glfwWindowShouldClose(RenderSystem::get_instance()->get_window())) {
+    while (!glfwWindowShouldClose(window)) {
         // Poll for and process events (keyboard/mouse input, window resizing,
         // etc.)
         glfwPollEvents();
 
-        auto nt = std::chrono::high_resolution_clock::now();  // current frame
-                                                              // timestamp
-        const float elapsed_ms =
+        const auto nt = std::chrono::steady_clock::now();
+        float elapsed_ms =
             static_cast<float>((std::chrono::duration_cast<std::chrono::microseconds>(nt - pt)).count()) / 1000.f;
-        // logger.info("Elapsed time: " + std::to_string(elapsed_ms));
-        // const float capped_dt = std::min(elapsed_ms, 50.f);  // cap at 50ms max
-        WorldSystem::get_instance()->step(elapsed_ms);
         pt = nt;
+
+        const bool is_window_focused = glfwGetWindowAttrib(window, GLFW_FOCUSED) == GLFW_TRUE;
+        const bool is_window_iconified = glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_TRUE;
+
+        if (!is_window_focused || is_window_iconified) {
+            continue;
+        }
+
+        elapsed_ms = std::clamp(elapsed_ms, 0.f, MAX_FRAME_ELAPSED_MS);
+        WorldSystem::get_instance()->step(elapsed_ms);
     }
 
     return 0;
