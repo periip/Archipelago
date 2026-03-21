@@ -25,6 +25,10 @@ void Map::initialize() {
     init_tile_instances();
     init_tile_storage();
     init_tile_hitboxes();
+    init_repaired_tile();
+    init_repairable_tile();
+    load_repaired_tiles();
+    load_repairable_tiles();
     load_tile_debug_meshes();
     load_object_locations();
     load_spawn_zones();
@@ -47,7 +51,8 @@ void Map::init_tile_instances() {
                 const int raw_id = layer->data[y * map->width + x];
                 const int gid = strip_flip_flags(raw_id);
 
-                if (gid == 0 || sort_groups.find(gid) != sort_groups.end()) {
+                if (gid == 0 || sort_groups.find(gid) != sort_groups.end() ||
+                    repairable_tiles.find(gid) != repairable_tiles.end()) {
                     continue;
                 }
 
@@ -126,6 +131,47 @@ void Map::init_layer_data() {
     }
 }
 
+void Map::init_repairable_tile() {
+    for (const cute_tiled_tileset_t* ts = map->tilesets; ts; ts = ts->next) {
+        const cute_tiled_tile_descriptor_t* tile = ts->tiles;
+        while (tile) {
+            const int gid = ts->firstgid + tile->tile_index;
+
+            for (int p = 0; p < tile->property_count; p++) {
+                const cute_tiled_property_t& prop = tile->properties[p];
+
+                if (strcmp(prop.name.ptr, "repairable_type") == 0 && prop.data.integer) {
+                    // tile->tile_index is the OFFSET from firstgid, which represents GID of first tile in tileset
+                    const int repair_type = prop.data.integer;
+                    repairable_tiles[gid] = repair_type;
+                    break;
+                }
+            }
+            tile = tile->next;
+        }
+    }
+}
+
+void Map::init_repaired_tile() {
+    for (const cute_tiled_tileset_t* ts = map->tilesets; ts; ts = ts->next) {
+        const cute_tiled_tile_descriptor_t* tile = ts->tiles;
+        while (tile) {
+            const int gid = ts->firstgid + tile->tile_index;
+
+            for (int p = 0; p < tile->property_count; p++) {
+                const cute_tiled_property_t& prop = tile->properties[p];
+                if (strcmp(prop.name.ptr, "repaired_type") == 0 && prop.data.integer) {
+                    // tile->tile_index is the OFFSET from firstgid, which represents GID of first tile in tileset
+                    const int repair_type = prop.data.integer;
+                    repaired_to[gid] = repair_type;
+                    break;
+                }
+            }
+            tile = tile->next;
+        }
+    }
+}
+
 void Map::init_tile_hitboxes() {
     for (const cute_tiled_tileset_t* ts = map->tilesets; ts; ts = ts->next) {
         const cute_tiled_tile_descriptor_t* tile = ts->tiles;
@@ -153,6 +199,7 @@ void Map::init_tile_hitboxes() {
                     const cute_tiled_object_t* obj = layer->objects;
                     while (obj) {
                         // Note: Tiled's y-axis is inverted, (x, y) is top-left of object
+                        obj->properties->name;
                         const float x = obj->x;
                         const float y = invert_tile_y(obj->y);
 
@@ -433,6 +480,7 @@ void Map::load_sortable_tiles() {
                     const int curr_idx = curr.y * map_columns + curr.x;
                     const int curr_raw_gid = layer_data[layer_idx].second[curr_idx];
                     const int curr_gid = strip_flip_flags(curr_raw_gid);
+
                     auto curr_group_it = sort_groups.find(curr_gid);
                     if (curr_gid == 0 || curr_group_it == sort_groups.end() || curr_group_it->second != group_name) {
                         continue;
@@ -515,6 +563,106 @@ void Map::load_sortable_tiles() {
 
     logger.info("Loaded %d sortable groups", static_cast<int>(sortable_tiles.size()));
 }
+
+void Map::load_repaired_tiles() {
+    for (int layer_idx = static_cast<int>(layer_data.size()) - 1; layer_idx >= 0; layer_idx--) {
+        for (int tile_x = 0; tile_x < map_columns; tile_x++) {
+            for (int tile_y = 0; tile_y < map_rows; tile_y++) {
+                const ivec2 tile_coords = {tile_x, tile_y};
+                const int idx = tile_coords.y * map_columns + tile_coords.x;
+
+                const int raw_gid = layer_data[layer_idx].second[idx];
+                const int gid = strip_flip_flags(raw_gid);
+
+                auto repair_it = repaired_to.find(gid);
+
+                if (gid == 0 || repair_it == repaired_to.end()) {
+                    continue;
+                }
+
+                const int repair_type = repair_it->second;
+
+                if (repaired_tex.find(repair_type) != repaired_tex.end()) {
+                    continue;
+                }
+
+                const Tileset* tex_to_use = nullptr;
+                for (auto& tex : tilesets) {
+                    if (gid >= tex.firstgid && gid < tex.firstgid + tex.tilecount) {
+                        tex_to_use = &tex;
+                        break;
+                    }
+                }
+                if (!tex_to_use) {
+                    continue;
+                }
+
+                const int tileset_columns = tex_to_use->tileset_width / map->tilewidth;
+                const int tile_row = (gid - tex_to_use->firstgid) / tileset_columns;
+                const int tile_col = (gid - tex_to_use->firstgid) % tileset_columns;
+
+                const ivec2 src = {tile_col * map->tilewidth,
+                                   tex_to_use->tileset_height - (tile_row + 1) * map->tileheight};
+                const Texture tile_texture(tex_to_use->texture, vec2(map->tilewidth, map->tileheight),
+                                           ivec2(map->tilewidth, map->tileheight), src);
+
+                repaired_tex[repair_type] = tile_texture;
+            }
+        }
+    }
+}
+
+void Map::load_repairable_tiles() {
+    for (int layer_idx = static_cast<int>(layer_data.size()) - 1; layer_idx >= 0; layer_idx--) {
+        for (int tile_x = 0; tile_x < map_columns; tile_x++) {
+            for (int tile_y = 0; tile_y < map_rows; tile_y++) {
+                const ivec2 tile_coords = {tile_x, tile_y};
+                const int idx = tile_coords.y * map_columns + tile_coords.x;
+
+                const int raw_gid = layer_data[layer_idx].second[idx];
+                const int gid = strip_flip_flags(raw_gid);
+
+                auto repair_it = repairable_tiles.find(gid);
+
+                if (gid == 0 || repair_it == repairable_tiles.end()) {
+                    continue;
+                }
+
+                const int repair_type = repair_it->second;
+
+                const Tileset* tex_to_use = nullptr;
+                for (auto& tex : tilesets) {
+                    if (gid >= tex.firstgid && gid < tex.firstgid + tex.tilecount) {
+                        tex_to_use = &tex;
+                        break;
+                    }
+                }
+                if (!tex_to_use) {
+                    continue;
+                }
+
+                const int tileset_columns = tex_to_use->tileset_width / map->tilewidth;
+                const int tile_row = (gid - tex_to_use->firstgid) / tileset_columns;
+                const int tile_col = (gid - tex_to_use->firstgid) % tileset_columns;
+
+                const ivec2 src = {tile_col * map->tilewidth,
+                                   tex_to_use->tileset_height - (tile_row + 1) * map->tileheight};
+                Texture tile_texture(tex_to_use->texture, vec2(map->tilewidth, map->tileheight),
+                                     ivec2(map->tilewidth, map->tileheight), src);
+
+                const auto entity = Entity();
+
+                // TODO(Perry): weird ass hack to get it to read the right tile, I gotta figure this out
+                registry.transforms.emplace(entity, get_world_coords(tile_coords), 0.f, vec2(1.0, -1.0));
+                registry.sprites.insert(entity, SpriteHandler::create_sprite(tile_texture, LayerType::OBJECTS));
+                registry.colliders.insert(entity, {{}, {}});
+                registry.repairable_tiles.emplace(entity, repaired_tex[repair_type]);
+                registry.repairables.emplace(entity, REPAIR_REQS[repair_type], "Broken Bridge Segment", 400.f, false);
+            }
+        }
+    }
+}
+
 std::vector<std::string> Map::parse_layers_from_string(const std::string& layers_string) {
     std::vector<std::string> layers;
     std::stringstream ss(layers_string);

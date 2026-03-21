@@ -80,7 +80,6 @@ void OldManScreen::draw() {
     const float cx = W * 0.5f;
     const float cy = bh * 0.5f + 20.f;
 
-    const float hint_y = cy - bh * 0.3f;
     const float hint_scale = 0.35f;
 
     draw_panel(cx, cy, bw, bh);
