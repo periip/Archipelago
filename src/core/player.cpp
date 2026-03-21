@@ -71,7 +71,7 @@ void GlobalPlayer::on_death() {
 
     logger.info("Player has died.");
 
-    // TODO(peyton): Play the death animation
+    // TODO(Leave)(peyton): Play the death animation
 
     is_dead = true;
     death_elapsed_ms = 0.f;
@@ -320,7 +320,7 @@ bool GlobalPlayer::add_items(const ItemType& type, int amount) {
                 inventory_items[type] = amount;
                 inventory.used_stacks += 1;
             }
-            // TODO(Peyton): Eventually we will have more equipables than slots so the system will need to support that
+            // TODO(Leave)(Peyton): Eventually we will have more equipables than slots so the system will need to support that
             if (item.is_equipable) {
                 // add this item to the player's hotbar
                 const bool already_in_slots =
@@ -377,7 +377,7 @@ bool GlobalPlayer::consume_item(const ItemType& type) {
 }
 
 bool GlobalPlayer::equip_item(const ItemType& /*type*/) {
-    // TODO(Peyton): handle equipping items
+    // TODO(Leave)(Peyton): handle equipping items
     return true;
 }
 

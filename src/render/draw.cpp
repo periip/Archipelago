@@ -367,7 +367,7 @@ void RenderSystem::render() {
 
             const bool is_particle = registry.particles.has(entity);
 
-            // TODO(Alex): should we apply normalized_to_screen_position for entities on flat layers?
+            // TODO(Leave)(Alex): should we apply normalized_to_screen_position for entities on flat layers?
 
             if (!is_particle && is_distance_check_layer && !distance_check(model_matrix)) {
                 return;

@@ -33,7 +33,7 @@ void Map::initialize() {
     load_object_locations();
     load_spawn_zones();
 
-    // TODO(Perry): implement tile y-sorting and precise collisions for certain layers and/or tiles
+    // TODO(Leave)(Perry): implement tile y-sorting and precise collisions for certain layers and/or tiles
     RenderSystem::get_instance()->pre_render_map(get_map_width(), get_map_height(), tile_instances);
 }
 
@@ -548,7 +548,7 @@ void Map::load_sortable_tiles() {
                     //     scale.y *= -1.f;
                     // }
                     auto entity = Entity();
-                    // TODO(Perry): weird ass hack to get it to read the right tile, I gotta figure this out
+                    // TODO(Urgent)(Perry): weird ass hack to get it to read the right tile, I gotta figure this out
                     registry.transforms.emplace(entity, get_world_coords(curr), 0.f, vec2(1.0, -1.0));
                     registry.sprites.insert(entity, SpriteHandler::create_sprite(tile_texture, LayerType::OBJECTS));
                     registry.map_sortables.emplace(entity, MapSortable{instance_key, 0.f});
@@ -679,7 +679,7 @@ void Map::load_repairable_tiles() {
 
                 const auto entity = Entity();
 
-                // TODO(Perry): weird ass hack to get it to read the right tile, I gotta figure this out
+                // TODO(Urgent): weird ass hack to get it to read the right tile, I gotta figure this out
                 registry.transforms.emplace(entity, get_world_coords(tile_coords), 0.f, vec2(1.0, -1.0));
                 registry.sprites.insert(entity, SpriteHandler::create_sprite(tile_texture, LayerType::OBJECTS));
                 registry.colliders.insert(entity, {{}, {}});

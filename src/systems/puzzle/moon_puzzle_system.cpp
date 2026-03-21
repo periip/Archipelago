@@ -159,7 +159,7 @@ void MoonPuzzleSystem::check_button(float /*dt*/, const Entity& controller_entit
         registry.interacteds.remove(button_entity);
         disable_interactions(controller);
 
-        // TODO(Blake) include activation effect function here
+        // TODO(Leave)(Blake) include activation effect function here
         logger.debug("Activated button %d", button.stage);
 
         if (button.stage == controller.stage + 1) {

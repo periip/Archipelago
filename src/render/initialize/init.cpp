@@ -123,7 +123,7 @@ void RenderSystem::gl_initialize() {
 
     gl_has_errors();
 
-    // TODO(alex): Implement (i.e: copy from A1) these functions
+    // TODO(Leave)(alex): Implement (i.e: copy from A1) these functions
     // However, do understand the purpose of these functions
     // initScreenTexture();
     gl_initialize_all_vertices();

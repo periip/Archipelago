@@ -10,7 +10,7 @@ void SpawnPointGenerator::initialize() {
     logger = Logger("SpawnPointGenerator", LoggerCategory::Core);
 }
 
-// TODO(Perry): this shit bad and slow, but I gotta go now bruh
+// TODO(Urgent)(Perry): this shit bad and slow, but I gotta go now bruh
 vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, const AABB& aabb, float scale) {
     const std::vector<SpawnZone> spawn_zones = get_spawn_zones_by_type(type);
     const int random_zone =
@@ -142,8 +142,8 @@ std::vector<vec2> SpawnPointGenerator::generate_random(const SpawnZone& zone, co
 
 // Based off https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf
 // Will likely fail if there's too many invalid tiles
-// TODO(Perry): should factor in AABB checks for spatial hash, but fine for now since this is used only for resources
-// which pre-spawn
+// TODO(Leave)(Perry): should factor in AABB checks for spatial hash, but fine for now since this is used only for
+// resources which pre-spawn
 std::vector<vec2> SpawnPointGenerator::generate_poisson_disk(const SpawnZone& zone, const AABB& aabb, float scale) {
     // Density inversely proportional to spacing
     const float spacing = static_cast<float>(zone.min_spacing) / zone.density;
@@ -183,8 +183,8 @@ std::vector<vec2> SpawnPointGenerator::generate_poisson_disk(const SpawnZone& zo
                 continue;
             }
 
-            // TODO(Perry): this only checks current position - should fix to use AABB later too, but redundant since
-            // checked by is_valid_spawn
+            // TODO(Leave)(Perry): this only checks current position - should fix to use AABB later too, but redundant
+            // since checked by is_valid_spawn
             if (local_hash.has_neighbour(candidate, spacing)) {
                 continue;
             }
@@ -220,7 +220,7 @@ vec2 SpawnPointGenerator::random_annulus_point(const vec2& origin, float radius)
 bool SpawnPointGenerator::is_valid_layer(vec2 pos, const std::vector<std::string>& layers) {
     bool is_valid = false;
 
-    // TODO(Perry): I think this is wrong, have to test later. Doesn't seem to be making problems rn
+    // TODO(Urgent)(Perry): I think this is wrong, have to test later. Doesn't seem to be making problems rn
     for (const std::string& layer : layers) {
         is_valid |= Map::get_instance()->get_tile_layer(Map::get_instance()->get_tile_coords(pos)) == layer;
     }
@@ -239,7 +239,7 @@ std::vector<ivec2> SpawnPointGenerator::get_valid_tiles(const SpawnZone& zone, c
             const float y = zone.y + static_cast<float>(j) * TILE_SIZE;
             // Checks if it's a valid layer tile
             if (is_valid_spawn({x, y}, zone, aabb, scale)) {
-                // TODO(Perry): lmao I really gotta fix this height coordinate mismatch
+                // TODO(Leave)(Perry): lmao I really gotta fix this height coordinate mismatch
                 valid_tiles.push_back(Map::get_instance()->get_tile_coords(
                     {x, static_cast<float>(Map::get_instance()->get_map_height()) - y}));
             }
@@ -254,12 +254,21 @@ bool SpawnPointGenerator::is_valid_spawn(vec2 pos, const SpawnZone& zone, const 
     const vec2 bottom_left = aabb.bottom_left * scale;
     const vec2 bottom_right = aabb.bottom_right * scale;
 
-    const std::vector<vec2> check_points = {pos + top_left, pos + top_right, pos + bottom_left, pos + bottom_right};
+    const AABB scaled_aabb = {aabb.top_left * scale, aabb.top_right * scale, aabb.bottom_left * scale,
+                              aabb.bottom_right * scale};
+
+    const std::vector<vec2> check_points = {pos, pos + top_left, pos + top_right, pos + bottom_left,
+                                            pos + bottom_right};
 
     for (const vec2& check_pos : check_points) {
         if (!is_valid_layer(check_pos, zone.layers)) {
             return false;
         }
+
+        // TODO(Leave) Would prevent creatures spawning in stuff but this is super expensive function and REDUCES fps,
+        // need more effiecent caching if (Map::get_instance()->is_collidable(scaled_aabb, pos)) {
+        //     return false;
+        // }
     }
 
     return true;
