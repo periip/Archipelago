@@ -6,7 +6,6 @@
 
 class OldManScreen : public BaseScreen {
 public:
-    Entity old_man;
     OldManScreen();
     void show();
     void hide();
@@ -24,8 +23,7 @@ protected:
 private:
     void next_line();
     bool active = false;
+    bool loop;
     int line_idx = 0;
     std::vector<std::string> lines;
-
-    std::unordered_set<int> used_indices;
 };

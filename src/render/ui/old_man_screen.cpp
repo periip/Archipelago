@@ -3,7 +3,6 @@
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
-#include "core/glad.hpp"
 #include "core/randomizer.hpp"
 #include "GLFW/glfw3.h"
 #include "systems/main_puzzle_system.hpp"
@@ -29,7 +28,14 @@ void OldManScreen::show() {
     buttons.clear();
     Game::get_instance()->state = Game::State::PAUSED;
 
-    next_line();
+    line_idx = 0;
+    if (MainPuzzleSystem::get_instance()->get_completed_puzzles() >= 2) {
+        lines = {"Congratulations, you've completed my puzzles...", "Now, get your reward.."};
+        loop = false;
+    } else {
+        Randomizer::shuffle(lines);
+        loop = true;
+    }
 }
 
 void OldManScreen::next_line() {
@@ -37,18 +43,13 @@ void OldManScreen::next_line() {
         return;
     }
 
-    // reset if all lines have been shown
-    if (used_indices.size() >= lines.size()) {
-        used_indices.clear();
+    if (loop) {
+        line_idx = (line_idx + 1) % static_cast<int>(lines.size());
+    } else if (line_idx + 1 == static_cast<int>(lines.size())) {
+        hide();
+    } else {
+        line_idx++;
     }
-
-    int next;
-    do {
-        next = Randomizer::get_random_int(0, static_cast<int>(lines.size()) - 1);
-    } while (used_indices.count(next));
-
-    line_idx = next;
-    used_indices.insert(line_idx);
 }
 
 void OldManScreen::handle_key(int key, int, int action, int) {
@@ -107,8 +108,8 @@ void OldManScreen::draw() {
 
     // line
     if (MainPuzzleSystem::get_instance()->get_completed_puzzles() >= 2) {
-        rs->draw_text_screen_space("Congratulations, you've completed my puzzles... Now, get your reward..",
-                                   "SourceSansPro-Regular", cx, cy - bh * 0.05f, 0.52f, DIALOGE_COLOUR);
+        rs->draw_text_screen_space(lines[line_idx], "SourceSansPro-Regular", cx, cy - bh * 0.05f, 0.52f,
+                                   DIALOGE_COLOUR);
         registry.npcs.for_each([&](const Entity& entity, const auto& npc) {
             if (npc.name == "Final Chest" && !registry.interactables.has(entity)) {
                 registry.interactables.emplace(entity);
