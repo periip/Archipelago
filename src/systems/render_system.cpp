@@ -395,7 +395,7 @@ void RenderSystem::step(float dt) {
         }
 
         ui.get_old_man_screen().draw();
-        
+
         calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
         ui.render();                        // UI on top of everything
     }

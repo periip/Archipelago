@@ -84,6 +84,10 @@ glm::vec2 Texture::get_size() const {
     return size;
 }
 
+void Texture::shift_img_loc(ivec2 offset) {
+    position += offset;
+}
+
 void Texture::set_img_loc(ivec2 pos) {
     position = ivec2(base_position.x + pos.x, image_size.y - (base_position.y + pos.y + tex_size.y));
 }
