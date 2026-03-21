@@ -44,3 +44,6 @@ std::unique_ptr<BehaviourTreeAI> make_chase_attack_tree(float detection_radius, 
 
 // MIMIC  dormant until triggered, then attack if in range, idle otherwise
 std::unique_ptr<BehaviourTreeAI> make_mimic_tree(float trigger_radius, float attack_radius);
+
+// STAY STILL: does nothing, creature stands in place
+std::unique_ptr<BehaviourTreeAI> make_stay_still_tree();

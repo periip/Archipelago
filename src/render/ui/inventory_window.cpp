@@ -45,7 +45,6 @@ void InventoryWindow::draw_tools() {
     for (const ToolItem& tool : tools) {
         const Texture& texture = RenderSystem::get_instance()->query_texture(tool.item_texture);
         const vec4 ui_coords = texture.ui_texcoords();
-
         ImGui::PushID(tool.type.c_str());
         const bool clicked =
             ImGui::ImageButton(tool.type.data(), static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48),
@@ -62,12 +61,16 @@ void InventoryWindow::draw_tools() {
                 ImGui::BulletText("%.*s (%.*s)", static_cast<int>(tool.name.size()), tool.name.data(),
                                   static_cast<int>(tool.detail.size()), tool.detail.data());
             }
-            ImGui::TextDisabled("Click to equip");
             ImGui::EndTooltip();
         }
-        ImGui::PopID();
+        // for wraping around
+        const float next_x = ImGui::GetCursorPosX() + 48.0f + ImGui::GetStyle().ItemSpacing.x;
+        const bool fits = next_x <= ImGui::GetContentRegionAvail().x + ImGui::GetCursorPosX();
+        if (fits) {
+            ImGui::SameLine();
+        }
 
-        ImGui::SameLine();
+        ImGui::PopID();
     }
 
     ImGui::EndChild();
@@ -122,8 +125,14 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     draw_list->AddText(text_pos, IM_COL32(255, 255, 255, 255), count_text);
 
     ImGui::SetCursorPos(image_pos);
-    ImGui::Dummy(ImVec2(56, 0.0));
-    ImGui::SameLine();
+    const float next_x = ImGui::GetCursorPosX() + 56.0f + ImGui::GetStyle().ItemSpacing.x;
+    const bool fits = next_x <= ImGui::GetContentRegionAvail().x + ImGui::GetCursorPosX();
+    ImGui::Dummy(ImVec2(56, 56.0f));
+    if (fits) {
+        ImGui::SameLine();
+    }
+
+    // ImGui::SameLine();
     // TODO(peyton): Add drop functionality and re-enable this button
     // ImGui::TableSetColumnIndex(1);
     //  if (ImGui::SmallButton("Drop")) {

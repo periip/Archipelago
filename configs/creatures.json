@@ -107,6 +107,57 @@
     },
     "texture_prefix": "cow"
   },
+  "GOD_COW": {
+    "name": "Cow",
+    "behavior": "PASSIVE",
+    "health": 100000,
+    "damage": 0,
+    "speed": 5,
+    "scale": 2.0,
+    "anim_interval": 100.0,
+    "spawn_time": [
+      "DAWN",
+      "DAY",
+      "DUSK"
+    ],
+    "aabb": {
+      "half_width": 4.0,
+      "half_height": 2.0,
+      "offset_y": -5.5
+    },
+    "mesh_bounds": [
+      [
+        "MOVEMENT",
+        {
+          "mesh_name": "cow_coll",
+          "texture_path": "creatures/passive/cow/idle"
+        }
+      ],
+      [
+        "ATTACK",
+        {
+          "mesh_name": "cow",
+          "texture_path": "creatures/passive/cow/idle"
+        }
+      ]
+    ],
+    "drops": [
+      {
+        "item": "BEEF",
+        "min": 1,
+        "max": 2,
+        "chance": 1.0
+      },
+      {
+        "item": "LEATHER",
+        "min": 1,
+        "max": 2,
+        "chance": 0.6
+      }
+    ],
+    "ai_type": "stay_still_for_me",
+    "texture_prefix": "cow"
+  },
   "CHICKEN": {
     "name": "Chicken",
     "behavior": "PASSIVE",

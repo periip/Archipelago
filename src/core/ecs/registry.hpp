@@ -60,6 +60,8 @@ public:
     ComponentContainer<ResourceNode> resource_nodes{"resource_nodes"};
     ComponentContainer<Repairable> repairables{"repairables"};
     ComponentContainer<MapSortable> map_sortables{"map_sortables"};
+
+    ComponentContainer<RepairableTile> repairable_tiles{"repairable_tiles"};
     ComponentContainer<NPC> npcs{"npcs"};
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
@@ -113,6 +115,8 @@ public:
         registry_list.push_back(&resource_nodes);
         registry_list.push_back(&repairables);
         registry_list.push_back(&map_sortables);
+
+        registry_list.push_back(&repairable_tiles);
         registry_list.push_back(&npcs);
     }
 
