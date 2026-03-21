@@ -157,6 +157,12 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
             return;
         }
 
+        // Skip entities that aren't nearby
+        const vec2& other_pos = registry.transforms.get(other).position;
+        if (glm::length2(other_pos - transform.position) > 64.f * 64.f) {
+            return;
+        }
+
         // const mat3& model_matrix_other = registry.model_matrices.get(other);
         const mat3& model_matrix_other = to_optimized_model_matrix(registry.transforms.get(other));
         // logger.debug("%f %f %f %f", o_col.box.top_left.x, o_col.box.top_left.y, o_col.box.bottom_right.x,
