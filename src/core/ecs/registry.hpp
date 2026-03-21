@@ -56,7 +56,6 @@ public:
     ComponentContainer<Repairable> repairables{"repairables"};
     ComponentContainer<MapSortable> map_sortables{"map_sortables"};
 
-
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
     ECSRegistry& operator=(const ECSRegistry&) = delete;
