@@ -374,10 +374,12 @@ std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const
     const vec2 player_position = g_player.transform().position;
 
     registry.healths.for_each([&](const Entity& entity, const auto&) {
-        if (!registry.transforms.has(entity)){ 
+        if (!registry.transforms.has(entity))
+        { 
             return;
         }
-        if (registry.items.has(entity)) { 
+        if (registry.items.has(entity)) 
+        { 
             return; 
         }
         
