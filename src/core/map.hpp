@@ -60,6 +60,16 @@ class Map : public Singleton<Map> {
     // Note: PS, if you're using Tiled, plz make the tile hitboxes min(width, height) = 2px
     std::unordered_map<int, std::vector<AABB>> tile_hitboxes;
 
+    // first two are gid->type, repaired_text is type->text
+    std::unordered_map<int, int> repairable_tiles;
+    std::unordered_map<int, int> repaired_to;
+
+    std::unordered_map<int, Texture> repaired_tex;
+
+    // repairtype->repair costs
+    std::unordered_map<int, std::vector<CraftingEntry>> REPAIR_REQS = {{1, {{"LOG", 1}, {"PEBBLE", 2}}},
+                                                                       {2, {{"LOG", 2}}}};
+
     // map of layer name to list of tile positions
     std::unordered_map<std::string, std::vector<vec2>> tile_storage;
 
@@ -98,6 +108,13 @@ class Map : public Singleton<Map> {
      */
     void init_layer_data();
 
+    /*
+     *
+     */
+    void init_repairable_tile();
+
+    void init_repaired_tile();
+
     /**
      * @brief Loads object data from the map
      */
@@ -117,6 +134,10 @@ class Map : public Singleton<Map> {
      * @brief Loads sortable tiles from the map
      */
     void load_sortable_tiles();
+
+    // loads repairable tiles as objects
+    void load_repaired_tiles();
+    void load_repairable_tiles();
 
     /**
      * @brief Parses layers string from Tiled based on comma

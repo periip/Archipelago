@@ -363,8 +363,8 @@ void DemoSystem::spawn() {
         registry.saveables.emplace(rock);
     };
 
-    spawn_repairable_rock({400.f, 1200.f});
-    spawn_repairable_rock({500.f, 1200.f});
+    //spawn_repairable_rock(map_position);
+    //spawn_repairable_rock({500.f, 1200.f});
 
     
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle();

@@ -568,6 +568,12 @@ struct Repairable {
     std::string label;
     float interaction_radius = 10.f;
     bool repaired = false;
+
+    Repairable(std::vector<CraftingEntry> reqs = {}, std::string l = "", float i_r = 10.f, bool r = false) :
+        requirements(reqs),
+        label(l),
+        interaction_radius(i_r),
+        repaired(r) {}
 };
 
 struct Saveable {};
@@ -579,3 +585,9 @@ struct MapSortable {
 };
 
 using ModelMatrix = glm::mat3;
+
+struct RepairableTile {
+    Texture rg_text;
+
+    RepairableTile(Texture text = {}) : rg_text(text) {}
+};
