@@ -6,6 +6,7 @@
 
 class OldManScreen : public BaseScreen {
 public:
+    Entity old_man;
     OldManScreen();
     void show();
     void hide();
@@ -15,7 +16,7 @@ public:
     }
 
     void draw();
-    void handle_key(int key, int action);
+    void handle_key(int key, int, int action, int);
 
 protected:
     void on_button_click(const std::string& label) override;

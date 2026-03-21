@@ -22,10 +22,9 @@ void NPCSystem::step(float /*dt*/) {
             return;
         }
 
-        if (npc.name == "Old Man") {
-            RenderSystem::get_instance()->get_ui().get_old_man_screen().show();
-            Game::get_instance()->state = Game::State::PAUSED;
-        } else if (npc.name == "Final Chest") {
+        registry.interacteds.remove(entity);
+
+        if (npc.name == "Final Chest") {
             auto& sprite = registry.sprites.get(entity);
             SpriteHandler::set_frame_of_sprite(sprite, 1, true);
             registry.interactables.remove(entity);
@@ -33,12 +32,11 @@ void NPCSystem::step(float /*dt*/) {
 
             registry.npcs.for_each([&](const Entity& other_entity, const auto& other) {
                 if (other.name == "Old Man") {
+                    registry.interactables.remove(other_entity);
                     registry.tweens.emplace(other_entity, true, TweenKeyframes::fade_out(5000));
                 }
             });
         }
-
-        registry.interacteds.remove(entity);
     });
 }
 
