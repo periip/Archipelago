@@ -1,14 +1,19 @@
 #pragma once
-#include "base_screen.hpp"
-#include <vector>
 #include <string>
+#include <vector>
+
+#include "base_screen.hpp"
 
 class OldManScreen : public BaseScreen {
 public:
     OldManScreen();
     void show();
     void hide();
-    bool is_active() const override { return active; }
+
+    bool is_active() const override {
+        return active;
+    }
+
     void draw();
     void handle_key(int key, int action);
 

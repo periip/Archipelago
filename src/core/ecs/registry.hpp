@@ -38,8 +38,13 @@ public:
     ComponentContainer<Outline> outlines{"outlines", false};
     ComponentContainer<DebugMesh> debug_meshes{"debug_meshes"};
     ComponentContainer<Interacted> interacteds{"interacteds", false};
+    ComponentContainer<ObjectiveTarget> objective_targets{"objective_targets"};
+
     ComponentContainer<MusicMemoryController> music_memory_controllers{"music_memory_controllers"};
     ComponentContainer<MusicMemoryBlock> music_memory_blocks{"music_memory_blocks"};
+    ComponentContainer<MoonPuzzleController> moon_puzzle_controllers{"moon_puzzle_controllers"};
+    ComponentContainer<MoonPuzzleBlock> moon_puzzle_blocks{"moon_puzzle_blocks"};
+
     ComponentContainer<Hint> hints{"hints", false};
     ComponentContainer<DeathTween> death_tweens{"death_tweens"};
     ComponentContainer<Footstep> footsteps{"footsteps"};
@@ -85,8 +90,13 @@ public:
         registry_list.push_back(&animates);
         registry_list.push_back(&outlines);
         registry_list.push_back(&interacteds);
+        registry_list.push_back(&objective_targets);
+
         registry_list.push_back(&music_memory_controllers);
         registry_list.push_back(&music_memory_blocks);
+        registry_list.push_back(&moon_puzzle_controllers);
+        registry_list.push_back(&moon_puzzle_blocks);
+
         registry_list.push_back(&hints);
         registry_list.push_back(&debug_meshes);
         registry_list.push_back(&death_tweens);

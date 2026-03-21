@@ -42,6 +42,8 @@ public:
 
     glm::vec2 get_size() const;
 
+    void shift_img_loc(ivec2 offset);
+
     void set_img_loc(ivec2 pos);
 
     bool set_img_loc(int& channel, int& frame, bool strict = false);
