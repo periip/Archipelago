@@ -54,10 +54,10 @@ public:
     Motion& motion() const;
     Sprite& sprite() const;
     Health& health() const;
+    Vitals& vitals() const;
     Inventory& inventory() const;
     AABB& bounding_box() const;
     float fov() const;
-    Text& coordinates_text() const;
 
     /**
      * @brief Get the view matrix based on the position of the player.
@@ -106,6 +106,20 @@ public:
     bool add_items(const ItemType& type, int amount);
 
     /**
+     * @brief Consumes one item of given type and applies its effects (restoring hunger/thirst/hp).
+     * @param type The item type to consume
+     * @return true if item was consumed successfully, false otherwise
+     */
+    bool consume_item(const ItemType& type);
+
+    /**
+     * @brief Equips an item of given type to an available hotbar slot.
+     * @param type The item type to equip
+     * @return true if item was equipped successfully, false otherwise
+     */
+    bool equip_item(const ItemType& type);
+
+    /**
      * Checks if a player has a given item in their inventory
      * @param type The type of the item to check
      * @return true if the item is in their inventory, false otherwise
@@ -137,9 +151,15 @@ public:
     vec2 get_world_spawn();
 
     static constexpr int MAX_HP = 10;
-    static constexpr int STARTING_HP = 6;
+    static constexpr int MAX_HUNGER = 10;
+    static constexpr int MAX_THIRST = 10;
+    static constexpr int STARTING_HP = 5;
     static constexpr int NUM_HOTBAR_SLOTS = 3;
-    static constexpr float MAX_VELOCITY = 80.f;
+#if ARCHI_DEBUG
+    static constexpr float MAX_VELOCITY = 120.f;
+#else
+    static constexpr float MAX_VELOCITY = 60.f;
+#endif
     // Cap Hor+ expansion (at ultra-wide) so you can't just keep increasing horizontal vision.
     static constexpr float MAX_CAMERA_ASPECT_RATIO = 32.f / 9.f;
     static constexpr size_t INVENTORY_SIZE = 50;

@@ -13,7 +13,8 @@ void SpawnPointGenerator::initialize() {
 // TODO(Perry): this shit bad and slow, but I gotta go now bruh
 vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, const AABB& aabb, float scale) {
     const std::vector<SpawnZone> spawn_zones = get_spawn_zones_by_type(type);
-    const int random_zone = Randomizer::get_random_int(0, static_cast<int>(spawn_zones.size()) - 1); // this not uniform lol
+    const int random_zone =
+        Randomizer::get_random_int(0, static_cast<int>(spawn_zones.size()) - 1);  // this not uniform lol
     const SpawnZone& zone = spawn_zones[random_zone];
     std::vector<ivec2> valid_tiles = get_valid_tiles(zone, aabb, scale);
 
@@ -45,7 +46,7 @@ vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, con
         }
     }
 
-     logger.error("No random valid point found");
+    logger.error("No random valid point found");
     return {-1.f, -1.f};
 }
 
@@ -244,7 +245,7 @@ std::vector<ivec2> SpawnPointGenerator::get_valid_tiles(const SpawnZone& zone, c
             }
         }
     }
-    return valid_tiles; 
+    return valid_tiles;
 }
 
 bool SpawnPointGenerator::is_valid_spawn(vec2 pos, const SpawnZone& zone, const AABB& aabb, float scale) {

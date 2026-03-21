@@ -8,9 +8,12 @@
 void MapWindow::initialize() {
     initialize_window("Map", "The tattered map of the archipelago", GLFW_KEY_M);
 
-    const auto& map_texture = RenderSystem::get_instance()->query_texture("island_map");
+    const auto& map_texture = RenderSystem::get_instance()->query_texture("ui/map");
     map_id = static_cast<ImTextureID>(static_cast<intptr_t>(map_texture.get_id()));
-    map_size = ImVec2(map_texture.get_width() / 4, map_texture.get_height() / 4);
+    // properly clamp map_size
+
+    const float map_ratio = map_texture.get_height() / map_texture.get_width();
+    map_size = ImVec2(800, map_ratio * 800);
 }
 
 void MapWindow::toggle_open() {
@@ -34,7 +37,8 @@ void MapWindow::draw_contents() {
 }
 
 ImGuiWindowFlags MapWindow::get_window_flags() const {
-    return ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_AlwaysAutoResize;
+    return ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_AlwaysAutoResize |
+           ImGuiWindowFlags_NoDecoration;
 }
 
 void MapWindow::draw() {

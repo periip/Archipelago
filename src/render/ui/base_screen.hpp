@@ -72,4 +72,8 @@ public:
     const vec4 GREYED_GOLD = {0.45f, 0.42f, 0.35f, 0.6f};
 
     const vec4 DIMED_BACKGROUND = {0.f, 0.f, 0.f, 0.45f};
+
+    const vec4 NAME_COLOUR = {1.f, 0.85f, 0.4f, 1.f};
+    const vec4 DIALOGE_COLOUR = {0.9f, 0.85f, 0.75f, 1.f};
+    const vec4 HINT_COLOUR = {0.6f, 0.6f, 0.6f, 1.f};
 };

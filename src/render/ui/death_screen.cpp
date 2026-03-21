@@ -19,7 +19,7 @@ const float HINT_NY = 0.76f;
 DeathScreen::DeathScreen() {
     logger = Logger("DeathScreen", LoggerCategory::Render);
 
-    const std::string path = assets_path() + "death_messages.json";
+    const std::string path = config_path("death_messages.json");
     try {
         Config cfg(path);
         death_messages = cfg.get<std::vector<std::string>>("messages");

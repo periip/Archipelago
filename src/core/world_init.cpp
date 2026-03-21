@@ -80,7 +80,7 @@ void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& p
 
     if (animate) {
         auto& animate = registry.animates.emplace(entity);
-        AnimationStateHandler::add_animate_item(animate, sprite, true, 100.f);
+        AnimationStateHandler::add_animate_item(animate, sprite, true, 200.f);
     }
 }
 

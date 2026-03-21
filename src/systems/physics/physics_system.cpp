@@ -12,16 +12,6 @@
 
 constexpr float EPSILON = 1e-6;
 
-namespace {
-vec2 get_local_aabb_size(const AABB& aabb) {
-    const float min_x = std::min({aabb.top_left.x, aabb.top_right.x, aabb.bottom_left.x, aabb.bottom_right.x});
-    const float max_x = std::max({aabb.top_left.x, aabb.top_right.x, aabb.bottom_left.x, aabb.bottom_right.x});
-    const float min_y = std::min({aabb.top_left.y, aabb.top_right.y, aabb.bottom_left.y, aabb.bottom_right.y});
-    const float max_y = std::max({aabb.top_left.y, aabb.top_right.y, aabb.bottom_left.y, aabb.bottom_right.y});
-    return {max_x - min_x, max_y - min_y};
-}
-}  // namespace
-
 void PhysicsSystem::init_coll_meshes() {
     const auto mesh_root_path = mesh_path("");
     const std::filesystem::path mesh_directory = mesh_root_path;

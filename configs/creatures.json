@@ -407,6 +407,10 @@
     "attack_radius": 10.0,
     "scale": 2.0,
     "anim_interval": 150.0,
+    "spawn_time": [
+      "DAWN",
+      "DAY"
+    ],
     "aabb": {
       "half_width": 2.0,
       "half_height": 1.0,
@@ -437,6 +441,10 @@
     "attack_radius": 5.0,
     "scale": 1.0,
     "anim_interval": 150.0,
+    "spawn_time": [
+      "DAWN",
+      "DAY"
+    ],
     "aabb": {
       "half_width": 6.0,
       "half_height": 2.0,

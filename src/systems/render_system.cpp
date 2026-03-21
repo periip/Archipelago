@@ -69,6 +69,13 @@ void RenderSystem::ui_initialize() {
 }
 
 void RenderSystem::on_key(const int key, int, const int action, int) {
+    if (ui.get_old_man_screen().is_active()) {
+        if (action == GLFW_PRESS) {
+            ui.get_old_man_screen().handle_key(key, action);
+        }
+        return;
+    }
+
     if (action != GLFW_RELEASE) {
         return;
     }
@@ -161,7 +168,7 @@ void RenderSystem::post_processing_light() {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers.back());
         glClearColor(0.f, 0.f, 0.f, 0.f);  // Clears to transparent black
-        glClear(GL_COLOR_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
         glEnable(GL_BLEND);
 
         // --- 1. Ambient Light ---
@@ -189,11 +196,32 @@ void RenderSystem::post_processing_light() {
         // --- 2. Flashlight ---
         if (flash_length > 0.f &&
             std::find(flashlight_layers.begin(), flashlight_layers.end(), layer_idx) != flashlight_layers.end()) {
+            // Render player silhouette only to the stencil buffer
+            glEnable(GL_STENCIL_TEST);
+            glStencilFunc(GL_ALWAYS, 1, 0xFF);
+            glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+            glStencilMask(0xFF);
+            glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+            glDisable(GL_DEPTH_TEST);
+            gl_has_errors();
+
+            const auto& model_matrix = to_optimized_model_matrix(g_player.transform());
+            const float bottom_y = get_bottom_y(g_player.entity(), model_matrix);
+            render_sprite(g_player.sprite(), model_matrix, g_player.get_view_matrix(), projection_matrix, bottom_y,
+                          vec4(1.f), true);
+
+            // Re-enable color and setup stencil mask for the flashlight quad
+            glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+            glStencilMask(0x00);
+            glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
+
             glBlendFunc(GL_ONE, GL_ONE);  // Additive blending for light accumulation
 
             auto flash_program = shaders.at("flashlight");
             glUseProgram(flash_program);
 
+            glBindBuffer(GL_ARRAY_BUFFER, screen_vbo_id);
+            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, screen_ibo_id);
             bind_vertices(flash_program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(ScreenVertex), 0);
             bind_texture(flash_program, "screenTexture", frame_buffers[layer_idx].second, 0);
 
@@ -206,9 +234,12 @@ void RenderSystem::post_processing_light() {
 
             glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
             gl_has_errors();
+
+            glDisable(GL_STENCIL_TEST);
         }
 
         std::swap(frame_buffers[layer_idx], frame_buffers.back());
+        std::swap(render_buffers[layer_idx], render_buffers.back());
     }
 }
 
@@ -338,20 +369,13 @@ void RenderSystem::draw_death_vignette_overlay() {
 
 // Called every frame
 void RenderSystem::step(float dt) {
-    // Update text entity with coordinates for debug
-#ifdef ARCHI_DEBUG
-    if (Game::get_instance()->state == Game::State::PLAYING) {
-        g_player.coordinates_text().data =
-            format("x: %.0f, y: %.0f", g_player.transform().position.x, g_player.transform().position.y);
-    } else {
-        g_player.coordinates_text().data = "";
-    }
-#endif
     apply_pending_resize();
 
     if (Game::get_instance()->state != Game::State::START_SCREEN) {
         if (Game::get_instance()->state == Game::State::PAUSED && !pause_screen.is_active()) {
-            pause_screen.show();
+            if (!ui.get_old_man_screen().is_active()) {
+                pause_screen.show();
+            }
         } else if (Game::get_instance()->state == Game::State::PLAYING && pause_screen.is_active()) {
             pause_screen.hide();
         }
@@ -369,6 +393,8 @@ void RenderSystem::step(float dt) {
         } else if (!is_death_prompt_visible() && ui.get_death_screen().is_active()) {
             ui.get_death_screen().hide();
         }
+
+        ui.get_old_man_screen().draw();
 
         calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
         ui.render();                        // UI on top of everything

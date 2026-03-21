@@ -9,6 +9,7 @@
 #include "core/spawn_point_generator.hpp"
 #include "core/world_init.hpp"
 #include "GLFW/glfw3.h"
+#include "puzzle/moon_puzzle_system.hpp"
 #include "puzzle/music_memory_puzzle_system.hpp"
 #include "render/animation_state_handler.hpp"
 #include "render/layers.hpp"
@@ -24,7 +25,7 @@ constexpr float HOTBAR_HINT_OFFSET_X = 75.f;
 constexpr float HOTBAR_HINT_Y = 10.f;
 constexpr float HOTBAR_HINT_SCALE = 3.f;
 constexpr float HOTBAR_HINT_ANIMATION_MS = 200.f;
-constexpr float HOTBAR_KEY_OFFSET_Y = 100.f;
+constexpr float HOTBAR_KEY_OFFSET_Y = 150.f;
 constexpr float HOTBAR_KEY_SCALE = 3.f;
 
 struct KeyHintDef {
@@ -98,6 +99,28 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
         return;
     }
     if (g_player.dead() || Game::get_instance()->tutorial_complete || action != GLFW_PRESS) {
+        return;
+    }
+
+    if (key == GLFW_KEY_E) {
+        auto& old_man_screen = RenderSystem::get_instance()->get_ui().get_old_man_screen();
+        if (old_man_screen.is_active()) {
+            old_man_screen.hide();
+            return;
+        }
+
+        if (Game::get_instance()->state == Game::State::PAUSED) {
+            return;
+        }
+
+        if (registry.transforms.has(old_man)) {
+            const vec2 player_pos = g_player.transform().position;
+            const vec2 old_man_pos = registry.transforms.get(old_man).position;
+            if (glm::length2(player_pos - old_man_pos) < 400.f) {
+                old_man_screen.show();
+                Game::get_instance()->state = Game::State::PAUSED;
+            }
+        }
         return;
     }
 
@@ -246,6 +269,34 @@ void DemoSystem::spawn() {
                              TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)), "LEAF");
     }
 
+   // generate cacti
+    const AABB cactus_aabb = {};
+    const std::vector<vec2> cactus_tiles = SpawnPointGenerator::get_instance()->generate_points("cactus", cactus_aabb, 1.f);
+
+    for (const auto& loc : cactus_tiles) {
+        const int type = rand() % 5 + 1;
+        std::vector<DropEntry> drops = {{"CACTUS_SPINE", 1, 3, 1.f}};
+        if (type % 3 == 2) {
+            drops.push_back({"PRICKLY_PEAR", 3, 3, 1.f});
+        }
+        create_resource_node("CACTUS", drops, loc, 1.f, 2, "ground/desert_cacti/cactus" + std::to_string(type), "",
+                             TweenKeyframes::bounce(0.5f, loc - vec2(10.f,0.f)), "");
+    }
+
+    // spawn desert rocks
+    const std::vector<vec2> sandstone_tiles = SpawnPointGenerator::get_instance()->generate_points("sandstone", cactus_aabb, 1.f);
+    for (const auto& loc : sandstone_tiles) {
+        // int type = rand() % 2 + 1;
+        create_resource_node("SANDSTONE", {{"FLINT", 2, 4, 1.f}}, loc, 1.f, 8, "ground/sandstone_rocks/rocks" + std::to_string(rand() % 2 + 1), "",
+                             TweenKeyframes::fade_out(1.f), "");
+    }
+
+    const std::vector<vec2> sanddune_tiles = SpawnPointGenerator::get_instance()->generate_points("sanddune", cactus_aabb, 1.f);
+    for (const auto& loc : sanddune_tiles) {
+        create_resource_node("SAND_DUNE", {{"SAND", 2, 4, 1.f}}, loc, 1.f, 1, "ground/sanddune", "",
+                             TweenKeyframes::fade_out(1.f), "");
+    }
+
     // spawn 50 bushes
     for (int i = 0; i < 50; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
@@ -253,6 +304,26 @@ void DemoSystem::spawn() {
         registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(BUSH_SCALE));
         registry.sprites.insert(tree, SpriteHandler::create_sprite("ground/pixel_16_woods/bush", LayerType::OBJECTS));
         registry.saveables.emplace(tree);
+    }
+
+    // desert flora
+    const AABB non_aabb = {0.f,0.f,0.f,0.f};
+    const std::vector<vec2> flora_tiles = SpawnPointGenerator::get_instance()->generate_points("desert_flora", non_aabb, 0.f);
+    for (const auto& loc : flora_tiles) {
+        const auto flora = Entity();
+        registry.transforms.emplace(flora, vec2(loc), 0.f, vec2(BUSH_SCALE));
+        registry.sprites.insert(flora, SpriteHandler::create_sprite("ground/desert_flora/desert_flora" + std::to_string(rand() % 7 + 1), LayerType::OBJECTS));
+        registry.saveables.emplace(flora);
+    }
+
+    // fossil
+    // should these be resource nodes?
+    const std::vector<vec2> fossil_tiles = SpawnPointGenerator::get_instance()->generate_points("fossil", cactus_aabb, 1.f);
+    for (const auto& loc : fossil_tiles) {
+        const auto fossil = Entity();
+        registry.transforms.emplace(fossil, vec2(loc), 0.f, vec2(2.f, 1.f));
+        registry.sprites.insert(fossil, SpriteHandler::create_sprite("ground/fossils/fossil" + std::to_string(rand() % 3 + 1), LayerType::OBJECTS));
+        registry.saveables.emplace(fossil);
     }
 
     // Spawn 25 seashells
@@ -268,21 +339,65 @@ void DemoSystem::spawn() {
     }
     // Spawn the map, in the house
     create_ground_item("MAP", map_position, "map", 1, MAP_SCALE);
+
+
+    // old man spawns at house
+    old_man = Entity();
+    registry.transforms.emplace(old_man, vec2(1316, 4217), 0.f, vec2(1.f));
+
+    auto& sprite = registry.sprites.emplace(old_man, SpriteHandler::create_sprite("old_man", LayerType::OBJECTS, Anchors::CENTER, 0, 0));
+    auto& animate = registry.animates.emplace(old_man);
+    AnimationStateHandler::add_animate_item(animate, sprite, true, 150.0f);
+
+    registry.interactables.emplace(old_man);
+    Proximity prox;
+    prox.threshold_distance = 20.f;
+    registry.proximities.insert(old_man, prox);
+    registry.colliders.emplace(old_man, AABB(vec2(8.f, 16.f)));
+    registry.saveables.emplace(old_man);
+
+
+    // temp just to showcase repair mechanic, to be replaced
+    auto spawn_repairable_rock = [&](vec2 pos) {
+        const Entity rock = Entity();
+        registry.transforms.emplace(rock, pos, 0.f, vec2(1.f));
+        registry.sprites.insert(rock, SpriteHandler::create_sprite("ground/pebble", LayerType::OBJECTS));
+        registry.repairables.emplace(rock, Repairable{
+            {{"TWIG", 2}, {"PEBBLE", 3}}, // reqgs
+            "Broken Rock Pile",           // label
+            200.f,                         // interaction_radius
+            false                         // is repaired
+        });
+        registry.saveables.emplace(rock);
+    };
+
+    spawn_repairable_rock({400.f, 1200.f});
+    spawn_repairable_rock({500.f, 1200.f});
+
     
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle();
+    MoonPuzzleSystem::get_instance()->create_puzzle(vec2(0.f,0.f));
 }
 
 std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const {
     std::vector<std::pair<float, Entity>> tree_distances;
     const vec2 player_position = g_player.transform().position;
 
-    registry.items.for_each([&](const Entity& entity, const Item& item) {
-        if (item.type != "LOG" || !registry.healths.has(entity) || !registry.transforms.has(entity)) {
+    registry.healths.for_each([&](const Entity& entity, const auto&) {
+        if (!registry.transforms.has(entity))
+        { 
             return;
         }
-
-        const vec2 tree_position = registry.transforms.get(entity).position;
-        tree_distances.emplace_back(distance2(player_position, tree_position), entity);
+        if (!registry.resource_nodes.has(entity))
+        { 
+            return; 
+        }
+        if (registry.resource_nodes.get(entity).type != "TREE") {
+            return;
+        }
+        
+        const vec2 pos = registry.transforms.get(entity).position;
+        tree_distances.emplace_back(distance2(player_position, pos), entity);
     });
 
     std::sort(tree_distances.begin(), tree_distances.end(),
@@ -349,7 +464,7 @@ void DemoSystem::update_hotbar_hints_position() const {
     // Update Scroll Hint
     const auto& scroll_goal = Game::get_instance()->tutorial_goals.at(TutorialGoalId::SCROLL_HOTBAR);
     if (registry.transforms.has(scroll_goal.hint_entity)) {
-        const float rightmost_slot_x = hotbar_center_x + center_offset * HOTBAR_SLOT_SPACING;
+        const float rightmost_slot_x = hotbar_center_x - center_offset * HOTBAR_SLOT_SPACING;
         auto& transform = registry.transforms.get(scroll_goal.hint_entity);
         transform.position = vec2(rightmost_slot_x + HOTBAR_HINT_OFFSET_X, HOTBAR_SLOT_MARGIN_Y + HOTBAR_HINT_Y);
     }

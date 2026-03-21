@@ -5,6 +5,7 @@
 #include "core/common.hpp"
 #include "core/format.hpp"
 #include "core/pch.hpp"
+#include "core/randomizer.hpp"
 #include "entity.hpp"
 #include "render/layers.hpp"
 #include "render/texture.hpp"
@@ -21,6 +22,9 @@ enum class CollisionType : char { MOVEMENT, ATTACK, COUNT };
 using CreatureType = std::string;
 enum class CreatureBehavior : char { PASSIVE, NEUTRAL, HOSTILE, COUNT };
 using ItemType = std::string;
+
+// The item required and the quantity required
+using CraftingEntry = std::pair<ItemType, int>;
 
 // Countdown timers for creature actions and states
 struct CreatureTimer {
@@ -70,6 +74,27 @@ struct Health {
     Health() : hp(0), max_hp(0) {}
 
     Health(int a_hp) : hp(a_hp), max_hp(a_hp) {}
+};
+
+struct Vitals {
+    int hunger = -1;
+    float hunger_timer_ms = 1000 * 90.f;
+    float hunger_decay_time_ms = 1000 * 90.f;
+    int thirst = -1;
+    float thirst_timer_ms = 1000 * 60.f;
+    float thirst_decay_time_ms = 1000 * 60.f;
+
+    Vitals() = default;
+
+    Vitals(int a_hunger, int a_thirst) : hunger(a_hunger), thirst(a_thirst) {}
+
+    Vitals(int a_hunger, float a_hunger_decay_time_ms, int a_thirst, float a_thirst_decay_time_ms) :
+        hunger(a_hunger),
+        hunger_timer_ms(a_hunger_decay_time_ms),
+        hunger_decay_time_ms(a_hunger_decay_time_ms),
+        thirst(a_thirst),
+        thirst_timer_ms(a_thirst_decay_time_ms),
+        thirst_decay_time_ms(a_thirst_decay_time_ms) {}
 };
 
 // Entities that can be interacted with by the player
@@ -417,6 +442,14 @@ struct AIContext {
 
 using AIUpdate = std::function<void(AIContext&)>;
 
+// marks something (creature or node) as something
+// that needs to be removed to progress a puzzle
+struct ObjectiveTarget {
+    int controller_id;
+
+    ObjectiveTarget(int controller_id = 0) : controller_id(controller_id) {}
+};
+
 // Puzzle-related components
 struct MusicMemoryController {
     bool is_activated;
@@ -449,10 +482,52 @@ struct MusicMemoryController {
         children({}) {}
 };
 
+struct MoonPuzzleController {
+    bool is_activated;
+    bool is_completed;
+    bool alt_state;
+    int stage;
+    // not useful for puzzle itself but may help with any systems trying to determine puzzle progress
+    int final_stage;
+    int controller_id;
+    int max_spawn;
+    int spawned_amount;
+    float spawn_interval;
+    float spawn_timer;
+    std::vector<Entity> children;
+    std::vector<Entity> indicators;
+
+    MoonPuzzleController(int stage = 0, int fs = 6, int max_spawn = 20, int a_controller_id = 0,
+                         float spawn_interval = 125.f) :
+        is_activated(false),
+        is_completed(false),
+        alt_state(false),
+        stage(stage),
+        final_stage(fs),
+        max_spawn(max_spawn),
+        spawned_amount(0),
+        spawn_interval(spawn_interval),
+        spawn_timer(0),
+        children({}),
+        indicators({}) {
+        if (a_controller_id != 0) {
+            controller_id = a_controller_id;
+        } else {
+            controller_id = Randomizer::get_instance()->get_random_int(-INT_MAX, INT_MAX);
+        }
+    }
+};
+
 struct MusicMemoryBlock {
     int id;
 
     MusicMemoryBlock(int a_id = 0) : id(a_id) {}
+};
+
+struct MoonPuzzleBlock {
+    int stage;
+
+    MoonPuzzleBlock(int stage = 0) : stage(stage) {}
 };
 
 struct DropEntry {
@@ -514,6 +589,13 @@ struct Particle {
         color(a_color),
         life(a_life),
         end_tween(a_end_tween) {}
+};
+
+struct Repairable {
+    std::vector<CraftingEntry> requirements;
+    std::string label;
+    float interaction_radius = 10.f;
+    bool repaired = false;
 };
 
 struct Saveable {};

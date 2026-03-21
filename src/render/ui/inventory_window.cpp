@@ -1,5 +1,7 @@
 #include "inventory_window.hpp"
 
+#include <cstdio>
+
 #include "core/player.hpp"
 #include "imgui.h"
 #include "render/texture.hpp"
@@ -44,8 +46,14 @@ void InventoryWindow::draw_tools() {
         const Texture& texture = RenderSystem::get_instance()->query_texture(tool.item_texture);
         const vec4 ui_coords = texture.ui_texcoords();
 
-        ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48), ImVec2(ui_coords.x, ui_coords.y),
-                     ImVec2(ui_coords.z, ui_coords.w));
+        ImGui::PushID(tool.type.c_str());
+        const bool clicked =
+            ImGui::ImageButton(tool.type.data(), static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48),
+                               ImVec2(ui_coords.x, ui_coords.y), ImVec2(ui_coords.z, ui_coords.w));
+        if (clicked) {
+            g_player.equip_item(tool.type);
+        }
+
         if (ImGui::IsItemHovered()) {
             ImGui::BeginTooltip();
             if (tool.detail.empty()) {
@@ -54,8 +62,10 @@ void InventoryWindow::draw_tools() {
                 ImGui::BulletText("%.*s (%.*s)", static_cast<int>(tool.name.size()), tool.name.data(),
                                   static_cast<int>(tool.detail.size()), tool.detail.data());
             }
+            ImGui::TextDisabled("Click to equip");
             ImGui::EndTooltip();
         }
+        ImGui::PopID();
 
         ImGui::SameLine();
     }
@@ -70,27 +80,50 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     const vec4 ui_coords = texture.ui_texcoords();
 
     const ImVec2 image_pos = ImGui::GetCursorPos();
-    ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48), ImVec2(ui_coords.x, ui_coords.y),
-                 ImVec2(ui_coords.z, ui_coords.w));
+    const bool is_consumable = item_definitions.at(item.type).is_consumable;
+
+    bool clicked = false;
+    if (is_consumable) {
+        clicked = ImGui::ImageButton(item.type.data(), static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48),
+                                     ImVec2(ui_coords.x, ui_coords.y), ImVec2(ui_coords.z, ui_coords.w));
+    } else {
+        ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48), ImVec2(ui_coords.x, ui_coords.y),
+                     ImVec2(ui_coords.z, ui_coords.w));
+    }
+
+    if (clicked) {
+        g_player.consume_item(item.type);
+    }
+
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenOverlapped)) {
         ImGui::BeginTooltip();
         ImGui::Text("%.*s", static_cast<int>(item.name.size()), item.name.data());
         if (!item.tooltip.empty()) {
             ImGui::Text("%.*s", static_cast<int>(item.tooltip.size()), item.tooltip.data());
         }
+        if (is_consumable) {
+            ImGui::TextDisabled("Click to consume");
+        }
         ImGui::EndTooltip();
     }
-    ImGui::SetCursorPos(ImVec2(image_pos.x + 24, image_pos.y + 24));
-    ImGui::SetNextWindowBgAlpha(0.25f);
-    ImGui::SetNextWindowSize(ImVec2(32.0, 24.0));
-    ImGui::PushID(id + 1);
-    ImGui::BeginChild(id + 1, ImVec2(0.0, 0.0), false, ImGuiWindowFlags_NoScrollbar);
-    ImGui::Text("x%d", item.count);
-    ImGui::EndChild();
+    char count_text[32];
+    std::snprintf(count_text, sizeof(count_text), "x%d", item.count);
+
+    const ImVec2 text_size = ImGui::CalcTextSize(count_text);
+    const ImVec2 text_pos_local =
+        ImVec2(image_pos.x + 48.f - text_size.x - 2.f, image_pos.y + 48.f - text_size.y - 1.f);
+    const ImVec2 window_pos = ImGui::GetWindowPos();
+    const ImVec2 text_pos = ImVec2(window_pos.x + text_pos_local.x, window_pos.y + text_pos_local.y);
+    const ImVec2 bg_min = ImVec2(text_pos.x - 2.f, text_pos.y - 1.f);
+    const ImVec2 bg_max = ImVec2(text_pos.x + text_size.x + 2.f, text_pos.y + text_size.y + 1.f);
+
+    ImDrawList* draw_list = ImGui::GetWindowDrawList();
+    draw_list->AddRectFilled(bg_min, bg_max, IM_COL32(0, 0, 0, 64), 2.f);
+    draw_list->AddText(text_pos, IM_COL32(255, 255, 255, 255), count_text);
+
     ImGui::SetCursorPos(image_pos);
     ImGui::Dummy(ImVec2(56, 0.0));
     ImGui::SameLine();
-    ImGui::PopID();
     // TODO(peyton): Add drop functionality and re-enable this button
     // ImGui::TableSetColumnIndex(1);
     //  if (ImGui::SmallButton("Drop")) {
@@ -112,7 +145,7 @@ std::vector<InventoryWindow::ResourceItem> InventoryWindow::get_resources() {
             continue;
         }
 
-        out.push_back(ResourceItem{item_definition.clean_name, amount, item_definition.tooltip,
+        out.push_back(ResourceItem{item_type, item_definition.clean_name, amount, item_definition.tooltip,
                                    "icons/" + to_snake_case(std::string(item_definition.clean_name))});
     }
 
@@ -130,7 +163,7 @@ std::vector<InventoryWindow::ToolItem> InventoryWindow::get_tools() {
             continue;
         }
 
-        out.push_back(ToolItem{item_definition.clean_name, item_definition.tooltip,
+        out.push_back(ToolItem{item_type, item_definition.clean_name, item_definition.tooltip,
                                "icons/" + to_snake_case(std::string(item_definition.clean_name))});
     }
 

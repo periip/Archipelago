@@ -19,8 +19,9 @@ std::unordered_map<CreatureType, int> spawn_counts;
 
 // Quota for each creature type. Once the number of a creature type reaches the quota, no more of that type will be
 // spawned
-static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {
-    {"BUNNY", 20}, {"COW", 20}, {"CHICKEN", 20}, {"GOOSE", 10}, {"SLIME", 15}, {"SKELETON", 10}, {"MIMIC", 5}};
+static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {{"BUNNY", 20}, {"COW", 20},      {"CHICKEN", 20},
+                                                                  {"GOOSE", 10}, {"SLIME", 15},    {"SKELETON", 125},
+                                                                  {"MIMIC", 5},  {"SCORPION", 75}, {"SPIDER", 75}};
 
 // Spawns creatures at random locations on the map at a fixed interval, until the quota for each creature type is met
 void CreatureSystem::spawn_system(const float elapsed_ms) {
@@ -59,12 +60,11 @@ void CreatureSystem::pre_spawn_creatures() {
         spawn_creature(pos, "CHICKEN");
     }
 
-    const std::vector<vec2> valid_tiles = Map::get_instance()->get_valid_tiles("Grass");
     const auto& skele_def = creature_definitions["SKELETON"];
-    SpawnPointGenerator::get_instance()->get_random_valid_position(to_lower_case(skele_def.name), skele_def.aabb,
-                                                                   skele_def.scale);
+
     for (int i = 0; i < 20; i++) {
-        const vec2 pos = valid_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_tiles.size()) - 1)];
+        const vec2 pos = SpawnPointGenerator::get_instance()->get_random_valid_position(
+            to_lower_case(skele_def.name), skele_def.aabb, skele_def.scale);
         if (pos != vec2(-1.f, -1.f)) {
             spawn_creature(pos, "SKELETON");
         }
@@ -87,7 +87,7 @@ bool CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
     return true;
 }
 
-void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
+Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     const CreatureDefinition& def = creature_definitions[type];
 
     auto entity = Entity();
@@ -122,7 +122,7 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     const auto idle_it = def.textures.find(CreatureState::IDLE);
     if (idle_it == def.textures.end()) {
         logger.error("Creature '%s' has no IDLE texture  check creatures.json", def.name.c_str());
-        return;
+        throw false;
     }
 
     const SpriteSheetInfo& idle_info = idle_it->second;
@@ -132,4 +132,6 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     AnimationStateHandler::add_animate_item(animate, sprite, true, def.anim_interval);
 
     registry.saveables.emplace(entity);
+
+    return entity;
 }

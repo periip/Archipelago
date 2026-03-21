@@ -10,9 +10,6 @@
 
 constexpr size_t MAX_STACK = 64;
 
-// The item required and the quantity required
-typedef std::pair<ItemType, int> CraftingEntry;
-
 // A tool is an item that has a Tool Definition
 struct ToolDefinition {
     int damage;
@@ -30,6 +27,12 @@ struct ToolDefinition {
         allowed_creatures(a_allowed_creatures) {}
 };
 
+struct ConsumeConfig {
+    int hunger = 0;
+    int thirst = 0;
+    int hp = 0;
+};
+
 // An item is something that can go inside the players inventory
 struct ItemDefinition {
     // display name for UI/logging
@@ -40,6 +43,11 @@ struct ItemDefinition {
     bool is_equipable = false;
     // is this item a resource node
     bool is_resource_node = false;
+    // can the item be consumed (i.e. to restore hunger/thirst/hp)
+    bool is_consumable = false;
+    // what does the item restore when consumed
+    ConsumeConfig consume_config;
+
     std::unique_ptr<ToolDefinition> tool_definition;
     // optional tooltip to include with this item
     std::string tooltip;
