@@ -290,8 +290,7 @@ void DemoSystem::spawn() {
 
     // old man spawns at house
     old_man = Entity();
-    // registry.transforms.emplace(old_man, vec2(1316, 1658), 0.f, vec2(1.f));
-    registry.transforms.emplace(old_man, vec2(400, 1200), 0.f, vec2(1.f));
+    registry.transforms.emplace(old_man, vec2(1316, 1658), 0.f, vec2(1.f));
 
     auto& sprite = registry.sprites.emplace(old_man, SpriteHandler::create_sprite("old_man", LayerType::OBJECTS, Anchors::CENTER, 0, 0));
     auto& animate = registry.animates.emplace(old_man);

@@ -90,11 +90,11 @@ void OldManScreen::draw() {
 
     // line
     const std::string& line = lines.empty() ? "Hello there" : lines[line_idx];
-    rs->draw_text_screen_space(line, "SourceSansPro-Regular", cx, cy, 0.52f, {0.9f, 0.85f, 0.75f, 1.f});
+    rs->draw_text_screen_space(line, "SourceSansPro-Regular", cx, cy, 0.52f, DIALOGE_COLOUR);
 
     // close hint
     rs->draw_text_screen_space("[SPACE] Next  [E] Close", "SourceSansPro-Regular", cx, cy - bh * 0.3f, 0.35f,
-                               {0.6f, 0.6f, 0.6f, 1.f});
+                               HINT_COLOUR);
 }
 
 void OldManScreen::on_button_click(const std::string& label) {
