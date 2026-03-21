@@ -79,6 +79,8 @@ bool Game::save(const std::string& path) {
     player_data["equipable_slots"] = g_player.equipable_slots;
     player_data["attack_cooldown_ms"] = g_player.attack_cooldown_ms;
     player_data["last_direction"] = g_player.last_direction;
+    player_data["walk_path"] = g_player.walk_path;
+    player_data["idle_path"] = g_player.idle_path;
 
     data["player"] = player_data;
 
@@ -207,6 +209,8 @@ bool Game::load(const std::string& path) {
         g_player.attack_cooldown_ms = player_data.value("attack_cooldown_ms", 0.f);
         g_player.last_direction = player_data.value("last_direction", glm::vec2{0.f, 1.f});
         g_player._entity = player_data["entity"];
+        g_player.walk_path = player_data.value("walk_path", "character/character_orange_walking");
+        g_player.idle_path = player_data.value("idle_path", "character/character_orange");
     }
 
     // Puzzle completion

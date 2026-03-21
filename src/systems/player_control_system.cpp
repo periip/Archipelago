@@ -105,10 +105,9 @@ void PlayerControlSystem::handle_movement() {
                 AnimationStateHandler::pop_animate_item(animate.value(), sprite);
             }
         } else if (velocity_mag >= 1e-6 && animate.value().get().item_stack.size() == 1) {
-            AnimationStateHandler::add_animate_item(
-                animate.value(), sprite,
-                RenderSystem::get_instance()->query_texture("character/character_orange_walking"), true,
-                FOOTSTEP_PERIOD_MS, 0, 0);
+            AnimationStateHandler::add_animate_item(animate.value(), sprite,
+                                                    RenderSystem::get_instance()->query_texture(g_player.walk_path),
+                                                    true, FOOTSTEP_PERIOD_MS, 0, 0);
         }
     }
 

@@ -1,6 +1,7 @@
 #include "player.hpp"
 
 #include "../core/sound_engine.hpp"
+#include "core/player.hpp"
 #include "ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
 #include "logger.hpp"
@@ -405,6 +406,19 @@ void GlobalPlayer::set_world_spawn(float x, float y) {
     world_spawn = {x, y};
 }
 
+void GlobalPlayer::age_up() {
+    idle_path = "character/character_old_man";
+    walk_path = "character/character_old_man_walking";
+
+    if (registry.sprites.has(_entity)) {
+        auto& sprite = registry.sprites.get(_entity);
+        SpriteHandler::set_texture_of_sprite(sprite, idle_path);
+        registry.animates.remove(g_player.entity());
+        auto& player_animate = registry.animates.emplace(g_player.entity());
+        AnimationStateHandler::add_animate_item(player_animate, sprite, true, 100.f);
+    }
+}
+
 vec2 GlobalPlayer::get_world_spawn() {
     return world_spawn;
 }
@@ -419,6 +433,14 @@ void GlobalPlayer::reset() {
     last_direction = {0.f, 1.f};
     attack_cooldown_ms = 0.f;
     initialize();
+}
+
+std::string GlobalPlayer::get_idle_path() const {
+    return idle_path;
+}
+
+std::string GlobalPlayer::get_walk_path() const {
+    return walk_path;
 }
 
 GlobalPlayer g_player;

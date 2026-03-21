@@ -44,6 +44,9 @@ public:
     glm::vec2 last_direction{0.f, 1.f};
     float attack_cooldown_ms = 0.f;
 
+    std::string idle_path = "character/character_orange";
+    std::string walk_path = "character/character_orange_walking";
+
     /**
      * Getters for player components, these are not cached as they can change
 
@@ -146,6 +149,9 @@ public:
     void set_death_respawn_delay_ms(float delay_ms);
     float get_death_elapsed_ms() const;
     float get_death_respawn_delay_ms() const;
+    void age_up();
+    std::string get_walk_path() const;
+    std::string get_idle_path() const;
 
     void set_world_spawn(float x, float y);
     vec2 get_world_spawn();
