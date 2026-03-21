@@ -268,13 +268,13 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             }
             logger.debug("E key %s", pressed ? "pressed" : "released");
             break;
-        case GLFW_KEY_V:
+#if ARCHI_DEBUG
+        case GLFW_KEY_R:
             if (pressed) {
                 g_player.add_items("SHELL_SWORD", 1);
             }
-            logger.debug("V key %s", pressed ? "pressed" : "released");
+            logger.debug("R key %s", pressed ? "pressed" : "released");
             break;
-#if ARCHI_DEBUG
         case GLFW_KEY_F6:
             if (pressed) {
                 g_player.on_death();

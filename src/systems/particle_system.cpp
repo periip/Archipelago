@@ -154,7 +154,7 @@ void ParticleSystem::create_stream_particle(vec2 start_pos, const ParticleDefini
     direction =
         vec2(direction.x * cos_angle - direction.y * sin_angle, direction.x * sin_angle + direction.y * cos_angle);
 
-    float offset_forward =
+    const float offset_forward =
         params.is_set ? Randomizer::get_random_float(-params.offset_forward_range, params.offset_forward_range) : 0.f;
     const vec2 spawn_pos = start_pos + def.spawn_offset + direction * offset_forward + jitter;
 
