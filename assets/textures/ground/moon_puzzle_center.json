@@ -1,0 +1,145 @@
+{
+  "atlas": true,
+  "sprites": [
+    {
+      "name": "moon1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "imageSize": {
+        "x": 48,
+        "y": 48
+      },
+      "size": {
+        "x": 12
+      }
+    },
+    {
+      "name": "moon_alt1",
+      "position": {
+        "x": 48,
+        "y": 0
+      },
+      "imageSize": {
+        "x": 48,
+        "y": 48
+      },
+      "size": {
+        "x": 12
+      }
+    },
+    {
+      "name": "moon2",
+      "position": {
+        "x": 0,
+        "y": 48
+      },
+      "imageSize": {
+        "x": 48,
+        "y": 48
+      },
+      "size": {
+        "x": 12
+      }
+    },
+    {
+      "name": "moon_alt2",
+      "position": {
+        "x": 48,
+        "y": 48
+      },
+      "imageSize": {
+        "x": 48,
+        "y": 48
+      },
+      "size": {
+        "x": 12
+      }
+    },
+    {
+      "name": "moon3",
+      "position": {
+        "x": 0,
+        "y": 96
+      },
+      "imageSize": {
+        "x": 48,
+        "y": 48
+      },
+      "size": {
+        "x": 12
+      }
+    },
+    {
+      "name": "moon_alt3",
+      "position": {
+        "x": 48,
+        "y": 96
+      },
+      "imageSize": {
+        "x": 48,
+        "y": 48
+      },
+      "size": {
+        "x": 12
+      }
+    },
+    {
+      "name": "moon4",
+      "position": {
+        "x": 0,
+        "y": 144
+      },
+      "imageSize": {
+        "x": 48,
+        "y": 48
+      },
+      "size": {
+        "x": 12
+      }
+    },
+    {
+      "name": "moon_alt4",
+      "position": {
+        "x": 48,
+        "y": 144
+      },
+      "imageSize": {
+        "x": 48,
+        "y": 48
+      },
+      "size": {
+        "x": 12
+      }
+    },
+    {
+      "name": "moon5",
+      "position": {
+        "x": 0,
+        "y": 192
+      },
+      "imageSize": {
+        "x": 48,
+        "y": 48
+      },
+      "size": {
+        "x": 12
+      }
+    },
+    {
+      "name": "moon_alt5",
+      "position": {
+        "x": 48,
+        "y": 192
+      },
+      "imageSize": {
+        "x": 48,
+        "y": 48
+      },
+      "size": {
+        "x": 12
+      }
+    }
+  ]
+}

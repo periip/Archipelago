@@ -9,6 +9,7 @@
 #include "core/spawn_point_generator.hpp"
 #include "core/world_init.hpp"
 #include "GLFW/glfw3.h"
+#include "puzzle/moon_puzzle_system.hpp"
 #include "puzzle/music_memory_puzzle_system.hpp"
 #include "render/animation_state_handler.hpp"
 #include "render/layers.hpp"
@@ -375,6 +376,7 @@ void DemoSystem::spawn() {
 
     
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle();
+    MoonPuzzleSystem::get_instance()->create_puzzle(vec2(0.f,0.f));
 }
 
 std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const {

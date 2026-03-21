@@ -25,5 +25,6 @@ private:
     bool active = false;
     int line_idx = 0;
     std::vector<std::string> lines;
+
     std::unordered_set<int> used_indices;
 };

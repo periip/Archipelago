@@ -58,6 +58,7 @@ void CreatureSystem::pre_spawn_creatures() {
     for (const vec2 pos : chicken_tiles) {
         spawn_creature(pos, "CHICKEN");
     }
+
     const auto& skele_def = creature_definitions["SKELETON"];
 
     for (int i = 0; i < 20; i++) {
@@ -85,7 +86,7 @@ bool CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
     return true;
 }
 
-void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
+Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     const CreatureDefinition& def = creature_definitions[type];
 
     auto entity = Entity();
@@ -120,7 +121,7 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     const auto idle_it = def.textures.find(CreatureState::IDLE);
     if (idle_it == def.textures.end()) {
         logger.error("Creature '%s' has no IDLE texture  check creatures.json", def.name.c_str());
-        return;
+        throw false;
     }
 
     const SpriteSheetInfo& idle_info = idle_it->second;
@@ -130,4 +131,6 @@ void CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     AnimationStateHandler::add_animate_item(animate, sprite, true, def.anim_interval);
 
     registry.saveables.emplace(entity);
+
+    return entity;
 }
