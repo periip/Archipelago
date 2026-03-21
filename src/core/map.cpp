@@ -297,7 +297,7 @@ void Map::load_object_locations() {
                 Proximity prox;
                 prox.threshold_distance = 20.f;
                 registry.proximities.insert(old_man, prox);
-                registry.colliders.emplace(old_man, AABB(vec2(8.f, 16.f)));
+                registry.colliders.emplace(old_man, AABB(0.f, 8.f, 8.f, 8.f));
                 registry.saveables.emplace(old_man);
             } else if (name == "final_chest") {
                 auto entity = Entity();
