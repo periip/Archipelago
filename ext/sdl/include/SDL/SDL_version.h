@@ -81,7 +81,7 @@ typedef struct SDL_version
     (x)->patch = SDL_PATCHLEVEL;                    \
 }
 
-/* TODO(Leave): Remove this whole block in SDL 3 */
+/* TODO: Remove this whole block in SDL 3 */
 #if SDL_MAJOR_VERSION < 3
 
 /**
