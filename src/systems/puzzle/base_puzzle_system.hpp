@@ -50,7 +50,7 @@ public:
 
     void step(float dt) override {
         controllers->for_each([&](const Entity& entity, Controller& controller) {
-            // TODO(Alex): Measure distance from player for optimziation
+            // TODO(Leave)(Alex): Measure distance from player for optimziation
             handle_controller(dt, entity, controller);
         });
     }

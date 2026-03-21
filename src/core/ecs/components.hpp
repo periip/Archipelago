@@ -132,7 +132,7 @@ struct Collision {
 };
 
 // inventory holds items and amounts
-// TODO: This approach doesn't support more than one stack of any given item
+// TODO(Leave): This approach doesn't support more than one stack of any given item
 struct Inventory {
     size_t max_stacks = 0;
     size_t used_stacks = 0;
@@ -254,7 +254,7 @@ struct TriangleMesh {
         trigs(t) {}
 };
 
-// TODO(Alex): Generalize AABB into triangle mesh
+// TODO(Leave)(Alex): Generalize AABB into triangle mesh
 // struct holds all related collisionbound(s) of the entity
 struct Collider {
     AABB box;
@@ -560,9 +560,9 @@ struct ParticleSpawnParams {
 
 struct ParticleGenerator {
     ParticleType type;
-    float spawn_rate;  // in milliseconds
-    float timer;       // in milliseconds
-    float lifetime;    // lifetime of the generator, not used if generator_lifetime == 0 in definition
+    float spawn_rate;                  // in milliseconds
+    float timer;                       // in milliseconds
+    float lifetime;                    // lifetime of the generator, not used if generator_lifetime == 0 in definition
     ParticleSpawnParams spawn_params;  // overrides spawn params in particle definition
     bool is_active;                    // whether this generator should spawn particles
 
@@ -598,8 +598,8 @@ struct Particle {
 
 struct Repairable {
     std::vector<CraftingEntry> requirements;
-    std::string label;
     float interaction_radius = 10.f;
+    std::string label;
     bool repaired = false;
 
     Repairable(std::vector<CraftingEntry> reqs = {}, std::string l = "", float i_r = 10.f, bool r = false) :
@@ -623,4 +623,8 @@ struct RepairableTile {
     Texture rg_text;
 
     RepairableTile(Texture text = {}) : rg_text(text) {}
+};
+
+struct NPC {
+    std::string name;
 };

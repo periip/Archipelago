@@ -21,7 +21,7 @@ void create_key_hint(const Entity& entity, const Entity& parent, const vec2& pos
 void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& pos, int channel, bool animate = true,
                        float scale = 0.35f, LayerType layer = LayerType::EFFECTS);
 
-// TODO(Perry): This is not a sustainable system
+// TODO(Leave)(Perry): This is not a sustainable system
 constexpr float SMALL_ITEM_SCALE = 0.75f;
 constexpr float TWIG_SCALE = SMALL_ITEM_SCALE;
 constexpr float SEASHELL_SCALE = SMALL_ITEM_SCALE;

@@ -62,6 +62,7 @@ public:
     ComponentContainer<MapSortable> map_sortables{"map_sortables"};
 
     ComponentContainer<RepairableTile> repairable_tiles{"repairable_tiles"};
+    ComponentContainer<NPC> npcs{"npcs"};
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -116,6 +117,7 @@ public:
         registry_list.push_back(&map_sortables);
 
         registry_list.push_back(&repairable_tiles);
+        registry_list.push_back(&npcs);
     }
 
     void clear_all_components();

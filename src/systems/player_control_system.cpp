@@ -129,10 +129,9 @@ void PlayerControlSystem::handle_movement() {
                 AnimationStateHandler::pop_animate_item(animate.value(), sprite);
             }
         } else if (velocity_mag >= 1e-6 && animate.value().get().item_stack.size() == 1) {
-            AnimationStateHandler::add_animate_item(
-                animate.value(), sprite,
-                RenderSystem::get_instance()->query_texture("character/character_orange_walking"), true,
-                FOOTSTEP_PERIOD_MS, 0, 0);
+            AnimationStateHandler::add_animate_item(animate.value(), sprite,
+                                                    RenderSystem::get_instance()->query_texture(g_player.walk_path),
+                                                    true, FOOTSTEP_PERIOD_MS, 0, 0);
         }
     }
 
@@ -322,6 +321,11 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
                 g_player.add_items("SHELL_SWORD", 1);
             }
             logger.debug("F2 key %s", pressed ? "pressed" : "released");
+            break;
+        case GLFW_KEY_F3:
+            if (pressed) {
+                RenderSystem::get_instance()->toggle_debug_render();
+            }
             break;
         case GLFW_KEY_F6:
             if (pressed) {

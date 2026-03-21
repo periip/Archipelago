@@ -1,6 +1,7 @@
 #include "player.hpp"
 
 #include "../core/sound_engine.hpp"
+#include "core/player.hpp"
 #include "ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
 #include "logger.hpp"
@@ -30,8 +31,7 @@ void GlobalPlayer::initialize() {
     registry.transforms.emplace(_entity, world_spawn, 0.f, vec2(1.f));
     registry.motions.emplace(_entity, vec2(0.f));
 
-    Sprite& sp = registry.sprites.insert(
-        _entity, SpriteHandler::create_sprite("character/character_orange", LayerType::OBJECTS));
+    Sprite& sp = registry.sprites.insert(_entity, SpriteHandler::create_sprite(idle_path, LayerType::OBJECTS));
 
     Animate& animate = registry.animates.emplace(_entity);
     AnimationStateHandler::add_animate_item(animate, sp, true, 100.f);
@@ -78,7 +78,7 @@ void GlobalPlayer::on_death() {
 
     logger.info("Player has died.");
 
-    // TODO(peyton): Play the death animation
+    // TODO(Leave)(peyton): Play the death animation
 
     is_dead = true;
     death_elapsed_ms = 0.f;
@@ -107,7 +107,7 @@ void GlobalPlayer::respawn() {
     if (registry.sprites.has(_entity)) {
         auto& animate = registry.animates.emplace(_entity);
         auto& sprite = registry.sprites.get(_entity);
-        AnimationStateHandler::add_animate_item(animate, sprite, "character/character_orange", true, 100.f, 0, -1);
+        AnimationStateHandler::add_animate_item(animate, sprite, idle_path, true, 100.f, 0, -1);
     }
 }
 
@@ -327,7 +327,8 @@ bool GlobalPlayer::add_items(const ItemType& type, int amount) {
                 inventory_items[type] = amount;
                 inventory.used_stacks += 1;
             }
-            // TODO(Peyton): Eventually we will have more equipables than slots so the system will need to support that
+            // TODO(Leave)(Peyton): Eventually we will have more equipables than slots so the system will need to
+            // support that
             if (item.is_equipable) {
                 // add this item to the player's hotbar
                 const bool already_in_slots =
@@ -384,7 +385,7 @@ bool GlobalPlayer::consume_item(const ItemType& type) {
 }
 
 bool GlobalPlayer::equip_item(const ItemType& /*type*/) {
-    // TODO(Peyton): handle equipping items
+    // TODO(Leave)(Peyton): handle equipping items
     return true;
 }
 
@@ -412,6 +413,19 @@ void GlobalPlayer::set_world_spawn(float x, float y) {
     world_spawn = {x, y};
 }
 
+void GlobalPlayer::age_up() {
+    idle_path = "character/character_old_man";
+    walk_path = "character/character_old_man_walking";
+
+    if (registry.sprites.has(_entity)) {
+        auto& sprite = registry.sprites.get(_entity);
+        SpriteHandler::set_texture_of_sprite(sprite, idle_path);
+        registry.animates.remove(g_player.entity());
+        auto& player_animate = registry.animates.emplace(g_player.entity());
+        AnimationStateHandler::add_animate_item(player_animate, sprite, true, 100.f);
+    }
+}
+
 vec2 GlobalPlayer::get_world_spawn() {
     return world_spawn;
 }
@@ -426,6 +440,14 @@ void GlobalPlayer::reset() {
     last_direction = {0.f, 1.f};
     attack_cooldown_ms = 0.f;
     initialize();
+}
+
+std::string GlobalPlayer::get_idle_path() const {
+    return idle_path;
+}
+
+std::string GlobalPlayer::get_walk_path() const {
+    return walk_path;
 }
 
 GlobalPlayer g_player;

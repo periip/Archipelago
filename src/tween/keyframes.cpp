@@ -3,7 +3,7 @@
 #include "easing_functions.hpp"
 
 namespace TweenKeyframes {
-// TODO(peyton) template these to avoid lots of copies in memory
+// TODO(Leave)(peyton) template these to avoid lots of copies in memory
 const std::vector<Keyframe> float_and_fade(const float time, const vec2& end_pos) {
     return {
         Keyframe(),

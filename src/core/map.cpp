@@ -1,11 +1,11 @@
+#include "render/animation_state_handler.hpp"
 #define CUTE_TILED_IMPLEMENTATION
-#include "map.hpp"
-
 #include <queue>
 #include <sstream>
 
 #include "core/ecs/registry.hpp"
 #include "core/randomizer.hpp"
+#include "map.hpp"
 #include "player.hpp"
 #include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
@@ -33,7 +33,7 @@ void Map::initialize() {
     load_object_locations();
     load_spawn_zones();
 
-    // TODO(Perry): implement tile y-sorting and precise collisions for certain layers and/or tiles
+    // TODO(Leave)(Perry): implement tile y-sorting and precise collisions for certain layers and/or tiles
     RenderSystem::get_instance()->pre_render_map(get_map_width(), get_map_height(), tile_instances);
 }
 
@@ -336,6 +336,33 @@ void Map::load_object_locations() {
             } else if (name == "moon_ambush_puzzle") {
                 MoonPuzzleSystem::get_instance()->set_position(x, y);
                 // MoonPuzzleSystem::get_instance()->create_puzzle(vec2(x, y));
+            } else if (name == "old_man") {
+                // old man spawns at house
+                const auto old_man = Entity();
+                registry.transforms.emplace(old_man, vec2(x, y), 0.f, vec2(1.f));
+
+                auto& sprite = registry.sprites.emplace(
+                    old_man, SpriteHandler::create_sprite("old_man", LayerType::OBJECTS, Anchors::CENTER, 0, 0));
+                auto& animate = registry.animates.emplace(old_man);
+                AnimationStateHandler::add_animate_item(animate, sprite, true, 150.0f);
+
+                registry.interactables.emplace(old_man);
+                registry.npcs.insert(old_man, {"Old Man"});
+                Proximity prox;
+                prox.threshold_distance = 20.f;
+                registry.proximities.insert(old_man, prox);
+                registry.colliders.emplace(old_man, AABB(0.f, 8.f, 8.f, 8.f));
+                registry.saveables.emplace(old_man);
+            } else if (name == "final_chest") {
+                auto entity = Entity();
+                registry.transforms.emplace(entity, vec2(x, y), 0.f, vec2(1.f));
+                registry.sprites.emplace(
+                    entity, SpriteHandler::create_sprite("ground/final_chest", LayerType::OBJECTS, Anchors::CENTER));
+                registry.proximities.emplace(entity, Proximity{20.f});
+                auto& collider = registry.colliders.emplace(entity);
+                collider.box = AABB(0.f, 8.f, 8.f, 8.f);
+                registry.npcs.insert(entity, {"Final Chest"});
+                registry.saveables.emplace(entity);
             }
             obj = obj->next;
         }
@@ -521,7 +548,7 @@ void Map::load_sortable_tiles() {
                     //     scale.y *= -1.f;
                     // }
                     auto entity = Entity();
-                    // TODO(Perry): weird ass hack to get it to read the right tile, I gotta figure this out
+                    // TODO(Urgent)(Perry): weird ass hack to get it to read the right tile, I gotta figure this out
                     registry.transforms.emplace(entity, get_world_coords(curr), 0.f, vec2(1.0, -1.0));
                     registry.sprites.insert(entity, SpriteHandler::create_sprite(tile_texture, LayerType::OBJECTS));
                     registry.map_sortables.emplace(entity, MapSortable{instance_key, 0.f});
@@ -652,7 +679,7 @@ void Map::load_repairable_tiles() {
 
                 const auto entity = Entity();
 
-                // TODO(Perry): weird ass hack to get it to read the right tile, I gotta figure this out
+                // TODO(Urgent): weird ass hack to get it to read the right tile, I gotta figure this out
                 registry.transforms.emplace(entity, get_world_coords(tile_coords), 0.f, vec2(1.0, -1.0));
                 registry.sprites.insert(entity, SpriteHandler::create_sprite(tile_texture, LayerType::OBJECTS));
                 registry.colliders.insert(entity, {{}, {}});

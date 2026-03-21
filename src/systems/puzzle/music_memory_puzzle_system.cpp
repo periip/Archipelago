@@ -133,6 +133,8 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controlle
                 if (static_cast<size_t>(controller.solve_stage) > controller.correct_sequence.size()) {
                     logger.info("Player solved the music memory puzzle");
                     controller.is_completed = true;
+                    MainPuzzleSystem::get_instance()->complete_puzzle();
+
                     SoundEngine::get_instance()->play_sound("bubbles_bursting", 1.f);
                     // increase the item slot to the max
                     g_player.set_num_hotbar_slots(GlobalPlayer::MAX_HOTBAR_SLOTS);
@@ -140,7 +142,6 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controlle
                     const Entity music_puzzle_note_entity =
                         create_ground_item("NOTE", vec2(2025, 1430), "note", 1, NOTE_SCALE);
                     registry.note_items.insert(music_puzzle_note_entity, {"MUSIC PUZZLE NOTE"});
-                    // TODO(Jeanette): spawn a note at the broken bridge (after the bridge is in the map)
                     const Entity bridge_note_entity =
                         create_ground_item("NOTE", vec2(2030, 1430), "note", 1, NOTE_SCALE);
                     registry.note_items.insert(bridge_note_entity, {"BRIDGE NOTE"});

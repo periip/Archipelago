@@ -81,6 +81,7 @@ void MoonPuzzleSystem::handle_controller(float dt, const Entity& entity, MoonPuz
                 if (check_objectives(controller) == 0) {
                     update_sprites(false, controller);
                     controller.is_completed = true;
+                    MainPuzzleSystem::get_instance()->complete_puzzle();
                 }
             } else {
                 if (controller.spawn_timer < 0.f) {
@@ -158,7 +159,7 @@ void MoonPuzzleSystem::check_button(float /*dt*/, const Entity& controller_entit
         registry.interacteds.remove(button_entity);
         disable_interactions(controller);
 
-        // TODO(Blake) include activation effect function here
+        // TODO(Leave)(Blake) include activation effect function here
         logger.debug("Activated button %d", button.stage);
 
         if (button.stage == controller.stage + 1) {

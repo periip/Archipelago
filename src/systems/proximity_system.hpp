@@ -13,9 +13,9 @@ using glm::vec2;
  */
 class ProximitySystem final : public GameSystem<ProximitySystem> {
     void update_nearest(const Entity& nearest_entity, const vec2& nearest_item_world_position);
-    void clear_all_nearest();
 
 public:
+    void clear_all_nearest();
     void initialize(int a_priority) override;
     void step(float dt) override;
     std::string get_system_name() override;

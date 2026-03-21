@@ -69,13 +69,6 @@ void RenderSystem::ui_initialize() {
 }
 
 void RenderSystem::on_key(const int key, int, const int action, int) {
-    if (ui.get_old_man_screen().is_active()) {
-        if (action == GLFW_PRESS) {
-            ui.get_old_man_screen().handle_key(key, action);
-        }
-        return;
-    }
-
     if (action != GLFW_RELEASE) {
         return;
     }
@@ -581,7 +574,7 @@ float RenderSystem::get_bottom_y(Entity entity, const mat3& model_matrix) const 
             {world_box.top_left.y, world_box.top_right.y, world_box.bottom_left.y, world_box.bottom_right.y});
     }
 
-    // TODO(Perry): should also offset by texture size I guess
+    // TODO(Leave)(Perry): should also offset by texture size I guess
     return model_matrix[2].y;  // Fallback to using the y translation of the model matrix
 }
 

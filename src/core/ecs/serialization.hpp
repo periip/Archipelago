@@ -119,6 +119,7 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Transform, position, rotation, s
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Motion, velocity);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(AABB, top_left, top_right, bottom_left, bottom_right, block_movement, offset);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Triangle, points);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(NPC, name);
 
 inline void to_json(nlohmann::json& j, const TriangleMesh& tm) {
     j = {{"mesh_name", tm.mesh_name},
@@ -165,7 +166,7 @@ inline void from_json(const nlohmann::json& j, Texture& t) {
     t = RenderSystem::get_instance()->query_texture(path);
 }
 
-// TODO(peyton): How to save tweens w/ function pointers?
+// TODO(Leave)(peyton): How to save tweens w/ function pointers?
 
 // Global pointer to a map used during loading to translate old IDs to new ones
 inline std::unordered_map<unsigned int, Entity>* g_load_id_map = nullptr;
