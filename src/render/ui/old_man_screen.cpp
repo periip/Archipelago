@@ -2,6 +2,7 @@
 
 #include "core/glad.hpp"
 #include "core/randomizer.hpp"
+#include "systems/main_puzzle_system.hpp"
 #include "systems/render_system.hpp"
 
 OldManScreen::OldManScreen() {
@@ -56,8 +57,16 @@ void OldManScreen::draw() {
                                {1.f, 0.85f, 0.4f, 1.f});
 
     // line
-    const std::string& line = lines.empty() ? "Hello there" : lines[line_idx];
-    rs->draw_text_screen_space(line, "SourceSansPro-Regular", cx, cy - bh * 0.05f, 0.38f, {0.9f, 0.85f, 0.75f, 1.f});
+    if (MainPuzzleSystem::get_instance()->get_completed_puzzles() >= 2) {
+        rs->draw_text_screen_space(
+            "Congratulations, you're the first person to finish my puzzles! Now, get your reward by interacting this "
+            "chest.",
+            "SourceSansPro-Regular", cx, cy - bh * 0.05f, 0.38f, {0.9f, 0.85f, 0.75f, 1.f});
+    } else {
+        const std::string& line = lines.empty() ? "Hello there" : lines[line_idx];
+        rs->draw_text_screen_space(line, "SourceSansPro-Regular", cx, cy - bh * 0.05f, 0.38f,
+                                   {0.9f, 0.85f, 0.75f, 1.f});
+    }
 
     // close hint
     rs->draw_text_screen_space("[ESC] Close", "SourceSansPro-Regular", cx + bw * 0.35f, cy - bh * 0.28f, 0.28f,
