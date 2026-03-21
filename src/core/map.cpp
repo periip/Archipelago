@@ -206,6 +206,9 @@ bool Map::in_bounds(const vec2& position) {
 
 // might want to pass in transform later
 bool Map::is_collidable(AABB hitbox, vec2 position) {
+    if (!hitbox.block_movement) {
+        return false;
+    }
     const Transform transform(position);
     const mat3& model_matrix = to_optimized_model_matrix(transform);
     const AABB box = PhysicsSystem::get_world_aabb(hitbox, model_matrix);

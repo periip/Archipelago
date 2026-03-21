@@ -57,4 +57,5 @@ void main()
     vec2 texSize = vec2(textureSize(mapTexture, 0));
     vec2 finalUV = (srcOffset + uv * tileSize) / texSize;
     color = texture(mapTexture, finalUV);
+    if (color.a < 0.5f) discard;
 }

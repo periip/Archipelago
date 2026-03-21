@@ -218,4 +218,10 @@ void from_json(const nlohmann::json& j, ParticleDefinition& def) {
     def.flicker_on_time = j.value("flicker_on_time", 0.f);
     def.flicker_off_time = j.value("flicker_off_time", 0.f);
     def.opacity = j.value("opacity", 1.f);
+
+    if (j.contains("end_tween")) {
+        const auto& ej = j["end_tween"];
+        def.end_tween.type = ej.value("type", "");
+        def.end_tween.duration = ej.value("duration", 0.f);
+    }
 }

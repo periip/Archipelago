@@ -132,7 +132,7 @@ void PhysicsSystem::step(const float dt) {
 
         const bool has_collider = registry.colliders.has(entity);
         const vec2 texture_size = registry.sprites.get(entity).texture.get_size() * abs(transform.scale);
-        AABB hitbox = AABB(texture_size, true);
+        AABB hitbox = AABB(texture_size, registry.particles.has(entity) ? false : true);
         if (has_collider) {
             Collider& col = registry.colliders.get(entity);
             hitbox = col.box;

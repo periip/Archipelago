@@ -34,6 +34,13 @@ const std::vector<Keyframe> fade_out(const float time) {
     };
 }
 
+const std::vector<Keyframe> shrink_to_zero(const float time) {
+    return {
+        Keyframe(),
+        Keyframe(time, vec2(0.f), 0.f, vec2(0.f), vec4(1.f), EasingType::EASE_IN_QUAD),
+    };
+}
+
 const std::vector<Keyframe> slow_pulse(const float time, const float scale, const float darken) {
     return {
         Keyframe(),

@@ -94,6 +94,10 @@ void DamageSystem::step(float /*dt*/) {
         } else if (registry.creatures.has(other)) {
             const auto& creature = registry.creatures.get(other);
             sound_id = to_snake_case(std::string(creature_definitions.at(creature.type).name));
+            if (registry.particle_generators.has(entity)) {
+                auto& generator = registry.particle_generators.get(entity);
+                generator.is_active = true;  // activate slash animation particles on hit
+            }
         } else if (registry.resource_nodes.has(other)) {
             const auto& [type] = registry.resource_nodes.get(other);
             sound_id = to_snake_case(std::string(item_definitions.at(type).clean_name));
