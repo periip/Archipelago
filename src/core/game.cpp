@@ -25,12 +25,14 @@ void Game::on_key(const int key, int, const int action, int) {
     }
 
     switch (key) {
+#if ARCHI_DEBUG
         case GLFW_KEY_F7:
             save(save_path("debug.json"));
             break;
         case GLFW_KEY_F8:
             load(save_path("debug.json"));
             break;
+#endif
         case GLFW_KEY_ESCAPE:
             // make sure escape don't break the cutscene
             if (state != State::CUTSCENE) {
