@@ -1,3 +1,5 @@
+#pragma once
+
 #include "core/singleton.hpp"
 #include "game_system.hpp"
 

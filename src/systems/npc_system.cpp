@@ -2,6 +2,9 @@
 
 #include "core/ecs/registry.hpp"
 #include "core/logger.hpp"
+#include "core/player.hpp"
+#include "render/animation_state_handler.hpp"
+#include "render/sprite_handler.hpp"
 
 void NPCSystem::initialize(const int a_priority) {
     GameSystem::initialize(a_priority);
@@ -17,6 +20,11 @@ void NPCSystem::step(float /*dt*/) {
         if (npc.name == "Old Man") {
             RenderSystem::get_instance()->get_ui().get_old_man_screen().show();
             Game::get_instance()->state = Game::State::PAUSED;
+        } else if (npc.name == "Final Chest") {
+            auto& sprite = registry.sprites.get(entity);
+            SpriteHandler::set_frame_of_sprite(sprite, 1);
+            registry.interactables.remove(entity);
+            g_player.age_up();
         }
 
         registry.interacteds.remove(entity);
