@@ -18,6 +18,10 @@ void DamageSystem::initialize(int a_priority) {
 }
 
 void DamageSystem::step(float /*dt*/) {
+    if (Game::get_instance()->state != Game::State::PLAYING) {
+        return;
+    }
+
     const size_t num_collisions = registry.collisions.size();
     if (num_collisions == 0) {
         return;
@@ -173,6 +177,10 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
                     drop_item(drop.item, item_sound_id);
                 }
             }
+        }
+
+        if (registry.creatures.has(entity)) {
+            CreatureSystem::get_instance()->decrement_count(registry.creatures.get(entity).type);
         }
 
         // Play its death sound

@@ -34,7 +34,7 @@
     "objectsHud"
   ],
   "death": {
-    "vignetteFadeDurationMs": 1500.0,
+    "vignetteFadeDurationMs": 2000.0,
     "vignetteMaxAlpha": 0.95,
     "vignetteRadius": 0.01,
     "vignetteSoftness": 0.3

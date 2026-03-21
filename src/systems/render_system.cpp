@@ -197,12 +197,12 @@ void RenderSystem::post_processing_light() {
             glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
             glDisable(GL_DEPTH_TEST);
             gl_has_errors();
-
-            const auto& model_matrix = to_optimized_model_matrix(g_player.transform());
-            const float bottom_y = get_bottom_y(g_player.entity(), model_matrix);
-            render_sprite(g_player.sprite(), model_matrix, g_player.get_view_matrix(), projection_matrix, bottom_y,
-                          vec4(1.f), true);
-
+            if (!g_player.dead()) {
+                const auto& model_matrix = to_optimized_model_matrix(g_player.transform());
+                const float bottom_y = get_bottom_y(g_player.entity(), model_matrix);
+                render_sprite(g_player.sprite(), model_matrix, g_player.get_view_matrix(), projection_matrix, bottom_y,
+                              vec4(1.f), true);
+            }
             // Re-enable color and setup stencil mask for the flashlight quad
             glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
             glStencilMask(0x00);
