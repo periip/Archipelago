@@ -163,3 +163,10 @@ std::unique_ptr<BehaviourTreeAI> make_mimic_tree(float trigger_radius, float att
 
     return std::make_unique<BehaviourTreeAI>(std::move(root));
 }
+
+// STAY STILL: creature does nothing and stands in place
+std::unique_ptr<BehaviourTreeAI> make_stay_still_tree() {
+    auto root = std::make_unique<Selector>();
+    root->children.push_back(std::make_unique<StayIdle>());
+    return std::make_unique<BehaviourTreeAI>(std::move(root));
+}

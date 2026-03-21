@@ -369,8 +369,6 @@ struct Outline {
     vec4 color;
 };
 
-// TODO: Perry - will expand to different types of notifications once needed
-// Right now just supporting basic item pick ups
 struct Notification {
     std::string text;
     std::string texture_name;
@@ -545,22 +543,52 @@ struct LootTable {
 
 using ParticleType = std::string;
 
+struct ParticleSpawnParams {
+    bool is_set = false;
+
+    bool has_direction = false;
+    vec2 direction = {0.f, -1.f};
+
+    float spread_deg = 0.f;
+    float offset_forward = 0.f;        // forward and back in direction vector
+    float offset_forward_range = 0.f;  // forward and back in direction vector
+    float offset_lateral = 0.f;        // side-to-side in direction vector
+    float offset_lateral_range = 0.f;  // side-to-side in direction vector
+
+    int burst_count = 1;
+
+    float speed_scale = 1.f;
+    vec2 spawn_offset = {0.f, 0.f};
+};
+
 struct ParticleGenerator {
     ParticleType type;
     float spawn_rate;  // in milliseconds
     float timer;       // in milliseconds
+    float lifetime;    // lifetime of the generator, not used if generator_lifetime == 0 in definition
+    ParticleSpawnParams spawn_params;  // overrides spawn params in particle definition
+    bool is_active;                    // whether this generator should spawn particles
 
-    ParticleGenerator(ParticleType a_type = "LEAF", float a_spawn_rate = 1000.f) :
+    ParticleGenerator(ParticleType a_type = "LEAF", ParticleSpawnParams a_spawn_params = {}, bool a_is_active = true) :
         type(a_type),
-        spawn_rate(a_spawn_rate),
-        timer(a_spawn_rate) {}
+        spawn_params(a_spawn_params),
+        is_active(a_is_active) {}
+};
+
+struct EndTween {
+    std::string type = "";
+    float duration = 0.f;
 };
 
 struct Particle {
     vec4 color;
     float life;
+    EndTween end_tween;
 
-    Particle(vec4 a_color = vec4(1.f), float a_life = 1000.f) : color(a_color), life(a_life) {}
+    Particle(vec4 a_color = vec4(1.f), float a_life = 1000.f, EndTween a_end_tween = EndTween()) :
+        color(a_color),
+        life(a_life),
+        end_tween(a_end_tween) {}
 };
 
 struct Repairable {
@@ -578,7 +606,7 @@ struct Repairable {
 
 struct Saveable {};
 
-// Marker for map tiles spawned dynamically for y-sorted rendering.
+// Map tiles that are grouped by instance_key for y-sorted rendering
 struct MapSortable {
     std::string instance_key;
     float bottom_y;

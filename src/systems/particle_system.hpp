@@ -9,16 +9,28 @@
 #include "render/common.hpp"
 #include "systems/game_system.hpp"
 
+enum class LoadStatus { PENDING, READY, MISSING, INVALID };
+
 /**
  * @brief Particle system which manages particle entities.
  */
 class ParticleSystem : public GameSystem<ParticleSystem> {
     friend class Singleton<ParticleSystem>;
+    std::unordered_map<Entity, LoadStatus> generator_loaded;
 
     /**
      * @brief Create a particle entity with the respective particle definition
      */
-    void create_particle(vec2 start_pos, const ParticleDefinition& def);
+    void create_particles(vec2 start_pos, const ParticleDefinition& def, const ParticleSpawnParams& params);
+
+    void create_stream_particle(vec2 start_pos, const ParticleDefinition& def, const ParticleSpawnParams& params);
+
+    void create_burst_particle(vec2 start_pos, const ParticleDefinition& def, const ParticleSpawnParams& params);
+
+    /**
+     * @brief Loads particle generator from particle definition
+     */
+    void load_generator(const Entity& entity, ParticleGenerator& generator);
 
 public:
     void initialize(int a_priority) override;

@@ -80,7 +80,7 @@ void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& p
 
     if (animate) {
         auto& animate = registry.animates.emplace(entity);
-        AnimationStateHandler::add_animate_item(animate, sprite, true, 100.f);
+        AnimationStateHandler::add_animate_item(animate, sprite, true, 200.f);
     }
 }
 
@@ -130,7 +130,7 @@ void create_resource_node(const ItemType& type, const std::vector<DropEntry>& dr
     }
 
     if (particle_type != "") {
-        registry.particle_generators.emplace(entity, particle_type, 1000.f);
+        registry.particle_generators.emplace(entity, particle_type);
     }
 
     registry.saveables.emplace(entity);
@@ -173,6 +173,12 @@ void create_attack_trigger(int damage, float range, const std::vector<ItemType>&
 
     // Add a small velocity to the projectile so its physics simulated for collisions (hack)
     registry.motions.emplace(attack, vec2(1e-2f, 0.f));
+
+    ParticleSpawnParams params;
+    params.direction = unit_direction;
+    params.offset_forward_range = 12.f;
+    params.is_set = true;
+    registry.particle_generators.emplace(attack, "SLASH", params, false);
 
     // Add a debug mesh
     registry.debug_meshes.emplace(attack);

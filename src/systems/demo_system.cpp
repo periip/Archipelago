@@ -25,7 +25,7 @@ constexpr float HOTBAR_HINT_OFFSET_X = 75.f;
 constexpr float HOTBAR_HINT_Y = 10.f;
 constexpr float HOTBAR_HINT_SCALE = 3.f;
 constexpr float HOTBAR_HINT_ANIMATION_MS = 200.f;
-constexpr float HOTBAR_KEY_OFFSET_Y = 150.f;
+constexpr float HOTBAR_KEY_OFFSET_Y = 100.f;
 constexpr float HOTBAR_KEY_SCALE = 3.f;
 
 struct KeyHintDef {
@@ -103,13 +103,21 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
     }
 
     if (key == GLFW_KEY_E) {
-        if (registry.transforms.has(old_man) && 
-            !RenderSystem::get_instance()->get_ui().get_old_man_screen().is_active()) {
+        auto& old_man_screen = RenderSystem::get_instance()->get_ui().get_old_man_screen();
+        if (old_man_screen.is_active()) {
+            old_man_screen.hide();
+            return;
+        }
+
+        if (Game::get_instance()->state == Game::State::PAUSED) {
+            return;
+        }
+
+        if (registry.transforms.has(old_man)) {
             const vec2 player_pos = g_player.transform().position;
             const vec2 old_man_pos = registry.transforms.get(old_man).position;
-            const float dist = glm::length2(player_pos - old_man_pos);
-            if (dist < 400.f) {
-                RenderSystem::get_instance()->get_ui().get_old_man_screen().show();
+            if (glm::length2(player_pos - old_man_pos) < 400.f) {
+                old_man_screen.show();
                 Game::get_instance()->state = Game::State::PAUSED;
             }
         }
@@ -163,6 +171,11 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
 }
 
 void DemoSystem::on_click(const int button, const int action, int) {
+    
+    if (Game::get_instance()->state == Game::State::START_SCREEN || Game::get_instance()->state == Game::State::CUTSCENE) {
+        return;
+    }
+    
     if (Game::get_instance()->tutorial_complete) {
         return;
     }
@@ -175,8 +188,7 @@ void DemoSystem::on_click(const int button, const int action, int) {
         return;
     }
 
-    if (!Game::get_instance()->axe_crafted || Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed || !g_player.is_holding_item("WOODEN_AXE")
-        || !Game::get_instance()->axe_chopped_log ) {
+    if (!Game::get_instance()->axe_chopped_log || !Game::get_instance()->axe_crafted || !g_player.is_holding_item("WOODEN_AXE") || Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed) {
         return;
     }
 
@@ -186,15 +198,15 @@ void DemoSystem::on_click(const int button, const int action, int) {
 }
 
 void DemoSystem::on_scroll(const double /*xoffset*/, const double yoffset) {
-    if (Game::get_instance()->tutorial_complete || Game::get_instance()->tutorial_goals[TutorialGoalId::SCROLL_HOTBAR].completed) {
-        return;
-    }
-
     if (g_player.dead()) {
         return;
     }
 
     if (yoffset == 0.0) {
+        return;
+    }
+    
+    if (Game::get_instance()->tutorial_complete || Game::get_instance()->tutorial_goals[TutorialGoalId::SCROLL_HOTBAR].completed || !Game::get_instance()->axe_crafted || !g_player.is_holding_item("WOODEN_AXE")) {
         return;
     }
 
@@ -257,7 +269,7 @@ void DemoSystem::spawn() {
     const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_points("tree", tree_aabb, TREE_SCALE);
 
     for (const auto& loc : tree_tiles) {
-         create_resource_node("TREE", {{"LOG", 2, 4, 1.f}}, loc, TREE_SCALE, 5, "ground/pixel_16_woods/round_tree", "arch_round_tree",
+         create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE",1, 2, 0.2f}}, loc, TREE_SCALE, 5, "ground/pixel_16_woods/round_tree", "arch_round_tree",
                              TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)), "LEAF");
     }
 
@@ -335,7 +347,7 @@ void DemoSystem::spawn() {
 
     // old man spawns at house
     old_man = Entity();
-    registry.transforms.emplace(old_man, vec2(1316, 1658), 0.f, vec2(1.f));
+    registry.transforms.emplace(old_man, vec2(1316, 4217), 0.f, vec2(1.f));
 
     auto& sprite = registry.sprites.emplace(old_man, SpriteHandler::create_sprite("old_man", LayerType::OBJECTS, Anchors::CENTER, 0, 0));
     auto& animate = registry.animates.emplace(old_man);
@@ -347,25 +359,6 @@ void DemoSystem::spawn() {
     registry.proximities.insert(old_man, prox);
     registry.colliders.emplace(old_man, AABB(vec2(8.f, 16.f)));
     registry.saveables.emplace(old_man);
-
-
-    // temp just to showcase repair mechanic, to be replaced
-    auto spawn_repairable_rock = [&](vec2 pos) {
-        const Entity rock = Entity();
-        registry.transforms.emplace(rock, pos, 0.f, vec2(1.f));
-        registry.sprites.insert(rock, SpriteHandler::create_sprite("ground/pebble", LayerType::OBJECTS));
-        registry.repairables.emplace(rock, Repairable{
-            {{"TWIG", 2}, {"PEBBLE", 3}}, // reqgs
-            "Broken Rock Pile",           // label
-            200.f,                         // interaction_radius
-            false                         // is repaired
-        });
-        registry.saveables.emplace(rock);
-    };
-
-    //spawn_repairable_rock(map_position);
-    //spawn_repairable_rock({500.f, 1200.f});
-
     
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle();
     MoonPuzzleSystem::get_instance()->create_puzzle(vec2(0.f,0.f));
@@ -375,13 +368,21 @@ std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const
     std::vector<std::pair<float, Entity>> tree_distances;
     const vec2 player_position = g_player.transform().position;
 
-    registry.items.for_each([&](const Entity& entity, const Item& item) {
-        if (item.type != "LOG" || !registry.healths.has(entity) || !registry.transforms.has(entity)) {
+    registry.healths.for_each([&](const Entity& entity, const auto&) {
+        if (!registry.transforms.has(entity))
+        { 
             return;
         }
-
-        const vec2 tree_position = registry.transforms.get(entity).position;
-        tree_distances.emplace_back(distance2(player_position, tree_position), entity);
+        if (!registry.resource_nodes.has(entity))
+        { 
+            return; 
+        }
+        if (registry.resource_nodes.get(entity).type != "TREE") {
+            return;
+        }
+        
+        const vec2 pos = registry.transforms.get(entity).position;
+        tree_distances.emplace_back(distance2(player_position, pos), entity);
     });
 
     std::sort(tree_distances.begin(), tree_distances.end(),
@@ -443,12 +444,12 @@ void DemoSystem::clear_axe_attack_hints(const bool with_tween) {
 void DemoSystem::update_hotbar_hints_position() const {
     const int window_width = RenderSystem::get_instance()->get_window_width();
     const float hotbar_center_x = static_cast<float>(window_width) / 2.f;
-    const float center_offset = (static_cast<float>(GlobalPlayer::NUM_HOTBAR_SLOTS) - 1.f) / 2.f;
+    const float center_offset = (static_cast<float>(g_player.num_hotbar_slots) - 1.f) / 2.f;
 
     // Update Scroll Hint
     const auto& scroll_goal = Game::get_instance()->tutorial_goals.at(TutorialGoalId::SCROLL_HOTBAR);
     if (registry.transforms.has(scroll_goal.hint_entity)) {
-        const float rightmost_slot_x = hotbar_center_x - center_offset * HOTBAR_SLOT_SPACING;
+        const float rightmost_slot_x = hotbar_center_x + center_offset * HOTBAR_SLOT_SPACING;
         auto& transform = registry.transforms.get(scroll_goal.hint_entity);
         transform.position = vec2(rightmost_slot_x + HOTBAR_HINT_OFFSET_X, HOTBAR_SLOT_MARGIN_Y + HOTBAR_HINT_Y);
     }

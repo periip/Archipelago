@@ -245,6 +245,24 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             }
             logger.debug("Active slot changed to 2");
             break;
+        case GLFW_KEY_4:
+            if (pressed && g_player.num_hotbar_slots > 3) {
+                g_player.active_hotbar_slot = 3;
+            }
+            logger.debug("Active slot changed to 3");
+            break;
+        case GLFW_KEY_5:
+            if (pressed && g_player.num_hotbar_slots > 3) {
+                g_player.active_hotbar_slot = 4;
+            }
+            logger.debug("Active slot changed to 4");
+            break;
+        case GLFW_KEY_6:
+            if (pressed && g_player.num_hotbar_slots > 3) {
+                g_player.active_hotbar_slot = 5;
+            }
+            logger.debug("Active slot changed to 5");
+            break;
         case GLFW_KEY_W:
             forward = pressed;
             logger.debug("W key %s", pressed ? "pressed" : "released");
@@ -269,6 +287,12 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             logger.debug("E key %s", pressed ? "pressed" : "released");
             break;
 #if ARCHI_DEBUG
+        case GLFW_KEY_R:
+            if (pressed) {
+                g_player.add_items("SHELL_SWORD", 1);
+            }
+            logger.debug("R key %s", pressed ? "pressed" : "released");
+            break;
         case GLFW_KEY_F6:
             if (pressed) {
                 g_player.on_death();
@@ -317,9 +341,9 @@ void PlayerControlSystem::on_scroll(const double /*xoffset*/, const double yoffs
         // yoffset < 0 means scroll down -> go to next slot
         if (yoffset > 0.0) {
             g_player.active_hotbar_slot =
-                (g_player.active_hotbar_slot - 1 + GlobalPlayer::NUM_HOTBAR_SLOTS) % GlobalPlayer::NUM_HOTBAR_SLOTS;
+                (g_player.active_hotbar_slot - 1 + g_player.num_hotbar_slots) % g_player.num_hotbar_slots;
         } else if (yoffset < 0.0) {
-            g_player.active_hotbar_slot = (g_player.active_hotbar_slot + 1) % GlobalPlayer::NUM_HOTBAR_SLOTS;
+            g_player.active_hotbar_slot = (g_player.active_hotbar_slot + 1) % g_player.num_hotbar_slots;
         }
 
         logger.debug("Active slot changed to %d", g_player.active_hotbar_slot);

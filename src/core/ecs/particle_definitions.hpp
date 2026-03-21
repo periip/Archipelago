@@ -10,13 +10,15 @@
 
 // Fields inspired by https://www.youtube.com/watch?v=ktahmsYDdQY&t=3s
 struct ParticleDefinition {
-    std::string type;
+    std::string type;  // reundant field?
 
     // burst - bunch of particles at once, stream - continuous stream of particles, field - equally distributed
     // particles across entire screen
+    // If we could switch to enum, that would be great
     std::string generator_type;
+    float generator_lifetime;  // 0 = infinite
+    float lifetime;            // particle lifetime
     int particles_per_second;
-    float life_time;  // 0 = infinite
     float start_time;
 
     float speed;
@@ -43,6 +45,8 @@ struct ParticleDefinition {
     float flicker_off_time;
 
     float opacity;
+
+    EndTween end_tween;
 
     ParticleDefinition() = default;
     ParticleDefinition(const ParticleDefinition& other);

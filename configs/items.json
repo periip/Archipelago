@@ -85,8 +85,8 @@
     "tooltip": "A little feather, it tickles when you hold it."
   },
   "POULTRY": {
-    "clean_name": "Chicken",
-    "tooltip": "Chicken, it's clucking delicious.",
+    "clean_name": "Poultry",
+    "tooltip": "Poultry, it's clucking delicious.",
     "is_consumable": true,
     "consume_config": {
       "hunger": 1
@@ -139,7 +139,7 @@
   },
   "SAND": {
     "clean_name": "Sand",
-    "tooltip": "Sand from sandstone, as if the sand on the ground wasn't enough"
+    "tooltip": "Sand from the desert, as if the sand on the ground wasn't enough"
   },
   "GLASS": {
     "clean_name": "Glass",
@@ -179,7 +179,8 @@
         "COW",
         "CHICKEN",
         "GOOSE",
-        "SLIME"
+        "SLIME",
+        "GOD_COW"
       ]
     },
     "tooltip": "A wooden axe, can cut down trees, eventually...",
@@ -208,7 +209,8 @@
         "COW",
         "CHICKEN",
         "GOOSE",
-        "SLIME"
+        "SLIME",
+        "GOD_COW"
       ]
     },
     "tooltip": "A sword crafted from sharpened shells. It can't get through much...'",
@@ -245,7 +247,8 @@
         "SKELETON",
         "MIMIC",
         "SPIDER",
-        "SCORPION"
+        "SCORPION",
+        "GOD_COW"
       ]
     },
     "tooltip": "A sword harderned with flint and the thorns of a cactus, can break through tougher materials",

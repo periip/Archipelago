@@ -103,6 +103,10 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
     } else if (registry.creatures.has(entity)) {
         const auto& creature = registry.creatures.get(entity);
         sound_id = to_snake_case(std::string(creature_definitions.at(creature.type).name));
+        if (registry.particle_generators.has(*attacker)) {
+            auto& generator = registry.particle_generators.get(*attacker);
+            generator.is_active = true;  // activate slash animation particles on hit
+        }
     } else if (registry.resource_nodes.has(entity)) {
         const auto& [type] = registry.resource_nodes.get(entity);
         sound_id = to_snake_case(std::string(item_definitions.at(type).clean_name));

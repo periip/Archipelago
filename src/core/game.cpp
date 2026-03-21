@@ -25,15 +25,21 @@ void Game::on_key(const int key, int, const int action, int) {
     }
 
     switch (key) {
+#if ARCHI_DEBUG
         case GLFW_KEY_F7:
             save(save_path("debug.json"));
             break;
         case GLFW_KEY_F8:
             load(save_path("debug.json"));
             break;
+#endif
         case GLFW_KEY_ESCAPE:
             // make sure escape don't break the cutscene
             if (state != State::CUTSCENE) {
+                if (RenderSystem::get_instance()->get_ui().get_old_man_screen().is_active()) {
+                    RenderSystem::get_instance()->get_ui().get_old_man_screen().hide();
+                    break;
+                }
                 state = (state == State::PLAYING) ? State::PAUSED : State::PLAYING;
                 logger.info("Game %s", (state == State::PLAYING) ? "resumed" : "paused");
             }

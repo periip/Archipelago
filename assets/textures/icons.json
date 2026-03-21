@@ -122,21 +122,10 @@
 				"y": 16
 			}
 		},
-		{
-			"name": "feathers",
+				{
+			"name": "feather",
 			"position": {
 				"x": 64,
-				"y": 32
-			},
-			"imageSize": {
-				"x": 16,
-				"y": 16
-			}
-		},
-		{
-			"name": "feathers2",
-			"position": {
-				"x": 80,
 				"y": 32
 			},
 			"imageSize": {
@@ -159,7 +148,7 @@
 			"name": "boston_cream_doughnut",
 			"position": {
 				"x": 16,
-				"y": 48
+				"y": 64
 			},
 			"imageSize": {
 				"x": 16,
