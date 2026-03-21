@@ -1,0 +1,71 @@
+{
+    "atlas": true,
+    "sprites": [
+      {
+        "name": "cactus1",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "imageSize": {
+          "x": 16,
+          "y": 16
+        }
+      },
+      {
+        "name": "cactus2",
+        "position": {
+          "x": 16,
+          "y": 0
+        },
+        "imageSize": {
+          "x": 16,
+          "y": 16
+        }
+      },
+      {
+        "name": "cactus3",
+        "position": {
+          "x": 32,
+          "y": 0
+        },
+        "imageSize": {
+          "x": 16,
+          "y": 16
+        }
+      },
+      {
+        "name": "cactus4",
+        "position": {
+          "x": 48,
+          "y": 0
+        },
+        "imageSize": {
+          "x": 16,
+          "y": 16
+        }
+      },
+      {
+        "name": "cactus5",
+        "position": {
+          "x": 64,
+          "y": 0
+        },
+        "imageSize": {
+          "x": 16,
+          "y": 16
+        }
+      },
+      {
+        "name": "cactus6",
+        "position": {
+          "x": 80,
+          "y": 0
+        },
+        "imageSize": {
+          "x": 16,
+          "y": 16
+        }
+      }
+    ]
+}

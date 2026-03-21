@@ -10,7 +10,10 @@ void MapWindow::initialize() {
 
     const auto& map_texture = RenderSystem::get_instance()->query_texture("island_map");
     map_id = static_cast<ImTextureID>(static_cast<intptr_t>(map_texture.get_id()));
-    map_size = ImVec2(map_texture.get_width() / 4, map_texture.get_height() / 4);
+    // properly clamp map_size
+
+    const float map_ratio = map_texture.get_height() / map_texture.get_width();
+    map_size = ImVec2(800, map_ratio * 800);
 }
 
 void MapWindow::toggle_open() {
