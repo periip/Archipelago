@@ -22,7 +22,6 @@ using CreatureType = std::string;
 enum class CreatureBehavior : char { PASSIVE, NEUTRAL, HOSTILE, COUNT };
 using ItemType = std::string;
 
-
 // The item required and the quantity required
 using CraftingEntry = std::pair<ItemType, int>;
 
@@ -35,7 +34,6 @@ struct CreatureTimer {
     float stuck_timer = STUCK_TIME_LIMIT;  // time the creature has been stuck in the same position (not moving enough)
                                            // before we consider it stuck
 };
-
 
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
@@ -516,8 +514,8 @@ struct Particle {
 
 struct Repairable {
     std::vector<CraftingEntry> requirements;
-    std::string label;
     float interaction_radius = 10.f;
+    std::string label;
     bool repaired = false;
 };
 
@@ -530,3 +528,7 @@ struct MapSortable {
 };
 
 using ModelMatrix = glm::mat3;
+
+struct NPC {
+    std::string name;
+};
