@@ -341,8 +341,8 @@ void DemoSystem::spawn() {
         registry.sprites.insert(rock, SpriteHandler::create_sprite("ground/pebble", LayerType::OBJECTS));
         registry.repairables.emplace(rock, Repairable{
             {{"TWIG", 2}, {"PEBBLE", 3}}, // reqgs
-            "Broken Rock Pile",           // label
             200.f,                         // interaction_radius
+            "Broken Rock Pile",           // label
             false                         // is repaired
         });
         registry.saveables.emplace(rock);
