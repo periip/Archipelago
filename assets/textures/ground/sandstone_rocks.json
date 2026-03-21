@@ -1,0 +1,38 @@
+{
+    "atlas": true,
+    "sprites": [
+      {
+        "name": "rocks1",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "imageSize": {
+          "x": 32,
+          "y": 32
+        }
+      },
+      {
+        "name": "rocks2",
+        "position": {
+          "x": 0,
+          "y": 16
+        },
+        "imageSize": {
+          "x": 32,
+          "y": 16
+        }
+      },
+      {
+        "name": "rocks3",
+        "position": {
+          "x": 0,
+          "y": 32
+        },
+        "imageSize": {
+          "x": 16,
+          "y": 16
+        }
+      }
+    ]
+}
