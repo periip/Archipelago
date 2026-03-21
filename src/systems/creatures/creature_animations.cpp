@@ -8,6 +8,10 @@ void CreatureSystem::animation_system() {
             return;
         }
 
+        if (creature.state == CreatureState::ATTACK) {
+            return;
+        }
+
         // set facing direction
         const auto& motion = registry.motions.get(e);
         if (motion.velocity.x != 0.f) {

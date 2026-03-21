@@ -142,7 +142,6 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controlle
                     const Entity music_puzzle_note_entity =
                         create_ground_item("NOTE", vec2(2025, 1430), "note", 1, NOTE_SCALE);
                     registry.note_items.insert(music_puzzle_note_entity, {"MUSIC PUZZLE NOTE"});
-                    // TODO(Jeanette): spawn a note at the broken bridge (after the bridge is in the map)
                     const Entity bridge_note_entity =
                         create_ground_item("NOTE", vec2(2030, 1430), "note", 1, NOTE_SCALE);
                     registry.note_items.insert(bridge_note_entity, {"BRIDGE NOTE"});

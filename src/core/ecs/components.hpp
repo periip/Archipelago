@@ -132,7 +132,7 @@ struct Collision {
 };
 
 // inventory holds items and amounts
-// TODO: This approach doesn't support more than one stack of any given item
+// TODO(Leave): This approach doesn't support more than one stack of any given item
 struct Inventory {
     size_t max_stacks = 0;
     size_t used_stacks = 0;
@@ -252,7 +252,7 @@ struct TriangleMesh {
         trigs(t) {}
 };
 
-// TODO(Alex): Generalize AABB into triangle mesh
+// TODO(Leave)(Alex): Generalize AABB into triangle mesh
 // struct holds all related collisionbound(s) of the entity
 struct Collider {
     AABB box;
