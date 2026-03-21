@@ -52,6 +52,8 @@ void OldManScreen::next_line() {
 void OldManScreen::handle_key(int key, int /*action*/) {
     if (key == GLFW_KEY_SPACE) {
         next_line();
+    } else if (key == GLFW_KEY_E && active) {
+        hide();
     }
 }
 
@@ -80,9 +82,6 @@ void OldManScreen::draw() {
     const float bh = H * 0.18f;
     const float cx = W * 0.5f;
     const float cy = bh * 0.5f + 20.f;
-
-    const float hint_y = cy - bh * 0.3f;
-    const float hint_scale = 0.35f;
 
     draw_panel(cx, cy, bw, bh);
 
