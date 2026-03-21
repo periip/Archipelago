@@ -68,9 +68,33 @@ void PlayerControlSystem::handle_movement() {
                          static_cast<float>(forward) + static_cast<float>(backward) * -1.f);
     const vec2 new_direction = normalize(direction);
 
+    for (auto& generator : registry.particle_generator_groups.get(g_player.entity()).generators) {
+        if (generator.type == "FOOTSTEP_DUST") {
+            generator.is_active = false;
+        }
+    }
+
     // Player is moving
     if (right || left || forward || backward) {
         g_player.last_direction = new_direction;
+
+        for (auto& generator : registry.particle_generator_groups.get(g_player.entity()).generators) {
+            if (generator.type == "FOOTSTEP_DUST") {
+                generator.spawn_params.direction = -new_direction;
+                generator.is_active = true;
+
+                // Custom value setting until we figure out y-sorting for effects
+                if (backward) {
+                    generator.spawn_params.offset_forward = 15.f;
+                }
+                if (forward) {
+                    generator.spawn_params.offset_forward = 5.f;
+                }
+                if (right || left) {
+                    generator.spawn_params.offset_forward = 10.f;
+                }
+            }
+        }
     }
 
     // Calculate max and step velocity based on the unit vector
@@ -287,11 +311,17 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             logger.debug("E key %s", pressed ? "pressed" : "released");
             break;
 #if ARCHI_DEBUG
-        case GLFW_KEY_R:
+        case GLFW_KEY_F1:
+            if (pressed) {
+                g_player.add_items("WOODEN_AXE", 1);
+            }
+            logger.debug("F1 key %s", pressed ? "pressed" : "released");
+            break;
+        case GLFW_KEY_F2:
             if (pressed) {
                 g_player.add_items("SHELL_SWORD", 1);
             }
-            logger.debug("R key %s", pressed ? "pressed" : "released");
+            logger.debug("F2 key %s", pressed ? "pressed" : "released");
             break;
         case GLFW_KEY_F6:
             if (pressed) {

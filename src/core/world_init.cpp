@@ -130,7 +130,8 @@ void create_resource_node(const ItemType& type, const std::vector<DropEntry>& dr
     }
 
     if (particle_type != "") {
-        registry.particle_generators.emplace(entity, particle_type);
+        ParticleGeneratorGroup& group = registry.particle_generator_groups.get_or_emplace(entity);
+        group.generators.emplace_back(particle_type);
     }
 
     registry.saveables.emplace(entity);
@@ -177,8 +178,9 @@ void create_attack_trigger(int damage, float range, const std::vector<ItemType>&
     ParticleSpawnParams params;
     params.direction = unit_direction;
     params.offset_forward_range = 12.f;
-    params.is_set = true;
-    registry.particle_generators.emplace(attack, "SLASH", params, false);
+
+    ParticleGeneratorGroup& group = registry.particle_generator_groups.get_or_emplace(attack);
+    group.generators.emplace_back("SLASH", params, false);
 
     // Add a debug mesh
     registry.debug_meshes.emplace(attack);

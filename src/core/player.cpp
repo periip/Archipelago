@@ -57,9 +57,14 @@ void GlobalPlayer::initialize() {
     registry.vitals.emplace(_entity, MAX_HUNGER, 30.f * 1000.f, MAX_THIRST, 45.f * 1000.f);
 
     registry.footsteps.emplace(_entity, "player/grass", 333.f, 0.3f);
-
     registry.saveables.emplace(_entity);
-
+    ParticleGeneratorGroup& group = registry.particle_generator_groups.get_or_emplace(_entity);
+    ParticleSpawnParams params;
+    params.offset_forward = 5.f;
+    params.offset_lateral_range = 10.f;
+    const float min_y = std::min({b.top_left.y, b.top_right.y, b.bottom_left.y, b.bottom_right.y});
+    params.spawn_offset = vec2(0.f, min_y * registry.transforms.get(_entity).scale.y);
+    group.generators.emplace_back("FOOTSTEP_DUST", params, false);
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");
 }

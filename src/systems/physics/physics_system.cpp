@@ -134,6 +134,8 @@ void PhysicsSystem::step(const float dt) {
             hitbox = hitbox * abs(transform.scale);
         }
 
+        motion.velocity += motion.acceleration * step_seconds;
+
         const float dx = motion.velocity.x * step_seconds;
         transform.position.x += dx;
 
