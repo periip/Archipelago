@@ -62,8 +62,10 @@ void OldManScreen::draw() {
         rs->draw_text_screen_space("Congratulations, you've completed my puzzles... Now, get your reward..",
                                    "SourceSansPro-Regular", cx, cy - bh * 0.05f, 0.38f, {0.9f, 0.85f, 0.75f, 1.f});
         registry.npcs.for_each([&](const Entity& entity, const auto& npc) {
-            if (npc.name == "Final Chest") {
+            if (npc.name == "Old Man") {
                 registry.interactables.remove(entity);
+            } else if (npc.name == "Final Chest") {
+                registry.interactables.emplace(entity);
             }
         });
     } else {
