@@ -76,10 +76,11 @@ int main() {
 
     logger.info("All systems initialized, entering main loop");
 
-    // Worst case simulate at 60fps
-    constexpr float MAX_FRAME_ELAPSED_MS = 1000.f / 60.f;
     auto pt = std::chrono::steady_clock::now();  // monotonic timestamp from last frame
     auto* window = RenderSystem::get_instance()->get_window();
+
+    // Clamp fps to a minimum of 10fps to prevent teleportation explots
+    constexpr float MAX_DELTA_MS = 100.f;
 
     // Loop continues until the window is closed
     while (!glfwWindowShouldClose(window)) {
@@ -99,7 +100,8 @@ int main() {
             continue;
         }
 
-        elapsed_ms = std::clamp(elapsed_ms, 0.f, MAX_FRAME_ELAPSED_MS);
+        elapsed_ms = std::clamp(elapsed_ms, 0.f, MAX_DELTA_MS);
+
         WorldSystem::get_instance()->step(elapsed_ms);
     }
 
