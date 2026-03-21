@@ -33,6 +33,7 @@ void NPCSystem::step(float /*dt*/) {
             registry.npcs.for_each([&](const Entity& other_entity, const auto& other) {
                 if (other.name == "Old Man") {
                     registry.interactables.remove(other_entity);
+                    registry.colliders.remove(other_entity);
                     registry.tweens.emplace(other_entity, true, TweenKeyframes::fade_out(5000));
                 }
             });
