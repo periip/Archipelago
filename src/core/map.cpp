@@ -137,7 +137,6 @@ void Map::init_repairable_tile() {
         while (tile) {
             const int gid = ts->firstgid + tile->tile_index;
 
-            bool is_collidable = false;
             for (int p = 0; p < tile->property_count; p++) {
                 const cute_tiled_property_t& prop = tile->properties[p];
 
@@ -159,7 +158,6 @@ void Map::init_repaired_tile() {
         while (tile) {
             const int gid = ts->firstgid + tile->tile_index;
 
-            bool is_collidable = false;
             for (int p = 0; p < tile->property_count; p++) {
                 const cute_tiled_property_t& prop = tile->properties[p];
                 if (strcmp(prop.name.ptr, "repaired_type") == 0 && prop.data.integer) {
@@ -603,8 +601,8 @@ void Map::load_repaired_tiles() {
 
                 const ivec2 src = {tile_col * map->tilewidth,
                                    tex_to_use->tileset_height - (tile_row + 1) * map->tileheight};
-                Texture tile_texture(tex_to_use->texture, vec2(map->tilewidth, map->tileheight),
-                                     ivec2(map->tilewidth, map->tileheight), src);
+                const Texture tile_texture(tex_to_use->texture, vec2(map->tilewidth, map->tileheight),
+                                           ivec2(map->tilewidth, map->tileheight), src);
 
                 repaired_tex[repair_type] = tile_texture;
             }
