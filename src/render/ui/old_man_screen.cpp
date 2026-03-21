@@ -71,8 +71,8 @@ void OldManScreen::draw() {
     }
 
     auto* rs = RenderSystem::get_instance();
-    const float W = static_cast<float>(rs->get_window_width());
-    const float H = static_cast<float>(rs->get_window_height());
+    const auto W = static_cast<float>(rs->get_window_width());
+    const auto H = static_cast<float>(rs->get_window_height());
 
     // dialogue bar
     const float bw = W * 0.7f;
