@@ -22,7 +22,7 @@ void NPCSystem::step(float /*dt*/) {
             Game::get_instance()->state = Game::State::PAUSED;
         } else if (npc.name == "Final Chest") {
             auto& sprite = registry.sprites.get(entity);
-            SpriteHandler::set_frame_of_sprite(sprite, 1);
+            SpriteHandler::set_frame_of_sprite(sprite, 1, true);
             registry.interactables.remove(entity);
             g_player.age_up();
         }
