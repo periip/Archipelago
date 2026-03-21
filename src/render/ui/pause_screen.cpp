@@ -10,6 +10,9 @@ const float PANEL_NX = 0.18f;
 const float PANEL_NY = 0.50f;
 const float PANEL_NW = 0.28f;
 const float PANEL_NH = 0.70f;
+
+// TODO(peyton): Add more save slots & a second UI screen for it
+const std::string SAVE_PATH = save_path("slot_1.json");
 }  // namespace
 
 PauseScreen::PauseScreen() {
@@ -97,7 +100,7 @@ void PauseScreen::on_button_click(const std::string& label) {
         game->state = Game::State::PLAYING;
         hide();
     } else if (label == "Save") {
-        game->save(save_path("debug.json"));
+        game->save(SAVE_PATH);
         game->state = Game::State::PLAYING;
         hide();
     } else if (label == "Title") {
