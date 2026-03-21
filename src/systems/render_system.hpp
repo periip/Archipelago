@@ -33,6 +33,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     int pending_width;
     int pending_height;
     float aspect_ratio;
+    float culling_radius = 0.f;
     int max_layers;
     bool resize_pending;
     vec2 default_size;
@@ -182,6 +183,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      */
     void gl_create_layer_buffers();
     void gl_destroy_layer_buffers();
+    void recompute_culling_radius();
     void apply_pending_resize();
     bool distance_check(const mat3& model_matrix);
     /**
@@ -309,6 +311,8 @@ public:
     void step(float dt) override;
 
     GLFWwindow* get_window();
+    float get_aspect_ratio() const;
+    float get_culling_radius() const;
     float get_death_vignette_progress() const;
     bool is_death_prompt_visible() const;
 

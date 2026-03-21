@@ -147,8 +147,8 @@ bool RenderSystem::distance_check(const mat3& model_matrix) {
     const vec2 player_position = g_player.transform().position;
     const vec2 object_position = vec2(model_matrix[2]);
     const float distance_2 = glm::length2(player_position - object_position);
-    // Should based on the fov of the player
-    const float max_distance_2 = g_player.fov() * g_player.fov();
+    const float cull_radius = get_culling_radius();
+    const float max_distance_2 = cull_radius * cull_radius;
     return distance_2 <= max_distance_2;
 }
 

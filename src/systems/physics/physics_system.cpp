@@ -95,8 +95,9 @@ void PhysicsSystem::step(const float dt) {
     registry.collisions.clear();
 
     const auto& p_transform = g_player.transform();
-    // We double the FOV so players don't notice entities being right where they left them
-    const float min_simulation_dist_2 = (2 * g_player.fov()) * (2 * g_player.fov());
+    // We double the culling distance so players don't notice entities being right where they left them
+    const float culling_dist = 2 * RenderSystem::get_instance()->get_culling_radius();
+    const float min_simulation_dist_2 = culling_dist * culling_dist;
 
     registry.motions.for_each([&](const Entity& entity, Motion& motion) {
         if (glm::length2(motion.velocity) <= EPSILON) {
