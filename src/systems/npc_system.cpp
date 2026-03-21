@@ -3,8 +3,8 @@
 #include "core/ecs/registry.hpp"
 #include "core/logger.hpp"
 #include "core/player.hpp"
-#include "render/animation_state_handler.hpp"
 #include "render/sprite_handler.hpp"
+#include "tween/keyframes.hpp"
 
 void NPCSystem::initialize(const int a_priority) {
     GameSystem::initialize(a_priority);
@@ -25,6 +25,12 @@ void NPCSystem::step(float /*dt*/) {
             SpriteHandler::set_frame_of_sprite(sprite, 1, true);
             registry.interactables.remove(entity);
             g_player.age_up();
+
+            registry.npcs.for_each([&](const Entity& other_entity, const auto& other) {
+                if (other.name == "Old Man") {
+                    registry.tweens.emplace(other_entity, true, TweenKeyframes::fade_out(5000));
+                }
+            });
         }
 
         registry.interacteds.remove(entity);
