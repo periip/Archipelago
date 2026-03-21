@@ -69,14 +69,14 @@ void RenderSystem::ui_initialize() {
 }
 
 void RenderSystem::on_key(const int key, int, const int action, int) {
-    if (action != GLFW_RELEASE) {
+    if (ui.get_old_man_screen().is_active()) {
+        if (action == GLFW_PRESS) {
+            ui.get_old_man_screen().handle_key(key, action);
+        }
         return;
     }
 
-    if (ui.get_old_man_screen().is_active()) {
-        if (key != GLFW_KEY_E) {
-            ui.get_old_man_screen().handle_key(key, action);
-        }
+    if (action != GLFW_RELEASE) {
         return;
     }
 
@@ -395,7 +395,7 @@ void RenderSystem::step(float dt) {
         }
 
         ui.get_old_man_screen().draw();
-        
+
         calculate_performance_metrics(dt);  // Calculates fps, frame time, and 1% lowest
         ui.render();                        // UI on top of everything
     }

@@ -72,4 +72,6 @@ public:
     const vec4 GREYED_GOLD = {0.45f, 0.42f, 0.35f, 0.6f};
 
     const vec4 DIMED_BACKGROUND = {0.f, 0.f, 0.f, 0.45f};
+
+    const vec4 NAME_COLOUR = {1.f, 0.85f, 0.4f, 1.f};
 };
