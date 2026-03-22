@@ -341,6 +341,12 @@ void HUDSystem::set_visible(bool visible) {
     for (const auto& e : heart_entities) {
         set_alpha(e);
     }
+    for (const auto& e : hunger_entities) {
+        set_alpha(e);
+    }
+    for (const auto& e : thirst_entities) {
+        set_alpha(e);
+    }
     for (const auto& e : slot_entities) {
         set_alpha(e);
     }

@@ -2,6 +2,7 @@
 
 #include <systems/demo_system.hpp>
 
+#include "../render/ui/base_window.hpp"
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/ecs/registry.hpp"
@@ -37,7 +38,8 @@ void Game::on_key(const int key, int, const int action, int) {
 #endif
         case GLFW_KEY_ESCAPE:
             // make sure escape don't break the cutscene
-            if (state != State::CUTSCENE) {
+            // mind that escape can also close windows now
+            if (state != State::CUTSCENE && state != State::START_SCREEN && !BaseWindow::any_window_open()) {
                 state = (state == State::PLAYING) ? State::PAUSED : State::PLAYING;
                 logger.info("Game %s", (state == State::PLAYING) ? "resumed" : "paused");
             }
