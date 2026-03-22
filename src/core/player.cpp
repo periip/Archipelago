@@ -491,6 +491,12 @@ vec2 GlobalPlayer::get_world_spawn() {
 }
 
 void GlobalPlayer::reset() {
+    if (has_death_visual) {
+        if (registry.transforms.has(death_visual_entity)) {
+            registry.remove_all_components_of(death_visual_entity);
+        }
+        has_death_visual = false;
+    }
     registry.remove_all_components_of(_entity);
     registry.remove_all_components_of(coordinates_text_entity);
     has_seen.clear();
