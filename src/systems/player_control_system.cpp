@@ -312,6 +312,11 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             }
             logger.debug("E key %s", pressed ? "pressed" : "released");
             break;
+        case GLFW_KEY_F:
+            if (action == GLFW_RELEASE && Game::get_instance()->state != Game::State::PAUSED) {
+                RenderSystem::get_instance()->toggle_fps ^= 1;
+            }
+            break;
 #if ARCHI_DEBUG
         case GLFW_KEY_F1:
             if (pressed) {
@@ -358,7 +363,7 @@ void PlayerControlSystem::on_click(const int button, const int action, int) {
         return;
     }
 
-    if (button == GLFW_MOUSE_BUTTON_LEFT) {
+    if (button == GLFW_MOUSE_BUTTON_LEFT && Game::get_instance()->state == Game::State::PLAYING) {
         handle_attack();
     }
 }
