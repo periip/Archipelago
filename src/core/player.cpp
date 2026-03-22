@@ -91,6 +91,29 @@ void GlobalPlayer::on_death() {
         registry.animates.remove(_entity);
     }
 
+    // TODO(peyton): Make it so these create interactable ground loots
+    // Copy so we can safely delete items while iterating
+    auto items = inventory().items;
+    for (auto& item : items) {
+        const ItemType& type = item.first;
+        if (item_definitions[type].is_equipable) {
+            continue;
+        }
+
+        // Cannot drop the map
+        if (type == "MAP") {
+            continue;
+        }
+
+        for (int i = 0; i < item.second; i++) {
+            const float rand = Randomizer ::get_random_float(0.f, 1.f);
+            // 30% chance to drop the item
+            if (rand <= 0.3f) {
+                remove_items(item.first, 1);
+            }
+        }
+    }
+
     NotificationSystem::get_instance()->create_notification("You have died");
 }
 

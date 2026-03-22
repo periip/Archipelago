@@ -167,9 +167,9 @@ public:
         num_hotbar_slots = std::clamp(n, 1, MAX_HOTBAR_SLOTS);
     }
 #if ARCHI_DEBUG
-    static constexpr float MAX_VELOCITY = 120.f;
+    static constexpr float MAX_VELOCITY = 150.f;
 #else
-    static constexpr float MAX_VELOCITY = 60.f;
+    static constexpr float MAX_VELOCITY = 70.f;
 #endif
     // Cap Hor+ expansion (at ultra-wide) so you can't just keep increasing horizontal vision.
     static constexpr float MAX_CAMERA_ASPECT_RATIO = 32.f / 9.f;
