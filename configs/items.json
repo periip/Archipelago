@@ -53,7 +53,7 @@
     "is_consumable": true,
     "consume_config": {
       "hunger": 1,
-      "thirst": 1
+      "thirst": 2
     }
   },
   "RABBIT_FOOT": {
@@ -109,8 +109,8 @@
     "clean_name": "Slime Ball",
     "tooltip": "Squish squash bish bosh"
   },
-  "BONES": {
-    "clean_name": "Bones",
+  "BONE": {
+    "clean_name": "Bone",
     "tooltip": "A bone"
   },
   "BLUE_MOON_WEED_FLOWER": {

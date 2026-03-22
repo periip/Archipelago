@@ -205,11 +205,13 @@ void from_json(const nlohmann::json& j, ParticleDefinition& def) {
     def.lifetime = j.value("lifetime", 0.f);
     def.particles_per_second = j.value("particles_per_second", 0);
     def.start_time = j.value("start_time", 0.f);
+    def.spawn_time_range = j.value("spawn_time_range", 0.f);
 
     def.speed = j.value("speed", 0.f);
     def.speed_range = j.value("speed_range", 0.f);
     def.direction_range = j.value("direction_range", 0.f);
     def.direction = j.value("direction", vec2(0.f, -1.f));
+    def.acceleration = j.value("acceleration", vec2(0.f, 0.f));
     def.spawn_offset = j.value("spawn_offset", vec2(0.f, 0.f));
     def.spawn_offset_range = j.value("spawn_offset_range", vec2(0.f, 0.f));
 
@@ -227,10 +229,17 @@ void from_json(const nlohmann::json& j, ParticleDefinition& def) {
     def.flicker_on_time = j.value("flicker_on_time", 0.f);
     def.flicker_off_time = j.value("flicker_off_time", 0.f);
     def.opacity = j.value("opacity", 1.f);
+    def.scale = j.value("scale", 1.f);
 
     if (j.contains("end_tween")) {
         const auto& ej = j["end_tween"];
         def.end_tween.type = ej.value("type", "");
         def.end_tween.duration = ej.value("duration", 0.f);
+    }
+
+    if (j.contains("variants")) {
+        const auto& vj = j["variants"];
+        def.variants.channel_range = vj.value("channel_range", 0);
+        def.variants.frame_range = vj.value("frame_range", 0);
     }
 }

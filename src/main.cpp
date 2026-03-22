@@ -1,14 +1,19 @@
 #define SDL_MAIN_HANDLED
+
+#if ARCHI_DEBUG
+#define _CRTDBG_MAP_ALLOC  // NOLINT
+
+#include <crtdbg.h>
+#endif
+
+#include <algorithm>
 #include <chrono>
 
-#include "core/common.hpp"
-#include "core/config.hpp"
 #include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/cutscene_definitions.hpp"
 #include "core/ecs/ecs.hpp"
 #include "core/ecs/item_definitions.hpp"
 #include "core/ecs/particle_definitions.hpp"
-#include "core/ecs/registry.hpp"
 #include "core/logger.hpp"
 #include "core/map.hpp"
 #include "core/sound_engine.hpp"
@@ -75,23 +80,50 @@ int main() {
 
     logger.info("All systems initialized, entering main loop");
 
-    auto pt = std::chrono::high_resolution_clock::now();  // the timestamp from
-                                                          // the last frame
+    auto pt = std::chrono::steady_clock::now();  // monotonic timestamp from last frame
+    auto* window = RenderSystem::get_instance()->get_window();
+
+    // Clamp fps to a minimum of 10fps to prevent teleportation explots
+    constexpr float MAX_DELTA_MS = 100.f;
+
     // Loop continues until the window is closed
-    while (!glfwWindowShouldClose(RenderSystem::get_instance()->get_window())) {
+    while (!glfwWindowShouldClose(window)) {
         // Poll for and process events (keyboard/mouse input, window resizing,
         // etc.)
         glfwPollEvents();
 
-        auto nt = std::chrono::high_resolution_clock::now();  // current frame
-                                                              // timestamp
-        const float elapsed_ms =
+        const auto nt = std::chrono::steady_clock::now();
+        float elapsed_ms =
             static_cast<float>((std::chrono::duration_cast<std::chrono::microseconds>(nt - pt)).count()) / 1000.f;
-        // logger.info("Elapsed time: " + std::to_string(elapsed_ms));
-        // const float capped_dt = std::min(elapsed_ms, 50.f);  // cap at 50ms max
-        WorldSystem::get_instance()->step(elapsed_ms);
         pt = nt;
+
+        const bool is_window_focused = glfwGetWindowAttrib(window, GLFW_FOCUSED) == GLFW_TRUE;
+        const bool is_window_iconified = glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_TRUE;
+
+        if (!is_window_focused || is_window_iconified) {
+            continue;
+        }
+
+        elapsed_ms = std::clamp(elapsed_ms, 0.f, MAX_DELTA_MS);
+
+        WorldSystem::get_instance()->step(elapsed_ms);
     }
+
+#if ARCHI_DEBUG
+    // Source - https://stackoverflow.com/a/2153915
+    // Posted by pankajt
+    // Retrieved 2026-03-21, License - CC BY-SA 2.5
+
+    // Send all reports to STDOUT
+    _CrtSetReportMode(_CRT_WARN, _CRTDBG_MODE_FILE);
+    _CrtSetReportFile(_CRT_WARN, _CRTDBG_FILE_STDOUT);
+    _CrtSetReportMode(_CRT_ERROR, _CRTDBG_MODE_FILE);
+    _CrtSetReportFile(_CRT_ERROR, _CRTDBG_FILE_STDOUT);
+    _CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
+    _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDOUT);
+
+    _CrtDumpMemoryLeaks();
+#endif
 
     return 0;
 }

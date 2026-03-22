@@ -69,7 +69,8 @@ void PlayerControlSystem::handle_movement() {
     const vec2 new_direction = normalize(direction);
 
     // Player is moving
-    if (right || left || forward || backward) {
+    const bool is_moving = right || left || forward || backward;
+    if (is_moving) {
         g_player.last_direction = new_direction;
     }
 
@@ -80,6 +81,23 @@ void PlayerControlSystem::handle_movement() {
     // Update velocity with clamping
     velocity.x = clamp(velocity.x + step_velocity.x, -max_velocity.x, max_velocity.x);
     velocity.y = clamp(velocity.y + step_velocity.y, -max_velocity.y, max_velocity.y);
+
+    for (auto& generator : registry.particle_generator_groups.get(g_player.entity()).generators) {
+        if (generator.type == "FOOTSTEP_DUST") {
+            generator.spawn_params.direction = -new_direction;
+
+            // Custom offset values until we figure out y-sorting for effects
+            if (backward) {
+                generator.spawn_params.offset_forward = 15.f;
+            }
+            if (forward) {
+                generator.spawn_params.offset_forward = 5.f;
+            }
+            if (right || left) {
+                generator.spawn_params.offset_forward = 10.f;
+            }
+        }
+    }
 
     // Only triggers if both of them are zero or one
     if (!(forward ^ backward)) {
@@ -124,22 +142,31 @@ void PlayerControlSystem::handle_attack() {
     const ItemType item = slots[g_player.active_hotbar_slot];
     const auto& tool = item_definitions[item].tool_definition.get();
 
+    if (!tool) {
+        return;
+    }
+
     if (g_player.attack_cooldown_ms <= 0.f) {
-        // Sync player facing direction based on the mouse position relative to the center of the screen
-        // Calculate the unit vector between center of the screen and mouse position
-        const int window_width = RenderSystem::get_instance()->get_window_width();
-        const int window_height = RenderSystem::get_instance()->get_window_height();
-        const vec2 screen_center = vec2(window_width, window_height) / 2.f;
-        const vec2 mouse_pos = vec2(mouse_x_pos, mouse_y_pos);
-        const vec2 unit_direction = normalize(vec2(mouse_pos.x - screen_center.x, screen_center.y - mouse_pos.y));
+        const auto& velocity = g_player.motion().velocity;
 
-        // Round the unit vector to the nearest 8 directions
-        const float angle = glm::degrees(std::atan2(unit_direction.y, unit_direction.x));
-        const float rounded_angle = std::round(angle / 45.f) * 45.f;
-        const float final_rad = glm::radians(rounded_angle);
-        g_player.last_direction = vec2(std::cos(final_rad), std::sin(final_rad));
+        // If the player is not moving allow the mouse to override the direction
+        if (velocity.x < 0.1f && velocity.y < 0.1f) {
+            // Sync player facing direction based on the mouse position relative to the center of the screen
+            // Calculate the unit vector between center of the screen and mouse position
+            const int window_width = RenderSystem::get_instance()->get_window_width();
+            const int window_height = RenderSystem::get_instance()->get_window_height();
+            const vec2 screen_center = vec2(window_width, window_height) / 2.f;
+            const vec2 mouse_pos = vec2(mouse_x_pos, mouse_y_pos);
+            const vec2 unit_direction = normalize(vec2(mouse_pos.x - screen_center.x, screen_center.y - mouse_pos.y));
 
-        sync_player_facing_direction();
+            // Round the unit vector to the nearest 8 directions
+            const float angle = glm::degrees(std::atan2(unit_direction.y, unit_direction.x));
+            const float rounded_angle = std::round(angle / 45.f) * 45.f;
+            const float final_rad = glm::radians(rounded_angle);
+            g_player.last_direction = vec2(std::cos(final_rad), std::sin(final_rad));
+
+            sync_player_facing_direction();
+        }
 
         // Creative attack deadlys
         const float attack_angle_deg = degrees(atan(g_player.last_direction.y, g_player.last_direction.x));
@@ -286,16 +313,22 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             logger.debug("E key %s", pressed ? "pressed" : "released");
             break;
 #if ARCHI_DEBUG
+        case GLFW_KEY_F1:
+            if (pressed) {
+                g_player.add_items("WOODEN_AXE", 1);
+            }
+            logger.debug("F1 key %s", pressed ? "pressed" : "released");
+            break;
+        case GLFW_KEY_F2:
+            if (pressed) {
+                g_player.add_items("SHELL_SWORD", 1);
+            }
+            logger.debug("F2 key %s", pressed ? "pressed" : "released");
+            break;
         case GLFW_KEY_F3:
             if (pressed) {
                 RenderSystem::get_instance()->toggle_debug_render();
             }
-            break;
-        case GLFW_KEY_R:
-            if (pressed) {
-                g_player.add_items("SHELL_SWORD", 1);
-            }
-            logger.debug("R key %s", pressed ? "pressed" : "released");
             break;
         case GLFW_KEY_F6:
             if (pressed) {

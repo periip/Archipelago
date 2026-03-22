@@ -78,6 +78,17 @@ endif ()
 # add the executable
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${EXTERNAL_FILES})
 
+# Ensure release-class builds are fully optimized across toolchains.
+if (MSVC)
+    target_compile_options(${PROJECT_NAME} PRIVATE
+            $<$<OR:$<CONFIG:Release>,$<CONFIG:RelWithDebInfo>>:/O2>
+    )
+else ()
+    target_compile_options(${PROJECT_NAME} PRIVATE
+            $<$<OR:$<CONFIG:Release>,$<CONFIG:RelWithDebInfo>>:-O3>
+    )
+endif ()
+
 # Disable console window on Windows for Release builds
 if (IS_OS_WINDOWS AND CMAKE_BUILD_TYPE STREQUAL "Release")
     set_target_properties(${PROJECT_NAME} PROPERTIES WIN32_EXECUTABLE ON)
