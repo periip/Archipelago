@@ -167,6 +167,19 @@ Notes:
 
 ### Milestone Engagement Criteria
 
+### Exploration
+#### Discovering Recipes
+As the player collects more items, they discover more recipes. The items help them to progress further in the game. For example:
+- Discovering wooden axe allows players to obtain logs, which helps repair the bridg to reach the desert island
+- Discovering shell sword allows players to increase their damage to mobs, preventing them from dying
+- Discovering flashlight allows players to traverse in the dark with more visibility
+
+#### Story Progression
+As the player explores around the world, they will encounter special world objects to reveal more of the story, including:
+- Players can interact with the old man, which hints the progression direction ("I used to leave notes around hoping someone would find them", "I always loved hearing that music by the column")
+- Upon finishing the puzzles, notes are spawned, which reveals the next progression direction
+- Upon finish repairing the bridge, the player grants access to the exploration of desert island
+
 ### Milestone Required Elements
 
 #### Memory Management
