@@ -94,7 +94,6 @@ void GlobalPlayer::on_death() {
         registry.animates.remove(_entity);
     }
 
-
     if (registry.sprites.has(_entity)) {
         registry.sprites.remove(_entity);
     }
@@ -128,7 +127,6 @@ void GlobalPlayer::on_death() {
             }
         }
     }
-
 
     NotificationSystem::get_instance()->create_notification("You have died");
 }

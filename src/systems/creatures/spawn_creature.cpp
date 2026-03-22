@@ -25,8 +25,6 @@ static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {{"BUNNY", 10},
                                                                   {"GOOSE", 8},  {"SLIME", 15},    {"SKELETON", 30},
                                                                   {"MIMIC", 15}, {"SCORPION", 25}, {"SPIDER", 30}};
 
-
-
 // Spawns creatures at random locations on the map at a fixed interval, until the quota for each creature type is met
 void CreatureSystem::spawn_system(const float elapsed_ms) {
     spawn_countdown -= elapsed_ms;
@@ -74,7 +72,6 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
 }
 
 void CreatureSystem::pre_spawn_creatures() {
-
     const vec2 player_spawn = g_player.get_world_spawn();
 
     for (const auto& [type, quota] : SPAWN_QUOTA) {
@@ -86,14 +83,13 @@ void CreatureSystem::pre_spawn_creatures() {
             continue;
         }
 
-
         const std::vector<vec2> points =
             SpawnPointGenerator::get_instance()->generate_points(to_lower_case(def.name), def.aabb, def.scale);
 
         const int target = std::min(static_cast<int>(points.size()), quota / 2);
         int spawned = 0;
         for (int i = 0; i < static_cast<int>(points.size()) && spawned < target; i++) {
-            if (glm::distance2(points[i], player_spawn) < MIN_DISTANCE_FROM_PLAYER) {
+            if (glm::distance2(points[i], player_spawn) < MIN_DISTANCE_FROM_PLAYER_SQ) {
                 continue;
             }
             spawn_creature(points[i], type);
@@ -116,7 +112,7 @@ bool CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
             continue;
         }
 
-        if (glm::distance(spawn_point, player_pos) < MIN_DISTANCE_FROM_PLAYER) {
+        if (glm::distance(spawn_point, player_pos) < MIN_DISTANCE_FROM_PLAYER_SQ) {
             continue;
         }
 
