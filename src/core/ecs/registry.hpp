@@ -53,7 +53,7 @@ public:
     ComponentContainer<Saveable> saveables{"saveables"};
     ComponentContainer<Text> texts{"texts"};
     ComponentContainer<Particle> particles{"particles"};
-    ComponentContainer<ParticleGeneratorGroup> particle_generator_groups{"particle_generator_groups"};
+    ComponentContainer<ParticleGeneratorGroup> particle_generator_groups{"particle_generator_groups", false};
     ComponentContainer<LootTable> loot_tables{"loot_tables"};
     ComponentContainer<NoteItem> note_items{"note_items"};
     ComponentContainer<CutsceneEntity> cutscene_entities{"cutscene_entities", false};

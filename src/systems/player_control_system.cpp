@@ -82,19 +82,21 @@ void PlayerControlSystem::handle_movement() {
     velocity.x = clamp(velocity.x + step_velocity.x, -max_velocity.x, max_velocity.x);
     velocity.y = clamp(velocity.y + step_velocity.y, -max_velocity.y, max_velocity.y);
 
-    for (auto& generator : registry.particle_generator_groups.get(g_player.entity()).generators) {
-        if (generator.type == "FOOTSTEP_DUST") {
-            generator.spawn_params.direction = -new_direction;
+    if (registry.particle_generator_groups.has(g_player.entity())) {
+        for (auto& generator : registry.particle_generator_groups.get(g_player.entity()).generators) {
+            if (generator.type == "FOOTSTEP_DUST") {
+                generator.spawn_params.direction = -new_direction;
 
-            // Custom offset values until we figure out y-sorting for effects
-            if (backward) {
-                generator.spawn_params.offset_forward = 15.f;
-            }
-            if (forward) {
-                generator.spawn_params.offset_forward = 5.f;
-            }
-            if (right || left) {
-                generator.spawn_params.offset_forward = 10.f;
+                // Custom offset values until we figure out y-sorting for effects
+                if (backward) {
+                    generator.spawn_params.offset_forward = 15.f;
+                }
+                if (forward) {
+                    generator.spawn_params.offset_forward = 5.f;
+                }
+                if (right || left) {
+                    generator.spawn_params.offset_forward = 10.f;
+                }
             }
         }
     }
