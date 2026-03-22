@@ -10,7 +10,49 @@ void SpawnPointGenerator::initialize() {
     logger = Logger("SpawnPointGenerator", LoggerCategory::Core);
 }
 
-// TODO(Urgent)(Perry): this shit bad and slow, but I gotta go now bruh
+void SpawnPointGenerator::insert_aabb_to_spatial_hash(const vec2& position, const AABB& aabb, float scale,
+                                                      float grid_spacing, SpatialHash& hash) {
+    const vec2 top_left = position + aabb.top_left * scale;
+    const vec2 bottom_right = position + aabb.bottom_right * scale;
+    const float min_x = std::min(top_left.x, bottom_right.x);
+    const float max_x = std::max(top_left.x, bottom_right.x);
+    const float min_y = std::min(top_left.y, bottom_right.y);
+    const float max_y = std::max(top_left.y, bottom_right.y);
+
+    const int steps_x = static_cast<int>((max_x - min_x) / grid_spacing) + 1;
+    const int steps_y = static_cast<int>((max_y - min_y) / grid_spacing) + 1;
+
+    for (int i = 0; i < steps_x; i++) {
+        for (int j = 0; j < steps_y; j++) {
+            const float x = min_x + i * grid_spacing;
+            const float y = min_y + j * grid_spacing;
+            hash.insert({x, y});
+        }
+    }
+}
+
+bool SpawnPointGenerator::check_aabb_collision(const vec2& position, const AABB& aabb, float scale, float spacing,
+                                               const SpatialHash& hash) {
+    const vec2 top_left = position + aabb.top_left * scale;
+    const vec2 bottom_right = position + aabb.bottom_right * scale;
+    const float min_x = std::min(top_left.x, bottom_right.x);
+    const float max_x = std::max(top_left.x, bottom_right.x);
+    const float min_y = std::min(top_left.y, bottom_right.y);
+    const float max_y = std::max(top_left.y, bottom_right.y);
+    const int steps_x = static_cast<int>((max_x - min_x) / spacing) + 1;
+    const int steps_y = static_cast<int>((max_y - min_y) / spacing) + 1;
+
+    for (int i = 0; i < steps_x; i++) {
+        for (int j = 0; j < steps_y; j++) {
+            if (hash.has_neighbour({min_x + i * spacing, min_y + j * spacing}, spacing)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// TODO(Leave)(Perry): could be improved, might be causing lag spikes
 vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, const AABB& aabb, float scale) {
     const std::vector<SpawnZone> spawn_zones = get_spawn_zones_by_type(type);
     const int random_zone =
@@ -29,19 +71,12 @@ vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, con
 
         const float aabb_width = (aabb.top_right.x - aabb.top_left.x) * scale;
         const float aabb_height = (aabb.top_left.y - aabb.bottom_left.y) * scale;
-        const float cross_type_spacing = max(max(aabb_width, aabb_height), 2.f);
+        const float cross_type_spacing = 32.f;
+        // Use the maximum of entity size and zone-specific minimum spacing
+        const float spacing = max(cross_type_spacing, static_cast<float>(zone.min_spacing));
 
-        const bool collision = spatial_hash.has_neighbour(candidate + aabb.top_left * scale, cross_type_spacing) ||
-                               spatial_hash.has_neighbour(candidate + aabb.top_right * scale, cross_type_spacing) ||
-                               spatial_hash.has_neighbour(candidate + aabb.bottom_left * scale, cross_type_spacing) ||
-                               spatial_hash.has_neighbour(candidate + aabb.bottom_right * scale, cross_type_spacing);
-
-        if (!collision) {
-            spatial_hash.insert(candidate + aabb.top_left * scale);
-            spatial_hash.insert(candidate + aabb.top_right * scale);
-            spatial_hash.insert(candidate + aabb.bottom_left * scale);
-            spatial_hash.insert(candidate + aabb.bottom_right * scale);
-
+        if (!check_aabb_collision(candidate, aabb, scale, spacing, spatial_hash)) {
+            insert_aabb_to_spatial_hash(candidate, aabb, scale, spacing, spatial_hash);
             return candidate;
         }
     }
@@ -75,21 +110,12 @@ std::vector<vec2> SpawnPointGenerator::generate_points(const std::string& type, 
 
     const float aabb_width = (aabb.top_right.x - aabb.top_left.x) * scale;
     const float aabb_height = (aabb.top_left.y - aabb.bottom_left.y) * scale;
-    const float cross_type_spacing = max(max(aabb_width, aabb_height), 2.f);
+    const float cross_type_spacing = 32.f;
 
     // Factors in AABB checks for persistent spatial hash (compared to existing entities)
     for (const auto& candidate : candidate_cells) {
-        const bool collision = spatial_hash.has_neighbour(candidate + aabb.top_left * scale, cross_type_spacing) ||
-                               spatial_hash.has_neighbour(candidate + aabb.top_right * scale, cross_type_spacing) ||
-                               spatial_hash.has_neighbour(candidate + aabb.bottom_left * scale, cross_type_spacing) ||
-                               spatial_hash.has_neighbour(candidate + aabb.bottom_right * scale, cross_type_spacing);
-
-        if (!collision) {
-            spatial_hash.insert(candidate + aabb.top_left * scale);
-            spatial_hash.insert(candidate + aabb.top_right * scale);
-            spatial_hash.insert(candidate + aabb.bottom_left * scale);
-            spatial_hash.insert(candidate + aabb.bottom_right * scale);
-
+        if (!check_aabb_collision(candidate, aabb, scale, cross_type_spacing, spatial_hash)) {
+            insert_aabb_to_spatial_hash(candidate, aabb, scale, cross_type_spacing, spatial_hash);
             selected_cells.push_back(candidate);
         }
     }
@@ -117,23 +143,12 @@ std::vector<vec2> SpawnPointGenerator::generate_random(const SpawnZone& zone, co
         const vec2 candidate =
             vec2(random_tile_coord) * static_cast<float>(TILE_SIZE) + vec2(random_offset_x, random_offset_y);
 
-        const bool top_left_check =
-            local_hash.has_neighbour(candidate + aabb.top_left * scale, static_cast<float>(zone.min_spacing));
-        const bool top_right_check =
-            local_hash.has_neighbour(candidate + aabb.top_right * scale, static_cast<float>(zone.min_spacing));
-        const bool bottom_left_check =
-            local_hash.has_neighbour(candidate + aabb.bottom_left * scale, static_cast<float>(zone.min_spacing));
-        const bool bottom_right_check =
-            local_hash.has_neighbour(candidate + aabb.bottom_right * scale, static_cast<float>(zone.min_spacing));
-
-        if (top_left_check || top_right_check || bottom_left_check || bottom_right_check) {
+        const float spacing = static_cast<float>(zone.min_spacing);
+        if (check_aabb_collision(candidate, aabb, scale, spacing, local_hash)) {
             continue;
         }
 
-        local_hash.insert(candidate + aabb.top_left * scale);
-        local_hash.insert(candidate + aabb.top_right * scale);
-        local_hash.insert(candidate + aabb.bottom_left * scale);
-        local_hash.insert(candidate + aabb.bottom_right * scale);
+        insert_aabb_to_spatial_hash(candidate, aabb, scale, spacing, local_hash);
         accepted.push_back(candidate);
     }
 
@@ -287,4 +302,12 @@ std::vector<SpawnZone> SpawnPointGenerator::get_spawn_zones_by_type(const std::s
     }
 
     return result;
+}
+
+SpatialHash& SpawnPointGenerator::get_spatial_hash() {
+    return spatial_hash;
+}
+
+const SpatialHash& SpawnPointGenerator::get_spatial_hash() const {
+    return spatial_hash;
 }

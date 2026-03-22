@@ -7,6 +7,7 @@
 #include "core/player.hpp"
 #include "core/sound_engine.hpp"
 #include "core/world_init.hpp"
+#include "creatures/creatures_system.hpp"
 #include "notification_system.hpp"
 #include "render/animation_state_handler.hpp"
 #include "render/sprite_handler.hpp"
@@ -335,6 +336,15 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
                 g_player.on_death();
             }
             break;
+        case GLFW_KEY_B:
+            if (pressed) {
+                // Convert mouse screen coordinates to world coordinates
+                const vec2 world_pos = screen_to_world(mouse_x_pos, mouse_y_pos);
+                const bool spawned = CreatureSystem::get_instance()->spawn_test(world_pos);
+                logger.debug("Spawn test at mouse pos (%.1f, %.1f): %s", world_pos.x, world_pos.y,
+                             spawned ? "SUCCESS" : "FAILED (collision)");
+            }
+            break;
 #endif
         default:
             break;
@@ -418,4 +428,31 @@ void PlayerControlSystem::reset_input_state() {
     if (registry.motions.has(g_player.entity())) {
         registry.motions.get(g_player.entity()).velocity = vec2(0.f);
     }
+}
+
+vec2 PlayerControlSystem::screen_to_world(float screen_x, float screen_y) const {
+    const float window_width = static_cast<float>(RenderSystem::get_instance()->get_window_width());
+    const float window_height = static_cast<float>(RenderSystem::get_instance()->get_window_height());
+    const float aspect_ratio = window_width / window_height;
+
+    // Get camera parameters from the projection matrix
+    const float safe_aspect_ratio = aspect_ratio > 0.f ? aspect_ratio : 1.f;
+    const float clamped_aspect_ratio = std::min(safe_aspect_ratio, GlobalPlayer::MAX_CAMERA_ASPECT_RATIO);
+    const float half_vertical = g_player.fov() / 2.f;
+    const float half_horizontal = half_vertical * clamped_aspect_ratio;
+
+    // Convert screen coordinates (pixels) to normalized device coordinates (-1 to 1) and invert Y
+    const float ndc_x = (2.0f * screen_x) / window_width - 1.0f;
+    const float ndc_y = -(2.0f * screen_y) / window_height + 1.0f;
+
+    // Get camera-space coordinates
+    const float camera_x = ndc_x * half_horizontal;
+    const float camera_y = ndc_y * half_vertical;
+
+    // Add player position to camera-space
+    const vec2 player_pos = g_player.transform().position;
+    const float world_x = camera_x + player_pos.x;
+    const float world_y = camera_y + player_pos.y;
+
+    return vec2(world_x, world_y);
 }

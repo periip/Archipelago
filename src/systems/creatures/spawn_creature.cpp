@@ -138,3 +138,19 @@ Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
 
     return entity;
 }
+
+bool CreatureSystem::spawn_test(vec2 pos) {
+    const CreatureType& type = "SKELETON";
+    const CreatureDefinition& def = creature_definitions[type];
+
+    const float cross_type_spacing = 32.f;
+
+    // Test position collision with spatial hash
+    if (SpawnPointGenerator::get_instance()->check_aabb_collision(
+            pos, def.aabb, def.scale, cross_type_spacing, SpawnPointGenerator::get_instance()->get_spatial_hash())) {
+        return false;
+    }
+
+    spawn_creature(pos, type);
+    return true;
+}

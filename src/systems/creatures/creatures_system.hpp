@@ -21,6 +21,8 @@ public:
 
     Entity spawn_creature(vec2 pos, const CreatureType& type);
 
+    bool spawn_test(vec2 pos);
+
 private:
     float spawn_countdown = REPOPULATE_INTERVAL;
     float single_spawn_timer = 0.f;

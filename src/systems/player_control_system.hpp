@@ -89,4 +89,6 @@ private:
     void handle_attack();
     void handle_interact();
     void reset_input_state();
+
+    glm::vec2 screen_to_world(float screen_x, float screen_y) const;
 };
