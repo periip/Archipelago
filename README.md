@@ -42,6 +42,9 @@ scattered across the islands: the snow island, the jungle island, and the desert
 | 1     | hotbar item 1              |
 | 2     | hotbar item 2              |
 | 3     | hotbar item 3              |
+| 4     | hotbar item 4              |
+| 5     | hotbar item 5              |
+| 6     | hotbar item 6              |
 | ESC   | Pause menu, close dialogue |
 | SPACE | Dialogue next line         |
 
