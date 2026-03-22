@@ -176,6 +176,8 @@ public:
     static constexpr size_t INVENTORY_SIZE = 50;
     const float _FOV = 256.f;
 
+    static constexpr float FOOTSTEP_VELOCITY_THRESHOLD = 40.f;
+
     // reset the player
     void reset();
 };

@@ -96,7 +96,25 @@ void PhysicsSystem::step(const float dt) {
 
     registry.motions.for_each([&](const Entity& entity, Motion& motion) {
         // TODO(Leave)(peyton): Decouple position and velocity
-        if (glm::length2(motion.velocity) <= EPSILON) {
+
+        if (registry.particle_generator_groups.has(entity)) {
+            for (auto& generator : registry.particle_generator_groups.get(entity).generators) {
+                if (generator.type == "FOOTSTEP_DUST") {
+                    if (length2(motion.velocity) <
+                        GlobalPlayer::FOOTSTEP_VELOCITY_THRESHOLD * GlobalPlayer::FOOTSTEP_VELOCITY_THRESHOLD) {
+                        generator.is_active = false;
+                        break;
+                    }
+
+                    constexpr float FOOTSTEP_RATE = 30.f;
+                    const float footstep_count = length2(motion.velocity) / FOOTSTEP_RATE * FOOTSTEP_RATE;
+                    generator.spawn_params.particles_per_second = footstep_count;
+                    generator.is_active = true;
+                }
+            }
+        }
+
+        if (length2(motion.velocity) <= EPSILON) {
             return;
         }
 
@@ -135,8 +153,9 @@ void PhysicsSystem::step(const float dt) {
         }
 
         motion.velocity += motion.acceleration * step_seconds;
-
         const float dx = motion.velocity.x * step_seconds;
+        vec2 original_pos = transform.position;
+
         transform.position.x += dx;
 
         if (Map::get_instance()->is_collidable(hitbox, transform.position)) {
@@ -156,6 +175,19 @@ void PhysicsSystem::step(const float dt) {
         if (has_collider && check_collisions(entity, transform)) {
             if (registry.colliders.get(entity).box.block_movement) {
                 transform.position.y -= dy;
+            }
+        }
+
+        if (!registry.particle_generator_groups.has(entity)) {
+            return;
+        }
+
+        for (auto& generator : registry.particle_generator_groups.get(entity).generators) {
+            if (generator.type == "FOOTSTEP_DUST") {
+                if (length2(transform.position - original_pos) < EPSILON) {
+                    generator.is_active = false;
+                    break;
+                }
             }
         }
     });

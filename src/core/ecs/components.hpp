@@ -555,6 +555,7 @@ struct ParticleSpawnParams {
     std::optional<float> offset_lateral;  // side-to-side in direction vector
     std::optional<float> offset_lateral_range;
 
+    std::optional<int> particles_per_second;
     std::optional<vec2> spawn_offset;
 };
 

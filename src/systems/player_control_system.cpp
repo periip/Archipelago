@@ -68,33 +68,10 @@ void PlayerControlSystem::handle_movement() {
                          static_cast<float>(forward) + static_cast<float>(backward) * -1.f);
     const vec2 new_direction = normalize(direction);
 
-    for (auto& generator : registry.particle_generator_groups.get(g_player.entity()).generators) {
-        if (generator.type == "FOOTSTEP_DUST") {
-            generator.is_active = false;
-        }
-    }
-
     // Player is moving
-    if (right || left || forward || backward) {
+    const bool is_moving = right || left || forward || backward;
+    if (is_moving) {
         g_player.last_direction = new_direction;
-
-        for (auto& generator : registry.particle_generator_groups.get(g_player.entity()).generators) {
-            if (generator.type == "FOOTSTEP_DUST") {
-                generator.spawn_params.direction = -new_direction;
-                generator.is_active = true;
-
-                // Custom value setting until we figure out y-sorting for effects
-                if (backward) {
-                    generator.spawn_params.offset_forward = 15.f;
-                }
-                if (forward) {
-                    generator.spawn_params.offset_forward = 5.f;
-                }
-                if (right || left) {
-                    generator.spawn_params.offset_forward = 10.f;
-                }
-            }
-        }
     }
 
     // Calculate max and step velocity based on the unit vector
@@ -104,6 +81,23 @@ void PlayerControlSystem::handle_movement() {
     // Update velocity with clamping
     velocity.x = clamp(velocity.x + step_velocity.x, -max_velocity.x, max_velocity.x);
     velocity.y = clamp(velocity.y + step_velocity.y, -max_velocity.y, max_velocity.y);
+
+    for (auto& generator : registry.particle_generator_groups.get(g_player.entity()).generators) {
+        if (generator.type == "FOOTSTEP_DUST") {
+            generator.spawn_params.direction = -new_direction;
+
+            // Custom offset values until we figure out y-sorting for effects
+            if (backward) {
+                generator.spawn_params.offset_forward = 15.f;
+            }
+            if (forward) {
+                generator.spawn_params.offset_forward = 5.f;
+            }
+            if (right || left) {
+                generator.spawn_params.offset_forward = 10.f;
+            }
+        }
+    }
 
     // Only triggers if both of them are zero or one
     if (!(forward ^ backward)) {

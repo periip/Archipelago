@@ -61,7 +61,7 @@ void GlobalPlayer::initialize() {
     ParticleGeneratorGroup& group = registry.particle_generator_groups.get_or_emplace(_entity);
     ParticleSpawnParams params;
     params.offset_forward = 5.f;
-    params.offset_lateral_range = 10.f;
+    params.offset_lateral_range = 5.f;
 
     // Offset particle spawn to bottom of player AABB
     const float min_y = std::min({b.top_left.y, b.top_right.y, b.bottom_left.y, b.bottom_right.y});

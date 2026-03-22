@@ -23,7 +23,11 @@
     "wobble_speed": 0.0,
     "flicker_on_time": 0.0,
     "flicker_off_time": 0.0,
-    "opacity": 1.0
+    "opacity": 1.0,
+    "variants": {
+      "channel_range": 1,
+      "frame_range": 3
+    }
   },
   "SLASH": {
     "type": "circle",
@@ -125,6 +129,7 @@
     "scaling_speed": 0.0,
     "scaling_speed_range": 0.0,
     "scaling_start_range": 0.0,
+    "scale": 0.5,
     "wobble_width": 0.0,
     "wobble_speed": 0.0,
     "flicker_on_time": 0.0,

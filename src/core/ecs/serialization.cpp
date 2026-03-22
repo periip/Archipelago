@@ -236,4 +236,10 @@ void from_json(const nlohmann::json& j, ParticleDefinition& def) {
         def.end_tween.type = ej.value("type", "");
         def.end_tween.duration = ej.value("duration", 0.f);
     }
+
+    if (j.contains("variants")) {
+        const auto& vj = j["variants"];
+        def.variants.channel_range = vj.value("channel_range", 0);
+        def.variants.frame_range = vj.value("frame_range", 0);
+    }
 }

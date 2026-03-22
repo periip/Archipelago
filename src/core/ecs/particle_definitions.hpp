@@ -8,8 +8,12 @@
 
 #include "components.hpp"
 
-// Fields inspired by https://www.youtube.com/watch?v=ktahmsYDdQY&t=3s
+struct ParticleVariants {
+    int channel_range = 0;
+    int frame_range = 0;
+};
 
+// Fields inspired by https://www.youtube.com/watch?v=ktahmsYDdQY&t=3s
 // NOTE: RANGE FIELDS CAN'T BE NEGATIVE
 struct ParticleDefinition {
     std::string type;  // could be renamed better, used for matching sprite name
@@ -52,6 +56,7 @@ struct ParticleDefinition {
     float scale;
 
     EndTween end_tween;
+    ParticleVariants variants;
 
     ParticleDefinition() = default;
     ParticleDefinition(const ParticleDefinition& other);

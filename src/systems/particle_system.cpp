@@ -186,11 +186,17 @@ void ParticleSystem::create_stream_particle(vec2 start_pos, const ParticleDefini
     const vec2 spawn_pos = start_pos + params.spawn_offset.value_or(def.spawn_offset) + direction * offset_forward +
                            perpendicular * offset_lateral + jitter;
 
-    registry.transforms.emplace(particle_entity, spawn_pos, 0.f, vec2(def.scale));
+    // Calculate angle
+    const float angle = Randomizer::get_random_float(0, def.angular_start_range);
+
+    registry.transforms.emplace(particle_entity, spawn_pos, angle, vec2(def.scale));
     registry.motions.emplace(particle_entity, direction * speed, 0, def.acceleration);
 
-    // TODO(Perry) (nice to have): add an option to switch between variant particle textures
-    const Sprite sprite = SpriteHandler::create_sprite("effects/" + def.type, LayerType::EFFECTS);
+    // TODO(Perry)(nice to have):  Need better design for particle variants
+    Sprite sprite = SpriteHandler::create_sprite("effects/" + def.type, LayerType::EFFECTS);
+    // int channel = Randomizer::get_random_int(0, def.variants.channel_range);
+    // int frame = Randomizer::get_random_int(0, def.variants.frame_range);
+    // SpriteHandler::set_channel_of_sprite(sprite, channel, frame);
     registry.sprites.insert(particle_entity, sprite);
 
     registry.particles.emplace(particle_entity, vec4(1.f), def.lifetime, def.end_tween);
