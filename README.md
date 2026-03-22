@@ -184,7 +184,26 @@ As the player explores around the world, they will encounter special world objec
 
 #### Memory Management
 
+From the beginning of the project we understood how important proper memory management is. As such, we took measure from M1 to ensure memory safe code was the only code entering our repo. 
+We enforce strict memory correctness rules through clang-tidy which runs as a linter before all pushes into our repo. Through this we ensure that minimal lifetime is managed by our team. 
+We have no uses of new or delete in our project and minimal use of pointers. Where we do use pointers we make them unique where possible. 
+
+As a second defense we have enabled `-fsanitize` on all debug builds of archipelago. 
+
+As a final layer of defense we also use `_CrtDumpMemoryLeaks` in all debug builds.
+
 #### Realtime Performance
+
+Similarly to Memory Management our group understands the importance of writing performant code from the get-go. Although we do follow the mentality of don't optimize early we make an effort to consider the runtime
+of the code entering out game. This in combination with profiling throughout M1 and M2 has lead us to have relatively good performance coming into M3. To take things to the next level, we made use of the 
+Superluminal profiler as well as MSVC's profiler to identify bottlenecks in the game. We faced two major performance bottlenecks in this milestone.
+
+1. Physics: We were running physics simulations on all motions and collision checks between all colliders. To fix this we use early exits based on proximity to the player and between entities. 
+2. Rendering: As seen in the screenshot below, rendering was out biggest performance bottleneck. The biggest win in this milestone was the addition of instance rendering for all sprites in the game and strict culling
+of entities out of FOV.
+![image](https://github.students.cs.ubc.ca/user-attachments/assets/38353ed1-f0fc-4cac-ac58-b589da9fbbb4)
+
+Next Steps: We can improve render performance even more by reducing calls to the OpenGL driver by caching Vertix Attributes and Uniforms. Something we plan on doing in M4.
 
 ### Milestone Creative Features
 [5] Particle systems: Advanced
