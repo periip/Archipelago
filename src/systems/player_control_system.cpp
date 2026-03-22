@@ -204,6 +204,9 @@ void PlayerControlSystem::handle_interact() {
     }
 
     const Entity& nearest_entity = registry.nearests.entities.front();
+    if (registry.resource_nodes.has(nearest_entity)) {
+        return;
+    }
 
     if (registry.items.has(nearest_entity)) {
         auto& [type, count] = registry.items.get(nearest_entity);

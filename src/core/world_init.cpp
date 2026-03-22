@@ -111,6 +111,7 @@ void create_resource_node(const ItemType& type, const std::vector<DropEntry>& dr
     registry.loot_tables.insert(entity, {drops});
     registry.healths.emplace(entity, hp);
     registry.transforms.emplace(entity, vec2(pos), 0.f, vec2(scale));
+    registry.proximities.insert(entity, {TILE_SIZE * 3.f});
 
     const Sprite& sp = registry.sprites.insert(entity, SpriteHandler::create_sprite(texture, LayerType::OBJECTS));
     auto aabb = AABB();

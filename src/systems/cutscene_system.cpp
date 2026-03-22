@@ -135,7 +135,6 @@ void CutsceneSystem::stop() {
 
     Game::get_instance()->state = Game::State::PLAYING;
     HUDSystem::get_instance()->set_visible(true);
-    // SoundEngine::get_instance()->play_music("main_theme");
     logger.info("Cutscene stopped, returning to PLAYING with corresponding music");
 }
 
