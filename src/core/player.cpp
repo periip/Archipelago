@@ -86,10 +86,8 @@ void GlobalPlayer::on_death() {
     if (is_dead) {
         return;
     }
-
-    logger.info("Player has died.");
-
     is_dead = true;
+    logger.info("Player has died.");
     death_elapsed_ms = 0.f;
     attack_cooldown_ms = 0.f;
 
@@ -110,6 +108,8 @@ void GlobalPlayer::on_death() {
         registry.transforms.insert(visual_entity, entity_transform);
         registry.sprites.insert(visual_entity, entity_sprite);
         registry.tweens.emplace(visual_entity, true, TweenKeyframes::death_fade(1000.f));
+        death_visual_entity = visual_entity;
+        has_death_visual = true;
     } else {
         if (registry.animates.has(_entity)) {
             registry.animates.remove(_entity);
@@ -143,6 +143,12 @@ void GlobalPlayer::on_death() {
 }
 
 void GlobalPlayer::respawn() {
+    if (has_death_visual) {
+        if (registry.transforms.has(death_visual_entity)) {
+            registry.remove_all_components_of(death_visual_entity);
+        }
+        has_death_visual = false;
+    }
     transform().position = world_spawn;
     health().hp = MAX_HP;
     vitals() = {MAX_HUNGER, MAX_THIRST};
