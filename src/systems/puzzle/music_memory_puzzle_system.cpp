@@ -73,7 +73,8 @@ Entity MusicMemoryPuzzleSystem::create_puzzle() {
     registry.sprites.insert(altar_entity,
                             SpriteHandler::create_sprite("ground/altar", LayerType::OBJECTS, Anchors::CENTER));
     auto& altar_collider = registry.colliders.emplace(altar_entity);
-    altar_collider.box = AABB(0.f, 8.f);
+    altar_collider.box = AABB(6.f, 8.f, 7.f, 7.f);
+    registry.debug_meshes.emplace(altar_entity);
     registry.music_memory_blocks.emplace(altar_entity, -1);
     registry.saveables.emplace(altar_entity);
     controller.children.push_back(altar_entity);
