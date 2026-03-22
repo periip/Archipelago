@@ -149,7 +149,8 @@
         "item": "SAND",
         "quantity": 2
       }
-    ]
+    ],
+    "max_stack": 999
   },
   "GLASS_BOTTLE": {
     "clean_name": "Glass Bottle",
