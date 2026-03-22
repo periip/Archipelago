@@ -58,10 +58,14 @@ void TweenSystem::step(float dt) {
     for (const auto& [entity, destroy_on_complete] : clear_list) {
         if (destroy_on_complete) {
             logger.info("Destroying entity %d...", entity.id());
-            registry.remove_all_components_of(entity);
+            if (registry.transforms.has(entity)) {
+                registry.remove_all_components_of(entity);
+            }
         } else {
             logger.info("Removing Tween component from entity %d...", entity.id());
-            registry.tweens.remove(entity);
+            if (registry.tweens.has(entity)) {
+                registry.tweens.remove(entity);
+            }
         }
     }
 

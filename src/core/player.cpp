@@ -85,25 +85,25 @@ void GlobalPlayer::on_death() {
     health() = 0.f;
     motion().velocity = vec2(0.f);
 
-    // copy of player for twean
-    const Transform entity_transform = registry.transforms.get(_entity);
-    const Sprite entity_sprite = registry.sprites.get(_entity);
-
-    // remove player from world
-    if (registry.animates.has(_entity)) {
-        registry.animates.remove(_entity);
-    }
-
+    // Only tween if the sprite still exists
     if (registry.sprites.has(_entity)) {
-        registry.sprites.remove(_entity);
-    }
+        const Transform entity_transform = registry.transforms.get(_entity);
+        const Sprite entity_sprite = registry.sprites.get(_entity);
 
-    // tween player
-    auto visual_entity = Entity();
-    const Transform& visual_transform = entity_transform;
-    registry.transforms.insert(visual_entity, visual_transform);
-    registry.sprites.insert(visual_entity, entity_sprite);
-    registry.tweens.emplace(visual_entity, true, TweenKeyframes::death_fade(1000.f));
+        if (registry.animates.has(_entity)) {
+            registry.animates.remove(_entity);
+        }
+        registry.sprites.remove(_entity);
+
+        auto visual_entity = Entity();
+        registry.transforms.insert(visual_entity, entity_transform);
+        registry.sprites.insert(visual_entity, entity_sprite);
+        registry.tweens.emplace(visual_entity, true, TweenKeyframes::death_fade(1000.f));
+    } else {
+        if (registry.animates.has(_entity)) {
+            registry.animates.remove(_entity);
+        }
+    }
 
     // TODO(peyton): Make it so these create interactable ground loots
     // Copy so we can safely delete items while iterating
@@ -144,6 +144,9 @@ void GlobalPlayer::respawn() {
     // add back player
     if (registry.animates.has(_entity)) {
         registry.animates.remove(_entity);
+    }
+    if (registry.sprites.has(_entity)) {
+        registry.sprites.remove(_entity);
     }
 
     auto& sprite = registry.sprites.insert(_entity, SpriteHandler::create_sprite(idle_path, LayerType::OBJECTS));
