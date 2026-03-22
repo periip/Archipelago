@@ -45,7 +45,10 @@ void CraftingWindow::draw_recipes() {
         }
         any_craftable = true;
 
-        const bool already_has = g_player.inventory().items.find(recipe.type) != g_player.inventory().items.end();
+        const int stacks = g_player.inventory().items.find(recipe.type) != g_player.inventory().items.end()
+                               ? g_player.inventory().items.at(recipe.type)
+                               : 0;
+        const bool already_has = stacks >= item_definitions.at(recipe.type).max_stack;
 
         draw_button(recipe, g_player.can_craft(recipe.type), already_has);
     }
@@ -79,7 +82,10 @@ void CraftingWindow::draw_recipe(const Recipe& recipe, int id) {
         // TODO(Leave)(peyton): Support holding more than one stack of an item
         // If we already have this item we cannot craft it so disable the
         // crafting button
-        const bool already_has = g_player.inventory().items.find(recipe.type) != g_player.inventory().items.end();
+        const int stacks = g_player.inventory().items.find(recipe.type) != g_player.inventory().items.end()
+                               ? g_player.inventory().items.at(recipe.type)
+                               : 0;
+        const bool already_has = stacks >= item_definitions.at(recipe.type).max_stack;
         ImGui::BeginDisabled(already_has);
         const bool clicked = ImGui::Button("Craft");
 

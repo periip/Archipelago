@@ -75,10 +75,9 @@ void GlobalPlayer::reinitialize_particle_generators() {
     params.offset_lateral_range = 5.f;
 
     // Offset particle spawn to bottom of player AABB
-    const float min_y = std::min({registry.colliders.get(_entity).box.top_left.y,
-                                  registry.colliders.get(_entity).box.top_right.y,
-                                  registry.colliders.get(_entity).box.bottom_left.y,
-                                  registry.colliders.get(_entity).box.bottom_right.y});
+    const float min_y = std::min(
+        {registry.colliders.get(_entity).box.top_left.y, registry.colliders.get(_entity).box.top_right.y,
+         registry.colliders.get(_entity).box.bottom_left.y, registry.colliders.get(_entity).box.bottom_right.y});
     params.spawn_offset = vec2(0.f, min_y * registry.transforms.get(_entity).scale.y);
     group.generators.emplace_back("FOOTSTEP_DUST", params, false);
 }
