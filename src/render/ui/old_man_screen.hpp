@@ -26,4 +26,5 @@ private:
     bool loop;
     int line_idx = 0;
     std::vector<std::string> lines;
+    double last_sound_time = -999.0;
 };
