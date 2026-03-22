@@ -36,8 +36,8 @@ void CreatureSystem::attack_player_system(float /*elapsed_ms*/) {
 
         // Switch back to idle state after the attack timer is over
         if (creature.timers.attack_timer < 0.f) {
-            // TODO(Alex): change to more sophisticated FSM so that timers don't have to reset manually
-            // TODO(Alex): add unique attack cooldown for each mobs
+            // TODO(Leave)(Alex): change to more sophisticated FSM so that timers don't have to reset manually
+            // TODO(Leave)(Alex): add unique attack cooldown for each mobs
             creature.timers.attack_cooldown = ATTACK_COOLDOWN;
             creature.state = CreatureState::IDLE;
             return;
@@ -53,7 +53,7 @@ void CreatureSystem::attack_player_system(float /*elapsed_ms*/) {
         const vec2 direction = p_pos - c_pos;
         const float angle = degrees(atan(direction.y, direction.x));
 
-        // TODO(gurman): Creature configs for attacks
+        // TODO(Leave)(gurman): Creature configs for attacks
         create_attack_trigger(creature.attack_damage, creature.attack_range, {}, {}, true, c_pos, angle);
         const std::string group_id = to_snake_case(creature_definitions[creature.type].name);
         if (registry.transforms.has(entity)) {
@@ -61,7 +61,7 @@ void CreatureSystem::attack_player_system(float /*elapsed_ms*/) {
                 "attack/" + group_id, registry.transforms.get(entity).position, 100.f, 0.7f);
         }
 
-        // TODO(Alex): add hit reset attribute for each mobs (the mobs can do floor(attack_timer / hit_timer) hits
+        // TODO(Leave)(Alex): add hit reset attribute for each mobs (the mobs can do floor(attack_timer / hit_timer) hits
         // during one attack window)
         creature.timers.hit_timer = ATTACK_COOLDOWN;
     });

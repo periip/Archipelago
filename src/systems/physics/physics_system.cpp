@@ -94,9 +94,24 @@ void PhysicsSystem::step(const float dt) {
     // Clear collisions from the last step
     registry.collisions.clear();
 
+    const auto& p_transform = g_player.transform();
+    // We double the culling distance so players don't notice entities being right where they left them
+    const float culling_dist = 2 * RenderSystem::get_instance()->get_culling_radius();
+    const float min_simulation_dist_2 = culling_dist * culling_dist;
+
     registry.motions.for_each([&](const Entity& entity, Motion& motion) {
-        // TODO(peyton): Decouple position and velocity
         if (glm::length2(motion.velocity) <= EPSILON) {
+            return;
+        }
+
+        if (!registry.transforms.has(entity)) {
+            logger.error("Entity %d has motion but no transform, skipping physics for this entity", entity.id());
+            return;
+        }
+        auto& transform = registry.transforms.get(entity);
+
+        // Do not simulate physics for entities that are too far away from the player
+        if (glm::length2(transform.position - p_transform.position) > min_simulation_dist_2) {
             return;
         }
 
@@ -106,15 +121,6 @@ void PhysicsSystem::step(const float dt) {
         if (!registry.sprites.has(entity)) {
             return;
         }
-
-        if (!registry.transforms.has(entity)) {
-            logger.error("Entity %d has motion but no transform, skipping physics for this entity", entity.id());
-            return;
-        }
-
-        auto& transform = registry.transforms.get(entity);
-
-        const auto& p_transform = g_player.transform();
 
         if (length2(p_transform.position - transform.position) > g_player.fov() * g_player.fov()) {
             return;

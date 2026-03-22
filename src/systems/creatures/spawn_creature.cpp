@@ -21,7 +21,7 @@ std::unordered_map<CreatureType, int> spawn_counts;
 // spawned
 static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {{"BUNNY", 20}, {"COW", 20},      {"CHICKEN", 20},
                                                                   {"GOOSE", 10}, {"SLIME", 15},    {"SKELETON", 125},
-                                                                  {"MIMIC", 5},  {"SCORPION", 75}, {"SPIDER", 75}};
+                                                                  {"MIMIC", 10},  {"SCORPION", 75}, {"SPIDER", 75}};
 
 // Spawns creatures at random locations on the map at a fixed interval, until the quota for each creature type is met
 void CreatureSystem::spawn_system(const float elapsed_ms) {
@@ -52,7 +52,7 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
 }
 
 void CreatureSystem::pre_spawn_creatures() {
-    // TODO(Perry): automate this based on CreatureDefinition, need to add extra variable for prespawning to SpawnZone
+    // TODO(Leave)(Perry): automate this based on CreatureDefinition, need to add extra variable for prespawning to SpawnZone
     const CreatureDefinition& def = creature_definitions["CHICKEN"];
     const std::vector<vec2> chicken_tiles =
         SpawnPointGenerator::get_instance()->generate_points("chicken", def.aabb, 1.f);
@@ -75,8 +75,6 @@ bool CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
     const CreatureDefinition& def = creature_definitions[type];
     logger.info("Spawning: " + std::string(def.name));
 
-    // TODO(Perry): this shit will just straight out not return anything if it can't find anything
-    //  - should retry more? Or find an open space instead to optimize performance
     const vec2 spawn_point =
         SpawnPointGenerator::get_instance()->get_random_valid_position(to_lower_case(def.name), def.aabb, def.scale);
     if (spawn_point == vec2(-1.f, -1.f)) {

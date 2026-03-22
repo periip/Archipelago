@@ -19,7 +19,7 @@ const float TS = 2.0f;
 const float PAD_X = 0.04f;
 const float PAD_Y = 0.07f;
 
-// TODO(peyton): Add more save slots & a second UI screen for it
+// TODO(Leave)(peyton): Add more save slots & a second UI screen for it
 const std::string SAVE_PATH = save_path("slot_1.json");
 }  // namespace
 
@@ -109,6 +109,6 @@ void StartScreenSystem::on_button_click(const std::string& label) {
             Game::get_instance()->state = Game::State::PLAYING;
         }
     } else if (label == "SETTINGS") {
-        // todo
+        // todo(Leave)
     }
 }

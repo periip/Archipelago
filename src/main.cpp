@@ -1,4 +1,11 @@
 #define SDL_MAIN_HANDLED
+
+#if ARCHI_DEBUG
+#define _CRTDBG_MAP_ALLOC  // NOLINT
+
+#include <crtdbg.h>
+#endif
+
 #include <algorithm>
 #include <chrono>
 
@@ -104,6 +111,22 @@ int main() {
 
         WorldSystem::get_instance()->step(elapsed_ms);
     }
+
+#if ARCHI_DEBUG
+    // Source - https://stackoverflow.com/a/2153915
+    // Posted by pankajt
+    // Retrieved 2026-03-21, License - CC BY-SA 2.5
+
+    // Send all reports to STDOUT
+    _CrtSetReportMode(_CRT_WARN, _CRTDBG_MODE_FILE);
+    _CrtSetReportFile(_CRT_WARN, _CRTDBG_FILE_STDOUT);
+    _CrtSetReportMode(_CRT_ERROR, _CRTDBG_MODE_FILE);
+    _CrtSetReportFile(_CRT_ERROR, _CRTDBG_FILE_STDOUT);
+    _CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
+    _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDOUT);
+
+    _CrtDumpMemoryLeaks();
+#endif
 
     return 0;
 }

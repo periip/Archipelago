@@ -22,7 +22,7 @@ class NotificationSystem : public GameSystem<NotificationSystem> {
      */
     static bool compare_notifications(Entity a, Entity b);
 
-    // TODO: Perry - refactor methods to a imgui helper in a different PR
+    // TODO(Leave): Perry - refactor methods to a imgui helper in a different PR
     /**
      * @brief Resets cursor position back to top of content area
      */

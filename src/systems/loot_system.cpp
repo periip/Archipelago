@@ -12,7 +12,7 @@ void LootSystem::initialize(const int a_priority) {
 }
 
 void LootSystem::step(float /*dt*/) {
-    // TODO(Alex): For now, I just copy code form DamageSystem, refactoring is needed later
+    // TODO(Leave)(Alex): For now, I just copy code form DamageSystem, refactoring is needed later
     auto drop_item = [&](const vec2 position, const ItemType& item_type, const std::string& item_sound_id) {
         vec2 scatter_pos = position;
         for (int attempt = 0; attempt < 20; ++attempt) {
