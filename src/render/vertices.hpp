@@ -24,4 +24,9 @@ struct InstanceData {
     mat3 model_matrix;
     vec4 color;
     ivec2 subspace_position;
+    vec2 world_size;
+    vec2 anchor;
+    ivec2 image_size;
+    ivec2 texture_size;
+    float bottom_y;
 };

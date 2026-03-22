@@ -333,14 +333,43 @@ int SoundEngine::start_sound_playback(const std::string_view sound_id, int loops
 
 std::string SoundEngine::pick_random_sound_id(const std::string_view group_id) {
     const std::string normalized_group_id = normalize_group_id(group_id);
-    const auto it = sound_groups.find(normalized_group_id);
-    if (it == sound_groups.end() || it->second.empty()) {
-        logger.warn("Sound group '%.*s' is empty or not found", static_cast<int>(group_id.size()), group_id.data());
-        return "";
+    const auto pick_from_group = [this](const std::string& candidate_group_id) -> std::string {
+        const auto it = sound_groups.find(candidate_group_id);
+        if (it == sound_groups.end() || it->second.empty()) {
+            return "";
+        }
+
+        const int index = Randomizer::get_random_int(0, static_cast<int>(it->second.size()) - 1);
+        return it->second[static_cast<size_t>(index)];
+    };
+
+    std::string picked_sound_id = pick_from_group(normalized_group_id);
+    if (!picked_sound_id.empty()) {
+        return picked_sound_id;
     }
 
-    const int index = Randomizer::get_random_int(0, static_cast<int>(it->second.size()) - 1);
-    return it->second[static_cast<size_t>(index)];
+    std::string fallback_base = normalized_group_id;
+    while (true) {
+        if (fallback_base.empty()) {
+            break;
+        }
+
+        const auto slash = fallback_base.rfind('/');
+        if (slash == std::string::npos) {
+            fallback_base.clear();
+        } else {
+            fallback_base.resize(slash);
+        }
+
+        const std::string fallback_group_id = fallback_base.empty() ? "default" : fallback_base + "/default";
+        picked_sound_id = pick_from_group(fallback_group_id);
+        if (!picked_sound_id.empty()) {
+            return picked_sound_id;
+        }
+    }
+
+    logger.warn("Sound group '%.*s' is empty or not found", static_cast<int>(group_id.size()), group_id.data());
+    return "";
 }
 
 void SoundEngine::index_sound_groups_for_id(const std::string& sound_id) {

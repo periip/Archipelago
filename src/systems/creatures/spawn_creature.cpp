@@ -166,6 +166,8 @@ Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     auto& animate = registry.animates.emplace(entity);
     AnimationStateHandler::add_animate_item(animate, sprite, true, def.anim_interval);
 
+    registry.footsteps.emplace(entity, to_snake_case(to_lower_case(creature.type)), 333.f, 0.4f);
+
     registry.saveables.emplace(entity);
 
     return entity;

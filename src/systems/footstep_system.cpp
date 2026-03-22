@@ -1,6 +1,5 @@
 #include "footstep_system.hpp"
 
-#include "core/common.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/sound_engine.hpp"
 

@@ -14,6 +14,27 @@ constexpr vec4 DAWN_COLOUR = {1.0f, 0.6f, 0.3f, 1.0f};
 constexpr vec4 DAY_COLOUR = {1.0f, 1.0f, 1.0f, 1.0f};
 constexpr vec4 DUSK_COLOUR = {1.0f, 0.5f, 0.2f, 1.0f};
 constexpr vec4 NIGHT_COLOUR = {0.05f, 0.05f, 0.15f, 1.0f};
+
+constexpr size_t AMBIENT_INTERVAL_COUNT = TIME_OF_DAY_INTERVALS.size();
+const std::array<vec4, AMBIENT_INTERVAL_COUNT> AMBIENT_COLOURS = {DAWN_COLOUR, DAY_COLOUR, DUSK_COLOUR, NIGHT_COLOUR};
+
+constexpr float wrap_cycle_distance(const float from, const float to) {
+    return (to >= from) ? (to - from) : (1.0f - from + to);
+}
+
+constexpr float midpoint_wrapped(const float start, const float end) {
+    const float midpoint = start + (wrap_cycle_distance(start, end) * 0.5f);
+    return (midpoint >= 1.0f) ? (midpoint - 1.0f) : midpoint;
+}
+
+const std::array<float, AMBIENT_INTERVAL_COUNT> AMBIENT_CENTRES = [] {
+    std::array<float, AMBIENT_INTERVAL_COUNT> centres{};
+    for (size_t i = 0; i < AMBIENT_INTERVAL_COUNT; ++i) {
+        const auto& interval = TIME_OF_DAY_INTERVALS[i];
+        centres[i] = midpoint_wrapped(interval.first, interval.second);
+    }
+    return centres;
+}();
 }  // namespace
 
 void TimeSystem::initialize(int a_priority) {
@@ -172,28 +193,20 @@ float TimeSystem::get_time_percentage_until(const TimeOfDay until_time_of_day) c
 }
 
 glm::vec4 TimeSystem::get_ambient_colour() const {
-    glm::vec4 base_colour, next_colour;
-    float percentage_complete;
+    const float tp = get_time_percentage();
+    for (size_t i = 0; i < AMBIENT_INTERVAL_COUNT; ++i) {
+        const size_t next_i = (i + 1) % AMBIENT_INTERVAL_COUNT;
+        const float segment_span = wrap_cycle_distance(AMBIENT_CENTRES[i], AMBIENT_CENTRES[next_i]);
+        const float segment_progress = wrap_cycle_distance(AMBIENT_CENTRES[i], tp);
 
-    if (is_time_of_day(TimeOfDay::DAWN)) {
-        base_colour = DAWN_COLOUR;
-        next_colour = DAY_COLOUR;
-        percentage_complete = get_time_percentage_until(TimeOfDay::DAY);
-    } else if (is_time_of_day(TimeOfDay::DAY)) {
-        base_colour = DAY_COLOUR;
-        next_colour = DUSK_COLOUR;
-        percentage_complete = get_time_percentage_until(TimeOfDay::DUSK);
-    } else if (is_time_of_day(TimeOfDay::DUSK)) {
-        base_colour = DUSK_COLOUR;
-        next_colour = NIGHT_COLOUR;
-        percentage_complete = get_time_percentage_until(TimeOfDay::NIGHT);
-    } else {
-        base_colour = NIGHT_COLOUR;
-        next_colour = DAWN_COLOUR;
-        percentage_complete = get_time_percentage_until(TimeOfDay::DAWN);
+        if (segment_progress <= segment_span) {
+            const float t = (segment_span > 0.0f) ? (segment_progress / segment_span) : 0.0f;
+            const float smooth_t = t * t * (3.0f - 2.0f * t);
+            return glm::mix(AMBIENT_COLOURS[i], AMBIENT_COLOURS[next_i], smooth_t);
+        }
     }
 
-    return glm::mix(base_colour, next_colour, percentage_complete);
+    return NIGHT_COLOUR;
 }
 
 std::string TimeSystem::get_system_name() {
