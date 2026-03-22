@@ -39,6 +39,18 @@ public:
     void initialize();
 
     /**
+     * @brief Insert grid of points covering an AABB into the spatial hash
+     */
+    void insert_aabb_to_spatial_hash(const vec2& position, const AABB& aabb, float scale, float grid_spacing,
+                                     SpatialHash& hash);
+
+    /**
+     * @brief Check if an AABB at a given position collides with entities in the spatial hash
+     */
+    bool check_aabb_collision(const vec2& position, const AABB& aabb, float scale, float spacing,
+                              const SpatialHash& hash);
+
+    /**
      * @brief Generate spawn points for given type
      */
     std::vector<vec2> generate_points(const std::string& type, const AABB& aabb = AABB(), float scale = 1.f);
@@ -55,6 +67,9 @@ public:
      * @brief Gets a random valid spawn point for the given type
      */
     vec2 get_random_valid_position(const std::string& type, const AABB& aabb, float scale);
+
+    SpatialHash& get_spatial_hash();
+    const SpatialHash& get_spatial_hash() const;
 
     std::unordered_map<std::string, std::vector<ivec2>> valid_tiles_cache;
 

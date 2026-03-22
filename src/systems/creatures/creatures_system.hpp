@@ -21,6 +21,8 @@ public:
 
     Entity spawn_creature(vec2 pos, const CreatureType& type);
 
+    bool spawn_test(vec2 pos);
+
     void decrement_count(CreatureType& type);
 
     // manage spawn rates and distances to player
