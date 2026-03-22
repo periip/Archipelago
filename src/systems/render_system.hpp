@@ -223,7 +223,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @param color
      * @param shape_only If true, only the silhouette will be rendered with color `color`
      */
-    void render_sprites_instanced(const std::vector<InstanceData>& instances, GLuint texture_id,
+    void render_sprites_instanced(const std::vector<InstanceData>& instances, const Sprite& sprite,
                                   const mat3& view_matrix, const mat4& projection_matrix,
                                   const bool shape_only = false);
     /**

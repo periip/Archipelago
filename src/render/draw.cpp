@@ -7,29 +7,6 @@
 #include "systems/physics/physics_system.hpp"
 #include "systems/render_system.hpp"
 
-namespace {
-float get_visual_bottom_y(const Sprite& sprite, const mat3& model_matrix) {
-    const ivec2 image_size = sprite.texture.get_tex_size();
-    if (image_size.x <= 0 || image_size.y <= 0) {
-        return model_matrix[2].y;
-    }
-
-    const vec2 world_size = sprite.texture.get_size();
-    const vec4 margin = sprite.texture.get_margin();
-    const vec4 margin_offset = vec4(margin.x, margin.y, margin.z, margin.w) / vec4(image_size, image_size);
-
-    const vec2 bottom_left_local = vec2(-0.5f + margin_offset.x, -0.5f + margin_offset.y) * world_size;
-    const vec2 bottom_right_local = vec2(0.5f - margin_offset.z, -0.5f + margin_offset.y) * world_size;
-    const vec2 top_left_local = vec2(-0.5f + margin_offset.x, 0.5f - margin_offset.w) * world_size;
-    const vec2 top_right_local = vec2(0.5f - margin_offset.z, 0.5f - margin_offset.w) * world_size;
-    const vec3 bottom_left = model_matrix * vec3(bottom_left_local, 1.f);
-    const vec3 bottom_right = model_matrix * vec3(bottom_right_local, 1.f);
-    const vec3 top_left = model_matrix * vec3(top_left_local, 1.f);
-    const vec3 top_right = model_matrix * vec3(top_right_local, 1.f);
-    return std::min({bottom_left.y, bottom_right.y, top_left.y, top_right.y});
-}
-}  // namespace
-
 // Render Single Sprite (Core Drawing Function):
 void RenderSystem::render_sprite(const Sprite& sprite, const mat3& model_matrix, const mat3& view_matrix,
                                  const mat4& projection_matrix, const float bottom_y, const vec4& color,
@@ -71,7 +48,7 @@ void RenderSystem::render_sprite(const Sprite& sprite, const mat3& model_matrix,
 }
 
 // Render Multiple Sprites Instanced (Single Rendering Call):
-void RenderSystem::render_sprites_instanced(const std::vector<InstanceData>& instances, const GLuint texture_id,
+void RenderSystem::render_sprites_instanced(const std::vector<InstanceData>& instances, const Sprite& sprite,
                                             const mat3& view_matrix, const mat4& projection_matrix,
                                             const bool shape_only) {
     if (instances.empty()) {
@@ -90,7 +67,7 @@ void RenderSystem::render_sprites_instanced(const std::vector<InstanceData>& ins
 
     // 3. Enable position and texCoord input (tells OpenGL how to read vertex
     // positions from the buffer)
-    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex), 0);
+    bind_vertices(program, "inPosition", 3, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex), 0);
     bind_vertices(program, "inTexCoord", 2, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex),
                   offsetof(SpriteVertex, tex_coord));
 
@@ -106,22 +83,18 @@ void RenderSystem::render_sprites_instanced(const std::vector<InstanceData>& ins
     bind_vertices(program, "inColor", 4, GL_FLOAT, GL_FALSE, sizeof(InstanceData), offsetof(InstanceData, color), true);
     bind_vertices(program, "inSubspacePosition", 2, GL_INT, GL_FALSE, sizeof(InstanceData),
                   offsetof(InstanceData, subspace_position), true);
-    bind_vertices(program, "inWorldSize", 2, GL_FLOAT, GL_FALSE, sizeof(InstanceData),
-                  offsetof(InstanceData, world_size), true);
-    bind_vertices(program, "inAnchor", 2, GL_FLOAT, GL_FALSE, sizeof(InstanceData), offsetof(InstanceData, anchor),
-                  true);
-    bind_vertices(program, "inImageSize", 2, GL_INT, GL_FALSE, sizeof(InstanceData), offsetof(InstanceData, image_size),
-                  true);
-    bind_vertices(program, "inTextureSize", 2, GL_INT, GL_FALSE, sizeof(InstanceData),
-                  offsetof(InstanceData, texture_size), true);
-    bind_vertices(program, "inBottomY", 1, GL_FLOAT, GL_FALSE, sizeof(InstanceData), offsetof(InstanceData, bottom_y),
-                  true);
 
     // 5. Bind shared uniforms (same for all instances in batch)
-    bind_texture(program, "sampleTexture", texture_id, 0);
+    bind_texture(program, "sampleTexture", sprite.texture.get_id(), 0);
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
+    bind_uniform(program, "sampleTextureSize", sprite.texture.get_size());
+    bind_uniform(program, "worldSize", sprite.texture.get_size());
+    bind_uniform(program, "anchor", sprite.anchor);
+    bind_uniform(program, "imageSize", sprite.texture.get_tex_size());
+    bind_uniform(program, "textureSize", sprite.texture.get_img_size());
     bind_uniform(program, "shapeOnly", shape_only);
+    bind_uniform(program, "margin", sprite.texture.get_margin());
 
     // 6. Draw all instances
     glDrawElementsInstanced(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr,
@@ -344,7 +317,7 @@ void RenderSystem::render() {
             }
         }
 
-        std::unordered_map<GLuint, std::vector<InstanceData>> sprite_batches;
+        std::unordered_map<GLuint, std::pair<Sprite, std::vector<InstanceData>>> sprite_batches;
         registry.sprites.for_each([&](const Entity& entity, const Sprite& sprite) {
             // Check if it is our current layer target
             if (static_cast<int>(sprite.layer) != layer_idx) {
@@ -369,27 +342,22 @@ void RenderSystem::render() {
 
             // TODO(Leave)(Alex): should we apply normalized_to_screen_position for entities on flat layers?
 
-            if (!is_particle && is_distance_check_layer && !distance_check(model_matrix)) {
-                return;
-            }
-
-            float bottom_y = model_matrix[2].y;
-            if (!is_particle) {
+            if (!is_particle && (!is_distance_check_layer || distance_check(model_matrix))) {
                 const bool is_map_sortable = registry.map_sortables.has(entity);
-                bottom_y =
+                const float bottom_y =
                     is_map_sortable ? registry.map_sortables.get(entity).bottom_y : get_bottom_y(entity, model_matrix);
-            } else {
-                bottom_y = get_visual_bottom_y(sprite, model_matrix);
+                render_sprite(sprite, model_matrix, view_matrix, projection_matrix, bottom_y, color);
+            } else if (is_particle) {  // no distance check since same particles are just one GPU call
+                const GLuint texture_id = sprite.texture.get_id();
+                sprite_batches[texture_id].first = sprite;
+                sprite_batches[texture_id].second.push_back({model_matrix, color, sprite.texture.get_img_loc()});
             }
-
-            const GLuint texture_id = sprite.texture.get_id();
-            sprite_batches[texture_id].push_back(
-                {model_matrix, color, sprite.texture.get_img_loc(), sprite.texture.get_size(), sprite.anchor,
-                 sprite.texture.get_tex_size(), sprite.texture.get_img_size(), bottom_y});
         });
 
-        for (auto& [texture_id, instances] : sprite_batches) {
-            render_sprites_instanced(instances, texture_id, view_matrix, projection_matrix);
+        for (auto& [texture_id, batch] : sprite_batches) {
+            const Sprite& sprite = batch.first;
+            const auto& instances = batch.second;
+            render_sprites_instanced(instances, sprite, view_matrix, projection_matrix);
         }
 
         registry.texts.for_each([&](const Entity& entity, const Text& text) {
