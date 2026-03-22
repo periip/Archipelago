@@ -27,7 +27,7 @@
         },
         {
           "image_id": "cutscenes/panel_intro_3",
-          "subtitle": "!!!![*BOAT CRASHING SOUND*]",
+          "subtitle": "*CRASH!!!*",
           "music_id": "cutscenes/intro_crash",
           "music_volume": 0.5,
           "music_loop": false,
