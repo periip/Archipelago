@@ -61,8 +61,8 @@ void CreatureSystem::attack_player_system(float /*elapsed_ms*/) {
                 "attack/" + group_id, registry.transforms.get(entity).position, 100.f, 0.7f);
         }
 
-        // TODO(Leave)(Alex): add hit reset attribute for each mobs (the mobs can do floor(attack_timer / hit_timer) hits
-        // during one attack window)
+        // TODO(Leave)(Alex): add hit reset attribute for each mobs (the mobs can do floor(attack_timer / hit_timer)
+        // hits during one attack window)
         creature.timers.hit_timer = ATTACK_COOLDOWN;
     });
 }

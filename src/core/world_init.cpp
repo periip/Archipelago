@@ -104,7 +104,8 @@ Entity create_ground_item(const ItemType& item, const vec2& pos, const std::stri
 
 void create_resource_node(const ItemType& type, const std::vector<DropEntry>& drops, const vec2& pos, float scale,
                           const int hp, const std::string& texture, const std::string& mesh,
-                          const std::vector<Keyframe>& death_frames, const ParticleType& particle_type) {
+                          const std::vector<Keyframe>& death_frames, const ParticleType& particle_type,
+                          const float probability) {
     const auto entity = Entity();
     registry.resource_nodes.insert(entity, {type});
     registry.loot_tables.insert(entity, {drops});
@@ -129,8 +130,9 @@ void create_resource_node(const ItemType& type, const std::vector<DropEntry>& dr
         registry.death_tweens.insert(entity, {death_frames});
     }
 
-    if (particle_type != "") {
-        registry.particle_generators.emplace(entity, particle_type);
+    if (particle_type != "" && Randomizer::get_random_float(0.f, 1.f) <= probability) {
+        ParticleGeneratorGroup& group = registry.particle_generator_groups.get_or_emplace(entity);
+        group.generators.emplace_back(particle_type);
     }
 
     registry.saveables.emplace(entity);
@@ -177,8 +179,9 @@ void create_attack_trigger(int damage, float range, const std::vector<ItemType>&
     ParticleSpawnParams params;
     params.direction = unit_direction;
     params.offset_forward_range = 12.f;
-    params.is_set = true;
-    registry.particle_generators.emplace(attack, "SLASH", params, false);
+
+    ParticleGeneratorGroup& group = registry.particle_generator_groups.get_or_emplace(attack);
+    group.generators.emplace_back("SLASH", params, false);
 
     // Add a debug mesh
     registry.debug_meshes.emplace(attack);

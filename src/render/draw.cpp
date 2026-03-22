@@ -270,7 +270,7 @@ void RenderSystem::render_transform_positions() {
     bind_uniform(program, "projectionMatrix", proj);
 
     // Draw entity position markers (cyan circles, small)
-    const float marker_size = 8.f;
+    const float marker_size = 4.f;
     bind_uniform(program, "tileSize", vec2(marker_size, marker_size));
     bind_uniform(program, "debugColor", vec4(0.f, 1.f, 1.f, 0.7f));
 

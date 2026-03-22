@@ -57,9 +57,16 @@ void GlobalPlayer::initialize() {
     registry.vitals.emplace(_entity, MAX_HUNGER, 30.f * 1000.f, MAX_THIRST, 45.f * 1000.f);
 
     registry.footsteps.emplace(_entity, "player/grass", 333.f, 0.3f);
-
     registry.saveables.emplace(_entity);
+    ParticleGeneratorGroup& group = registry.particle_generator_groups.get_or_emplace(_entity);
+    ParticleSpawnParams params;
+    params.offset_forward = 5.f;
+    params.offset_lateral_range = 5.f;
 
+    // Offset particle spawn to bottom of player AABB
+    const float min_y = std::min({b.top_left.y, b.top_right.y, b.bottom_left.y, b.bottom_right.y});
+    params.spawn_offset = vec2(0.f, min_y * registry.transforms.get(_entity).scale.y);
+    group.generators.emplace_back("FOOTSTEP_DUST", params, false);
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");
 }
@@ -82,6 +89,29 @@ void GlobalPlayer::on_death() {
 
     if (registry.animates.has(_entity)) {
         registry.animates.remove(_entity);
+    }
+
+    // TODO(peyton): Make it so these create interactable ground loots
+    // Copy so we can safely delete items while iterating
+    auto items = inventory().items;
+    for (auto& item : items) {
+        const ItemType& type = item.first;
+        if (item_definitions[type].is_equipable) {
+            continue;
+        }
+
+        // Cannot drop the map
+        if (type == "MAP") {
+            continue;
+        }
+
+        for (int i = 0; i < item.second; i++) {
+            const float rand = Randomizer ::get_random_float(0.f, 1.f);
+            // 30% chance to drop the item
+            if (rand <= 0.3f) {
+                remove_items(item.first, 1);
+            }
+        }
     }
 
     NotificationSystem::get_instance()->create_notification("You have died");
@@ -320,7 +350,8 @@ bool GlobalPlayer::add_items(const ItemType& type, int amount) {
                 inventory_items[type] = amount;
                 inventory.used_stacks += 1;
             }
-            // TODO(Leave)(Peyton): Eventually we will have more equipables than slots so the system will need to support that
+            // TODO(Leave)(Peyton): Eventually we will have more equipables than slots so the system will need to
+            // support that
             if (item.is_equipable) {
                 // add this item to the player's hotbar
                 const bool already_in_slots =
