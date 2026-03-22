@@ -76,6 +76,7 @@ void RenderSystem::gl_initialize() {
     pending_width = width;
     pending_height = height;
     aspect_ratio = static_cast<float>(width) / static_cast<float>(height);
+    recompute_culling_radius();
     flat_projection_matrix = ortho(0.f, static_cast<float>(width), 0.f, static_cast<float>(height), -10000.f, 10000.f);
 
     max_layers = static_cast<int>(LayerType::COUNT);
