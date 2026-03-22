@@ -174,6 +174,23 @@ Notes:
 #### Realtime Performance
 
 ### Milestone Creative Features
+[5] Particle systems: Advanced
+
+- Add leaves falling particle for trees
+- Adds slash effect for player attacking
+- Team member involved: Perry Huang
+
+[19] Reloadability: Basic
+
+- Saves the complete game state (completed tutorials, player status, world object locations) by saving components in the ECS
+- Loads all these game state back to the game when requested
+- Team member involved: Peyton Belchetz
+
+[27] Story elements: Basic
+- Cutscenes are played when a new game is started
+- Notes are spawned after a puzzle is completed, telling the players the next steps to be done
+- When player finishes all the puzzles, the player is requested to return to the old man, obtain the reward from chest, and become the old man (the player is the old man all along because he has dementia).
+- Team member involved: Jeanette Hu, Yik Fung Cheung
 
 ### Milestone Screenshots
 
