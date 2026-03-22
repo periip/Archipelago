@@ -180,7 +180,7 @@ public:
     /**
      * @brief Checks if the hitbox's four corners collide with any tiles from position
      *
-     * @param hitbox_size x and y magnitude of hitbox
+     * @param hitbox AABB representing the hitbox
      * @param position position in world space
      */
     bool is_collidable(AABB hitbox, vec2 position);

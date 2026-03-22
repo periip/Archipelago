@@ -24,6 +24,7 @@ static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {{"BUNNY", 10},
                                                                   {"GOOSE", 8},  {"SLIME", 15},    {"SKELETON", 30},
                                                                   {"MIMIC", 15}, {"SCORPION", 25}, {"SPIDER", 30}};
 
+
 // Spawns creatures at random locations on the map at a fixed interval, until the quota for each creature type is met
 void CreatureSystem::spawn_system(const float elapsed_ms) {
     spawn_countdown -= elapsed_ms;
@@ -53,7 +54,8 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
 }
 
 void CreatureSystem::pre_spawn_creatures() {
-    // TODO(Leave)(Perry): automate this based on CreatureDefinition, need to add extra variable for prespawning to SpawnZone
+    // TODO(Leave)(Perry): automate this based on CreatureDefinition, need to add extra variable for prespawning to
+    // SpawnZone
     const CreatureDefinition& def = creature_definitions["CHICKEN"];
     const std::vector<vec2> chicken_tiles =
         SpawnPointGenerator::get_instance()->generate_points("chicken", def.aabb, 1.f);

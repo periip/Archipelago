@@ -100,16 +100,32 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
     std::string sound_id = "error";
     if (entity == g_player.entity()) {
         sound_id = "player";
+        auto& group = registry.particle_generator_groups.get_or_emplace(entity);
+        group.generators.emplace_back("PLAYER_DAMAGE");
     } else if (registry.creatures.has(entity)) {
         const auto& creature = registry.creatures.get(entity);
         sound_id = to_snake_case(std::string(creature_definitions.at(creature.type).name));
-        if (registry.particle_generators.has(*attacker)) {
-            auto& generator = registry.particle_generators.get(*attacker);
-            generator.is_active = true;  // activate slash animation particles on hit
+        auto& group = registry.particle_generator_groups.get_or_emplace(*attacker);
+        for (auto& generator : group.generators) {
+            if (generator.type == "SLASH") {
+                generator.is_active = true;  // spawn hit particles immediately on next step
+                break;
+            }
         }
     } else if (registry.resource_nodes.has(entity)) {
         const auto& [type] = registry.resource_nodes.get(entity);
         sound_id = to_snake_case(std::string(item_definitions.at(type).clean_name));
+        if (type == "TREE") {
+            ParticleGeneratorGroup& group = registry.particle_generator_groups.get_or_emplace(entity);
+            const AABB box = registry.colliders.get(entity).box;
+            ParticleSpawnParams params;
+
+            // Offset particle spawn to top of tree AABB
+            const float max_y = std::max({box.top_left.y, box.top_right.y, box.bottom_left.y, box.bottom_right.y});
+            params.spawn_offset = vec2(0.f, max_y * registry.transforms.get(entity).scale.y);
+            group.generators.emplace_back("CHOP_TREE", params);
+            group.generators.emplace_back("LEAF_SHOWER");
+        }
     }
 
     const auto& entity_transform = registry.transforms.get(entity);
