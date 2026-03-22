@@ -20,9 +20,12 @@ std::unordered_map<CreatureType, float> spawn_type_cooldowns;
 
 // Quota for each creature type. Once the number of a creature type reaches the quota, no more of that type will be
 // spawned
-static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {{"BUNNY", 20}, {"COW", 20},      {"CHICKEN", 20},
-                                                                  {"GOOSE", 10}, {"SLIME", 15},    {"SKELETON", 125},
-                                                                  {"MIMIC", 5},  {"SCORPION", 75}, {"SPIDER", 75}};
+// TODO (Gurman): JSON
+static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {{"BUNNY", 10}, {"COW", 10},      {"CHICKEN", 10},
+                                                                  {"GOOSE", 8},  {"SLIME", 15},    {"SKELETON", 30},
+                                                                  {"MIMIC", 15}, {"SCORPION", 25}, {"SPIDER", 30}};
+
+
 
 // Spawns creatures at random locations on the map at a fixed interval, until the quota for each creature type is met
 void CreatureSystem::spawn_system(const float elapsed_ms) {
@@ -71,6 +74,7 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
 }
 
 void CreatureSystem::pre_spawn_creatures() {
+
     const vec2 player_spawn = g_player.get_world_spawn();
 
     for (const auto& [type, quota] : SPAWN_QUOTA) {
@@ -81,6 +85,7 @@ void CreatureSystem::pre_spawn_creatures() {
         if (!is_daytime_creature) {
             continue;
         }
+
 
         const std::vector<vec2> points =
             SpawnPointGenerator::get_instance()->generate_points(to_lower_case(def.name), def.aabb, def.scale);

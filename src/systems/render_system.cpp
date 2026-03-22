@@ -82,7 +82,7 @@ void RenderSystem::on_key(const int key, int, const int action, int) {
         case GLFW_KEY_F:
             toggle_fps = !toggle_fps;
             break;
-        case GLFW_KEY_F2:
+        case GLFW_KEY_F4:
             debug_collision = !debug_collision;
             break;
         default:

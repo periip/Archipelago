@@ -9,14 +9,11 @@
 #include <algorithm>
 #include <chrono>
 
-#include "core/common.hpp"
-#include "core/config.hpp"
 #include "core/ecs/creature_definitions.hpp"
 #include "core/ecs/cutscene_definitions.hpp"
 #include "core/ecs/ecs.hpp"
 #include "core/ecs/item_definitions.hpp"
 #include "core/ecs/particle_definitions.hpp"
-#include "core/ecs/registry.hpp"
 #include "core/logger.hpp"
 #include "core/map.hpp"
 #include "core/sound_engine.hpp"

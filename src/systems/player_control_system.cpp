@@ -69,7 +69,8 @@ void PlayerControlSystem::handle_movement() {
     const vec2 new_direction = normalize(direction);
 
     // Player is moving
-    if (right || left || forward || backward) {
+    const bool is_moving = right || left || forward || backward;
+    if (is_moving) {
         g_player.last_direction = new_direction;
     }
 
@@ -80,6 +81,23 @@ void PlayerControlSystem::handle_movement() {
     // Update velocity with clamping
     velocity.x = clamp(velocity.x + step_velocity.x, -max_velocity.x, max_velocity.x);
     velocity.y = clamp(velocity.y + step_velocity.y, -max_velocity.y, max_velocity.y);
+
+    for (auto& generator : registry.particle_generator_groups.get(g_player.entity()).generators) {
+        if (generator.type == "FOOTSTEP_DUST") {
+            generator.spawn_params.direction = -new_direction;
+
+            // Custom offset values until we figure out y-sorting for effects
+            if (backward) {
+                generator.spawn_params.offset_forward = 15.f;
+            }
+            if (forward) {
+                generator.spawn_params.offset_forward = 5.f;
+            }
+            if (right || left) {
+                generator.spawn_params.offset_forward = 10.f;
+            }
+        }
+    }
 
     // Only triggers if both of them are zero or one
     if (!(forward ^ backward)) {
@@ -295,16 +313,22 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             logger.debug("E key %s", pressed ? "pressed" : "released");
             break;
 #if ARCHI_DEBUG
+        case GLFW_KEY_F1:
+            if (pressed) {
+                g_player.add_items("WOODEN_AXE", 1);
+            }
+            logger.debug("F1 key %s", pressed ? "pressed" : "released");
+            break;
+        case GLFW_KEY_F2:
+            if (pressed) {
+                g_player.add_items("SHELL_SWORD", 1);
+            }
+            logger.debug("F2 key %s", pressed ? "pressed" : "released");
+            break;
         case GLFW_KEY_F3:
             if (pressed) {
                 RenderSystem::get_instance()->toggle_debug_render();
             }
-            break;
-        case GLFW_KEY_R:
-            if (pressed) {
-                g_player.add_items("SHELL_SWORD", 1);
-            }
-            logger.debug("R key %s", pressed ? "pressed" : "released");
             break;
         case GLFW_KEY_F6:
             if (pressed) {

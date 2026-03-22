@@ -250,7 +250,7 @@ void DemoSystem::spawn() {
 
     for (const auto& loc : tree_tiles) {
          create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE",1, 2, 0.2f}}, loc, TREE_SCALE, 5, "ground/pixel_16_woods/round_tree", "arch_round_tree",
-                             TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)), "LEAF");
+                             TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)), "LEAF", 0.3f);
     }
 
    // generate cacti
