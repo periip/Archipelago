@@ -233,3 +233,13 @@ void MusicMemoryPuzzleSystem::sync_altar_progress(const MusicMemoryController& c
 std::string MusicMemoryPuzzleSystem::get_system_name() {
     return "MusicMemoryPuzzleSystem";
 }
+
+bool MusicMemoryPuzzleSystem::is_puzzle_completed() {
+    bool completed = false;
+    controllers->for_each([&](const Entity&, const MusicMemoryController& controller) {
+        if (controller.is_completed) {
+            completed = true;
+        }
+    });
+    return completed;
+}

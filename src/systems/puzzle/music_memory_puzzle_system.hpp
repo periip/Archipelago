@@ -30,4 +30,5 @@ public:
     void handle_controller(float dt, const Entity& entity, MusicMemoryController& controller) override;
     Entity create_puzzle();
     std::string get_system_name() override;
+    bool is_puzzle_completed();
 };
