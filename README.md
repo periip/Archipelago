@@ -163,9 +163,24 @@ Notes:
 - `pre-push` requires `compile_commands.json` in the root folder
 - Header-only changes do not directly invoke clang-tidy because it runs on translation units.
 
+## Milestone 3
+
+### Milestone Engagement Criteria
+
+### Milestone Required Elements
+
+#### Memory Management
+
+#### Realtime Performance
+
+### Milestone Creative Features
+
+### Milestone Screenshots
+
+
 ## Milestone 2
 
-### Milestone Engagement Criteria: 
+### Milestone Engagement Criteria 
 #### Crafting, exploration, combat, puzzles
 
 For M2, our core engagement criteria list is:
