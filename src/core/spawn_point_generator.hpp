@@ -70,4 +70,8 @@ public:
 
     SpatialHash& get_spatial_hash();
     const SpatialHash& get_spatial_hash() const;
+
+    std::unordered_map<std::string, std::vector<ivec2>> valid_tiles_cache;
+
+    void build_valid_tiles_cache(const std::string& type, const AABB& aabb, float scale);
 };

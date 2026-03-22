@@ -18,6 +18,10 @@ void DamageSystem::initialize(int a_priority) {
 }
 
 void DamageSystem::step(float /*dt*/) {
+    if (Game::get_instance()->state != Game::State::PLAYING) {
+        return;
+    }
+
     const size_t num_collisions = registry.collisions.size();
     if (num_collisions == 0) {
         return;
@@ -42,13 +46,13 @@ void DamageSystem::step(float /*dt*/) {
         // Check if this deadly is allowed to damage the other item
         if (registry.resource_nodes.has(other)) {
             if (deadly.allowed_items.size() == 0) {
-                return;
+                goto fail_attack;
             }
             // If the first item is "COUNT" they can attack all items
             if (deadly.allowed_items.at(0) != "COUNT" &&
                 std::find(deadly.allowed_items.begin(), deadly.allowed_items.end(),
                           registry.resource_nodes.get(other).type) == deadly.allowed_items.end()) {
-                return;
+                goto fail_attack;
             }
             // if this item is TREE, we can then mark the ATTACK tutorial has finished
             if (registry.resource_nodes.get(other).type == "TREE") {
@@ -59,13 +63,13 @@ void DamageSystem::step(float /*dt*/) {
         // Check if this deadly is allowed to damage the other creature
         if (registry.creatures.has(other)) {
             if (deadly.allowed_creatures.size() == 0) {
-                return;
+                goto fail_attack;
             }
             // If the first item is "COUNT" they can attack all creatures
             if (deadly.allowed_creatures.at(0) != "COUNT" &&
                 std::find(deadly.allowed_creatures.begin(), deadly.allowed_creatures.end(),
                           registry.creatures.get(other).type) == deadly.allowed_creatures.end()) {
-                return;
+                goto fail_attack;
             }
         }
 
@@ -80,6 +84,14 @@ void DamageSystem::step(float /*dt*/) {
         }
 
         hurt(other, deadly.damage, &entity);
+        return;
+
+    fail_attack:
+        if (registry.transforms.has(other)) {
+            SoundEngine::get_instance()->play_sound_random_positional(
+                "hurt/reject", registry.transforms.get(other).position, 50.f, 0.4f);
+        }
+        return;
     });
 }
 
@@ -189,6 +201,11 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
                     drop_item(drop.item, item_sound_id);
                 }
             }
+        }
+
+        // reduce count of creature
+        if (registry.creatures.has(entity)) {
+            CreatureSystem::get_instance()->decrement_count(registry.creatures.get(entity).type);
         }
 
         // Play its death sound

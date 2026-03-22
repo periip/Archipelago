@@ -78,7 +78,7 @@ void UserInterface::render() {
     ImGui::NewFrame();
 
     RenderSystem* renderer = RenderSystem::get_instance();
-    if (renderer->toggle_fps) {
+    if (renderer->toggle_fps && Game::get_instance()->state != Game::State::PAUSED) {
         renderer->render_performance_metrics();
     }
 

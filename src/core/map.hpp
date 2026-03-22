@@ -56,6 +56,9 @@ class Map : public Singleton<Map> {
     // Stores all tilesets
     std::vector<Tileset> tilesets;
 
+    // gid of partial tiles (to exclude from get_valid_tiles)
+    std::vector<int> partial_tiles;
+
     // GIDs mapped to tile hitboxes that have the "collidable" property
     // Note: PS, if you're using Tiled, plz make the tile hitboxes min(width, height) = 2px
     std::unordered_map<int, std::vector<AABB>> tile_hitboxes;
@@ -108,6 +111,8 @@ class Map : public Singleton<Map> {
      * @brief Stores all layer tile IDs in a flattened vector
      */
     void init_layer_data();
+
+    void init_partial_tiles();
 
     /*
      *
@@ -213,4 +218,6 @@ public:
      * @brief Returns layer name at tile location
      */
     std::string get_tile_layer(vec2 tile_coords);
+
+    bool check_partial(const vec2& tile_coords);
 };

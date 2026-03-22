@@ -83,19 +83,21 @@ void PlayerControlSystem::handle_movement() {
     velocity.x = clamp(velocity.x + step_velocity.x, -max_velocity.x, max_velocity.x);
     velocity.y = clamp(velocity.y + step_velocity.y, -max_velocity.y, max_velocity.y);
 
-    for (auto& generator : registry.particle_generator_groups.get(g_player.entity()).generators) {
-        if (generator.type == "FOOTSTEP_DUST") {
-            generator.spawn_params.direction = -new_direction;
+    if (registry.particle_generator_groups.has(g_player.entity())) {
+        for (auto& generator : registry.particle_generator_groups.get(g_player.entity()).generators) {
+            if (generator.type == "FOOTSTEP_DUST") {
+                generator.spawn_params.direction = -new_direction;
 
-            // Custom offset values until we figure out y-sorting for effects
-            if (backward) {
-                generator.spawn_params.offset_forward = 15.f;
-            }
-            if (forward) {
-                generator.spawn_params.offset_forward = 5.f;
-            }
-            if (right || left) {
-                generator.spawn_params.offset_forward = 10.f;
+                // Custom offset values until we figure out y-sorting for effects
+                if (backward) {
+                    generator.spawn_params.offset_forward = 15.f;
+                }
+                if (forward) {
+                    generator.spawn_params.offset_forward = 5.f;
+                }
+                if (right || left) {
+                    generator.spawn_params.offset_forward = 10.f;
+                }
             }
         }
     }
@@ -203,6 +205,9 @@ void PlayerControlSystem::handle_interact() {
     }
 
     const Entity& nearest_entity = registry.nearests.entities.front();
+    if (registry.resource_nodes.has(nearest_entity)) {
+        return;
+    }
 
     if (registry.items.has(nearest_entity)) {
         auto& [type, count] = registry.items.get(nearest_entity);
@@ -313,6 +318,11 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             }
             logger.debug("E key %s", pressed ? "pressed" : "released");
             break;
+        case GLFW_KEY_F:
+            if (action == GLFW_RELEASE && Game::get_instance()->state != Game::State::PAUSED) {
+                RenderSystem::get_instance()->toggle_fps ^= 1;
+            }
+            break;
 #if ARCHI_DEBUG
         case GLFW_KEY_F1:
             if (pressed) {
@@ -359,7 +369,7 @@ void PlayerControlSystem::on_click(const int button, const int action, int) {
         return;
     }
 
-    if (button == GLFW_MOUSE_BUTTON_LEFT) {
+    if (button == GLFW_MOUSE_BUTTON_LEFT && Game::get_instance()->state == Game::State::PLAYING) {
         handle_attack();
     }
 }

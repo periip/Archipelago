@@ -73,7 +73,8 @@ Entity MusicMemoryPuzzleSystem::create_puzzle() {
     registry.sprites.insert(altar_entity,
                             SpriteHandler::create_sprite("ground/altar", LayerType::OBJECTS, Anchors::CENTER));
     auto& altar_collider = registry.colliders.emplace(altar_entity);
-    altar_collider.box = AABB(0.f, 8.f);
+    altar_collider.box = AABB(6.f, 8.f, 7.f, 7.f);
+    registry.debug_meshes.emplace(altar_entity);
     registry.music_memory_blocks.emplace(altar_entity, -1);
     registry.saveables.emplace(altar_entity);
     controller.children.push_back(altar_entity);
@@ -138,12 +139,12 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controlle
                     SoundEngine::get_instance()->play_sound("bubbles_bursting", 1.f);
                     // increase the item slot to the max
                     g_player.set_num_hotbar_slots(GlobalPlayer::MAX_HOTBAR_SLOTS);
-                    // spawn a note after the player finished the puzzle at the center of the puzzle
+                    // spawn notes after the player finished the puzzle near the center of the puzzle
                     const Entity music_puzzle_note_entity =
-                        create_ground_item("NOTE", vec2(2025, 1430), "note", 1, NOTE_SCALE);
+                        create_ground_item("NOTE", vec2(2025, 3988), "note", 1, NOTE_SCALE);
                     registry.note_items.insert(music_puzzle_note_entity, {"MUSIC PUZZLE NOTE"});
                     const Entity bridge_note_entity =
-                        create_ground_item("NOTE", vec2(2030, 1430), "note", 1, NOTE_SCALE);
+                        create_ground_item("NOTE", vec2(2030, 3988), "note", 1, NOTE_SCALE);
                     registry.note_items.insert(bridge_note_entity, {"BRIDGE NOTE"});
                 } else {
                     // Play sound sequence for current stage
@@ -232,4 +233,14 @@ void MusicMemoryPuzzleSystem::sync_altar_progress(const MusicMemoryController& c
 
 std::string MusicMemoryPuzzleSystem::get_system_name() {
     return "MusicMemoryPuzzleSystem";
+}
+
+bool MusicMemoryPuzzleSystem::is_puzzle_completed() {
+    bool completed = false;
+    controllers->for_each([&](const Entity&, const MusicMemoryController& controller) {
+        if (controller.is_completed) {
+            completed = true;
+        }
+    });
+    return completed;
 }

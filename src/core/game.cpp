@@ -2,10 +2,12 @@
 
 #include <systems/demo_system.hpp>
 
+#include "../render/ui/base_window.hpp"
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/ecs/serialization.hpp"
+#include "core/randomizer.hpp"
 #include "event.hpp"
 #include "player.hpp"
 #include "systems/main_puzzle_system.hpp"
@@ -36,7 +38,8 @@ void Game::on_key(const int key, int, const int action, int) {
 #endif
         case GLFW_KEY_ESCAPE:
             // make sure escape don't break the cutscene
-            if (state != State::CUTSCENE) {
+            // mind that escape can also close windows now
+            if (state != State::CUTSCENE && state != State::START_SCREEN && !BaseWindow::any_window_open()) {
                 state = (state == State::PLAYING) ? State::PAUSED : State::PLAYING;
                 logger.info("Game %s", (state == State::PLAYING) ? "resumed" : "paused");
             }
@@ -83,6 +86,9 @@ bool Game::save(const std::string& path) {
     player_data["last_direction"] = g_player.last_direction;
     player_data["walk_path"] = g_player.walk_path;
     player_data["idle_path"] = g_player.idle_path;
+    player_data["hotbar_slots"] = g_player.num_hotbar_slots;
+
+    player_data["collected_notes"] = g_player.collected_notes;
 
     data["player"] = player_data;
 
@@ -214,7 +220,32 @@ bool Game::load(const std::string& path) {
         g_player._entity = player_data["entity"];
         g_player.walk_path = player_data.value("walk_path", "character/character_orange_walking");
         g_player.idle_path = player_data.value("idle_path", "character/character_orange");
+        g_player.set_num_hotbar_slots(player_data.value("hotbar_slots", 3));
+
+        const std::vector<std::string> collected_notes = player_data["collected_notes"];
+
+        for (const std::string& note_name : collected_notes) {
+            g_player.add_note(note_name);
+        }
+        g_player.reinitialize_particle_generators();
     }
+
+    // Clear particle generators for resource nodes to reset their visual state
+    registry.resource_nodes.for_each([](const Entity& entity, const ResourceNode& node) {
+        if (registry.particle_generator_groups.has(entity)) {
+            registry.particle_generator_groups.remove(entity);
+        }
+        
+        // Reinitialize particle generators based on resource type
+        if (node.type == "TREE") {
+            // Trees have LEAF particles at 0.3f probability
+            if (Randomizer::get_random_float(0.f, 1.f) <= 0.3f) {
+                ParticleGeneratorGroup& group = registry.particle_generator_groups.get_or_emplace(entity);
+                group.generators.emplace_back("LEAF");
+            }
+        }
+        // Other resource types (CACTUS, SANDSTONE, etc.) don't have particles
+    });
 
     // Reset the global mapping pointer
     g_load_id_map = nullptr;

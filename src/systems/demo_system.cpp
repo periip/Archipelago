@@ -27,6 +27,7 @@ constexpr float HOTBAR_HINT_SCALE = 3.f;
 constexpr float HOTBAR_HINT_ANIMATION_MS = 200.f;
 constexpr float HOTBAR_KEY_OFFSET_Y = 100.f;
 constexpr float HOTBAR_KEY_SCALE = 3.f;
+constexpr float MIN_CHEST_SPAWN_DISTANCE = 20000.f;
 
 struct KeyHintDef {
     int channel;
@@ -95,6 +96,10 @@ void DemoSystem::complete_goal(TutorialGoalId id, const std::vector<Keyframe>& f
 }
 
 void DemoSystem::on_key(const int key, int, const int action, int) {
+    if (Game::get_instance()->state != Game::State::PLAYING) {
+        return;
+    }
+    
     if (Game::get_instance()->state == Game::State::CUTSCENE) {
         return;
     }
@@ -147,7 +152,7 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
 
 void DemoSystem::on_click(const int button, const int action, int) {
     
-    if (Game::get_instance()->state == Game::State::START_SCREEN || Game::get_instance()->state == Game::State::CUTSCENE) {
+    if (Game::get_instance()->state == Game::State::START_SCREEN || Game::get_instance()->state == Game::State::CUTSCENE || Game::get_instance()->state == Game::State::PAUSED) {
         return;
     }
     
@@ -244,7 +249,7 @@ void DemoSystem::spawn() {
     const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_points("tree", tree_aabb, TREE_SCALE);
 
     for (const auto& loc : tree_tiles) {
-         create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE",1, 2, 0.2f}}, loc, TREE_SCALE, 5, "ground/pixel_16_woods/round_tree", "arch_round_tree",
+         create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE",1, 2, 0.2f}}, loc, TREE_SCALE, 5, "pixel_16_woods/round_tree", "arch_round_tree",
                              TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)), "LEAF", 0.3f);
     }
 
@@ -257,7 +262,7 @@ void DemoSystem::spawn() {
         if (type % 3 == 2) {
             drops.push_back({"PRICKLY_PEAR", 3, 3, 1.f});
         }
-        create_resource_node("CACTUS", drops, loc, 1.f, 2, "ground/desert_cacti/cactus" + std::to_string(type), "",
+        create_resource_node("CACTUS", drops, loc, 1.f, 2, "desert_cacti/cactus" + std::to_string(type), "",
                              TweenKeyframes::bounce(0.5f, loc - vec2(10.f,0.f)), "", 1.f, cactus_aabb);
     }
 
@@ -271,7 +276,7 @@ void DemoSystem::spawn() {
 
     const std::vector<vec2> sanddune_tiles = SpawnPointGenerator::get_instance()->generate_points("sanddune", cactus_aabb, 1.f);
     for (const auto& loc : sanddune_tiles) {
-        create_resource_node("SAND_DUNE", {{"SAND", 2, 4, 1.f}}, loc, 1.f, 1, "ground/sanddune", "",
+        create_resource_node("SAND_DUNE", {{"SAND", 2, 4, 1.f}}, loc, 1.f, 1, "sanddune", "",
                              TweenKeyframes::fade_out(1.f), "");
     }
 
@@ -311,8 +316,17 @@ void DemoSystem::spawn() {
         create_ground_item("SEASHELL", loc, "seashell", 1, SEASHELL_SCALE);
     }
 
+    // do not spawn chests on the tutorial
+    const vec2 world_spawn = g_player.get_world_spawn();
+    std::vector<vec2> valid_sand_tiles;
+    for (const auto& tile : sand_tiles) {
+        if (glm::distance2(tile, world_spawn) >= MIN_CHEST_SPAWN_DISTANCE) {
+            valid_sand_tiles.push_back(tile);
+        }
+    }
+
     for (int i = 0; i < 5; i++) {
-        auto loc = sand_tiles[Randomizer::get_random_int(0, static_cast<int>(sand_tiles.size()) - 1)];
+        auto loc = valid_sand_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_sand_tiles.size()) - 1)];
         create_chest(loc, {{"SEASHELL", 1, 3, 1.f}});
     }
     // Spawn the map, in the house

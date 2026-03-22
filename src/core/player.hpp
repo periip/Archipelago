@@ -24,6 +24,7 @@ public:
     Entity entity();
 
     void initialize();
+    void reinitialize_particle_generators();
 
     Entity _entity;
     // a set that stores the player's has seen items (unique item)
@@ -160,6 +161,7 @@ public:
     static constexpr int MAX_HUNGER = 10;
     static constexpr int MAX_THIRST = 10;
     static constexpr int STARTING_HP = 5;
+    static constexpr int STARTING_HOTBAR_SLOTS = 3;
     static constexpr int MAX_HOTBAR_SLOTS = 6;
     int num_hotbar_slots = 3;
 
