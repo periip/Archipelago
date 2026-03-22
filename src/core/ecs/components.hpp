@@ -188,10 +188,12 @@ struct Transform {
 struct Motion {
     vec2 velocity = {0, 0};
     float angular_velocity = 0.f;
+    vec2 acceleration = {0, 0};
 
-    Motion(vec2 a_velocity = vec2(0.f), float a_angular_velocity = 0.f) :
+    Motion(vec2 a_velocity = vec2(0.f), float a_angular_velocity = 0.f, vec2 a_acceleration = vec2(0.f)) :
         velocity(a_velocity),
-        angular_velocity(a_angular_velocity) {}
+        angular_velocity(a_angular_velocity),
+        acceleration(a_acceleration) {}
 };
 
 struct AABB {
@@ -543,22 +545,18 @@ struct LootTable {
 
 using ParticleType = std::string;
 
+// NOTE: RANGE FIELDS CAN'T BE NEGATIVE
 struct ParticleSpawnParams {
-    bool is_set = false;
+    std::optional<vec2> direction;
 
-    bool has_direction = false;
-    vec2 direction = {0.f, -1.f};
+    std::optional<float> offset_forward;  // forward and back in direction vector
+    std::optional<float> offset_forward_range;
 
-    float spread_deg = 0.f;
-    float offset_forward = 0.f;        // forward and back in direction vector
-    float offset_forward_range = 0.f;  // forward and back in direction vector
-    float offset_lateral = 0.f;        // side-to-side in direction vector
-    float offset_lateral_range = 0.f;  // side-to-side in direction vector
+    std::optional<float> offset_lateral;  // side-to-side in direction vector
+    std::optional<float> offset_lateral_range;
 
-    int burst_count = 1;
-
-    float speed_scale = 1.f;
-    vec2 spawn_offset = {0.f, 0.f};
+    std::optional<int> particles_per_second;
+    std::optional<vec2> spawn_offset;
 };
 
 struct ParticleGenerator {
@@ -569,10 +567,18 @@ struct ParticleGenerator {
     ParticleSpawnParams spawn_params;  // overrides spawn params in particle definition
     bool is_active;                    // whether this generator should spawn particles
 
-    ParticleGenerator(ParticleType a_type = "LEAF", ParticleSpawnParams a_spawn_params = {}, bool a_is_active = true) :
+    ParticleGenerator(ParticleType a_type = "LEAF", const ParticleSpawnParams& a_spawn_params = {},
+                      bool a_is_active = true) :
         type(a_type),
+        spawn_rate(0.f),
+        timer(0.f),
+        lifetime(0.f),
         spawn_params(a_spawn_params),
         is_active(a_is_active) {}
+};
+
+struct ParticleGeneratorGroup {
+    std::vector<ParticleGenerator> generators;
 };
 
 struct EndTween {
