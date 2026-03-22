@@ -322,7 +322,7 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             break;
         case GLFW_KEY_F2:
             if (pressed) {
-                g_player.add_items("SHELL_SWORD", 1);
+                g_player.add_items("BONE_PICKAXE", 1);
             }
             logger.debug("F2 key %s", pressed ? "pressed" : "released");
             break;

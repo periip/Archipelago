@@ -102,10 +102,10 @@ Entity create_ground_item(const ItemType& item, const vec2& pos, const std::stri
     return entity;
 }
 
-Entity create_resource_node(const ItemType& type, const std::vector<DropEntry>& drops, const vec2& pos, float scale,
-                            const int hp, const std::string& texture, const std::string& mesh,
-                            const std::vector<Keyframe>& death_frames, const ParticleType& particle_type,
-                            const float probability, AABB aabb) {
+void create_resource_node(const ItemType& type, const std::vector<DropEntry>& drops, const vec2& pos, float scale,
+                          const int hp, const std::string& texture, const std::string& mesh,
+                          const std::vector<Keyframe>& death_frames, const ParticleType& particle_type,
+                          const float probability, AABB aabb) {
     const auto entity = Entity();
     registry.resource_nodes.insert(entity, {type});
     registry.loot_tables.insert(entity, {drops});
@@ -135,7 +135,6 @@ Entity create_resource_node(const ItemType& type, const std::vector<DropEntry>& 
     }
 
     registry.saveables.emplace(entity);
-    return entity;
 }
 
 void create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
