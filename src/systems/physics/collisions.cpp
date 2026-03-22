@@ -145,6 +145,7 @@ bool PhysicsSystem::collides(const AABB& a, const AABB& b) {
 
 bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, CollisionType col_type) {
     const mat3& model_matrix = to_optimized_model_matrix(transform);
+    const vec2 self_position = model_matrix[2];
 
     Collider& e_col = registry.colliders.get(entity);
     AABB aabb = get_world_aabb(e_col.box, model_matrix);
@@ -160,13 +161,14 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
         }
 
         // Skip entities that aren't nearby
-        const vec2& other_pos = registry.transforms.get(other).position;
-        if (glm::length2(other_pos - transform.position) > MINIMUM_COLLISION_DISTANCE_SQ) {
+
+        const mat3& model_matrix_other = to_optimized_model_matrix(registry.transforms.get(other));
+        const vec2& other_pos = model_matrix_other[2];
+        if (glm::length2(other_pos - self_position) > MINIMUM_COLLISION_DISTANCE_SQ) {
             return;
         }
 
         // const mat3& model_matrix_other = registry.model_matrices.get(other);
-        const mat3& model_matrix_other = to_optimized_model_matrix(registry.transforms.get(other));
         // logger.debug("%f %f %f %f", o_col.box.top_left.x, o_col.box.top_left.y, o_col.box.bottom_right.x,
         //              o_col.box.bottom_right.y);
         const AABB other_aabb = PhysicsSystem::get_world_aabb(o_col.box, model_matrix_other);
