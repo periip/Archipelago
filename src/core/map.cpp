@@ -110,24 +110,6 @@ void Map::init_tile_storage() {
                     const int world_x = x * map->tilewidth + map->tilewidth / 2;
                     const int world_y = (invert_rows(y) - 1) * map->tileheight + map->tileheight / 2;
                     tile_storage[layer_data[i].first].emplace_back(world_x, world_y);
-
-                    // const auto check_vec = [&world_x, &world_y](const vec2& pos) {
-                    //     return abs(pos.x - world_x) < 0.1f && abs(pos.y - world_y) < 0.1f;
-                    // };
-
-                    // std::vector<vec2>& p_tile_instances = tile_storage["partial_tiles"];
-
-                    // if (find(partial_tiles.begin(), partial_tiles.end(), curr_layer_gid) != partial_tiles.end()) {
-                    //     if (find_if(p_tile_instances.begin(), p_tile_instances.end(),
-                    //              check_vec) ==
-                    //         p_tile_instances.end()) {
-                    //         p_tile_instances.emplace_back(world_x, world_y);
-                    //         tile_storage["partial_tiles"] = p_tile_instances;
-                    //     }
-                    // } else {
-                    //     remove_if(p_tile_instances.begin(), p_tile_instances.end(), check_vec);
-                    //     tile_storage["partial_tiles"] = p_tile_instances;
-                    // }
                 }
             }
         }
