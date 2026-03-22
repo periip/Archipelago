@@ -21,6 +21,14 @@ public:
 
     Entity spawn_creature(vec2 pos, const CreatureType& type);
 
+    void decrement_count(CreatureType& type);
+
+    // manage spawn rates and distances to player
+
+    const float MIN_DISTANCE_FROM_PLAYER_SQ = 141.0f * 141.0f;
+    const float PER_TYPE_SPAWN_COOLDOWN = 5000.f;
+    const int MAX_SPAWNS_PER_TICK = 2;
+
 private:
     float spawn_countdown = REPOPULATE_INTERVAL;
     float single_spawn_timer = 0.f;

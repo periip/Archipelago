@@ -358,7 +358,7 @@ void PlayerControlSystem::on_click(const int button, const int action, int) {
         return;
     }
 
-    if (button == GLFW_MOUSE_BUTTON_LEFT) {
+    if (button == GLFW_MOUSE_BUTTON_LEFT && Game::get_instance()->state == Game::State::PLAYING) {
         handle_attack();
     }
 }
