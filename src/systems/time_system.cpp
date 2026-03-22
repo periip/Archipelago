@@ -13,7 +13,7 @@ namespace {
 constexpr vec4 DAWN_COLOUR = {1.0f, 0.6f, 0.3f, 1.0f};
 constexpr vec4 DAY_COLOUR = {1.0f, 1.0f, 1.0f, 1.0f};
 constexpr vec4 DUSK_COLOUR = {1.0f, 0.5f, 0.2f, 1.0f};
-constexpr vec4 NIGHT_COLOUR = {0.05f, 0.05f, 0.15f, 1.0f};
+constexpr vec4 NIGHT_COLOUR = {0.1f, 0.1f, 0.2f, 1.0f};
 
 constexpr size_t AMBIENT_INTERVAL_COUNT = TIME_OF_DAY_INTERVALS.size();
 const std::array<vec4, AMBIENT_INTERVAL_COUNT> AMBIENT_COLOURS = {DAWN_COLOUR, DAY_COLOUR, DUSK_COLOUR, NIGHT_COLOUR};

@@ -29,7 +29,7 @@ void OldManScreen::show() {
     buttons.clear();
     Game::get_instance()->state = Game::State::PAUSED;
 
-    SoundEngine::get_instance()->play_sound("ui/old_man", 0.5f);
+    SoundEngine::get_instance()->play_sound_random("misc/old_man", 0.5f);
 
     line_idx = 0;
     if (MainPuzzleSystem::get_instance()->get_completed_puzzles() >= 2) {
@@ -47,7 +47,7 @@ void OldManScreen::next_line() {
         return;
     }
     last_sound_time = now;
-    SoundEngine::get_instance()->play_sound("ui/old_man", 0.5f);
+    SoundEngine::get_instance()->play_sound_random("misc/old_man", 0.5f);
     if (loop) {
         line_idx = (line_idx + 1) % static_cast<int>(lines.size());
     } else if (line_idx + 1 == static_cast<int>(lines.size())) {
