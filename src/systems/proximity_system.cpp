@@ -30,6 +30,7 @@ void ProximitySystem::step(float /*dt*/) {
         // Square the threshold for a fast calculation (no sqrt)
         if (nearby) {
             // Update nearest entity if this is the closest one so far
+            bool can_be_nearest = false;
             if (registry.interactables.has(entity)) {
                 const auto& interactable = registry.interactables.get(entity);
                 bool can_interact = true;
@@ -42,11 +43,15 @@ void ProximitySystem::step(float /*dt*/) {
                         break;
                     }
                 }
-                if (can_interact && distance_sq < closest_distance) {
-                    closest_distance = distance_sq;
-                    nearest_entity = entity;
-                    nearest_item_world_position = entity_position;
-                }
+                can_be_nearest = can_interact;
+            }
+            if (registry.resource_nodes.has(entity)) {
+                can_be_nearest = true;
+            }
+            if (can_be_nearest && distance_sq < closest_distance) {
+                closest_distance = distance_sq;
+                nearest_entity = entity;
+                nearest_item_world_position = entity_position;
             }
             if (registry.nearbys.has(entity)) {
                 return;
@@ -71,24 +76,35 @@ void ProximitySystem::update_nearest(const Entity& nearest_entity, const vec2& n
         return;
     }
 
+    const bool show_interact_hint = !registry.resource_nodes.has(nearest_entity);
+
     // For now, I just assume that only one single nearest item will contain a UI component which indicates that it
     // can be picked up with button E. Therefore, I just use a silly method of checking the component which is very
     // inextensible
     // If lateral > 0, then player is on the right side of the item, else it is on the left side
     const float lateral = g_player.transform().position.x - nearest_item_world_position.x;
     if (registry.nearests.entities.size() && nearest_entity == registry.nearests.entities.front()) {
-        auto& old_button_sprite = registry.sprites.get(registry.hints.entities.front());
-        if (sign(old_button_sprite.anchor.x) * sign(lateral) < 0.f) {
-            // No update
+        if (!show_interact_hint) {
             return;
+        }
+        if (registry.hints.entities.size()) {
+            auto& old_button_sprite = registry.sprites.get(registry.hints.entities.front());
+            if (sign(old_button_sprite.anchor.x) * sign(lateral) < 0.f) {
+                // No update
+                return;
+            }
         }
     }
 
     clear_all_nearest();
 
-    // Create an E button
     registry.nearests.emplace(nearest_entity);
     registry.outlines.insert(nearest_entity, {2.f, vec4(1.f)});
+    if (!show_interact_hint) {
+        return;
+    }
+
+    // Create an E button
     auto e = Entity();
     registry.hints.emplace(e);
     auto e_sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::OBJECTS_HUD,
