@@ -6,6 +6,7 @@
 #include "core/config.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/ecs/serialization.hpp"
+#include "core/randomizer.hpp"
 #include "event.hpp"
 #include "player.hpp"
 #include "systems/main_puzzle_system.hpp"
@@ -214,7 +215,25 @@ bool Game::load(const std::string& path) {
         g_player._entity = player_data["entity"];
         g_player.walk_path = player_data.value("walk_path", "character/character_orange_walking");
         g_player.idle_path = player_data.value("idle_path", "character/character_orange");
+        g_player.reinitialize_particle_generators();
     }
+
+    // Clear particle generators for resource nodes to reset their visual state
+    registry.resource_nodes.for_each([](const Entity& entity, const ResourceNode& node) {
+        if (registry.particle_generator_groups.has(entity)) {
+            registry.particle_generator_groups.remove(entity);
+        }
+        
+        // Reinitialize particle generators based on resource type
+        if (node.type == "TREE") {
+            // Trees have LEAF particles at 0.3f probability
+            if (Randomizer::get_random_float(0.f, 1.f) <= 0.3f) {
+                ParticleGeneratorGroup& group = registry.particle_generator_groups.get_or_emplace(entity);
+                group.generators.emplace_back("LEAF");
+            }
+        }
+        // Other resource types (CACTUS, SANDSTONE, etc.) don't have particles
+    });
 
     // Reset the global mapping pointer
     g_load_id_map = nullptr;
