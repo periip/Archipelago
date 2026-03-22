@@ -95,7 +95,7 @@ void RenderSystem::render_performance_metrics() {
     constexpr float window_height_hud = 90.f;
     constexpr float padding = 10.f;
 
-    ImGui::SetNextWindowPos(ImVec2(padding, padding + 100.0f), ImGuiCond_Always);
+    ImGui::SetNextWindowPos(ImVec2(padding, padding + 120.0f), ImGuiCond_Always);
     ImGui::SetNextWindowSize(ImVec2(window_width_hud, window_height_hud), ImGuiCond_Always);
     ImGui::SetNextWindowBgAlpha(0.6f);
     ImGui::Begin("PerfHUD", nullptr,
@@ -403,6 +403,10 @@ GLFWwindow* RenderSystem::get_window() {
     return window;
 }
 
+float RenderSystem::get_aspect_ratio() const {
+    return aspect_ratio;
+}
+
 float RenderSystem::get_death_vignette_progress() const {
     if (!g_player.dead()) {
         return 0.f;
@@ -511,6 +515,19 @@ int RenderSystem::get_window_height() {
     return height;
 }
 
+void RenderSystem::recompute_culling_radius() {
+    const float safe_aspect_ratio = aspect_ratio > 0.f ? aspect_ratio : 1.f;
+    const float clamped_aspect_ratio = std::min(safe_aspect_ratio, GlobalPlayer::MAX_CAMERA_ASPECT_RATIO);
+    const float half_vertical = g_player.fov() / 2.f;
+    const float half_horizontal = half_vertical * clamped_aspect_ratio;
+
+    culling_radius = glm::length(glm::vec2(half_horizontal, half_vertical));
+}
+
+float RenderSystem::get_culling_radius() const {
+    return culling_radius;
+}
+
 void RenderSystem::on_framebuffer_resize(const int new_width, const int new_height) {
     if (new_width <= 0 || new_height <= 0) {
         return;
@@ -530,6 +547,7 @@ void RenderSystem::apply_pending_resize() {
     width = pending_width;
     height = pending_height;
     aspect_ratio = static_cast<float>(width) / static_cast<float>(height);
+    recompute_culling_radius();
     flat_projection_matrix = ortho(0.f, static_cast<float>(width), 0.f, static_cast<float>(height), -10000.f, 10000.f);
 
     glViewport(0, 0, width, height);

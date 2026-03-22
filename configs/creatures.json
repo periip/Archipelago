@@ -352,7 +352,7 @@
     ],
     "drops": [
       {
-        "item": "BONES",
+        "item": "BONE",
         "min": 1,
         "max": 2,
         "chance": 0.8

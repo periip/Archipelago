@@ -299,10 +299,10 @@ void DemoSystem::spawn() {
     // should these be resource nodes?
     const std::vector<vec2> fossil_tiles = SpawnPointGenerator::get_instance()->generate_points("fossil", cactus_aabb, 1.f);
     for (const auto& loc : fossil_tiles) {
-        const auto fossil = Entity();
-        registry.transforms.emplace(fossil, vec2(loc), 0.f, vec2(2.f, 1.f));
-        registry.sprites.insert(fossil, SpriteHandler::create_sprite("ground/fossils/fossil" + std::to_string(rand() % 3 + 1), LayerType::OBJECTS));
-        registry.saveables.emplace(fossil);
+        create_ground_item("BONE", loc, "fossils/fossil", 4, 1.5f);
+        //registry.transforms.emplace(fossil, vec2(loc), 0.f, vec2(2.f, 1.f));
+        //registry.sprites.insert(fossil, SpriteHandler::create_sprite("ground/fossils/fossil" + std::to_string(rand() % 3 + 1), LayerType::OBJECTS));
+        //registry.saveables.emplace(fossil);
     }
 
     // Spawn 25 seashells

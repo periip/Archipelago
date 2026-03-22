@@ -124,22 +124,31 @@ void PlayerControlSystem::handle_attack() {
     const ItemType item = slots[g_player.active_hotbar_slot];
     const auto& tool = item_definitions[item].tool_definition.get();
 
+    if (!tool) {
+        return;
+    }
+
     if (g_player.attack_cooldown_ms <= 0.f) {
-        // Sync player facing direction based on the mouse position relative to the center of the screen
-        // Calculate the unit vector between center of the screen and mouse position
-        const int window_width = RenderSystem::get_instance()->get_window_width();
-        const int window_height = RenderSystem::get_instance()->get_window_height();
-        const vec2 screen_center = vec2(window_width, window_height) / 2.f;
-        const vec2 mouse_pos = vec2(mouse_x_pos, mouse_y_pos);
-        const vec2 unit_direction = normalize(vec2(mouse_pos.x - screen_center.x, screen_center.y - mouse_pos.y));
+        const auto& velocity = g_player.motion().velocity;
 
-        // Round the unit vector to the nearest 8 directions
-        const float angle = glm::degrees(std::atan2(unit_direction.y, unit_direction.x));
-        const float rounded_angle = std::round(angle / 45.f) * 45.f;
-        const float final_rad = glm::radians(rounded_angle);
-        g_player.last_direction = vec2(std::cos(final_rad), std::sin(final_rad));
+        // If the player is not moving allow the mouse to override the direction
+        if (velocity.x < 0.1f && velocity.y < 0.1f) {
+            // Sync player facing direction based on the mouse position relative to the center of the screen
+            // Calculate the unit vector between center of the screen and mouse position
+            const int window_width = RenderSystem::get_instance()->get_window_width();
+            const int window_height = RenderSystem::get_instance()->get_window_height();
+            const vec2 screen_center = vec2(window_width, window_height) / 2.f;
+            const vec2 mouse_pos = vec2(mouse_x_pos, mouse_y_pos);
+            const vec2 unit_direction = normalize(vec2(mouse_pos.x - screen_center.x, screen_center.y - mouse_pos.y));
 
-        sync_player_facing_direction();
+            // Round the unit vector to the nearest 8 directions
+            const float angle = glm::degrees(std::atan2(unit_direction.y, unit_direction.x));
+            const float rounded_angle = std::round(angle / 45.f) * 45.f;
+            const float final_rad = glm::radians(rounded_angle);
+            g_player.last_direction = vec2(std::cos(final_rad), std::sin(final_rad));
+
+            sync_player_facing_direction();
+        }
 
         // Creative attack deadlys
         const float attack_angle_deg = degrees(atan(g_player.last_direction.y, g_player.last_direction.x));
