@@ -23,7 +23,7 @@ struct WorldTime {
 };
 
 inline constexpr std::array<std::pair<float, float>, static_cast<size_t>(TimeOfDay::COUNT)> TIME_OF_DAY_INTERVALS = {
-    {{0.25f, 0.35f},
+    {{0.30f, 0.35f},
      {0.35f, 0.70f},
-     {0.70f, 0.80f},
-     {0.80f, 0.25f}}};  // Intervals for each time of day, as a percentage of the day cycle
+     {0.70f, 0.75f},
+     {0.75f, 0.30f}}};  // Intervals for each time of day, as a percentage of the day cycle
