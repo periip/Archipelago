@@ -143,7 +143,13 @@
   },
   "GLASS": {
     "clean_name": "Glass",
-    "tooltip": "It's glass, what more do you want?"
+    "tooltip": "It's glass, what more do you want?",
+    "recipe": [
+      {
+        "item": "SAND",
+        "quantity": 2
+      }
+    ]
   },
   "GLASS_BOTTLE": {
     "clean_name": "Glass Bottle",

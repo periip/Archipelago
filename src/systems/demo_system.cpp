@@ -249,7 +249,7 @@ void DemoSystem::spawn() {
     const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_points("tree", tree_aabb, TREE_SCALE);
 
     for (const auto& loc : tree_tiles) {
-         create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE",1, 2, 0.2f}}, loc, TREE_SCALE, 5, "ground/pixel_16_woods/round_tree", "arch_round_tree",
+         create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE",1, 2, 0.2f}}, loc, TREE_SCALE, 5, "pixel_16_woods/round_tree", "arch_round_tree",
                              TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)), "LEAF", 0.3f);
     }
 
@@ -263,7 +263,7 @@ void DemoSystem::spawn() {
         if (type % 3 == 2) {
             drops.push_back({"PRICKLY_PEAR", 3, 3, 1.f});
         }
-        create_resource_node("CACTUS", drops, loc, 1.f, 2, "ground/desert_cacti/cactus" + std::to_string(type), "",
+        create_resource_node("CACTUS", drops, loc, 1.f, 2, "desert_cacti/cactus" + std::to_string(type), "",
                              TweenKeyframes::bounce(0.5f, loc - vec2(10.f,0.f)), "");
     }
 
@@ -271,13 +271,13 @@ void DemoSystem::spawn() {
     const std::vector<vec2> sandstone_tiles = SpawnPointGenerator::get_instance()->generate_points("sandstone", cactus_aabb, 1.f);
     for (const auto& loc : sandstone_tiles) {
         // int type = rand() % 2 + 1;
-        create_resource_node("SANDSTONE", {{"FLINT", 2, 4, 1.f}}, loc, 1.f, 8, "ground/sandstone_rocks/rocks" + std::to_string(rand() % 2 + 1), "",
+        create_resource_node("SANDSTONE", {{"FLINT", 2, 4, 1.f}}, loc, 1.f, 8, "sandstone_rocks/rocks" + std::to_string(rand() % 2 + 1), "",
                              TweenKeyframes::fade_out(1.f), "");
     }
 
     const std::vector<vec2> sanddune_tiles = SpawnPointGenerator::get_instance()->generate_points("sanddune", cactus_aabb, 1.f);
     for (const auto& loc : sanddune_tiles) {
-        create_resource_node("SAND_DUNE", {{"SAND", 2, 4, 1.f}}, loc, 1.f, 1, "ground/sanddune", "",
+        create_resource_node("SAND_DUNE", {{"SAND", 2, 4, 1.f}}, loc, 1.f, 1, "sanddune", "",
                              TweenKeyframes::fade_out(1.f), "");
     }
 
