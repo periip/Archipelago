@@ -27,6 +27,18 @@ static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {{"BUNNY", 10},
 
 // Spawns creatures at random locations on the map at a fixed interval, until the quota for each creature type is met
 void CreatureSystem::spawn_system(const float elapsed_ms) {
+    if (!pending_pre_spawns.empty()) {
+        int drained = 0;
+        while (!pending_pre_spawns.empty() && drained < PRE_SPAWNS_PER_FRAME) {
+            const auto& p = pending_pre_spawns.back();
+            spawn_creature(p.position, p.type);
+            spawn_counts[p.type]++;
+            pending_pre_spawns.pop_back();
+            drained++;
+        }
+        return;  // hold off normal spawning until pre-spawn is done
+    }
+
     spawn_countdown -= elapsed_ms;
 
     // Tick down creature type cooldowns
@@ -75,6 +87,9 @@ void CreatureSystem::pre_spawn_creatures() {
     const vec2 player_spawn = g_player.get_world_spawn();
 
     for (const auto& [type, quota] : SPAWN_QUOTA) {
+        if (creature_definitions.find(type) == creature_definitions.end()) {
+            continue;
+        }
         const CreatureDefinition& def = creature_definitions[type];
 
         const bool is_daytime_creature =
@@ -83,18 +98,20 @@ void CreatureSystem::pre_spawn_creatures() {
             continue;
         }
 
+        // Generte cache for valid points
+        SpawnPointGenerator::get_instance()->build_valid_tiles_cache(to_lower_case(def.name), def.aabb, def.scale);
+
         const std::vector<vec2> points =
             SpawnPointGenerator::get_instance()->generate_points(to_lower_case(def.name), def.aabb, def.scale);
 
         const int target = std::min(static_cast<int>(points.size()), quota / 2);
-        int spawned = 0;
-        for (int i = 0; i < static_cast<int>(points.size()) && spawned < target; i++) {
+        int queued = 0;
+        for (int i = 0; i < static_cast<int>(points.size()) && queued < target; i++) {
             if (glm::distance2(points[i], player_spawn) < MIN_DISTANCE_FROM_PLAYER_SQ) {
                 continue;
             }
-            spawn_creature(points[i], type);
-            spawn_counts[type]++;
-            spawned++;
+            pending_pre_spawns.push_back({points[i], type});
+            queued++;
         }
     }
 }
