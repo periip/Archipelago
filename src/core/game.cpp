@@ -235,7 +235,7 @@ bool Game::load(const std::string& path) {
         if (registry.particle_generator_groups.has(entity)) {
             registry.particle_generator_groups.remove(entity);
         }
-        
+
         // Reinitialize particle generators based on resource type
         if (node.type == "TREE") {
             // Trees have LEAF particles at 0.3f probability
