@@ -22,6 +22,7 @@ void Map::initialize() {
     init_map();
     init_layer_data();
     load_sortable_tiles();
+    init_partial_tiles();
     init_tile_instances();
     init_tile_storage();
     init_tile_hitboxes();
@@ -109,6 +110,24 @@ void Map::init_tile_storage() {
                     const int world_x = x * map->tilewidth + map->tilewidth / 2;
                     const int world_y = (invert_rows(y) - 1) * map->tileheight + map->tileheight / 2;
                     tile_storage[layer_data[i].first].emplace_back(world_x, world_y);
+
+                    // const auto check_vec = [&world_x, &world_y](const vec2& pos) {
+                    //     return abs(pos.x - world_x) < 0.1f && abs(pos.y - world_y) < 0.1f;
+                    // };
+
+                    // std::vector<vec2>& p_tile_instances = tile_storage["partial_tiles"];
+
+                    // if (find(partial_tiles.begin(), partial_tiles.end(), curr_layer_gid) != partial_tiles.end()) {
+                    //     if (find_if(p_tile_instances.begin(), p_tile_instances.end(),
+                    //              check_vec) ==
+                    //         p_tile_instances.end()) {
+                    //         p_tile_instances.emplace_back(world_x, world_y);
+                    //         tile_storage["partial_tiles"] = p_tile_instances;
+                    //     }
+                    // } else {
+                    //     remove_if(p_tile_instances.begin(), p_tile_instances.end(), check_vec);
+                    //     tile_storage["partial_tiles"] = p_tile_instances;
+                    // }
                 }
             }
         }
@@ -128,6 +147,26 @@ void Map::init_layer_data() {
             layer->name.ptr,
             std::vector<int>(layer->data, layer->data + static_cast<ptrdiff_t>(map->width * map->height)));
         layer = layer->next;
+    }
+}
+
+void Map::init_partial_tiles() {
+    for (const cute_tiled_tileset_t* ts = map->tilesets; ts; ts = ts->next) {
+        const cute_tiled_tile_descriptor_t* tile = ts->tiles;
+        while (tile) {
+            const int gid = ts->firstgid + tile->tile_index;
+
+            for (int p = 0; p < tile->property_count; p++) {
+                const cute_tiled_property_t& prop = tile->properties[p];
+
+                if (strcmp(prop.name.ptr, "partial_tile") == 0 && prop.data.boolean) {
+                    // tile->tile_index is the OFFSET from firstgid, which represents GID of first tile in tileset
+                    partial_tiles.push_back(gid);
+                    break;
+                }
+            }
+            tile = tile->next;
+        }
     }
 }
 
@@ -289,6 +328,31 @@ bool Map::is_collidable(AABB hitbox, vec2 position) {
                             continue;
                         }
                         break;
+                    }
+
+                    bool use_lower = false;
+
+                    if (layer_data[i].first == "DesertSand" && i >= 1) {
+                        for (int j = i - 1; j >= 0; j--) {
+                            if (layer_data[j].first == "Water" && strip_flip_flags(layer_data[j].second[idx]) != 0) {
+                                break;
+                            } else if (layer_data[j].first != "Water") {
+                                const int gid_lower = strip_flip_flags(layer_data[j].second[idx]);
+                                if (gid_lower == 0) {
+                                    continue;
+                                }
+                                if (tile_hitboxes.find(gid_lower) == tile_hitboxes.end()) {
+                                    return false;
+                                } else {
+                                    use_lower = true;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+                    if (use_lower) {
+                        continue;
                     }
 
                     const vec2 other_pos = get_world_coords(ivec2(tx, ty));
@@ -711,6 +775,18 @@ std::string Map::get_tile_layer(vec2 tile_coords) {
         }
     }
     return layer_data[0].first;
+}
+
+bool Map::check_partial(const vec2& tile_coords) {
+    const int idx = static_cast<int>(tile_coords.y) * map_columns + static_cast<int>(tile_coords.x);
+    for (int i = static_cast<int>(layer_data.size()) - 1; i >= 0; i--) {
+        const int gid = strip_flip_flags(layer_data[i].second[idx]);
+        if (gid != 0) {
+            return find(partial_tiles.begin(), partial_tiles.end(), gid) != partial_tiles.end();
+        }
+    }
+
+    return false;
 }
 
 std::vector<vec2>& Map::get_all_tiles(const std::string& name) {

@@ -265,6 +265,10 @@ bool SpawnPointGenerator::is_valid_spawn(vec2 pos, const SpawnZone& zone, const 
             return false;
         }
 
+        if (Map::get_instance()->check_partial(Map::get_instance()->get_tile_coords(check_pos))) {
+            return false;
+        }
+
         // TODO(Leave) Would prevent creatures spawning in stuff but this is super expensive function and REDUCES fps,
         // need more effiecent caching if (Map::get_instance()->is_collidable(scaled_aabb, pos)) {
         //     return false;
