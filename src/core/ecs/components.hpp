@@ -83,6 +83,7 @@ struct Vitals {
     int thirst = -1;
     float thirst_timer_ms = 1000 * 60.f;
     float thirst_decay_time_ms = 1000 * 60.f;
+    float health_regen_timer_ms = 0.f;
 
     Vitals() = default;
 
@@ -94,7 +95,8 @@ struct Vitals {
         hunger_decay_time_ms(a_hunger_decay_time_ms),
         thirst(a_thirst),
         thirst_timer_ms(a_thirst_decay_time_ms),
-        thirst_decay_time_ms(a_thirst_decay_time_ms) {}
+        thirst_decay_time_ms(a_thirst_decay_time_ms),
+        health_regen_timer_ms(0.f) {}
 };
 
 // Entities that can be interacted with by the player
