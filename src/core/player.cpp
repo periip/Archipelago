@@ -11,8 +11,8 @@
 #include "systems/notification_system.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/player_control_system.hpp"
+#include "tween/keyframes.hpp"
 #include "utilities.hpp"
-
 using glm::mat4;
 using glm::ortho;
 
@@ -78,8 +78,6 @@ void GlobalPlayer::on_death() {
 
     logger.info("Player has died.");
 
-    // TODO(Leave)(peyton): Play the death animation
-
     is_dead = true;
     death_elapsed_ms = 0.f;
     attack_cooldown_ms = 0.f;
@@ -87,8 +85,24 @@ void GlobalPlayer::on_death() {
     health() = 0.f;
     motion().velocity = vec2(0.f);
 
-    if (registry.animates.has(_entity)) {
-        registry.animates.remove(_entity);
+    // Only tween if the sprite still exists
+    if (registry.sprites.has(_entity)) {
+        const Transform entity_transform = registry.transforms.get(_entity);
+        const Sprite entity_sprite = registry.sprites.get(_entity);
+
+        if (registry.animates.has(_entity)) {
+            registry.animates.remove(_entity);
+        }
+        registry.sprites.remove(_entity);
+
+        auto visual_entity = Entity();
+        registry.transforms.insert(visual_entity, entity_transform);
+        registry.sprites.insert(visual_entity, entity_sprite);
+        registry.tweens.emplace(visual_entity, true, TweenKeyframes::death_fade(1000.f));
+    } else {
+        if (registry.animates.has(_entity)) {
+            registry.animates.remove(_entity);
+        }
     }
 
     // TODO(peyton): Make it so these create interactable ground loots
@@ -127,11 +141,17 @@ void GlobalPlayer::respawn() {
     is_dead = false;
     death_elapsed_ms = 0.f;
 
-    if (registry.sprites.has(_entity)) {
-        auto& animate = registry.animates.emplace(_entity);
-        auto& sprite = registry.sprites.get(_entity);
-        AnimationStateHandler::add_animate_item(animate, sprite, idle_path, true, 100.f, 0, -1);
+    // add back player
+    if (registry.animates.has(_entity)) {
+        registry.animates.remove(_entity);
     }
+    if (registry.sprites.has(_entity)) {
+        registry.sprites.remove(_entity);
+    }
+
+    auto& sprite = registry.sprites.insert(_entity, SpriteHandler::create_sprite(idle_path, LayerType::OBJECTS));
+    auto& animate = registry.animates.emplace(_entity);
+    AnimationStateHandler::add_animate_item(animate, sprite, idle_path, true, 100.f, 0, -1);
 }
 
 bool GlobalPlayer::dead() const {

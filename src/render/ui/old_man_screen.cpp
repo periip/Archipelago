@@ -4,6 +4,7 @@
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
 #include "core/randomizer.hpp"
+#include "core/sound_engine.hpp"
 #include "GLFW/glfw3.h"
 #include "systems/main_puzzle_system.hpp"
 #include "systems/proximity_system.hpp"
@@ -28,6 +29,8 @@ void OldManScreen::show() {
     buttons.clear();
     Game::get_instance()->state = Game::State::PAUSED;
 
+    SoundEngine::get_instance()->play_sound("ui/old_man", 0.5f);
+
     line_idx = 0;
     if (MainPuzzleSystem::get_instance()->get_completed_puzzles() >= 2) {
         lines = {"Congratulations, you've completed my puzzles...", "Now, get your reward.."};
@@ -39,14 +42,17 @@ void OldManScreen::show() {
 }
 
 void OldManScreen::next_line() {
-    if (lines.empty()) {
+    const double now = glfwGetTime();
+    if (lines.empty() || (now - last_sound_time) < 2.0) {
         return;
     }
-
+    last_sound_time = now;
+    SoundEngine::get_instance()->play_sound("ui/old_man", 0.5f);
     if (loop) {
         line_idx = (line_idx + 1) % static_cast<int>(lines.size());
     } else if (line_idx + 1 == static_cast<int>(lines.size())) {
         hide();
+
     } else {
         line_idx++;
     }

@@ -79,9 +79,6 @@ void RenderSystem::on_key(const int key, int, const int action, int) {
     }
 
     switch (key) {
-        case GLFW_KEY_F:
-            toggle_fps = !toggle_fps;
-            break;
         case GLFW_KEY_F4:
             debug_collision = !debug_collision;
             break;
@@ -198,11 +195,13 @@ void RenderSystem::post_processing_light() {
             glDisable(GL_DEPTH_TEST);
             gl_has_errors();
 
-            const auto& model_matrix = to_optimized_model_matrix(g_player.transform());
-            const float bottom_y = get_bottom_y(g_player.entity(), model_matrix);
-            render_sprite(g_player.sprite(), model_matrix, g_player.get_view_matrix(), projection_matrix, bottom_y,
-                          vec4(1.f), true);
-
+            // only call this when player not dead
+            if (!g_player.dead()) {
+                const auto& model_matrix = to_optimized_model_matrix(g_player.transform());
+                const float bottom_y = get_bottom_y(g_player.entity(), model_matrix);
+                render_sprite(g_player.sprite(), model_matrix, g_player.get_view_matrix(), projection_matrix, bottom_y,
+                              vec4(1.f), true);
+            }
             // Re-enable color and setup stencil mask for the flashlight quad
             glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
             glStencilMask(0x00);
