@@ -1,7 +1,5 @@
 # Team07
 
-NOTE: WE ARE USING 1 LATE DAY for M2！！
-
 ## Proposal
 
 [Link to proposal](doc/proposal.pdf)
@@ -29,24 +27,29 @@ scattered across the islands: the snow island, the jungle island, and the desert
 
 ### Controls
 
-| Key | Control                   |  
-|-----|---------------------------|    
-| W   | Move up                   | 
-| A   | Move Left                 | 
-| S   | Move Down                 | 
-| D   | Move Right                | 
-| E   | Interact                  | 
-| Q   | Open/Close Inventory menu | 
-| C   | Open/Close Crafting menu  |
-| F   | FPS counter               |
-| 1   | hotbar item 1             |
-| 2   | hotbar item 2             |
-| 3   | hotbar item 3             |
+| Key   | Control                    |  
+|-------|----------------------------|    
+| W     | Move up                    | 
+| A     | Move Left                  | 
+| S     | Move Down                  | 
+| D     | Move Right                 | 
+| E     | Interact, close dialogue   | 
+| Q     | Open/Close Inventory menu  | 
+| C     | Open/Close Crafting menu   |
+| M     | Open/Close Map menu        |
+| N     | Open/Close Note menu       |
+| F     | FPS counter                |
+| 1     | hotbar item 1              |
+| 2     | hotbar item 2              |
+| 3     | hotbar item 3              |
+| ESC   | Pause menu, close dialogue |
+| SPACE | Dialogue next line         |
 
-| Mouse      | Control            |  
-|------------|--------------------|  
-| Left click | Attack, Craft      |
-| Right click| Show Recipe        |
+| Mouse        | Control                         |  
+|--------------|---------------------------------|  
+| Left click   | Attack, Craft, Menu Buttons     |
+| Right click  | Show Recipe                     |
+| Mouse Scroll | Select left / right hotbar slot |
 
 
 ## Developer Tooling (clang-format + clang-tidy)
