@@ -55,4 +55,8 @@ public:
      * @brief Gets a random valid spawn point for the given type
      */
     vec2 get_random_valid_position(const std::string& type, const AABB& aabb, float scale);
+
+    std::unordered_map<std::string, std::vector<ivec2>> valid_tiles_cache;
+
+    void build_valid_tiles_cache(const std::string& type, const AABB& aabb, float scale);
 };

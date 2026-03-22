@@ -95,7 +95,18 @@ void BaseWindow::unregister_key_listener() {
 }
 
 void BaseWindow::on_key(const int key, int /*scancode*/, const int action, int /*mods*/) {
-    if (action != GLFW_PRESS || key != toggle_key) {
+    if (action != GLFW_PRESS) {
+        return;
+    }
+
+    // ESC closes any open window
+    if (key == GLFW_KEY_ESCAPE && open) {
+        set_open(false);
+        logger.info("%s window closed via ESC", window_title.c_str());
+        return;
+    }
+
+    if (key != toggle_key) {
         return;
     }
 

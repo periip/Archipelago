@@ -29,6 +29,15 @@ public:
     const float PER_TYPE_SPAWN_COOLDOWN = 5000.f;
     const int MAX_SPAWNS_PER_TICK = 2;
 
+    // Pre-spawn draining
+    struct PendingSpawn {
+        vec2 position;
+        CreatureType type;
+    };
+
+    std::vector<PendingSpawn> pending_pre_spawns;
+    static constexpr int PRE_SPAWNS_PER_FRAME = 3;
+
 private:
     float spawn_countdown = REPOPULATE_INTERVAL;
     float single_spawn_timer = 0.f;

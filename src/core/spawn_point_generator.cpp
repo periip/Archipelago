@@ -10,43 +10,54 @@ void SpawnPointGenerator::initialize() {
     logger = Logger("SpawnPointGenerator", LoggerCategory::Core);
 }
 
-// TODO(Urgent)(Perry): this shit bad and slow, but I gotta go now bruh
 vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, const AABB& aabb, float scale) {
-    const std::vector<SpawnZone> spawn_zones = get_spawn_zones_by_type(type);
-    const int random_zone =
-        Randomizer::get_random_int(0, static_cast<int>(spawn_zones.size()) - 1);  // this not uniform lol
-    const SpawnZone& zone = spawn_zones[random_zone];
-    std::vector<ivec2> valid_tiles = get_valid_tiles(zone, aabb, scale);
+    std::vector<SpawnZone> spawn_zones = get_spawn_zones_by_type(type);
+    Randomizer::shuffle(spawn_zones);
 
-    const int MAX_ATTEMPTS = 30;
-    for (int k = 0; k < MAX_ATTEMPTS; k++) {
-        const ivec2 random_tile_coord =
-            valid_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_tiles.size()) - 1)];
-        const int random_offset_x = Randomizer::get_random_int(0, TILE_SIZE - 1);
-        const int random_offset_y = Randomizer::get_random_int(0, TILE_SIZE - 1);
-        const vec2 candidate =
-            vec2(random_tile_coord) * static_cast<float>(TILE_SIZE) + vec2(random_offset_x, random_offset_y);
+    const float aabb_width = (aabb.top_right.x - aabb.top_left.x) * scale;
+    const float aabb_height = (aabb.top_left.y - aabb.bottom_left.y) * scale;
 
-        const float aabb_width = (aabb.top_right.x - aabb.top_left.x) * scale;
-        const float aabb_height = (aabb.top_left.y - aabb.bottom_left.y) * scale;
-        const float cross_type_spacing = max(max(aabb_width, aabb_height), 2.f);
+    // prevents spawning in a hitbox
+    const float cross_type_spacing = (aabb_width + aabb_height) * 0.75f;
 
-        const bool collision = spatial_hash.has_neighbour(candidate + aabb.top_left * scale, cross_type_spacing) ||
-                               spatial_hash.has_neighbour(candidate + aabb.top_right * scale, cross_type_spacing) ||
-                               spatial_hash.has_neighbour(candidate + aabb.bottom_left * scale, cross_type_spacing) ||
-                               spatial_hash.has_neighbour(candidate + aabb.bottom_right * scale, cross_type_spacing);
+    for (const SpawnZone& zone : spawn_zones) {
+        const std::string cache_key = zone.type + zone.category;
 
-        if (!collision) {
-            spatial_hash.insert(candidate + aabb.top_left * scale);
-            spatial_hash.insert(candidate + aabb.top_right * scale);
-            spatial_hash.insert(candidate + aabb.bottom_left * scale);
-            spatial_hash.insert(candidate + aabb.bottom_right * scale);
+        // if valid_tiles cache is empty, get valid tiles, otherwise use the cache
+        if (valid_tiles_cache.count(cache_key) == 0) {
+            valid_tiles_cache[cache_key] = get_valid_tiles(zone, aabb, scale);
+        }
+        const std::vector<ivec2>& valid_tiles = valid_tiles_cache[cache_key];
+        if (valid_tiles.empty()) {
+            continue;
+        }
 
-            return candidate;
+        const int MAX_ATTEMPTS = std::min(static_cast<int>(valid_tiles.size()) * 2, 60);
+        for (int k = 0; k < MAX_ATTEMPTS; k++) {
+            const ivec2 random_tile_coord =
+                valid_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_tiles.size()) - 1)];
+            const int random_offset_x = Randomizer::get_random_int(0, TILE_SIZE - 1);
+            const int random_offset_y = Randomizer::get_random_int(0, TILE_SIZE - 1);
+            const vec2 candidate =
+                vec2(random_tile_coord) * static_cast<float>(TILE_SIZE) + vec2(random_offset_x, random_offset_y);
+
+            const bool collision =
+                spatial_hash.has_neighbour(candidate + aabb.top_left * scale, cross_type_spacing) ||
+                spatial_hash.has_neighbour(candidate + aabb.top_right * scale, cross_type_spacing) ||
+                spatial_hash.has_neighbour(candidate + aabb.bottom_left * scale, cross_type_spacing) ||
+                spatial_hash.has_neighbour(candidate + aabb.bottom_right * scale, cross_type_spacing);
+
+            if (!collision) {
+                spatial_hash.insert(candidate + aabb.top_left * scale);
+                spatial_hash.insert(candidate + aabb.top_right * scale);
+                spatial_hash.insert(candidate + aabb.bottom_left * scale);
+                spatial_hash.insert(candidate + aabb.bottom_right * scale);
+                return candidate;
+            }
         }
     }
 
-    logger.error("No random valid point found");
+    logger.error("No random valid point found for type: %s", type.c_str());
     return {-1.f, -1.f};
 }
 
@@ -75,7 +86,7 @@ std::vector<vec2> SpawnPointGenerator::generate_points(const std::string& type, 
 
     const float aabb_width = (aabb.top_right.x - aabb.top_left.x) * scale;
     const float aabb_height = (aabb.top_left.y - aabb.bottom_left.y) * scale;
-    const float cross_type_spacing = max(max(aabb_width, aabb_height), 2.f);
+    const float cross_type_spacing = (aabb_width + aabb_height) * 0.75f;
 
     // Factors in AABB checks for persistent spatial hash (compared to existing entities)
     for (const auto& candidate : candidate_cells) {
@@ -103,7 +114,15 @@ std::vector<vec2> SpawnPointGenerator::generate_random(const SpawnZone& zone, co
     std::vector<vec2> accepted;
     SpatialHash local_hash(TILE_SIZE);
 
-    std::vector<ivec2> valid_tiles = get_valid_tiles(zone, aabb, scale);
+    // if valid_tiles cache is empty, get valid tiles, otherwise use the cache
+    const std::string cache_key = zone.type + zone.category;
+    if (valid_tiles_cache.count(cache_key) == 0) {
+        valid_tiles_cache[cache_key] = get_valid_tiles(zone, aabb, scale);
+    }
+    const std::vector<ivec2>& valid_tiles = valid_tiles_cache[cache_key];
+    if (valid_tiles.empty()) {
+        return accepted;
+    }
 
     const int max_entities = static_cast<int>(static_cast<float>(valid_tiles.size()) * zone.density);
     const int MAX_ATTEMPTS = max_entities * 10;
@@ -151,7 +170,15 @@ std::vector<vec2> SpawnPointGenerator::generate_poisson_disk(const SpawnZone& zo
     std::vector<vec2> active;
     SpatialHash local_hash(TILE_SIZE);
 
-    std::vector<ivec2> valid_tiles = get_valid_tiles(zone, aabb, scale);
+    // if valid_tiles cache is empty, get valid tiles, otherwise use the cache
+    const std::string cache_key = zone.type + zone.category;
+    if (valid_tiles_cache.count(cache_key) == 0) {
+        valid_tiles_cache[cache_key] = get_valid_tiles(zone, aabb, scale);
+    }
+    const std::vector<ivec2>& valid_tiles = valid_tiles_cache[cache_key];
+    if (valid_tiles.empty()) {
+        return accepted;
+    }
 
     // Find random valid first point
     const ivec2 random_tile_coord =
@@ -291,4 +318,13 @@ std::vector<SpawnZone> SpawnPointGenerator::get_spawn_zones_by_type(const std::s
     }
 
     return result;
+}
+
+void SpawnPointGenerator::build_valid_tiles_cache(const std::string& type, const AABB& aabb, float scale) {
+    for (const SpawnZone& zone : get_spawn_zones_by_type(type)) {
+        const std::string cache_key = zone.type + zone.category;
+        if (valid_tiles_cache.count(cache_key) == 0) {
+            valid_tiles_cache[cache_key] = get_valid_tiles(zone, aabb, scale);
+        }
+    }
 }
