@@ -193,7 +193,7 @@ void ParticleSystem::create_stream_particle(vec2 start_pos, const ParticleDefini
     registry.motions.emplace(particle_entity, direction * speed, 0, def.acceleration);
 
     // TODO(Perry)(nice to have):  Need better design for particle variants
-    Sprite sprite = SpriteHandler::create_sprite("effects/" + def.type, LayerType::EFFECTS);
+    const Sprite sprite = SpriteHandler::create_sprite("effects/" + def.type, LayerType::EFFECTS);
     // int channel = Randomizer::get_random_int(0, def.variants.channel_range);
     // int frame = Randomizer::get_random_int(0, def.variants.frame_range);
     // SpriteHandler::set_channel_of_sprite(sprite, channel, frame);

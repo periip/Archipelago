@@ -154,7 +154,7 @@ void PhysicsSystem::step(const float dt) {
 
         motion.velocity += motion.acceleration * step_seconds;
         const float dx = motion.velocity.x * step_seconds;
-        vec2 original_pos = transform.position;
+        const vec2 original_pos = transform.position;
 
         transform.position.x += dx;
 
