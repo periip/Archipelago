@@ -212,17 +212,52 @@ Next Steps: We can improve render performance even more by reducing calls to the
 - Adds slash effect for player attacking
 - Team member involved: Perry Huang
 
+
+
+https://github.students.cs.ubc.ca/user-attachments/assets/1690f0be-e374-48bf-b227-eead204c05ed
+
+Various Particle VFX in the game
+
 [19] Reloadability: Basic
 
 - Saves the complete game state (completed tutorials, player status, world object locations) by saving components in the ECS
 - Loads all these game state back to the game when requested
 - Team member involved: Peyton Belchetz
 
+
+
+https://github.students.cs.ubc.ca/user-attachments/assets/8959e4a6-479e-4837-8d75-33581699c68d
+
+
+
+Demonstration of the reload feature of the game (as well a pause menu & main menu)
+
+
 [27] Story elements: Basic
 - Cutscenes are played when a new game is started
 - Notes are spawned after a puzzle is completed, telling the players the next steps to be done
 - When player finishes all the puzzles, the player is requested to return to the old man, obtain the reward from chest, and become the old man (the player is the old man all along because he has dementia).
 - Team member involved: Jeanette Hu, Yik Fung Cheung
+
+
+https://github.students.cs.ubc.ca/user-attachments/assets/0dcf551e-60cc-4e41-9455-a7d1a8c3c22c
+
+
+Old Man (NPC Character that can be spoken to)
+
+
+
+
+https://github.students.cs.ubc.ca/user-attachments/assets/9f5fc116-f2c1-44b7-8ba0-50611f884696
+
+
+Notes that guide the player (obtained at certain milestone, currently from this puzzle)
+
+
+
+https://github.students.cs.ubc.ca/user-attachments/assets/d40c2799-f253-4f91-9f87-7ef4347ce014
+
+Cutscene at the start of the game
 
 ### Milestone Screenshots
 
