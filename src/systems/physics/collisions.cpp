@@ -6,6 +6,8 @@
 #include "physics_system.hpp"
 #include "render/utilities.hpp"
 
+constexpr float MINIMUM_COLLISION_DISTANCE_SQ = 64.f * 64.f;
+
 AABB PhysicsSystem::get_world_aabb(AABB aabb, const mat3& model_matrix) {
     const mat4x3 box = {vec3(aabb.top_left, 1.f), vec3(aabb.top_right, 1.f), vec3(aabb.bottom_left, 1.f),
                         vec3(aabb.bottom_right, 1.f)};
@@ -154,6 +156,12 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
         }
 
         if (!registry.transforms.has(other) || o_col.is_debug) {
+            return;
+        }
+
+        // Skip entities that aren't nearby
+        const vec2& other_pos = registry.transforms.get(other).position;
+        if (glm::length2(other_pos - transform.position) > MINIMUM_COLLISION_DISTANCE_SQ) {
             return;
         }
 
