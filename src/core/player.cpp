@@ -99,7 +99,7 @@ void GlobalPlayer::on_death() {
         }
 
         for (int i = 0; i < item.second; i++) {
-            float rand = Randomizer ::get_random_float(0.f, 1.f);
+            const float rand = Randomizer ::get_random_float(0.f, 1.f);
             // 30% chance to drop the item
             if (rand <= 0.3f) {
                 remove_items(item.first, 1);
