@@ -53,7 +53,7 @@ public:
     ComponentContainer<Saveable> saveables{"saveables"};
     ComponentContainer<Text> texts{"texts"};
     ComponentContainer<Particle> particles{"particles"};
-    ComponentContainer<ParticleGenerator> particle_generators{"particle_generators"};
+    ComponentContainer<ParticleGeneratorGroup> particle_generator_groups{"particle_generator_groups"};
     ComponentContainer<LootTable> loot_tables{"loot_tables"};
     ComponentContainer<NoteItem> note_items{"note_items"};
     ComponentContainer<CutsceneEntity> cutscene_entities{"cutscene_entities", false};
@@ -108,7 +108,7 @@ public:
         registry_list.push_back(&texts);
         registry_list.push_back(&saveables);
         registry_list.push_back(&particles);
-        registry_list.push_back(&particle_generators);
+        registry_list.push_back(&particle_generator_groups);
         registry_list.push_back(&loot_tables);
         registry_list.push_back(&note_items);
         registry_list.push_back(&cutscene_entities);

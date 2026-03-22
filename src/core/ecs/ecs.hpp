@@ -96,6 +96,14 @@ public:
         return insert(e, Component(std::forward<Args>(args)...), false);
     };
 
+    template <typename... Args>
+    Component& get_or_emplace(Entity e, Args&&... args) {
+        if (!has(e)) {
+            insert(e, Component(std::forward<Args>(args)...));
+        }
+        return get(e);
+    }
+
     // A wrapper to return the component of an entity
     Component& get(Entity e) {
         assert(has(e) && "Entity not contained in ECS registry");

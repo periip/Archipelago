@@ -16,7 +16,7 @@ enum class LoadStatus { PENDING, READY, MISSING, INVALID };
  */
 class ParticleSystem : public GameSystem<ParticleSystem> {
     friend class Singleton<ParticleSystem>;
-    std::unordered_map<Entity, LoadStatus> generator_loaded;
+    std::unordered_map<Entity, std::vector<LoadStatus>> generators_loaded;
 
     /**
      * @brief Create a particle entity with the respective particle definition
@@ -30,7 +30,7 @@ class ParticleSystem : public GameSystem<ParticleSystem> {
     /**
      * @brief Loads particle generator from particle definition
      */
-    void load_generator(const Entity& entity, ParticleGenerator& generator);
+    void load_generator(const Entity& entity, ParticleGenerator& generator, int index);
 
 public:
     void initialize(int a_priority) override;
