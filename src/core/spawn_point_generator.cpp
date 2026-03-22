@@ -24,8 +24,8 @@ void SpawnPointGenerator::insert_aabb_to_spatial_hash(const vec2& position, cons
 
     for (int i = 0; i < steps_x; i++) {
         for (int j = 0; j < steps_y; j++) {
-            const float x = min_x + i * grid_spacing;
-            const float y = min_y + j * grid_spacing;
+            const float x = min_x + static_cast<float>(i) * grid_spacing;
+            const float y = min_y + static_cast<float>(j) * grid_spacing;
             hash.insert({x, y});
         }
     }
@@ -44,7 +44,8 @@ bool SpawnPointGenerator::check_aabb_collision(const vec2& position, const AABB&
 
     for (int i = 0; i < steps_x; i++) {
         for (int j = 0; j < steps_y; j++) {
-            if (hash.has_neighbour({min_x + i * spacing, min_y + j * spacing}, spacing)) {
+            if (hash.has_neighbour({min_x + static_cast<float>(i) * spacing, min_y + static_cast<float>(j) * spacing},
+                                   spacing)) {
                 return true;
             }
         }
@@ -69,8 +70,6 @@ vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, con
         const vec2 candidate =
             vec2(random_tile_coord) * static_cast<float>(TILE_SIZE) + vec2(random_offset_x, random_offset_y);
 
-        const float aabb_width = (aabb.top_right.x - aabb.top_left.x) * scale;
-        const float aabb_height = (aabb.top_left.y - aabb.bottom_left.y) * scale;
         const float cross_type_spacing = 32.f;
         // Use the maximum of entity size and zone-specific minimum spacing
         const float spacing = max(cross_type_spacing, static_cast<float>(zone.min_spacing));
@@ -108,8 +107,6 @@ std::vector<vec2> SpawnPointGenerator::generate_points(const std::string& type, 
 
     std::vector<vec2> selected_cells;
 
-    const float aabb_width = (aabb.top_right.x - aabb.top_left.x) * scale;
-    const float aabb_height = (aabb.top_left.y - aabb.bottom_left.y) * scale;
     const float cross_type_spacing = 32.f;
 
     // Factors in AABB checks for persistent spatial hash (compared to existing entities)
@@ -143,7 +140,7 @@ std::vector<vec2> SpawnPointGenerator::generate_random(const SpawnZone& zone, co
         const vec2 candidate =
             vec2(random_tile_coord) * static_cast<float>(TILE_SIZE) + vec2(random_offset_x, random_offset_y);
 
-        const float spacing = static_cast<float>(zone.min_spacing);
+        auto spacing = static_cast<float>(zone.min_spacing);
         if (check_aabb_collision(candidate, aabb, scale, spacing, local_hash)) {
             continue;
         }
