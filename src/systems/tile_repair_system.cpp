@@ -10,7 +10,7 @@ void TileRepairSystem::step(float /*dt*/) {
             const Repairable& rep = registry.repairables.get(e);
             if (rep.repaired) {
                 registry.sprites.remove(e);
-                registry.sprites.insert(e, SpriteHandler::create_sprite(rt.rg_text, LayerType::OBJECTS));
+                registry.sprites.insert(e, SpriteHandler::create_sprite(rt.rg_text, LayerType::GROUND_OBJECTS));
                 registry.colliders.remove(e);
                 registry.repairable_tiles.remove(e);
             }
