@@ -79,9 +79,6 @@ void RenderSystem::on_key(const int key, int, const int action, int) {
     }
 
     switch (key) {
-        case GLFW_KEY_F:
-            toggle_fps = !toggle_fps;
-            break;
         case GLFW_KEY_F4:
             debug_collision = !debug_collision;
             break;
