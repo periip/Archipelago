@@ -25,6 +25,7 @@ class SpawnPointGenerator final : public Singleton<SpawnPointGenerator> {
     Logger logger;
     std::vector<SpawnZone> spawn_zones;
     SpatialHash spatial_hash{16.f};
+    const float MIN_SPACING = 32.f;
 
     std::vector<SpawnZone> get_spawn_zones_by_type(const std::string& type);
 
