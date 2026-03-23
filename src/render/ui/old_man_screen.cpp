@@ -131,6 +131,6 @@ void OldManScreen::draw() {
                                HINT_COLOUR);
 }
 
-void OldManScreen::on_button_click(const std::string& label) {
+void OldManScreen::on_button_click(const std::string& /*label*/) {
     // stub
 }

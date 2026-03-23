@@ -58,11 +58,11 @@ vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, con
     std::vector<SpawnZone> spawn_zones = get_spawn_zones_by_type(type);
     Randomizer::shuffle(spawn_zones);
 
-    const float aabb_width = (aabb.top_right.x - aabb.top_left.x) * scale;
-    const float aabb_height = (aabb.top_left.y - aabb.bottom_left.y) * scale;
+    // const float aabb_width = (aabb.top_right.x - aabb.top_left.x) * scale;
+    // const float aabb_height = (aabb.top_left.y - aabb.bottom_left.y) * scale;
 
     // prevents spawning in a hitbox
-    const float cross_type_spacing = (aabb_width + aabb_height) * 0.75f;
+    // const float cross_type_spacing = (aabb_width + aabb_height) * 0.75f;
 
     for (const SpawnZone& zone : spawn_zones) {
         const std::string cache_key = zone.type + zone.category;
@@ -298,8 +298,8 @@ bool SpawnPointGenerator::is_valid_spawn(vec2 pos, const SpawnZone& zone, const 
     const vec2 bottom_left = aabb.bottom_left * scale;
     const vec2 bottom_right = aabb.bottom_right * scale;
 
-    const AABB scaled_aabb = {aabb.top_left * scale, aabb.top_right * scale, aabb.bottom_left * scale,
-                              aabb.bottom_right * scale};
+    // const AABB scaled_aabb = {aabb.top_left * scale, aabb.top_right * scale, aabb.bottom_left * scale,
+    //                         aabb.bottom_right * scale};
 
     const std::vector<vec2> check_points = {pos, pos + top_left, pos + top_right, pos + bottom_left,
                                             pos + bottom_right};
