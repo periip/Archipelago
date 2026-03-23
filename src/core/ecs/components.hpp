@@ -457,7 +457,6 @@ struct ObjectiveTarget {
 // Puzzle-related components
 struct MusicMemoryController {
     bool is_activated;
-    bool is_completed;
     int solve_state;
     int solve_stage;
     float play_sound_timer;
@@ -467,7 +466,6 @@ struct MusicMemoryController {
 
     MusicMemoryController() :
         is_activated(false),
-        is_completed(false),
         solve_state(0),
         solve_stage(1),
         play_sound_timer(0),
@@ -477,7 +475,6 @@ struct MusicMemoryController {
 
     MusicMemoryController(int length) :
         is_activated(false),
-        is_completed(false),
         solve_state(0),
         solve_stage(1),
         play_sound_timer(0),
@@ -488,7 +485,6 @@ struct MusicMemoryController {
 
 struct MoonPuzzleController {
     bool is_activated;
-    bool is_completed;
     bool alt_state;
     int stage;
     // not useful for puzzle itself but may help with any systems trying to determine puzzle progress
@@ -504,7 +500,6 @@ struct MoonPuzzleController {
     MoonPuzzleController(int stage = 0, int fs = 6, int max_spawn = 20, int a_controller_id = 0,
                          float spawn_interval = 125.f) :
         is_activated(false),
-        is_completed(false),
         alt_state(false),
         stage(stage),
         final_stage(fs),
@@ -631,3 +626,5 @@ struct RepairableTile {
 struct NPC {
     std::string name;
 };
+
+struct FinishedPuzzle {};

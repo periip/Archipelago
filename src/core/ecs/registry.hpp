@@ -44,6 +44,7 @@ public:
     ComponentContainer<MusicMemoryBlock> music_memory_blocks{"music_memory_blocks"};
     ComponentContainer<MoonPuzzleController> moon_puzzle_controllers{"moon_puzzle_controllers"};
     ComponentContainer<MoonPuzzleBlock> moon_puzzle_blocks{"moon_puzzle_blocks"};
+    ComponentContainer<FinishedPuzzle> finished_puzzles{"finished_puzzles"};
 
     ComponentContainer<Hint> hints{"hints", false};
     ComponentContainer<DeathTween> death_tweens{"death_tweens"};
