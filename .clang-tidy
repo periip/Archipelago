@@ -14,6 +14,7 @@ Checks: >
   -performance-no-int-to-ptr,
   -bugprone-easily-swappable-parameters,
   -bugprone-exception-escape,
+  -bugprone-throwing-static-initialization,
   -misc-include-cleaner,
   -misc-non-private-member-variables-in-classes,
   -cppcoreguidelines-non-private-member-variables-in-classes,
