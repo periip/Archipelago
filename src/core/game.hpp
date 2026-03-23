@@ -55,5 +55,7 @@ public:
     bool save(const std::string& path);
     bool load(const std::string& path);
 
+    void new_game();
+
     void on_key(const int key, int, const int action, int);
 };

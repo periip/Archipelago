@@ -220,7 +220,6 @@ void Map::init_tile_hitboxes() {
                     const cute_tiled_object_t* obj = layer->objects;
                     while (obj) {
                         // Note: Tiled's y-axis is inverted, (x, y) is top-left of object
-                        obj->properties->name;
                         const float x = obj->x;
                         const float y = invert_tile_y(obj->y);
 

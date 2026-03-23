@@ -1,5 +1,6 @@
 #include "game.hpp"
 
+#include <systems/cutscene_system.hpp>
 #include <systems/demo_system.hpp>
 
 #include "../render/ui/base_window.hpp"
@@ -253,4 +254,27 @@ bool Game::load(const std::string& path) {
     logger.info("Game loaded from %s", path);
 
     return true;
+}
+
+void Game::new_game() {
+    // Reset game state
+    world = WorldTime();
+    physical_time = 0.f;
+    time_scale = 1.f;
+    tutorial_complete = false;
+    axe_crafted = false;
+    axe_attack_hints_spawned = false;
+    hotbar_scroll_hint_dismissed = false;
+
+    // Reset player
+    g_player.reset();
+
+    // Reset cutscene(just in case) and its finished flags
+    CutsceneSystem::get_instance()->reset();
+    for (auto& [name, def] : cutscene_definitions) {
+        def.finished = false;
+    }
+    CutsceneSystem::get_instance()->play("intro");
+    // intro cutscene sets game state as playing
+    // game->state = Game::State::PLAYING;
 }
