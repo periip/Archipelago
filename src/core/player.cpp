@@ -134,17 +134,11 @@ void GlobalPlayer::respawn() {
     is_dead = false;
     death_elapsed_ms = 0.f;
 
-    // add back player
-    if (registry.animates.has(_entity)) {
-        registry.animates.remove(_entity);
-    }
     if (registry.sprites.has(_entity)) {
-        registry.sprites.remove(_entity);
+        auto& animate = registry.animates.emplace(_entity);
+        auto& sprite = registry.sprites.get(_entity);
+        AnimationStateHandler::add_animate_item(animate, sprite, "character/character_orange", true, 100.f, 0, -1);
     }
-
-    auto& sprite = registry.sprites.insert(_entity, SpriteHandler::create_sprite(idle_path, LayerType::OBJECTS));
-    auto& animate = registry.animates.emplace(_entity);
-    AnimationStateHandler::add_animate_item(animate, sprite, idle_path, true, 100.f, 0, -1);
 }
 
 bool GlobalPlayer::dead() const {
