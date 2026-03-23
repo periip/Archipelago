@@ -10,6 +10,8 @@ class StartScreenSystem : public GameSystem<StartScreenSystem>, public BaseScree
     bool is_active() const override;
     void on_button_click(const std::string& label) override;
 
+    bool m_was_active = false;  // track state transitions
+
 public:
     using GameSystem<StartScreenSystem>::initialize;
     void initialize(int a_priority) override;
