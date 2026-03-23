@@ -94,43 +94,16 @@ void GlobalPlayer::on_death() {
     health() = 0.f;
     motion().velocity = vec2(0.f);
 
-    // if there exists any prev death visual, remove it
-    if (has_death_visual) {
-        if (registry.transforms.has(death_visual_entity)) {
-            registry.remove_all_components_of(death_visual_entity);
-        }
-        has_death_visual = false;
-        death_visual_entity = Entity();
+    if (registry.animates.has(_entity)) {
+        registry.animates.remove(_entity);
     }
 
-    // snapshot player data
-    const bool had_sprite = registry.sprites.has(_entity);
-    const bool had_animate = registry.animates.has(_entity);
-
-    // tween if the sprite still exists
-    if (had_sprite) {
-        // snapshots before any removal
-        const Transform captured_transform = registry.transforms.get(_entity);
-        const Sprite captured_sprite = registry.sprites.get(_entity);
-
-        // Remove from player entity
-        if (had_animate) {
-            registry.animates.remove(_entity);
-        }
-        registry.sprites.remove(_entity);
-
-        // create the visual entity
+    // tween
+    if (registry.sprites.has(_entity) && registry.transforms.has(_entity)) {
         Entity visual = Entity();
-        registry.transforms.insert(visual, captured_transform);
-        registry.sprites.insert(visual, captured_sprite);
+        registry.transforms.insert(visual, registry.transforms.get(_entity));
+        registry.sprites.insert(visual, registry.sprites.get(_entity));
         registry.tweens.emplace(visual, true, TweenKeyframes::death_fade(1000.f));
-
-        death_visual_entity = visual;
-        has_death_visual = true;
-    } else {
-        if (had_animate) {
-            registry.animates.remove(_entity);
-        }
     }
 
     // TODO(peyton): Make it so these create interactable ground loots
@@ -160,15 +133,6 @@ void GlobalPlayer::on_death() {
 }
 
 void GlobalPlayer::respawn() {
-
-    // reset death_visual_entity
-    if (has_death_visual) {
-        if (registry.transforms.has(death_visual_entity)) {
-            registry.remove_all_components_of(death_visual_entity);
-        }
-        death_visual_entity = Entity();
-        has_death_visual = false;
-    }
     transform().position = world_spawn;
     health().hp = MAX_HP;
     vitals() = {MAX_HUNGER, MAX_THIRST};
