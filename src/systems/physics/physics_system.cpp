@@ -100,10 +100,6 @@ void PhysicsSystem::step(const float dt) {
     const float min_simulation_dist_2 = culling_dist * culling_dist;
 
     registry.motions.for_each([&](const Entity& entity, Motion& motion) {
-        if (glm::length2(motion.velocity) <= EPSILON) {
-            return;
-        }
-      
         if (registry.particle_generator_groups.has(entity)) {
             for (auto& generator : registry.particle_generator_groups.get(entity).generators) {
                 if (generator.type == "FOOTSTEP_DUST") {
@@ -119,6 +115,10 @@ void PhysicsSystem::step(const float dt) {
                     generator.is_active = true;
                 }
             }
+        }
+
+        if (glm::length2(motion.velocity) <= EPSILON) {
+            return;
         }
 
         if (!registry.transforms.has(entity)) {

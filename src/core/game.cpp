@@ -228,25 +228,7 @@ bool Game::load(const std::string& path) {
         for (const std::string& note_name : collected_notes) {
             g_player.add_note(note_name);
         }
-        g_player.reinitialize_particle_generators();
     }
-
-    // Clear particle generators for resource nodes to reset their visual state
-    registry.resource_nodes.for_each([](const Entity& entity, const ResourceNode& node) {
-        if (registry.particle_generator_groups.has(entity)) {
-            registry.particle_generator_groups.remove(entity);
-        }
-
-        // Reinitialize particle generators based on resource type
-        if (node.type == "TREE") {
-            // Trees have LEAF particles at 0.3f probability
-            if (Randomizer::get_random_float(0.f, 1.f) <= 0.3f) {
-                ParticleGeneratorGroup& group = registry.particle_generator_groups.get_or_emplace(entity);
-                group.generators.emplace_back("LEAF");
-            }
-        }
-        // Other resource types (CACTUS, SANDSTONE, etc.) don't have particles
-    });
 
     // Reset the global mapping pointer
     g_load_id_map = nullptr;
