@@ -249,7 +249,7 @@ void DemoSystem::spawn() {
     const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_points("tree", tree_aabb, TREE_SCALE);
 
     for (const auto& loc : tree_tiles) {
-         create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE",1, 2, 0.2f}}, loc, TREE_SCALE, 5, "pixel_16_woods/round_tree", "arch_round_tree",
+         create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE",0, 2, 0.4f}}, loc, TREE_SCALE, 5, "pixel_16_woods/round_tree", "arch_round_tree",
                              TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)), "LEAF", 0.3f);
     }
 
