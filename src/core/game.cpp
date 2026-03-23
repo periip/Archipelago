@@ -57,7 +57,6 @@ bool Game::save(const std::string& path) {
 
     // Game state
     game_data["state"] = state;
-    game_data["completed_puzzles"] = MainPuzzleSystem::get_instance()->get_completed_puzzles();
 
     // World state
     game_data["world"] = world;
@@ -176,7 +175,6 @@ bool Game::load(const std::string& path) {
     // Game state
     if (data.contains("game")) {
         const json& game_data = data["game"];
-        MainPuzzleSystem::get_instance()->set_completed_puzzles(game_data.value("completed_puzzles", 0));
         world = game_data.value("world", WorldTime());
         physical_time = game_data.value("physical_time", 0.f);
         time_scale = game_data.value("time_scale", 1.f);

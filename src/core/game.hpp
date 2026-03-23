@@ -54,6 +54,7 @@ public:
 
     bool save(const std::string& path);
     bool load(const std::string& path);
+    int get_completed_puzzles() const;
 
     void on_key(const int key, int, const int action, int);
 };

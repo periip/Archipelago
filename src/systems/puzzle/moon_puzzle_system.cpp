@@ -71,7 +71,7 @@ void MoonPuzzleSystem::update_sprites(bool alternate, MoonPuzzleController& cont
 }
 
 void MoonPuzzleSystem::handle_controller(float dt, const Entity& entity, MoonPuzzleController& controller) {
-    if (controller.is_completed) {
+    if (registry.finished_puzzles.has(entity)) {
         return;
     }
 
@@ -80,8 +80,7 @@ void MoonPuzzleSystem::handle_controller(float dt, const Entity& entity, MoonPuz
             if (controller.max_spawn == controller.spawned_amount) {
                 if (check_objectives(controller) == 0) {
                     update_sprites(false, controller);
-                    controller.is_completed = true;
-                    MainPuzzleSystem::get_instance()->complete_puzzle();
+                    registry.finished_puzzles.emplace(entity);
                 }
             } else {
                 if (controller.spawn_timer < 0.f) {
