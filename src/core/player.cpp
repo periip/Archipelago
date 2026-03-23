@@ -94,24 +94,41 @@ void GlobalPlayer::on_death() {
     health() = 0.f;
     motion().velocity = vec2(0.f);
 
-    // Only tween if the sprite still exists
-    if (registry.sprites.has(_entity)) {
-        const Transform entity_transform = registry.transforms.get(_entity);
-        const Sprite entity_sprite = registry.sprites.get(_entity);
+    // if there exists any prev death visual, remove it
+    if (has_death_visual) {
+        if (registry.transforms.has(death_visual_entity)) {
+            registry.remove_all_components_of(death_visual_entity);
+        }
+        has_death_visual = false;
+        death_visual_entity = Entity();
+    }
 
-        if (registry.animates.has(_entity)) {
+    // snapshot player data
+    const bool had_sprite = registry.sprites.has(_entity);
+    const bool had_animate = registry.animates.has(_entity);
+
+    // tween if the sprite still exists
+    if (had_sprite) {
+        // snapshots before any removal
+        const Transform captured_transform = registry.transforms.get(_entity);
+        const Sprite captured_sprite = registry.sprites.get(_entity);
+
+        // Remove from player entity
+        if (had_animate) {
             registry.animates.remove(_entity);
         }
         registry.sprites.remove(_entity);
 
-        auto visual_entity = Entity();
-        registry.transforms.insert(visual_entity, entity_transform);
-        registry.sprites.insert(visual_entity, entity_sprite);
-        registry.tweens.emplace(visual_entity, true, TweenKeyframes::death_fade(1000.f));
-        death_visual_entity = visual_entity;
+        // create the visual entity
+        Entity visual = Entity();
+        registry.transforms.insert(visual, captured_transform);
+        registry.sprites.insert(visual, captured_sprite);
+        registry.tweens.emplace(visual, true, TweenKeyframes::death_fade(1000.f));
+
+        death_visual_entity = visual;
         has_death_visual = true;
     } else {
-        if (registry.animates.has(_entity)) {
+        if (had_animate) {
             registry.animates.remove(_entity);
         }
     }
@@ -131,7 +148,7 @@ void GlobalPlayer::on_death() {
         }
 
         for (int i = 0; i < item.second; i++) {
-            const float rand = Randomizer ::get_random_float(0.f, 1.f);
+            const float rand = Randomizer::get_random_float(0.f, 1.f);
             // 30% chance to drop the item
             if (rand <= 0.3f) {
                 remove_items(item.first, 1);
@@ -143,10 +160,13 @@ void GlobalPlayer::on_death() {
 }
 
 void GlobalPlayer::respawn() {
+
+    // reset death_visual_entity
     if (has_death_visual) {
         if (registry.transforms.has(death_visual_entity)) {
             registry.remove_all_components_of(death_visual_entity);
         }
+        death_visual_entity = Entity();
         has_death_visual = false;
     }
     transform().position = world_spawn;
