@@ -12,6 +12,7 @@
 #include "core/world_init.hpp"
 #include "render/sprite_handler.hpp"
 #include "tween/keyframes.hpp"
+#include "creatures/creatures_system.hpp"
 
 void DamageSystem::initialize(int a_priority) {
     GameSystem::initialize(a_priority);
@@ -154,6 +155,10 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
         // Apply its tween
         if (registry.death_tweens.has(entity)) {
             create_tween_entity(entity, true, registry.death_tweens.get(entity).frames);
+        }
+
+        if (registry.creatures.has(entity)) {
+            CreatureSystem::get_instance()->spawn_counts[registry.creatures.get(entity).type] -= 1;
         }
 
         // scatter + spawn lambda

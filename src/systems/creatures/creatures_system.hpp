@@ -40,6 +40,9 @@ public:
     std::vector<PendingSpawn> pending_pre_spawns;
     static constexpr int PRE_SPAWNS_PER_FRAME = 3;
 
+    std::unordered_map<CreatureType, int> spawn_counts;
+    std::unordered_map<CreatureType, float> spawn_type_cooldowns;
+
 private:
     float spawn_countdown = REPOPULATE_INTERVAL;
     float single_spawn_timer = 0.f;

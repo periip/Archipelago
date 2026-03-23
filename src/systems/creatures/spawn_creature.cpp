@@ -13,11 +13,6 @@
 #include "systems/physics/physics_system.hpp"
 #include "systems/time_system.hpp"
 
-namespace {
-std::unordered_map<CreatureType, int> spawn_counts;
-std::unordered_map<CreatureType, float> spawn_type_cooldowns;
-}  // namespace
-
 // Quota for each creature type. Once the number of a creature type reaches the quota, no more of that type will be
 // spawned
 // TODO (Gurman): JSON
