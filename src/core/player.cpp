@@ -98,14 +98,6 @@ void GlobalPlayer::on_death() {
         registry.animates.remove(_entity);
     }
 
-    // tween
-    if (registry.sprites.has(_entity) && registry.transforms.has(_entity)) {
-        Entity visual = Entity();
-        registry.transforms.insert(visual, registry.transforms.get(_entity));
-        registry.sprites.insert(visual, registry.sprites.get(_entity));
-        registry.tweens.emplace(visual, true, TweenKeyframes::death_fade(1000.f));
-    }
-
     // TODO(peyton): Make it so these create interactable ground loots
     // Copy so we can safely delete items while iterating
     auto items = inventory().items;
