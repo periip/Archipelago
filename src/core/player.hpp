@@ -169,8 +169,6 @@ public:
         num_hotbar_slots = std::clamp(n, 1, MAX_HOTBAR_SLOTS);
     }
 
-    Entity death_visual_entity;
-    bool has_death_visual = false;
 #if ARCHI_DEBUG
     static constexpr float MAX_VELOCITY = 150.f;
 #else

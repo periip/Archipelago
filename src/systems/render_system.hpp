@@ -101,7 +101,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     // Debug render
     bool debug_render;
-    float death_vignette_fade_duration_ms = 1500.f;
+    float death_vignette_fade_duration_ms = 4000.f;
     float death_vignette_max_alpha = 0.85f;
     float death_vignette_radius = 0.5f;
     float death_vignette_softness = 0.45f;
