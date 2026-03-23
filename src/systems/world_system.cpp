@@ -65,27 +65,3 @@ float WorldSystem::get_physical_time() {
 float WorldSystem::get_time_scale() {
     return Game::get_instance()->time_scale;
 }
-
-void WorldSystem::start_new_game() {
-    // Reset game state
-    Game* game = Game::get_instance();
-    game->world = WorldTime();
-    game->physical_time = 0.f;
-    game->time_scale = 1.f;
-    game->tutorial_complete = false;
-    game->axe_crafted = false;
-    game->axe_attack_hints_spawned = false;
-    game->hotbar_scroll_hint_dismissed = false;
-
-    // Reset player
-    g_player.reset();
-
-    // Reset cutscene(just in case) and its finished flags
-    CutsceneSystem::get_instance()->reset();
-    for (auto& [name, def] : cutscene_definitions) {
-        def.finished = false;
-    }
-    CutsceneSystem::get_instance()->play("intro");
-    // intro cutscene sets game state as playing
-    // game->state = Game::State::PLAYING;
-}

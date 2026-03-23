@@ -141,6 +141,30 @@ inline void from_json(const nlohmann::json& j, TriangleMesh& tm) {
     }
 }
 
+inline void to_json(nlohmann::json& j, const ParticleSpawnParams& p) {
+    j = nlohmann::json::object();
+    if (p.direction) j["direction"] = *p.direction;
+    if (p.offset_forward) j["offset_forward"] = *p.offset_forward;
+    if (p.offset_forward_range) j["offset_forward_range"] = *p.offset_forward_range;
+    if (p.offset_lateral) j["offset_lateral"] = *p.offset_lateral;
+    if (p.offset_lateral_range) j["offset_lateral_range"] = *p.offset_lateral_range;
+    if (p.particles_per_second) j["particles_per_second"] = *p.particles_per_second;
+    if (p.spawn_offset) j["spawn_offset"] = *p.spawn_offset;
+}
+
+inline void from_json(const nlohmann::json& j, ParticleSpawnParams& p) {
+    if (j.contains("direction")) p.direction = j["direction"].get<vec2>();
+    if (j.contains("offset_forward")) p.offset_forward = j["offset_forward"].get<float>();
+    if (j.contains("offset_forward_range")) p.offset_forward_range = j["offset_forward_range"].get<float>();
+    if (j.contains("offset_lateral")) p.offset_lateral = j["offset_lateral"].get<float>();
+    if (j.contains("offset_lateral_range")) p.offset_lateral_range = j["offset_lateral_range"].get<float>();
+    if (j.contains("particles_per_second")) p.particles_per_second = j["particles_per_second"].get<int>();
+    if (j.contains("spawn_offset")) p.spawn_offset = j["spawn_offset"].get<vec2>();
+}
+
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ParticleGenerator, type, spawn_rate, timer, lifetime, spawn_params, is_active);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ParticleGeneratorGroup, generators);
+
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Collider, box, mesh_bounds);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(AnimateItem, loop, pop_when_complete, propagate_frame, interval, texture, channel, frame);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Animate, timer, item_stack);

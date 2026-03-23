@@ -602,8 +602,8 @@ struct Repairable {
 
     Repairable(std::vector<CraftingEntry> reqs = {}, std::string l = "", float i_r = 10.f, bool r = false) :
         requirements(reqs),
-        label(l),
         interaction_radius(i_r),
+        label(l),
         repaired(r) {}
 };
 

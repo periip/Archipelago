@@ -1,5 +1,6 @@
 #include "game.hpp"
 
+#include <systems/cutscene_system.hpp>
 #include <systems/demo_system.hpp>
 
 #include "../render/ui/base_window.hpp"
@@ -225,25 +226,7 @@ bool Game::load(const std::string& path) {
         for (const std::string& note_name : collected_notes) {
             g_player.add_note(note_name);
         }
-        g_player.reinitialize_particle_generators();
     }
-
-    // Clear particle generators for resource nodes to reset their visual state
-    registry.resource_nodes.for_each([](const Entity& entity, const ResourceNode& node) {
-        if (registry.particle_generator_groups.has(entity)) {
-            registry.particle_generator_groups.remove(entity);
-        }
-
-        // Reinitialize particle generators based on resource type
-        if (node.type == "TREE") {
-            // Trees have LEAF particles at 0.3f probability
-            if (Randomizer::get_random_float(0.f, 1.f) <= 0.3f) {
-                ParticleGeneratorGroup& group = registry.particle_generator_groups.get_or_emplace(entity);
-                group.generators.emplace_back("LEAF");
-            }
-        }
-        // Other resource types (CACTUS, SANDSTONE, etc.) don't have particles
-    });
 
     // Reset the global mapping pointer
     g_load_id_map = nullptr;
@@ -251,4 +234,27 @@ bool Game::load(const std::string& path) {
     logger.info("Game loaded from %s", path);
 
     return true;
+}
+
+void Game::new_game() {
+    // Reset game state
+    world = WorldTime();
+    physical_time = 0.f;
+    time_scale = 1.f;
+    tutorial_complete = false;
+    axe_crafted = false;
+    axe_attack_hints_spawned = false;
+    hotbar_scroll_hint_dismissed = false;
+
+    // Reset player
+    g_player.reset();
+
+    // Reset cutscene(just in case) and its finished flags
+    CutsceneSystem::get_instance()->reset();
+    for (auto& [name, def] : cutscene_definitions) {
+        def.finished = false;
+    }
+    CutsceneSystem::get_instance()->play("intro");
+    // intro cutscene sets game state as playing
+    // game->state = Game::State::PLAYING;
 }
