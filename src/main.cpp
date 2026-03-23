@@ -26,6 +26,7 @@
 int main() {
     // Set the active logger categories
     Logger::set_active_categories(LoggerCategory::All);
+    Logger::set_active_logger_level(LoggerLevel::Warn);
 
     Logger logger("Main", LoggerCategory::Core);
     logger.info("Logger initialized");
