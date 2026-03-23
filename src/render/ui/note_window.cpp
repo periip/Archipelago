@@ -58,13 +58,16 @@ void NoteWindow::draw_contents() {
 }
 
 ImGuiWindowFlags NoteWindow::get_window_flags() const {
-    return ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_AlwaysAutoResize;
+    return ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoResize;
 }
 
 void NoteWindow::draw() {
     if (g_player.collected_notes.empty()) {
         return;
     }
+
+    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_Always);
+
     BaseWindow::draw();
 }
 
