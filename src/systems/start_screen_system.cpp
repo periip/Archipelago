@@ -1,6 +1,7 @@
 #include "systems/start_screen_system.hpp"
 
 #include "core/game.hpp"
+#include "core/sound_engine.hpp"
 #include "systems/render_system.hpp"
 #include "systems/world_system.hpp"
 
@@ -43,7 +44,16 @@ bool StartScreenSystem::is_active() const {
 void StartScreenSystem::step(float /*dt*/) {
     buttons[1].disabled = !std::filesystem::exists(SAVE_PATH);
 
-    if (!is_active()) {
+    const bool active = is_active();
+
+    // Stop game music/sounds when returning to start screen
+    if (active && !m_was_active) {
+        SoundEngine::get_instance()->stop_music();
+        SoundEngine::get_instance()->stop_all_sounds();
+    }
+    m_was_active = active;
+
+    if (!active) {
         return;
     }
 
