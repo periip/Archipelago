@@ -289,8 +289,8 @@ bool SpawnPointGenerator::is_valid_spawn(vec2 pos, const SpawnZone& zone, const 
     const vec2 bottom_left = aabb.bottom_left * scale;
     const vec2 bottom_right = aabb.bottom_right * scale;
 
-    const AABB scaled_aabb = {aabb.top_left * scale, aabb.top_right * scale, aabb.bottom_left * scale,
-                              aabb.bottom_right * scale};
+    // const AABB scaled_aabb = {aabb.top_left * scale, aabb.top_right * scale, aabb.bottom_left * scale,
+    //                         aabb.bottom_right * scale};
 
     const std::vector<vec2> check_points = {pos, pos + top_left, pos + top_right, pos + bottom_left,
                                             pos + bottom_right};
