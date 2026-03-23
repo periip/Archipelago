@@ -22,7 +22,7 @@ void MusicMemoryPuzzleSystem::initialize(int a_priority) {
 }
 
 void MusicMemoryPuzzleSystem::handle_controller(float dt, const Entity& entity, MusicMemoryController& controller) {
-    if (controller.is_completed) {
+    if (registry.finished_puzzles.has(entity)) {
         return;
     }
 
@@ -133,8 +133,7 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controlle
                 AnimationStateHandler::add_animate_item(animate, effect_sprite, false, 100.f, false);
                 if (static_cast<size_t>(controller.solve_stage) > controller.correct_sequence.size()) {
                     logger.info("Player solved the music memory puzzle");
-                    controller.is_completed = true;
-                    MainPuzzleSystem::get_instance()->complete_puzzle();
+                    registry.finished_puzzles.emplace(controller_entity);
 
                     SoundEngine::get_instance()->play_sound("bubbles_bursting", 1.f);
                     // increase the item slot to the max
@@ -144,7 +143,7 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controlle
                         create_ground_item("NOTE", vec2(2025, 3988), "note", 1, NOTE_SCALE);
                     registry.note_items.insert(music_puzzle_note_entity, {"MUSIC PUZZLE NOTE"});
                     const Entity bridge_note_entity =
-                        create_ground_item("NOTE", vec2(2030, 3988), "note", 1, NOTE_SCALE);
+                        create_ground_item("NOTE", vec2(2540, 3635), "note", 1, NOTE_SCALE);
                     registry.note_items.insert(bridge_note_entity, {"BRIDGE NOTE"});
                 } else {
                     // Play sound sequence for current stage
@@ -237,10 +236,11 @@ std::string MusicMemoryPuzzleSystem::get_system_name() {
 
 bool MusicMemoryPuzzleSystem::is_puzzle_completed() {
     bool completed = false;
-    controllers->for_each([&](const Entity&, const MusicMemoryController& controller) {
-        if (controller.is_completed) {
+    for (const auto& controller_entity : controllers->entities) {
+        if (registry.finished_puzzles.has(controller_entity)) {
             completed = true;
+            break;
         }
-    });
+    }
     return completed;
 }

@@ -489,6 +489,8 @@ void GlobalPlayer::reset() {
     last_direction = {0.f, 1.f};
     attack_cooldown_ms = 0.f;
     collected_notes.clear();
+    idle_path = "character/character_orange";
+    walk_path = "character/character_orange_walking";
     set_num_hotbar_slots(STARTING_HOTBAR_SLOTS);
     initialize();
 }
