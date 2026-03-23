@@ -90,7 +90,7 @@ void ParticleSystem::step(float dt) {
 
 void ParticleSystem::load_generator(const Entity& entity, ParticleGenerator& generator, int index) {
     // Intialize statuses as PENDING
-    while (index >= generators_loaded[entity].size()) {
+    while (static_cast<size_t>(index) >= generators_loaded[entity].size()) {
         generators_loaded[entity].push_back(LoadStatus::PENDING);
     }
 

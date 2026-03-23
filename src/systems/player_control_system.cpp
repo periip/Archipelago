@@ -86,6 +86,9 @@ void PlayerControlSystem::handle_movement() {
     if (registry.particle_generator_groups.has(g_player.entity())) {
         for (auto& generator : registry.particle_generator_groups.get(g_player.entity()).generators) {
             if (generator.type == "FOOTSTEP_DUST") {
+                if (!is_moving) {
+                    continue;
+                }
                 generator.spawn_params.direction = -new_direction;
 
                 // Custom offset values until we figure out y-sorting for effects

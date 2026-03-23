@@ -106,11 +106,7 @@ void StartScreenSystem::step(float /*dt*/) {
 
 void StartScreenSystem::on_button_click(const std::string& label) {
     if (label == "NEW GAME") {
-        const std::string path = SAVE_PATH;
-        if (std::filesystem::exists(path)) {
-            std::filesystem::remove(path);
-        }
-        WorldSystem::start_new_game();
+        Game::get_instance()->new_game();
     } else if (label == "LOAD GAME") {
         const std::string path = SAVE_PATH;
         // Check a save exists before loading
