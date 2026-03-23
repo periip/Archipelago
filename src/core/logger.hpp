@@ -51,6 +51,7 @@ class Logger {
     std::string logger_name;
 
     static LoggerCategory active_categories;
+    static LoggerLevel active_logging_level;
 
     void log(const std::string& msg, LoggerLevel message_log_level = LoggerLevel::Info);
 
@@ -72,6 +73,12 @@ public:
     template <typename... Categories>
     static LoggerCategory set_active_categories(Categories... categories) {
         return set_active_categories({categories...});
+    }
+
+    static LoggerLevel set_active_logger_level(LoggerLevel level);
+
+    static LoggerLevel get_active_logger_level() {
+        return active_logging_level;
     }
 
     LoggerLevel get_logger_level();

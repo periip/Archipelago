@@ -249,7 +249,7 @@ void DemoSystem::spawn() {
     const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_points("tree", tree_aabb, TREE_SCALE);
 
     for (const auto& loc : tree_tiles) {
-         create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE",1, 2, 0.2f}}, loc, TREE_SCALE, 5, "pixel_16_woods/round_tree", "arch_round_tree",
+         create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE",0, 2, 0.4f}}, loc, TREE_SCALE, 5, "pixel_16_woods/round_tree", "arch_round_tree",
                              TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)), "LEAF", 0.3f);
     }
 
@@ -269,7 +269,7 @@ void DemoSystem::spawn() {
     // spawn desert rocks
     const std::vector<vec2> sandstone_tiles = SpawnPointGenerator::get_instance()->generate_points("sandstone", cactus_aabb, 1.f);
     for (const auto& loc : sandstone_tiles) {
-        std::vector<DropEntry> drops = {{"ROCK", 2, 4, 1.f}, {"FLINT", 1, 2, 1.f}};
+        const std::vector<DropEntry> drops = {{"ROCK", 2, 4, 1.f}, {"FLINT", 1, 2, 1.f}};
         create_resource_node("SANDSTONE", drops, loc, 1.f, 8, "sandstone_rocks/rocks" + std::to_string(rand() % 2 + 1), "",
                              TweenKeyframes::fade_out(1.f), "");
     }

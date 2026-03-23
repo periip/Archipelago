@@ -1,6 +1,6 @@
 #define SDL_MAIN_HANDLED
 
-#if ARCHI_DEBUG
+#if ARCHI_DEBUG && defined(_WIN32)
 #define _CRTDBG_MAP_ALLOC  // NOLINT
 
 #include <crtdbg.h>
@@ -26,6 +26,7 @@
 int main() {
     // Set the active logger categories
     Logger::set_active_categories(LoggerCategory::All);
+    Logger::set_active_logger_level(LoggerLevel::Warn);
 
     Logger logger("Main", LoggerCategory::Core);
     logger.info("Logger initialized");
@@ -86,6 +87,15 @@ int main() {
     // Clamp fps to a minimum of 10fps to prevent teleportation explots
     constexpr float MAX_DELTA_MS = 100.f;
 
+#if defined(__linux__)
+    const bool skip_focus_gate = glfwGetPlatform() == GLFW_PLATFORM_WAYLAND;
+    if (skip_focus_gate) {
+        logger.info("Wayland detected, skipping focus gate in main loop");
+    }
+#else
+    constexpr bool skip_focus_gate = false;
+#endif
+
     // Loop continues until the window is closed
     while (!glfwWindowShouldClose(window)) {
         // Poll for and process events (keyboard/mouse input, window resizing,
@@ -97,11 +107,13 @@ int main() {
             static_cast<float>((std::chrono::duration_cast<std::chrono::microseconds>(nt - pt)).count()) / 1000.f;
         pt = nt;
 
-        const bool is_window_focused = glfwGetWindowAttrib(window, GLFW_FOCUSED) == GLFW_TRUE;
-        const bool is_window_iconified = glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_TRUE;
+        if (!skip_focus_gate) {
+            const bool is_window_focused = glfwGetWindowAttrib(window, GLFW_FOCUSED) == GLFW_TRUE;
+            const bool is_window_iconified = glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_TRUE;
 
-        if (!is_window_focused || is_window_iconified) {
-            continue;
+            if (!is_window_focused || is_window_iconified) {
+                continue;
+            }
         }
 
         elapsed_ms = std::clamp(elapsed_ms, 0.f, MAX_DELTA_MS);
@@ -109,7 +121,7 @@ int main() {
         WorldSystem::get_instance()->step(elapsed_ms);
     }
 
-#if ARCHI_DEBUG
+#if ARCHI_DEBUG && defined(_WIN32)
     _CrtDumpMemoryLeaks();
 #endif
 

@@ -1,5 +1,8 @@
 #include "main_puzzle_system.hpp"
 
+#include "core/ecs/registry.hpp"
+#include "puzzle/base_puzzle_system.hpp"
+
 void MainPuzzleSystem::initialize(int a_priority) {
     logger = Logger("MainPuzzleSystem", LoggerCategory::Puzzle);
     GameSystem::initialize(a_priority);
@@ -23,16 +26,8 @@ void MainPuzzleSystem::register_puzzle_system(BaseSystem* puzzle_system) {
     puzzle_systems.push_back(puzzle_system);
 }
 
-void MainPuzzleSystem::complete_puzzle() {
-    completed_puzzles++;
-}
-
 int MainPuzzleSystem::get_completed_puzzles() const {
-    return completed_puzzles;
-}
-
-void MainPuzzleSystem::set_completed_puzzles(int count) {
-    completed_puzzles = count;
+    return static_cast<int>(registry.finished_puzzles.components.size());
 }
 
 std::string MainPuzzleSystem::get_system_name() {

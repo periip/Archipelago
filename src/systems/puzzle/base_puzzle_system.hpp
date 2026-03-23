@@ -16,11 +16,12 @@ class BasePuzzleSystem : public BaseSystem, public Singleton<T> {
 
 protected:
     Logger logger;
-    ComponentContainer<Controller>* controllers;
     ~BasePuzzleSystem() override = default;
     vec2 position;
 
 public:
+    ComponentContainer<Controller>* controllers;
+
     /**
      * @brief Initialize the Puzzle System and register it to the Main Puzzle System.
      *

@@ -44,6 +44,7 @@ public:
     ComponentContainer<MusicMemoryBlock> music_memory_blocks{"music_memory_blocks"};
     ComponentContainer<MoonPuzzleController> moon_puzzle_controllers{"moon_puzzle_controllers"};
     ComponentContainer<MoonPuzzleBlock> moon_puzzle_blocks{"moon_puzzle_blocks"};
+    ComponentContainer<FinishedPuzzle> finished_puzzles{"finished_puzzles"};
 
     ComponentContainer<Hint> hints{"hints", false};
     ComponentContainer<DeathTween> death_tweens{"death_tweens"};
@@ -53,7 +54,7 @@ public:
     ComponentContainer<Saveable> saveables{"saveables"};
     ComponentContainer<Text> texts{"texts"};
     ComponentContainer<Particle> particles{"particles"};
-    ComponentContainer<ParticleGeneratorGroup> particle_generator_groups{"particle_generator_groups", false};
+    ComponentContainer<ParticleGeneratorGroup> particle_generator_groups{"particle_generator_groups"};
     ComponentContainer<LootTable> loot_tables{"loot_tables"};
     ComponentContainer<NoteItem> note_items{"note_items"};
     ComponentContainer<CutsceneEntity> cutscene_entities{"cutscene_entities", false};
@@ -98,6 +99,7 @@ public:
         registry_list.push_back(&music_memory_blocks);
         registry_list.push_back(&moon_puzzle_controllers);
         registry_list.push_back(&moon_puzzle_blocks);
+        registry_list.push_back(&finished_puzzles);
 
         registry_list.push_back(&hints);
         registry_list.push_back(&debug_meshes);

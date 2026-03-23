@@ -23,7 +23,7 @@ std::unordered_map<CreatureType, float> spawn_type_cooldowns;
 // TODO (Gurman): JSON
 static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {{"BUNNY", 10}, {"COW", 10},      {"CHICKEN", 10},
                                                                   {"GOOSE", 8},  {"SLIME", 30},    {"SKELETON", 30},
-                                                                  {"MIMIC", 15}, {"SCORPION", 25}, {"SPIDER", 30}};
+                                                                  {"MIMIC", 15}, {"SCORPION", 50}, {"SPIDER", 60}};
 
 // Spawns creatures at random locations on the map at a fixed interval, until the quota for each creature type is met
 void CreatureSystem::spawn_system(const float elapsed_ms) {

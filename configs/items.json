@@ -390,7 +390,7 @@
     "max_stack": 1
   },
   "FLINT_ARROW": {
-    "clean_name": "Flint Tipped Arrow",
+    "clean_name": "Flint Arrow",
     "tool_definition": {
       "damage": 1,
       "range": 1.5,
@@ -423,7 +423,7 @@
         "quantity": 1
       }
     ],
-    "max_stack": 1
+    "max_stack": 99
   },
   "BOW": {
     "clean_name": "Bow",

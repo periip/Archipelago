@@ -347,6 +347,10 @@ void RenderSystem::render() {
         std::unordered_map<GLuint, std::vector<InstanceData>> sprite_batches;
         registry.sprites.for_each([&](const Entity& entity, const Sprite& sprite) {
             // Check if it is our current layer target
+            // skip player if dead
+            if (entity == g_player.entity() && g_player.dead()) {
+                return;
+            }
             if (static_cast<int>(sprite.layer) != layer_idx) {
                 return;
             }

@@ -5,6 +5,7 @@
 #include <iostream>
 
 LoggerCategory Logger::active_categories = LoggerCategory::All;
+LoggerLevel Logger::active_logging_level = LoggerLevel::Trace;
 
 LoggerCategory Logger::set_active_categories(std::initializer_list<LoggerCategory> categories) {
     LoggerCategory combined = LoggerCategory::None;
@@ -13,6 +14,11 @@ LoggerCategory Logger::set_active_categories(std::initializer_list<LoggerCategor
     }
     active_categories = combined;
     return active_categories;
+}
+
+LoggerLevel Logger::set_active_logger_level(LoggerLevel level) {
+    active_logging_level = level;
+    return active_logging_level;
 }
 
 LoggerLevel Logger::get_logger_level() {
@@ -68,7 +74,8 @@ void Logger::log(const std::string& msg, LoggerLevel message_log_level) {
         return;
     }
 
-    if (message_log_level < logging_level) {
+    const LoggerLevel effective_level = active_logging_level > logging_level ? active_logging_level : logging_level;
+    if (message_log_level < effective_level) {
         return;
     }
 
