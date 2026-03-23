@@ -24,7 +24,13 @@ void MoonPuzzleSystem::spawn_nearby(vec2 loc, MoonPuzzleController& controller) 
 
     const Entity verify_entity = Entity();
     Transform& t = registry.transforms.emplace(verify_entity, loc, 0.f, vec2(1.f));
-    const Collider& col = registry.colliders.insert(verify_entity, Collider{def.aabb, {}});
+    const auto& col =
+        def.mesh_bounds.size()
+            ? registry.colliders.insert(
+                  verify_entity,
+                  Collider{PhysicsSystem::generate_aabb_from_mesh(def.mesh_bounds.at(CollisionType::ATTACK)), {}})
+            : registry.colliders.insert(verify_entity, Collider{def.aabb, {}});
+    logger.debug("Collider mesh size: %d", col.mesh_bounds.size());
 
     const vec2 start_position = t.position;
     for (int attempt = 0; attempt < 20; ++attempt) {
@@ -36,7 +42,7 @@ void MoonPuzzleSystem::spawn_nearby(vec2 loc, MoonPuzzleController& controller) 
             return;
         }
         const float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
-        const float distance = Randomizer::get_random_float(1.0f, 10.f);
+        const float distance = Randomizer::get_random_float(1.0f, 16.f);
         t.position = start_position + vec2(cos(angle) * distance, sin(angle) * distance);
     }
 
@@ -140,7 +146,7 @@ Entity MoonPuzzleSystem::create_puzzle(vec2 /*puzzle_loc*/) {
                                     controller_transform);
         registry.sprites.insert(block_entity,
                                 SpriteHandler::create_sprite("ground/moon_puzzle_block/block" + std::to_string(i + 1),
-                                                             LayerType::OBJECTS, Anchors::CENTER));
+                                                             LayerType::GROUND_OBJECTS, Anchors::CENTER));
         registry.proximities.insert(block_entity, {TILE_SIZE * 2.f});
         registry.saveables.emplace(block_entity);
         controller.children.push_back(block_entity);
@@ -151,7 +157,7 @@ Entity MoonPuzzleSystem::create_puzzle(vec2 /*puzzle_loc*/) {
     registry.transforms.emplace(indicator_entity, indicator_entity, controller_entity, vec2(0.f), 0.f, vec2(3.f),
                                 controller_transform);
     registry.sprites.insert(indicator_entity, SpriteHandler::create_sprite("ground/moon_puzzle_center/moon1",
-                                                                           LayerType::OBJECTS, Anchors::CENTER));
+                                                                           LayerType::GROUND_OBJECTS, Anchors::CENTER));
     registry.saveables.emplace(indicator_entity);
 
     return controller_entity;
