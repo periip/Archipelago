@@ -117,6 +117,10 @@ void StartScreenSystem::on_button_click(const std::string& label) {
         if (std::filesystem::exists(path)) {
             Game::get_instance()->load(path);
             Game::get_instance()->state = Game::State::PLAYING;
+            // Note for Peyton: This should be changed when the world is playing music based on different islands and
+            // time(day/night)
+            SoundEngine::get_instance()->play_music("main_theme");
+            SoundEngine::get_instance()->set_music_volume(0.02f);
         }
     } else if (label == "SETTINGS") {
         // todo(Leave)
