@@ -1,6 +1,7 @@
 #include "moon_puzzle_system.hpp"
 
 #include "core/map.hpp"
+#include "core/world_init.hpp"
 #include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/cleanup_system.hpp"
@@ -81,6 +82,10 @@ void MoonPuzzleSystem::handle_controller(float dt, const Entity& entity, MoonPuz
                 if (check_objectives(controller) == 0) {
                     update_sprites(false, controller);
                     registry.finished_puzzles.emplace(entity);
+
+                    auto note_entity = create_ground_item(
+                        "NOTE", registry.transforms.get(entity).position + vec2(0.f, -32.f), "note", 1, NOTE_SCALE);
+                    registry.note_items.insert(note_entity, {"MOON PUZZLE NOTE"});
                 }
             } else {
                 if (controller.spawn_timer < 0.f) {
