@@ -14,10 +14,11 @@ OldManScreen::OldManScreen() {
     const std::string path = config_path("old_man_lines.json");
     try {
         Config cfg(path);
-        lines = cfg.get<std::vector<std::string>>("lines");
+        mumble_lines = cfg.get<std::vector<std::string>>("lines");
     } catch (...) {
-        lines.emplace_back("Go away! I'm busy...");
+        mumble_lines.emplace_back("Go away! I'm busy...");
     }
+    lines = {mumble_lines, ending_lines};
     on_key_pressed.listen(this, &OldManScreen::handle_key);
 }
 
@@ -32,11 +33,17 @@ void OldManScreen::show() {
     SoundEngine::get_instance()->play_sound_random("misc/old_man", 0.5f);
 
     line_idx = 0;
-    if (MainPuzzleSystem::get_instance()->get_completed_puzzles() >= 2) {
-        lines = {"Congratulations, you've completed my puzzles...", "Now, get your reward.."};
+    if (MainPuzzleSystem::get_instance()->get_completed_puzzles() >= 2 && dialogue_idx == 0) {
+        dialogue_idx = 1;
+        registry.npcs.for_each([&](const Entity& entity, const auto& npc) {
+            if (npc.name == "Final Chest" && !registry.interactables.has(entity)) {
+                registry.interactables.emplace(entity);
+            }
+        });
         loop = false;
-    } else {
-        Randomizer::shuffle(lines);
+    } else if (MainPuzzleSystem::get_instance()->get_completed_puzzles() == 0) {
+        Randomizer::shuffle(lines[0]);
+        dialogue_idx = 0;
         loop = true;
     }
 }
@@ -48,11 +55,11 @@ void OldManScreen::next_line() {
     }
     last_sound_time = now;
     SoundEngine::get_instance()->play_sound_random("misc/old_man", 0.5f);
-    if (loop) {
-        line_idx = (line_idx + 1) % static_cast<int>(lines.size());
-    } else if (line_idx + 1 == static_cast<int>(lines.size())) {
-        hide();
 
+    if (loop) {
+        line_idx = (line_idx + 1) % static_cast<int>(lines[dialogue_idx].size());
+    } else if (line_idx + 1 == static_cast<int>(lines[dialogue_idx].size())) {
+        hide();
     } else {
         line_idx++;
     }
@@ -113,18 +120,9 @@ void OldManScreen::draw() {
     rs->draw_text_screen_space("Old Man", "SourceSansPro-Regular", cx, cy + bh * 0.28f, 0.42f, NAME_COLOUR);
 
     // line
-    if (MainPuzzleSystem::get_instance()->get_completed_puzzles() >= 2) {
-        rs->draw_text_screen_space(lines[line_idx], "SourceSansPro-Regular", cx, cy - bh * 0.05f, 0.52f,
-                                   DIALOGE_COLOUR);
-        registry.npcs.for_each([&](const Entity& entity, const auto& npc) {
-            if (npc.name == "Final Chest" && !registry.interactables.has(entity)) {
-                registry.interactables.emplace(entity);
-            }
-        });
-    } else {
-        const std::string& line = lines.empty() ? "Hello there" : lines[line_idx];
-        rs->draw_text_screen_space(line, "SourceSansPro-Regular", cx, cy - bh * 0.05f, 0.52f, DIALOGE_COLOUR);
-    }
+    assert(!lines.empty());
+    const std::string& line = lines[dialogue_idx][line_idx];
+    rs->draw_text_screen_space(line, "SourceSansPro-Regular", cx, cy - bh * 0.05f, 0.52f, DIALOGE_COLOUR);
 
     // close hint
     rs->draw_text_screen_space("[SPACE] Next  [E] Close", "SourceSansPro-Regular", cx, cy - bh * 0.3f, 0.35f,

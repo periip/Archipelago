@@ -25,6 +25,10 @@ private:
     bool active = false;
     bool loop;
     int line_idx = 0;
-    std::vector<std::string> lines;
+    int dialogue_idx = 0;
+    std::vector<std::vector<std::string>> lines;
+    std::vector<std::string> mumble_lines;
+    std::vector<std::string> ending_lines = {"Congratulations, you've completed my puzzles...",
+                                             "Now, get your reward.."};
     double last_sound_time = -999.0;
 };
