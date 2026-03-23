@@ -269,7 +269,7 @@ void DemoSystem::spawn() {
     // spawn desert rocks
     const std::vector<vec2> sandstone_tiles = SpawnPointGenerator::get_instance()->generate_points("sandstone", cactus_aabb, 1.f);
     for (const auto& loc : sandstone_tiles) {
-        std::vector<DropEntry> drops = {{"ROCK", 2, 4, 1.f}, {"FLINT", 1, 2, 1.f}};
+        const std::vector<DropEntry> drops = {{"ROCK", 2, 4, 1.f}, {"FLINT", 1, 2, 1.f}};
         create_resource_node("SANDSTONE", drops, loc, 1.f, 8, "sandstone_rocks/rocks" + std::to_string(rand() % 2 + 1), "",
                              TweenKeyframes::fade_out(1.f), "");
     }
