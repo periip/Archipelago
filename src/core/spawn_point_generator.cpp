@@ -65,16 +65,19 @@ vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, con
     const float cross_type_spacing = (aabb_width + aabb_height) * 0.75f;
 
     for (const SpawnZone& zone : spawn_zones) {
-        const std::string cache_key = zone.type + zone.category;
+        // const std::string cache_key = zone.type + zone.category;
 
-        // if valid_tiles cache is empty, get valid tiles, otherwise use the cache
-        if (valid_tiles_cache.count(cache_key) == 0) {
-            valid_tiles_cache[cache_key] = get_valid_tiles(zone, aabb, scale);
-        }
-        const std::vector<ivec2>& valid_tiles = valid_tiles_cache[cache_key];
-        if (valid_tiles.empty()) {
-            continue;
-        }
+        // // if valid_tiles cache is empty, get valid tiles, otherwise use the cache
+        // if (valid_tiles_cache.count(cache_key) == 0) {
+        //     valid_tiles_cache[cache_key] = get_valid_tiles(zone, aabb, scale);
+        // }
+        // const std::vector<ivec2>& valid_tiles = valid_tiles_cache[cache_key];
+        // if (valid_tiles.empty()) {
+        //     continue;
+        // }
+
+        const std::vector<ivec2>& valid_tiles = get_valid_tiles(zone, aabb, scale);
+
 
         const int MAX_ATTEMPTS = std::min(static_cast<int>(valid_tiles.size()) * 2, 60);
         for (int k = 0; k < MAX_ATTEMPTS; k++) {
@@ -133,6 +136,7 @@ std::vector<vec2> SpawnPointGenerator::generate_points(const std::string& type, 
         }
     }
 
+    logger.info("Generated %d spawn points for type: %s", static_cast<int>(selected_cells.size()), type.c_str());
     return selected_cells;
 }
 
@@ -142,15 +146,16 @@ std::vector<vec2> SpawnPointGenerator::generate_random(const SpawnZone& zone, co
     std::vector<vec2> accepted;
     SpatialHash local_hash(TILE_SIZE);
 
-    // if valid_tiles cache is empty, get valid tiles, otherwise use the cache
-    const std::string cache_key = zone.type + zone.category;
-    if (valid_tiles_cache.count(cache_key) == 0) {
-        valid_tiles_cache[cache_key] = get_valid_tiles(zone, aabb, scale);
-    }
-    const std::vector<ivec2>& valid_tiles = valid_tiles_cache[cache_key];
-    if (valid_tiles.empty()) {
-        return accepted;
-    }
+    // // if valid_tiles cache is empty, get valid tiles, otherwise use the cache
+    // const std::string cache_key = zone.type + zone.category;
+    // if (valid_tiles_cache.count(cache_key) == 0) {
+    //     valid_tiles_cache[cache_key] = get_valid_tiles(zone, aabb, scale);
+    // }
+    // const std::vector<ivec2>& valid_tiles = valid_tiles_cache[cache_key];
+    // if (valid_tiles.empty()) {
+    //     return accepted;
+    // }
+    const std::vector<ivec2>& valid_tiles = get_valid_tiles(zone, aabb, scale);
 
     const int max_entities = static_cast<int>(static_cast<float>(valid_tiles.size()) * zone.density);
     const int MAX_ATTEMPTS = max_entities * 10;
@@ -187,15 +192,18 @@ std::vector<vec2> SpawnPointGenerator::generate_poisson_disk(const SpawnZone& zo
     std::vector<vec2> active;
     SpatialHash local_hash(TILE_SIZE);
 
-    // if valid_tiles cache is empty, get valid tiles, otherwise use the cache
-    const std::string cache_key = zone.type + zone.category;
-    if (valid_tiles_cache.count(cache_key) == 0) {
-        valid_tiles_cache[cache_key] = get_valid_tiles(zone, aabb, scale);
-    }
-    const std::vector<ivec2>& valid_tiles = valid_tiles_cache[cache_key];
-    if (valid_tiles.empty()) {
-        return accepted;
-    }
+    // // if valid_tiles cache is empty, get valid tiles, otherwise use the cache
+    // const std::string cache_key = zone.type + zone.category;
+    // if (valid_tiles_cache.count(cache_key) == 0) {
+    //     valid_tiles_cache[cache_key] = get_valid_tiles(zone, aabb, scale);
+    // }
+    // const std::vector<ivec2>& valid_tiles = valid_tiles_cache[cache_key];
+    // if (valid_tiles.empty()) {
+    //     return accepted;
+    // }
+
+    const std::vector<ivec2>& valid_tiles = get_valid_tiles(zone, aabb, scale);
+
 
     // Find random valid first point
     const ivec2 random_tile_coord =
@@ -309,9 +317,9 @@ bool SpawnPointGenerator::is_valid_spawn(vec2 pos, const SpawnZone& zone, const 
             return false;
         }
 
-        if (Map::get_instance()->check_partial(Map::get_instance()->get_tile_coords(check_pos))) {
-            return false;
-        }
+        // if (Map::get_instance()->check_partial(Map::get_instance()->get_tile_coords(check_pos))) {
+        //     return false;
+        // }
 
         // TODO(Leave) Would prevent creatures spawning in stuff but this is super expensive function and REDUCES fps,
         // need more effiecent caching if (Map::get_instance()->is_collidable(scaled_aabb, pos)) {
