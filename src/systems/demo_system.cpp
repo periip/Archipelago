@@ -208,6 +208,22 @@ void DemoSystem::on_window_resize(int, int) {
     update_hotbar_hints_position();
 }
 
+void DemoSystem::reset() {
+    // Remove existing tutorial items
+    for (int i = 0; i < static_cast<int>(TutorialGoalId::COUNT); ++i) {
+        registry.remove_all_components_of(
+            Game::get_instance()->tutorial_goals[static_cast<TutorialGoalId>(i)].hint_entity);
+    }
+
+    // Reinitialize tutorial items
+    for (int i = 0; i < static_cast<int>(TutorialGoalId::COUNT); ++i) {
+        auto& goal = Game::get_instance()->tutorial_goals[static_cast<TutorialGoalId>(i)];
+        goal.completed = false;
+        goal.active = false;
+    }
+
+    tutorial();
+}
 void DemoSystem::tutorial() {
     constexpr vec2 scale{1.5f};
     const float offset = 7.f + TILE_SIZE;

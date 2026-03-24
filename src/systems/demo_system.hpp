@@ -43,6 +43,7 @@ public:
      * @brief Create the tutorial
      */
     void tutorial();
+    void reset();
     std::string get_system_name() override;
     void set_map_position(float x, float y);
 };

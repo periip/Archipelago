@@ -248,7 +248,7 @@ void Game::new_game() {
 
     // Reset player
     g_player.reset();
-
+    DemoSystem::get_instance()->reset();
     // Reset cutscene(just in case) and its finished flags
     CutsceneSystem::get_instance()->reset();
     for (auto& [name, def] : cutscene_definitions) {
