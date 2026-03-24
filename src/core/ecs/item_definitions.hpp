@@ -8,7 +8,7 @@
 
 #include "components.hpp"
 
-constexpr size_t MAX_STACK = 64;
+constexpr size_t MAX_STACK = 2;
 
 // A tool is an item that has a Tool Definition
 struct ToolDefinition {
