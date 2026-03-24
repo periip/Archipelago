@@ -17,11 +17,11 @@
 #include "systems/physics/physics_system.hpp"
 #include "systems/render_system.hpp"
 #include "tween/keyframes.hpp"
+#include "hud_system.hpp"
 
 namespace {
-constexpr float HOTBAR_SLOT_SPACING = 75.f;
-constexpr float HOTBAR_SLOT_MARGIN_Y = 20.f;
-constexpr float HOTBAR_HINT_OFFSET_X = 75.f;
+constexpr float HOTBAR_HINT_MARGIN_Y = 20.f;
+constexpr float HOTBAR_HINT_OFFSET_X = HotbarLayout::SLOT_SPACING;
 constexpr float HOTBAR_HINT_Y = 10.f;
 constexpr float HOTBAR_HINT_SCALE = 3.f;
 constexpr float HOTBAR_HINT_ANIMATION_MS = 200.f;
@@ -145,6 +145,16 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
         case GLFW_KEY_3:
             complete_goal(TutorialGoalId::HOTBAR_3, TweenKeyframes::float_and_fade(600.f, vec2(0.f, 6.f)));
             break;
+        case GLFW_KEY_4:
+            complete_goal(TutorialGoalId::HOTBAR_4, TweenKeyframes::float_and_fade(600.f, vec2(0.f, 6.f)));
+            break;
+        case GLFW_KEY_5:
+            complete_goal(TutorialGoalId::HOTBAR_5, TweenKeyframes::float_and_fade(600.f, vec2(0.f, 6.f)));
+            break;
+        case GLFW_KEY_6:
+            complete_goal(TutorialGoalId::HOTBAR_6, TweenKeyframes::float_and_fade(600.f, vec2(0.f, 6.f)));
+            break;
+        
         default:
             break;
     }
@@ -422,19 +432,18 @@ void DemoSystem::update_hotbar_hints_position() const {
     // Update Scroll Hint
     const auto& scroll_goal = Game::get_instance()->tutorial_goals.at(TutorialGoalId::SCROLL_HOTBAR);
     if (registry.transforms.has(scroll_goal.hint_entity)) {
-        const float rightmost_slot_x = hotbar_center_x + center_offset * HOTBAR_SLOT_SPACING;
+        const float rightmost_slot_x = hotbar_center_x + center_offset * HotbarLayout::SLOT_SPACING;
         auto& transform = registry.transforms.get(scroll_goal.hint_entity);
-        transform.position = vec2(rightmost_slot_x + HOTBAR_HINT_OFFSET_X, HOTBAR_SLOT_MARGIN_Y + HOTBAR_HINT_Y);
+        transform.position = vec2(rightmost_slot_x + HOTBAR_HINT_OFFSET_X, HOTBAR_HINT_MARGIN_Y + HOTBAR_HINT_Y);
     }
 
-    // Update 1, 2, 3 Key Hints
-    const TutorialGoalId key_goals[] = {TutorialGoalId::HOTBAR_1, TutorialGoalId::HOTBAR_2, TutorialGoalId::HOTBAR_3};
-    for (int i = 0; i < 3; ++i) {
+    // Update Key hints
+    for (int i = 0; i < g_player.num_hotbar_slots; ++i) {
         const auto& goal = Game::get_instance()->tutorial_goals.at(key_goals[i]);
         if (registry.transforms.has(goal.hint_entity)) {
-            const float x = hotbar_center_x + (static_cast<float>(i) - center_offset) * HOTBAR_SLOT_SPACING;
+            const float x = hotbar_center_x + (static_cast<float>(i) - center_offset) * HotbarLayout::SLOT_SPACING;
             auto& transform = registry.transforms.get(goal.hint_entity);
-            transform.position = vec2(x, HOTBAR_SLOT_MARGIN_Y + HOTBAR_KEY_OFFSET_Y);
+            transform.position = vec2(x, HOTBAR_HINT_MARGIN_Y + HOTBAR_KEY_OFFSET_Y);
         }
     }
 }
@@ -493,9 +502,8 @@ void DemoSystem::step(float /*dt*/) {
             registry.transforms.emplace(scroll_goal.hint_entity, vec2(0.f), 0.f, vec2(HOTBAR_HINT_SCALE));
         }
         
-        // Handle 1, 2, 3 Key Hints
-        const TutorialGoalId key_goals[] = {TutorialGoalId::HOTBAR_1, TutorialGoalId::HOTBAR_2, TutorialGoalId::HOTBAR_3};
-        for (int i = 0; i < 3; ++i) {
+        // Handle Key Hints
+        for (int i = 0; i < g_player.num_hotbar_slots; ++i) {
             auto& goal = Game::get_instance()->tutorial_goals[key_goals[i]];
             if (!goal.completed && !goal.active && (Game::get_instance()->axe_attack_hints_spawned || !Game::get_instance()->hotbar_scroll_hint_dismissed)) {
                 goal.active = true;

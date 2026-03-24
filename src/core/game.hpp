@@ -19,6 +19,9 @@ enum class TutorialGoalId {
     HOTBAR_1,
     HOTBAR_2,
     HOTBAR_3,
+    HOTBAR_4,
+    HOTBAR_5,
+    HOTBAR_6,
     COUNT
 };
 

@@ -5,6 +5,7 @@
 #include "core/game.hpp"
 #include "game_system.hpp"
 #include "render/anchors.hpp"
+#include <array>
 
 /**
  * System responsible for generating various demos for milestones
@@ -17,6 +18,7 @@ class DemoSystem final : public GameSystem<DemoSystem> {
 
     std::vector<Entity> axe_attack_entities;
     vec2 map_position;
+    std::array<TutorialGoalId, 6> key_goals = {TutorialGoalId::HOTBAR_1, TutorialGoalId::HOTBAR_2, TutorialGoalId::HOTBAR_3, TutorialGoalId::HOTBAR_4, TutorialGoalId::HOTBAR_5, TutorialGoalId::HOTBAR_6};
 
     /**
      * @brief Spawns any entities used in this demo.
