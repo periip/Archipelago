@@ -505,7 +505,7 @@ public:
      */
     int get_window_width();
 
-    /**
+    /** //
      * @brief Returns window width
      */
     int get_window_height();
