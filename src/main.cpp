@@ -63,7 +63,9 @@ int main() {
     DemoSystem::get_instance()->initialize(0);
     CreatureSystem::get_instance()->initialize(1);  // Decide the action before player
     HUDSystem::get_instance()->initialize(-1);
+
     CutsceneSystem::get_instance()->initialize(-50);
+    CutsceneSystem::get_instance()->set_pauses(false);
 
     AnimationSystem::get_instance()->initialize(-10);
     AnimationSystem::get_instance()->set_pauses(false);

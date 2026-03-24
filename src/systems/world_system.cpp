@@ -33,8 +33,7 @@ void WorldSystem::step(float dt) {
             }
         } else {
             // Run all non-pausing systems, plus pauseable systems during PLAYING or CUTSCENE
-            if (!system->get_pauses() || Game::get_instance()->state == Game::State::PLAYING ||
-                Game::get_instance()->state == Game::State::CUTSCENE) {
+            if (!system->get_pauses() || Game::get_instance()->state == Game::State::PLAYING) {
                 system->step(dt);
             }
         }
