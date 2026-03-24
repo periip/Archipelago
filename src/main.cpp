@@ -42,6 +42,7 @@ int main() {
     load_cutscene_definitions(config_path("cutscenes/intro.json"));
 
     RenderSystem::get_instance()->ui_initialize();
+    RenderSystem::get_instance()->set_pauses(false);
 
     logger.trace("Trace shouldn't be printed with default logging level");
 
@@ -63,9 +64,16 @@ int main() {
     CreatureSystem::get_instance()->initialize(1);  // Decide the action before player
     HUDSystem::get_instance()->initialize(-1);
     CutsceneSystem::get_instance()->initialize(-50);
+
     AnimationSystem::get_instance()->initialize(-10);
+    AnimationSystem::get_instance()->set_pauses(false);
+
     StartScreenSystem::get_instance()->initialize(50);
+    StartScreenSystem::get_instance()->set_pauses(false);
+
     ParticleSystem::get_instance()->initialize(-5);
+    ParticleSystem::get_instance()->set_pauses(false);
+
     LootSystem::get_instance()->initialize(-2);
     RepairSystem::get_instance()->initialize(0);
     TileRepairSystem::get_instance()->initialize(0);
@@ -73,6 +81,7 @@ int main() {
     /* ================ */
     /* Cleanup system must run last */
     CleanupSystem::get_instance()->initialize(-9999);
+    CleanupSystem::get_instance()->set_pauses(false);
 
     auto sound_engine = SoundEngine::get_instance();
     sound_engine->initialize();

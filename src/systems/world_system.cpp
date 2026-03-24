@@ -26,12 +26,9 @@ void WorldSystem::step(float dt) {
             continue;
         }
 
-        const bool is_start_screen_system =
-            system->get_system_name() == "StartScreenSystem" || system->get_system_name() == "RenderSystem";
-
         if (is_start_screen) {
-            // Only run start screen and render systems during start screen
-            if (is_start_screen_system) {
+            // Only run certain systems during start screen
+            if (!system->get_pauses()) {
                 system->step(dt);
             }
         } else {
