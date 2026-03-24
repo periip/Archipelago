@@ -30,6 +30,8 @@ class RenderSystem : public GameSystem<RenderSystem> {
     GLFWwindow* window;
     int width;
     int height;
+    int window_width = 0;  // logical window size (for mac mouse coords)
+    int window_height = 0;
     int pending_width;
     int pending_height;
     float aspect_ratio;
@@ -505,10 +507,13 @@ public:
      */
     int get_window_width();
 
-    /** //
-     * @brief Returns window width
+    /**
+     * @brief Returns window height
      */
     int get_window_height();
+
+    int get_logical_width();
+    int get_logical_height();
 
     vec2 get_default_size();
     void toggle_debug_render();
