@@ -6651,14 +6651,14 @@
                 }, 
                 {
                  "height":0,
-                 "id":243,
+                 "id":245,
                  "name":"starting_point",
                  "rotation":0,
                  "type":"",
                  "visible":true,
                  "width":0,
-                 "x":1977,
-                 "y":2344
+                 "x":1240,
+                 "y":2441
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -12334,12 +12334,12 @@
                 }],
          "opacity":1,
          "type":"objectgroup",
-         "visible":true,
+         "visible":false,
          "x":0,
          "y":0
         }],
  "nextlayerid":44,
- "nextobjectid":244,
+ "nextobjectid":246,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.11.2",

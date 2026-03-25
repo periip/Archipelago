@@ -8,6 +8,7 @@
 #include "core/config.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/ecs/serialization.hpp"
+#include "core/map.hpp"
 #include "core/randomizer.hpp"
 #include "event.hpp"
 #include "player.hpp"
@@ -248,6 +249,8 @@ void Game::new_game() {
     hotbar_scroll_hint_dismissed = false;
     // Reset player
     g_player.reset();
+    // Reset repairable tiles in map
+    Map::get_instance()->reset();
     // Remove any active notifications
     registry.notifications.clear();
     // Reset puzzles

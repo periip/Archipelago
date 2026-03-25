@@ -832,3 +832,10 @@ vec2 Map::get_closest_valid_position(vec2 position) {
     }
     return position;
 }
+
+void Map::reset() {
+    for (const Entity e : registry.repairables.entities) {
+        registry.remove_all_components_of(e);
+    }
+    load_repairable_tiles();
+}
