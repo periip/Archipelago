@@ -69,10 +69,22 @@ void RenderSystem::create_window() {
         return;
     }
 
+    glfwSetWindowUserPointer(window, this);
+
+    // for mac ui: store initial logical window size (separate from framebuffer size)
+    this->window_width = window_width;
+    this->window_height = window_height;
+
+    auto window_size_redirect = [](GLFWwindow* wnd, int w, int h) {
+        auto* rs = static_cast<RenderSystem*>(glfwGetWindowUserPointer(wnd));
+        rs->window_width = w;
+        rs->window_height = h;
+    };
+    glfwSetWindowSizeCallback(window, window_size_redirect);
+
     // Setting callbacks to member functions (that's why the redirect is needed)
     // Input is handled using GLFW, for more info see
     // http://www.glfw.org/docs/latest/input_guide.html
-    glfwSetWindowUserPointer(window, this);
     auto key_redirect = [](GLFWwindow* /*wnd*/, int key, int scancode, int action, int mods) {
         on_key_pressed.dispatch(key, scancode, action, mods);
     };
