@@ -57,7 +57,7 @@ bool SpawnPointGenerator::check_aabb_collision(const vec2& position, const AABB&
 // only spawn a creature nearby?
 // how would I update the zone?
 // maybe turn vector into map?????????????
-vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, const AABB& aabb, float scale) {
+vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, const AABB& /*aabb */, float /*scale*/) {
     std::vector<std::reference_wrapper<CreatureZone>> matching_zones;
     for (CreatureZone& zone : creature_zones) {
         if (zone.type == type) {
@@ -98,7 +98,7 @@ std::vector<vec2> SpawnPointGenerator::generate_creature_points(const std::strin
         }
         if (!zone.is_points_cached) {
             const float density = 0.5f;
-            std::vector<vec2> candidate_cells = generate_poisson_disk(zone, aabb, scale, density, zone.max_count);
+            const std::vector<vec2> candidate_cells = generate_poisson_disk(zone, aabb, scale, density, zone.max_count);
             std::vector<vec2> valid_points;
             // Factors in AABB checks for persistent spatial hash (compared to existing entities)
             for (const auto& candidate : candidate_cells) {
