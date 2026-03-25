@@ -12,6 +12,7 @@
 #include "event.hpp"
 #include "player.hpp"
 #include "systems/main_puzzle_system.hpp"
+#include "spawn_point_generator.hpp"
 
 Game::Game() {
     logger = Logger("Game", LoggerCategory::Core);
@@ -248,6 +249,9 @@ void Game::new_game() {
 
     // Reset player
     g_player.reset();
+    // Reset spawn point generator 
+    SpawnPointGenerator::get_instance()->reset();
+    // Reset tutorial and resource spawns
     DemoSystem::get_instance()->reset();
     // Reset cutscene(just in case) and its finished flags
     CutsceneSystem::get_instance()->reset();

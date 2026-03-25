@@ -88,6 +88,7 @@ void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& p
 Entity create_ground_item(const ItemType& item, const vec2& pos, const std::string& texture_name, const int variants,
                           float scale) {
     const auto entity = Entity();
+    registry.ground_nodes.insert(entity, {item});
     registry.interactables.emplace(entity);
     registry.items.insert(entity, {item});
     registry.transforms.emplace(entity, pos, Randomizer::get_random_float(0.f, 360.f), vec2(scale));

@@ -209,19 +209,33 @@ void DemoSystem::on_window_resize(int, int) {
 }
 
 void DemoSystem::reset() {
+    for (Entity e : registry.resource_nodes.entities) {
+        registry.remove_all_components_of(e);
+    }
+
+    for (Entity e : registry.ground_nodes.entities) {
+        registry.remove_all_components_of(e);
+    }
+
+    for (Entity e : registry.decorations.entities) {
+        registry.remove_all_components_of(e);
+    }
+
+    for (Entity e : registry.npcs.entities) {
+        registry.remove_all_components_of(e);
+    }
+
     // Remove existing tutorial items
     for (int i = 0; i < static_cast<int>(TutorialGoalId::COUNT); ++i) {
         registry.remove_all_components_of(
             Game::get_instance()->tutorial_goals[static_cast<TutorialGoalId>(i)].hint_entity);
     }
 
-    // Reinitialize tutorial items
     for (int i = 0; i < static_cast<int>(TutorialGoalId::COUNT); ++i) {
-        auto& goal = Game::get_instance()->tutorial_goals[static_cast<TutorialGoalId>(i)];
-        goal.completed = false;
-        goal.active = false;
-    }
-
+        Game::get_instance()->tutorial_goals[static_cast<TutorialGoalId>(i)] = {Entity()};
+    }    
+    
+    spawn();
     tutorial();
 }
 void DemoSystem::tutorial() {
@@ -314,6 +328,7 @@ void DemoSystem::spawn() {
         registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(BUSH_SCALE));
         registry.sprites.insert(tree, SpriteHandler::create_sprite("ground/pixel_16_woods/bush", LayerType::OBJECTS));
         registry.saveables.emplace(tree);
+        registry.decorations.emplace(tree);
     }
 
     // desert flora
@@ -324,6 +339,7 @@ void DemoSystem::spawn() {
         registry.transforms.emplace(flora, vec2(loc), 0.f, vec2(BUSH_SCALE));
         registry.sprites.insert(flora, SpriteHandler::create_sprite("ground/desert_flora/desert_flora" + std::to_string(rand() % 7 + 1), LayerType::OBJECTS));
         registry.saveables.emplace(flora);
+        registry.decorations.emplace(flora);
     }
 
     // fossil

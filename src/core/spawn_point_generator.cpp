@@ -344,3 +344,7 @@ void SpawnPointGenerator::build_valid_tiles_cache(const std::string& type, const
         }
     }
 }
+
+void SpawnPointGenerator::reset() {
+    spatial_hash.clear();
+}
