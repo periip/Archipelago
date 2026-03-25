@@ -99,10 +99,30 @@ void ProximitySystem::update_nearest(const Entity& nearest_entity, const vec2& n
     clear_all_nearest();
 
     registry.nearests.emplace(nearest_entity);
-    registry.outlines.insert(nearest_entity, {2.f, vec4(1.f)});
+
     if (!show_interact_hint) {
+        // Ensure the player actually the right tool to collect this resource before showing the outline
+        const ItemType* item = g_player.active_hotbar_item();
+        if (!item) {
+            return;
+        }
+
+        const auto& tool_def = item_definitions[*item].tool_definition;
+        if (!tool_def) {
+            return;
+        }
+
+        const ItemType& resource_type = registry.resource_nodes.get(nearest_entity).type;
+
+        if (std::find(tool_def->allowed_items.begin(), tool_def->allowed_items.end(), resource_type) ==
+            tool_def->allowed_items.end()) {
+            return;
+        }
+
+        registry.outlines.insert(nearest_entity, {2.f, vec4(1.f)});
         return;
     }
+    registry.outlines.insert(nearest_entity, {2.f, vec4(1.f)});
 
     // Create an E button
     auto e = Entity();
