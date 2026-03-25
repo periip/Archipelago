@@ -54,7 +54,7 @@ void CreatureSystem::attack_player_system(float /*elapsed_ms*/) {
         const float angle = degrees(atan(direction.y, direction.x));
 
         // TODO(Leave)(gurman): Creature configs for attacks
-        create_attack_trigger(creature.attack_damage, creature.attack_range, {}, {}, true, c_pos, angle);
+        create_attack_trigger(entity, creature.attack_damage, creature.attack_range, {}, {}, true, angle);
         const std::string group_id = to_snake_case(creature_definitions[creature.type].name);
         if (registry.transforms.has(entity)) {
             SoundEngine::get_instance()->play_sound_random_positional(
