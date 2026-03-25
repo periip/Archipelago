@@ -59,7 +59,7 @@ vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, con
     Randomizer::shuffle(spawn_zones);
 
     for (const SpawnZone& zone : spawn_zones) {
-        const std::string cache_key = zone.type + zone.category;
+        // const std::string cache_key = zone.type + zone.category;
 
         // // if valid_tiles cache is empty, get valid tiles, otherwise use the cache
         // if (valid_tiles_cache.count(cache_key) == 0) {

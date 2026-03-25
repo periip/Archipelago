@@ -209,19 +209,19 @@ void DemoSystem::on_window_resize(int, int) {
 }
 
 void DemoSystem::reset() {
-    for (Entity e : registry.resource_nodes.entities) {
+    for (const Entity e : registry.resource_nodes.entities) {
         registry.remove_all_components_of(e);
     }
 
-    for (Entity e : registry.ground_nodes.entities) {
+    for (const Entity e : registry.ground_nodes.entities) {
         registry.remove_all_components_of(e);
     }
 
-    for (Entity e : registry.decorations.entities) {
+    for (const Entity e : registry.decorations.entities) {
         registry.remove_all_components_of(e);
     }
 
-    for (Entity e : registry.npcs.entities) {
+    for (const Entity e : registry.npcs.entities) {
         registry.remove_all_components_of(e);
     }
 

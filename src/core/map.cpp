@@ -378,7 +378,7 @@ void Map::load_object_locations() {
     }
 }
 
-vec2 Map::get_object_location(std::string name) {
+vec2 Map::get_object_location(const std::string& name) {
     return object_locations[name];
 }
 

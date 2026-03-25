@@ -246,9 +246,10 @@ void Game::new_game() {
     axe_crafted = false;
     axe_attack_hints_spawned = false;
     hotbar_scroll_hint_dismissed = false;
-
     // Reset player
     g_player.reset();
+    // Remove any active notifications
+    registry.notifications.clear();
     // Reset puzzles
     MainPuzzleSystem::get_instance()->reset();
     // Reset spawn point generator
@@ -261,6 +262,4 @@ void Game::new_game() {
         def.finished = false;
     }
     CutsceneSystem::get_instance()->play("intro");
-    // intro cutscene sets game state as playing
-    // game->state = Game::State::PLAYING;
 }

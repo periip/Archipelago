@@ -222,5 +222,5 @@ public:
 
     bool check_partial(const vec2& tile_coords);
 
-    vec2 get_object_location(std::string name);
+    vec2 get_object_location(const std::string& name);
 };
