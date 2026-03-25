@@ -344,7 +344,12 @@ void RenderSystem::render() {
             }
         }
 
-        std::unordered_map<GLuint, std::vector<InstanceData>> sprite_batches;
+        struct SpriteBatchRun {
+            GLuint texture_id;
+            std::vector<InstanceData> instances;
+        };
+
+        std::vector<SpriteBatchRun> sprite_batch_runs;
         registry.sprites.for_each([&](const Entity& entity, const Sprite& sprite) {
             // Check if it is our current layer target
             // skip player if dead
@@ -387,13 +392,16 @@ void RenderSystem::render() {
             }
 
             const GLuint texture_id = sprite.texture.get_id();
-            sprite_batches[texture_id].push_back(
+            if (sprite_batch_runs.empty() || sprite_batch_runs.back().texture_id != texture_id) {
+                sprite_batch_runs.push_back({texture_id, {}});
+            }
+            sprite_batch_runs.back().instances.push_back(
                 {model_matrix, color, sprite.texture.get_img_loc(), sprite.texture.get_size(), sprite.anchor,
                  sprite.texture.get_tex_size(), sprite.texture.get_img_size(), bottom_y});
         });
 
-        for (auto& [texture_id, instances] : sprite_batches) {
-            render_sprites_instanced(instances, texture_id, view_matrix, projection_matrix);
+        for (auto& batch_run : sprite_batch_runs) {
+            render_sprites_instanced(batch_run.instances, batch_run.texture_id, view_matrix, projection_matrix);
         }
 
         registry.texts.for_each([&](const Entity& entity, const Text& text) {
