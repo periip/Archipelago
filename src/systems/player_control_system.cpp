@@ -176,10 +176,9 @@ void PlayerControlSystem::handle_attack() {
 
         // Creative attack deadlys
         const float attack_angle_deg = degrees(atan(g_player.last_direction.y, g_player.last_direction.x));
-        const vec2 attack_pos = g_player.transform().position;
 
-        create_attack_trigger(tool->damage, tool->range, tool->allowed_items, tool->allowed_creatures, false,
-                              attack_pos, attack_angle_deg);
+        create_attack_trigger(g_player.entity(), tool->damage, tool->range, tool->allowed_items,
+                              tool->allowed_creatures, false, attack_angle_deg);
         g_player.attack_cooldown_ms = tool->cooldown_ms;
 
         // Add attack animation

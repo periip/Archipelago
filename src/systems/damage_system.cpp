@@ -87,6 +87,11 @@ void DamageSystem::step(float /*dt*/) {
         return;
 
     fail_attack:
+        assert(registry.transforms.has(entity));
+
+        if (!(registry.transforms.get(entity).parent == g_player.entity())) {
+            return;
+        }
         if (registry.transforms.has(other)) {
             SoundEngine::get_instance()->play_sound_random_positional(
                 "hurt/reject", registry.transforms.get(other).position, 50.f, 0.4f);
