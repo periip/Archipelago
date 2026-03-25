@@ -19,23 +19,14 @@ void WorldSystem::step(float dt) {
     // Update the clock system with the time delta dt
     Game::get_instance()->physical_time += dt * Game::get_instance()->time_scale;
 
-    const bool is_start_screen = Game::get_instance()->state == Game::State::START_SCREEN;
-
     for (auto system : systems) {
         if (!system->is_enabled()) {
             continue;
         }
 
-        if (is_start_screen) {
-            // Only run certain systems during start screen
-            if (!system->get_pauses()) {
-                system->step(dt);
-            }
-        } else {
-            // Run all non-pausing systems, plus pauseable systems during PLAYING or CUTSCENE
-            if (!system->get_pauses() || Game::get_instance()->state == Game::State::PLAYING) {
-                system->step(dt);
-            }
+        bool is_playing = Game::get_instance()->state == Game::State::PLAYING;
+        if (!system->get_pauses() || is_playing) {
+            system->step(dt);
         }
     }
 }
