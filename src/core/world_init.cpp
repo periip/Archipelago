@@ -149,14 +149,16 @@ void create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
     registry.saveables.emplace(e);
 }
 
-void create_attack_trigger(int damage, float range, const std::vector<ItemType>& allowed_items,
-                           const std::vector<CreatureType>& allowed_creatures, bool damage_player, const vec2& origin,
-                           const float angle) {
+void create_attack_trigger(const Entity& owner, int damage, float range, const std::vector<ItemType>& allowed_items,
+                           const std::vector<CreatureType>& allowed_creatures, bool damage_player, const float angle) {
     const vec2 unit_direction = vec2(cos(radians(angle)), sin(radians(angle)));
     const float offset = TILE_SIZE * range / 2.f;
     // Place the deadly in the direction of player
     const Entity attack;
-    registry.transforms.emplace(attack, origin + offset * unit_direction, angle);
+
+    assert(registry.transforms.has(owner));
+    registry.transforms.emplace(attack, attack, owner, offset * unit_direction, angle, vec2(1.f),
+                                registry.transforms.get(owner));
     registry.deadlys.insert(attack, {damage, allowed_items, allowed_creatures, damage_player});
 
     // Only allow the projectile to live for one frame

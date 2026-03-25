@@ -514,6 +514,14 @@ int RenderSystem::get_window_height() {
     return height;
 }
 
+int RenderSystem::get_logical_width() {
+    return window_width;
+}
+
+int RenderSystem::get_logical_height() {
+    return window_height;
+}
+
 void RenderSystem::recompute_culling_radius() {
     const float safe_aspect_ratio = aspect_ratio > 0.f ? aspect_ratio : 1.f;
     const float clamped_aspect_ratio = std::min(safe_aspect_ratio, GlobalPlayer::MAX_CAMERA_ASPECT_RATIO);
