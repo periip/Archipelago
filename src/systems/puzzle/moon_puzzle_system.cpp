@@ -127,7 +127,7 @@ void MoonPuzzleSystem::handle_controller(float dt, const Entity& entity, MoonPuz
     }
 }
 
-Entity MoonPuzzleSystem::create_puzzle(vec2 /*puzzle_loc*/) {
+Entity MoonPuzzleSystem::create_puzzle(const vec2& position) {
     auto controller_entity = Entity();
     auto& controller = controllers->emplace(controller_entity, 1, PUZZLE_STAGES, AMBUSH_SPAWN_AMOUNT);
 

@@ -17,7 +17,6 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     int resize_listener_id = -1;
 
     std::vector<Entity> axe_attack_entities;
-    vec2 map_position;
     std::array<TutorialGoalId, 6> key_goals = {TutorialGoalId::HOTBAR_1, TutorialGoalId::HOTBAR_2, TutorialGoalId::HOTBAR_3, TutorialGoalId::HOTBAR_4, TutorialGoalId::HOTBAR_5, TutorialGoalId::HOTBAR_6};
 
     /**

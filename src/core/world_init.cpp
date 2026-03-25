@@ -8,6 +8,7 @@
 #include "render/utilities.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "tween/keyframes.hpp"
+#include "map.hpp"
 
 void create_tween_entity(const Entity& parent, bool delete_on_death, const std::vector<Keyframe>& frames, bool loop) {
     const auto tween_entity = Entity();
@@ -186,4 +187,35 @@ void create_attack_trigger(int damage, float range, const std::vector<ItemType>&
 
     // Add a debug mesh
     registry.debug_meshes.emplace(attack);
+}
+
+void create_old_man() {
+    // old man spawns at house
+    const auto old_man = Entity();
+    registry.transforms.emplace(old_man, Map::get_instance()->get_object_location("old_man"), 0.f, vec2(1.f));
+
+    auto& sprite = registry.sprites.emplace(
+        old_man, SpriteHandler::create_sprite("old_man", LayerType::OBJECTS, Anchors::CENTER, 0, 0));
+    auto& animate = registry.animates.emplace(old_man);
+    AnimationStateHandler::add_animate_item(animate, sprite, true, 150.0f);
+
+    registry.interactables.emplace(old_man);
+    registry.npcs.insert(old_man, {"Old Man"});
+    Proximity prox;
+    prox.threshold_distance = 20.f;
+    registry.proximities.insert(old_man, prox);
+    registry.colliders.emplace(old_man, AABB(0.f, 8.f, 8.f, 8.f));
+    registry.saveables.emplace(old_man);
+}
+
+void create_final_chest() {
+    auto entity = Entity();
+    registry.transforms.emplace(entity, Map::get_instance()->get_object_location("final_chest"), 0.f, vec2(1.f));
+    registry.sprites.emplace(
+        entity, SpriteHandler::create_sprite("ground/final_chest", LayerType::OBJECTS, Anchors::CENTER));
+    registry.proximities.emplace(entity, Proximity{20.f});
+    auto& collider = registry.colliders.emplace(entity);
+    collider.box = AABB(0.f, 8.f, 8.f, 8.f);
+    registry.npcs.insert(entity, {"Final Chest"});
+    registry.saveables.emplace(entity);
 }

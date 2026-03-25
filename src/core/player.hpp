@@ -154,7 +154,6 @@ public:
     std::string get_walk_path() const;
     std::string get_idle_path() const;
 
-    void set_world_spawn(float x, float y);
     vec2 get_world_spawn();
 
     static constexpr int MAX_HP = 10;

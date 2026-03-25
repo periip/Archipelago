@@ -370,50 +370,17 @@ void Map::load_object_locations() {
             const std::string name(obj->name.ptr);
             const auto x = obj->x;
             const float y = static_cast<float>(get_map_height()) - obj->y;
-
-            if (name == "starting_point") {
-                g_player.set_world_spawn(x, y);
-                logger.info("Starting point found at (%f, %f)", x, y);
-            } else if (name == "music_puzzle") {
-                MusicMemoryPuzzleSystem::get_instance()->set_position(x, y);
-            } else if (name == "map") {
-                DemoSystem::get_instance()->set_map_position(x, y);
-            } else if (name == "moon_ambush_puzzle") {
-                MoonPuzzleSystem::get_instance()->set_position(x, y);
-                // MoonPuzzleSystem::get_instance()->create_puzzle(vec2(x, y));
-            } else if (name == "old_man") {
-                // old man spawns at house
-                const auto old_man = Entity();
-                registry.transforms.emplace(old_man, vec2(x, y), 0.f, vec2(1.f));
-
-                auto& sprite = registry.sprites.emplace(
-                    old_man, SpriteHandler::create_sprite("old_man", LayerType::OBJECTS, Anchors::CENTER, 0, 0));
-                auto& animate = registry.animates.emplace(old_man);
-                AnimationStateHandler::add_animate_item(animate, sprite, true, 150.0f);
-
-                registry.interactables.emplace(old_man);
-                registry.npcs.insert(old_man, {"Old Man"});
-                Proximity prox;
-                prox.threshold_distance = 20.f;
-                registry.proximities.insert(old_man, prox);
-                registry.colliders.emplace(old_man, AABB(0.f, 8.f, 8.f, 8.f));
-                registry.saveables.emplace(old_man);
-            } else if (name == "final_chest") {
-                auto entity = Entity();
-                registry.transforms.emplace(entity, vec2(x, y), 0.f, vec2(1.f));
-                registry.sprites.emplace(
-                    entity, SpriteHandler::create_sprite("ground/final_chest", LayerType::OBJECTS, Anchors::CENTER));
-                registry.proximities.emplace(entity, Proximity{20.f});
-                auto& collider = registry.colliders.emplace(entity);
-                collider.box = AABB(0.f, 8.f, 8.f, 8.f);
-                registry.npcs.insert(entity, {"Final Chest"});
-                registry.saveables.emplace(entity);
-            }
+            object_locations[name] = vec2(x, y);
+            
             obj = obj->next;
         }
         layer = layer->next;
     }
 }
+
+vec2 Map::get_object_location(std::string name) {
+    return object_locations[name];
+} 
 
 void Map::load_spawn_zones() {
     const cute_tiled_layer_t* layer = map->layers;

@@ -251,7 +251,8 @@ void DemoSystem::tutorial() {
 }
 
 void DemoSystem::spawn() {
-    auto grass_tiles = Map::get_instance()->get_valid_tiles("Grass");
+    Map *map = Map::get_instance();
+    auto grass_tiles = map->get_valid_tiles("Grass");
     if (grass_tiles.empty()) {
         return;
     }
@@ -275,8 +276,8 @@ void DemoSystem::spawn() {
     const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_points("tree", tree_aabb, TREE_SCALE);
 
     for (const auto& loc : tree_tiles) {
-         create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE",0, 2, 0.4f}}, loc, TREE_SCALE, 5, "pixel_16_woods/round_tree", "arch_round_tree",
-                             TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)), "LEAF", 0.3f);
+        create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE",0, 2, 0.4f}}, loc, TREE_SCALE, 5, "pixel_16_woods/round_tree", "arch_round_tree",
+                            TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)), "LEAF", 0.3f);
     }
 
    // generate cacti
@@ -356,11 +357,12 @@ void DemoSystem::spawn() {
         create_chest(loc, {{"SEASHELL", 1, 3, 1.f}});
     }
     // Spawn the map, in the house
-    create_ground_item("MAP", map_position, "map", 1, MAP_SCALE);
+    create_ground_item("MAP", map->get_object_location("map"), "map", 1, MAP_SCALE);
 
- 
-    MusicMemoryPuzzleSystem::get_instance()->create_puzzle();
-    MoonPuzzleSystem::get_instance()->create_puzzle(vec2(0.f,0.f));
+    create_old_man();
+    create_final_chest();
+    MusicMemoryPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("music_puzzle"));
+    MoonPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("moon_ambush_puzzle"));
 }
 
 std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const {
@@ -554,8 +556,4 @@ void DemoSystem::step(float /*dt*/) {
 
 std::string DemoSystem::get_system_name() {
     return "DemoSystem";
-}
-
-void DemoSystem::set_map_position(float x, float y) {
-    map_position = {x, y};
 }

@@ -50,6 +50,7 @@ class Map : public Singleton<Map> {
     friend class Singleton<Map>;
     Logger logger;
 
+    std::unordered_map<std::string, vec2> object_locations;
     // Stores each tile of the map (I think this could be optimized)
     std::vector<TileInstance> tile_instances;
 
@@ -220,4 +221,6 @@ public:
     std::string get_tile_layer(vec2 tile_coords);
 
     bool check_partial(const vec2& tile_coords);
+
+    vec2 get_object_location(std::string name);
 };
