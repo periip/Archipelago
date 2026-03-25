@@ -6650,19 +6650,19 @@
                  "y":2184.125
                 }, 
                 {
-                 "height":0,
+                 "height":9.00000000000045,
                  "id":218,
                  "name":"starting_point",
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":0,
-                 "x":373,
-                 "y":2686
+                 "width":12.333333333333,
+                 "x":6274,
+                 "y":3108.66666666667
                 }],
          "opacity":1,
          "type":"objectgroup",
-         "visible":false,
+         "visible":true,
          "x":0,
          "y":0
         }, 
@@ -12334,7 +12334,7 @@
                 }],
          "opacity":1,
          "type":"objectgroup",
-         "visible":true,
+         "visible":false,
          "x":0,
          "y":0
         }],
