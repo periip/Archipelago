@@ -122,7 +122,7 @@ int main() {
     }
 
 #if ARCHI_DEBUG && defined(_WIN32)
-    _CrtDumpMemoryLeaks();
+    // _CrtDumpMemoryLeaks();
 #endif
 
     return 0;

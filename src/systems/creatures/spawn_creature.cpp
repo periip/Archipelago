@@ -25,6 +25,13 @@ static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {{"BUNNY", 10},
                                                                   {"GOOSE", 8},  {"SLIME", 30},    {"SKELETON", 30},
                                                                   {"MIMIC", 15}, {"SCORPION", 50}, {"SPIDER", 60}};
 
+void CreatureSystem::init_spawns() {
+    for (const auto& [type, quota] : SPAWN_QUOTA) {
+        SpawnPointGenerator::get_instance()->generate_creature_points(
+            to_lower_case(type), creature_definitions[type].aabb, creature_definitions[type].scale);
+    }
+}
+
 // Spawns creatures at random locations on the map at a fixed interval, until the quota for each creature type is met
 void CreatureSystem::spawn_system(const float elapsed_ms) {
     if (!pending_pre_spawns.empty()) {
@@ -99,10 +106,10 @@ void CreatureSystem::pre_spawn_creatures() {
         }
 
         // Generte cache for valid points
-        SpawnPointGenerator::get_instance()->build_valid_tiles_cache(to_lower_case(def.name), def.aabb, def.scale);
+        // SpawnPointGenerator::get_instance()->build_valid_tiles_cache(to_lower_case(def.name), def.aabb, def.scale);
 
         const std::vector<vec2> points =
-            SpawnPointGenerator::get_instance()->generate_points(to_lower_case(def.name), def.aabb, def.scale);
+            SpawnPointGenerator::get_instance()->generate_creature_points(to_lower_case(def.name), def.aabb, def.scale);
 
         const int target = std::min(static_cast<int>(points.size()), quota / 2);
         int queued = 0;

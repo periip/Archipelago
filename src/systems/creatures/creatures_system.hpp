@@ -25,6 +25,8 @@ public:
 
     void decrement_count(CreatureType& type);
 
+    void init_spawns();
+
     // manage spawn rates and distances to player
 
     const float MIN_DISTANCE_FROM_PLAYER_SQ = 141.0f * 141.0f;
