@@ -140,12 +140,11 @@ void PlayerControlSystem::handle_movement() {
 
 void PlayerControlSystem::handle_attack() {
     // Only attack if the active slot holds a tool
-    const auto& slots = g_player.equipable_slots;
-    if (g_player.active_hotbar_slot >= static_cast<int>(slots.size())) {
+    const ItemType item = g_player.active_hotbar_item();
+    if (item == "") {
         return;
     }
 
-    const ItemType item = slots[g_player.active_hotbar_slot];
     const auto& tool = item_definitions[item].tool_definition.get();
 
     if (!tool) {
