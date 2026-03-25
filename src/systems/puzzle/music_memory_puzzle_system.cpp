@@ -244,3 +244,10 @@ bool MusicMemoryPuzzleSystem::is_puzzle_completed() {
     }
     return completed;
 }
+
+void MusicMemoryPuzzleSystem::reset(const Entity& entity, MusicMemoryController& controller) {
+    for (const auto& block_entity : controller.children) {
+        registry.remove_all_components_of(block_entity);
+    }
+    registry.remove_all_components_of(entity);
+}

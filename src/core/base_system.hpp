@@ -43,6 +43,7 @@ public:
         return pauses;
     }
 
+    virtual void reset() {}
     virtual void step(float dt) = 0;
     virtual std::string get_system_name() = 0;
 };

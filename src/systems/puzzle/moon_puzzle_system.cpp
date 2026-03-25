@@ -189,6 +189,16 @@ void MoonPuzzleSystem::check_button(float /*dt*/, const Entity& controller_entit
     }
 }
 
+void MoonPuzzleSystem::reset(const Entity& entity, MoonPuzzleController& controller) {
+    for (const auto& block_entity : controller.children) {
+        registry.remove_all_components_of(block_entity);
+    }
+    for (const auto& indicator_entity : controller.indicators) {
+        registry.remove_all_components_of(indicator_entity);
+    }
+    registry.remove_all_components_of(entity);
+}
+
 std::string MoonPuzzleSystem::get_system_name() {
     return "MoonPuzzleSystem";
 }

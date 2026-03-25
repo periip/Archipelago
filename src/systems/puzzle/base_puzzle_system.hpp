@@ -80,6 +80,13 @@ public:
 
     virtual void handle_controller(float dt, const Entity& entity, Controller& controller) = 0;
 
+    virtual void reset(const Entity& entity, Controller& controller) = 0;
+
+    void reset() override {
+        controllers->for_each([&](const Entity& entity, Controller& controller) { reset(entity, controller); });
+        controllers->clear();
+    }
+
     /**
      * @brief Get the system name object
      *

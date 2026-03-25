@@ -249,6 +249,8 @@ void Game::new_game() {
 
     // Reset player
     g_player.reset();
+    // Reset puzzles
+    MainPuzzleSystem::get_instance()->reset();
     // Reset spawn point generator 
     SpawnPointGenerator::get_instance()->reset();
     // Reset tutorial and resource spawns
