@@ -17,10 +17,13 @@
 #include "utilities.hpp"
 using glm::mat4;
 using glm::ortho;
+
+namespace {
 // Tracks item types for which a "max stack" notification has already been shown.
 // Cleared when the item is successfully added, so the notification re-triggers
 // only after the player picks up more of that item successfully first.
-static std::set<ItemType> notified_max_stack;
+std::set<ItemType> notified_max_stack;
+}  // namespace
 
 void GlobalPlayer::initialize() {
     _entity = Entity();
