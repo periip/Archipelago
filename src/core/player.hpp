@@ -24,7 +24,6 @@ public:
     Entity entity();
 
     void initialize();
-    void reinitialize_particle_generators();
 
     Entity _entity;
     // a set that stores the player's has seen items (unique item)

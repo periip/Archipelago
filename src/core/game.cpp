@@ -256,9 +256,13 @@ void Game::new_game() {
     // Reset puzzles
     MainPuzzleSystem::get_instance()->reset();
     // Reset spawn point generator
+    // NOTE: SpawnPointGenerator must be reset before DemoSystem & CreatureSystem since it manages spawns
     SpawnPointGenerator::get_instance()->reset();
     // Reset tutorial and resource spawns
     DemoSystem::get_instance()->reset();
+    // Resets creature spawns
+    // NOTE: CreatureSystem MUST come after DemoSystem because priority is given to resource spawns
+    CreatureSystem::get_instance()->reset();
     // Reset cutscene(just in case) and its finished flags
     CutsceneSystem::get_instance()->reset();
     for (auto& [name, def] : cutscene_definitions) {
