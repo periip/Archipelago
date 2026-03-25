@@ -31,12 +31,6 @@ bool BaseScreen::hit_test(const ScreenButton& b, float mx, float my) const {
     }
     auto* rs = RenderSystem::get_instance();
 
-    // const float cx = b.nx * static_cast<float>(rs->get_window_width());
-    // const float cy = b.ny * static_cast<float>(rs->get_window_height());
-    // const float hw = b.nw * static_cast<float>(rs->get_window_width()) * 0.5f;
-    // const float hh = b.nh * static_cast<float>(rs->get_window_height()) * 0.5f;
-    // return mx >= cx - hw && mx <= cx + hw && my >= cy - hh && my <= cy + hh;
-
     const float cx = b.nx * static_cast<float>(rs->get_logical_width());
     const float cy = b.ny * static_cast<float>(rs->get_logical_height());
     const float hw = b.nw * static_cast<float>(rs->get_logical_width()) * 0.5f;
@@ -74,7 +68,6 @@ void BaseScreen::handle_mouse_move(double mx, double my) {
     if (!is_active()) {
         return;
     }
-    // my = RenderSystem::get_instance()->get_window_height() - my;
     my = RenderSystem::get_instance()->get_logical_height() - my;
 
     for (auto& b : buttons) {
@@ -98,7 +91,6 @@ void BaseScreen::handle_mouse_click(int btn, int action, int /*mods*/) {
     }
     double mx, my;
     glfwGetCursorPos(RenderSystem::get_instance()->get_window(), &mx, &my);
-    // my = RenderSystem::get_instance()->get_window_height() - my;
     my = RenderSystem::get_instance()->get_logical_height() - my;
     for (auto& b : buttons) {
         if (hit_test(b, static_cast<float>(mx), static_cast<float>(my))) {
