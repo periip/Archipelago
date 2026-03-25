@@ -422,11 +422,11 @@ bool GlobalPlayer::has_note(const std::string& note_name) const {
     return std::find(collected_notes.begin(), collected_notes.end(), note_name) != collected_notes.end();
 }
 
-const ItemType& GlobalPlayer::active_hotbar_item() const {
+const ItemType* GlobalPlayer::active_hotbar_item() const {
     if (active_hotbar_slot < 0 || active_hotbar_slot >= static_cast<int>(equipable_slots.size())) {
-        return "";
+        return nullptr;
     }
-    return equipable_slots[active_hotbar_slot];
+    return &equipable_slots[active_hotbar_slot];
 }
 
 bool GlobalPlayer::is_holding_item(const ItemType& type) const {

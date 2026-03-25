@@ -139,9 +139,10 @@ public:
     bool is_holding_item(const ItemType& type) const;
 
     /**
-     * Returns the players active hotbar ItemType
+     * Returns a pointer to the players active hotbar ItemType or nullptr if they are holding nothing or the active slot
+     * is out of bounds.
      */
-    const ItemType& active_hotbar_item() const;
+    const ItemType* active_hotbar_item() const;
 
     /**
      * Handles the players death.

@@ -102,12 +102,12 @@ void ProximitySystem::update_nearest(const Entity& nearest_entity, const vec2& n
 
     if (!show_interact_hint) {
         // Ensure the player actually the right tool to collect this resource before showing the outline
-        const ItemType& item = g_player.active_hotbar_item();
-        if (item == "") {
+        const ItemType* item = g_player.active_hotbar_item();
+        if (!item) {
             return;
         }
 
-        const auto& tool_def = item_definitions[item].tool_definition;
+        const auto& tool_def = item_definitions[*item].tool_definition;
         if (!tool_def) {
             return;
         }
