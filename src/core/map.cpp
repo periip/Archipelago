@@ -371,7 +371,7 @@ void Map::load_object_locations() {
             const auto x = obj->x;
             const float y = static_cast<float>(get_map_height()) - obj->y;
             object_locations[name] = vec2(x, y);
-            
+
             obj = obj->next;
         }
         layer = layer->next;
@@ -380,7 +380,7 @@ void Map::load_object_locations() {
 
 vec2 Map::get_object_location(std::string name) {
     return object_locations[name];
-} 
+}
 
 void Map::load_spawn_zones() {
     const cute_tiled_layer_t* layer = map->layers;

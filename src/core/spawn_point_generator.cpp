@@ -144,7 +144,6 @@ std::vector<vec2> SpawnPointGenerator::generate_random(const SpawnZone& zone, co
     // }
     const std::vector<ivec2>& valid_tiles = get_valid_tiles(zone, aabb, scale);
 
-
     const int max_entities = static_cast<int>(static_cast<float>(valid_tiles.size()) * zone.density);
     const int MAX_ATTEMPTS = max_entities * 10;
 
@@ -190,7 +189,6 @@ std::vector<vec2> SpawnPointGenerator::generate_poisson_disk(const SpawnZone& zo
     //     return accepted;
     // }
     const std::vector<ivec2>& valid_tiles = get_valid_tiles(zone, aabb, scale);
-
 
     // Find random valid first point
     const ivec2 random_tile_coord =

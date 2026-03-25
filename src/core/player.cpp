@@ -5,6 +5,7 @@
 #include "ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
 #include "logger.hpp"
+#include "map.hpp"
 #include "render/animation_state_handler.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
@@ -13,7 +14,6 @@
 #include "systems/player_control_system.hpp"
 #include "tween/keyframes.hpp"
 #include "utilities.hpp"
-#include "map.hpp"
 
 using glm::mat4;
 using glm::ortho;

@@ -9,6 +9,7 @@
 #include "core/spawn_point_generator.hpp"
 #include "core/world_init.hpp"
 #include "GLFW/glfw3.h"
+#include "hud_system.hpp"
 #include "puzzle/moon_puzzle_system.hpp"
 #include "puzzle/music_memory_puzzle_system.hpp"
 #include "render/animation_state_handler.hpp"
@@ -17,7 +18,6 @@
 #include "systems/physics/physics_system.hpp"
 #include "systems/render_system.hpp"
 #include "tween/keyframes.hpp"
-#include "hud_system.hpp"
 
 namespace {
 constexpr float HOTBAR_HINT_MARGIN_Y = 20.f;

@@ -31,6 +31,7 @@ void MainPuzzleSystem::reset() {
         puzzle_system->reset();
     }
 }
+
 int MainPuzzleSystem::get_completed_puzzles() const {
     return static_cast<int>(registry.finished_puzzles.components.size());
 }
