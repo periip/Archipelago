@@ -9,6 +9,7 @@
 namespace {
 constexpr float HEALTH_REGEN_INTERVAL_MS = 20.f * 1000.f;
 constexpr int HEALTH_REGEN_AMOUNT = 1;
+constexpr float MIN_REGEN_PERCENT = 0.8f;  // Minimum percentage of combined vitals to regen health
 }  // namespace
 
 void VitalsSystem::step(float elapsed_ms) {
@@ -40,9 +41,13 @@ void VitalsSystem::step(float elapsed_ms) {
             }
         }
 
-        const bool has_full_hunger = vitals.hunger >= GlobalPlayer::MAX_HUNGER;
-        const bool has_full_thirst = vitals.thirst >= GlobalPlayer::MAX_THIRST;
-        const bool can_regen = has_full_hunger && has_full_thirst && registry.healths.has(entity);
+        const int normalized_hunger = vitals.hunger >= 0 ? vitals.hunger : GlobalPlayer::MAX_HUNGER;
+        const int normalized_thirst = vitals.thirst >= 0 ? vitals.thirst : GlobalPlayer::MAX_THIRST;
+        const int combined_vitals = normalized_hunger + normalized_thirst;
+        const int max_combined_vitals = GlobalPlayer::MAX_HUNGER + GlobalPlayer::MAX_THIRST;
+        const float vitals_percentage = static_cast<float>(combined_vitals) / max_combined_vitals;
+
+        const bool can_regen = (vitals_percentage >= MIN_REGEN_PERCENT) && registry.healths.has(entity);
 
         if (!can_regen) {
             vitals.health_regen_timer_ms = 0.f;
