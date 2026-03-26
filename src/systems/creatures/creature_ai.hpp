@@ -47,8 +47,8 @@ protected:
         AIHelpers::set_attacking(ctx);
     }
 
-    void set_fleeing(const AIContext& ctx, vec2 d) const {
-        AIHelpers::set_fleeing(ctx, d);
+    void set_fleeing(const AIContext& ctx) const {
+        AIHelpers::set_fleeing(ctx);
     }
 
     static vec2 safe_normalize(vec2 v) {
