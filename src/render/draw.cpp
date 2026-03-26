@@ -487,7 +487,6 @@ void RenderSystem::render() {
                         render_debug_mesh(mesh, model_matrix, game_view_matrix, game_projection_matrix,
                                           type == CollisionType::MOVEMENT ? vec4(1, 0, 0, 1) : vec4(0, 0, 1, 1));
                     }
-                    const AABB world_aabb = PhysicsSystem::get_world_aabb(col.box, model_matrix);
                     render_debug_mesh(col.box, model_matrix, game_view_matrix, game_projection_matrix,
                                       vec4(1, 1, 0, 1));
                 }
