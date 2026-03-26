@@ -122,7 +122,7 @@ struct Nearest {};
 
 struct CutsceneEntity {};
 
-// Stucture to store wwwwwsion information
+// Stucture to store collision information
 struct Collision {
     // Note, the first object is stored in the ECS container.entities
     CollisionType type;
