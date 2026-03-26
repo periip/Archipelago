@@ -284,7 +284,7 @@ void DemoSystem::spawn() {
     }
 
     // Generate tree spawn points in zones
-    const Sprite tree_sprite = SpriteHandler::create_sprite("ground/pixel_16_woods/round_tree", LayerType::OBJECTS);
+    const Sprite tree_sprite = SpriteHandler::create_sprite("resources/pixel_16_woods/round_tree", LayerType::OBJECTS);
     const TriangleMesh& tree_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", tree_sprite.texture);
     const AABB tree_aabb = PhysicsSystem::generate_aabb_from_mesh(tree_mesh);
     const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_points("tree", tree_aabb, TREE_SCALE);
@@ -326,7 +326,7 @@ void DemoSystem::spawn() {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
         const auto tree = Entity();
         registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(BUSH_SCALE));
-        registry.sprites.insert(tree, SpriteHandler::create_sprite("ground/pixel_16_woods/bush", LayerType::OBJECTS));
+        registry.sprites.insert(tree, SpriteHandler::create_sprite("resources/pixel_16_woods/bush", LayerType::OBJECTS));
         registry.saveables.emplace(tree);
         registry.decorations.emplace(tree);
     }
@@ -337,7 +337,7 @@ void DemoSystem::spawn() {
     for (const auto& loc : flora_tiles) {
         const auto flora = Entity();
         registry.transforms.emplace(flora, vec2(loc), 0.f, vec2(BUSH_SCALE));
-        registry.sprites.insert(flora, SpriteHandler::create_sprite("ground/desert_flora/desert_flora" + std::to_string(rand() % 7 + 1), LayerType::OBJECTS));
+        registry.sprites.insert(flora, SpriteHandler::create_sprite("resources/desert_flora/desert_flora" + std::to_string(rand() % 7 + 1), LayerType::OBJECTS));
         registry.saveables.emplace(flora);
         registry.decorations.emplace(flora);
     }

@@ -98,7 +98,7 @@ Entity create_ground_item(const ItemType& item, const vec2& pos, const std::stri
         const int rand = Randomizer::get_random_int(1, variants);
         texture = rand > 1 ? texture_name + "_" + std::to_string(rand) : texture;
     }
-    registry.sprites.insert(entity, SpriteHandler::create_sprite("ground/" + texture, LayerType::GROUND_OBJECTS));
+    registry.sprites.insert(entity, SpriteHandler::create_sprite("items/" + texture, LayerType::GROUND_OBJECTS));
 
     registry.saveables.emplace(entity);
     return entity;
@@ -116,7 +116,7 @@ void create_resource_node(const ItemType& type, const std::vector<DropEntry>& dr
     registry.proximities.insert(entity, {TILE_SIZE * 3.f});
 
     const Sprite& sp =
-        registry.sprites.insert(entity, SpriteHandler::create_sprite("ground/" + texture, LayerType::OBJECTS));
+        registry.sprites.insert(entity, SpriteHandler::create_sprite("resources/" + texture, LayerType::OBJECTS));
     std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
     if (mesh != "") {
         const TriangleMesh& entity_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh(mesh, sp.texture);
@@ -213,7 +213,7 @@ void create_final_chest() {
     auto entity = Entity();
     registry.transforms.emplace(entity, Map::get_instance()->get_object_location("final_chest"), 0.f, vec2(1.f));
     registry.sprites.emplace(
-        entity, SpriteHandler::create_sprite("ground/final_chest", LayerType::OBJECTS, Anchors::CENTER));
+        entity, SpriteHandler::create_sprite("structures/final_chest", LayerType::OBJECTS, Anchors::CENTER));
     registry.proximities.emplace(entity, Proximity{20.f});
     auto& collider = registry.colliders.emplace(entity);
     collider.box = AABB(0.f, 8.f, 8.f, 8.f);

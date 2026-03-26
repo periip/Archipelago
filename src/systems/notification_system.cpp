@@ -82,7 +82,7 @@ void NotificationSystem::draw_notifications() {
         const ImVec4 transparent_color = ImVec4(1, 1, 1, transparency);
 
         // Draw image
-        const std::string icon_name = "icons/" + to_snake_case(notification.texture_name);
+        const std::string icon_name = "items/" + to_snake_case(notification.texture_name);
         const Texture& final_texture = Texture::get_texture_with_fallback(icon_name);
         auto uv = final_texture.ui_texcoords();
         reset_cursor_y();

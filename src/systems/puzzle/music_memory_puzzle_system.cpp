@@ -71,7 +71,7 @@ Entity MusicMemoryPuzzleSystem::create_puzzle(const vec2& position) {
     registry.transforms.emplace(altar_entity, altar_entity, controller_entity, vec2(0.f, 0.f), 0.f, vec2(2.f),
                                 transform);
     registry.sprites.insert(altar_entity,
-                            SpriteHandler::create_sprite("ground/altar", LayerType::OBJECTS, Anchors::CENTER));
+                            SpriteHandler::create_sprite("structures/altar", LayerType::OBJECTS, Anchors::CENTER));
     auto& altar_collider = registry.colliders.emplace(altar_entity);
     altar_collider.box = AABB(6.f, 8.f, 7.f, 7.f);
     registry.debug_meshes.emplace(altar_entity);
@@ -89,8 +89,8 @@ Entity MusicMemoryPuzzleSystem::create_puzzle(const vec2& position) {
         auto& block_transform = registry.transforms.emplace(block_entity, block_positions[i], 0.f, vec2(1.f));
         block_transform.parent = controller_entity;
         registry.transforms.get(controller_entity).children.push_back(block_entity);
-        registry.sprites.insert(block_entity,
-                                SpriteHandler::create_sprite("ground/structure2", LayerType::OBJECTS, Anchors::CENTER));
+        registry.sprites.insert(
+            block_entity, SpriteHandler::create_sprite("structures/structure2", LayerType::OBJECTS, Anchors::CENTER));
         auto& collider = registry.colliders.emplace(block_entity);
         collider.box = AABB(0.f, 12.f);
         registry.proximities.insert(block_entity, {TILE_SIZE});
