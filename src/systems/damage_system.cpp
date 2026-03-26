@@ -34,7 +34,7 @@ void DamageSystem::step(float /*dt*/) {
         const Entity& other = collision.other;
 
         // entity inflicts damage onto other
-        // Avoid non-deadly objects entity other entities
+        // Avoid non-deadly entities hit other entities
         if (!registry.deadlys.has(entity)) {
             return;
         }
