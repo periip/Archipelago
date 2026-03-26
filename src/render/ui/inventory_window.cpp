@@ -82,9 +82,12 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     const Texture& texture = Texture::get_texture_with_fallback(item.item_texture);
     const vec4 ui_coords = texture.ui_texcoords();
 
-    const ImVec2 image_pos = ImGui::GetCursorPos();
     const bool is_consumable = item_definitions.at(item.type).is_consumable;
 
+    const ImVec2 child_pos = ImGui::GetCursorPos();
+
+    ImGui::BeginChild(id + 1, ImVec2(48, 48), false, ImGuiWindowFlags_NoScrollbar);
+    const ImVec2 image_pos = ImGui::GetCursorPos();
     bool clicked = false;
     if (is_consumable) {
         clicked = ImGui::ImageButton(item.type.data(), static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48),
@@ -124,12 +127,19 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     draw_list->AddRectFilled(bg_min, bg_max, IM_COL32(0, 0, 0, 64), 2.f);
     draw_list->AddText(text_pos, IM_COL32(255, 255, 255, 255), count_text);
 
-    ImGui::SetCursorPos(image_pos);
-    const float next_x = ImGui::GetCursorPosX() + 56.0f + ImGui::GetStyle().ItemSpacing.x;
-    const bool fits = next_x <= ImGui::GetContentRegionAvail().x + ImGui::GetCursorPosX();
-    ImGui::Dummy(ImVec2(56, 56.0f));
+    ImGui::EndChild();
+    // ImGui::SetCursorPos(child_pos);
+    ImGui::Indent(48.f);
+    // ImGui::SameLine();
+
+    const auto current_pos = ImGui::GetCursorPos();
+    const auto row_width = ImGui::GetContentRegionMax().x;
+    const float next_x = ImGui::GetCursorPosX() + 96.f + ImGui::GetStyle().ItemSpacing.x;
+    const bool fits = next_x < row_width;
     if (fits) {
         ImGui::SameLine();
+    } else {
+        ImGui::Unindent(current_pos.x - 8.f);
     }
 
     // ImGui::SameLine();
@@ -139,7 +149,6 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     //      logger.info(std::string("Drop ") + std::string(item.name) +
     //                  " button clicked!");
     //  }
-
     ImGui::PopID();
 }
 
