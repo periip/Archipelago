@@ -13,9 +13,8 @@ void create_resource_node(const ItemType& type, const std::vector<DropEntry>& dr
                           const int hp, const std::string& texture, const std::string& mesh,
                           const std::vector<Keyframe>& death_frames, const ParticleType& particle_type = "",
                           const float probability = 1.f, AABB aabb = {});
-void create_attack_trigger(int damage, float range, const std::vector<ItemType>& allowed_items,
-                           const std::vector<CreatureType>& allowed_creatures, bool damage_player, const vec2& origin,
-                           float angle);
+void create_attack_trigger(const Entity& owner, int damage, float range, const std::vector<ItemType>& allowed_items,
+                           const std::vector<CreatureType>& allowed_creatures, bool damage_player, float angle);
 
 void create_key_hint(const Entity& entity, const Entity& parent, const vec2& pos, int channel, int frame,
                      float scale = 0.8f, LayerType layer = LayerType::EFFECTS);
