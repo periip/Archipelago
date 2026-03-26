@@ -196,7 +196,7 @@ const Texture& Texture::get_texture_with_fallback(const std::string& texture_nam
     bool had_icons_prefix = false;
 
     if (clean_name.size() >= 6 && clean_name.substr(0, 6) == "items/") {
-        std::string prefix = "items/icons/";
+        const std::string prefix = "items/icons/";
         clean_name = clean_name.substr(6);
         had_icons_prefix = true;
 
