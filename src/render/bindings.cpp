@@ -1,10 +1,15 @@
+#include <string>
+
 #include "core/glad.hpp"
 #include "core/logger.hpp"
 #include "glm/gtc/type_ptr.hpp"
 #include "systems/render_system.hpp"
 
 GLint RenderSystem::get_uniform_loc(GLuint program, const std::string& name, bool strict) {
-    const GLint uniform_loc = glGetUniformLocation(program, name.c_str());
+    const std::string key = std::to_string(program) + "/" + name;
+    const GLint uniform_loc = uniform_loc_cache.count(key)
+                                  ? uniform_loc_cache.at(key)
+                                  : uniform_loc_cache[key] = glGetUniformLocation(program, name.c_str());
     if (strict && uniform_loc < 0) {
         logger.fatal("Cannot bind uniform named '%s' to shader", name);
         assert(false);
@@ -21,6 +26,12 @@ void RenderSystem::bind_uniform(GLuint program, const std::string& name, const g
 void RenderSystem::bind_uniform(GLuint program, const std::string& name, const glm::mat4& mat, bool strict) {
     const auto uniform_loc = get_uniform_loc(program, name, strict);
     glUniformMatrix4fv(uniform_loc, 1, GL_FALSE, glm::value_ptr(mat));
+    gl_has_errors();
+}
+
+void RenderSystem::bind_uniform(GLuint program, const std::string& name, const glm::mat4x3& mat, bool strict) {
+    const auto uniform_loc = get_uniform_loc(program, name, strict);
+    glUniformMatrix4x3fv(uniform_loc, 1, GL_FALSE, glm::value_ptr(mat));
     gl_has_errors();
 }
 

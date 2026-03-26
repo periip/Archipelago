@@ -1,5 +1,6 @@
 #pragma once
 #include <deque>
+#include <unordered_map>
 #include <utility>
 
 #include "core/config.hpp"
@@ -54,16 +55,18 @@ class RenderSystem : public GameSystem<RenderSystem> {
     // Vertex Array Object
     GLuint vao;
     GLuint instanced_vao;  // VAO for instanced sprite rendering
+    GLuint text_instanced_vbo;
 
     // Text VAO and VBO for rendering text
     GLuint text_vao;
     GLuint text_vbo_id;
     FT_Library ft;
 
-    // Shaders, textures, fonts: String-keyed maps for easy lookup
+    // Shaders, textures, fonts, uniform locations: String-keyed maps for easy lookup
     std::unordered_map<std::string, GLuint> shaders;
     std::unordered_map<std::string, Texture> textures;
     std::unordered_map<std::string, std::vector<Character>> fonts;
+    std::unordered_map<std::string, GLint> uniform_loc_cache;
 
     // Sprite VBO and IBO
     std::vector<SpriteVertex> sprite_vbo;  // Vertex data
@@ -242,8 +245,10 @@ class RenderSystem : public GameSystem<RenderSystem> {
     /**
      * @brief Render debug meshes for entities with DebugMesh component
      */
-    void render_debug_mesh(const TriangleMesh& mesh, const mat3& view_matrix, const mat4& projection_matrix,
-                           const vec4& color = vec4(1.f, 0.f, 0.f, 1.f));
+    void render_debug_mesh(const TriangleMesh& mesh, const mat3& model_matrix, const mat3& view_matrix,
+                           const mat4& projection_matrix, const vec4& color = vec4(1.f, 0.f, 0.f, 1.f));
+    void render_debug_mesh(const AABB& box, const mat3& model_matrix, const mat3& view_matrix,
+                           const mat4& projection_matrix, const vec4& color = vec4(1.f, 0.f, 0.f, 1.f));
     /**
      * @brief Render all textures to their corresponding layers (frame buffers)
      *
@@ -383,6 +388,15 @@ public:
      */
     void bind_uniform(GLuint program, const std::string& name, const mat4& mat, bool strict = false);
     /**
+     * @brief Bind mat4x3 uniform to shader
+     *
+     * @param program The shader program OpenGL ID
+     * @param name The uniform variable name
+     * @param mat The mat4x3 to bind
+     * @param strict If true, it ensures the uniform is passed to shader
+     */
+    void bind_uniform(GLuint program, const std::string& name, const mat4x3& mat, bool strict = false);
+    /**
      * @brief Bind float to shader
      *
      * @param program The shader program OpenGL ID
@@ -490,6 +504,7 @@ public:
      */
     void bind_instance_mat3(GLuint program, const std::string& name, int stride, size_t offset, bool strict = false);
     void bind_instance_mat4(GLuint program, const std::string& name, int stride, size_t offset, bool strict = false);
+    void bind_instance_mat4x3(GLuint program, const std::string& name, int stride, size_t offset, bool strict = false);
 
     /**
      * @param data Buffer data
