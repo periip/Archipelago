@@ -141,6 +141,19 @@ void create_resource_node(const ItemType& type, const std::vector<DropEntry>& dr
     registry.saveables.emplace(entity);
 }
 
+void create_decoration(const std::string& texture_name, const vec2& pos, const int variants, float scale) {
+    const auto entity = Entity();
+    std::string texture = texture_name;
+    if (variants > 1) {
+        const int rand = Randomizer::get_random_int(1, variants);
+        texture += std::to_string(rand);
+    }
+    registry.transforms.emplace(entity, vec2(pos), 0.f, vec2(scale));
+    registry.sprites.insert(entity, SpriteHandler::create_sprite(texture, LayerType::OBJECTS));
+    registry.saveables.emplace(entity);
+    registry.decorations.emplace(entity);
+}
+
 void create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
     const auto e = Entity();
     registry.interactables.emplace(e);

@@ -21,6 +21,7 @@ void create_key_hint(const Entity& entity, const Entity& parent, const vec2& pos
                      float scale = 0.8f, LayerType layer = LayerType::EFFECTS);
 void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& pos, int channel, bool animate = true,
                        float scale = 0.35f, LayerType layer = LayerType::EFFECTS);
+void create_decoration(const std::string& texture_name, const vec2& pos, const int variants, float scale);
 void create_old_man();
 void create_final_chest();
 

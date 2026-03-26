@@ -324,22 +324,14 @@ void DemoSystem::spawn() {
     // spawn 50 bushes
     for (int i = 0; i < 50; i++) {
         auto loc = grass_tiles[Randomizer::get_random_int(0, static_cast<int>(grass_tiles.size()) - 1)];
-        const auto tree = Entity();
-        registry.transforms.emplace(tree, vec2(loc), 0.f, vec2(BUSH_SCALE));
-        registry.sprites.insert(tree, SpriteHandler::create_sprite("resources/pixel_16_woods/bush", LayerType::OBJECTS));
-        registry.saveables.emplace(tree);
-        registry.decorations.emplace(tree);
+        create_decoration("resources/pixel_16_woods/bush", loc, 1, BUSH_SCALE);
     }
 
     // desert flora
     const AABB non_aabb = {0.f,0.f,0.f,0.f};
     const std::vector<vec2> flora_tiles = SpawnPointGenerator::get_instance()->generate_points("desert_flora", non_aabb, 0.f);
     for (const auto& loc : flora_tiles) {
-        const auto flora = Entity();
-        registry.transforms.emplace(flora, vec2(loc), 0.f, vec2(BUSH_SCALE));
-        registry.sprites.insert(flora, SpriteHandler::create_sprite("resources/desert_flora/desert_flora" + std::to_string(rand() % 7 + 1), LayerType::OBJECTS));
-        registry.saveables.emplace(flora);
-        registry.decorations.emplace(flora);
+        create_decoration("resources/desert_flora/desert_flora", loc, 7, BUSH_SCALE);
     }
 
     // fossil
@@ -347,9 +339,6 @@ void DemoSystem::spawn() {
     const std::vector<vec2> fossil_tiles = SpawnPointGenerator::get_instance()->generate_points("fossil", cactus_aabb, 1.f);
     for (const auto& loc : fossil_tiles) {
         create_ground_item("BONE", loc, "fossils/fossil", 4, 1.5f);
-        //registry.transforms.emplace(fossil, vec2(loc), 0.f, vec2(2.f, 1.f));
-        //registry.sprites.insert(fossil, SpriteHandler::create_sprite("ground/fossils/fossil" + std::to_string(rand() % 3 + 1), LayerType::OBJECTS));
-        //registry.saveables.emplace(fossil);
     }
 
     // Spawn 25 seashells
