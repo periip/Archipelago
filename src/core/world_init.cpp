@@ -161,7 +161,7 @@ void create_attack_trigger(const Entity& owner, int damage, float range, const s
     assert(owner_transform.parent.id() == 0);
     registry.transforms.emplace(attack, owner_transform.position + offset * unit_direction, angle, vec2(range, 1.f));
 
-    registry.deadlys.insert(attack, {damage, allowed_items, allowed_creatures, damage_player});
+    registry.deadlys.insert(attack, {owner, damage, allowed_items, allowed_creatures, damage_player});
 
     // Only allow the projectile to live for one frame
     registry.lifespans.insert(attack, {0.f});
