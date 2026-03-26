@@ -151,22 +151,17 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
     AABB aabb = get_world_aabb(e_col.box, model_matrix);
 
     bool did_collide = false;
-    registry.colliders.for_each([&](const Entity& other, Collider& o_col) {
+
+    std::vector<Entity> nearby_entities = spatial_hash.get_nearby_entities(self_position);
+    for (Entity other : nearby_entities) {
         if (other.id() == entity.id()) {
-            return;
+            continue;
         }
 
-        if (!registry.transforms.has(other) || o_col.is_debug) {
-            return;
-        }
-
+        Collider& o_col = registry.colliders.get(other);
         // Skip entities that aren't nearby
-
         const mat3& model_matrix_other = to_optimized_model_matrix(registry.transforms.get(other));
         const vec2& other_pos = model_matrix_other[2];
-        if (glm::length2(other_pos - self_position) > MINIMUM_COLLISION_DISTANCE_SQ) {
-            return;
-        }
 
         // const mat3& model_matrix_other = registry.model_matrices.get(other);
         // logger.debug("%f %f %f %f", o_col.box.top_left.x, o_col.box.top_left.y, o_col.box.bottom_right.x,
@@ -225,7 +220,80 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
                 did_collide = true;
             }
         }
-    });
+    }
+
+    // registry.colliders.for_each([&](const Entity& other, Collider& o_col) {
+    //     if (other.id() == entity.id()) {
+    //         return;
+    //     }
+    // if (!registry.transforms.has(other) || o_col.is_debug) {
+    //     return;
+    // }
+    //     // Skip entities that aren't nearby
+    //     const mat3& model_matrix_other = to_optimized_model_matrix(registry.transforms.get(other));
+    //     const vec2& other_pos = model_matrix_other[2];
+    //     if (glm::length2(other_pos - self_position) > MINIMUM_COLLISION_DISTANCE_SQ) {
+    //         return;
+    //     }
+
+    //     // const mat3& model_matrix_other = registry.model_matrices.get(other);
+    //     // logger.debug("%f %f %f %f", o_col.box.top_left.x, o_col.box.top_left.y, o_col.box.bottom_right.x,
+    //     //              o_col.box.bottom_right.y);
+    //     const AABB other_aabb = PhysicsSystem::get_world_aabb(o_col.box, model_matrix_other);
+    //     if (PhysicsSystem::collides(aabb, other_aabb)) {
+    //         // logger.debug("%f %f %f %f", other_aabb.top_left.x, other_aabb.top_left.y, other_aabb.bottom_right.x,
+    //         //              other_aabb.bottom_right.y);
+    //         const bool e_has_tm = (e_col.mesh_bounds.find(col_type) != e_col.mesh_bounds.end());
+    //         auto e_tm = (e_has_tm) ? e_col.mesh_bounds[col_type] : TriangleMesh{};
+
+    //         const bool o_has_tm = o_col.mesh_bounds.find(col_type) != o_col.mesh_bounds.end();
+    //         auto o_tm = (o_has_tm) ? o_col.mesh_bounds[col_type] : TriangleMesh{};
+
+    //         if (o_has_tm) {
+    //             o_tm = get_world_mesh(o_tm, model_matrix_other);
+    //         }
+
+    //         if (e_has_tm) {
+    //             e_tm = get_world_mesh(e_tm, model_matrix);
+    //         }
+
+    //         bool collided = false;
+    //         if (e_has_tm && o_has_tm) {
+    //             collided = check_collisions_trig(e_tm, o_tm);
+    //         } else if (e_has_tm || o_has_tm) {
+    //             TriangleMesh& tm = (e_has_tm) ? e_tm : o_tm;
+    //             AABB b = (!e_has_tm) ? aabb : other_aabb;
+
+    //             collided = check_collisions_trig(tm, b);
+    //         } else {
+    //             collided = true;
+    //         }
+
+    //         if (collided) {
+    //             // Check if we've already recorded this collision in this frame
+    //             bool already_recorded = false;
+    //             registry.collisions.for_each([&](const Entity& mover, const Collision& coll) {
+    //                 if (mover.id() == entity.id() && coll.other.id() == other.id() && coll.type == col_type) {
+    //                     already_recorded = true;
+    //                 }
+    //             });
+
+    //             if (!already_recorded) {
+    //                 registry.collisions.emplace_with_duplicates(entity, col_type, other);
+
+    //                 // If the other entity is not moving, it won't have its own collision check,
+    //                 // so we record the collision from its perspective as well.
+    //                 const bool other_will_move =
+    //                     registry.motions.has(other) && glm::length2(registry.motions.get(other).velocity) > 1e-6;
+    //                 if (!other_will_move) {
+    //                     registry.collisions.emplace_with_duplicates(other, col_type, entity);
+    //                 }
+    //             }
+
+    //             did_collide = true;
+    //         }
+    //     }
+    // });
 
     return did_collide;
 }

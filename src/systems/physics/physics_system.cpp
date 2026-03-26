@@ -99,6 +99,15 @@ void PhysicsSystem::step(const float dt) {
     const float culling_dist = 2 * RenderSystem::get_instance()->get_culling_radius();
     const float min_simulation_dist_2 = culling_dist * culling_dist;
 
+    spatial_hash.clear();
+    registry.colliders.for_each([&](const Entity& entity, Collider& col) {
+        if (!registry.transforms.has(entity) || col.is_debug) {
+            return;
+        }
+
+        spatial_hash.insert_entity(entity, registry.transforms.get(entity).position);
+    });
+
     registry.motions.for_each([&](const Entity& entity, Motion& motion) {
         if (registry.particle_generator_groups.has(entity)) {
             for (auto& generator : registry.particle_generator_groups.get(entity).generators) {

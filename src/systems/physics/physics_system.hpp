@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/ecs/components.hpp"
+#include "core/spatial_hash.hpp"
 #include "glm/fwd.hpp"
 #include "systems/game_system.hpp"
 
@@ -11,6 +12,7 @@ class PhysicsSystem : public GameSystem<PhysicsSystem> {
     float interval = 0.f;
 
     std::unordered_map<std::string, TriangleMesh> collision_meshes;
+    SpatialHash spatial_hash{16.f};
 
 public:
     /**

@@ -2,7 +2,7 @@
 
 void CreatureSystem::initialize(int a_priority) {  // NOLINT
     GameSystem::initialize(a_priority);
-    init_spawns();
+    build_spawn_cache();
     pre_spawn_creatures();
 }
 

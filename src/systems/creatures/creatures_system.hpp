@@ -25,7 +25,7 @@ public:
 
     void decrement_count(CreatureType& type);
 
-    void init_spawns();
+    void build_spawn_cache();
 
     // manage spawn rates and distances to player
 
