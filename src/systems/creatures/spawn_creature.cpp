@@ -25,7 +25,7 @@ static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {{"BUNNY", 10},
                                                                   {"GOOSE", 8},  {"SLIME", 30},    {"SKELETON", 30},
                                                                   {"MIMIC", 15}, {"SCORPION", 50}, {"SPIDER", 60}};
 
-void CreatureSystem::init_spawns() {
+void CreatureSystem::build_spawn_cache() {
     for (const auto& [type, quota] : SPAWN_QUOTA) {
         SpawnPointGenerator::get_instance()->generate_creature_points(
             to_lower_case(type), creature_definitions[type].aabb, creature_definitions[type].scale);
@@ -211,8 +211,8 @@ bool CreatureSystem::spawn_test(vec2 pos) {
     const float cross_type_spacing = 32.f;
 
     // Test position collision with spatial hash
-    if (SpawnPointGenerator::get_instance()->check_aabb_collision(
-            pos, def.aabb, def.scale, cross_type_spacing, SpawnPointGenerator::get_instance()->get_spatial_hash())) {
+    if (SpawnPointGenerator::get_instance()->get_spatial_hash().check_aabb_collision(pos, def.aabb, def.scale,
+                                                                                     cross_type_spacing)) {
         return false;
     }
 

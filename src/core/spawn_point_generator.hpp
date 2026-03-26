@@ -41,7 +41,6 @@ class SpawnPointGenerator final : public Singleton<SpawnPointGenerator> {
     std::vector<ResourceZone> resource_zones;
 
     SpatialHash spatial_hash{16.f};
-    const float MIN_SPACING = 32.f;
 
     std::vector<CreatureZone> get_creature_zones_by_type(const std::string& type);
     std::vector<ResourceZone> get_resource_zones_by_type(const std::string& type);
@@ -54,20 +53,12 @@ class SpawnPointGenerator final : public Singleton<SpawnPointGenerator> {
                                             int max_count = -1);
     // std::vector<vec2> generate_random(const SpawnZone& zone, const AABB& aabb, float scale);
 
+    template <typename ZoneT>
+    std::vector<vec2> generate_points(std::vector<ZoneT>& zones, const std::string& type, const AABB& aabb,
+                                      float scale);
+
 public:
     void initialize();
-
-    /**
-     * @brief Insert grid of points covering an AABB into the spatial hash
-     */
-    void insert_aabb_to_spatial_hash(const vec2& position, const AABB& aabb, float scale, float grid_spacing,
-                                     SpatialHash& hash);
-
-    /**
-     * @brief Check if an AABB at a given position collides with entities in the spatial hash
-     */
-    bool check_aabb_collision(const vec2& position, const AABB& aabb, float scale, float spacing,
-                              const SpatialHash& hash);
 
     /**
      * @brief Generate spawn points for given type
