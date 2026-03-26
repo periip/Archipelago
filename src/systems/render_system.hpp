@@ -5,6 +5,7 @@
 
 #include "core/config.hpp"
 #include "core/ecs/components.hpp"
+#include "core/glad.hpp"
 #include "core/map.hpp"
 #include "core/utilities.hpp"
 #include "freetype/freetype.h"
@@ -67,6 +68,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     std::unordered_map<std::string, Texture> textures;
     std::unordered_map<std::string, std::vector<Character>> fonts;
     std::unordered_map<std::string, GLint> uniform_loc_cache;
+    std::unordered_map<std::string, std::pair<GLuint, GLuint>> mesh_to_vao_vbo;  // VAO, VBO
 
     // Sprite VBO and IBO
     std::vector<SpriteVertex> sprite_vbo;  // Vertex data

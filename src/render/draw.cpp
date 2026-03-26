@@ -1,3 +1,5 @@
+#include <tuple>
+
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/glad.hpp"
@@ -186,21 +188,31 @@ void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat3& model
     auto program = shaders.at("debug_mesh");
     glUseProgram(program);
 
-    std::vector<vec2> vertices;
-    for (const auto& triangle : mesh.trigs) {
-        for (const auto& point : triangle.points) {
-            vertices.push_back(point);
+    GLuint debug_vao, debug_vbo;
+    if (mesh_to_vao_vbo.count(mesh.mesh_name)) {
+        std::tie(debug_vao, debug_vbo) = mesh_to_vao_vbo.at(mesh.mesh_name);
+        glBindVertexArray(debug_vao);
+        glBindBuffer(GL_ARRAY_BUFFER, debug_vbo);
+    } else {
+        std::vector<vec2> vertices;
+        for (const auto& triangle : mesh.trigs) {
+            for (const auto& point : triangle.points) {
+                vertices.push_back(point);
+            }
         }
-    }
 
-    if (vertices.empty()) {
-        return;
-    }
+        if (vertices.empty()) {
+            return;
+        }
 
-    GLuint debug_vbo;
-    glGenBuffers(1, &debug_vbo);
-    glBindBuffer(GL_ARRAY_BUFFER, debug_vbo);
-    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(vec2), vertices.data(), GL_STREAM_DRAW);  // NOLINT
+        glGenVertexArrays(1, &debug_vao);
+        glGenBuffers(1, &debug_vbo);
+        mesh_to_vao_vbo[mesh.mesh_name] = std::make_pair(debug_vao, debug_vbo);
+
+        glBindVertexArray(debug_vao);
+        glBindBuffer(GL_ARRAY_BUFFER, debug_vbo);
+        glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(vec2), vertices.data(), GL_STATIC_DRAW);  // NOLINT
+    }
 
     bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(vec2), 0);
     bind_uniform(program, "modelMatrix", model_matrix);
@@ -208,12 +220,18 @@ void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat3& model
     bind_uniform(program, "projectionMatrix", projection_matrix);
     bind_uniform(program, "debugColor", color);
 
-    for (size_t i = 0; i < mesh.trigs.size(); ++i) {
-        glDrawArrays(GL_LINE_LOOP, static_cast<int>(i) * 3, 3);
-    }
-    // glDrawArrays(GL_LINE_LOOP, 0, static_cast<int>(vertices.size()));
+    GLint buf_size_bytes = 0;
+    glGetBufferParameteriv(GL_ARRAY_BUFFER, GL_BUFFER_SIZE, &buf_size_bytes);
+    gl_has_errors();
 
-    glDeleteBuffers(1, &debug_vbo);
+    const GLsizei count = buf_size_bytes / static_cast<GLint>(sizeof(vec2));
+
+    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    glDrawArrays(GL_TRIANGLES, 0, count);
+    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+    gl_has_errors();
+
+    glBindVertexArray(vao);
     gl_has_errors();
 }
 
