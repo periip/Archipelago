@@ -84,8 +84,6 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
 
     const bool is_consumable = item_definitions.at(item.type).is_consumable;
 
-    const ImVec2 child_pos = ImGui::GetCursorPos();
-
     ImGui::BeginChild(id + 1, ImVec2(48, 48), false, ImGuiWindowFlags_NoScrollbar);
     const ImVec2 image_pos = ImGui::GetCursorPos();
     bool clicked = false;
@@ -128,9 +126,7 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     draw_list->AddText(text_pos, IM_COL32(255, 255, 255, 255), count_text);
 
     ImGui::EndChild();
-    // ImGui::SetCursorPos(child_pos);
     ImGui::Indent(48.f);
-    // ImGui::SameLine();
 
     const auto current_pos = ImGui::GetCursorPos();
     const auto row_width = ImGui::GetContentRegionMax().x;
