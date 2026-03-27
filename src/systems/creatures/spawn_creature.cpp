@@ -150,6 +150,7 @@ Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     creature.speed = static_cast<float>(def.speed);
     // TODO(gurman): This can't be the same as attack radius because its the size of the attack projectile
     creature.attack_damage = def.damage;
+    creature.attack_range = def.range;
     creature.state = CreatureState::IDLE;
     creature.timers.wander_cooldown = Randomizer::get_random_float(0.f, WANDER_COOLDOWN);
     creature.is_aggro = false;
