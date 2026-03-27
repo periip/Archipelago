@@ -69,8 +69,8 @@ std::vector<vec2> SpawnPointGenerator::generate_shuffled_points(CreatureZone& zo
             break;
         }
 
-        float offset_x = Randomizer::get_random_float(0.f, TILE_SIZE);
-        float offset_y = Randomizer::get_random_float(0.f, TILE_SIZE);
+        const float offset_x = Randomizer::get_random_float(0.f, TILE_SIZE);
+        const float offset_y = Randomizer::get_random_float(0.f, TILE_SIZE);
         const vec2 candidate = vec2(tile) * static_cast<float>(TILE_SIZE) + vec2(offset_x, offset_y);
 
         if (local_hash.has_neighbour(candidate, spacing)) {
