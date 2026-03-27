@@ -225,4 +225,8 @@ public:
     vec2 get_object_location(const std::string& name);
 
     void reset();
+    /*
+     * Destructor is called to explicitly call free in tiled.
+     */
+    ~Map();
 };

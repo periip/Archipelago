@@ -56,6 +56,7 @@ struct Creature {
 
 // used for Entities that cause damage
 struct Deadly {
+    Entity owner;
     int damage = 0;
     std::vector<ItemType> allowed_items;
     std::vector<CreatureType> allowed_creatures;
@@ -74,6 +75,8 @@ struct Health {
     Health() : hp(0), max_hp(0) {}
 
     Health(int a_hp) : hp(a_hp), max_hp(a_hp) {}
+
+    Health(int a_hp, int a_max_hp) : hp(a_hp), max_hp(a_max_hp) {}
 };
 
 struct Vitals {

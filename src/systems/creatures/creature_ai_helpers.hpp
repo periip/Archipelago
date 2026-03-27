@@ -15,7 +15,7 @@ void set_idle(const AIContext& ctx, float wander_cooldown_ms);
 void set_walking(const AIContext& ctx);
 void set_chasing(const AIContext& ctx);
 void set_attacking(const AIContext& ctx);
-void set_fleeing(const AIContext& ctx, vec2 direction);
+void set_fleeing(const AIContext& ctx);
 vec2 safe_normalize(vec2 v);
 
 }  // namespace AIHelpers

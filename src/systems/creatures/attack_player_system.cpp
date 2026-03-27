@@ -53,7 +53,6 @@ void CreatureSystem::attack_player_system(float /*elapsed_ms*/) {
         const vec2 direction = p_pos - c_pos;
         const float angle = degrees(atan(direction.y, direction.x));
 
-        // TODO(Leave)(gurman): Creature configs for attacks
         create_attack_trigger(entity, creature.attack_damage, creature.attack_range, {}, {}, true, angle);
         const std::string group_id = to_snake_case(creature_definitions[creature.type].name);
         if (registry.transforms.has(entity)) {

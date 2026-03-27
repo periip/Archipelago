@@ -42,7 +42,7 @@ void MoonPuzzleSystem::spawn_nearby(vec2 loc, MoonPuzzleController& controller) 
             return;
         }
         const float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
-        const float distance = Randomizer::get_random_float(1.0f, 16.f);
+        const float distance = Randomizer::get_random_float(1.0f, 32.f);
         t.position = start_position + vec2(cos(angle) * distance, sin(angle) * distance);
     }
 
@@ -129,7 +129,7 @@ void MoonPuzzleSystem::handle_controller(float dt, const Entity& entity, MoonPuz
 
 Entity MoonPuzzleSystem::create_puzzle(const vec2& position) {
     auto controller_entity = Entity();
-    auto& controller = controllers->emplace(controller_entity, 1, PUZZLE_STAGES, AMBUSH_SPAWN_AMOUNT);
+    auto& controller = controllers->emplace(controller_entity, 1, PUZZLE_STAGES, AMBUSH_SPAWN_AMOUNT, SPAWN_RATE);
 
     auto& controller_transform = registry.transforms.emplace(controller_entity, position, 0.f, vec2(1.f));
     registry.proximities.insert(controller_entity, {PUZZLE_RADIUS * 2.f});
@@ -149,6 +149,8 @@ Entity MoonPuzzleSystem::create_puzzle(const vec2& position) {
                                                        LayerType::GROUND_OBJECTS, Anchors::CENTER));
         registry.proximities.insert(block_entity, {TILE_SIZE * 2.f});
         registry.saveables.emplace(block_entity);
+
+        registry.colliders.insert(block_entity, {{1.5f, 1.5f, 3.f, 3.f}, {}});
         controller.children.push_back(block_entity);
     }
 
