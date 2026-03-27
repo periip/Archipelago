@@ -38,14 +38,58 @@ struct ContainerInterface {
     virtual size_t component_size() = 0;
 };
 
+struct ECSHashNode {
+    unsigned int id = 0;
+    unsigned int component_id = 0;
+};
+
+class ECSHashMap {
+    const static unsigned char BUCKET_SIZE = 4;
+    unsigned int alloc_size;
+    std::vector<std::array<ECSHashNode, BUCKET_SIZE>> id_to_components;
+    unsigned int hash_func(unsigned int id);
+    void rehash();
+
+public:
+    ECSHashMap();
+
+    bool count(unsigned int id);
+    void erase(unsigned int id);
+    void clear();
+
+    unsigned int& operator[](unsigned int id) {
+        assert(id != 0 && "Entity ID equal to 0 not allowed");
+
+        auto hash_val = hash_func(id);
+        for (auto i = 0; i < BUCKET_SIZE; i++) {
+            if (id_to_components[hash_val][i].id == id) {
+                return id_to_components[hash_val][i].component_id;
+            }
+        }
+
+        while (id_to_components[hash_val].back().id != 0) {
+            rehash();
+            hash_val = hash_func(id);
+        }
+
+        for (auto i = 0; i < BUCKET_SIZE; i++) {
+            if (id_to_components[hash_val][i].id == 0) {
+                id_to_components[hash_val][i].id = id;
+                return id_to_components[hash_val][i].component_id;
+            }
+        }
+
+        assert(false && "Cannot allocate space for new ID");
+    }
+};
+
 // A container that stores components of type 'Component' and associated
 // entities
 template <typename Component>  // A component can be any class
 class ComponentContainer : public ContainerInterface {
 private:
     // The hash map from Entity -> array index.
-    std::unordered_map<unsigned int, unsigned int>
-        map_entity_componentID;  // the entity is cast to uint to be hashable.
+    ECSHashMap map_entity_componentID;  // the entity is cast to uint to be hashable.
     bool registered = false;
     Logger logger;
     const char* m_name;
