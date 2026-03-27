@@ -57,30 +57,7 @@ public:
     void erase(unsigned int id);
     void clear();
 
-    unsigned int& operator[](unsigned int id) {
-        assert(id != 0 && "Entity ID equal to 0 not allowed");
-
-        auto hash_val = hash_func(id);
-        for (auto i = 0; i < BUCKET_SIZE; i++) {
-            if (id_to_components[hash_val][i].id == id) {
-                return id_to_components[hash_val][i].component_id;
-            }
-        }
-
-        while (id_to_components[hash_val].back().id != 0) {
-            rehash();
-            hash_val = hash_func(id);
-        }
-
-        for (auto i = 0; i < BUCKET_SIZE; i++) {
-            if (id_to_components[hash_val][i].id == 0) {
-                id_to_components[hash_val][i].id = id;
-                return id_to_components[hash_val][i].component_id;
-            }
-        }
-
-        assert(false && "Cannot allocate space for new ID");
-    }
+    unsigned int& operator[](unsigned int id);
 };
 
 // A container that stores components of type 'Component' and associated
