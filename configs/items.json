@@ -56,7 +56,7 @@
     "is_consumable": true,
     "consume_config": {
       "hunger": 1,
-      "thirst": 2
+      "thirst": 3
     }
   },
   "RABBIT_FOOT": {
