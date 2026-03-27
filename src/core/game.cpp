@@ -80,7 +80,7 @@ bool Game::save(const std::string& path) {
     // map state
     json map_data;
     std::vector<json> struct_states = {};
-    for (const auto [name, entity] : Map::get_instance()->repair_structs) {
+    for (const auto& [name, entity] : Map::get_instance()->repair_structs) {
         json struct_state;
         if (!registry.repairables.has(entity)) {
             continue;

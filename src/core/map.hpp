@@ -226,5 +226,5 @@ public:
     bool check_partial(const vec2& tile_coords);
 
     // changes the repair status of a repair struct
-    void update_repair_status(std::string struct_name, bool repair_state);
+    void update_repair_status(const std::string& struct_name, const bool repair_state);
 };

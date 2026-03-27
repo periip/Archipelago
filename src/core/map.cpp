@@ -788,7 +788,7 @@ bool Map::check_partial(const vec2& tile_coords) {
     return false;
 }
 
-void Map::update_repair_status(std::string struct_name, bool repair_state) {
+void Map::update_repair_status(const std::string& struct_name, const bool repair_state) {
     {
         if (repair_structs.find(struct_name) != repair_structs.end()) {
             const Entity& repair_entity = repair_structs[struct_name];
