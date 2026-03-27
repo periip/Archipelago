@@ -263,6 +263,10 @@ void Map::init_map() {
     map_rows = map->height;
 }
 
+Map::~Map() {
+    cute_tiled_free_map(map);
+}
+
 const std::vector<TileInstance>& Map::get_tile_instances() {
     return tile_instances;
 }

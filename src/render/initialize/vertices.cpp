@@ -41,6 +41,7 @@ void RenderSystem::gl_initialize_all_vertices() {
     glEnableVertexAttribArray(1);
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(TextVertex),
                           reinterpret_cast<void*>(offsetof(TextVertex, tex_coord)));
+
     glBindVertexArray(vao);
     gl_has_errors();
 }

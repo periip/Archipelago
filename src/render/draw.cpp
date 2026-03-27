@@ -1,3 +1,6 @@
+#include <tuple>
+
+#include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/glad.hpp"
 #include "core/map.hpp"
@@ -6,6 +9,7 @@
 #include "render/utilities.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/render_system.hpp"
+#include "vertices.hpp"
 
 namespace {
 float get_visual_bottom_y(const Sprite& sprite, const mat3& model_matrix) {
@@ -179,38 +183,77 @@ bool RenderSystem::distance_check(const mat3& model_matrix) {
     return distance_2 <= max_distance_2;
 }
 
-void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat3& view_matrix, const mat4& projection_matrix,
-                                     const vec4& color) {
+void RenderSystem::render_debug_mesh(const TriangleMesh& mesh, const mat3& model_matrix, const mat3& view_matrix,
+                                     const mat4& projection_matrix, const vec4& color) {
     auto program = shaders.at("debug_mesh");
     glUseProgram(program);
 
-    std::vector<vec2> vertices;
-    for (const auto& triangle : mesh.trigs) {
-        for (const auto& point : triangle.points) {
-            vertices.push_back(point);
+    GLuint debug_vao, debug_vbo;
+    if (mesh_to_vao_vbo.count(mesh.mesh_name)) {
+        std::tie(debug_vao, debug_vbo) = mesh_to_vao_vbo.at(mesh.mesh_name);
+        glBindVertexArray(debug_vao);
+        glBindBuffer(GL_ARRAY_BUFFER, debug_vbo);
+    } else {
+        std::vector<vec2> vertices;
+        for (const auto& triangle : mesh.trigs) {
+            for (const auto& point : triangle.points) {
+                vertices.push_back(point);
+            }
         }
-    }
 
-    if (vertices.empty()) {
-        return;
-    }
+        if (vertices.empty()) {
+            return;
+        }
 
-    GLuint debug_vbo;
-    glGenBuffers(1, &debug_vbo);
-    glBindBuffer(GL_ARRAY_BUFFER, debug_vbo);
-    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(vec2), vertices.data(), GL_STREAM_DRAW);  // NOLINT
+        glGenVertexArrays(1, &debug_vao);
+        glGenBuffers(1, &debug_vbo);
+        mesh_to_vao_vbo[mesh.mesh_name] = std::make_pair(debug_vao, debug_vbo);
+
+        glBindVertexArray(debug_vao);
+        glBindBuffer(GL_ARRAY_BUFFER, debug_vbo);
+        glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(vec2), vertices.data(), GL_STATIC_DRAW);  // NOLINT
+    }
 
     bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(vec2), 0);
+    bind_uniform(program, "modelMatrix", model_matrix);
     bind_uniform(program, "viewMatrix", view_matrix);
     bind_uniform(program, "projectionMatrix", projection_matrix);
     bind_uniform(program, "debugColor", color);
 
-    for (size_t i = 0; i < mesh.trigs.size(); ++i) {
-        glDrawArrays(GL_LINE_LOOP, static_cast<int>(i) * 3, 3);
-    }
-    // glDrawArrays(GL_LINE_LOOP, 0, static_cast<int>(vertices.size()));
+    GLint buf_size_bytes = 0;
+    glGetBufferParameteriv(GL_ARRAY_BUFFER, GL_BUFFER_SIZE, &buf_size_bytes);
+    gl_has_errors();
 
-    glDeleteBuffers(1, &debug_vbo);
+    const GLsizei count = buf_size_bytes / static_cast<GLint>(sizeof(vec2));
+
+    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    glDrawArrays(GL_TRIANGLES, 0, count);
+    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+    gl_has_errors();
+
+    glBindVertexArray(vao);
+    gl_has_errors();
+}
+
+void RenderSystem::render_debug_mesh(const AABB& aabb, const mat3& model_matrix, const mat3& view_matrix,
+                                     const mat4& projection_matrix, const vec4& color) {
+    const auto program = shaders.at("debug_aabb");
+    glUseProgram(program);
+    glBindVertexArray(text_vao);
+
+    const mat4x3 box = {vec3(aabb.top_left, 1.f), vec3(aabb.top_right, 1.f), vec3(aabb.bottom_left, 1.f),
+                        vec3(aabb.bottom_right, 1.f)};
+
+    bind_uniform(program, "aabb", box);
+    bind_uniform(program, "modelMatrix", model_matrix);
+    bind_uniform(program, "viewMatrix", view_matrix);
+    bind_uniform(program, "projectionMatrix", projection_matrix);
+    bind_uniform(program, "debugColor", color);
+    gl_has_errors();
+
+    glDrawArrays(GL_LINE_LOOP, 0, 6);
+    glBindVertexArray(vao);
+
     gl_has_errors();
 }
 
@@ -438,16 +481,15 @@ void RenderSystem::render() {
                 assert(registry.transforms.has(entity));
                 auto transform = registry.transforms.get(entity);
                 const Collider col = registry.colliders.get(entity);
-                for (const auto& [type, mesh] : col.mesh_bounds) {
-                    render_debug_mesh(PhysicsSystem::get_world_mesh(mesh, to_optimized_model_matrix(transform)),
-                                      game_view_matrix, game_projection_matrix,
-                                      type == CollisionType::MOVEMENT ? vec4(1, 0, 0, 1) : vec4(0, 0, 1, 1));
+                const auto& model_matrix = to_optimized_model_matrix(transform);
+                if (distance_check(model_matrix)) {
+                    for (const auto& [type, mesh] : col.mesh_bounds) {
+                        render_debug_mesh(mesh, model_matrix, game_view_matrix, game_projection_matrix,
+                                          type == CollisionType::MOVEMENT ? vec4(1, 0, 0, 1) : vec4(0, 0, 1, 1));
+                    }
+                    render_debug_mesh(col.box, model_matrix, game_view_matrix, game_projection_matrix,
+                                      vec4(1, 1, 0, 1));
                 }
-                const AABB world_aabb = PhysicsSystem::get_world_aabb(col.box, to_optimized_model_matrix(transform));
-                const TriangleMesh aabb_mesh{
-                    std::vector{Triangle({world_aabb.top_left, world_aabb.top_right, world_aabb.bottom_left}),
-                                Triangle({world_aabb.top_right, world_aabb.bottom_left, world_aabb.bottom_right})}};
-                render_debug_mesh(aabb_mesh, game_view_matrix, game_projection_matrix, vec4(1, 1, 0, 1));
             }
         });
 #endif

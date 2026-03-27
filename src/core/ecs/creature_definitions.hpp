@@ -20,6 +20,7 @@ struct CreatureDefinition {
     CreatureBehavior behavior;
     int health;
     int damage;
+    float range;
     int speed;
     float scale;
     float anim_interval;  // Time in milliseconds between animation frames (varies per creature)

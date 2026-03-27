@@ -162,12 +162,11 @@ void set_attacking(const AIContext& ctx) {
 }
 
 // Set the creature to Fleeing state, update animation, and set target position opposite of player
-void set_fleeing(const AIContext& ctx, const vec2 direction) {
+void set_fleeing(const AIContext& ctx) {
     if (ctx.creature.state == CreatureState::WALK) {
         return;
     }
 
-    ctx.creature.target_position = ctx.transform.position + direction;
     push_animation(ctx, ctx.creature.state = CreatureState::WALK, true, true);
 }
 
