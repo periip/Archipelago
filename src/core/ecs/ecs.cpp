@@ -42,7 +42,15 @@ bool ECSHashMap::count(unsigned int id) {
     }
 
     const auto hash_val = hash_func(id);
-    for (unsigned char i = 0; i < BUCKET_SIZE; i++) {
+    unsigned char i;
+    for (i = 0; i < BUCKET_SIZE; i += 4) {
+        if (id_to_components[hash_val][i].id == id || id_to_components[hash_val][i + 1].id == id ||
+            id_to_components[hash_val][i + 2].id == id || id_to_components[hash_val][i + 3].id == id) {
+            return true;
+        }
+    }
+
+    for (; i < BUCKET_SIZE; i++) {
         if (id_to_components[hash_val][i].id == id) {
             return true;
         }
