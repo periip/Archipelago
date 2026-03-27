@@ -407,6 +407,25 @@ void Map::load_object_locations() {
                 collider.box = AABB(0.f, 8.f, 8.f, 8.f);
                 registry.npcs.insert(entity, {"Final Chest"});
                 registry.saveables.emplace(entity);
+            } else if (name == "repair_bridge") {
+                const float left_bound = obj->x;
+                const float right_bound = left_bound + obj->width;
+                const float up_bound = invert_world_y(obj->y);
+                const float down_bound = up_bound - obj->height;
+
+                const auto entity = Entity();
+                registry.transforms.emplace(entity, vec2(left_bound, down_bound + obj->height / 2.f), 0.f, vec2(1.f));
+                registry.repairables.emplace(entity, REPAIR_REQS[name], "Broken Bridge", 800.f, false);
+                std::vector<Entity> repair_tiles = {};
+
+                for (const auto [tile_entity, pos] : tiles_to_repair) {
+                    if ((pos.x <= right_bound && pos.x >= left_bound) && (pos.y <= up_bound && pos.y >= down_bound)) {
+                        repair_tiles.push_back(tile_entity);
+                    }
+                }
+
+                registry.repairable_structures.emplace(entity, repair_tiles);
+                repair_structs[name] = entity;
             }
             obj = obj->next;
         }
@@ -727,8 +746,8 @@ void Map::load_repairable_tiles() {
                 registry.transforms.emplace(entity, get_world_coords(tile_coords), 0.f, vec2(1.0, -1.0));
                 registry.sprites.insert(entity, SpriteHandler::create_sprite(tile_texture, LayerType::OBJECTS));
                 registry.colliders.insert(entity, {{}, {}});
-                registry.repairable_tiles.emplace(entity, repaired_tex[repair_type]);
-                registry.repairables.emplace(entity, REPAIR_REQS[repair_type], "Broken Bridge Segment", 400.f, false);
+                registry.repairable_tiles.emplace(entity, repaired_tex[repair_type], tile_texture);
+                tiles_to_repair[entity] = get_world_coords(ivec2(tile_x, tile_y));
             }
         }
     }
@@ -767,6 +786,17 @@ bool Map::check_partial(const vec2& tile_coords) {
     }
 
     return false;
+}
+
+void Map::update_repair_status(std::string struct_name, bool repair_state) {
+    {
+        if (repair_structs.find(struct_name) != repair_structs.end()) {
+            const Entity& repair_entity = repair_structs[struct_name];
+            if (registry.repairables.has(repair_entity)) {
+                registry.repairables.get(repair_entity).repaired = repair_state;
+            }
+        }
+    }
 }
 
 std::vector<vec2>& Map::get_all_tiles(const std::string& name) {
