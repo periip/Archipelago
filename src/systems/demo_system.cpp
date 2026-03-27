@@ -326,9 +326,9 @@ void DemoSystem::spawn() {
     }
 
     // boat offset
-    vec2 boat_pos = world_spawn + vec2(200.f, -100.f);
+    const vec2 boat_pos = world_spawn + vec2(200.f, -100.f);
 
-   const auto boat = Entity();
+    const auto boat = Entity();
 
     
     registry.transforms.emplace(boat, boat_pos, 0.f, vec2(16.0f));
