@@ -325,6 +325,18 @@ void DemoSystem::spawn() {
         }
     }
 
+    // boat offset
+    vec2 boat_pos = world_spawn + vec2(200.f, -100.f);
+
+   const auto boat = Entity();
+
+    
+    registry.transforms.emplace(boat, boat_pos, 0.f, vec2(16.0f));
+
+    auto sprite = SpriteHandler::create_sprite("ground/boat", LayerType::OBJECTS);
+    registry.sprites.insert(boat, sprite);
+    registry.saveables.emplace(boat);
+
     for (int i = 0; i < 5; i++) {
         auto loc = valid_sand_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_sand_tiles.size()) - 1)];
         create_chest(loc, {{"SEASHELL", 1, 3, 1.f}});
