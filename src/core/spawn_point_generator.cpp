@@ -237,14 +237,15 @@ vec2 SpawnPointGenerator::random_annulus_point(const vec2& origin, float radius)
 }
 
 bool SpawnPointGenerator::is_valid_layer(vec2 pos, const std::vector<std::string>& layers) {
-    bool is_valid = false;
-
+    const std::string map_layer = Map::get_instance()->get_tile_layer(Map::get_instance()->get_tile_coords(pos));
     // TODO(Urgent)(Perry): I think this is wrong, have to test later. Doesn't seem to be making problems rn
     for (const std::string& layer : layers) {
-        is_valid |= Map::get_instance()->get_tile_layer(Map::get_instance()->get_tile_coords(pos)) == layer;
+        if (layer == map_layer) {
+            return true;
+        }
     }
 
-    return is_valid;
+    return false;
 }
 
 std::vector<ivec2> SpawnPointGenerator::get_valid_tiles(const SpawnZone& zone, const AABB& aabb, float scale) {
