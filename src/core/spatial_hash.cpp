@@ -6,7 +6,7 @@
 SpatialHash::SpatialHash(float cell_size) : cell_size(cell_size) {}
 
 void SpatialHash::insert(const vec2& pos, const Entity& entity) {
-    cells[to_key(pos.x, pos.y)].push_back({entity, pos});
+    cells[to_key(pos.x, pos.y)].emplace_back(entity, pos);
 }
 
 bool SpatialHash::has_neighbour(const vec2& pos, float min_spacing) const {

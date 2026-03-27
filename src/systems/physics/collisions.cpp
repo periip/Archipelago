@@ -148,11 +148,11 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
     const vec2 self_position = model_matrix[2];
 
     Collider& e_col = registry.colliders.get(entity);
-    AABB aabb = get_world_aabb(e_col.box, model_matrix);
+    const AABB aabb = get_world_aabb(e_col.box, model_matrix);
 
     bool did_collide = false;
 
-    std::vector<Entity> nearby_entities = collision_spatial_hash.get_nearby_entities(self_position);
+    const std::vector<Entity> nearby_entities = collision_spatial_hash.get_nearby_entities(self_position);
     for (Entity other : nearby_entities) {
         if (other.id() == entity.id()) {
             continue;

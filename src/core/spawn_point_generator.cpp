@@ -12,9 +12,6 @@ void SpawnPointGenerator::initialize() {
 }
 
 // TODO(Perry): creatures for now, resources later
-// only spawn a creature nearby?
-// how would I update the zone?
-// maybe turn vector into map?????????????
 vec2 SpawnPointGenerator::get_random_valid_point(const std::string& type, float min_distance, const vec2& player_pos) {
     std::vector<std::reference_wrapper<CreatureZone>> matching_zones;
     for (CreatureZone& zone : creature_zones) {
@@ -31,7 +28,7 @@ vec2 SpawnPointGenerator::get_random_valid_point(const std::string& type, float 
     // Collect all available points with their source zone
     std::vector<std::pair<std::reference_wrapper<CreatureZone>, int>> available;
     for (CreatureZone& zone : matching_zones) {
-        for (int i = 0; i < (int)zone.cached_points.size(); i++) {
+        for (int i = 0; i < static_cast<int>(zone.cached_points.size()); i++) {
             // Skip points too close to player pos
             if (min_distance > 0.f) {
                 const float min_dist_sq = min_distance * min_distance;
@@ -39,17 +36,17 @@ vec2 SpawnPointGenerator::get_random_valid_point(const std::string& type, float 
                     continue;
                 }
             }
-            available.push_back({std::ref(zone), i});
+            available.emplace_back(std::ref(zone), i);
         }
     }
 
-    logger.info("Available cached points for type '%s': %d", type.c_str(), (int)available.size());
+    logger.info("Available cached points for type '%s': %d", type.c_str(), static_cast<int>(available.size()));
     if (available.empty()) {
         logger.error("No cached points remaining for type: %s", type.c_str());
         return {-1.f, -1.f};
     }
 
-    const int pick = Randomizer::get_random_int(0, (int)available.size() - 1);
+    const int pick = Randomizer::get_random_int(0, static_cast<int>(available.size() - 1));
     auto& [zone_ref, idx] = available[pick];
     CreatureZone& zone = zone_ref.get();
 
@@ -68,13 +65,13 @@ std::vector<vec2> SpawnPointGenerator::generate_shuffled_points(CreatureZone& zo
     SpatialHash local_hash(TILE_SIZE);
 
     for (const ivec2& tile : tiles) {
-        if (max_count > 0 && (int)result.size() >= max_count) {
+        if (max_count > 0 && static_cast<int>(result.size()) >= max_count) {
             break;
         }
 
-        float ox = Randomizer::get_random_float(0.f, TILE_SIZE);
-        float oy = Randomizer::get_random_float(0.f, TILE_SIZE);
-        vec2 candidate = vec2(tile) * static_cast<float>(TILE_SIZE) + vec2(ox, oy);
+        float offset_x = Randomizer::get_random_float(0.f, TILE_SIZE);
+        float offset_y = Randomizer::get_random_float(0.f, TILE_SIZE);
+        const vec2 candidate = vec2(tile) * static_cast<float>(TILE_SIZE) + vec2(offset_x, offset_y);
 
         if (local_hash.has_neighbour(candidate, spacing)) {
             continue;
@@ -138,7 +135,7 @@ std::vector<vec2> SpawnPointGenerator::generate_points(std::vector<ZoneT>& zones
     if (selected_cells.empty()) {
         logger.warn("No spawn points found for type: %s", type.c_str());
     } else {
-        logger.info("Generated %d spawn points for type: %s", (int)selected_cells.size(), type.c_str());
+        logger.info("Generated %d spawn points for type: %s", static_cast<int>(selected_cells.size()), type.c_str());
     }
 
     return selected_cells;
