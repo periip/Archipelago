@@ -77,8 +77,11 @@ public:
 
     /**
      * @brief Gets a random valid spawn point for the given type
+     * @param type The creature type to spawn
+     * @param min_distance Minimum distance from player (0 = no check)
+     * @param player_pos Player position for distance check
      */
-    vec2 get_random_valid_point(const std::string& type);
+    vec2 get_random_valid_point(const std::string& type, float min_distance = 0.f, const vec2& player_pos = vec2(0.f));
 
     SpatialHash& get_spatial_hash();
     const SpatialHash& get_spatial_hash() const;

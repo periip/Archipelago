@@ -15,7 +15,7 @@ void SpawnPointGenerator::initialize() {
 // only spawn a creature nearby?
 // how would I update the zone?
 // maybe turn vector into map?????????????
-vec2 SpawnPointGenerator::get_random_valid_point(const std::string& type) {
+vec2 SpawnPointGenerator::get_random_valid_point(const std::string& type, float min_distance, const vec2& player_pos) {
     std::vector<std::reference_wrapper<CreatureZone>> matching_zones;
     for (CreatureZone& zone : creature_zones) {
         if (zone.type == type) {
@@ -32,6 +32,13 @@ vec2 SpawnPointGenerator::get_random_valid_point(const std::string& type) {
     std::vector<std::pair<std::reference_wrapper<CreatureZone>, int>> available;
     for (CreatureZone& zone : matching_zones) {
         for (int i = 0; i < (int)zone.cached_points.size(); i++) {
+            // Skip points too close to player pos
+            if (min_distance > 0.f) {
+                const float min_dist_sq = min_distance * min_distance;
+                if (distance2(zone.cached_points[i], player_pos) < min_dist_sq) {
+                    continue;
+                }
+            }
             available.push_back({std::ref(zone), i});
         }
     }

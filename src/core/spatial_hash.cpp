@@ -82,7 +82,7 @@ void SpatialHash::clear() {
     cells.clear();
 }
 
-std::vector<Entity> SpatialHash::get_neighbor_entities(const vec2& pos, float min_spacing) const {
+std::vector<Entity> SpatialHash::get_nearby_entities(const vec2& pos, float min_spacing) const {
     const float min_dist_2 = min_spacing * min_spacing;
     std::vector<Entity> nearby;
     const int range = static_cast<int>(std::ceil(min_spacing / cell_size));

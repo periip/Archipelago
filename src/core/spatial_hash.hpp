@@ -31,7 +31,7 @@ public:
     bool check_aabb_collision(const vec2& position, const AABB& aabb, float scale,
                               float min_spacing = DEFAULT_MIN_SPACING) const;
 
-    std::vector<Entity> get_neighbor_entities(const vec2& pos, float min_spacing = DEFAULT_MIN_SPACING) const;
+    std::vector<Entity> get_nearby_entities(const vec2& pos, float min_spacing = DEFAULT_MIN_SPACING) const;
 
     void clear();
 
