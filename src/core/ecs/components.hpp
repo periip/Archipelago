@@ -56,6 +56,7 @@ struct Creature {
 
 // used for Entities that cause damage
 struct Deadly {
+    Entity owner;
     int damage = 0;
     std::vector<ItemType> allowed_items;
     std::vector<CreatureType> allowed_creatures;

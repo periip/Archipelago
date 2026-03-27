@@ -24,6 +24,11 @@
 #include "systems/systems.hpp"
 
 int main() {
+    // Enable memory leak detection in debug mode on Windows
+#if ARCHI_DEBUG && defined(_WIN32)
+    _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
+#endif
+
     // Set the active logger categories
     Logger::set_active_categories(LoggerCategory::All);
     Logger::set_active_logger_level(LoggerLevel::Warn);
@@ -131,10 +136,5 @@ int main() {
 
         WorldSystem::get_instance()->step(elapsed_ms);
     }
-
-#if ARCHI_DEBUG && defined(_WIN32)
-    // _CrtDumpMemoryLeaks();
-#endif
-
     return 0;
 }

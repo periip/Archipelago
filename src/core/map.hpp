@@ -220,4 +220,9 @@ public:
     std::string get_tile_layer(vec2 tile_coords);
 
     bool check_partial(const vec2& tile_coords);
+
+    /*
+     * Destructor is called to explicitly call free in tiled.
+     */
+    ~Map();
 };

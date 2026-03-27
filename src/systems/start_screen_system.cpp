@@ -61,7 +61,7 @@ void StartScreenSystem::step(float /*dt*/) {
     const auto W = static_cast<float>(rs->get_window_width());
     const auto H = static_cast<float>(rs->get_window_height());
 
-    rs->draw_fullscreen_texture("ui/start_screen");
+    rs->draw_fullscreen_texture("ui/start_screen_3");
 
     const float TX = W * 0.5f;
     const float TY = H * 0.82f;
