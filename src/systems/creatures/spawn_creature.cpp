@@ -131,13 +131,10 @@ bool CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
 
     const int MAX_ZONE_ATTEMPTS = 5;
     for (int attempt = 0; attempt < MAX_ZONE_ATTEMPTS; attempt++) {
-        const vec2 spawn_point = SpawnPointGenerator::get_instance()->get_random_valid_point(to_lower_case(def.name));
+        const vec2 spawn_point = SpawnPointGenerator::get_instance()->get_random_valid_point(
+            to_lower_case(def.name), MIN_DISTANCE_FROM_PLAYER, player_pos);
 
         if (spawn_point == vec2(-1.f, -1.f)) {
-            continue;
-        }
-
-        if (glm::distance(spawn_point, player_pos) < MIN_DISTANCE_FROM_PLAYER_SQ) {
             continue;
         }
 
