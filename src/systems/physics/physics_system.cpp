@@ -100,7 +100,7 @@ void PhysicsSystem::step(const float dt) {
     const float culling_dist = 2 * RenderSystem::get_instance()->get_culling_radius();
     const float min_simulation_dist_2 = culling_dist * culling_dist;
 
-    spatial_hash.clear();
+    collision_spatial_hash.clear();
     registry.colliders.for_each([&](const Entity& entity, Collider& col) {
         if (!registry.transforms.has(entity) || col.is_debug) {
             return;
@@ -109,7 +109,7 @@ void PhysicsSystem::step(const float dt) {
         const mat3& model_matrix = to_optimized_model_matrix(registry.transforms.get(entity));
         const vec2& pos = model_matrix[2];
 
-        spatial_hash.insert_entity(entity, pos);
+        collision_spatial_hash.insert(pos, entity);
     });
 
     registry.motions.for_each([&](const Entity& entity, Motion& motion) {
@@ -130,7 +130,7 @@ void PhysicsSystem::step(const float dt) {
             }
         }
 
-        if (glm::length2(motion.velocity) <= EPSILON) {
+        if (length2(motion.velocity) <= EPSILON) {
             return;
         }
 
@@ -141,7 +141,7 @@ void PhysicsSystem::step(const float dt) {
         auto& transform = registry.transforms.get(entity);
 
         // Do not simulate physics for entities that are too far away from the player
-        if (glm::length2(transform.position - p_transform.position) > min_simulation_dist_2) {
+        if (length2(transform.position - p_transform.position) > min_simulation_dist_2) {
             return;
         }
 

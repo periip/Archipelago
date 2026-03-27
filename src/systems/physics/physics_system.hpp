@@ -12,7 +12,7 @@ class PhysicsSystem : public GameSystem<PhysicsSystem> {
     float interval = 0.f;
 
     std::unordered_map<std::string, TriangleMesh> collision_meshes;
-    SpatialHash spatial_hash{16.f};
+    SpatialHash collision_spatial_hash{16.f};
 
 public:
     /**
