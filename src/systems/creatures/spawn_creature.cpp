@@ -65,6 +65,7 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
             break;
         }
         if (spawn_counts[type] >= quota) {
+            logger.info("Quota reached for %s: %d/%d", type.c_str(), spawn_counts[type], quota);
             continue;
         }
         if (spawn_type_cooldowns[type] > 0.f) {
@@ -81,6 +82,7 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
         if (!is_time_of_day) {
             continue;
         }
+        logger.info("Spawning %s", type.c_str());
 
         if (spawn_creature_of_type(type)) {
             spawn_counts[type]++;
@@ -129,8 +131,7 @@ bool CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
 
     const int MAX_ZONE_ATTEMPTS = 5;
     for (int attempt = 0; attempt < MAX_ZONE_ATTEMPTS; attempt++) {
-        const vec2 spawn_point = SpawnPointGenerator::get_instance()->get_random_valid_position(to_lower_case(def.name),
-                                                                                                def.aabb, def.scale);
+        const vec2 spawn_point = SpawnPointGenerator::get_instance()->get_random_valid_point(to_lower_case(def.name));
 
         if (spawn_point == vec2(-1.f, -1.f)) {
             continue;
@@ -162,7 +163,7 @@ Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     creature.is_aggro = false;
     creature.is_triggered = false;
 
-    logger.info("Spawning at: (%s)", glm::to_string(pos).c_str());
+    logger.info("Pre-spawning %s", creature.type.c_str());
 
     registry.transforms.emplace(entity, pos, 0.f, vec2(def.scale, abs(def.scale)));
     auto& motion = registry.motions.emplace(entity);

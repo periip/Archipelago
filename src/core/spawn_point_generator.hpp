@@ -42,9 +42,6 @@ class SpawnPointGenerator final : public Singleton<SpawnPointGenerator> {
 
     SpatialHash spatial_hash{16.f};
 
-    std::vector<CreatureZone> get_creature_zones_by_type(const std::string& type);
-    std::vector<ResourceZone> get_resource_zones_by_type(const std::string& type);
-
     bool in_zone(const vec2& p, const SpawnZone& zone) const;
 
     vec2 random_annulus_point(const vec2& origin, float radius) const;
@@ -56,6 +53,9 @@ class SpawnPointGenerator final : public Singleton<SpawnPointGenerator> {
     template <typename ZoneT>
     std::vector<vec2> generate_points(std::vector<ZoneT>& zones, const std::string& type, const AABB& aabb,
                                       float scale);
+
+    std::vector<vec2> generate_shuffled_points(CreatureZone& zone, const AABB& aabb, float scale, float spacing,
+                                               int max_count);
 
 public:
     void initialize();
@@ -78,7 +78,7 @@ public:
     /**
      * @brief Gets a random valid spawn point for the given type
      */
-    vec2 get_random_valid_position(const std::string& type, const AABB& aabb, float scale);
+    vec2 get_random_valid_point(const std::string& type);
 
     SpatialHash& get_spatial_hash();
     const SpatialHash& get_spatial_hash() const;

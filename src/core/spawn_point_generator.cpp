@@ -15,7 +15,7 @@ void SpawnPointGenerator::initialize() {
 // only spawn a creature nearby?
 // how would I update the zone?
 // maybe turn vector into map?????????????
-vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, const AABB& /*aabb */, float /*scale*/) {
+vec2 SpawnPointGenerator::get_random_valid_point(const std::string& type) {
     std::vector<std::reference_wrapper<CreatureZone>> matching_zones;
     for (CreatureZone& zone : creature_zones) {
         if (zone.type == type) {
@@ -28,71 +28,112 @@ vec2 SpawnPointGenerator::get_random_valid_position(const std::string& type, con
         return {-1.f, -1.f};
     }
 
-    CreatureZone& selected_zone =
-        matching_zones[Randomizer::get_random_int(0, static_cast<int>(matching_zones.size()) - 1)].get();
-    if (selected_zone.cached_points.empty()) {
-        logger.error("No cached points for type: %s", type.c_str());
+    // Collect all available points with their source zone
+    std::vector<std::pair<std::reference_wrapper<CreatureZone>, int>> available;
+    for (CreatureZone& zone : matching_zones) {
+        for (int i = 0; i < (int)zone.cached_points.size(); i++) {
+            available.push_back({std::ref(zone), i});
+        }
+    }
+
+    logger.info("Available cached points for type '%s': %d", type.c_str(), (int)available.size());
+    if (available.empty()) {
+        logger.error("No cached points remaining for type: %s", type.c_str());
         return {-1.f, -1.f};
     }
 
-    return selected_zone
-        .cached_points[Randomizer::get_random_int(0, static_cast<int>(selected_zone.cached_points.size()) - 1)];
+    const int pick = Randomizer::get_random_int(0, (int)available.size() - 1);
+    auto& [zone_ref, idx] = available[pick];
+    CreatureZone& zone = zone_ref.get();
+
+    const vec2 result = zone.cached_points[idx];
+    zone.cached_points.erase(zone.cached_points.begin() + idx);
+
+    return result;
+}
+
+std::vector<vec2> SpawnPointGenerator::generate_shuffled_points(CreatureZone& zone, const AABB& aabb, float scale,
+                                                                float spacing, int max_count) {
+    std::vector<ivec2> tiles = zone.cached_tiles;
+    Randomizer::shuffle(tiles);
+
+    std::vector<vec2> result;
+    SpatialHash local_hash(TILE_SIZE);
+
+    for (const ivec2& tile : tiles) {
+        if (max_count > 0 && (int)result.size() >= max_count) {
+            break;
+        }
+
+        float ox = Randomizer::get_random_float(0.f, TILE_SIZE);
+        float oy = Randomizer::get_random_float(0.f, TILE_SIZE);
+        vec2 candidate = vec2(tile) * static_cast<float>(TILE_SIZE) + vec2(ox, oy);
+
+        if (local_hash.has_neighbour(candidate, spacing)) {
+            continue;
+        }
+        if (spatial_hash.check_aabb_collision(candidate, aabb, scale, spacing)) {
+            continue;
+        }
+
+        local_hash.insert(candidate);
+        spatial_hash.insert_aabb(candidate, aabb, scale, spacing);
+        result.push_back(candidate);
+    }
+
+    return result;
 }
 
 template <typename ZoneT>
 std::vector<vec2> SpawnPointGenerator::generate_points(std::vector<ZoneT>& zones, const std::string& type,
                                                        const AABB& aabb, float scale) {
     std::vector<vec2> selected_cells;
-    bool found_any = false;
+    bool found_zone = false;
 
-    // Build all candidate cells
     for (ZoneT& zone : zones) {
         if (zone.type != type) {
             continue;
         }
-        found_any = true;
+        found_zone = true;
+
         if (!zone.is_tiles_cached) {
             zone.cached_tiles = get_valid_tiles(zone, aabb, scale);
             zone.is_tiles_cached = true;
         }
+
         if (!zone.is_points_cached) {
-            float density;
-            int max_count;
+            std::vector<vec2> valid_points;
 
             if constexpr (std::is_same_v<ZoneT, CreatureZone>) {
-                density = 0.5f;
-                max_count = zone.max_count;
+                // Shuffle-based for creatures
+                valid_points = generate_shuffled_points(zone, aabb, scale, 16.f, zone.max_count);
             } else if constexpr (std::is_same_v<ZoneT, ResourceZone>) {
-                density = zone.density;
-                max_count = -1;
-            }
-
-            const std::vector<vec2> candidate_cells = generate_poisson_disk(zone, aabb, scale, density, max_count);
-            std::vector<vec2> valid_points;
-            // Factors in AABB checks for persistent spatial hash (compared to existing entities)
-            for (const auto& candidate : candidate_cells) {
-                if (!spatial_hash.check_aabb_collision(candidate, aabb, scale)) {
-                    spatial_hash.insert_aabb(candidate, aabb, scale);
-                    valid_points.push_back(candidate);
+                // Keep Poisson for resources
+                const std::vector<vec2> candidates = generate_poisson_disk(zone, aabb, scale, zone.density, -1);
+                for (const auto& candidate : candidates) {
+                    if (!spatial_hash.check_aabb_collision(candidate, aabb, scale, 32.f)) {
+                        spatial_hash.insert_aabb(candidate, aabb, scale, 32.f);
+                        valid_points.push_back(candidate);
+                    }
                 }
             }
 
             zone.cached_points = valid_points;
             zone.is_points_cached = true;
         }
+
         selected_cells.insert(selected_cells.end(), zone.cached_points.begin(), zone.cached_points.end());
     }
 
-    if (!found_any) {
+    if (!found_zone) {
         logger.warn("No zones found for type: %s", type.c_str());
-        return {};
     }
     if (selected_cells.empty()) {
-        logger.warn("No candidate spawn points found for type: %s", type.c_str());
-        return {};
+        logger.warn("No spawn points found for type: %s", type.c_str());
+    } else {
+        logger.info("Generated %d spawn points for type: %s", (int)selected_cells.size(), type.c_str());
     }
 
-    logger.info("Generated %d spawn points for type: %s", static_cast<int>(selected_cells.size()), type.c_str());
     return selected_cells;
 }
 

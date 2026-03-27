@@ -7,6 +7,7 @@
 #include "core/map.hpp"
 #include "core/player.hpp"
 #include "core/utilities.hpp"
+#include "render/utilities.hpp"
 #include "systems/physics/load_mesh.hpp"
 #include "systems/render_system.hpp"
 
@@ -105,7 +106,10 @@ void PhysicsSystem::step(const float dt) {
             return;
         }
 
-        spatial_hash.insert_entity(entity, registry.transforms.get(entity).position);
+        const mat3& model_matrix = to_optimized_model_matrix(registry.transforms.get(entity));
+        const vec2& pos = model_matrix[2];
+
+        spatial_hash.insert_entity(entity, pos);
     });
 
     registry.motions.for_each([&](const Entity& entity, Motion& motion) {

@@ -6689,7 +6689,7 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":16
+                         "value":32
                         }, 
                         {
                          "name":"min_spacing",
@@ -6726,7 +6726,7 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":16
+                         "value":32
                         }, 
                         {
                          "name":"min_spacing",
@@ -6763,7 +6763,7 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":16
+                         "value":32
                         }, 
                         {
                          "name":"min_spacing",
@@ -6800,7 +6800,7 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":16
+                         "value":32
                         }, 
                         {
                          "name":"min_spacing",
@@ -6837,7 +6837,7 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":16
+                         "value":32
                         }, 
                         {
                          "name":"min_spacing",
@@ -6874,7 +6874,7 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":16
+                         "value":32
                         }, 
                         {
                          "name":"min_spacing",
@@ -6911,7 +6911,7 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":16
+                         "value":32
                         }, 
                         {
                          "name":"min_spacing",
@@ -6948,7 +6948,7 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":16
+                         "value":32
                         }, 
                         {
                          "name":"min_spacing",
@@ -6985,7 +6985,7 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":16
+                         "value":32
                         }, 
                         {
                          "name":"min_spacing",
@@ -7022,7 +7022,7 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":16
+                         "value":32
                         }, 
                         {
                          "name":"min_spacing",
@@ -7059,7 +7059,7 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":16
+                         "value":32
                         }, 
                         {
                          "name":"min_spacing",
@@ -7096,7 +7096,7 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":16
+                         "value":32
                         }, 
                         {
                          "name":"min_spacing",
@@ -7133,7 +7133,7 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":16
+                         "value":32
                         }, 
                         {
                          "name":"min_spacing",
@@ -7170,7 +7170,7 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":16
+                         "value":32
                         }, 
                         {
                          "name":"min_spacing",
@@ -7207,7 +7207,7 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":16
+                         "value":32
                         }, 
                         {
                          "name":"min_spacing",
@@ -7244,7 +7244,7 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":16
+                         "value":32
                         }, 
                         {
                          "name":"min_spacing",
@@ -12345,7 +12345,7 @@
                 }],
          "opacity":1,
          "type":"objectgroup",
-         "visible":true,
+         "visible":false,
          "x":0,
          "y":0
         }],
