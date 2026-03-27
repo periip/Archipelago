@@ -15,6 +15,12 @@
 #include "render_system.hpp"
 #include "tween/keyframes.hpp"
 
+namespace {
+constexpr float MOTION_STEP_AMOUNT = 80.f;
+constexpr float FOOTSTEP_PERIOD_MS = 333.f;
+constexpr float SPRINT_MULTIPLIER = 1.5f;
+}  // namespace
+
 void PlayerControlSystem::initialize(const int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &PlayerControlSystem::on_key);
     mouse_button_listener_id = on_mouse_button.listen(this, &PlayerControlSystem::on_click);
@@ -75,8 +81,13 @@ void PlayerControlSystem::handle_movement() {
         g_player.last_direction = new_direction;
     }
 
-    // Calculate max and step velocity based on the unit vector
-    const vec2 max_velocity = GlobalPlayer::MAX_VELOCITY * new_direction;
+    // Calculate max and step veGlobalPlayerlocity based on the unit vector
+    vec2 max_velocity = GlobalPlayer::MAX_VELOCITY * new_direction;
+    if (sprint) {
+        max_velocity.x *= SPRINT_MULTIPLIER;
+        max_velocity.y *= SPRINT_MULTIPLIER;
+    }
+
     const vec2 step_velocity = MOTION_STEP_AMOUNT * new_direction;
 
     // Update velocity with clamping
@@ -323,6 +334,10 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             if (action == GLFW_RELEASE && Game::get_instance()->state != Game::State::PAUSED) {
                 RenderSystem::get_instance()->toggle_fps ^= 1;
             }
+            break;
+        case GLFW_KEY_LEFT_SHIFT:
+            sprint = pressed;
+            logger.debug("Left Shift key %s", pressed ? "pressed" : "released");
             break;
 #if ARCHI_DEBUG
         case GLFW_KEY_F1:
