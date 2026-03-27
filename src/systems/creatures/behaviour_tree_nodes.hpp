@@ -134,7 +134,8 @@ struct FleeFromPlayer : BTNode {
         // set fleeing state and target position opposite of player, then apply movement immediately
         ctx.creature.speed = static_cast<float>(creature_definitions[ctx.creature.type].speed) * 1.5f;
         const vec2 away = AIHelpers::safe_normalize(ctx.transform.position - ctx.player_pos);
-        AIHelpers::set_fleeing(ctx, away * FLEE_DISTANCE);
+        ctx.creature.target_position = ctx.transform.position + away * FLEE_DISTANCE;
+        AIHelpers::set_fleeing(ctx);
         AIHelpers::apply_movement(ctx, 0.f);
         return BTStatus::SUCCESS;
     }
