@@ -147,7 +147,7 @@ void load_repair_reqs(const std::string& path) {
     for (const auto& [key, val] : data.items()) {
         std::vector<CraftingEntry> repair_cost = {};
         for (const auto& [mat, cost] : val.items()) {
-            repair_cost.push_back({mat, cost});
+            repair_cost.emplace_back(mat, cost);
         }
         REPAIR_REQS[key] = repair_cost;
     }
