@@ -408,9 +408,10 @@ void RenderSystem::render() {
                 return;
             }
 
-            auto transform = registry.transforms.get(entity);
             vec4 color(1.f);
-            auto model_matrix = to_optimized_model_matrix(transform);
+            auto model_matrix = registry.static_transforms.has(entity)
+                                    ? registry.static_transforms.get(entity).model_matrix
+                                    : to_optimized_model_matrix(registry.transforms.get(entity));
             if (registry.tweens.has(entity)) {
                 auto& tween = registry.tweens.get(entity);
                 model_matrix = tween.curr_state.post_model * model_matrix * tween.curr_state.pre_model;
