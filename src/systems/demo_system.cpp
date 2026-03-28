@@ -325,17 +325,21 @@ void DemoSystem::spawn() {
         }
     }
 
-    // boat offset
     const vec2 boat_pos = world_spawn + vec2(200.f, -100.f);
-
     const auto boat = Entity();
 
-    
     registry.transforms.emplace(boat, boat_pos, 0.f, vec2(16.0f));
 
     auto sprite = SpriteHandler::create_sprite("ground/boat", LayerType::OBJECTS);
     registry.sprites.insert(boat, sprite);
     registry.saveables.emplace(boat);
+
+    const TriangleMesh& boat_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("boat", sprite.texture);
+
+    const AABB boat_aabb = PhysicsSystem::generate_aabb_from_mesh(boat_mesh);
+
+    registry.colliders.emplace(boat, boat_aabb);
+
 
     for (int i = 0; i < 5; i++) {
         auto loc = valid_sand_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_sand_tiles.size()) - 1)];
