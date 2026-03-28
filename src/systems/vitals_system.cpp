@@ -17,7 +17,7 @@ constexpr float SPRINT_VITAL_DECAY = 2.f;   // Multiplier for vital decay rate w
 
 void VitalsSystem::decay(const float elapsed_ms, const Entity& entity, Vitals& vitals, const float decay_rate) {
     // If hunger or thirst is -1, it means that the entity is not affected by that vital and should not decay
-    float decay_amount = elapsed_ms * decay_rate;
+    const float decay_amount = elapsed_ms * decay_rate;
     if (vitals.hunger >= 0) {
         vitals.hunger_timer_ms -= decay_amount;
         if (vitals.hunger_timer_ms <= 0.f) {
@@ -78,7 +78,7 @@ void VitalsSystem::step(float elapsed_ms) {
 
         // Determine if the player can sprint and if they are decay the vitals faster.
         if (entity == g_player.entity()) {
-            bool can_sprint = vitals_percentage >= MIN_SPRINT_PERCENT;
+            const bool can_sprint = vitals_percentage >= MIN_SPRINT_PERCENT;
             g_player.can_sprint = can_sprint;
             if (can_sprint && PlayerControlSystem::get_instance()->is_sprinting()) {
                 decay_rate = SPRINT_VITAL_DECAY;
