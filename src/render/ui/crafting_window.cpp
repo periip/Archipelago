@@ -140,7 +140,7 @@ void CraftingWindow::draw_locked_recipes() {
             if (is_open()) {
                 ImGui::SetNextWindowBgAlpha(0.8f);
             } else {
-                ImGui::SetNextWindowBgAlpha(0.2f);
+                ImGui::SetNextWindowBgAlpha(0.5f);
             }
             ImGui::Begin(&recipe.name.data()['\0'], &locked_recipe[recipe], ImGuiWindowFlags_NoFocusOnAppearing);
             draw_recipe(recipe, id++);
