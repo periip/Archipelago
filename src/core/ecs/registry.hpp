@@ -3,7 +3,6 @@
 #include <vector>
 
 #include "components.hpp"
-#include "core/ecs/ecs.hpp"
 #include "core/format.hpp"
 #include "core/logger.hpp"
 #include "ecs.hpp"

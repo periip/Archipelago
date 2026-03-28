@@ -70,11 +70,6 @@ class Map : public Singleton<Map> {
     std::unordered_map<int, Texture> repaired_tex;
     std::unordered_map<Entity, vec2> tiles_to_repair;
 
-    // repairtype->repair costs
-    // TODO(blake): move this to json
-    std::unordered_map<std::string, std::vector<CraftingEntry>> REPAIR_REQS = {
-        {"repair_bridge", {{"LOG", 20}, {"SLIME_BALL", 8}}}};
-
     // map of layer name to list of tile positions
     std::unordered_map<std::string, std::vector<vec2>> tile_storage;
 

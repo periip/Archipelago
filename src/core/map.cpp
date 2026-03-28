@@ -3,6 +3,7 @@
 #include <queue>
 #include <sstream>
 
+#include "core/ecs/item_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/randomizer.hpp"
 #include "map.hpp"
@@ -407,25 +408,45 @@ void Map::load_object_locations() {
                 collider.box = AABB(0.f, 8.f, 8.f, 8.f);
                 registry.npcs.insert(entity, {"Final Chest"});
                 registry.saveables.emplace(entity);
-            } else if (name == "repair_bridge") {
+            } else if (name == "repair_struct") {
                 const float left_bound = obj->x;
                 const float right_bound = left_bound + obj->width;
                 const float up_bound = invert_world_y(obj->y);
                 const float down_bound = up_bound - obj->height;
 
-                const auto entity = Entity();
-                registry.transforms.emplace(entity, vec2(left_bound, down_bound + obj->height / 2.f), 0.f, vec2(1.f));
-                registry.repairables.emplace(entity, REPAIR_REQS[name], "Broken Bridge", 800.f, false);
-                std::vector<Entity> repair_tiles = {};
-
-                for (const auto [tile_entity, pos] : tiles_to_repair) {
-                    if ((pos.x <= right_bound && pos.x >= left_bound) && (pos.y <= up_bound && pos.y >= down_bound)) {
-                        repair_tiles.push_back(tile_entity);
+                std::string struct_name = "";
+                std::string unrepaired_name = "";
+                float offset_x = 0.f;
+                float offset_y = 0.f;
+                for (int p = 0; p < obj->property_count; p++) {
+                    const cute_tiled_property_t& prop = obj->properties[p];
+                    if (strcmp(prop.name.ptr, "struct_name") == 0) {
+                        struct_name = prop.data.string.ptr;
+                    } else if (strcmp(prop.name.ptr, "unrepaired_name") == 0) {
+                        unrepaired_name = prop.data.string.ptr;
+                    } else if (strcmp(prop.name.ptr, "offset_x") == 0) {
+                        offset_x = prop.data.floating;
+                    } else if (strcmp(prop.name.ptr, "offset_y") == 0) {
+                        offset_y = prop.data.floating;
                     }
                 }
+                if (struct_name != "") {
+                    const auto entity = Entity();
+                    registry.transforms.emplace(
+                        entity, vec2(left_bound + offset_x, down_bound + obj->height / 2.f + offset_y), 0.f, vec2(1.f));
+                    registry.repairables.emplace(entity, REPAIR_REQS[struct_name], unrepaired_name, 800.f, false);
+                    std::vector<Entity> repair_tiles = {};
 
-                registry.repairable_structures.emplace(entity, repair_tiles);
-                repair_structs[name] = entity;
+                    for (const auto [tile_entity, pos] : tiles_to_repair) {
+                        if ((pos.x <= right_bound && pos.x >= left_bound) &&
+                            (pos.y <= up_bound && pos.y >= down_bound)) {
+                            repair_tiles.push_back(tile_entity);
+                        }
+                    }
+
+                    registry.repairable_structures.emplace(entity, repair_tiles);
+                    repair_structs[struct_name] = entity;
+                }
             }
             obj = obj->next;
         }

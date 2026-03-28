@@ -408,7 +408,7 @@
          "name":"Water",
          "opacity":1,
          "type":"tilelayer",
-         "visible":false,
+         "visible":true,
          "width":650,
          "x":0,
          "y":0
@@ -5340,7 +5340,7 @@
          "name":"Bridge",
          "opacity":1,
          "type":"tilelayer",
-         "visible":false,
+         "visible":true,
          "width":650,
          "x":0,
          "y":0
@@ -5830,7 +5830,28 @@
                 {
                  "height":26.833333333333,
                  "id":241,
-                 "name":"repair_bridge",
+                 "name":"repair_struct",
+                 "properties":[
+                        {
+                         "name":"offset_x",
+                         "type":"float",
+                         "value":0
+                        }, 
+                        {
+                         "name":"offset_y",
+                         "type":"float",
+                         "value":0
+                        }, 
+                        {
+                         "name":"struct_name",
+                         "type":"string",
+                         "value":"Bridge"
+                        }, 
+                        {
+                         "name":"unrepaired_name",
+                         "type":"string",
+                         "value":"Broken Bridge"
+                        }],
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -12284,6 +12305,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
                         }]
                 }, 
                 {
@@ -12357,6 +12383,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
                         }]
                 }, 
                 {
@@ -12388,6 +12419,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
                         }]
                 }, 
                 {
@@ -12417,6 +12453,11 @@
                  "properties":[
                         {
                          "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
                          "type":"bool",
                          "value":true
                         }]
@@ -12461,6 +12502,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
                         }]
                 }, 
                 {
@@ -12490,6 +12536,11 @@
                  "properties":[
                         {
                          "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
                          "type":"bool",
                          "value":true
                         }]
@@ -12532,6 +12583,11 @@
                  "properties":[
                         {
                          "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
                          "type":"bool",
                          "value":true
                         }]
@@ -13072,6 +13128,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
                         }]
                 }, 
                 {
@@ -13101,6 +13162,11 @@
                  "properties":[
                         {
                          "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
                          "type":"bool",
                          "value":true
                         }]
@@ -13145,6 +13211,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
                         }]
                 }, 
                 {
@@ -13176,6 +13247,29 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
+                        }]
+                }, 
+                {
+                 "id":430,
+                 "properties":[
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
+                        }]
+                }, 
+                {
+                 "id":454,
+                 "properties":[
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
                         }]
                 }, 
                 {
@@ -13205,6 +13299,11 @@
                  "properties":[
                         {
                          "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
                          "type":"bool",
                          "value":true
                         }]
@@ -13249,6 +13348,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
                         }]
                 }, 
                 {
@@ -13278,6 +13382,11 @@
                  "properties":[
                         {
                          "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
                          "type":"bool",
                          "value":true
                         }]
@@ -13320,6 +13429,11 @@
                  "properties":[
                         {
                          "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
                          "type":"bool",
                          "value":true
                         }]
@@ -16747,6 +16861,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
                         }]
                 }, 
                 {
@@ -16796,6 +16915,11 @@
                  "properties":[
                         {
                          "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
                          "type":"bool",
                          "value":true
                         }]
@@ -16856,6 +16980,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
                         }]
                 }, 
                 {
@@ -16894,6 +17023,11 @@
                  "properties":[
                         {
                          "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
                          "type":"bool",
                          "value":true
                         }]
@@ -16965,6 +17099,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
                         }]
                 }, 
                 {
@@ -17018,6 +17157,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
                         }]
                 }, 
                 {
@@ -17058,6 +17202,11 @@
                  "properties":[
                         {
                          "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
                          "type":"bool",
                          "value":true
                         }]
