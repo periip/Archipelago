@@ -106,9 +106,9 @@ void StartScreenSystem::step(float /*dt*/) {
 }
 
 void StartScreenSystem::on_button_click(const std::string& label) {
+    RenderSystem::get_instance()->get_ui().reset_crafting_window();
     if (label == "NEW GAME") {
         Game::get_instance()->new_game();
-        RenderSystem::get_instance()->get_ui().reset_crafting_window();
     } else if (label == "LOAD GAME") {
         const std::string path = SAVE_PATH;
         // Check a save exists before loading
