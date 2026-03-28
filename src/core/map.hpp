@@ -220,6 +220,11 @@ public:
 
     bool check_partial(const vec2& tile_coords);
 
+    /*
+     * Destructor is called to explicitly call free in tiled.
+     */
+    ~Map();
+
     // changes the repair status of a repair struct
     void update_repair_status(const std::string& struct_name, const bool repair_state);
 };

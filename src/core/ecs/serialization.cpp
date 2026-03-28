@@ -123,6 +123,7 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
     def.behavior = j.value("behavior", CreatureBehavior::PASSIVE);
     def.health = j.value("health", 1);
     def.damage = j.value("damage", 0);
+    def.range = j.value("range", 1.f);
     def.speed = j.value("speed", 0);
     def.scale = j.value("scale", 1.f);
     def.anim_interval = j.value("anim_interval", 100.f);

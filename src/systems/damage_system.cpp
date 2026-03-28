@@ -34,9 +34,11 @@ void DamageSystem::step(float /*dt*/) {
         const Entity& other = collision.other;
 
         // entity inflicts damage onto other
+        // Avoid non-deadly entities hit other entities
         if (!registry.deadlys.has(entity)) {
             return;
         }
+        // Avoid deadlies hurting entities with no health
         if (!registry.healths.has(other)) {
             return;
         }
@@ -87,11 +89,12 @@ void DamageSystem::step(float /*dt*/) {
         return;
 
     fail_attack:
-        assert(registry.transforms.has(entity));
+        assert(deadly.owner.id() != 0);
 
-        if (!(registry.transforms.get(entity).parent == g_player.entity())) {
+        if (deadly.owner.id() != g_player.entity().id()) {
             return;
         }
+
         if (registry.transforms.has(other)) {
             SoundEngine::get_instance()->play_sound_random_positional(
                 "hurt/reject", registry.transforms.get(other).position, 50.f, 0.4f);
