@@ -12,10 +12,6 @@
 class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     friend class Singleton<PlayerControlSystem>;
 
-    static constexpr float MOTION_STEP_AMOUNT = 80.f;
-    static constexpr int NUM_SLOTS = 3;
-
-    static constexpr float FOOTSTEP_PERIOD_MS = 333.f;
     int key_listener_id = -1;
     int mouse_button_listener_id = -1;
     int scroll_listener_id = -1;
@@ -26,6 +22,7 @@ class PlayerControlSystem final : public GameSystem<PlayerControlSystem> {
     bool right = false;
     bool interact = false;
     bool can_pickup = true;
+    bool sprint = false;
     float mouse_x_pos;
     float mouse_y_pos;
 
@@ -77,6 +74,8 @@ public:
 
     // Returns the currently active hotbar slot index (0-2 for now), or -1 if none.
     int get_active_slot() const;
+
+    bool is_sprinting() const;
 
     /**
      * @brief Syncs the player's character facing direction with their respective last direction.
