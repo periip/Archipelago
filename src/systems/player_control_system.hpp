@@ -75,6 +75,8 @@ public:
     // Returns the currently active hotbar slot index (0-2 for now), or -1 if none.
     int get_active_slot() const;
 
+    bool is_sprinting() const;
+
     /**
      * @brief Syncs the player's character facing direction with their respective last direction.
      *

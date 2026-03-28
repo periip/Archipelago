@@ -336,7 +336,7 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             }
             break;
         case GLFW_KEY_LEFT_SHIFT:
-            sprint = pressed;
+            sprint = pressed && g_player.can_sprint;
             logger.debug("Left Shift key %s", pressed ? "pressed" : "released");
             break;
 #if ARCHI_DEBUG
@@ -421,6 +421,10 @@ void PlayerControlSystem::on_mouse_move(const double xpos, const double ypos) {
 
 int PlayerControlSystem::get_active_slot() const {
     return g_player.active_hotbar_slot;
+}
+
+bool PlayerControlSystem::is_sprinting() const {
+    return sprint;
 }
 
 void PlayerControlSystem::sync_player_facing_direction() {
