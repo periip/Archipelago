@@ -102,3 +102,7 @@ void UserInterface::render() {
     // Draws ImGui using OpenGL (must be called after game rendering is done!)
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
+
+bool UserInterface::check_imgui_wants_mouse() {
+    return ImGui::GetIO().WantCaptureMouse;
+}
