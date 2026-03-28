@@ -168,6 +168,7 @@ public:
     static constexpr int STARTING_HOTBAR_SLOTS = 3;
     static constexpr int MAX_HOTBAR_SLOTS = 6;
     int num_hotbar_slots = 3;
+    bool can_sprint;
 
     void set_num_hotbar_slots(int n) {
         num_hotbar_slots = std::clamp(n, 1, MAX_HOTBAR_SLOTS);
