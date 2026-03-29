@@ -5,12 +5,12 @@
 #include <iterator>
 #include <nlohmann/json.hpp>
 #include <optional>
-#include <unordered_map>
 #include <utility>
 #include <vector>
 
 #include "core/logger.hpp"
 #include "entity.hpp"
+#include "hashmap.hpp"
 
 // SFINAE Helper to check if a type is serializable to json
 template <typename T, typename = void>
@@ -38,35 +38,13 @@ struct ContainerInterface {
     virtual size_t component_size() = 0;
 };
 
-struct ECSHashNode {
-    unsigned int id = 0;
-    unsigned int component_id = 0;
-};
-
-class ECSHashMap {
-    const static unsigned char BUCKET_SIZE = 4;
-    unsigned int alloc_size;
-    std::vector<std::array<ECSHashNode, BUCKET_SIZE>> id_to_components;
-    unsigned int hash_func(unsigned int id);
-    void rehash();
-
-public:
-    ECSHashMap();
-
-    bool count(unsigned int id);
-    void erase(unsigned int id);
-    void clear();
-
-    unsigned int& operator[](unsigned int id);
-};
-
 // A container that stores components of type 'Component' and associated
 // entities
 template <typename Component>  // A component can be any class
 class ComponentContainer : public ContainerInterface {
 private:
     // The hash map from Entity -> array index.
-    ECSHashMap map_entity_componentID;  // the entity is cast to uint to be hashable.
+    ECSHashMap<unsigned int> map_entity_componentID;  // the entity is cast to uint to be hashable.
     bool registered = false;
     Logger logger;
     const char* m_name;
