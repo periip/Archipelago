@@ -1,16 +1,20 @@
 #pragma once
 
 #include "core/ecs/components.hpp"
+#include "core/spatial_hash.hpp"
 #include "glm/fwd.hpp"
 #include "systems/game_system.hpp"
 
 // A simple physics system that moves rigid bodies and checks for collision
 class PhysicsSystem : public GameSystem<PhysicsSystem> {
+    friend class Singleton<PhysicsSystem>;
+
     int priority = 0;
     float timer = 0.f;
     float interval = 0.f;
 
     std::unordered_map<std::string, TriangleMesh> collision_meshes;
+    SpatialHash collision_spatial_hash{16.f};
 
 public:
     /**

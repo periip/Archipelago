@@ -421,35 +421,56 @@ void Map::load_object_locations() {
 void Map::load_spawn_zones() {
     const cute_tiled_layer_t* layer = map->layers;
     while (layer) {
-        if (!layer->objects || strcmp(layer->name.ptr, "SpawnZones") != 0) {
+        if (!layer->objects || strstr(layer->name.ptr, "SpawnZones") == nullptr) {
             layer = layer->next;
             continue;
         }
         const cute_tiled_object_t* obj = layer->objects;
         while (obj) {
-            SpawnZone spawn_zone;
+            if (strcmp(layer->name.ptr, "ResourceSpawnZones") == 0) {
+                ResourceZone resource_zone;
+                resource_zone.x = obj->x;
+                resource_zone.y = invert_world_y(obj->y) - obj->height;  // makes object origin bottom left
+                resource_zone.width = obj->width;
+                resource_zone.height = obj->height;
 
-            spawn_zone.x = obj->x;
-            spawn_zone.y = invert_world_y(obj->y) - obj->height;  // makes object origin bottom left
-            spawn_zone.width = obj->width;
-            spawn_zone.height = obj->height;
-
-            for (int p = 0; p < obj->property_count; p++) {
-                const cute_tiled_property_t& prop = obj->properties[p];
-                if (strcmp(prop.name.ptr, "category") == 0) {
-                    spawn_zone.category = prop.data.string.ptr;
-                } else if (strcmp(prop.name.ptr, "density") == 0) {
-                    spawn_zone.density = prop.data.floating;
-                } else if (strcmp(prop.name.ptr, "layers") == 0) {
-                    spawn_zone.layers = parse_layers_from_string(prop.data.string.ptr);
-                } else if (strcmp(prop.name.ptr, "min_spacing") == 0) {
-                    spawn_zone.min_spacing = prop.data.integer;
-                } else if (strcmp(prop.name.ptr, "type") == 0) {
-                    spawn_zone.type = prop.data.string.ptr;
+                for (int p = 0; p < obj->property_count; p++) {
+                    const cute_tiled_property_t& prop = obj->properties[p];
+                    if (strcmp(prop.name.ptr, "layers") == 0) {
+                        resource_zone.layers = parse_layers_from_string(prop.data.string.ptr);
+                    } else if (strcmp(prop.name.ptr, "min_spacing") == 0) {
+                        resource_zone.min_spacing = prop.data.integer;
+                    } else if (strcmp(prop.name.ptr, "type") == 0) {
+                        resource_zone.type = prop.data.string.ptr;
+                    } else if (strcmp(prop.name.ptr, "density") == 0) {
+                        resource_zone.density = prop.data.floating;
+                    }
                 }
+
+                SpawnPointGenerator::get_instance()->add_resource_zone(resource_zone);
+            } else if (strcmp(layer->name.ptr, "CreatureSpawnZones") == 0) {
+                CreatureZone creature_zone;
+                creature_zone.x = obj->x;
+                creature_zone.y = invert_world_y(obj->y) - obj->height;  // makes object origin bottom left
+                creature_zone.width = obj->width;
+                creature_zone.height = obj->height;
+
+                for (int p = 0; p < obj->property_count; p++) {
+                    const cute_tiled_property_t& prop = obj->properties[p];
+                    if (strcmp(prop.name.ptr, "layers") == 0) {
+                        creature_zone.layers = parse_layers_from_string(prop.data.string.ptr);
+                    } else if (strcmp(prop.name.ptr, "min_spacing") == 0) {
+                        creature_zone.min_spacing = prop.data.integer;
+                    } else if (strcmp(prop.name.ptr, "type") == 0) {
+                        creature_zone.type = prop.data.string.ptr;
+                    } else if (strcmp(prop.name.ptr, "max_count") == 0) {
+                        creature_zone.max_count = prop.data.integer;
+                    }
+                }
+
+                SpawnPointGenerator::get_instance()->add_creature_zone(creature_zone);
             }
 
-            SpawnPointGenerator::get_instance()->add_spawn_zone(spawn_zone);
             obj = obj->next;
         }
         layer = layer->next;
