@@ -162,7 +162,6 @@ public:
 
     vec2 get_world_spawn();
     vec2 get_respawn_loc();
-    void set_resawpn_loc(float x, float y);
 
     static constexpr int MAX_HP = 10;
     static constexpr int MAX_HUNGER = 10;
