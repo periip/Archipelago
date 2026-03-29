@@ -325,19 +325,15 @@ void DemoSystem::spawn() {
         }
     }
 
-    const vec2 boat_pos = world_spawn + vec2(200.f, -100.f);
+    // boat
+    const vec2 boat_pos = vec2(350.f, 3600.f);
     const auto boat = Entity();
-
     registry.transforms.emplace(boat, boat_pos, 0.f, vec2(16.0f));
-
     auto sprite = SpriteHandler::create_sprite("ground/boat", LayerType::OBJECTS);
     registry.sprites.insert(boat, sprite);
     registry.saveables.emplace(boat);
-
     const TriangleMesh& boat_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("boat", sprite.texture);
-
     const AABB boat_aabb = PhysicsSystem::generate_aabb_from_mesh(boat_mesh);
-
     registry.colliders.emplace(boat, boat_aabb);
 
 
