@@ -35,3 +35,13 @@ struct InstanceData {
     ivec2 texture_size;
     float bottom_y;
 };
+
+// For instanced map tiles
+struct TileInstanceData {
+    vec2 tileOffset;  // dst_pos
+    vec2 tileSize;    // size
+    vec2 srcOffset;   // src_pos
+    int hFlip;
+    int vFlip;
+    int diagFlip;
+};
