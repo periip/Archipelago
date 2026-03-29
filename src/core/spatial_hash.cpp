@@ -3,10 +3,13 @@
 #include "ecs/components.hpp"
 #include "ecs/entity.hpp"
 
+using glm::vec2;
+
 SpatialHash::SpatialHash(float cell_size) : cell_size(cell_size) {}
 
 void SpatialHash::insert(const vec2& pos, const Entity& entity) {
     cells[to_key(pos.x, pos.y)].emplace_back(entity, pos);
+    entity_to_cell[entity.id()].push_back(to_key(pos.x, pos.y));
 }
 
 bool SpatialHash::has_neighbour(const vec2& pos, float min_spacing) const {
@@ -56,6 +59,30 @@ void SpatialHash::insert_aabb(const vec2& position, const AABB& aabb, float scal
     }
 }
 
+void SpatialHash::remove_aabb(const Entity& entity) {
+    auto it = entity_to_cell.find(entity.id());
+    // If the entity is not in the spatial hash, do nothing
+    if (it == entity_to_cell.end()) {
+        return;
+    }
+
+    // Obtain the list of cells the entity is in
+    for (const auto& cell_key : it->second) {
+        assert(cells.find(cell_key) != cells.end() && "Cell key from entity_to_cell does not exist in cells");
+
+        // Assume the entity is small, then the entity should only be in at most 4 cells and each cell shouldn't have
+        // too much entities, so linear search should be fine
+        auto& cell_entities = cells[cell_key];
+        auto cell_it = std::find_if(cell_entities.begin(), cell_entities.end(),
+                                    [&](const std::pair<Entity, vec2>& pair) { return pair.first == entity; });
+        assert(cell_it != cell_entities.end() && "Entity not found in the cell it was supposed to be in");
+        cell_entities.erase(cell_it);
+    }
+
+    // Cleanup the mapping
+    entity_to_cell.erase(it);
+}
+
 bool SpatialHash::check_aabb_collision(const vec2& position, const AABB& aabb, float scale, float min_spacing) const {
     const vec2 top_left = position + aabb.top_left * scale;
     const vec2 bottom_right = position + aabb.bottom_right * scale;
@@ -80,6 +107,7 @@ bool SpatialHash::check_aabb_collision(const vec2& position, const AABB& aabb, f
 
 void SpatialHash::clear() {
     cells.clear();
+    entity_to_cell.clear();
 }
 
 std::vector<Entity> SpatialHash::get_nearby_entities(const vec2& pos, float min_spacing) const {
