@@ -317,3 +317,7 @@ void from_json(const nlohmann::json& j, Keyframe& kf) {
                   j.value("func", EasingType::LINEAR), j.value("rotation_anchor", vec2(0.f)),
                   j.value("scale_anchor", vec2(0.f)));
 }
+
+void to_json(nlohmann::json& j, const StaticTransform&) {
+    j = true;
+}

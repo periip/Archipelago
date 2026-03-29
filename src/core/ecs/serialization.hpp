@@ -211,3 +211,5 @@ void to_json(nlohmann::json& j, const std::vector<Keyframe>& kv);
 void from_json(const nlohmann::json& j, std::vector<Keyframe>& kv);
 void to_json(nlohmann::json& j, const Keyframe& kf);
 void from_json(const nlohmann::json& j, Keyframe& kf);
+
+void to_json(nlohmann::json&, const StaticTransform& st);
