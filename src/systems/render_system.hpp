@@ -110,6 +110,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     std::deque<float> frame_times;
 
     bool debug_collision = false;
+    bool skip_gl_errors = false;  // Skip GL error checks for batch operations
     void render_transform_positions();
 
     // Debug render
@@ -551,6 +552,14 @@ public:
 
     vec2 get_default_size();
     void toggle_debug_render();
+
+    /**
+     * @brief Toggle GL error checking. Saves a lot of time during batch operations in pre_render_map.
+     * @param enabled If true, skip gl_has_errors() calls
+     */
+    void set_skip_gl_errors(bool enabled) {
+        skip_gl_errors = enabled;
+    }
 
     void render_performance_metrics();
     vec2 normalized_to_screen_position(const vec2& normalized_position) const;
