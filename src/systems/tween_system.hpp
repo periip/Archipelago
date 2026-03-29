@@ -14,18 +14,15 @@
  */
 class TweenSystem : public GameSystem<TweenSystem> {
     friend class Singleton<TweenSystem>;
-    Config config;
     std::vector<std::pair<Entity, bool>> clear_list;
     void update_state(Tween& tween);
 
 public:
-    using GameSystem<TweenSystem>::initialize;
-
     /**
      * @brief Initialize the Render System with a config (default loads
      * configs/tween.json).
      */
-    void initialize(const Config& a_config = Config(config_path("tween.json")));
+    void initialize(int a_priority) override;
     void step(float dt) override;
     std::string get_system_name() override;
 };
