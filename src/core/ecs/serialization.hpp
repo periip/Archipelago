@@ -180,7 +180,6 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MoonPuzzleController, is_activat
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MoonPuzzleBlock, stage);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Text, layer, color, font_name, data);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Sprite, layer, channel, frame, anchor, texture);
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Keyframe, func, time, position, rotation, scale, pre_model, post_model, color, rotation_anchor, scale_anchor);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Tween, destroy_on_complete, loop, timer, index, curr_state, keyframes);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(DeathTween, frames);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(DropEntry, item, min, max, chance);
@@ -207,3 +206,8 @@ void from_json(const nlohmann::json& j, Entity& e);
 void from_json(const nlohmann::json& j, ItemDefinition& def);
 void from_json(const nlohmann::json& j, CreatureDefinition& def);
 void from_json(const nlohmann::json& j, ParticleDefinition& def);
+
+void to_json(nlohmann::json& j, const std::vector<Keyframe>& kv);
+void from_json(const nlohmann::json& j, std::vector<Keyframe>& kv);
+void to_json(nlohmann::json& j, const Keyframe& kf);
+void from_json(const nlohmann::json& j, Keyframe& kf);
