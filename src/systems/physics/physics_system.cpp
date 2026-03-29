@@ -83,6 +83,22 @@ AABB PhysicsSystem::generate_aabb_from_mesh(const TriangleMesh& tm) {
             vec2(lx_scaled, sy_scaled)};
 }
 
+void PhysicsSystem::recalculate_spatial_hash() {
+    collision_spatial_hash.clear();
+    registry.colliders.for_each([&](const Entity& entity, Collider& col) {
+        if (!registry.transforms.has(entity) || col.is_debug) {
+            return;
+        }
+
+        const mat3& model_matrix = registry.static_transforms.has(entity)
+                                       ? registry.static_transforms.get(entity).model_matrix
+                                       : to_optimized_model_matrix(registry.transforms.get(entity));
+        const vec2& pos = model_matrix[2];
+
+        collision_spatial_hash.insert(pos, entity);
+    });
+}
+
 void PhysicsSystem::initialize(const int a_priority) {
     init_coll_meshes();
     logger.info("Created %u meshes", collision_meshes.size());
@@ -100,19 +116,7 @@ void PhysicsSystem::step(const float dt) {
     const float culling_dist = 2 * RenderSystem::get_instance()->get_culling_radius();
     const float min_simulation_dist_2 = culling_dist * culling_dist;
 
-    collision_spatial_hash.clear();
-    registry.colliders.for_each([&](const Entity& entity, Collider& col) {
-        if (!registry.transforms.has(entity) || col.is_debug) {
-            return;
-        }
-
-        const mat3& model_matrix = registry.static_transforms.has(entity)
-                                       ? registry.static_transforms.get(entity).model_matrix
-                                       : to_optimized_model_matrix(registry.transforms.get(entity));
-        const vec2& pos = model_matrix[2];
-
-        collision_spatial_hash.insert(pos, entity);
-    });
+    recalculate_spatial_hash();
 
     registry.motions.for_each([&](const Entity& entity, Motion& motion) {
         if (registry.particle_generator_groups.has(entity)) {

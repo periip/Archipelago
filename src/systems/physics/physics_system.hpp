@@ -78,4 +78,6 @@ public:
     static void translate_local_points(TriangleMesh& tm, const vec2 translate);
 
     static void scale_local_points(TriangleMesh& tm, const vec2 scale);
+
+    void recalculate_spatial_hash();
 };
