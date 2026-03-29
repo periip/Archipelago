@@ -7,6 +7,8 @@
 
 // A simple physics system that moves rigid bodies and checks for collision
 class PhysicsSystem : public GameSystem<PhysicsSystem> {
+    friend class Singleton<PhysicsSystem>;
+
     int priority = 0;
     float timer = 0.f;
     float interval = 0.f;
