@@ -37,6 +37,9 @@ public:
     void on_click(int button, int action, int);
     void on_scroll(double xoffset, double yoffset);
     void step(float dt) override;
+
+    void spawn_tree(const vec2& loc);
+    void spawn_roots(const vec2& loc);
     /**
      * @brief Create the tutorial
      */

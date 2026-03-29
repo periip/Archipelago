@@ -249,8 +249,7 @@ void DemoSystem::spawn() {
     const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_points("tree", tree_aabb, TREE_SCALE);
 
     for (const auto& loc : tree_tiles) {
-         create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE",0, 2, 0.4f}}, loc, TREE_SCALE, 5, "pixel_16_woods/round_tree", "arch_round_tree",
-                             TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)), "LEAF", 0.3f);
+         spawn_tree(loc);
     }
 
    // generate cacti
@@ -526,6 +525,18 @@ void DemoSystem::step(float /*dt*/) {
             Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].active = false;
         }
     }
+}
+
+void DemoSystem::spawn_tree(const vec2 & loc)
+{
+    create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE",0, 2, 0.4f}}, loc, TREE_SCALE, 5, "pixel_16_woods/round_tree", "arch_round_tree",
+                    TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)), "LEAF", 0.3f);
+}
+
+void DemoSystem::spawn_roots(const vec2 & loc)
+{
+    create_resource_node("ROOTS", {{"LOG", 1, 2, 1.f}}, loc, 1.f + Randomizer::get_random_float(0.f,0.5f), 3, "roots/roots" + std::to_string(Randomizer::get_random_int(1, 4)), "",
+                    TweenKeyframes::fade_out(1.f), "", 0.f);
 }
 
 std::string DemoSystem::get_system_name() {

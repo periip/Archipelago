@@ -377,6 +377,9 @@ void Map::load_object_locations() {
             if (name == "starting_point") {
                 g_player.set_world_spawn(x, y);
                 logger.info("Starting point found at (%f, %f)", x, y);
+            } else if (name == "respawn_spot") {
+                g_player.set_resawpn_loc(x, y);
+                logger.info("Set respawn point to (%f, %f)", x, y);
             } else if (name == "music_puzzle") {
                 MusicMemoryPuzzleSystem::get_instance()->set_position(x, y);
             } else if (name == "map") {
@@ -411,6 +414,10 @@ void Map::load_object_locations() {
                 collider.box = AABB(0.f, 8.f, 8.f, 8.f);
                 registry.npcs.insert(entity, {"Final Chest"});
                 registry.saveables.emplace(entity);
+            } else if (name == "obstacle_tree") {
+                DemoSystem::get_instance()->spawn_tree(vec2(x, y));
+            } else if (name == "obstacle_roots") {
+                DemoSystem::get_instance()->spawn_roots(vec2(x, y));
             }
             obj = obj->next;
         }

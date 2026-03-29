@@ -123,7 +123,7 @@ void GlobalPlayer::on_death() {
 }
 
 void GlobalPlayer::respawn() {
-    transform().position = world_spawn;
+    transform().position = respawn_loc;
     health().hp = MAX_HP;
     vitals() = {MAX_HUNGER, MAX_THIRST};
     motion().velocity = vec2(0.f);
@@ -471,6 +471,14 @@ void GlobalPlayer::age_up() {
 
 vec2 GlobalPlayer::get_world_spawn() {
     return world_spawn;
+}
+
+vec2 GlobalPlayer::get_respawn_loc() {
+    return respawn_loc;
+}
+
+void GlobalPlayer::set_resawpn_loc(float x, float y) {
+    respawn_loc = {x, y};
 }
 
 void GlobalPlayer::reset() {
