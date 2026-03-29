@@ -186,7 +186,7 @@ const Texture& Texture::get_texture_with_fallback(const std::string& texture_nam
     const Texture& error_texture = RenderSystem::get_instance()->query_texture("error");
 
     // Check texture with texture_name
-    const Texture& texture = RenderSystem::get_instance()->query_texture(texture_name);
+    const Texture& texture = RenderSystem::get_instance()->query_texture(texture_name, false);
     if (&texture != &error_texture) {
         return texture;
     }
