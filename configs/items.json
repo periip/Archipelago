@@ -199,11 +199,11 @@
     "recipe": [
       {
         "item": "TWIG",
-        "quantity": 8
+        "quantity": 2
       },
       {
         "item": "PEBBLE",
-        "quantity": 10
+        "quantity": 3
       }
     ],
     "max_stack": 1
