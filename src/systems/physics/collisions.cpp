@@ -158,6 +158,13 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
             continue;
         }
 
+        // When entity is removed, the spatial hash is not updated yet
+        // The way to fix it is to perform lazy deletion
+        if (!registry.colliders.has(other)) {
+            collision_spatial_hash.remove_aabb(other);
+            continue;
+        }
+
         Collider& o_col = registry.colliders.get(other);
         // Skip entities that aren't nearby
         const mat3& model_matrix_other = registry.static_transforms.has(other)

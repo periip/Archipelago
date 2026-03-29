@@ -6,6 +6,7 @@
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "core/player.hpp"
+#include "core/spatial_hash.hpp"
 #include "core/utilities.hpp"
 #include "render/utilities.hpp"
 #include "systems/physics/load_mesh.hpp"
@@ -95,7 +96,7 @@ void PhysicsSystem::recalculate_spatial_hash() {
                                        : to_optimized_model_matrix(registry.transforms.get(entity));
         const vec2& pos = model_matrix[2];
 
-        collision_spatial_hash.insert(pos, entity);
+        collision_spatial_hash.insert_aabb(pos, col.box, 1.f, SpatialHash::DEFAULT_MIN_SPACING, entity);
     });
 }
 
@@ -115,8 +116,6 @@ void PhysicsSystem::step(const float dt) {
     // We double the culling distance so players don't notice entities being right where they left them
     const float culling_dist = 2 * RenderSystem::get_instance()->get_culling_radius();
     const float min_simulation_dist_2 = culling_dist * culling_dist;
-
-    recalculate_spatial_hash();
 
     registry.motions.for_each([&](const Entity& entity, Motion& motion) {
         if (registry.particle_generator_groups.has(entity)) {
@@ -166,14 +165,8 @@ void PhysicsSystem::step(const float dt) {
         const vec2 texture_size = registry.sprites.get(entity).texture.get_size() * abs(transform.scale);
         AABB hitbox = AABB(texture_size, registry.particles.has(entity) ? false : true);
         if (has_collider) {
-            Collider& col = registry.colliders.get(entity);
+            const Collider& col = registry.colliders.get(entity);
             hitbox = col.box;
-
-            if (col.mesh_bounds.find(CollisionType::MOVEMENT) != col.mesh_bounds.end()) {
-                hitbox = generate_aabb_from_mesh(col.mesh_bounds[CollisionType::MOVEMENT]);
-            }
-
-            hitbox = hitbox * abs(transform.scale);
         }
 
         motion.velocity += motion.acceleration * step_seconds;
@@ -181,11 +174,9 @@ void PhysicsSystem::step(const float dt) {
         const vec2 original_pos = transform.position;
 
         transform.position.x += dx;
-
         if (Map::get_instance()->is_collidable(hitbox, transform.position)) {
             transform.position.x -= dx;
-        }
-        if (has_collider && check_collisions(entity, transform)) {
+        } else if (has_collider && check_collisions(entity, transform)) {
             if (registry.colliders.get(entity).box.block_movement) {
                 transform.position.x -= dx;
             }
@@ -195,11 +186,16 @@ void PhysicsSystem::step(const float dt) {
         transform.position.y += dy;
         if (Map::get_instance()->is_collidable(hitbox, transform.position)) {
             transform.position.y -= dy;
-        }
-        if (has_collider && check_collisions(entity, transform)) {
+        } else if (has_collider && check_collisions(entity, transform)) {
             if (registry.colliders.get(entity).box.block_movement) {
                 transform.position.y -= dy;
             }
+        }
+
+        if (has_collider) {
+            collision_spatial_hash.remove_aabb(entity);
+            collision_spatial_hash.insert_aabb(transform.position, hitbox, 1.f, SpatialHash::DEFAULT_MIN_SPACING,
+                                               entity);
         }
 
         if (!registry.particle_generator_groups.has(entity)) {
