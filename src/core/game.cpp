@@ -176,7 +176,12 @@ bool Game::load(const std::string& path) {
                     logger.warn("Unknown component '%s' for entity %u during load", comp_name.c_str(), old_id);
                 }
             }
+        }
 
+        // Third pass: Deserialize StaticTransform
+        for (auto& [id_str, components] : entities_json.items()) {
+            const unsigned int old_id = std::stoul(id_str);
+            const Entity new_entity = id_map[old_id];
             // Special handle StaticTransform
             if (components.contains(registry.static_transforms.get_component_name())) {
                 assert(registry.transforms.has(new_entity) &&
