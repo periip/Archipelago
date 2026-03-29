@@ -246,7 +246,7 @@ void DemoSystem::spawn() {
     const Sprite tree_sprite = SpriteHandler::create_sprite("ground/pixel_16_woods/round_tree", LayerType::OBJECTS);
     const TriangleMesh& tree_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", tree_sprite.texture);
     const AABB tree_aabb = PhysicsSystem::generate_aabb_from_mesh(tree_mesh);
-    const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_points("tree", tree_aabb, TREE_SCALE);
+    const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_resource_points("tree", tree_aabb, TREE_SCALE);
 
     for (const auto& loc : tree_tiles) {
          create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE",0, 2, 0.4f}}, loc, TREE_SCALE, 5, "pixel_16_woods/round_tree", "arch_round_tree",
@@ -255,7 +255,7 @@ void DemoSystem::spawn() {
 
    // generate cacti
     const AABB cactus_aabb = {3, 4, 2, 2};
-    const std::vector<vec2> cactus_tiles = SpawnPointGenerator::get_instance()->generate_points("cactus", cactus_aabb, 1.f);
+    const std::vector<vec2> cactus_tiles = SpawnPointGenerator::get_instance()->generate_resource_points("cactus", cactus_aabb, 1.f);
     for (const auto& loc : cactus_tiles) {
         const int type = rand() % 5 + 1;
         std::vector<DropEntry> drops = {{"CACTUS_SPINE", 1, 3, 1.f}};
@@ -267,14 +267,14 @@ void DemoSystem::spawn() {
     }
 
     // spawn desert rocks
-    const std::vector<vec2> sandstone_tiles = SpawnPointGenerator::get_instance()->generate_points("sandstone", cactus_aabb, 1.f);
+    const std::vector<vec2> sandstone_tiles = SpawnPointGenerator::get_instance()->generate_resource_points("sandstone", cactus_aabb, 1.f);
     for (const auto& loc : sandstone_tiles) {
         const std::vector<DropEntry> drops = {{"ROCK", 2, 4, 1.f}, {"FLINT", 1, 2, 1.f}};
         create_resource_node("SANDSTONE", drops, loc, 1.f, 8, "sandstone_rocks/rocks" + std::to_string(rand() % 2 + 1), "",
                              TweenKeyframes::fade_out(1.f), "");
     }
 
-    const std::vector<vec2> sanddune_tiles = SpawnPointGenerator::get_instance()->generate_points("sanddune", cactus_aabb, 1.f);
+    const std::vector<vec2> sanddune_tiles = SpawnPointGenerator::get_instance()->generate_resource_points("sanddune", cactus_aabb, 1.f);
     for (const auto& loc : sanddune_tiles) {
         create_resource_node("SAND_DUNE", {{"SAND", 2, 4, 1.f}}, loc, 1.f, 1, "sanddune", "",
                              TweenKeyframes::fade_out(1.f), "");
@@ -291,7 +291,7 @@ void DemoSystem::spawn() {
 
     // desert flora
     const AABB non_aabb = {0.f,0.f,0.f,0.f};
-    const std::vector<vec2> flora_tiles = SpawnPointGenerator::get_instance()->generate_points("desert_flora", non_aabb, 0.f);
+    const std::vector<vec2> flora_tiles = SpawnPointGenerator::get_instance()->generate_resource_points("desert_flora", non_aabb, 0.f);
     for (const auto& loc : flora_tiles) {
         const auto flora = Entity();
         registry.transforms.emplace(flora, vec2(loc), 0.f, vec2(BUSH_SCALE));
@@ -301,7 +301,7 @@ void DemoSystem::spawn() {
 
     // fossil
     // should these be resource nodes?
-    const std::vector<vec2> fossil_tiles = SpawnPointGenerator::get_instance()->generate_points("fossil", cactus_aabb, 1.f);
+    const std::vector<vec2> fossil_tiles = SpawnPointGenerator::get_instance()->generate_resource_points("fossil", cactus_aabb, 1.f);
     for (const auto& loc : fossil_tiles) {
         create_ground_item("BONE", loc, "fossils/fossil", 4, 1.5f);
         //registry.transforms.emplace(fossil, vec2(loc), 0.f, vec2(2.f, 1.f));
