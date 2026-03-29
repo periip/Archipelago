@@ -2,6 +2,7 @@
 
 #include "core/game.hpp"
 #include "core/sound_engine.hpp"
+#include "render/ui/user_interface.hpp"
 #include "systems/render_system.hpp"
 #include "systems/world_system.hpp"
 
@@ -105,6 +106,7 @@ void StartScreenSystem::step(float /*dt*/) {
 }
 
 void StartScreenSystem::on_button_click(const std::string& label) {
+    RenderSystem::get_instance()->get_ui().reset_crafting_window();
     if (label == "NEW GAME") {
         Game::get_instance()->new_game();
     } else if (label == "LOAD GAME") {

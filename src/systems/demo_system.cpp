@@ -33,17 +33,21 @@ struct KeyHintDef {
     int channel;
     int frame;
     vec2 pos;
+    bool extras = false;  // use keyboard_extra.png (special keys)
 };
 
-// clang-format on
+// clang-format off
 const std::map<TutorialGoalId, KeyHintDef> KEY_HINTS = {
     // Positioned dynamically in tutorial()
     {TutorialGoalId::MOVE_W, {4, 6, {0.f, 0.f}}},           {TutorialGoalId::MOVE_A, {2, 0, {0.f, 0.f}}},
     {TutorialGoalId::MOVE_S, {4, 2, {0.f, 0.f}}},           {TutorialGoalId::MOVE_D, {2, 3, {0.f, 0.f}}},
+    {TutorialGoalId::SPRINT, {1, 0, {0.f, 0.f}, true}},
+    // Attached to player, offset relative
     {TutorialGoalId::OPEN_INVENTORY, {4, 0, {8.0f, 4.0f}}}, {TutorialGoalId::OPEN_CRAFTING, {2, 2, {-8.0f, 4.0f}}},
     {TutorialGoalId::OPEN_MAP, {3, 4, {0.0f, 14.0f}}},      {TutorialGoalId::OPEN_NOTE, {3, 5, {0.0f, -14.0f}}}};
-// clang-format off
 }  // namespace
+
+// clang-format on
 
 void DemoSystem::initialize(const int a_priority) {
     for (int i = 0; i < static_cast<int>(TutorialGoalId::COUNT); ++i) {
@@ -119,6 +123,9 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
             break;
         case GLFW_KEY_D:
             complete_goal(TutorialGoalId::MOVE_D, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
+            break;
+        case GLFW_KEY_LEFT_SHIFT:
+            complete_goal(TutorialGoalId::SPRINT, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
             break;
         case GLFW_KEY_Q:
             complete_goal(TutorialGoalId::OPEN_INVENTORY, TweenKeyframes::fade_out(500.f));
@@ -199,7 +206,6 @@ void DemoSystem::on_window_resize(int, int) {
 }
 
 void DemoSystem::tutorial() {
-    constexpr vec2 scale{1.5f};
     const float offset = 7.f + TILE_SIZE;
     const vec2 s_pos{g_player.get_world_spawn().x + offset * 2, g_player.get_world_spawn().y + offset / 2};
 
@@ -211,8 +217,10 @@ void DemoSystem::tutorial() {
         }
         const auto& def = KEY_HINTS.at(id);
         // WASD hints are in world space (GROUND_OBJECTS)
+        const vec2 scale = def.extras ? vec2(2.5f) : vec2(1.5f);
         registry.transforms.emplace(goal.hint_entity, pos, 0.f, scale);
-        auto sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::GROUND_OBJECTS);
+        const char* texture_name = def.extras ? "keys_ui/keyboard_extra" : "keys_ui/keyboard_letters_symbols";
+        auto sprite = SpriteHandler::create_sprite(texture_name, LayerType::GROUND_OBJECTS);
         SpriteHandler::set_channel_of_sprite(sprite, def.channel, def.frame);
         registry.sprites.emplace(goal.hint_entity, sprite);
         goal.active = true;
@@ -222,6 +230,7 @@ void DemoSystem::tutorial() {
     setup_world_hint(TutorialGoalId::MOVE_A, vec2(s_pos.x - offset, s_pos.y));
     setup_world_hint(TutorialGoalId::MOVE_S, s_pos);
     setup_world_hint(TutorialGoalId::MOVE_D, vec2(s_pos.x + offset, s_pos.y));
+    setup_world_hint(TutorialGoalId::SPRINT, vec2(s_pos.x + 2 * offset, s_pos.y - offset));
 }
 
 void DemoSystem::spawn() {

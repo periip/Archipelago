@@ -34,6 +34,7 @@
 #include "core/base_system.hpp"
 #include "core/config.hpp"
 #include "core/ecs/entity.hpp"
+#include "core/ecs/hashmap.hpp"
 #include "core/format.hpp"
 #include "core/logger.hpp"
 #include "core/singleton.hpp"
