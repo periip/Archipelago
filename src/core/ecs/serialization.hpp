@@ -48,7 +48,10 @@ NLOHMANN_JSON_SERIALIZE_ENUM(TutorialGoalId, {
     {TutorialGoalId::SCROLL_HOTBAR, "SCROLL_HOTBAR"},
     {TutorialGoalId::HOTBAR_1, "HOTBAR_1"},
     {TutorialGoalId::HOTBAR_2, "HOTBAR_2"},
-    {TutorialGoalId::HOTBAR_3, "HOTBAR_3"}
+    {TutorialGoalId::HOTBAR_3, "HOTBAR_3"},
+    {TutorialGoalId::HOTBAR_4, "HOTBAR_4"},
+    {TutorialGoalId::HOTBAR_5, "HOTBAR_5"},
+    {TutorialGoalId::HOTBAR_6, "HOTBAR_6"}
 });
 
 NLOHMANN_JSON_SERIALIZE_ENUM(CreatureState, {

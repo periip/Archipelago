@@ -25,7 +25,6 @@ public:
     Entity entity();
 
     void initialize();
-    void reinitialize_particle_generators();
 
     Entity _entity;
     // a set that stores the player's has seen items (unique item)
@@ -161,7 +160,6 @@ public:
     std::string get_walk_path() const;
     std::string get_idle_path() const;
 
-    void set_world_spawn(float x, float y);
     vec2 get_world_spawn();
     vec2 get_respawn_loc();
     void set_resawpn_loc(float x, float y);

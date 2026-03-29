@@ -32,6 +32,7 @@ void Map::initialize() {
     load_repairable_tiles();
     load_tile_debug_meshes();
     load_object_locations();
+    load_fixed_spawn_locations();
     load_spawn_zones();
 
     // TODO(Leave)(Perry): implement tile y-sorting and precise collisions for certain layers and/or tiles
@@ -373,56 +374,47 @@ void Map::load_object_locations() {
             const std::string name(obj->name.ptr);
             const auto x = obj->x;
             const float y = static_cast<float>(get_map_height()) - obj->y;
+            object_locations[name] = vec2(x, y);
 
-            if (name == "starting_point") {
-                g_player.set_world_spawn(x, y);
-                logger.info("Starting point found at (%f, %f)", x, y);
-            } else if (name == "respawn_spot") {
-                g_player.set_resawpn_loc(x, y);
-                logger.info("Set respawn point to (%f, %f)", x, y);
-            } else if (name == "music_puzzle") {
-                MusicMemoryPuzzleSystem::get_instance()->set_position(x, y);
-            } else if (name == "map") {
-                DemoSystem::get_instance()->set_map_position(x, y);
-            } else if (name == "moon_ambush_puzzle") {
-                MoonPuzzleSystem::get_instance()->set_position(x, y);
-                // MoonPuzzleSystem::get_instance()->create_puzzle(vec2(x, y));
-            } else if (name == "old_man") {
-                // old man spawns at house
-                const auto old_man = Entity();
-                registry.transforms.emplace(old_man, vec2(x, y), 0.f, vec2(1.f));
-
-                auto& sprite = registry.sprites.emplace(
-                    old_man, SpriteHandler::create_sprite("old_man", LayerType::OBJECTS, Anchors::CENTER, 0, 0));
-                auto& animate = registry.animates.emplace(old_man);
-                AnimationStateHandler::add_animate_item(animate, sprite, true, 150.0f);
-
-                registry.interactables.emplace(old_man);
-                registry.npcs.insert(old_man, {"Old Man"});
-                Proximity prox;
-                prox.threshold_distance = 20.f;
-                registry.proximities.insert(old_man, prox);
-                registry.colliders.emplace(old_man, AABB(0.f, 8.f, 8.f, 8.f));
-                registry.saveables.emplace(old_man);
-            } else if (name == "final_chest") {
-                auto entity = Entity();
-                registry.transforms.emplace(entity, vec2(x, y), 0.f, vec2(1.f));
-                registry.sprites.emplace(
-                    entity, SpriteHandler::create_sprite("ground/final_chest", LayerType::OBJECTS, Anchors::CENTER));
-                registry.proximities.emplace(entity, Proximity{20.f});
-                auto& collider = registry.colliders.emplace(entity);
-                collider.box = AABB(0.f, 8.f, 8.f, 8.f);
-                registry.npcs.insert(entity, {"Final Chest"});
-                registry.saveables.emplace(entity);
-            } else if (name == "obstacle_tree") {
-                DemoSystem::get_instance()->spawn_tree(vec2(x, y));
-            } else if (name == "obstacle_roots") {
-                DemoSystem::get_instance()->spawn_roots(vec2(x, y));
-            }
             obj = obj->next;
         }
         layer = layer->next;
     }
+}
+
+void Map::load_fixed_spawn_locations() {
+    const cute_tiled_layer_t* layer = map->layers;
+    while (layer) {
+        if (!layer->objects || strcmp(layer->name.ptr, "FIxedSpawnObjects") != 0) {
+            layer = layer->next;
+            continue;
+        }
+        const cute_tiled_object_t* obj = layer->objects;
+        while (obj) {
+            const std::string name(obj->name.ptr);
+            const auto x = obj->x;
+            const float y = static_cast<float>(get_map_height()) - obj->y;
+
+            std::vector<vec2> fixed_spawn_locs = (fixed_object_locations.find(name) != fixed_object_locations.end())
+                                                     ? fixed_object_locations[name]
+                                                     : std::vector<vec2>{};
+
+            fixed_spawn_locs.emplace_back(x, y);
+
+            fixed_object_locations[name] = fixed_spawn_locs;
+
+            obj = obj->next;
+        }
+        layer = layer->next;
+    }
+}
+
+vec2 Map::get_object_location(const std::string& name) {
+    return object_locations[name];
+}
+
+std::unordered_map<std::string, std::vector<vec2>> Map::get_fixed_spawn_locations() {
+    return fixed_object_locations;
 }
 
 void Map::load_spawn_zones() {
@@ -874,4 +866,11 @@ vec2 Map::get_closest_valid_position(vec2 position) {
         }
     }
     return position;
+}
+
+void Map::reset() {
+    for (const Entity e : registry.repairables.entities) {
+        registry.remove_all_components_of(e);
+    }
+    load_repairable_tiles();
 }

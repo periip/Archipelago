@@ -22,9 +22,9 @@ struct TileInstance {
     GLuint texture_id;
     ivec2 src_pos;  // pos within atlas
     ivec2 size;
-    ivec2 dst_pos;  // pos within world space
-    bool h_flip;    // horizontal flip
-    bool v_flip;    // vertical flip
+    ivec2 dst_pos;   // pos within world space
+    bool h_flip;     // horizontal flip
+    bool v_flip;     // vertical flip
     bool diag_flip;  // anti-diagonal flip (for 180° rotation)
 };
 
@@ -50,6 +50,8 @@ class Map : public Singleton<Map> {
     friend class Singleton<Map>;
     Logger logger;
 
+    std::unordered_map<std::string, vec2> object_locations;
+    std::unordered_map<std::string, std::vector<vec2>> fixed_object_locations;
     // Stores each tile of the map (I think this could be optimized)
     std::vector<TileInstance> tile_instances;
 
@@ -125,6 +127,9 @@ class Map : public Singleton<Map> {
      * @brief Loads object data from the map
      */
     void load_object_locations();
+
+    /*@brief gets the locations of objects that have a known spawn position*/
+    void load_fixed_spawn_locations();
 
     /**
      * @brief Loads and adds spawn zones to SpawnPointGenerator
@@ -221,6 +226,11 @@ public:
 
     bool check_partial(const vec2& tile_coords);
 
+    vec2 get_object_location(const std::string& name);
+
+    std::unordered_map<std::string, std::vector<vec2>> get_fixed_spawn_locations();
+
+    void reset();
     /*
      * Destructor is called to explicitly call free in tiled.
      */
