@@ -116,6 +116,14 @@ void from_json(const json& j, ScreenVertex& v) {
     j.at("position").get_to(v.position);
 }
 
+void to_json(json& j, const TileVertex& v) {
+    j = json{{"position", v.position}};
+}
+
+void from_json(const json& j, TileVertex& v) {
+    j.at("position").get_to(v.position);
+}
+
 void to_json(json& j, const TextVertex& v) {
     j = json{{"position", v.position}, {"texCoord", v.tex_coord}};
 }

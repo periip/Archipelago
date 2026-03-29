@@ -20,6 +20,11 @@ struct TextVertex {
     vec2 tex_coord;
 };
 
+struct TileVertex {
+    vec2 position;
+};
+
+// For instanced sprites
 struct InstanceData {
     mat3 model_matrix;
     vec4 color;

@@ -55,8 +55,14 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     // Vertex Array Object
     GLuint vao;
-    GLuint instanced_vao;  // VAO for instanced sprite rendering
-    GLuint text_instanced_vbo;
+    GLuint instance_vao;  // VAO for instanced sprite rendering
+    GLuint map_instance_vao;
+
+    // Sprite VBO and IBO
+    std::vector<TileVertex> tile_vbo;  // Vertex data
+    std::vector<uint16_t> tile_ibo;    // Index data
+    GLuint tile_vbo_id;                // GPU buffer ID
+    GLuint tile_ibo_id;
 
     // Text VAO and VBO for rendering text
     GLuint text_vao;
