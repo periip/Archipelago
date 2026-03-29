@@ -1,12 +1,32 @@
 {
     "version": "v0.0.1",
-    "test": {
-        "value1": 123,
-        "value2": "hello",
-        "value3": [
-            1,
-            2,
-            3
-        ]
+    "priorities": {
+        "start_screen": 10000,
+        "time": 1000,
+        "vitals": 900,
+        "creature": 502,
+        "player_control": 501,
+        "physics": 500,
+        "damage": 499,
+        "hud": 400,
+
+        "proximity": 100,
+        "npc": 90,
+        "loot": 80,
+        "main_puzzle": 70,
+        "repair": 60,
+        "tile_repair": 50,
+
+        "footstep": 0,
+        "notification": 0,
+        "demo": 0,
+
+        "particle": -5,
+        "animation": -10,
+        "cutscene": -50,
+        "tween": -100,
+        "render": -1000,
+        
+        "cleanup": -9999
     }
 }
