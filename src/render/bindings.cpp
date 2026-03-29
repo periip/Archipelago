@@ -7,14 +7,24 @@
 
 GLint RenderSystem::get_uniform_loc(GLuint program, const std::string& name, bool strict) {
     const std::string key = std::to_string(program) + "/" + name;
-    const GLint uniform_loc = uniform_loc_cache.count(key)
-                                  ? uniform_loc_cache.at(key)
-                                  : uniform_loc_cache[key] = glGetUniformLocation(program, name.c_str());
+    const GLint uniform_loc =
+        loc_cache.count(key) ? loc_cache.at(key) : loc_cache[key] = glGetUniformLocation(program, name.c_str());
     if (strict && uniform_loc < 0) {
         logger.fatal("Cannot bind uniform named '%s' to shader", name);
         assert(false);
     }
     return uniform_loc;
+}
+
+GLint RenderSystem::get_attrib_loc(GLuint program, const std::string& name, bool strict) {
+    const std::string key = std::to_string(program) + "/" + name;
+    const GLint attrib_loc =
+        loc_cache.count(key) ? loc_cache.at(key) : loc_cache[key] = glGetAttribLocation(program, name.c_str());
+    if (strict && attrib_loc < 0) {
+        logger.fatal("Cannot bind uniform named '%s' to shader", name);
+        assert(false);
+    }
+    return attrib_loc;
 }
 
 void RenderSystem::bind_uniform(GLuint program, const std::string& name, const glm::mat3& mat, bool strict) {
@@ -93,7 +103,7 @@ void RenderSystem::bind_texture(GLuint program, const std::string& name, GLuint 
 
 void RenderSystem::bind_vertices(GLuint program, const std::string& name, int size, int type, int normalized,
                                  int stride, size_t offset, bool is_instanced, bool strict) {
-    const GLint int_attrib_loc = glGetAttribLocation(program, name.c_str());
+    const GLint int_attrib_loc = get_attrib_loc(program, name);
     if (strict && int_attrib_loc < 0) {
         logger.fatal("Cannot bind attribute named '%s' to shader", name);
         assert(false);
@@ -118,7 +128,7 @@ void RenderSystem::bind_vertices(GLuint program, const std::string& name, int si
 }
 
 void RenderSystem::bind_instance_mat3(GLuint program, const std::string& name, int stride, size_t offset, bool strict) {
-    const GLint int_attrib_loc = glGetAttribLocation(program, name.c_str());
+    const GLint int_attrib_loc = get_attrib_loc(program, name);
     if (strict && int_attrib_loc < 0) {
         logger.fatal("Cannot bind attribute named '%s' to shader", name);
         assert(false);
@@ -136,7 +146,7 @@ void RenderSystem::bind_instance_mat3(GLuint program, const std::string& name, i
 }
 
 void RenderSystem::bind_instance_mat4(GLuint program, const std::string& name, int stride, size_t offset, bool strict) {
-    const GLint int_attrib_loc = glGetAttribLocation(program, name.c_str());
+    const GLint int_attrib_loc = get_attrib_loc(program, name);
     if (strict && int_attrib_loc < 0) {
         logger.fatal("Cannot bind attribute named '%s' to shader", name);
         assert(false);

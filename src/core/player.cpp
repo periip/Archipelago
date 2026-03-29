@@ -1,5 +1,7 @@
 #include "player.hpp"
 
+#include <set>
+
 #include "../core/sound_engine.hpp"
 #include "core/player.hpp"
 #include "ecs/item_definitions.hpp"
@@ -15,6 +17,13 @@
 #include "utilities.hpp"
 using glm::mat4;
 using glm::ortho;
+
+namespace {
+// Tracks item types for which a "max stack" notification has already been shown.
+// Cleared when the item is successfully added, so the notification re-triggers
+// only after the player picks up more of that item successfully first.
+std::set<ItemType> notified_max_stack;
+}  // namespace
 
 void GlobalPlayer::initialize() {
     _entity = Entity();
@@ -53,7 +62,7 @@ void GlobalPlayer::initialize() {
     registry.colliders.insert(_entity, col);
 
     // When the game starts, the player has reduced hp
-    registry.healths.emplace(_entity, STARTING_HP);
+    registry.healths.emplace(_entity, STARTING_HP, MAX_HP);
     registry.vitals.emplace(_entity, MAX_HUNGER, 30.f * 1000.f, MAX_THIRST, 45.f * 1000.f);
 
     registry.footsteps.emplace(_entity, "player/grass", 333.f, 0.3f);
@@ -335,9 +344,15 @@ bool GlobalPlayer::add_items(const ItemType& type, int amount) {
 
     if (inventory_items.find(type) != inventory_items.end()) {
         // The player already has a stack of this item
-        if (inventory_items[type] + amount < item.max_stack) {
+        if (inventory_items[type] + amount <= item.max_stack) {
             inventory_items[type] += amount;
+            notified_max_stack.erase(type);  // reset so it can fire again if stack fills later
             return true;
+        }
+        if (!notified_max_stack.count(type)) {
+            notified_max_stack.insert(type);
+            NotificationSystem::create_notification(std::string(item.clean_name) + " is at max stack!",
+                                                    to_snake_case(std::string(item.clean_name)));
         }
     } else {
         if (inventory.used_stacks < inventory.max_stacks) {
@@ -358,6 +373,8 @@ bool GlobalPlayer::add_items(const ItemType& type, int amount) {
             }
             return true;
         }
+        // Inventory is full (no free stacks)
+        NotificationSystem::create_notification("Inventory is full!", to_snake_case(std::string(item.clean_name)));
     }
 
     // The item couldn't be added

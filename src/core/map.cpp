@@ -263,6 +263,10 @@ void Map::init_map() {
     map_rows = map->height;
 }
 
+Map::~Map() {
+    cute_tiled_free_map(map);
+}
+
 const std::vector<TileInstance>& Map::get_tile_instances() {
     return tile_instances;
 }
@@ -291,12 +295,11 @@ bool Map::is_collidable(AABB hitbox, vec2 position) {
     const ivec2 tile_min = get_tile_coords(vec2(min_x, max_y));  // max y in tile_min bc of inverted tile_coords
     const ivec2 tile_max = get_tile_coords(vec2(max_x, min_y));
 
+    if (tile_min.x < 0 || tile_min.x >= map_columns || tile_min.y < 0 || tile_min.y >= map_rows) {
+        return false;
+    }
     for (int tx = tile_min.x; tx <= tile_max.x; tx++) {
         for (int ty = tile_min.y; ty <= tile_max.y; ty++) {
-            if (tx < 0 || tx >= map_columns || ty < 0 || ty >= map_rows) {
-                continue;
-            }
-
             // Only iterate until FIRST non-empty tile except when from top to bottom layer
             // If first non-empty tile is part of "Structures" layer, iterate until NEXT non-empty tile
             const int idx = ty * map_columns + tx;

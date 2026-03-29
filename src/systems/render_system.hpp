@@ -67,7 +67,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     std::unordered_map<std::string, GLuint> shaders;
     std::unordered_map<std::string, Texture> textures;
     std::unordered_map<std::string, std::vector<Character>> fonts;
-    std::unordered_map<std::string, GLint> uniform_loc_cache;
+    std::unordered_map<std::string, GLint> loc_cache;
     std::unordered_map<std::string, std::pair<GLuint, GLuint>> mesh_to_vao_vbo;  // VAO, VBO
 
     // Sprite VBO and IBO
@@ -371,6 +371,17 @@ public:
      * @return GLint The uniform location
      */
     GLint get_uniform_loc(GLuint program, const std::string& name, bool strict = false);
+
+    /**
+     * @brief Get location of an attribute in the shader
+     *
+     * @param program The shader program OpenGL ID
+     * @param name The uniform attribute name
+     * @param strict If true, it ensures the attribute is passed to shader
+     * @return GLint The attribute location
+     */
+    GLint get_attrib_loc(GLuint program, const std::string& name, bool strict = false);
+
     /**
      * @brief Bind mat3 uniform to shader
      *
