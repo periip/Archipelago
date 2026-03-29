@@ -1,5 +1,7 @@
 #include "systems/start_screen_system.hpp"
 
+#include <GLFW/glfw3.h>
+
 #include "core/game.hpp"
 #include "core/sound_engine.hpp"
 #include "systems/render_system.hpp"
@@ -31,7 +33,8 @@ void StartScreenSystem::initialize(int a_priority) {
     buttons = {
         {"NEW GAME", CENTER_X, BTN_TOP_Y, BTN_W, BTN_H, false, false},
         {"LOAD GAME", CENTER_X, BTN_TOP_Y - BTN_SPACING, BTN_W, BTN_H, false, !has_save},
-        {"SETTINGS", CENTER_X, BTN_TOP_Y - BTN_SPACING * 2, BTN_W, BTN_H, false, true},
+        {"QUIT GAME", CENTER_X, BTN_TOP_Y - BTN_SPACING * 2, BTN_W, BTN_H, false, false},
+        {"SETTINGS", CENTER_X, BTN_TOP_Y - BTN_SPACING * 3, BTN_W, BTN_H, false, false},
     };
     register_listeners();
     GameSystem::initialize(a_priority);
@@ -118,6 +121,10 @@ void StartScreenSystem::on_button_click(const std::string& label) {
             SoundEngine::get_instance()->play_music("main_theme");
             SoundEngine::get_instance()->set_music_volume(0.02f);
         }
+    } else if (label == "QUIT GAME") {
+        // exit to desktop
+        glfwSetWindowShouldClose(RenderSystem::get_instance()->get_window(), GLFW_TRUE);
+
     } else if (label == "SETTINGS") {
         // todo(Leave)
     }
