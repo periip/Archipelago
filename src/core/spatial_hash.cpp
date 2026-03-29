@@ -1,16 +1,19 @@
 #include "spatial_hash.hpp"
 
+#include "ecs/components.hpp"
+#include "ecs/entity.hpp"
+
 SpatialHash::SpatialHash(float cell_size) : cell_size(cell_size) {}
 
-void SpatialHash::insert(const vec2& pos) {
-    cells[to_key(pos.x, pos.y)].push_back(pos);
+void SpatialHash::insert(const vec2& pos, const Entity& entity) {
+    cells[to_key(pos.x, pos.y)].emplace_back(entity, pos);
 }
 
-bool SpatialHash::has_neighbour(const vec2& pos, float min_dist) const {
-    const float min_dist_2 = min_dist * min_dist;
+bool SpatialHash::has_neighbour(const vec2& pos, float min_spacing) const {
+    const float min_dist_2 = min_spacing * min_spacing;
 
     // Check surrounding cells within range
-    const int range = static_cast<int>(std::ceil(min_dist / cell_size));
+    const int range = static_cast<int>(std::ceil(min_spacing / cell_size));
     const int grid_x = static_cast<int>(pos.x / cell_size);
     const int grid_y = static_cast<int>(pos.y / cell_size);
 
@@ -22,7 +25,7 @@ bool SpatialHash::has_neighbour(const vec2& pos, float min_dist) const {
                 continue;
             }
 
-            for (const auto& other : cell_it->second) {
+            for (const auto& [entity, other] : cell_it->second) {
                 if (distance2(pos, other) < min_dist_2) {
                     return true;
                 }
@@ -32,8 +35,76 @@ bool SpatialHash::has_neighbour(const vec2& pos, float min_dist) const {
     return false;
 }
 
+void SpatialHash::insert_aabb(const vec2& position, const AABB& aabb, float scale, float min_spacing,
+                              const Entity& entity) {
+    const vec2 top_left = position + aabb.top_left * scale;
+    const vec2 bottom_right = position + aabb.bottom_right * scale;
+    const float min_x = std::min(top_left.x, bottom_right.x);
+    const float max_x = std::max(top_left.x, bottom_right.x);
+    const float min_y = std::min(top_left.y, bottom_right.y);
+    const float max_y = std::max(top_left.y, bottom_right.y);
+
+    const int steps_x = static_cast<int>((max_x - min_x) / min_spacing) + 1;
+    const int steps_y = static_cast<int>((max_y - min_y) / min_spacing) + 1;
+
+    for (int i = 0; i < steps_x; i++) {
+        for (int j = 0; j < steps_y; j++) {
+            const float x = min_x + static_cast<float>(i) * min_spacing;
+            const float y = min_y + static_cast<float>(j) * min_spacing;
+            insert({x, y}, entity);
+        }
+    }
+}
+
+bool SpatialHash::check_aabb_collision(const vec2& position, const AABB& aabb, float scale, float min_spacing) const {
+    const vec2 top_left = position + aabb.top_left * scale;
+    const vec2 bottom_right = position + aabb.bottom_right * scale;
+    const float min_x = std::min(top_left.x, bottom_right.x);
+    const float max_x = std::max(top_left.x, bottom_right.x);
+    const float min_y = std::min(top_left.y, bottom_right.y);
+    const float max_y = std::max(top_left.y, bottom_right.y);
+    const int steps_x = static_cast<int>((max_x - min_x) / min_spacing) + 1;
+    const int steps_y = static_cast<int>((max_y - min_y) / min_spacing) + 1;
+
+    for (int i = 0; i < steps_x; i++) {
+        for (int j = 0; j < steps_y; j++) {
+            if (has_neighbour(
+                    {min_x + static_cast<float>(i) * min_spacing, min_y + static_cast<float>(j) * min_spacing},
+                    min_spacing)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 void SpatialHash::clear() {
     cells.clear();
+}
+
+std::vector<Entity> SpatialHash::get_nearby_entities(const vec2& pos, float min_spacing) const {
+    const float min_dist_2 = min_spacing * min_spacing;
+    std::vector<Entity> nearby;
+    const int range = static_cast<int>(std::ceil(min_spacing / cell_size));
+    const int grid_x = static_cast<int>(pos.x / cell_size);
+    const int grid_y = static_cast<int>(pos.y / cell_size);
+
+    for (int y = -range; y <= range; y++) {
+        for (int x = -range; x <= range; x++) {
+            const uint64_t key = to_key_int(grid_x + x, grid_y + y);
+            auto cell_it = cells.find(key);
+            if (cell_it == cells.end()) {
+                continue;
+            }
+
+            for (const auto& [entity, other_pos] : cell_it->second) {
+                if (distance2(pos, other_pos) < min_dist_2) {
+                    nearby.push_back(entity);
+                }
+            }
+        }
+    }
+    return nearby;
 }
 
 uint64_t SpatialHash::to_key(float x, float y) const {
