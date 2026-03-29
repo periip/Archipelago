@@ -25,6 +25,13 @@ static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {{"BUNNY", 10},
                                                                   {"GOOSE", 8},  {"SLIME", 30},    {"SKELETON", 30},
                                                                   {"MIMIC", 15}, {"SCORPION", 50}, {"SPIDER", 60}};
 
+void CreatureSystem::build_spawn_cache() {
+    for (const auto& [type, quota] : SPAWN_QUOTA) {
+        SpawnPointGenerator::get_instance()->generate_creature_points(
+            to_lower_case(type), creature_definitions[type].aabb, creature_definitions[type].scale);
+    }
+}
+
 // Spawns creatures at random locations on the map at a fixed interval, until the quota for each creature type is met
 void CreatureSystem::spawn_system(const float elapsed_ms) {
     if (!pending_pre_spawns.empty()) {
@@ -58,6 +65,7 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
             break;
         }
         if (spawn_counts[type] >= quota) {
+            logger.info("Quota reached for %s: %d/%d", type.c_str(), spawn_counts[type], quota);
             continue;
         }
         if (spawn_type_cooldowns[type] > 0.f) {
@@ -74,6 +82,7 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
         if (!is_time_of_day) {
             continue;
         }
+        logger.info("Spawning %s", type.c_str());
 
         if (spawn_creature_of_type(type)) {
             spawn_counts[type]++;
@@ -99,10 +108,10 @@ void CreatureSystem::pre_spawn_creatures() {
         }
 
         // Generte cache for valid points
-        SpawnPointGenerator::get_instance()->build_valid_tiles_cache(to_lower_case(def.name), def.aabb, def.scale);
+        // SpawnPointGenerator::get_instance()->build_valid_tiles_cache(to_lower_case(def.name), def.aabb, def.scale);
 
         const std::vector<vec2> points =
-            SpawnPointGenerator::get_instance()->generate_points(to_lower_case(def.name), def.aabb, def.scale);
+            SpawnPointGenerator::get_instance()->generate_creature_points(to_lower_case(def.name), def.aabb, def.scale);
 
         const int target = std::min(static_cast<int>(points.size()), quota / 2);
         int queued = 0;
@@ -122,14 +131,10 @@ bool CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
 
     const int MAX_ZONE_ATTEMPTS = 5;
     for (int attempt = 0; attempt < MAX_ZONE_ATTEMPTS; attempt++) {
-        const vec2 spawn_point = SpawnPointGenerator::get_instance()->get_random_valid_position(to_lower_case(def.name),
-                                                                                                def.aabb, def.scale);
+        const vec2 spawn_point = SpawnPointGenerator::get_instance()->get_random_valid_point(
+            to_lower_case(def.name), MIN_DISTANCE_FROM_PLAYER, player_pos);
 
         if (spawn_point == vec2(-1.f, -1.f)) {
-            continue;
-        }
-
-        if (glm::distance(spawn_point, player_pos) < MIN_DISTANCE_FROM_PLAYER_SQ) {
             continue;
         }
 
@@ -156,7 +161,7 @@ Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     creature.is_aggro = false;
     creature.is_triggered = false;
 
-    logger.info("Spawning at: (%s)", glm::to_string(pos).c_str());
+    logger.info("Pre-spawning %s", creature.type.c_str());
 
     registry.transforms.emplace(entity, pos, 0.f, vec2(def.scale, abs(def.scale)));
     auto& motion = registry.motions.emplace(entity);
@@ -215,8 +220,8 @@ bool CreatureSystem::spawn_test(vec2 pos) {
     const float cross_type_spacing = 32.f;
 
     // Test position collision with spatial hash
-    if (SpawnPointGenerator::get_instance()->check_aabb_collision(
-            pos, def.aabb, def.scale, cross_type_spacing, SpawnPointGenerator::get_instance()->get_spatial_hash())) {
+    if (SpawnPointGenerator::get_instance()->get_spatial_hash().check_aabb_collision(pos, def.aabb, def.scale,
+                                                                                     cross_type_spacing)) {
         return false;
     }
 

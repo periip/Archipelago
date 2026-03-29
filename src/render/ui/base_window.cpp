@@ -3,6 +3,8 @@
 #include "../../core/game.hpp"
 #include "../../core/player.hpp"
 #include "imgui.h"
+#include "render/ui/user_interface.hpp"
+#include "systems/render_system.hpp"
 
 int BaseWindow::open_window_count = 0;
 

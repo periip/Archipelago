@@ -28,8 +28,8 @@ public:
     void reset();
 
     // manage spawn rates and distances to player
-
-    const float MIN_DISTANCE_FROM_PLAYER_SQ = 141.0f * 141.0f;
+    const float MIN_DISTANCE_FROM_PLAYER = 141.f;  // Distance of ~12 tiles
+    const float MIN_DISTANCE_FROM_PLAYER_SQ = MIN_DISTANCE_FROM_PLAYER * MIN_DISTANCE_FROM_PLAYER;
     const float PER_TYPE_SPAWN_COOLDOWN = 5000.f;
     const int MAX_SPAWNS_PER_TICK = 2;
 
