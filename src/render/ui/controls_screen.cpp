@@ -222,9 +222,9 @@ void ControlsScreen::draw() {
             const float track_h = visible_h;
             const float track_top = l.list_top;
 
-            float thumb_h = (visible_h / total_h) * track_h;
-            float thumb_frac = scroll_offset / (total_h - visible_h);  // 0..1
-            float thumb_cy = track_top - thumb_frac * (track_h - thumb_h) - thumb_h * 0.5f;
+            const float thumb_h = (visible_h / total_h) * track_h;
+            const float thumb_frac = scroll_offset / (total_h - visible_h);  // 0..1
+            const float thumb_cy = track_top - thumb_frac * (track_h - thumb_h) - thumb_h * 0.5f;
 
             rs->draw_rect_screen_space(bar_x, track_top - track_h * 0.5f, bar_w, track_h, PARCHMENT_GOLD);
             rs->draw_rect_screen_space(bar_x, thumb_cy, bar_w, thumb_h, WARM_DRIFTWOOD);
