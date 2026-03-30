@@ -143,7 +143,8 @@ bool PhysicsSystem::collides(const AABB& a, const AABB& b) {
     return overlap_x && overlap_y;
 }
 
-bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, CollisionType col_type) {
+bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, CollisionType col_type,
+                                     bool is_intrusive) {
     const mat3& model_matrix = to_optimized_model_matrix(transform);
     const vec2 self_position = model_matrix[2];
 
@@ -205,7 +206,7 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
                 collided = true;
             }
 
-            if (collided) {
+            if (collided && is_intrusive) {
                 // Check if we've already recorded this collision in this frame
                 bool already_recorded = false;
                 registry.collisions.for_each([&](const Entity& mover, const Collision& coll) {
@@ -226,6 +227,8 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
                     }
                 }
 
+                did_collide = true;
+            } else if (collided && !is_intrusive) {
                 did_collide = true;
             }
         }

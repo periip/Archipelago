@@ -39,7 +39,8 @@ public:
      * @param position Its position from its motion component
      * @return true if it collides with any entity, false otherwise
      */
-    bool check_collisions(Entity entity, const Transform& transform, CollisionType col_type = CollisionType::MOVEMENT);
+    bool check_collisions(Entity entity, const Transform& transform, CollisionType col_type = CollisionType::MOVEMENT,
+                          bool is_intrusive = true);
 
     // projects all points of a and b to a line
     // and then returns whther or not any overlap
