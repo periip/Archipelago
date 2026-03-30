@@ -2,13 +2,13 @@
 
 #include "common.hpp"
 #include "ecs/registry.hpp"
+#include "map.hpp"
 #include "randomizer.hpp"
 #include "render/animation_state_handler.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/utilities.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "tween/keyframes.hpp"
-#include "map.hpp"
 
 void create_tween_entity(const Entity& parent, bool delete_on_death, const std::vector<Keyframe>& frames, bool loop) {
     const auto tween_entity = Entity();
@@ -236,4 +236,21 @@ void create_final_chest() {
     collider.box = AABB(0.f, 8.f, 8.f, 8.f);
     registry.npcs.insert(entity, {"Final Chest"});
     registry.saveables.emplace(entity);
+}
+
+void spawn_fixed_position_objects() {
+    for (const auto& [object_type, locs] : Map::get_instance()->get_fixed_spawn_locations()) {
+        for (const vec2& loc : locs) {
+            if (object_type == "obstacle_tree") {
+                create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE", 0, 2, 0.4f}}, loc, TREE_SCALE, 5,
+                                     "pixel_16_woods/round_tree", "arch_round_tree",
+                                     TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)),
+                                     "LEAF", 0.3f);
+            } else if (object_type == "obstacle_roots") {
+                create_resource_node("ROOTS", {{"LOG", 1, 2, 1.f}}, loc, 1.f + Randomizer::get_random_float(0.f, 0.5f),
+                                     3, "roots/roots" + std::to_string(Randomizer::get_random_int(1, 4)), "",
+                                     TweenKeyframes::fade_out(1.f), "", 0.f);
+            }
+        }
+    }
 }

@@ -10,6 +10,7 @@ enum class TutorialGoalId {
     MOVE_A,
     MOVE_S,
     MOVE_D,
+    SPRINT,
     OPEN_INVENTORY,
     OPEN_CRAFTING,
     OPEN_MAP,

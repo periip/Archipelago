@@ -32,6 +32,7 @@ void Map::initialize() {
     load_repairable_tiles();
     load_tile_debug_meshes();
     load_object_locations();
+    load_fixed_spawn_locations();
     load_spawn_zones();
 
     // TODO(Leave)(Perry): implement tile y-sorting and precise collisions for certain layers and/or tiles
@@ -381,8 +382,39 @@ void Map::load_object_locations() {
     }
 }
 
+void Map::load_fixed_spawn_locations() {
+    const cute_tiled_layer_t* layer = map->layers;
+    while (layer) {
+        if (!layer->objects || strcmp(layer->name.ptr, "FIxedSpawnObjects") != 0) {
+            layer = layer->next;
+            continue;
+        }
+        const cute_tiled_object_t* obj = layer->objects;
+        while (obj) {
+            const std::string name(obj->name.ptr);
+            const auto x = obj->x;
+            const float y = static_cast<float>(get_map_height()) - obj->y;
+
+            std::vector<vec2> fixed_spawn_locs = (fixed_object_locations.find(name) != fixed_object_locations.end())
+                                                     ? fixed_object_locations[name]
+                                                     : std::vector<vec2>{};
+
+            fixed_spawn_locs.emplace_back(x, y);
+
+            fixed_object_locations[name] = fixed_spawn_locs;
+
+            obj = obj->next;
+        }
+        layer = layer->next;
+    }
+}
+
 vec2 Map::get_object_location(const std::string& name) {
     return object_locations[name];
+}
+
+std::unordered_map<std::string, std::vector<vec2>> Map::get_fixed_spawn_locations() {
+    return fixed_object_locations;
 }
 
 void Map::load_spawn_zones() {

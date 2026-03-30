@@ -157,7 +157,7 @@ struct GroundNode {
     ItemType type = "TREE";
 };
 
-struct Decoration { };
+struct Decoration {};
 
 struct NoteItem {
     std::string note_name;

@@ -158,8 +158,8 @@ void HUDSystem::update_entities(int current, int max, const std::string& resourc
 void HUDSystem::update_hearts(int hp) {
     hp = std::clamp(hp, 0, GlobalPlayer::MAX_HP);
 
-    update_entities(hp, GlobalPlayer::MAX_HP, "heart", 0.f, HotbarLayout::HEART_Y, HotbarLayout::HEART_SPACING, HotbarLayout::HEART_SCALE, heart_entities, false,
-                    false);
+    update_entities(hp, GlobalPlayer::MAX_HP, "heart", 0.f, HotbarLayout::HEART_Y, HotbarLayout::HEART_SPACING,
+                    HotbarLayout::HEART_SCALE, heart_entities, false, false);
 
     logger.debug("Updated heart UI: %d/%d hp", hp, GlobalPlayer::MAX_HP);
 }
@@ -167,8 +167,8 @@ void HUDSystem::update_hearts(int hp) {
 void HUDSystem::update_hunger(int hunger) {
     hunger = std::clamp(hunger, 0, GlobalPlayer::MAX_HUNGER);
 
-    update_entities(hunger, GlobalPlayer::MAX_HUNGER, "hunger", 0.f, HotbarLayout::HUNGER_Y, HotbarLayout::HUNGER_SPACING, HotbarLayout::HUNGER_SCALE,
-                    hunger_entities, false, false);
+    update_entities(hunger, GlobalPlayer::MAX_HUNGER, "hunger", 0.f, HotbarLayout::HUNGER_Y,
+                    HotbarLayout::HUNGER_SPACING, HotbarLayout::HUNGER_SCALE, hunger_entities, false, false);
 
     logger.debug("Updated hunger UI: %d/%d", hunger, GlobalPlayer::MAX_HUNGER);
 }
@@ -176,8 +176,8 @@ void HUDSystem::update_hunger(int hunger) {
 void HUDSystem::update_thirst(int thirst) {
     thirst = std::clamp(thirst, 0, GlobalPlayer::MAX_THIRST);
 
-    update_entities(thirst, GlobalPlayer::MAX_THIRST, "thirst", 0.f, HotbarLayout::THIRST_Y, HotbarLayout::THIRST_SPACING, HotbarLayout::THIRST_SCALE,
-                    thirst_entities, false, false);
+    update_entities(thirst, GlobalPlayer::MAX_THIRST, "thirst", 0.f, HotbarLayout::THIRST_Y,
+                    HotbarLayout::THIRST_SPACING, HotbarLayout::THIRST_SCALE, thirst_entities, false, false);
 
     logger.debug("Updated thirst UI: %d/%d", thirst, GlobalPlayer::MAX_THIRST);
 }

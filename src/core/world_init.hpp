@@ -24,6 +24,8 @@ void create_decoration(const std::string& texture_name, const vec2& pos, const i
 void create_old_man();
 void create_final_chest();
 
+void spawn_fixed_position_objects();
+
 // TODO(Leave)(Perry): This is not a sustainable system
 constexpr float SMALL_ITEM_SCALE = 0.75f;
 constexpr float TWIG_SCALE = SMALL_ITEM_SCALE;

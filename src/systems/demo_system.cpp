@@ -33,17 +33,21 @@ struct KeyHintDef {
     int channel;
     int frame;
     vec2 pos;
+    bool extras = false;  // use keyboard_extra.png (special keys)
 };
 
-// clang-format on
+// clang-format off
 const std::map<TutorialGoalId, KeyHintDef> KEY_HINTS = {
     // Positioned dynamically in tutorial()
     {TutorialGoalId::MOVE_W, {4, 6, {0.f, 0.f}}},           {TutorialGoalId::MOVE_A, {2, 0, {0.f, 0.f}}},
     {TutorialGoalId::MOVE_S, {4, 2, {0.f, 0.f}}},           {TutorialGoalId::MOVE_D, {2, 3, {0.f, 0.f}}},
+    {TutorialGoalId::SPRINT, {1, 0, {0.f, 0.f}, true}},
+    // Attached to player, offset relative
     {TutorialGoalId::OPEN_INVENTORY, {4, 0, {8.0f, 4.0f}}}, {TutorialGoalId::OPEN_CRAFTING, {2, 2, {-8.0f, 4.0f}}},
     {TutorialGoalId::OPEN_MAP, {3, 4, {0.0f, 14.0f}}},      {TutorialGoalId::OPEN_NOTE, {3, 5, {0.0f, -14.0f}}}};
-// clang-format off
 }  // namespace
+
+// clang-format on
 
 void DemoSystem::initialize(const int a_priority) {
     for (int i = 0; i < static_cast<int>(TutorialGoalId::COUNT); ++i) {
@@ -119,6 +123,9 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
             break;
         case GLFW_KEY_D:
             complete_goal(TutorialGoalId::MOVE_D, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
+            break;
+        case GLFW_KEY_LEFT_SHIFT:
+            complete_goal(TutorialGoalId::SPRINT, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
             break;
         case GLFW_KEY_Q:
             complete_goal(TutorialGoalId::OPEN_INVENTORY, TweenKeyframes::fade_out(500.f));
@@ -238,8 +245,8 @@ void DemoSystem::reset() {
     spawn();
     tutorial();
 }
+
 void DemoSystem::tutorial() {
-    constexpr vec2 scale{1.5f};
     const float offset = 7.f + TILE_SIZE;
     const vec2 s_pos{g_player.get_world_spawn().x + offset * 2, g_player.get_world_spawn().y + offset / 2};
 
@@ -251,8 +258,10 @@ void DemoSystem::tutorial() {
         }
         const auto& def = KEY_HINTS.at(id);
         // WASD hints are in world space (GROUND_OBJECTS)
+        const vec2 scale = def.extras ? vec2(2.5f) : vec2(1.5f);
         registry.transforms.emplace(goal.hint_entity, pos, 0.f, scale);
-        auto sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::GROUND_OBJECTS);
+        const char* texture_name = def.extras ? "keys_ui/keyboard_extra" : "keys_ui/keyboard_letters_symbols";
+        auto sprite = SpriteHandler::create_sprite(texture_name, LayerType::GROUND_OBJECTS);
         SpriteHandler::set_channel_of_sprite(sprite, def.channel, def.frame);
         registry.sprites.emplace(goal.hint_entity, sprite);
         goal.active = true;
@@ -262,6 +271,7 @@ void DemoSystem::tutorial() {
     setup_world_hint(TutorialGoalId::MOVE_A, vec2(s_pos.x - offset, s_pos.y));
     setup_world_hint(TutorialGoalId::MOVE_S, s_pos);
     setup_world_hint(TutorialGoalId::MOVE_D, vec2(s_pos.x + offset, s_pos.y));
+    setup_world_hint(TutorialGoalId::SPRINT, vec2(s_pos.x + 2 * offset, s_pos.y - offset));
 }
 
 void DemoSystem::spawn() {
@@ -287,16 +297,19 @@ void DemoSystem::spawn() {
     const Sprite tree_sprite = SpriteHandler::create_sprite("resources/pixel_16_woods/round_tree", LayerType::OBJECTS);
     const TriangleMesh& tree_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", tree_sprite.texture);
     const AABB tree_aabb = PhysicsSystem::generate_aabb_from_mesh(tree_mesh);
-    const std::vector<vec2> tree_tiles = SpawnPointGenerator::get_instance()->generate_resource_points("tree", tree_aabb, TREE_SCALE);
+    const std::vector<vec2> tree_tiles =
+        SpawnPointGenerator::get_instance()->generate_resource_points("tree", tree_aabb, TREE_SCALE);
 
     for (const auto& loc : tree_tiles) {
-        create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE",0, 2, 0.4f}}, loc, TREE_SCALE, 5, "pixel_16_woods/round_tree", "arch_round_tree",
-                            TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)), "LEAF", 0.3f);
+        create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE", 0, 2, 0.4f}}, loc, TREE_SCALE, 5,
+                    "pixel_16_woods/round_tree", "arch_round_tree",
+                    TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)), "LEAF", 0.3f);
     }
 
    // generate cacti
     const AABB cactus_aabb = {3, 4, 2, 2};
-    const std::vector<vec2> cactus_tiles = SpawnPointGenerator::get_instance()->generate_resource_points("cactus", cactus_aabb, 1.f);
+    const std::vector<vec2> cactus_tiles =
+        SpawnPointGenerator::get_instance()->generate_resource_points("cactus", cactus_aabb, 1.f);
     for (const auto& loc : cactus_tiles) {
         const int type = rand() % 5 + 1;
         std::vector<DropEntry> drops = {{"CACTUS_SPINE", 1, 3, 1.f}};
@@ -308,14 +321,16 @@ void DemoSystem::spawn() {
     }
 
     // spawn desert rocks
-    const std::vector<vec2> sandstone_tiles = SpawnPointGenerator::get_instance()->generate_resource_points("sandstone", cactus_aabb, 1.f);
+    const std::vector<vec2> sandstone_tiles =
+        SpawnPointGenerator::get_instance()->generate_resource_points("sandstone", cactus_aabb, 1.f);
     for (const auto& loc : sandstone_tiles) {
         const std::vector<DropEntry> drops = {{"ROCK", 2, 4, 1.f}, {"FLINT", 1, 2, 1.f}};
         create_resource_node("SANDSTONE", drops, loc, 1.f, 8, "sandstone_rocks/rocks" + std::to_string(rand() % 2 + 1), "",
                              TweenKeyframes::fade_out(1.f), "");
     }
 
-    const std::vector<vec2> sanddune_tiles = SpawnPointGenerator::get_instance()->generate_resource_points("sanddune", cactus_aabb, 1.f);
+    const std::vector<vec2> sanddune_tiles =
+        SpawnPointGenerator::get_instance()->generate_resource_points("sanddune", cactus_aabb, 1.f);
     for (const auto& loc : sanddune_tiles) {
         create_resource_node("SAND_DUNE", {{"SAND", 2, 4, 1.f}}, loc, 1.f, 1, "sanddune", "",
                              TweenKeyframes::fade_out(1.f), "");
@@ -329,14 +344,16 @@ void DemoSystem::spawn() {
 
     // desert flora
     const AABB non_aabb = {0.f,0.f,0.f,0.f};
-    const std::vector<vec2> flora_tiles = SpawnPointGenerator::get_instance()->generate_resource_points("desert_flora", non_aabb, 0.f);
+    const std::vector<vec2> flora_tiles =
+        SpawnPointGenerator::get_instance()->generate_resource_points("desert_flora", non_aabb, 0.f);
     for (const auto& loc : flora_tiles) {
         create_decoration("resources/desert_flora/desert_flora", loc, 7, BUSH_SCALE);
     }
 
     // fossil
     // should these be resource nodes?
-    const std::vector<vec2> fossil_tiles = SpawnPointGenerator::get_instance()->generate_resource_points("fossil", cactus_aabb, 1.f);
+    const std::vector<vec2> fossil_tiles =
+        SpawnPointGenerator::get_instance()->generate_resource_points("fossil", cactus_aabb, 1.f);
     for (const auto& loc : fossil_tiles) {
         create_ground_item("BONE", loc, "fossils/fossil", 4, 1.5f);
     }
@@ -366,6 +383,7 @@ void DemoSystem::spawn() {
 
     create_old_man();
     create_final_chest();
+    spawn_fixed_position_objects();
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("music_puzzle"));
     MoonPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("moon_ambush_puzzle"));
 }
