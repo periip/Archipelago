@@ -153,7 +153,7 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
 
     bool did_collide = false;
 
-    const std::vector<Entity> nearby_entities = collision_spatial_hash.get_nearby_entities(self_position);
+    const std::vector<Entity> nearby_entities = collision_spatial_hash.get_entities(self_position, e_col.box);
     for (Entity other : nearby_entities) {
         if (other.id() == entity.id()) {
             continue;

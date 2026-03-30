@@ -96,7 +96,7 @@ void PhysicsSystem::recalculate_spatial_hash() {
                                        : to_optimized_model_matrix(registry.transforms.get(entity));
         const vec2& pos = model_matrix[2];
 
-        collision_spatial_hash.insert_aabb(pos, col.box, 1.f, SpatialHash::DEFAULT_MIN_SPACING, entity);
+        collision_spatial_hash.insert_aabb(pos, col.box, 1.f, TILE_SIZE, entity);
     });
 }
 
@@ -194,8 +194,7 @@ void PhysicsSystem::step(const float dt) {
 
         if (has_collider) {
             collision_spatial_hash.remove_aabb(entity);
-            collision_spatial_hash.insert_aabb(transform.position, hitbox, 1.f, SpatialHash::DEFAULT_MIN_SPACING,
-                                               entity);
+            collision_spatial_hash.insert_aabb(transform.position, hitbox, 1.f, TILE_SIZE, entity);
         }
 
         if (!registry.particle_generator_groups.has(entity)) {

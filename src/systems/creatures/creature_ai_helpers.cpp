@@ -106,6 +106,7 @@ void pathfind(const AIContext& ctx, bool debug) {
         return std::abs(a.x - b.x) + std::abs(a.y - b.y);
     };
 
+    const i16vec2 center_offset(PATHFIND_STEP_SIZE / 2, PATHFIND_STEP_SIZE / 2);
     const i16vec2 start_pos(ctx.transform.position);
     const i16vec2 final_pos(ctx.creature.target_position);
 
@@ -178,13 +179,13 @@ void pathfind(const AIContext& ctx, bool debug) {
             const i16vec2 offset(dirs[i].x * PATHFIND_STEP_SIZE, dirs[i].y * PATHFIND_STEP_SIZE);
             const auto new_pos = curr_pos + offset;
             const auto new_magic = pos_to_idx(new_pos);
-            new_transform.position = new_pos;
-            new_half_transform.position = curr_pos + i16vec2(offset.x / 2, offset.y / 2);
+            new_transform.position = new_pos + center_offset;
+            new_half_transform.position = curr_pos + i16vec2(offset.x / 2, offset.y / 2) + center_offset;
             if (man_dist(start_pos, new_pos) <= PATHFIND_DEPTH && !Map::get_instance()->is_collidable(aabb, new_pos) &&
                 !PhysicsSystem::get_instance()->check_collisions(ctx.entity, new_transform, CollisionType::MOVEMENT,
                                                                  false) &&
-                (!(i & 1) || !PhysicsSystem::get_instance()->check_collisions(ctx.entity, new_half_transform,
-                                                                              CollisionType::MOVEMENT, false))) {
+                !PhysicsSystem::get_instance()->check_collisions(ctx.entity, new_half_transform,
+                                                                 CollisionType::MOVEMENT, false)) {
                 // This tile is guaranteed to be traversable
                 // Check if the position is not visited, or, the distance is more optimal
                 if (g + (PATHFIND_STEP_SIZE << (i & 1)) < visited[new_magic].dist) {
@@ -207,10 +208,10 @@ void pathfind(const AIContext& ctx, bool debug) {
         ret.emplace_back(backtrack_pos);
 
         // Visualize the path
-        // auto e = Entity();
-        // registry.transforms.emplace(e, backtrack_pos, 0.f, vec2(0.1f));
-        // registry.sprites.insert(e, SpriteHandler::create_sprite("error", LayerType::EFFECTS));
-        // registry.lifespans.insert(e, {1000});
+        auto e = Entity();
+        registry.transforms.emplace(e, backtrack_pos, 0.f, vec2(0.1f));
+        registry.sprites.insert(e, SpriteHandler::create_sprite("error", LayerType::EFFECTS));
+        registry.lifespans.insert(e, {1000});
 
         const auto offset = dirs[static_cast<int>(visited[pos_to_idx(backtrack_pos)].last_dir)];
         backtrack_pos = backtrack_pos - i16vec2(offset.x * PATHFIND_STEP_SIZE, offset.y * PATHFIND_STEP_SIZE);
@@ -242,6 +243,7 @@ void tick_wander(const AIContext& ctx, float wander_cooldown_ms, float wander_ra
     const float radius = Randomizer::get_random_float(1.f, wander_radius);
     const vec2 candidate = ctx.transform.position + vec2(cos(angle), sin(angle)) * radius;
     ctx.creature.target_position = Map::get_instance()->get_closest_valid_position(candidate);
+    reset_pathfind(ctx);
 }
 
 // Set the creature to Chasing state, update animation, and set target position towards player
