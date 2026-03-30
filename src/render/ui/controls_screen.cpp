@@ -248,7 +248,7 @@ void ControlsScreen::handle_scroll(double /*xoffset*/, double yoffset) {
 
     scroll_offset += static_cast<float>(yoffset) * l.line_h;
 
-    float visible_h = l.list_top - l.list_bot;
+    const float visible_h = l.list_top - l.list_bot;
     float total_h = 0.f;
     if (current_tab < static_cast<int>(control_tabs.size())) {
         total_h = static_cast<float>(control_tabs[current_tab].bindings.size()) * l.line_h;
