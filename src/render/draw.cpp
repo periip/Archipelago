@@ -83,7 +83,7 @@ void RenderSystem::render_sprites_instanced(const std::vector<InstanceData>& ins
     }
 
     // Bind the instanced VAO
-    glBindVertexArray(instanced_vao);
+    glBindVertexArray(instance_vao);
 
     auto program = shaders.at("sprite_instanced");
     glUseProgram(program);

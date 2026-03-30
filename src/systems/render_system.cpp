@@ -1,5 +1,7 @@
 // #include "systems/render_system.hpp"
 
+#include <map>
+
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
@@ -439,24 +441,17 @@ std::string RenderSystem::get_system_name() {
 }
 
 GLuint RenderSystem::pre_render_map(int map_width, int map_height, std::vector<TileInstance>& instances) {
-    const std::vector<float> quad_verts = {-1.f, -1.f, 1.f, -1.f, 1.f, 1.f, -1.f, 1.f};
-    const std::vector<uint16_t> quad_indices = {0, 1, 2, 0, 2, 3};
+    set_skip_gl_errors(true);
 
-    GLuint tile_vbo, tile_ibo;
-    glGenBuffers(1, &tile_vbo);
-    glBindBuffer(GL_ARRAY_BUFFER, tile_vbo);
-    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(quad_verts.size() * sizeof(float)), quad_verts.data(),
-                 GL_STATIC_DRAW);
-    glGenBuffers(1, &tile_ibo);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, tile_ibo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLsizeiptr>(quad_indices.size() * sizeof(uint16_t)),
-                 quad_indices.data(), GL_STATIC_DRAW);
+    // 1. Bind instanced vao
+    glBindVertexArray(map_instance_vao);
 
-    // Create dedicated FBO for map rendering
+    // 2. Create dedicated FBO for map rendering
     GLuint map_fbo;
     glGenFramebuffers(1, &map_fbo);
     glBindFramebuffer(GL_FRAMEBUFFER, map_fbo);
 
+    // 3. Create texture to render map to
     GLuint world_texture_id;
     glGenTextures(1, &world_texture_id);
     glBindTexture(GL_TEXTURE_2D, world_texture_id);
@@ -465,11 +460,9 @@ GLuint RenderSystem::pre_render_map(int map_width, int map_height, std::vector<T
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, world_texture_id, 0);
 
-    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-        logger.error("Map FBO not complete");
-    }
     gl_has_errors();
 
+    // 4. Set viewport
     glViewport(0, 0, map_width, map_height);
     glClearColor(0.f, 0.f, 0.f, 0.f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -477,31 +470,65 @@ GLuint RenderSystem::pre_render_map(int map_width, int map_height, std::vector<T
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
+    // 5. Bind base geometry
+    glBindBuffer(GL_ARRAY_BUFFER, tile_vbo_id);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, tile_ibo_id);
+
+    // 6. Setup position and mapSize (tells OpenGL how to read vertex
+    // positions from the buffer)
     auto program = shaders.at("map");
     glUseProgram(program);
-    glBindBuffer(GL_ARRAY_BUFFER, tile_vbo);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, tile_ibo);
-    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), 0);
-
+    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(TileVertex), 0);
     bind_uniform(program, "mapSize", vec2(map_width, map_height));
 
+    // 7. Group tiles by texture_id for batched instanced rendering
+    std::map<GLuint, std::vector<TileInstanceData>> tiles_by_texture;
     for (const auto& tile : instances) {
-        bind_texture(program, "mapTexture", tile.texture_id, 0);
-        bind_uniform(program, "tileOffset", vec2(tile.dst_pos.x, tile.dst_pos.y));
-        bind_uniform(program, "tileSize", vec2(tile.size.x, tile.size.y));
-        bind_uniform(program, "srcOffset", vec2(tile.src_pos.x, tile.src_pos.y));
-        bind_uniform(program, "hFlip", tile.h_flip);
-        bind_uniform(program, "vFlip", tile.v_flip);
-        bind_uniform(program, "diagFlip", tile.diag_flip);
-        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
+        // Use bools as ints for OpenGL
+        tiles_by_texture[tile.texture_id].push_back(
+            {vec2(tile.dst_pos.x, tile.dst_pos.y), vec2(tile.size.x, tile.size.y), vec2(tile.src_pos.x, tile.src_pos.y),
+             tile.h_flip ? 1 : 0, tile.v_flip ? 1 : 0, tile.diag_flip ? 1 : 0});
     }
 
-    // Restore default framebuffer and clean up
+    // 8. Render each texture batch with instancing
+    GLuint instance_vbo;
+    glGenBuffers(1, &instance_vbo);
+
+    for (const auto& [texture_id, tile_instances] : tiles_by_texture) {
+        // Bind instance vbo and attach data
+        glBindBuffer(GL_ARRAY_BUFFER, instance_vbo);
+        glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(tile_instances.size() * sizeof(TileInstanceData)),
+                     tile_instances.data(), GL_STATIC_DRAW);
+
+        // Setup instance attributes
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, tile_ibo_id);
+        bind_vertices(program, "inTileOffset", 2, GL_FLOAT, GL_FALSE, sizeof(TileInstanceData),
+                      offsetof(TileInstanceData, tileOffset), true);
+        bind_vertices(program, "inTileSize", 2, GL_FLOAT, GL_FALSE, sizeof(TileInstanceData),
+                      offsetof(TileInstanceData, tileSize), true);
+        bind_vertices(program, "inSrcOffset", 2, GL_FLOAT, GL_FALSE, sizeof(TileInstanceData),
+                      offsetof(TileInstanceData, srcOffset), true);
+        bind_vertices(program, "inHFlip", 1, GL_INT, GL_FALSE, sizeof(TileInstanceData),
+                      offsetof(TileInstanceData, hFlip), true);
+        bind_vertices(program, "inVFlip", 1, GL_INT, GL_FALSE, sizeof(TileInstanceData),
+                      offsetof(TileInstanceData, vFlip), true);
+        bind_vertices(program, "inDiagFlip", 1, GL_INT, GL_FALSE, sizeof(TileInstanceData),
+                      offsetof(TileInstanceData, diagFlip), true);
+
+        // Bind texture and draw
+        bind_texture(program, "mapTexture", texture_id, 0);
+        glDrawElementsInstanced(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr, static_cast<int>(tile_instances.size()));
+    }
+
+    // 9. Clean up
+    glDeleteBuffers(1, &instance_vbo);
+    glDeleteVertexArrays(1, &map_instance_vao);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glDeleteFramebuffers(1, &map_fbo);
-    glDeleteBuffers(1, &tile_vbo);
-    glDeleteBuffers(1, &tile_ibo);
+    set_skip_gl_errors(false);
 
+    // Reset vao back to default
+    glBindVertexArray(vao);
     textures["island"].set_id(world_texture_id);
     return world_texture_id;
 }
