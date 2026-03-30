@@ -342,7 +342,7 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
 #if ARCHI_DEBUG
         case GLFW_KEY_F1:
             if (pressed) {
-                g_player.add_items("WOODEN_AXE", 1);
+                g_player.add_items("CACTUS_SWORD", 1);
             }
             logger.debug("F1 key %s", pressed ? "pressed" : "released");
             break;
