@@ -1,11 +1,17 @@
 #include "spatial_hash.hpp"
 
+#include "core/pch.hpp"
 #include "ecs/components.hpp"
 #include "ecs/entity.hpp"
 
 using glm::vec2;
 
-SpatialHash::SpatialHash(float cell_size) : cell_size(cell_size) {}
+// Lowk I don't wanna do this but for the sake of optimization and not modify the code too much I have...
+SpatialHash::SpatialHash(float cell_size) :
+    cell_size(cell_size),
+    height(std::ceil(6400 / cell_size)),
+    width(std::ceil(10000 / cell_size)),
+    cells(static_cast<size_t>(height) * width) {}
 
 void SpatialHash::insert(const vec2& pos, const Entity& entity) {
     cells[to_key(pos.x, pos.y)].emplace_back(entity, pos);
@@ -23,12 +29,9 @@ bool SpatialHash::has_neighbour(const vec2& pos, float min_spacing) const {
     for (int y = -range; y <= range; y++) {
         for (int x = -range; x <= range; x++) {
             const uint64_t key = to_key_int(grid_x + x, grid_y + y);
-            auto cell_it = cells.find(key);
-            if (cell_it == cells.end()) {
-                continue;
-            }
+            auto cell_it = cells[key];
 
-            for (const auto& [entity, other] : cell_it->second) {
+            for (const auto& [entity, other] : cell_it) {
                 if (distance2(pos, other) < min_dist_2) {
                     return true;
                 }
@@ -60,16 +63,10 @@ void SpatialHash::insert_aabb(const vec2& position, const AABB& aabb, float scal
 }
 
 void SpatialHash::remove_aabb(const Entity& entity) {
-    auto it = entity_to_cell.find(entity.id());
-    // If the entity is not in the spatial hash, do nothing
-    if (it == entity_to_cell.end()) {
-        return;
-    }
+    auto it = entity_to_cell[entity.id()];
 
     // Obtain the list of cells the entity is in
-    for (const auto& cell_key : it->second) {
-        assert(cells.find(cell_key) != cells.end() && "Cell key from entity_to_cell does not exist in cells");
-
+    for (const auto& cell_key : it) {
         // Assume the entity is small, then the entity should only be in at most 4 cells and each cell shouldn't have
         // too much entities, so linear search should be fine
         auto& cell_entities = cells[cell_key];
@@ -80,7 +77,7 @@ void SpatialHash::remove_aabb(const Entity& entity) {
     }
 
     // Cleanup the mapping
-    entity_to_cell.erase(it);
+    entity_to_cell.erase(entity.id());
 }
 
 bool SpatialHash::check_aabb_collision(const vec2& position, const AABB& aabb, float scale, float min_spacing) const {
@@ -106,7 +103,9 @@ bool SpatialHash::check_aabb_collision(const vec2& position, const AABB& aabb, f
 }
 
 void SpatialHash::clear() {
-    cells.clear();
+    for (auto& cell : cells) {
+        cell.clear();
+    }
     entity_to_cell.clear();
 }
 
@@ -120,15 +119,32 @@ std::vector<Entity> SpatialHash::get_nearby_entities(const vec2& pos, float min_
     for (int y = -range; y <= range; y++) {
         for (int x = -range; x <= range; x++) {
             const uint64_t key = to_key_int(grid_x + x, grid_y + y);
-            auto cell_it = cells.find(key);
-            if (cell_it == cells.end()) {
-                continue;
-            }
+            auto cell_it = cells[key];
 
-            for (const auto& [entity, other_pos] : cell_it->second) {
+            for (const auto& [entity, other_pos] : cell_it) {
                 if (distance2(pos, other_pos) < min_dist_2) {
                     nearby.push_back(entity);
                 }
+            }
+        }
+    }
+    return nearby;
+}
+
+std::vector<Entity> SpatialHash::get_entities(const vec2& pos, AABB& box) {
+    std::vector<Entity> nearby;
+    const int range_x = static_cast<int>(std::ceil(box.top_right.x - box.bottom_left.x + 1.f) / cell_size) + 1;
+    const int range_y = static_cast<int>(std::ceil(box.top_right.y - box.bottom_left.y + 1.f) / cell_size) + 1;
+    const int grid_x = static_cast<int>(pos.x / cell_size);
+    const int grid_y = static_cast<int>(pos.y / cell_size);
+
+    for (int y = -range_y; y <= range_y; y++) {
+        for (int x = -range_x; x <= range_x; x++) {
+            const uint64_t key = to_key_int(grid_x + x, grid_y + y);
+            auto cell_it = cells[key];
+
+            for (const auto& [entity, other_pos] : cell_it) {
+                nearby.push_back(entity);
             }
         }
     }
@@ -140,5 +156,5 @@ unsigned int SpatialHash::to_key(float x, float y) const {
 }
 
 unsigned int SpatialHash::to_key_int(uint16_t gx, uint16_t gy) const {
-    return (static_cast<uint32_t>(gx)) << 16 | static_cast<uint32_t>(gy);
+    return (static_cast<uint32_t>(gx)) * height + static_cast<uint32_t>(gy);
 }

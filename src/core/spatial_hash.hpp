@@ -5,6 +5,8 @@
 #include <unordered_map>
 #include <vector>
 
+#include "core/ecs/hashmap.hpp"
+
 class Entity;
 struct AABB;
 
@@ -37,13 +39,17 @@ public:
                               float min_spacing = DEFAULT_MIN_SPACING) const;
 
     std::vector<Entity> get_nearby_entities(const glm::vec2& pos, float min_spacing = DEFAULT_MIN_SPACING) const;
+    std::vector<Entity> get_entities(const glm::vec2& pos, AABB& box);
 
     void clear();
 
 private:
+    int height, width;
     float cell_size;
-    std::unordered_map<unsigned int, std::vector<unsigned int>> entity_to_cell;
-    std::unordered_map<unsigned int, std::vector<std::pair<Entity, glm::vec2>>> cells;
+    ECSHashMap<std::vector<unsigned int>> entity_to_cell;
+    std::vector<std::vector<std::pair<Entity, glm::vec2>>> cells;
+    // std::unordered_map<unsigned int, std::vector<unsigned int>> entity_to_cell;
+    // std::unordered_map<unsigned int, std::vector<std::pair<Entity, glm::vec2>>> cells;
 
     unsigned int to_key(float x, float y) const;
 
