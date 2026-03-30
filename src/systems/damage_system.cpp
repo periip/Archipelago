@@ -216,7 +216,7 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
             vec2 scatter_pos = position;
             for (int attempt = 0; attempt < 20; ++attempt) {
                 const float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
-                const float distance = Randomizer::get_random_float(1.0f, 2.5f);
+                const float distance = Randomizer::get_random_float(TILE_SIZE * 0.5f, TILE_SIZE * 0.5f);
                 const vec2 candidate = position + vec2(cos(angle) * distance, sin(angle) * distance);
                 const float half_size = 0.1f / 2;
                 if (!Map::get_instance()->is_collidable(AABB(half_size, half_size, half_size, half_size), candidate)) {
