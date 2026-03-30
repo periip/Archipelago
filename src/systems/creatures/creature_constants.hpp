@@ -32,3 +32,6 @@ constexpr float HEALTH_TO_FLEE_THRESHOLD = 1.0f;
 constexpr float FLEE_DISTANCE = 50.f;
 
 constexpr float REPOPULATE_INTERVAL = 10000.0f;
+
+const uint16_t PATHFIND_STEP_SIZE = 8;
+const uint16_t PATHFIND_DEPTH = 256;

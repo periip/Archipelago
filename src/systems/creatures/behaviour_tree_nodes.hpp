@@ -5,6 +5,7 @@
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
+#include "creature_ai_helpers.hpp"
 #include "systems/creatures/behaviour_tree.hpp"
 #include "systems/creatures/creature_ai_helpers.hpp"
 #include "systems/creatures/creature_constants.hpp"
@@ -152,6 +153,7 @@ struct ChasePlayer : BTNode {
         ctx.creature.speed = static_cast<float>(creature_definitions[ctx.creature.type].speed) * 2.f;
         ctx.creature.target_position = Map::get_instance()->get_closest_valid_position(ctx.player_pos);
         AIHelpers::set_chasing(ctx);
+        AIHelpers::tick_pathfind(ctx);
         AIHelpers::apply_movement(ctx, 0.f);
         return BTStatus::SUCCESS;
     }
@@ -205,6 +207,7 @@ struct WanderAround : BTNode {
 
         ctx.creature.speed = static_cast<float>(creature_definitions[ctx.creature.type].speed);
         AIHelpers::tick_wander(ctx, WANDER_COOLDOWN, 80.f);
+        AIHelpers::tick_pathfind(ctx);
         AIHelpers::apply_movement(ctx, WANDER_COOLDOWN);
         return BTStatus::SUCCESS;
     }

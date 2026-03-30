@@ -160,6 +160,7 @@ Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     creature.timers.wander_cooldown = Randomizer::get_random_float(0.f, WANDER_COOLDOWN);
     creature.is_aggro = false;
     creature.is_triggered = false;
+    creature.pathfind = CreaturePathfind(1000.f);
 
     logger.info("Pre-spawning %s", creature.type.c_str());
 
