@@ -95,7 +95,7 @@ void UserInterface::render() {
 
         // hardcoded on assuming craftwindow is always first
         bool any_other_open = false;
-        for (int i = 1; i < windows.size(); i++) {
+        for (size_t i = 1; i < windows.size(); i++) {
             if (windows.at(i)->is_open()) {
                 any_other_open = true;
             }
