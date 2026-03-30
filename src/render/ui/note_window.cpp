@@ -37,10 +37,16 @@ void NoteWindow::draw_note_tooltip(const NoteEntry& entry) {
 // Draw one note icon in the note window and triggers the tooltip on hover
 void NoteWindow::draw_note_icon(const NoteEntry& entry, int id) {
     ImGui::PushID(id);
+    ImGui::BeginGroup();
     ImGui::Image(entry.icon_id, entry.icon_size, ImVec2(0, 1), ImVec2(1, 0));
     if (ImGui::IsItemHovered()) {
+        seen_notes.insert(entry.note_name);
         draw_note_tooltip(entry);
     }
+    if (seen_notes.find(entry.note_name) == seen_notes.end()) {
+        ImGui::TextColored(ImVec4(1.0f, 0.2f, 0.2f, 1.0f), "NEW!!!");
+    }
+    ImGui::EndGroup();
     ImGui::PopID();
 }
 

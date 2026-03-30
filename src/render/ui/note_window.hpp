@@ -1,6 +1,7 @@
 #pragma once
 
 #include <imgui.h>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -19,6 +20,7 @@ class NoteWindow final : public BaseWindow {
     };
 
     std::vector<NoteEntry> note_entries;
+    std::set<std::string> seen_notes;
 
     void draw_note_icon(const NoteEntry& entry, int id);  // draws one note icon
     void draw_note_tooltip(const NoteEntry& entry);       // draws the hover preview
