@@ -1,13 +1,35 @@
 {
-    "lines": [
-        "I've been alone so long, it's nice to finally see a new face",
-        "I used to leave notes around hoping someone would find them",
-        "The recent storm broke my old bridge, I wish someone would fix it",
-        "I've always loved hearing the music over by the east side of the island",
-        "Seen my cat anywhere?",
-        "Damn mountains up north, cold wind makes my knees shake",
-        "Slimes are really friendly once you get to know them",
-        "Finally, someone who can solve my puzzles",
-        "Who art thou"
-    ]
+  "mumble_lines": [
+    "I've been alone so long, it's nice to finally see a new face",
+    "I used to leave notes around hoping someone would find them",
+    "The recent storm broke my old bridge, I wish someone would fix it",
+    "I've always loved hearing the music over by the east side of the island",
+    "Seen my cat anywhere?",
+    "Damn mountains up north, cold wind makes my knees shake",
+    "Slimes are really friendly once you get to know them",
+    "Finally, someone who can solve my puzzles",
+    "Who art thou"
+  ],
+  "ending_lines": [
+    "Congratulations, you've completed my puzzles...",
+    "Now, get your reward.."
+  ],
+  "tutorial_lines": [
+    "Oh, you're finally here! I thought you might not have made it.",
+    "That was quite the crash you had, I don't think anyone else survived.",
+    "It's been so long since I've seen another person here...",
+    "My god, you look just like I did at your age, its like looking in a mirror.",
+    "I hope you find this island and its many mysteries as wonderful as I do.",
+    "Spending so much time alone, I've had to come up with ways to stay busy.",
+    "Oh sorry, I forgot to introduce myself, I'm Daniel.",
+    "You look absoloutely starving.",
+    "Have the rest of my pie, I baked it just for you.",
+    "Before you go, please take the map in front of the house.",
+    "It will help you find your way around the island.",
+    "Also, if you wouldn't mind...",
+    "The ingredients for the pie are really hard to come by,",
+    "please bring me some more if you find them around the island.",
+    "Here is my secret recipie, don't share it please...",
+    "Well I guess there isn't really anyone to share it with..."
+  ]
 }

@@ -65,7 +65,7 @@ void GlobalPlayer::initialize() {
 
     // When the game starts, the player has reduced hp
     registry.healths.emplace(_entity, STARTING_HP, MAX_HP);
-    registry.vitals.emplace(_entity, MAX_HUNGER, 30.f * 1000.f, MAX_THIRST, 45.f * 1000.f);
+    registry.vitals.emplace(_entity, 1, 30.f * 1000.f, 1, 45.f * 1000.f);
 
     registry.footsteps.emplace(_entity, "player/grass", 333.f, 0.3f);
     registry.saveables.emplace(_entity);

@@ -1,19 +1,24 @@
 {
   "NOTES": [
     {
-      "name": "MUSIC PUZZLE NOTE",
-      "texture": "note/music_puzzle_note",
+      "name": "MUSIC_PUZZLE",
+      "texture": "note/music_puzzle",
       "description": "A parchment paper note from the music puzzle."
     },
     {
-      "name": "BRIDGE NOTE",
-      "texture": "note/bridge_note",
+      "name": "BRIDGE",
+      "texture": "note/bridge",
       "description": "A parchment paper note about fixing the bridge."
     },
     {
-      "name": "MOON PUZZLE NOTE",
-      "texture": "note/moon_puzzle_note",
+      "name": "MOON_PUZZLE",
+      "texture": "note/moon_puzzle",
       "description": "A parchment paper note from the moon puzzle."
+    },
+    {
+      "name": "PIE_RECIPIE",
+      "texture": "note/bridge",
+      "description": "A parchment paper note about a pie recipie."
     }
   ]
 }

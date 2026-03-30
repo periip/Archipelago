@@ -22,6 +22,7 @@ enum class TutorialGoalId {
     HOTBAR_4,
     HOTBAR_5,
     HOTBAR_6,
+    RESTORE_STRENGTH,
     COUNT
 };
 

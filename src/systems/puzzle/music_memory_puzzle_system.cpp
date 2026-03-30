@@ -141,10 +141,10 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controlle
                     // spawn notes after the player finished the puzzle near the center of the puzzle
                     const Entity music_puzzle_note_entity =
                         create_ground_item("NOTE", vec2(2025, 3988), "note", 1, NOTE_SCALE);
-                    registry.note_items.insert(music_puzzle_note_entity, {"MUSIC PUZZLE NOTE"});
+                    registry.note_items.insert(music_puzzle_note_entity, {"MUSIC_PUZZLE"});
                     const Entity bridge_note_entity =
                         create_ground_item("NOTE", vec2(2540, 3635), "note", 1, NOTE_SCALE);
-                    registry.note_items.insert(bridge_note_entity, {"BRIDGE NOTE"});
+                    registry.note_items.insert(bridge_note_entity, {"BRIDGE_NOTE"});
                 } else {
                     // Play sound sequence for current stage
                     controller.play_sound_timer = PLAY_SOUND_COOLDOWN;
