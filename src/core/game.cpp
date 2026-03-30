@@ -12,6 +12,7 @@
 #include "core/randomizer.hpp"
 #include "event.hpp"
 #include "player.hpp"
+#include "render/utilities.hpp"
 #include "spawn_point_generator.hpp"
 #include "systems/main_puzzle_system.hpp"
 
@@ -158,10 +159,15 @@ bool Game::load(const std::string& path) {
             const Entity new_entity = id_map[old_id];
 
             for (auto& [comp_name, comp_json] : components.items()) {
+                if (comp_name == registry.static_transforms.get_component_name()) {
+                    continue;
+                }
+
                 // Find the container for this component
                 bool found = false;
                 for (auto* container : all_containers) {
-                    if (comp_name == container->get_component_name()) {
+                    if (comp_name == container->get_component_name() &&
+                        comp_name != registry.static_transforms.get_component_name()) {
                         container->deserialize(new_entity, comp_json);
                         found = true;
                         break;
@@ -171,6 +177,19 @@ bool Game::load(const std::string& path) {
                 if (!found) {
                     logger.warn("Unknown component '%s' for entity %u during load", comp_name.c_str(), old_id);
                 }
+            }
+        }
+
+        // Third pass: Deserialize StaticTransform
+        for (auto& [id_str, components] : entities_json.items()) {
+            const unsigned int old_id = std::stoul(id_str);
+            const Entity new_entity = id_map[old_id];
+            // Special handle StaticTransform
+            if (components.contains(registry.static_transforms.get_component_name())) {
+                assert(registry.transforms.has(new_entity) &&
+                       "Cannot find Transform component while instantiating StatcTransform component");
+                registry.static_transforms.insert(new_entity,
+                                                  {to_optimized_model_matrix(registry.transforms.get(new_entity))});
             }
         }
     }
