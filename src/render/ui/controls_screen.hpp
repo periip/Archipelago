@@ -30,6 +30,8 @@ public:
     void update(float dt);
     void draw();
 
+    PanelLayout make_layout(float W, float H);
+
 private:
     void load_controls_from_json();
     void on_button_click(const std::string& label) override;

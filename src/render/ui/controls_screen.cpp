@@ -35,7 +35,7 @@ struct PanelLayout {
     float col_key_x, col_act_x;
 };
 
-static PanelLayout make_layout(float W, float H) {
+PanelLayout ControlsScreen::make_layout(float W, float H) {
     PanelLayout l;
     l.pw = PANEL_NW * W;
     l.ph = PANEL_NH * H;
@@ -97,8 +97,8 @@ bool ControlsScreen::is_active() const {
 
 void ControlsScreen::update_button_layout() {
     auto* rs = RenderSystem::get_instance();
-    const float W = (float)rs->get_logical_width();
-    const float H = (float)rs->get_logical_height();
+    const auto W = static_cast<float>(rs->get_logical_width());
+    const auto H = static_cast<float>(rs->get_logical_height());
     const auto l = make_layout(W, H);
 
     buttons[0].nx = l.px / W;
@@ -106,7 +106,7 @@ void ControlsScreen::update_button_layout() {
     buttons[0].nw = l.back_w / W;
     buttons[0].nh = l.back_h / H;
 
-    float tab_offset = l.tab_w * 0.55f;
+    const float tab_offset = l.tab_w * 0.55f;
     buttons[1].nx = (l.px - tab_offset) / W;
     buttons[1].ny = l.tab_y / H;
     buttons[1].nw = l.tab_w / W;
@@ -173,20 +173,20 @@ void ControlsScreen::draw() {
     }
 
     auto* rs = RenderSystem::get_instance();
-    const float W = (float)rs->get_window_width();
-    const float H = (float)rs->get_window_height();
+    const auto W = static_cast<float>(rs->get_window_width());
+    const auto H = static_cast<float>(rs->get_window_height());
     const auto l = make_layout(W, H);
 
     rs->draw_rect_screen_space(W * 0.5f, H * 0.5f, W, H, {0, 0, 0, 200});
     draw_panel(l.px, l.py, l.pw, l.ph);
 
-    // Title
+    // title
     rs->draw_text_screen_space("CONTROLS", "SourceSansPro-Regular", l.px, l.title_y, l.ts_title, PARCHMENT_GOLD);
 
-    // Buttons & Back
-    for (int i = 0; i < (int)buttons.size(); ++i) {
+    // buttons and back
+    for (int i = 0; i < static_cast<float>(buttons.size()); ++i) {
         const auto& b = buttons[i];
-        bool active = (i > 0) && (current_tab == (i - 1));
+        const bool active = (i > 0) && (current_tab == (i - 1));
         draw_button_rect(b.nx * W, b.ny * H, b.nw * W, b.nh * H, b.hovered || active);
         rs->draw_text_screen_space(b.label, "SourceSansPro-Regular", b.nx * W, b.ny * H, l.ts_button, PARCHMENT_GOLD);
     }
@@ -197,7 +197,7 @@ void ControlsScreen::draw() {
     rs->draw_rect_screen_space(l.px, l.divider_y, l.list_w, 2.f, WALNUT_BROWN);
 
     // list
-    if (current_tab < (int)control_tabs.size()) {
+    if (current_tab < static_cast<float>(control_tabs.size())) {
         const auto& tab = control_tabs[current_tab];
         float cur_y = l.list_top;
         for (const auto& binding : tab.bindings) {
