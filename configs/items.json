@@ -51,20 +51,6 @@
       "hunger": 10,
       "thirst": 10
     },
-    "recipe": [
-      {
-        "item": "CLOVER_LEAF",
-        "quantity": 1
-      },
-      {
-        "item": "WATERMELON",
-        "quantity": 1
-      },
-      {
-        "item": "GLOWING_DUST",
-        "quantity": 1
-      }
-    ],
     "max_stack": 1
   },
   "PRICKLY_PEAR": {
