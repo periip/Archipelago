@@ -213,8 +213,8 @@ void ControlsScreen::draw() {
         }
 
         // Scroll bar
-        float visible_h = l.list_top - l.list_bot;
-        float total_h = static_cast<float>(tab.bindings.size()) * l.line_h;
+        const float visible_h = l.list_top - l.list_bot;
+        const float total_h = static_cast<float>(tab.bindings.size()) * l.line_h;
 
         if (total_h > visible_h) {
             const float bar_x = l.right - 8.f;
@@ -254,7 +254,7 @@ void ControlsScreen::handle_scroll(double /*xoffset*/, double yoffset) {
         total_h = static_cast<float>(control_tabs[current_tab].bindings.size()) * l.line_h;
     }
 
-    float max_scroll = std::max(0.f, total_h - visible_h);
+    const float max_scroll = std::max(0.f, total_h - visible_h);
     scroll_offset = std::clamp(scroll_offset, 0.f, max_scroll);
 }
 
