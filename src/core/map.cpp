@@ -469,8 +469,6 @@ void Map::load_repairable_structs() {
         const cute_tiled_object_t* obj = layer->objects;
         while (obj) {
             const std::string name(obj->name.ptr);
-            const auto x = obj->x;
-            const float y = static_cast<float>(get_map_height()) - obj->y;
 
             const float left_bound = obj->x;
             const float right_bound = left_bound + obj->width;
