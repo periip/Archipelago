@@ -40,6 +40,7 @@ NLOHMANN_JSON_SERIALIZE_ENUM(TutorialGoalId, {
     {TutorialGoalId::MOVE_A, "MOVE_A"},
     {TutorialGoalId::MOVE_S, "MOVE_S"},
     {TutorialGoalId::MOVE_D, "MOVE_D"},
+    {TutorialGoalId::SPRINT, "SPRINT"},
     {TutorialGoalId::OPEN_INVENTORY, "OPEN_INVENTORY"},
     {TutorialGoalId::OPEN_CRAFTING, "OPEN_CRAFTING"},
     {TutorialGoalId::OPEN_MAP, "OPEN_MAP"},
