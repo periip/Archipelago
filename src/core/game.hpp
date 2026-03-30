@@ -10,6 +10,7 @@ enum class TutorialGoalId {
     MOVE_A,
     MOVE_S,
     MOVE_D,
+    SPRINT,
     OPEN_INVENTORY,
     OPEN_CRAFTING,
     OPEN_MAP,
@@ -19,6 +20,9 @@ enum class TutorialGoalId {
     HOTBAR_1,
     HOTBAR_2,
     HOTBAR_3,
+    HOTBAR_4,
+    HOTBAR_5,
+    HOTBAR_6,
     COUNT
 };
 
@@ -54,7 +58,6 @@ public:
 
     bool save(const std::string& path);
     bool load(const std::string& path);
-    int get_completed_puzzles() const;
 
     void new_game();
 

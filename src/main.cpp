@@ -137,6 +137,5 @@ int main() {
 
         WorldSystem::get_instance()->step(elapsed_ms);
     }
-
     return 0;
 }

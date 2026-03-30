@@ -40,6 +40,7 @@ NLOHMANN_JSON_SERIALIZE_ENUM(TutorialGoalId, {
     {TutorialGoalId::MOVE_A, "MOVE_A"},
     {TutorialGoalId::MOVE_S, "MOVE_S"},
     {TutorialGoalId::MOVE_D, "MOVE_D"},
+    {TutorialGoalId::SPRINT, "SPRINT"},
     {TutorialGoalId::OPEN_INVENTORY, "OPEN_INVENTORY"},
     {TutorialGoalId::OPEN_CRAFTING, "OPEN_CRAFTING"},
     {TutorialGoalId::OPEN_MAP, "OPEN_MAP"},
@@ -48,7 +49,10 @@ NLOHMANN_JSON_SERIALIZE_ENUM(TutorialGoalId, {
     {TutorialGoalId::SCROLL_HOTBAR, "SCROLL_HOTBAR"},
     {TutorialGoalId::HOTBAR_1, "HOTBAR_1"},
     {TutorialGoalId::HOTBAR_2, "HOTBAR_2"},
-    {TutorialGoalId::HOTBAR_3, "HOTBAR_3"}
+    {TutorialGoalId::HOTBAR_3, "HOTBAR_3"},
+    {TutorialGoalId::HOTBAR_4, "HOTBAR_4"},
+    {TutorialGoalId::HOTBAR_5, "HOTBAR_5"},
+    {TutorialGoalId::HOTBAR_6, "HOTBAR_6"}
 });
 
 NLOHMANN_JSON_SERIALIZE_ENUM(CreatureState, {

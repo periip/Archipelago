@@ -28,10 +28,8 @@ void CraftingWindow::initialize() {
 void CraftingWindow::draw_contents() {
     // should we include this information?
     // ImGui::Text("Left Click: Craft Item");
-    // ImGui::Text("Right Click: Open Recipe Details");
+    ImGui::Text("Right Click For More Information");
     draw_recipes();
-    // stickynotes
-    draw_locked_recipes();
 }
 
 void CraftingWindow::draw_recipes() {
@@ -62,8 +60,8 @@ void CraftingWindow::draw_recipe(const Recipe& recipe, int id) {
     ImGui::PushID(id);
 
     const ItemType required_type = recipe.type;
-    const Texture& item_texture = RenderSystem::get_instance()->query_texture(
-        "icons/" + to_snake_case(std::string(item_definitions[required_type].clean_name)));
+    const Texture& item_texture = Texture::get_texture_with_fallback(
+        "items/" + to_snake_case(std::string(item_definitions[required_type].clean_name)));
     const vec4 ui_coords = item_texture.ui_texcoords();
 
     ImGui::Image(static_cast<ImTextureID>(item_texture.get_id()), ImVec2(64, 64), ImVec2(ui_coords.x, ui_coords.y),
@@ -109,8 +107,8 @@ void CraftingWindow::draw_requirement(const CraftingEntry& requirement, bool cut
     const auto& inventory_items = g_player.inventory().items;
 
     const ItemType required_type = requirement.first;
-    const Texture& item_texture = RenderSystem::get_instance()->query_texture(
-        "icons/" + to_snake_case(std::string(item_definitions[required_type].clean_name)));
+    const Texture& item_texture = Texture::get_texture_with_fallback(
+        "items/" + to_snake_case(std::string(item_definitions[required_type].clean_name)));
     const vec4 ui_coords = item_texture.ui_texcoords();
 
     const int required_amount = requirement.second;
@@ -139,17 +137,27 @@ void CraftingWindow::draw_locked_recipes() {
     for (const auto& [recipe, draw] : locked_recipe) {
         if (draw) {
             ImGui::SetNextWindowSize(ImVec2(0.0, 0.0));
-            ImGui::Begin(&recipe.name.data()['\0'], &locked_recipe[recipe]);
+            if (is_open()) {
+                ImGui::SetNextWindowBgAlpha(0.8f);
+            } else {
+                ImGui::SetNextWindowBgAlpha(0.5f);
+            }
+            ImGui::Begin(&recipe.name.data()['\0'], &locked_recipe[recipe], ImGuiWindowFlags_NoFocusOnAppearing);
             draw_recipe(recipe, id++);
             ImGui::End();
         }
     }
 }
 
+void CraftingWindow::reset_locked_recipes() {
+    for (auto& [key, val] : locked_recipe) {
+        locked_recipe[key] = false;
+    }
+}
+
 void CraftingWindow::draw_button(const Recipe& recipe, bool can_craft, bool already_has) {
     const ItemDefinition& item = item_definitions.at(recipe.type);
-    const Texture& texture =
-        RenderSystem::get_instance()->query_texture("icons/" + to_snake_case(std::string(item.clean_name)));
+    const Texture& texture = Texture::get_texture_with_fallback("items/" + to_snake_case(std::string(item.clean_name)));
     const vec4 ui_coords = texture.ui_texcoords();
 
     if (!can_craft || already_has) {

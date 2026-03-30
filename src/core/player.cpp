@@ -7,6 +7,7 @@
 #include "ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
 #include "logger.hpp"
+#include "map.hpp"
 #include "render/animation_state_handler.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
@@ -15,6 +16,7 @@
 #include "systems/player_control_system.hpp"
 #include "tween/keyframes.hpp"
 #include "utilities.hpp"
+
 using glm::mat4;
 using glm::ortho;
 
@@ -76,6 +78,10 @@ void GlobalPlayer::initialize() {
     const float min_y = std::min({b.top_left.y, b.top_right.y, b.bottom_left.y, b.bottom_right.y});
     params.spawn_offset = vec2(0.f, min_y * registry.transforms.get(_entity).scale.y);
     group.generators.emplace_back("FOOTSTEP_DUST", params, false);
+
+    world_spawn = Map::get_instance()->get_object_location("starting_point");
+    respawn_loc = Map::get_instance()->get_object_location("respawn_spot");
+    logger.info("Starting point found at (%f, %f)", world_spawn.x, world_spawn.y);
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");
 }
@@ -123,7 +129,7 @@ void GlobalPlayer::on_death() {
 }
 
 void GlobalPlayer::respawn() {
-    transform().position = world_spawn;
+    transform().position = respawn_loc;
     health().hp = MAX_HP;
     vitals() = {MAX_HUNGER, MAX_THIRST};
     motion().velocity = vec2(0.f);
@@ -452,10 +458,6 @@ bool GlobalPlayer::is_holding_item(const ItemType& type) const {
            equipable_slots[active_slot] == type;
 }
 
-void GlobalPlayer::set_world_spawn(float x, float y) {
-    world_spawn = {x, y};
-}
-
 void GlobalPlayer::age_up() {
     idle_path = "character/character_old_man";
     walk_path = "character/character_old_man_walking";
@@ -471,6 +473,10 @@ void GlobalPlayer::age_up() {
 
 vec2 GlobalPlayer::get_world_spawn() {
     return world_spawn;
+}
+
+vec2 GlobalPlayer::get_respawn_loc() {
+    return respawn_loc;
 }
 
 void GlobalPlayer::reset() {

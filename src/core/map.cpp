@@ -33,6 +33,7 @@ void Map::initialize() {
     load_repairable_tiles();
     load_tile_debug_meshes();
     load_object_locations();
+    load_fixed_spawn_locations();
     load_repairable_structs();
     load_spawn_zones();
 
@@ -375,84 +376,34 @@ void Map::load_object_locations() {
             const std::string name(obj->name.ptr);
             const auto x = obj->x;
             const float y = static_cast<float>(get_map_height()) - obj->y;
+            object_locations[name] = vec2(x, y);
 
-            if (name == "starting_point") {
-                g_player.set_world_spawn(x, y);
-                logger.info("Starting point found at (%f, %f)", x, y);
-            } else if (name == "music_puzzle") {
-                MusicMemoryPuzzleSystem::get_instance()->set_position(x, y);
-            } else if (name == "map") {
-                DemoSystem::get_instance()->set_map_position(x, y);
-            } else if (name == "moon_ambush_puzzle") {
-                MoonPuzzleSystem::get_instance()->set_position(x, y);
-                // MoonPuzzleSystem::get_instance()->create_puzzle(vec2(x, y));
-            } else if (name == "old_man") {
-                // old man spawns at house
-                const auto old_man = Entity();
-                registry.transforms.emplace(old_man, vec2(x, y), 0.f, vec2(1.f));
+            obj = obj->next;
+        }
+        layer = layer->next;
+    }
+}
 
-                auto& sprite = registry.sprites.emplace(
-                    old_man, SpriteHandler::create_sprite("old_man", LayerType::OBJECTS, Anchors::CENTER, 0, 0));
-                auto& animate = registry.animates.emplace(old_man);
-                AnimationStateHandler::add_animate_item(animate, sprite, true, 150.0f);
+void Map::load_fixed_spawn_locations() {
+    const cute_tiled_layer_t* layer = map->layers;
+    while (layer) {
+        if (!layer->objects || strcmp(layer->name.ptr, "FIxedSpawnObjects") != 0) {
+            layer = layer->next;
+            continue;
+        }
+        const cute_tiled_object_t* obj = layer->objects;
+        while (obj) {
+            const std::string name(obj->name.ptr);
+            const auto x = obj->x;
+            const float y = static_cast<float>(get_map_height()) - obj->y;
 
-                registry.interactables.emplace(old_man);
-                registry.npcs.insert(old_man, {"Old Man"});
-                Proximity prox;
-                prox.threshold_distance = 20.f;
-                registry.proximities.insert(old_man, prox);
-                registry.colliders.emplace(old_man, AABB(0.f, 8.f, 8.f, 8.f));
-                registry.saveables.emplace(old_man);
-            } else if (name == "final_chest") {
-                auto entity = Entity();
-                registry.transforms.emplace(entity, vec2(x, y), 0.f, vec2(1.f));
-                registry.sprites.emplace(
-                    entity, SpriteHandler::create_sprite("ground/final_chest", LayerType::OBJECTS, Anchors::CENTER));
-                registry.proximities.emplace(entity, Proximity{20.f});
-                auto& collider = registry.colliders.emplace(entity);
-                collider.box = AABB(0.f, 8.f, 8.f, 8.f);
-                registry.npcs.insert(entity, {"Final Chest"});
-                registry.saveables.emplace(entity);
-            } else if (name == "repair_struct") {
-                const float left_bound = obj->x;
-                const float right_bound = left_bound + obj->width;
-                const float up_bound = invert_world_y(obj->y);
-                const float down_bound = up_bound - obj->height;
+            std::vector<vec2> fixed_spawn_locs = (fixed_object_locations.find(name) != fixed_object_locations.end())
+                                                     ? fixed_object_locations[name]
+                                                     : std::vector<vec2>{};
 
-                std::string struct_name = "";
-                std::string unrepaired_name = "";
-                float offset_x = 0.f;
-                float offset_y = 0.f;
-                for (int p = 0; p < obj->property_count; p++) {
-                    const cute_tiled_property_t& prop = obj->properties[p];
-                    if (strcmp(prop.name.ptr, "struct_name") == 0) {
-                        struct_name = prop.data.string.ptr;
-                    } else if (strcmp(prop.name.ptr, "unrepaired_name") == 0) {
-                        unrepaired_name = prop.data.string.ptr;
-                    } else if (strcmp(prop.name.ptr, "offset_x") == 0) {
-                        offset_x = prop.data.floating;
-                    } else if (strcmp(prop.name.ptr, "offset_y") == 0) {
-                        offset_y = prop.data.floating;
-                    }
-                }
-                if (struct_name != "") {
-                    const auto entity = Entity();
-                    registry.transforms.emplace(
-                        entity, vec2(left_bound + offset_x, down_bound + obj->height / 2.f + offset_y), 0.f, vec2(1.f));
-                    registry.repairables.emplace(entity, REPAIR_REQS[struct_name], unrepaired_name, 800.f, false);
-                    std::vector<Entity> repair_tiles = {};
+            fixed_spawn_locs.emplace_back(x, y);
 
-                    for (const auto [tile_entity, pos] : tiles_to_repair) {
-                        if ((pos.x <= right_bound && pos.x >= left_bound) &&
-                            (pos.y <= up_bound && pos.y >= down_bound)) {
-                            repair_tiles.push_back(tile_entity);
-                        }
-                    }
-
-                    registry.repairable_structures.emplace(entity, repair_tiles);
-                    repair_structs[struct_name] = entity;
-                }
-            }
+            fixed_object_locations[name] = fixed_spawn_locs;
             obj = obj->next;
         }
         layer = layer->next;
@@ -511,38 +462,67 @@ void Map::load_repairable_structs() {
     }
 }
 
+vec2 Map::get_object_location(const std::string& name) {
+    return object_locations[name];
+}
+
+std::unordered_map<std::string, std::vector<vec2>> Map::get_fixed_spawn_locations() {
+    return fixed_object_locations;
+}
+
 void Map::load_spawn_zones() {
     const cute_tiled_layer_t* layer = map->layers;
     while (layer) {
-        if (!layer->objects || strcmp(layer->name.ptr, "SpawnZones") != 0) {
+        if (!layer->objects || strstr(layer->name.ptr, "SpawnZones") == nullptr) {
             layer = layer->next;
             continue;
         }
         const cute_tiled_object_t* obj = layer->objects;
         while (obj) {
-            SpawnZone spawn_zone;
+            if (strcmp(layer->name.ptr, "ResourceSpawnZones") == 0) {
+                ResourceZone resource_zone;
+                resource_zone.x = obj->x;
+                resource_zone.y = invert_world_y(obj->y) - obj->height;  // makes object origin bottom left
+                resource_zone.width = obj->width;
+                resource_zone.height = obj->height;
 
-            spawn_zone.x = obj->x;
-            spawn_zone.y = invert_world_y(obj->y) - obj->height;  // makes object origin bottom left
-            spawn_zone.width = obj->width;
-            spawn_zone.height = obj->height;
-
-            for (int p = 0; p < obj->property_count; p++) {
-                const cute_tiled_property_t& prop = obj->properties[p];
-                if (strcmp(prop.name.ptr, "category") == 0) {
-                    spawn_zone.category = prop.data.string.ptr;
-                } else if (strcmp(prop.name.ptr, "density") == 0) {
-                    spawn_zone.density = prop.data.floating;
-                } else if (strcmp(prop.name.ptr, "layers") == 0) {
-                    spawn_zone.layers = parse_layers_from_string(prop.data.string.ptr);
-                } else if (strcmp(prop.name.ptr, "min_spacing") == 0) {
-                    spawn_zone.min_spacing = prop.data.integer;
-                } else if (strcmp(prop.name.ptr, "type") == 0) {
-                    spawn_zone.type = prop.data.string.ptr;
+                for (int p = 0; p < obj->property_count; p++) {
+                    const cute_tiled_property_t& prop = obj->properties[p];
+                    if (strcmp(prop.name.ptr, "layers") == 0) {
+                        resource_zone.layers = parse_layers_from_string(prop.data.string.ptr);
+                    } else if (strcmp(prop.name.ptr, "min_spacing") == 0) {
+                        resource_zone.min_spacing = prop.data.integer;
+                    } else if (strcmp(prop.name.ptr, "type") == 0) {
+                        resource_zone.type = prop.data.string.ptr;
+                    } else if (strcmp(prop.name.ptr, "density") == 0) {
+                        resource_zone.density = prop.data.floating;
+                    }
                 }
+
+                SpawnPointGenerator::get_instance()->add_resource_zone(resource_zone);
+            } else if (strcmp(layer->name.ptr, "CreatureSpawnZones") == 0) {
+                CreatureZone creature_zone;
+                creature_zone.x = obj->x;
+                creature_zone.y = invert_world_y(obj->y) - obj->height;  // makes object origin bottom left
+                creature_zone.width = obj->width;
+                creature_zone.height = obj->height;
+
+                for (int p = 0; p < obj->property_count; p++) {
+                    const cute_tiled_property_t& prop = obj->properties[p];
+                    if (strcmp(prop.name.ptr, "layers") == 0) {
+                        creature_zone.layers = parse_layers_from_string(prop.data.string.ptr);
+                    } else if (strcmp(prop.name.ptr, "min_spacing") == 0) {
+                        creature_zone.min_spacing = prop.data.integer;
+                    } else if (strcmp(prop.name.ptr, "type") == 0) {
+                        creature_zone.type = prop.data.string.ptr;
+                    } else if (strcmp(prop.name.ptr, "max_count") == 0) {
+                        creature_zone.max_count = prop.data.integer;
+                    }
+                }
+
+                SpawnPointGenerator::get_instance()->add_creature_zone(creature_zone);
             }
 
-            SpawnPointGenerator::get_instance()->add_spawn_zone(spawn_zone);
             obj = obj->next;
         }
         layer = layer->next;
@@ -971,4 +951,15 @@ vec2 Map::get_closest_valid_position(vec2 position) {
         }
     }
     return position;
+}
+
+void Map::reset() {
+    // registry.repairable_structures.for_each([&](const Entity& e, const RepairableStruct& rs) {
+    //     for (const Entity& tile_e : rs.repair_tiles) {
+    //         registry.remove_all_components_of(tile_e);
+    //     }
+    //     registry.remove_all_components_of(e);
+    // });
+    // load_repairable_tiles();
+    // load_repairable_structs();
 }

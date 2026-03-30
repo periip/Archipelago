@@ -127,7 +127,7 @@ void MoonPuzzleSystem::handle_controller(float dt, const Entity& entity, MoonPuz
     }
 }
 
-Entity MoonPuzzleSystem::create_puzzle(vec2 /*puzzle_loc*/) {
+Entity MoonPuzzleSystem::create_puzzle(const vec2& position) {
     auto controller_entity = Entity();
     auto& controller = controllers->emplace(controller_entity, 1, PUZZLE_STAGES, AMBUSH_SPAWN_AMOUNT, SPAWN_RATE);
 
@@ -144,9 +144,9 @@ Entity MoonPuzzleSystem::create_puzzle(vec2 /*puzzle_loc*/) {
         registry.moon_puzzle_blocks.emplace(block_entity, i + 1);
         registry.transforms.emplace(block_entity, block_entity, controller_entity, block_positions[i], 0.f, vec2(1.5f),
                                     controller_transform);
-        registry.sprites.insert(block_entity,
-                                SpriteHandler::create_sprite("ground/moon_puzzle_block/block" + std::to_string(i + 1),
-                                                             LayerType::GROUND_OBJECTS, Anchors::CENTER));
+        registry.sprites.insert(
+            block_entity, SpriteHandler::create_sprite("structures/moon_puzzle_block/block" + std::to_string(i + 1),
+                                                       LayerType::GROUND_OBJECTS, Anchors::CENTER));
         registry.proximities.insert(block_entity, {TILE_SIZE * 2.f});
         registry.saveables.emplace(block_entity);
 
@@ -158,7 +158,7 @@ Entity MoonPuzzleSystem::create_puzzle(vec2 /*puzzle_loc*/) {
     controller.indicators.push_back(indicator_entity);
     registry.transforms.emplace(indicator_entity, indicator_entity, controller_entity, vec2(0.f), 0.f, vec2(3.f),
                                 controller_transform);
-    registry.sprites.insert(indicator_entity, SpriteHandler::create_sprite("ground/moon_puzzle_center/moon1",
+    registry.sprites.insert(indicator_entity, SpriteHandler::create_sprite("structures/moon_puzzle_center/moon1",
                                                                            LayerType::GROUND_OBJECTS, Anchors::CENTER));
     registry.saveables.emplace(indicator_entity);
 
@@ -189,6 +189,16 @@ void MoonPuzzleSystem::check_button(float /*dt*/, const Entity& controller_entit
                 controller);
         }
     }
+}
+
+void MoonPuzzleSystem::reset(const Entity& entity, MoonPuzzleController& controller) {
+    for (const auto& block_entity : controller.children) {
+        registry.remove_all_components_of(block_entity);
+    }
+    for (const auto& indicator_entity : controller.indicators) {
+        registry.remove_all_components_of(indicator_entity);
+    }
+    registry.remove_all_components_of(entity);
 }
 
 std::string MoonPuzzleSystem::get_system_name() {

@@ -58,6 +58,8 @@ public:
     ComponentContainer<NoteItem> note_items{"note_items"};
     ComponentContainer<CutsceneEntity> cutscene_entities{"cutscene_entities", false};
     ComponentContainer<ResourceNode> resource_nodes{"resource_nodes"};
+    ComponentContainer<GroundNode> ground_nodes{"ground_nodes"};
+    ComponentContainer<Decoration> decorations{"decorations"};
     ComponentContainer<Repairable> repairables{"repairables"};
     ComponentContainer<MapSortable> map_sortables{"map_sortables"};
 
@@ -116,6 +118,8 @@ public:
         registry_list.push_back(&note_items);
         registry_list.push_back(&cutscene_entities);
         registry_list.push_back(&resource_nodes);
+        registry_list.push_back(&ground_nodes);
+        registry_list.push_back(&decorations);
         registry_list.push_back(&repairables);
         registry_list.push_back(&map_sortables);
 

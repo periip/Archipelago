@@ -153,6 +153,12 @@ struct ResourceNode {
     ItemType type = "TREE";
 };
 
+struct GroundNode {
+    ItemType type = "TREE";
+};
+
+struct Decoration {};
+
 struct NoteItem {
     std::string note_name;
 };

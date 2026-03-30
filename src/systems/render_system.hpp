@@ -331,7 +331,7 @@ public:
      * @param sprite_name
      * @return Texture&
      */
-    Texture& query_texture(const std::string& sprite_name);
+    Texture& query_texture(const std::string& sprite_name, bool log_errors = true);
 
     /**
      * @brief Return a shader based on the name (key)

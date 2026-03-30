@@ -9,9 +9,11 @@
 #include "core/config.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/ecs/serialization.hpp"
+#include "core/map.hpp"
 #include "core/randomizer.hpp"
 #include "event.hpp"
 #include "player.hpp"
+#include "spawn_point_generator.hpp"
 #include "systems/main_puzzle_system.hpp"
 
 Game::Game() {
@@ -276,13 +278,24 @@ void Game::new_game() {
 
     // Reset player
     g_player.reset();
-
+    // Reset repairable tiles in map
+    // Map::get_instance()->reset();
+    // Remove any active notifications
+    registry.notifications.clear();
+    // Reset puzzles
+    MainPuzzleSystem::get_instance()->reset();
+    // Reset spawn point generator
+    // NOTE: SpawnPointGenerator must be reset before DemoSystem & CreatureSystem since it manages spawns
+    SpawnPointGenerator::get_instance()->reset();
+    // Reset tutorial and resource spawns
+    DemoSystem::get_instance()->reset();
+    // Resets creature spawns
+    // NOTE: CreatureSystem MUST come after DemoSystem because priority is given to resource spawns
+    CreatureSystem::get_instance()->reset();
     // Reset cutscene(just in case) and its finished flags
     CutsceneSystem::get_instance()->reset();
     for (auto& [name, def] : cutscene_definitions) {
         def.finished = false;
     }
     CutsceneSystem::get_instance()->play("intro");
-    // intro cutscene sets game state as playing
-    // game->state = Game::State::PLAYING;
 }
