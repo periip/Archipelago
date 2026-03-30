@@ -107,10 +107,10 @@ std::vector<Entity> SpatialHash::get_nearby_entities(const vec2& pos, float min_
     return nearby;
 }
 
-uint64_t SpatialHash::to_key(float x, float y) const {
-    return to_key_int(static_cast<int>(x / cell_size), static_cast<int>(y / cell_size));
+unsigned int SpatialHash::to_key(float x, float y) const {
+    return to_key_int(static_cast<uint16_t>(x / cell_size), static_cast<uint16_t>(y / cell_size));
 }
 
-uint64_t SpatialHash::to_key_int(int gx, int gy) const {
-    return (static_cast<uint64_t>(static_cast<uint32_t>(gx)) << 32) | static_cast<uint32_t>(gy);
+unsigned int SpatialHash::to_key_int(uint16_t gx, uint16_t gy) const {
+    return (static_cast<uint32_t>(gx)) << 16 | static_cast<uint32_t>(gy);
 }

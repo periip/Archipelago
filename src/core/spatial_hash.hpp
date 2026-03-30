@@ -37,9 +37,9 @@ public:
 
 private:
     float cell_size;
-    std::unordered_map<uint64_t, std::vector<std::pair<Entity, vec2>>> cells;
+    std::unordered_map<unsigned int, std::vector<std::pair<Entity, vec2>>> cells;
 
-    uint64_t to_key(float x, float y) const;
+    unsigned int to_key(float x, float y) const;
 
-    uint64_t to_key_int(int gx, int gy) const;
+    unsigned int to_key_int(uint16_t gx, uint16_t gy) const;
 };

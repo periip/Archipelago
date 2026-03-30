@@ -8,6 +8,7 @@
 #include "core/glad.hpp"
 #include "core/logger.hpp"
 #include "core/player.hpp"
+#include "core/utilities.hpp"
 #include "json/common.hpp"
 #include "render/layers.hpp"
 #include "render/ui/pause_screen.hpp"
@@ -31,9 +32,9 @@ RenderSystem::~RenderSystem() {
     glfwDestroyWindow(window);
 }
 
-void RenderSystem::initialize(Config a_config) {
+void RenderSystem::initialize(int a_priority) {
+    config = Config(config_path("render.json"));
     logger = Logger("RenderSystem", LoggerCategory::Render);
-    config = std::move(a_config);
     death_vignette_fade_duration_ms =
         max(1.f, config.get_optional<float>("death", "vignetteFadeDurationMs").value_or(1500.f));
     death_vignette_max_alpha = clamp(config.get_optional<float>("death", "vignetteMaxAlpha").value_or(0.85f), 0.f, 1.f);
@@ -56,7 +57,6 @@ void RenderSystem::initialize(Config a_config) {
     // Initialize fonts
     freetype_initialize();
 
-    const auto a_priority = config.get<int>("priority");
     GameSystem::initialize(a_priority);
     key_listener_id = on_key_pressed.listen(this, &RenderSystem::on_key);
     resize_listener_id = on_resize.listen(this, &RenderSystem::on_framebuffer_resize);
