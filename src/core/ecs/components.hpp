@@ -36,6 +36,17 @@ struct CreatureTimer {
                                            // before we consider it stuck
 };
 
+struct CreaturePathfind {
+    float pathfind_period;
+    float timer;
+    std::vector<i16vec2> path;
+
+    CreaturePathfind(float a_pathfind_period = 333.333) :
+        pathfind_period(a_pathfind_period),
+        timer(a_pathfind_period),
+        path() {}
+};
+
 // NPCs like bunnies, Yeti, wolves
 struct Creature {
     CreatureType type = "BUNNY";
@@ -52,6 +63,7 @@ struct Creature {
 
     vec2 last_position = {0, 0};
     CreatureTimer timers;
+    CreaturePathfind pathfind;
 };
 
 // used for Entities that cause damage
