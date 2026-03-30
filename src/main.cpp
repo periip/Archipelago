@@ -115,6 +115,7 @@ int main() {
 #endif
 
     // Loop continues until the window is closed
+    int consecutive_lag_frame = 0;
     while (!glfwWindowShouldClose(window)) {
         // Poll for and process events (keyboard/mouse input, window resizing,
         // etc.)
@@ -135,6 +136,19 @@ int main() {
         }
 
         elapsed_ms = std::clamp(elapsed_ms, 0.f, MAX_DELTA_MS);
+#ifndef NDEBUG
+        const float frame_time_30_fps = 1000.f / 30.f;
+        if (elapsed_ms > frame_time_30_fps && consecutive_lag_frame < 5) {
+            logger.warn("Last frame computed with less than 30 fps (last frame time was %f, expected less than %f)",
+                        elapsed_ms, frame_time_30_fps);
+            consecutive_lag_frame++;
+            if (consecutive_lag_frame == 5) {
+                logger.error("The game continues to lag, give up on logging lag frames for now");
+            }
+        } else if (elapsed_ms < frame_time_30_fps) {
+            consecutive_lag_frame = 0;
+        }
+#endif
 
         WorldSystem::get_instance()->step(elapsed_ms);
     }
