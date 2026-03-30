@@ -35,7 +35,7 @@ public:
 private:
     void load_controls_from_json();
     void on_button_click(const std::string& label) override;
-    void draw_control_list(const PanelLayout& l);
+    void handle_scroll(double xoffset, double yoffset);
     void update_button_layout();
     void handle_key(int key, int scancode, int action, int mods);
 
@@ -43,6 +43,7 @@ private:
     bool pending_hide = false;
 
     int key_listener_id = -1;
+    int scroll_listener_id = -1;
 
     std::vector<ControlsTab> control_tabs;
 
