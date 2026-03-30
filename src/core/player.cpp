@@ -437,6 +437,7 @@ bool GlobalPlayer::add_note(const std::string& note_name) {
     }
     collected_notes.push_back(note_name);
     logger.info("Added note to player: %s", note_name.c_str());
+    SoundEngine::get_instance()->play_sound("misc/note", 1.f);
     return true;
 }
 
