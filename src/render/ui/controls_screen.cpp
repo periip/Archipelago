@@ -194,8 +194,8 @@ void ControlsScreen::draw() {
         rs->draw_text_screen_space(b.label, "SourceSansPro-Regular", b.nx * W, b.ny * H, l.ts_button, PARCHMENT_GOLD);
     }
 
-    rs->draw_text_screen_space("KEY", "SourceSansPro-Regular", l.col_key_x, l.header_y, l.ts_header, WALNUT_BROWN);
-    rs->draw_text_screen_space("ACTION", "SourceSansPro-Regular", l.col_act_x, l.header_y, l.ts_header, WALNUT_BROWN);
+    rs->draw_text_screen_space("KEY", "SourceSansPro-Regular", l.col_key_x, l.header_y, l.ts_header, PARCHMENT_GOLD);
+    rs->draw_text_screen_space("ACTION", "SourceSansPro-Regular", l.col_act_x, l.header_y, l.ts_header, PARCHMENT_GOLD);
     rs->draw_rect_screen_space(l.px, l.divider_y, l.list_w, 2.f, WALNUT_BROWN);
 
     if (current_tab < static_cast<int>(control_tabs.size())) {
@@ -246,7 +246,7 @@ void ControlsScreen::handle_scroll(double /*xoffset*/, double yoffset) {
     auto* rs = RenderSystem::get_instance();
     const auto l = make_layout(static_cast<float>(rs->get_window_width()), static_cast<float>(rs->get_window_height()));
 
-    scroll_offset += static_cast<float>(yoffset) * l.line_h;
+    scroll_offset -= static_cast<float>(yoffset) * l.line_h;
 
     const float visible_h = l.list_top - l.list_bot;
     float total_h = 0.f;
