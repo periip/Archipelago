@@ -7,7 +7,8 @@
   "CACTUS": {
     "clean_name": "Cactus",
     "tooltip": "a neat thing walking into these isn't lethal",
-    "is_resource_node": true
+    "is_resource_node": true,
+    "contact_damage": 1
   },
   "SANDSTONE": {
     "clean_name": "Sandstone Rock",

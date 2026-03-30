@@ -1,6 +1,7 @@
 #include "world_init.hpp"
 
 #include "common.hpp"
+#include "ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
 #include "randomizer.hpp"
 #include "render/animation_state_handler.hpp"
@@ -134,6 +135,16 @@ void create_resource_node(const ItemType& type, const std::vector<DropEntry>& dr
     if (particle_type != "" && Randomizer::get_random_float(0.f, 1.f) <= probability) {
         ParticleGeneratorGroup& group = registry.particle_generator_groups.get_or_emplace(entity);
         group.generators.emplace_back(particle_type);
+    }
+
+    const auto& item_def = item_definitions.at(type);
+    if (item_def.contact_damage > 0) {
+        Deadly d;
+        d.damage = item_def.contact_damage;
+        d.damage_player = true;
+        d.contact_only = true;
+        d.contact_cooldown_ms = 1000.f;  // deals damage per second (if the player keep on staying in contact)
+        registry.deadlys.insert(entity, d);
     }
 
     registry.saveables.emplace(entity);
