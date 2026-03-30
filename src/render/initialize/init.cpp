@@ -7,6 +7,9 @@
 // Debugging
 void RenderSystem::gl_has_errors() {
 #if ARCHI_DEBUG
+    if (skip_gl_errors) {
+        return;
+    }
     GLenum error = glGetError();
 
     if (error == GL_NO_ERROR) {
@@ -119,7 +122,8 @@ void RenderSystem::gl_initialize() {
     glGenVertexArrays(1, &vao);
     glBindVertexArray(vao);
 
-    glGenVertexArrays(1, &instanced_vao);
+    glGenVertexArrays(1, &instance_vao);
+    glGenVertexArrays(1, &map_instance_vao);
 
     gl_has_errors();
 

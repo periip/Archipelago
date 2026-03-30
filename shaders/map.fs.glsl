@@ -1,12 +1,11 @@
 #version 330 core
 
 uniform sampler2D mapTexture;
-uniform vec2 srcOffset;
-uniform vec2 tileSize;
 
 in vec2 vTexCoord;
 in vec2 vTileOffset;
 in vec2 vTileSize;
+in vec2 vSrcOffset;
 flat in int vFlipFlags;
 
 layout(location = 0) out vec4 color;
@@ -55,7 +54,7 @@ void main()
     }
     
     vec2 texSize = vec2(textureSize(mapTexture, 0));
-    vec2 finalUV = (srcOffset + uv * tileSize) / texSize;
+    vec2 finalUV = (vSrcOffset + uv * vTileSize) / texSize;
     color = texture(mapTexture, finalUV);
     if (color.a < 0.5f) discard;
 }
