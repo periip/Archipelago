@@ -1,18 +1,46 @@
 #include "systems/creatures/creature_ai_helpers.hpp"
 
+#include <queue>
+
 #include "core/ecs/components.hpp"
 #include "core/ecs/creature_definitions.hpp"
+#include "core/ecs/entity.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
+#include "core/pch.hpp"
+#include "core/player.hpp"
 #include "core/randomizer.hpp"
+#include "creature_constants.hpp"
+#include "glm/ext/vector_int2_sized.hpp"
 #include "render/animation_state_handler.hpp"
+#include "render/layers.hpp"
+#include "render/sprite_handler.hpp"
 #include "systems/creatures/creature_constants.hpp"
+#include "systems/physics/physics_system.hpp"
 
 namespace {
 static Logger logger = Logger("CreatureAIHelpers", LoggerCategory::Creature);
 };
 
 namespace AIHelpers {
+
+const std::vector<i16vec2> dirs{{-1, 0}, {0, 1}, {1, 0}, {0, -1}};
+
+enum class CellDirections : char {
+    NONE = -1,
+    LEFT,
+    UP,
+    RIGHT,
+    DOWN,
+};
+
+struct PathfindNode {
+    i16vec2 last_pos;
+    uint16_t dist;
+};
+
+template <class T>
+using min_heap = std::priority_queue<T, std::vector<T>, std::greater<T>>;
 
 // move the creature untill it gets to its desintation, set it to idle if it gets there
 // check if it gets stuck
@@ -22,23 +50,163 @@ void apply_movement(const AIContext& ctx, float wander_cooldown_ms) {
         return;
     }
 
-    const float dist_sq = distance2(ctx.creature.target_position, ctx.transform.position);
+    const bool final_pos_flag = ctx.creature.pathfind.path.empty();
+    const vec2 move_position = final_pos_flag ? ctx.creature.target_position : vec2(ctx.creature.pathfind.path.back());
+
+    const float dist_sq = distance2(move_position, ctx.transform.position);
 
     if (dist_sq > CLOSENESS_THRESHOLD) {
-        const vec2 dir = ctx.creature.target_position - ctx.transform.position;
+        const vec2 dir = move_position - ctx.transform.position;
         const vec2 next_pos = ctx.transform.position + ctx.elapsed_ms * ctx.motion.velocity;
-        const float next_dist_sq = distance2(next_pos, ctx.creature.target_position);
+        const float next_dist_sq = distance2(next_pos, move_position);
         // Check if the target position lies between the line segment of current position and next position
-        if (dist_sq + 1e-3f < next_dist_sq) {
+        if (dist_sq + 1e-3f < next_dist_sq && final_pos_flag) {
             // Set the velocity exactly to the target position to avoid overshooting and oscillation around the target
             // when close
-            ctx.motion.velocity = (ctx.creature.target_position - ctx.transform.position) / ctx.elapsed_ms;
+            ctx.motion.velocity = (move_position - ctx.transform.position) / ctx.elapsed_ms;
         } else {
             ctx.motion.velocity = glm::normalize(dir) * ctx.creature.speed;
         }
+    } else if (!final_pos_flag) {
+        ctx.creature.pathfind.path.pop_back();
     } else {
         set_idle(ctx, wander_cooldown_ms);
     }
+}
+
+void reset_pathfind(const AIContext& ctx) {
+    ctx.creature.pathfind.timer = 0.f;
+}
+
+void tick_pathfind(const AIContext& ctx) {
+    ctx.creature.pathfind.timer -= ctx.elapsed_ms;
+    while (ctx.creature.pathfind.timer <= 0) {
+        ctx.creature.pathfind.timer += ctx.creature.pathfind.pathfind_period;
+        // ctx.creature.pathfind.path =
+        //     pathfind(ctx, ctx.creature.state == CreatureState::WALK && ctx.creature.type == "GOOSE" &&
+        //                       glm::distance2(ctx.creature.target_position, g_player.transform().position) < 1.f);
+        if (glm::distance2(ctx.transform.position, g_player.transform().position) < 256.f * 256.f) {
+            ctx.creature.pathfind.path = pathfind(ctx);
+        }
+        // if (ctx.creature.state == CreatureState::WALK && ctx.creature.type == "GOOSE" &&
+        //     glm::distance2(ctx.creature.target_position, g_player.transform().position) < 1.f) {
+        //     logger.fatal("%d", ctx.creature.pathfind.path.size());
+        // }
+    }
+}
+
+std::vector<i16vec2> pathfind(const AIContext& ctx, bool debug) {
+    assert(PATHFIND_DEPTH % PATHFIND_STEP_SIZE == 0 &&
+           "Pathfind depth must be divisible by step size to ensure correctness");
+    const static int half_n = PATHFIND_DEPTH / PATHFIND_STEP_SIZE;
+    const static int n = half_n * 2 + 1;
+    static std::vector visited(static_cast<size_t>(n) * n, PathfindNode{});
+
+    assert(ctx.transform.parent.id() == 0 &&
+           "Creature is attached to a parent but pathfinding assumes that transform does not attach to a parent");
+    assert(registry.colliders.has(ctx.entity) && "Creature wants to pathfind but it has no colliders");
+    const auto& man_dist = [](const i16vec2 a, const i16vec2 b) -> unsigned int {
+        return std::abs(a.x - b.x) + std::abs(a.y - b.y);
+    };
+
+    const i16vec2 start_pos(ctx.transform.position);
+    const i16vec2 final_pos(ctx.creature.target_position);
+
+    const auto& pos_to_idx = [&start_pos](const i16vec2 pos) -> unsigned int {
+        const auto diff = pos - start_pos;
+        assert(diff.x % PATHFIND_STEP_SIZE == 0 && diff.y % PATHFIND_STEP_SIZE == 0 &&
+               "Position difference is not divisible by PATHFIND_STEP_SIZE");
+        return (diff.x / PATHFIND_STEP_SIZE + half_n) * n + (diff.y / PATHFIND_STEP_SIZE + half_n);
+    };
+
+    if (debug) {
+        logger.fatal("Creature %s with entity id %d attempting to pathfind from %s to %s", ctx.creature.type,
+                     ctx.entity.id(), glm::to_string(start_pos), glm::to_string(final_pos));
+    }
+
+    if (man_dist(start_pos, final_pos) > PATHFIND_DEPTH) {
+        if (debug) {
+            logger.fatal("Early quitting in pathfinding");
+        }
+        return {};
+    }
+
+    const AABB& aabb = registry.colliders.get(ctx.entity).box;
+
+    // Initialize usual A* stuff
+    std::fill(visited.begin(), visited.end(), PathfindNode{});
+    min_heap<std::pair<uint16_t, i16vec2>> pq;
+    pq.emplace(man_dist(start_pos, final_pos), start_pos);
+    visited[pos_to_idx(start_pos)] = {start_pos, 0};
+    Transform new_transform = ctx.transform;
+
+    // Most of the time we can't reach the final position because there's an entity occupied
+    // Instead, we find the closets reachable position
+    auto closests_position = start_pos;
+
+    while (!pq.empty()) {
+        // Pop top element
+        const auto [f, curr_pos] = pq.top();
+        pq.pop();
+
+        const auto magic = pos_to_idx(curr_pos);
+        const auto g = visited[magic].dist;
+        const auto h = man_dist(curr_pos, final_pos);
+
+        // We select the closests position based on closer manhanttan distance
+        // If manhanttan distance is the same, pick the one with lower effort (lower)
+        if (man_dist(closests_position, final_pos) > h ||
+            (man_dist(closests_position, final_pos) == h && visited[pos_to_idx(closests_position)].dist > g)) {
+            closests_position = curr_pos;
+        }
+
+        // Stop path finding once we reach a close enough position
+        if (man_dist(closests_position, final_pos) < 2 * PATHFIND_STEP_SIZE) {
+            break;
+        }
+
+        // Early pruning
+        if (f - h > g || g >= PATHFIND_DEPTH) {
+            continue;
+        }
+
+        // Loop all 4 directions
+        for (int i = 0; i < 4; i++) {
+            const i16vec2 offset(dirs[i].x * PATHFIND_STEP_SIZE, dirs[i].y * PATHFIND_STEP_SIZE);
+            const auto new_pos = curr_pos + offset;
+            const auto new_magic = pos_to_idx(new_pos);
+            new_transform.position = new_pos;
+            if (man_dist(start_pos, new_pos) <= PATHFIND_DEPTH && !Map::get_instance()->is_collidable(aabb, new_pos) &&
+                !PhysicsSystem::get_instance()->check_collisions(ctx.entity, new_transform, CollisionType::MOVEMENT,
+                                                                 false)) {
+                // This tile is guaranteed to be traversable
+                // Check if the position is not visited, or, the distance is more optimal
+                if (visited[new_magic].last_pos == i16vec2{0, 0} || g + PATHFIND_STEP_SIZE < visited[new_magic].dist) {
+                    // Visit that position
+                    visited[new_magic] = {curr_pos, static_cast<uint16_t>(g + PATHFIND_STEP_SIZE)};
+                    pq.emplace(g + PATHFIND_STEP_SIZE + man_dist(new_pos, final_pos), new_pos);
+                }
+            }
+        }
+    }
+
+    auto backtrack_pos = closests_position;
+    std::vector<i16vec2> ret;
+    while (backtrack_pos != start_pos) {
+        ret.emplace_back(backtrack_pos);
+        // auto e = Entity();
+        // registry.transforms.emplace(e, backtrack_pos, 0.f, vec2(0.1f));
+        // registry.sprites.insert(e, SpriteHandler::create_sprite("error", LayerType::EFFECTS));
+        // registry.lifespans.insert(e, {1000});
+        backtrack_pos = visited[pos_to_idx(backtrack_pos)].last_pos;
+    }
+
+    if (debug) {
+        logger.fatal("Creature %s with entity id %d pathfinds from %s to %s (size: %d)", ctx.creature.type,
+                     ctx.entity.id(), glm::to_string(start_pos), glm::to_string(closests_position), ret.size());
+    }
+
+    return ret;
 }
 
 // If wander cooldown is up, pick a new random target position within wander radius
@@ -69,8 +237,8 @@ void begin_chase(const AIContext& ctx) {
     ctx.creature.target_position = Map::get_instance()->get_closest_valid_position(ctx.player_pos);
 }
 
-// If the creature has been stuck for longer than the time limit, pick a new random target position within wander radius
-// and set it to idle to reset movement
+// If the creature has been stuck for longer than the time limit, pick a new random target position within wander
+// radius and set it to idle to reset movement
 void check_stuckness(const AIContext& ctx, float wander_radius) {
     if (ctx.creature.timers.stuck_timer > 0.f) {
         return;
@@ -109,7 +277,8 @@ void push_animation(const AIContext& ctx, CreatureState state, bool loop, bool r
     AnimationStateHandler::add_animate_item(animate, sprite, info.path, loop, def.anim_interval, info.row, 0, true);
 }
 
-// If the creature is close enough to its target position, set it to idle and reset the wander cooldown; otherwise, set
+// If the creature is close enough to its target position, set it to idle and reset the wander cooldown; otherwise,
+// set
 void set_idle(const AIContext& ctx, float wander_cooldown_ms) {
     if (ctx.creature.state == CreatureState::IDLE) {
         return;
@@ -125,6 +294,7 @@ void set_idle(const AIContext& ctx, float wander_cooldown_ms) {
     while (animate.item_stack.size() > 1) {
         AnimationStateHandler::pop_animate_item(animate, sprite);
     }
+    reset_pathfind(ctx);
 }
 
 // Set the creature to walking state and update animation
@@ -135,6 +305,7 @@ void set_walking(const AIContext& ctx) {
 
     // Push a walking animation
     push_animation(ctx, ctx.creature.state = CreatureState::WALK, true, true);
+    reset_pathfind(ctx);
 }
 
 // Set the creature to Chasing state, update animation
@@ -145,6 +316,7 @@ void set_chasing(const AIContext& ctx) {
 
     // Push a walking animation
     push_animation(ctx, ctx.creature.state = CreatureState::WALK, true, true);
+    reset_pathfind(ctx);
 }
 
 // Set the creature to Attacking state, update animation, and set velocity to 0
@@ -155,10 +327,8 @@ void set_attacking(const AIContext& ctx) {
     ctx.motion.velocity = {0.f, 0.f};
 
     // Push an attack animation
-    if (ctx.entity.id() == 438) {
-        logger.debug("Setting creature %d to ATTACK state", ctx.entity.id());
-    }
     push_animation(ctx, ctx.creature.state = CreatureState::ATTACK, false, true);
+    reset_pathfind(ctx);
 }
 
 // Set the creature to Fleeing state, update animation, and set target position opposite of player
@@ -168,6 +338,7 @@ void set_fleeing(const AIContext& ctx) {
     }
 
     push_animation(ctx, ctx.creature.state = CreatureState::WALK, true, true);
+    reset_pathfind(ctx);
 }
 
 // If the vector is very small, return a default direction to avoid instability in movement logic
