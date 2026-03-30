@@ -344,6 +344,23 @@ void DemoSystem::spawn() {
     // Spawn the map, in the house
     create_ground_item("MAP", map_position, "map", 1, MAP_SCALE);
 
+    // hourglass
+    const vec2 hourglass_pos = vec2(3600.f, 3600.f);
+
+    const auto hourglass = Entity();
+    registry.transforms.emplace(hourglass, hourglass_pos, 0.f, vec2(2.f));
+
+    auto& hourglass_sprite = registry.sprites.emplace(hourglass,
+        SpriteHandler::create_sprite("ground/hourglass", LayerType::OBJECTS));
+
+    auto& animate = registry.animates.emplace(hourglass);
+    AnimationStateHandler::add_animate_item(animate, hourglass_sprite, true, 500.f);
+
+    registry.saveables.emplace(hourglass);
+
+    const TriangleMesh& hourglass_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("hourglass", hourglass_sprite.texture);
+    const AABB hourglass_aabb = PhysicsSystem::generate_aabb_from_mesh(hourglass_mesh);
+    registry.colliders.emplace(hourglass, hourglass_aabb);
  
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle();
     MoonPuzzleSystem::get_instance()->create_puzzle(vec2(0.f,0.f));

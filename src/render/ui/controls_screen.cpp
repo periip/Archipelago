@@ -16,10 +16,10 @@ const float ZONE_TITLE = 0.12f;
 const float ZONE_TABS = 0.10f;
 const float ZONE_BACK = 0.12f;
 
-const float TS_TITLE_F = 1.80f;
-const float TS_BUTTON_F = 1.10f;
-const float TS_HEADER_F = 0.90f;
-const float TS_LIST_F = 0.75f;
+const float TS_TITLE_F = 1.0f;
+const float TS_BUTTON_F = 1.0f;
+const float TS_HEADER_F = 0.80f;
+const float TS_LIST_F = 0.70f;
 
 const float KEY_COL_WIDTH_FRAC = 0.25f;
 const float SIDE_PAD_F = 0.08f;
