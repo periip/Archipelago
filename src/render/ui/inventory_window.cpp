@@ -31,7 +31,7 @@ float calculate_wrapped_grid_height(const std::size_t item_count, float availabl
     }
 
     const int rows = static_cast<int>((item_count + static_cast<std::size_t>(columns) - 1) / columns);
-    return rows * row_height + (rows - 1) * ImGui::GetStyle().ItemSpacing.y;
+    return static_cast<float>(rows) * row_height + (static_cast<float>(rows) - 1) * ImGui::GetStyle().ItemSpacing.y;
 }
 }  // namespace
 
