@@ -116,10 +116,6 @@ void StartScreenSystem::on_button_click(const std::string& label) {
         if (std::filesystem::exists(path)) {
             Game::get_instance()->load(path);
             Game::get_instance()->state = Game::State::PLAYING;
-            // Note for Peyton: This should be changed when the world is playing music based on different islands and
-            // time(day/night)
-            SoundEngine::get_instance()->play_music("forest_day");
-            SoundEngine::get_instance()->set_music_volume(0.07f);
         }
     } else if (label == "QUIT GAME") {
         // exit to desktop
