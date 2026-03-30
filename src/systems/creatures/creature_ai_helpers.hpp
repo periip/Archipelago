@@ -6,10 +6,13 @@
 
 namespace AIHelpers {
 
+const uint16_t PATHFIND_STEP_SIZE = 8;
+const uint16_t PATHFIND_DEPTH = 144;
+
 void apply_movement(const AIContext& ctx, float wander_cooldown_ms);
 void reset_pathfind(const AIContext& ctx);
 void tick_pathfind(const AIContext& ctx);
-std::vector<i16vec2> pathfind(const AIContext& ctx, bool debug = false);
+void pathfind(const AIContext& ctx, bool debug = false);
 void tick_wander(const AIContext& ctx, float wander_cooldown_ms, float wander_radius);
 
 void begin_chase(const AIContext& ctx);

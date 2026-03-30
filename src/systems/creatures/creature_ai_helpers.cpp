@@ -24,19 +24,13 @@ static Logger logger = Logger("CreatureAIHelpers", LoggerCategory::Creature);
 
 namespace AIHelpers {
 
-const std::vector<i16vec2> dirs{{-1, 0}, {0, 1}, {1, 0}, {0, -1}};
+const std::vector<i16vec2> dirs{{-1, 0}, {-1, 1}, {0, 1}, {1, 1}, {1, 0}, {1, -1}, {0, -1}, {-1, -1}};
 
-enum class CellDirections : char {
-    NONE = -1,
-    LEFT,
-    UP,
-    RIGHT,
-    DOWN,
-};
+enum class CellDirections : char { NONE = -1, LEFT, UP_LEFT, UP, UP_RIGHT, RIGHT, DOWN_RIGHT, DOWN, DOWN_LEFT };
 
 struct PathfindNode {
-    i16vec2 last_pos;
-    uint16_t dist;
+    CellDirections last_dir = CellDirections::NONE;
+    uint16_t dist = 0xffff;
 };
 
 template <class T>
@@ -81,12 +75,14 @@ void reset_pathfind(const AIContext& ctx) {
 void tick_pathfind(const AIContext& ctx) {
     ctx.creature.pathfind.timer -= ctx.elapsed_ms;
     while (ctx.creature.pathfind.timer <= 0) {
-        ctx.creature.pathfind.timer += ctx.creature.pathfind.pathfind_period;
+        ctx.creature.pathfind.timer +=
+            ctx.creature.pathfind.pathfind_period +
+            Randomizer::get_instance()->get_random_float(0.f, ctx.creature.pathfind.pathfind_period);
         // ctx.creature.pathfind.path =
         //     pathfind(ctx, ctx.creature.state == CreatureState::WALK && ctx.creature.type == "GOOSE" &&
         //                       glm::distance2(ctx.creature.target_position, g_player.transform().position) < 1.f);
         if (glm::distance2(ctx.transform.position, g_player.transform().position) < 256.f * 256.f) {
-            ctx.creature.pathfind.path = pathfind(ctx);
+            pathfind(ctx);
         }
         // if (ctx.creature.state == CreatureState::WALK && ctx.creature.type == "GOOSE" &&
         //     glm::distance2(ctx.creature.target_position, g_player.transform().position) < 1.f) {
@@ -95,12 +91,13 @@ void tick_pathfind(const AIContext& ctx) {
     }
 }
 
-std::vector<i16vec2> pathfind(const AIContext& ctx, bool debug) {
+void pathfind(const AIContext& ctx, bool debug) {
     assert(PATHFIND_DEPTH % PATHFIND_STEP_SIZE == 0 &&
            "Pathfind depth must be divisible by step size to ensure correctness");
     const static int half_n = PATHFIND_DEPTH / PATHFIND_STEP_SIZE;
     const static int n = half_n * 2 + 1;
     static std::vector visited(static_cast<size_t>(n) * n, PathfindNode{});
+    static min_heap<std::pair<uint16_t, i16vec2>> pq;
 
     assert(ctx.transform.parent.id() == 0 &&
            "Creature is attached to a parent but pathfinding assumes that transform does not attach to a parent");
@@ -119,6 +116,9 @@ std::vector<i16vec2> pathfind(const AIContext& ctx, bool debug) {
         return (diff.x / PATHFIND_STEP_SIZE + half_n) * n + (diff.y / PATHFIND_STEP_SIZE + half_n);
     };
 
+    // Reset path
+    ctx.creature.pathfind.path.clear();
+
     if (debug) {
         logger.fatal("Creature %s with entity id %d attempting to pathfind from %s to %s", ctx.creature.type,
                      ctx.entity.id(), glm::to_string(start_pos), glm::to_string(final_pos));
@@ -126,19 +126,22 @@ std::vector<i16vec2> pathfind(const AIContext& ctx, bool debug) {
 
     if (man_dist(start_pos, final_pos) > PATHFIND_DEPTH) {
         if (debug) {
-            logger.fatal("Early quitting in pathfinding");
+            logger.debug("Early quitting in pathfinding");
         }
-        return {};
+        return;
     }
 
     const AABB& aabb = registry.colliders.get(ctx.entity).box;
 
     // Initialize usual A* stuff
     std::fill(visited.begin(), visited.end(), PathfindNode{});
-    min_heap<std::pair<uint16_t, i16vec2>> pq;
+    while (!pq.empty()) {
+        pq.pop();
+    }
     pq.emplace(man_dist(start_pos, final_pos), start_pos);
-    visited[pos_to_idx(start_pos)] = {start_pos, 0};
+    visited[pos_to_idx(start_pos)] = {CellDirections::NONE, 0};
     Transform new_transform = ctx.transform;
+    Transform new_half_transform = ctx.transform;
 
     // Most of the time we can't reach the final position because there's an entity occupied
     // Instead, we find the closets reachable position
@@ -170,20 +173,24 @@ std::vector<i16vec2> pathfind(const AIContext& ctx, bool debug) {
             continue;
         }
 
-        // Loop all 4 directions
-        for (int i = 0; i < 4; i++) {
+        // Loop all 8 directions
+        for (int i = 0; i < 8; i++) {
             const i16vec2 offset(dirs[i].x * PATHFIND_STEP_SIZE, dirs[i].y * PATHFIND_STEP_SIZE);
             const auto new_pos = curr_pos + offset;
             const auto new_magic = pos_to_idx(new_pos);
             new_transform.position = new_pos;
+            new_half_transform.position = curr_pos + i16vec2(offset.x / 2, offset.y / 2);
             if (man_dist(start_pos, new_pos) <= PATHFIND_DEPTH && !Map::get_instance()->is_collidable(aabb, new_pos) &&
                 !PhysicsSystem::get_instance()->check_collisions(ctx.entity, new_transform, CollisionType::MOVEMENT,
-                                                                 false)) {
+                                                                 false) &&
+                (!(i & 1) || !PhysicsSystem::get_instance()->check_collisions(ctx.entity, new_half_transform,
+                                                                              CollisionType::MOVEMENT, false))) {
                 // This tile is guaranteed to be traversable
                 // Check if the position is not visited, or, the distance is more optimal
-                if (visited[new_magic].last_pos == i16vec2{0, 0} || g + PATHFIND_STEP_SIZE < visited[new_magic].dist) {
+                if (g + (PATHFIND_STEP_SIZE << (i & 1)) < visited[new_magic].dist) {
                     // Visit that position
-                    visited[new_magic] = {curr_pos, static_cast<uint16_t>(g + PATHFIND_STEP_SIZE)};
+                    visited[new_magic] = {static_cast<CellDirections>(i),
+                                          static_cast<uint16_t>(g + PATHFIND_STEP_SIZE)};
                     pq.emplace(g + PATHFIND_STEP_SIZE + man_dist(new_pos, final_pos), new_pos);
                 }
             }
@@ -191,22 +198,28 @@ std::vector<i16vec2> pathfind(const AIContext& ctx, bool debug) {
     }
 
     auto backtrack_pos = closests_position;
-    std::vector<i16vec2> ret;
+    std::vector<i16vec2>& ret = ctx.creature.pathfind.path;
     while (backtrack_pos != start_pos) {
+        if (ret.size() > 2 &&
+            man_dist(ret[ret.size() - 1], ret[ret.size() - 2]) == man_dist(ret[ret.size() - 1], backtrack_pos)) {
+            ret.pop_back();
+        }
         ret.emplace_back(backtrack_pos);
+
+        // Visualize the path
         // auto e = Entity();
         // registry.transforms.emplace(e, backtrack_pos, 0.f, vec2(0.1f));
         // registry.sprites.insert(e, SpriteHandler::create_sprite("error", LayerType::EFFECTS));
         // registry.lifespans.insert(e, {1000});
-        backtrack_pos = visited[pos_to_idx(backtrack_pos)].last_pos;
+
+        const auto offset = dirs[static_cast<int>(visited[pos_to_idx(backtrack_pos)].last_dir)];
+        backtrack_pos = backtrack_pos - i16vec2(offset.x * PATHFIND_STEP_SIZE, offset.y * PATHFIND_STEP_SIZE);
     }
 
     if (debug) {
-        logger.fatal("Creature %s with entity id %d pathfinds from %s to %s (size: %d)", ctx.creature.type,
+        logger.debug("Creature %s with entity id %d pathfinds from %s to %s (size: %d)", ctx.creature.type,
                      ctx.entity.id(), glm::to_string(start_pos), glm::to_string(closests_position), ret.size());
     }
-
-    return ret;
 }
 
 // If wander cooldown is up, pick a new random target position within wander radius
