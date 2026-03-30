@@ -106,7 +106,9 @@ void PhysicsSystem::step(const float dt) {
             return;
         }
 
-        const mat3& model_matrix = to_optimized_model_matrix(registry.transforms.get(entity));
+        const mat3& model_matrix = registry.static_transforms.has(entity)
+                                       ? registry.static_transforms.get(entity).model_matrix
+                                       : to_optimized_model_matrix(registry.transforms.get(entity));
         const vec2& pos = model_matrix[2];
 
         collision_spatial_hash.insert(pos, entity);

@@ -304,13 +304,11 @@ class RenderSystem : public GameSystem<RenderSystem> {
 public:
     bool toggle_fps;
 
-    using GameSystem<RenderSystem>::initialize;
-
     /**
      * @brief Initialize the Render System with a config (default loads
      * configs/render.json).
      */
-    void initialize(Config a_config = Config(config_path("render.json")));
+    void initialize(int a_priority) override;
 
     /**
      * @brief Initialize ImGUI
