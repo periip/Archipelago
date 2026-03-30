@@ -389,6 +389,17 @@ bool GlobalPlayer::has_items(const ItemType& type) const {
     return items.find(type) != items.end();
 }
 
+bool GlobalPlayer::has_consumable() const {
+    const auto& items = g_player.inventory().items;
+
+    for (const auto& item : items) {
+        if (item_definitions.at(item.first).is_consumable) {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool GlobalPlayer::consume_item(const ItemType& type) {
     if (!has_items(type)) {
         return false;
@@ -415,6 +426,8 @@ bool GlobalPlayer::consume_item(const ItemType& type) {
     } else if (def.consume_config.thirst > 0 || def.consume_config.hp > 0) {
         SoundEngine::get_instance()->play_sound("misc/drink", 0.5f);
     }
+
+    Game::get_instance()->consumed_item = true;
 
     logger.info("Consumed %s", def.clean_name.data());
     return remove_items(type, 1);

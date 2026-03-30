@@ -27,6 +27,8 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     std::vector<Entity> find_nearest_trees(size_t max_trees) const;
     void try_spawn_axe_attack_hints();
     void clear_axe_attack_hints(bool with_tween);
+    void enable_consumable_hint();
+    void clear_consumable_hint();
     void update_hotbar_hints_position() const;
     void on_window_resize(int width, int height);
 
