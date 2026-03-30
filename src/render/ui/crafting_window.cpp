@@ -23,6 +23,9 @@ void CraftingWindow::initialize() {
         }
         recipes.push_back(Recipe{item_type, definition.clean_name, &definition.recipe});
     }
+
+    min_size = ImVec2(96.f, 96.f);
+    default_size = ImVec2(48.f * 8.f, 0.0f);
 }
 
 void CraftingWindow::draw_contents() {
