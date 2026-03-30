@@ -115,6 +115,10 @@ void UserInterface::render() {
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
 
+bool UserInterface::check_imgui_wants_mouse() {
+    return ImGui::GetIO().WantCaptureMouse;
+}
+
 // assumes craftwindow is first
 void UserInterface::reset_crafting_window() {
     auto* crafting = dynamic_cast<CraftingWindow*>(windows.at(0).get());

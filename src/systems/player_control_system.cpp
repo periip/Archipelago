@@ -381,7 +381,7 @@ void PlayerControlSystem::on_click(const int button, const int action, int) {
     }
 
     // Disable left click attack when any window is open
-    if (BaseWindow::any_window_open()) {
+    if (RenderSystem::get_instance()->get_ui().check_imgui_wants_mouse()) {
         return;
     }
 
@@ -400,7 +400,7 @@ void PlayerControlSystem::on_scroll(const double /*xoffset*/, const double yoffs
     }
 
     // only allow scrolling when no window in open
-    if (!BaseWindow::any_window_open()) {
+    if (!RenderSystem::get_instance()->get_ui().check_imgui_wants_mouse()) {
         // yoffset > 0 means scroll up -> go to previous slot
         // yoffset < 0 means scroll down -> go to next slot
         if (yoffset > 0.0) {

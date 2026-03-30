@@ -311,6 +311,7 @@ void DemoSystem::spawn() {
 
     // desert flora
     const AABB non_aabb = {0.f, 0.f, 0.f, 0.f};
+
     const std::vector<vec2> flora_tiles =
         SpawnPointGenerator::get_instance()->generate_resource_points("desert_flora", non_aabb, 0.f);
     for (const auto& loc : flora_tiles) {
