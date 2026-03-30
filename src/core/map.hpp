@@ -122,6 +122,8 @@ class Map : public Singleton<Map> {
      */
     void load_object_locations();
 
+    void load_repairable_structs();
+
     /**
      * @brief Loads and adds spawn zones to SpawnPointGenerator
      */
