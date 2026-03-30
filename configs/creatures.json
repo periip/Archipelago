@@ -301,6 +301,13 @@
           "mesh_name": "lightblue_slime",
           "texture_path": "creatures/hostile/lightblue_slime/idle"
         }
+      ],
+      [
+        "DEAD",
+        {
+          "mesh_name": "lightblue_slime",
+          "texture_path": "creatures/hostile/lightblue_slime/dead"
+        }
       ]
     ],
     "drops": [
