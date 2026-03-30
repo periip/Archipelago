@@ -32,6 +32,7 @@ class InventoryWindow final : public BaseWindow {
     void draw_resource_row(const ResourceItem& item, int id);
     std::vector<ResourceItem> get_resources();
     std::vector<ToolItem> get_tools();
+    void update_dynamic_min_size();
 
 public:
     void initialize() override;

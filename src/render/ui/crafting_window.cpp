@@ -14,7 +14,7 @@ const ImVec4 requirement_missing_color = ImVec4(0.9f, 0.4f, 0.4f, 1.0f);
 }  // namespace
 
 void CraftingWindow::initialize() {
-    initialize_window("Crafting Menu", "This is the Crafting window!", GLFW_KEY_C);
+    initialize_window("Crafting Menu", "", GLFW_KEY_C);
 
     recipes.reserve(item_definitions.size());
     for (const auto& [item_type, definition] : item_definitions) {

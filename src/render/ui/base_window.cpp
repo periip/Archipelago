@@ -70,8 +70,10 @@ void BaseWindow::draw() {
     ImGui::SetNextWindowSizeConstraints(min_size, ImVec2(FLT_MAX, FLT_MAX));
     ImGui::SetNextWindowSize(default_size, ImGuiCond_FirstUseEver);
     ImGui::Begin(window_title.c_str(), &open, get_window_flags());
+    ImGui::PushTextWrapPos(0.0f);
     draw_default_header();
     draw_contents();
+    ImGui::PopTextWrapPos();
     ImGui::End();
 
     // ImGui closed the window via the X button

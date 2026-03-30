@@ -10,17 +10,41 @@
 namespace {
 const ImVec4 resources_header_color = ImVec4(1.0f, 1.0f, 0.0f, 1.0f);
 const ImVec4 tools_header_color = ImVec4(0.5f, 0.8f, 1.0f, 1.0f);
+constexpr float item_tile_size = 48.0f;
+constexpr float resource_slot_width = 96.0f;
+constexpr float section_vertical_padding = 4.0f;
+constexpr float section_padding_total = section_vertical_padding * 2.0f;
+constexpr float min_window_width = 96.0f;
+constexpr float min_window_height_base = 200.0f;
+constexpr float header_spacing_budget = 120.0f;
+
+float calculate_wrapped_grid_height(const std::size_t item_count, float available_width, float slot_width,
+                                    float row_height) {
+    if (item_count == 0) {
+        return row_height;
+    }
+
+    const float tile_width_with_spacing = slot_width + ImGui::GetStyle().ItemSpacing.x;
+    int columns = static_cast<int>((available_width + ImGui::GetStyle().ItemSpacing.x) / tile_width_with_spacing);
+    if (columns < 1) {
+        columns = 1;
+    }
+
+    const int rows = static_cast<int>((item_count + static_cast<std::size_t>(columns) - 1) / columns);
+    return rows * row_height + (rows - 1) * ImGui::GetStyle().ItemSpacing.y;
+}
 }  // namespace
 
 void InventoryWindow::initialize() {
-    initialize_window("Inventory", "This is the Inventory window!", GLFW_KEY_Q);
-    min_size = ImVec2(96.f, 96.f);
+    initialize_window("Inventory", "", GLFW_KEY_Q);
+    min_size = ImVec2(min_window_width, min_window_height_base);
     default_size = ImVec2(48.f * 8.f, 0.0f);
 }
 
 void InventoryWindow::draw_contents() {
     resources = get_resources();
     tools = get_tools();
+    update_dynamic_min_size();
     draw_resources();
     ImGui::Spacing();
     draw_tools();
@@ -29,28 +53,46 @@ void InventoryWindow::draw_contents() {
 void InventoryWindow::draw_resources() {
     ImGui::TextColored(resources_header_color, "Resources");
 
-    ImGui::BeginChild("ResourceList", ImVec2(0, 200),
-                      true);  // if content exceeds 200px, scroller shows up
+    const ImVec2 child_padding = ImVec2(ImGui::GetStyle().WindowPadding.x, section_vertical_padding);
+    const float available_width = ImGui::GetContentRegionAvail().x;
+    const float child_content_width = std::max(1.0f, available_width - child_padding.x * 2.0f);
+    const float resources_height =
+        calculate_wrapped_grid_height(resources.size(), child_content_width, resource_slot_width, item_tile_size) +
+        section_padding_total;
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, child_padding);
+    ImGui::BeginChild("ResourceList", ImVec2(0, resources_height), true);
 
     for (size_t i = 0; i < resources.size(); ++i) {
         draw_resource_row(resources[i], static_cast<int>(i));
     }
 
     ImGui::EndChild();
+    ImGui::PopStyleVar();
 }
 
 void InventoryWindow::draw_tools() {
     ImGui::TextColored(tools_header_color, "Tools");
 
-    ImGui::BeginChild("ToolList", ImVec2(0, 100), true);
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const float tool_button_width = item_tile_size + style.FramePadding.x * 2.0f;
+    const float tool_button_height = item_tile_size + style.FramePadding.y * 2.0f;
+    const ImVec2 child_padding = ImVec2(style.WindowPadding.x, section_vertical_padding);
+    const float available_width = ImGui::GetContentRegionAvail().x;
+    const float child_content_width = std::max(1.0f, available_width - child_padding.x * 2.0f);
+    const float tools_height =
+        calculate_wrapped_grid_height(tools.size(), child_content_width, tool_button_width, tool_button_height) +
+        section_padding_total;
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, child_padding);
+    ImGui::BeginChild("ToolList", ImVec2(0, tools_height), true);
 
     for (const ToolItem& tool : tools) {
         const Texture& texture = RenderSystem::get_instance()->query_texture(tool.item_texture);
         const vec4 ui_coords = texture.ui_texcoords();
         ImGui::PushID(tool.type.c_str());
-        const bool clicked =
-            ImGui::ImageButton(tool.type.data(), static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48),
-                               ImVec2(ui_coords.x, ui_coords.y), ImVec2(ui_coords.z, ui_coords.w));
+
+        const bool clicked = ImGui::ImageButton("ToolButton", static_cast<ImTextureID>(texture.get_id()),
+                                                ImVec2(item_tile_size, item_tile_size),
+                                                ImVec2(ui_coords.x, ui_coords.y), ImVec2(ui_coords.z, ui_coords.w));
         if (clicked) {
             g_player.equip_item(tool.type);
         }
@@ -66,8 +108,9 @@ void InventoryWindow::draw_tools() {
             ImGui::EndTooltip();
         }
         // for wraping around
-        const float next_x = ImGui::GetCursorPosX() + 48.0f + ImGui::GetStyle().ItemSpacing.x;
-        const bool fits = next_x <= ImGui::GetContentRegionAvail().x + ImGui::GetCursorPosX();
+        const auto row_width = ImGui::GetContentRegionMax().x;
+        const float next_x = ImGui::GetCursorPosX() + tool_button_width + style.ItemSpacing.x;
+        const bool fits = next_x < row_width;
         if (fits) {
             ImGui::SameLine();
         }
@@ -76,6 +119,7 @@ void InventoryWindow::draw_tools() {
     }
 
     ImGui::EndChild();
+    ImGui::PopStyleVar();
 }
 
 void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
@@ -184,4 +228,25 @@ std::vector<InventoryWindow::ToolItem> InventoryWindow::get_tools() {
     }
 
     return out;
+}
+
+void InventoryWindow::update_dynamic_min_size() {
+    const float available_width = ImGui::GetContentRegionAvail().x;
+    if (available_width <= 0.0f) {
+        return;
+    }
+
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const float child_content_width = std::max(1.0f, available_width - style.WindowPadding.x * 2.0f);
+    const float tool_button_width = item_tile_size + style.FramePadding.x * 2.0f;
+    const float tool_button_height = item_tile_size + style.FramePadding.y * 2.0f;
+    const float resources_height =
+        calculate_wrapped_grid_height(resources.size(), child_content_width, resource_slot_width, item_tile_size) +
+        section_padding_total;
+    const float tools_height =
+        calculate_wrapped_grid_height(tools.size(), child_content_width, tool_button_width, tool_button_height) +
+        section_padding_total;
+    const float min_height = resources_height + tools_height + header_spacing_budget;
+
+    min_size = ImVec2(min_window_width, std::max(min_window_height_base, min_height));
 }
