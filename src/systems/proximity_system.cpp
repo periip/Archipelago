@@ -19,7 +19,7 @@ void ProximitySystem::step(float /*dt*/) {
         const float threshold = proximity.threshold_distance;
 
         assert(registry.transforms.has(entity) && "Entity with proximity has no transform.");
-        const Transform& transform = registry.transforms.get(entity);
+        registry.transforms.get(entity);
         const mat3& model_matrix = registry.static_transforms.has(entity)
                                        ? registry.static_transforms.get(entity).model_matrix
                                        : to_optimized_model_matrix(registry.transforms.get(entity));
