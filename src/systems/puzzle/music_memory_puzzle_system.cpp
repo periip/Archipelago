@@ -142,6 +142,8 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controlle
                     const Entity music_puzzle_note_entity =
                         create_ground_item("NOTE", vec2(2025, 3988), "note", 1, NOTE_SCALE);
                     registry.note_items.insert(music_puzzle_note_entity, {"MUSIC PUZZLE NOTE"});
+                    create_ground_item("REPAIR_HAMMER", vec2(2025, 3988), "repair_hammer", 1, 1.f);
+                    create_ground_item("SEASHELL", vec2(2010, 3988), "seashell", 1, SEASHELL_SCALE);
                     const Entity bridge_note_entity =
                         create_ground_item("NOTE", vec2(2540, 3635), "note", 1, NOTE_SCALE);
                     registry.note_items.insert(bridge_note_entity, {"BRIDGE NOTE"});

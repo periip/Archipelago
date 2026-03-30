@@ -604,16 +604,19 @@ struct Particle {
 };
 
 struct Repairable {
+    std::vector<ItemType> prereq_items;
     std::vector<CraftingEntry> requirements;
     float interaction_radius = 10.f;
     std::string label;
     bool repaired = false;
 
-    Repairable(std::vector<CraftingEntry> reqs = {}, std::string l = "", float i_r = 10.f, bool r = false) :
+    Repairable(std::vector<CraftingEntry> reqs = {}, std::string l = "", float i_r = 10.f, bool r = false,
+               std::vector<ItemType> pre_req_items = {}) :
         requirements(reqs),
         interaction_radius(i_r),
         label(l),
-        repaired(r) {}
+        repaired(r),
+        prereq_items(pre_req_items) {}
 };
 
 struct Saveable {};

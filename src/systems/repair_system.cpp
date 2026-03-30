@@ -89,9 +89,6 @@ void RepairSystem::step(float /*dt*/) {
 
 void RepairSystem::draw() {
     // Only show repair UI after the music puzzle is completed
-    if (!MusicMemoryPuzzleSystem::get_instance()->is_puzzle_completed()) {
-        return;
-    }
     repair_window.set_target(current_target);
     repair_window.draw_contents();
 }
