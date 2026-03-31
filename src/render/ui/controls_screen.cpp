@@ -200,25 +200,34 @@ void ControlsScreen::draw() {
 
     if (current_tab < static_cast<int>(control_tabs.size())) {
         const auto& tab = control_tabs[current_tab];
-
+        const int count = static_cast<int>(tab.bindings.size());
         const float visible_h = l.list_top - l.list_bot;
-        const float total_h = static_cast<float>(tab.bindings.size()) * l.line_h;
+        const float total_h = static_cast<float>(count) * l.line_h;
         const float max_scroll = std::max(0.f, total_h - visible_h);
         scroll_offset = std::clamp(scroll_offset, 0.f, max_scroll);
 
-        float cur_y = l.list_top + scroll_offset;
+        const int first = static_cast<int>(std::floor(scroll_offset / l.line_h));
+        const int last = std::min(count - 1, static_cast<int>(std::ceil((scroll_offset + visible_h) / l.line_h)));
 
-        for (const auto& binding : tab.bindings) {
-            if (cur_y <= l.list_top && cur_y >= l.list_bot) {
-                rs->draw_text_screen_space(binding.key, "SourceSansPro-Regular", l.col_key_x, cur_y, l.ts_list,
-                                           PARCHMENT_GOLD);
-                rs->draw_text_screen_space(binding.action, "SourceSansPro-Regular", l.col_act_x, cur_y, l.ts_list,
-                                           PARCHMENT_GOLD);
+        for (int idx = first; idx <= last; ++idx) {
+            const float row_y = l.list_top - (static_cast<float>(idx) * l.line_h) + scroll_offset - scroll_offset;
+            const float cy = l.list_top - static_cast<float>(idx) * l.line_h + scroll_offset - l.line_h * 0.0f;
+
+            // skip if centre is outside the clip zone
+            if (cy > l.list_top + l.line_h * 0.5f) {
+                continue;
             }
-            cur_y -= l.line_h;
+            if (cy < l.list_bot - l.line_h * 0.5f) {
+                continue;
+            }
+
+            const auto& binding = tab.bindings[idx];
+            rs->draw_text_screen_space(binding.key, "SourceSansPro-Regular", l.col_key_x, cy, l.ts_list,
+                                       PARCHMENT_GOLD);
+            rs->draw_text_screen_space(binding.action, "SourceSansPro-Regular", l.col_act_x, cy, l.ts_list,
+                                       PARCHMENT_GOLD);
         }
 
-        // Scroll bar
         if (total_h > visible_h) {
             const float bar_x = l.right - 8.f;
             const float bar_w = 6.f;
@@ -226,7 +235,7 @@ void ControlsScreen::draw() {
             const float track_top = l.list_top;
 
             const float thumb_h = (visible_h / total_h) * track_h;
-            const float thumb_frac = scroll_offset / (total_h - visible_h);
+            const float thumb_frac = scroll_offset / max_scroll;
             const float thumb_cy = track_top - thumb_frac * (track_h - thumb_h) - thumb_h * 0.5f;
 
             rs->draw_rect_screen_space(bar_x, track_top - track_h * 0.5f, bar_w, track_h, PARCHMENT_GOLD);
