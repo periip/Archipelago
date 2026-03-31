@@ -89,7 +89,8 @@ void NoteWindow::update_layout() {
                                                            (icon_width + style.ItemSpacing.x))));
     const int rows = std::max(
         1, static_cast<int>((note_entries.size() + static_cast<std::size_t>(note_columns) - 1) / note_columns));
-    const float icon_grid_height = rows * icon_height + (rows - 1) * style.ItemSpacing.y;
+    const float icon_grid_height =
+        static_cast<float>(rows) * icon_height + (static_cast<float>(rows) - 1) * style.ItemSpacing.y;
     const float target_height = icon_grid_height + 120.f;
 
     min_size = ImVec2(min_size.x, target_height);

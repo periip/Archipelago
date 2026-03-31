@@ -241,7 +241,8 @@ void CraftingWindow::update_layout() {
         }
     }
     const int rows = std::max(1, (visible_recipes + recipe_columns - 1) / recipe_columns);
-    const float icon_grid_height = rows * icon_height + (rows - 1) * style.ItemSpacing.y;
+    const float icon_grid_height =
+        static_cast<float>(rows) * icon_height + (static_cast<float>(rows) - 1) * style.ItemSpacing.y;
     const float target_height = icon_grid_height + 150.f + body_vertical_padding * 2.0f;
 
     min_size = ImVec2(min_size.x, target_height);

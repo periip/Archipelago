@@ -312,7 +312,7 @@ void DemoSystem::spawn() {
     const std::vector<vec2> cactus_tiles =
         SpawnPointGenerator::get_instance()->generate_resource_points("cactus", cactus_aabb, 1.f);
     for (const auto& loc : cactus_tiles) {
-        const int type = rand() % 5 + 1;
+        const int type = Randomizer::get_random_int(1, 5);
         std::vector<DropEntry> drops = {{"CACTUS_SPINE", 1, 3, 1.f}};
         if (type % 3 == 2) {
             drops.push_back({"PRICKLY_PEAR", 3, 3, 1.f});
@@ -326,7 +326,9 @@ void DemoSystem::spawn() {
         SpawnPointGenerator::get_instance()->generate_resource_points("sandstone", cactus_aabb, 1.f);
     for (const auto& loc : sandstone_tiles) {
         const std::vector<DropEntry> drops = {{"ROCK", 2, 4, 1.f}, {"FLINT", 1, 2, 1.f}};
-        create_resource_node("SANDSTONE", drops, loc, 1.f, 8, "sandstone_rocks/rocks" + std::to_string(rand() % 2 + 1), "",
+        // TODO(peyton): do the same variation logic for resource nodes
+        create_resource_node("SANDSTONE", drops, loc, 1.f, 8,
+                             "sandstone_rocks/rocks" + std::to_string(Randomizer::get_random_int(1, 3)), "",
                              TweenKeyframes::fade_out(1.f), "");
     }
 
