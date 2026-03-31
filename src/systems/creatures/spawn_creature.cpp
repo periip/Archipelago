@@ -14,23 +14,15 @@
 #include "systems/time_system.hpp"
 
 namespace {
-std::unordered_map<CreatureType, int> spawn_counts;
 std::unordered_map<CreatureType, float> spawn_type_cooldowns;
 }  // namespace
 
 // Quota for each creature type. Once the number of a creature type reaches the quota, no more of that type will be
 // spawned
 // TODO (Gurman): JSON
-static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {{"BUNNY", 10}, {"COW", 10},      {"CHICKEN", 10},
-                                                                  {"GOOSE", 8},  {"SLIME", 30},    {"SKELETON", 30},
-                                                                  {"MIMIC", 15}, {"SCORPION", 50}, {"SPIDER", 60}};
-
-void CreatureSystem::build_spawn_cache() {
-    for (const auto& [type, quota] : SPAWN_QUOTA) {
-        SpawnPointGenerator::get_instance()->generate_creature_points(
-            to_lower_case(type), creature_definitions[type].aabb, creature_definitions[type].scale);
-    }
-}
+// static const std::unordered_map<CreatureType, int> SPAWN_QUOTA = {{"BUNNY", 10}, {"COW", 10},      {"CHICKEN", 10},
+//                                                                  {"GOOSE", 8},  {"SLIME", 30},    {"SKELETON", 30},
+//                                                                  {"MIMIC", 15}, {"SCORPION", 50}, {"SPIDER", 60}};
 
 // Spawns creatures at random locations on the map at a fixed interval, until the quota for each creature type is met
 void CreatureSystem::spawn_system(const float elapsed_ms) {
@@ -39,7 +31,6 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
         while (!pending_pre_spawns.empty() && drained < PRE_SPAWNS_PER_FRAME) {
             const auto& p = pending_pre_spawns.back();
             spawn_creature(p.position, p.type);
-            spawn_counts[p.type]++;
             pending_pre_spawns.pop_back();
             drained++;
         }
@@ -60,20 +51,16 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
 
     int spawns_this_tick = 0;
     // spawn only max spawn creatures per tick
-    for (const auto& [type, quota] : SPAWN_QUOTA) {
+    for (const auto& [name, def] : creature_definitions) {
         if (spawns_this_tick >= MAX_SPAWNS_PER_TICK) {
             break;
         }
-        if (spawn_counts[type] >= quota) {
-            logger.info("Quota reached for %s: %d/%d", type.c_str(), spawn_counts[type], quota);
-            continue;
-        }
-        if (spawn_type_cooldowns[type] > 0.f) {
+        if (spawn_type_cooldowns[name] > 0.f) {
             continue;
         }
 
         bool is_time_of_day = false;
-        for (const auto& time_of_day : creature_definitions[type].spawn_time) {
+        for (const auto& time_of_day : def.spawn_time) {
             if (TimeSystem::get_instance()->is_time_of_day(time_of_day)) {
                 is_time_of_day = true;
                 break;
@@ -82,11 +69,10 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
         if (!is_time_of_day) {
             continue;
         }
-        logger.info("Spawning %s", type.c_str());
+        logger.info("Spawning %s", name.c_str());
 
-        if (spawn_creature_of_type(type)) {
-            spawn_counts[type]++;
-            spawn_type_cooldowns[type] = PER_TYPE_SPAWN_COOLDOWN;
+        if (spawn_creature_of_type(name)) {
+            spawn_type_cooldowns[name] = PER_TYPE_SPAWN_COOLDOWN;
             spawns_this_tick++;
         }
     }
@@ -95,31 +81,24 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
 void CreatureSystem::pre_spawn_creatures() {
     const vec2 player_spawn = g_player.get_world_spawn();
 
-    for (const auto& [type, quota] : SPAWN_QUOTA) {
-        if (creature_definitions.find(type) == creature_definitions.end()) {
-            continue;
-        }
-        const CreatureDefinition& def = creature_definitions[type];
-
+    for (const auto& [name, def] : creature_definitions) {
         const bool is_daytime_creature =
             std::find(def.spawn_time.begin(), def.spawn_time.end(), TimeOfDay::DAY) != def.spawn_time.end();
         if (!is_daytime_creature) {
+            SpawnPointGenerator::get_instance()->generate_creature_points(to_lower_case(def.name), def.aabb, def.scale);
             continue;
         }
-
-        // Generte cache for valid points
-        // SpawnPointGenerator::get_instance()->build_valid_tiles_cache(to_lower_case(def.name), def.aabb, def.scale);
 
         const std::vector<vec2> points =
             SpawnPointGenerator::get_instance()->generate_creature_points(to_lower_case(def.name), def.aabb, def.scale);
 
-        const int target = std::min(static_cast<int>(points.size()), quota / 2);
+        const int target = static_cast<int>(static_cast<float>(points.size()) / 10.f);
         int queued = 0;
         for (int i = 0; i < static_cast<int>(points.size()) && queued < target; i++) {
             if (glm::distance2(points[i], player_spawn) < MIN_DISTANCE_FROM_PLAYER_SQ) {
                 continue;
             }
-            pending_pre_spawns.push_back({points[i], type});
+            pending_pre_spawns.push_back({points[i], name});
             queued++;
         }
     }
@@ -135,6 +114,10 @@ bool CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
             to_lower_case(def.name), MIN_DISTANCE_FROM_PLAYER, player_pos);
 
         if (spawn_point == vec2(-1.f, -1.f)) {
+            continue;
+        }
+
+        if (glm::distance2(player_pos, spawn_point) > MAX_DISTANCE_FROM_PLAYER_SQ) {
             continue;
         }
 
@@ -195,12 +178,6 @@ Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     registry.saveables.emplace(entity);
 
     return entity;
-}
-
-void CreatureSystem::decrement_count(CreatureType& type) {
-    if (spawn_counts.count(type) && spawn_counts[type] > 0) {
-        spawn_counts[type]--;
-    }
 }
 
 bool CreatureSystem::spawn_test(vec2 pos) {

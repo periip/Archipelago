@@ -108,7 +108,7 @@
     "texture_prefix": "cow"
   },
   "GOD_COW": {
-    "name": "Cow",
+    "name": "God Cow",
     "behavior": "PASSIVE",
     "health": 100000,
     "damage": 0,

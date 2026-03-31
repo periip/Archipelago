@@ -56,6 +56,9 @@ struct IsPlayerInRange : BTNode {
     explicit IsPlayerInRange(float r) : radius(r) {}
 
     BTStatus tick(AIContext& ctx) override {
+        if (g_player.dead()) {
+            return BTStatus::FAILURE;
+        }
         if (ctx.dist_to_player <= radius) {
             // player is within the specified radius
             return BTStatus::SUCCESS;
@@ -70,6 +73,9 @@ struct IsPlayerOutOfRange : BTNode {
     explicit IsPlayerOutOfRange(float r) : radius(r) {}
 
     BTStatus tick(AIContext& ctx) override {
+        if (g_player.dead()) {
+            return BTStatus::SUCCESS;
+        }
         if (ctx.dist_to_player > radius) {
             // player is outside the specified radius
             return BTStatus::SUCCESS;
@@ -87,10 +93,28 @@ struct IsPlayerAlive : BTNode {
     }
 };
 
+struct IsPlayerDead : BTNode {
+    BTStatus tick(AIContext& /*ctx*/) override {
+        if (!g_player.dead()) {
+            return BTStatus::FAILURE;
+        }
+        return BTStatus::SUCCESS;
+    }
+};
+
 struct IsAggro : BTNode {
     BTStatus tick(AIContext& ctx) override {
         if (ctx.creature.is_aggro) {
             // currently aggro
+            return BTStatus::SUCCESS;
+        }
+        return BTStatus::FAILURE;
+    }
+};
+
+struct IsNotAggro : BTNode {
+    BTStatus tick(AIContext& ctx) override {
+        if (!ctx.creature.is_aggro) {
             return BTStatus::SUCCESS;
         }
         return BTStatus::FAILURE;
@@ -109,17 +133,24 @@ struct IsTriggered : BTNode {
 
 // Action nodes
 struct SetAggro : BTNode {
+    bool set_state;
+
+    explicit SetAggro(bool state = true) : set_state(state) {}
+
     BTStatus tick(AIContext& ctx) override {
-        // once aggro, always aggro (unless we want to change this later)
-        ctx.creature.is_aggro = true;
+        ctx.creature.is_aggro = set_state;
         return BTStatus::SUCCESS;
     }
 };
 
 struct SetTriggered : BTNode {
+    bool set_state;
+
+    explicit SetTriggered(bool state = true) : set_state(state) {}
+
     BTStatus tick(AIContext& ctx) override {
         // once triggered, always triggered (unless we want to change this later)
-        ctx.creature.is_triggered = true;
+        ctx.creature.is_triggered = set_state;
         return BTStatus::SUCCESS;
     }
 };
