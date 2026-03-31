@@ -46,6 +46,7 @@ int main() {
     load_creature_definitions(config_path("creatures.json"));
     load_particle_definitions(config_path("particles.json"));
     load_note_definitions(config_path("notes.json"));
+    load_repair_reqs(config_path("repair_reqs.json"));
     load_cutscene_definitions(config_path("cutscenes/intro.json"));
 
     RenderSystem::get_instance()->ui_initialize();

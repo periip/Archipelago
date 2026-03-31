@@ -45,7 +45,7 @@ void InventoryWindow::draw_tools() {
     ImGui::BeginChild("ToolList", ImVec2(0, 100), true);
 
     for (const ToolItem& tool : tools) {
-        const Texture& texture = RenderSystem::get_instance()->query_texture(tool.item_texture);
+        const Texture& texture = Texture::get_texture_with_fallback(tool.item_texture);
         const vec4 ui_coords = texture.ui_texcoords();
         ImGui::PushID(tool.type.c_str());
         const bool clicked =
@@ -162,7 +162,7 @@ std::vector<InventoryWindow::ResourceItem> InventoryWindow::get_resources() {
         }
 
         out.push_back(ResourceItem{item_type, item_definition.clean_name, amount, item_definition.tooltip,
-                                   "icons/" + to_snake_case(std::string(item_definition.clean_name))});
+                                   "items/" + to_snake_case(std::string(item_definition.clean_name))});
     }
 
     return out;
@@ -180,7 +180,7 @@ std::vector<InventoryWindow::ToolItem> InventoryWindow::get_tools() {
         }
 
         out.push_back(ToolItem{item_type, item_definition.clean_name, item_definition.tooltip,
-                               "icons/" + to_snake_case(std::string(item_definition.clean_name))});
+                               "items/" + to_snake_case(std::string(item_definition.clean_name))});
     }
 
     return out;
