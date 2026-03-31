@@ -62,7 +62,7 @@ void RenderSystem::initialize(int a_priority) {
     resize_listener_id = on_resize.listen(this, &RenderSystem::on_framebuffer_resize);
 
     // The render system shouldn't pause
-    set_pauses(false);
+    set_paused(false);
 }
 
 void RenderSystem::ui_initialize() {
