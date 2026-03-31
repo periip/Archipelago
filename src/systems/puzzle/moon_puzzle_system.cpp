@@ -23,19 +23,18 @@ void MoonPuzzleSystem::spawn_nearby(vec2 loc, MoonPuzzleController& controller) 
     const CreatureDefinition& def = creature_definitions[ct];
 
     const Entity verify_entity = Entity();
-    Transform& t = registry.transforms.emplace(verify_entity, loc, 0.f, vec2(1.f));
+    Transform& t = registry.transforms.emplace(verify_entity, loc, 0.f, vec2(def.scale));
     const auto& col =
         def.mesh_bounds.size()
             ? registry.colliders.insert(
                   verify_entity,
                   Collider{PhysicsSystem::generate_aabb_from_mesh(def.mesh_bounds.at(CollisionType::ATTACK)), {}})
             : registry.colliders.insert(verify_entity, Collider{def.aabb, {}});
-    logger.debug("Collider mesh size: %d", col.mesh_bounds.size());
 
     const vec2 start_position = t.position;
     for (int attempt = 0; attempt < 20; ++attempt) {
         if (!Map::get_instance()->is_collidable(col.box, t.position) &&
-            !PhysicsSystem::get_instance()->check_collisions(verify_entity, t)) {
+            !PhysicsSystem::get_instance()->check_collisions(verify_entity, t, CollisionType::MOVEMENT, false)) {
             const Entity& creature = CreatureSystem::get_instance()->spawn_creature(t.position, ct);
             registry.objective_targets.emplace(creature, controller.controller_id);
             CleanupSystem::get_instance()->to_remove.emplace(verify_entity);
