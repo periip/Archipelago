@@ -200,6 +200,12 @@ void ControlsScreen::draw() {
 
     if (current_tab < static_cast<int>(control_tabs.size())) {
         const auto& tab = control_tabs[current_tab];
+
+        const float visible_h = l.list_top - l.list_bot;
+        const float total_h = static_cast<float>(tab.bindings.size()) * l.line_h;
+        const float max_scroll = std::max(0.f, total_h - visible_h);
+        scroll_offset = std::clamp(scroll_offset, 0.f, max_scroll);
+
         float cur_y = l.list_top + scroll_offset;
 
         for (const auto& binding : tab.bindings) {
@@ -213,9 +219,6 @@ void ControlsScreen::draw() {
         }
 
         // Scroll bar
-        const float visible_h = l.list_top - l.list_bot;
-        const float total_h = static_cast<float>(tab.bindings.size()) * l.line_h;
-
         if (total_h > visible_h) {
             const float bar_x = l.right - 8.f;
             const float bar_w = 6.f;
@@ -223,7 +226,7 @@ void ControlsScreen::draw() {
             const float track_top = l.list_top;
 
             const float thumb_h = (visible_h / total_h) * track_h;
-            const float thumb_frac = scroll_offset / (total_h - visible_h);  // 0..1
+            const float thumb_frac = scroll_offset / (total_h - visible_h);
             const float thumb_cy = track_top - thumb_frac * (track_h - thumb_h) - thumb_h * 0.5f;
 
             rs->draw_rect_screen_space(bar_x, track_top - track_h * 0.5f, bar_w, track_h, PARCHMENT_GOLD);
