@@ -1,5 +1,6 @@
 #pragma once
 #include "base_screen.hpp"
+#include "controls_screen.hpp"
 
 class PauseScreen : public BaseScreen {
 public:
@@ -15,6 +16,9 @@ protected:
 
 private:
     bool visible = false;
+    bool pending_show_controls = false;
+
+    ControlsScreen controls_screen;
 
     float offset_x = 0.f;
     float target_offset_x = 0.f;
