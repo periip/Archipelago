@@ -81,4 +81,15 @@ public:
      * @return false The frame number cannot be set due to out of range
      */
     static bool set_frame_of_sprite(Sprite& sprite, int frame, bool strict = false);
+
+    /**
+     * @brief Shift the channel and frame of the sprite object by the given offset.
+     *
+     * @param sprite
+     * @param channel_offset The offset to shift the channel by
+     * @param frame_offset The offset to shift the frame by
+     * @return true The channel and frame has been shifted successfully
+     * @return false The channel or frame cannot be shifted due to out of range after shifting
+     */
+    static bool shift_img_loc_of_sprite(Sprite& sprite, int channel_offset, int frame_offset, bool strict = false);
 };

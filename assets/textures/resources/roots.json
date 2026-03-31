@@ -1,0 +1,49 @@
+{
+  "atlas": true,
+  "sprites": [
+    {
+      "name": "roots1",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "imageSize": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "name": "roots2",
+      "position": {
+        "x": 16,
+        "y": 0
+      },
+      "imageSize": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "name": "roots3",
+      "position": {
+        "x": 32,
+        "y": 0
+      },
+      "imageSize": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "name": "roots4",
+      "position": {
+        "x": 0,
+        "y": 16
+      },
+      "imageSize": {
+        "x": 16,
+        "y": 16
+      }
+    }
+  ]
+}
