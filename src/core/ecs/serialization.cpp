@@ -330,12 +330,12 @@ void to_json(nlohmann::json& j, const TriangleMesh& tm) {
 }
 
 void from_json(const nlohmann::json& j, TriangleMesh& tm) {
-    std::string mesh_name = j.value("mesh_name", "");
-    std::string texture_path = j.value("texture_path", "");
-    vec2 offset = vec2(j.value("offset_x", 0.f), j.value("offset_y", 0.f));
+    const std::string mesh_name = j.value("mesh_name", "");
+    const std::string texture_path = j.value("texture_path", "");
+    const vec2 offset = vec2(j.value("offset_x", 0.f), j.value("offset_y", 0.f));
 
     if (!mesh_name.empty() && !texture_path.empty()) {
-        Texture t = RenderSystem::get_instance()->query_texture(texture_path);
+        const Texture t = RenderSystem::get_instance()->query_texture(texture_path);
         tm = PhysicsSystem::get_instance()->get_new_coll_mesh(mesh_name, t, offset);
     } else {
         tm = TriangleMesh();
@@ -396,7 +396,7 @@ void to_json(nlohmann::json& j, const Texture& t) {
 }
 
 void from_json(const nlohmann::json& j, Texture& t) {
-    std::string path = j.value("path", "error");
+    const std::string path = j.value("path", "error");
     t = RenderSystem::get_instance()->query_texture(path);
 }
 
