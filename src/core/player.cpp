@@ -282,6 +282,9 @@ bool GlobalPlayer::craft_item(const ItemType& type) {
     if (!add_items(type, 1)) {
         logger.error("Adding items during a craft failed!");
     }
+
+    NotificationSystem::create_notification("Crafted " + std::string(item.clean_name),
+                                            to_snake_case(std::string(item.clean_name)));
     return true;
 }
 
@@ -320,14 +323,8 @@ bool GlobalPlayer::add_items(const ItemType& type, int amount) {
                 continue;
             }
 
-            bool visited = true;
-            for (const auto& entry : definition.recipe) {
-                // check if the all the item in that recipe has seen by the player
-                if (!has_seen.count(entry.first)) {
-                    visited = false;
-                    break;
-                }
-            }
+            const bool visited = std::any_of(definition.recipe.begin(), definition.recipe.end(),
+                                             [&](const auto& entry) { return has_seen.count(entry.first); });
             if (visited) {
                 available_recipe.emplace(item);
                 NotificationSystem::create_notification(
