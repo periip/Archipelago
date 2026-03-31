@@ -29,6 +29,7 @@ public:
 
     void initialize(int a_priority) override;
     void handle_controller(float dt, const Entity& entity, MoonPuzzleController& controller) override;
-    Entity create_puzzle(vec2 puzzle_loc);
+    Entity create_puzzle(const vec2& position);
+    void reset(const Entity& entity, MoonPuzzleController& controller) override;
     std::string get_system_name() override;
 };

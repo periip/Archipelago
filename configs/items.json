@@ -4,6 +4,11 @@
     "tooltip": "A tree, it looks like it could be chopped down for wood.",
     "is_resource_node": true
   },
+  "ROOTS": {
+    "clean_name": "Tree Roots",
+    "tooltip": "Massive roots from somewhere",
+    "is_resource_node": true
+  },
   "CACTUS": {
     "clean_name": "Cactus",
     "tooltip": "a neat thing walking into these isn't lethal",
@@ -31,6 +36,33 @@
   "LOG": {
     "clean_name": "Log",
     "tooltip": "A sturdy, firm log, cut from the tree."
+  },
+  "CLOVER_LEAF": {
+    "clean_name": "Clover Leaf",
+    "tooltip": "An immensely rare four leaf clover."
+  },
+  "WATERMELON": {
+    "clean_name": "Watermelon",
+    "tooltip": "A juicy watermelon, it's very refreshing on a hot day. Although I don't think I should eat this."
+  },
+  "GLOWING_DUST": {
+    "clean_name": "Glowing Dust",
+    "tooltip": "This dust glows with an otherworldly light, it's warm to the touch and gives off a faint humming sound"
+  },
+  "OLD_MANS_PIE": {
+    "clean_name": "Old Man's Pie",
+    "tooltip": "I've never seen a pie quite like this before, it's warm and smells like home. I wonder what's in it?",
+    "is_consumable": true,
+    "consume_config": {
+      "hunger": 10,
+      "thirst": 10
+    },
+    "max_stack": 1
+  },
+  "PLAYERS_PIE": {
+    "clean_name": "Mystical Pie",
+    "tooltip": "Being alone for so long has done many horrible things to my mind...",
+    "max_stack": 1
   },
   "PRICKLY_PEAR": {
     "clean_name": "Prickly Pear",
@@ -185,6 +217,7 @@
       "cooldown_ms": 500.0,
       "allowed_items": [
         "TREE",
+        "ROOTS",
         "CACTUS"
       ],
       "allowed_creatures": [

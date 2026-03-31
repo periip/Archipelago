@@ -3,6 +3,7 @@
 #include "common.hpp"
 #include "ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
+#include "map.hpp"
 #include "randomizer.hpp"
 #include "render/animation_state_handler.hpp"
 #include "render/sprite_handler.hpp"
@@ -88,6 +89,7 @@ void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& p
 Entity create_ground_item(const ItemType& item, const vec2& pos, const std::string& texture_name, const int variants,
                           float scale) {
     const auto entity = Entity();
+    registry.ground_nodes.insert(entity, {item});
     registry.interactables.emplace(entity);
     registry.items.insert(entity, {item});
     const auto& t = registry.transforms.emplace(entity, pos, Randomizer::get_random_float(0.f, 360.f), vec2(scale));
@@ -98,7 +100,7 @@ Entity create_ground_item(const ItemType& item, const vec2& pos, const std::stri
         const int rand = Randomizer::get_random_int(1, variants);
         texture = rand > 1 ? texture_name + "_" + std::to_string(rand) : texture;
     }
-    registry.sprites.insert(entity, SpriteHandler::create_sprite("ground/" + texture, LayerType::GROUND_OBJECTS));
+    registry.sprites.insert(entity, SpriteHandler::create_sprite("items/" + texture, LayerType::GROUND_OBJECTS));
 
     registry.saveables.emplace(entity);
     return entity;
@@ -117,7 +119,7 @@ void create_resource_node(const ItemType& type, const std::vector<DropEntry>& dr
     registry.proximities.insert(entity, {TILE_SIZE * 3.f});
 
     const Sprite& sp =
-        registry.sprites.insert(entity, SpriteHandler::create_sprite("ground/" + texture, LayerType::OBJECTS));
+        registry.sprites.insert(entity, SpriteHandler::create_sprite("resources/" + texture, LayerType::OBJECTS));
     std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
     if (mesh != "") {
         const TriangleMesh& entity_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh(mesh, sp.texture);
@@ -150,6 +152,19 @@ void create_resource_node(const ItemType& type, const std::vector<DropEntry>& dr
     }
 
     registry.saveables.emplace(entity);
+}
+
+void create_decoration(const std::string& texture_name, const vec2& pos, const int variants, float scale) {
+    const auto entity = Entity();
+    std::string texture = texture_name;
+    if (variants > 1) {
+        const int rand = Randomizer::get_random_int(1, variants);
+        texture += std::to_string(rand);
+    }
+    registry.transforms.emplace(entity, vec2(pos), 0.f, vec2(scale));
+    registry.sprites.insert(entity, SpriteHandler::create_sprite(texture, LayerType::OBJECTS));
+    registry.saveables.emplace(entity);
+    registry.decorations.emplace(entity);
 }
 
 void create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
@@ -204,4 +219,52 @@ void create_attack_trigger(const Entity& owner, int damage, float range, const s
 
     // Add a debug mesh
     registry.debug_meshes.emplace(attack);
+}
+
+void create_old_man() {
+    // old man spawns at house
+    const auto old_man = Entity();
+    registry.transforms.emplace(old_man, Map::get_instance()->get_object_location("old_man"), 0.f, vec2(1.f));
+
+    auto& sprite = registry.sprites.emplace(
+        old_man, SpriteHandler::create_sprite("old_man", LayerType::OBJECTS, Anchors::CENTER, 0, 0));
+    auto& animate = registry.animates.emplace(old_man);
+    AnimationStateHandler::add_animate_item(animate, sprite, true, 150.0f);
+
+    registry.interactables.emplace(old_man);
+    registry.npcs.insert(old_man, {"Old Man"});
+    Proximity prox;
+    prox.threshold_distance = 20.f;
+    registry.proximities.insert(old_man, prox);
+    registry.colliders.emplace(old_man, AABB(0.f, 8.f, 8.f, 8.f));
+    registry.saveables.emplace(old_man);
+}
+
+void create_final_chest() {
+    auto entity = Entity();
+    registry.transforms.emplace(entity, Map::get_instance()->get_object_location("final_chest"), 0.f, vec2(1.f));
+    registry.sprites.emplace(
+        entity, SpriteHandler::create_sprite("structures/final_chest", LayerType::OBJECTS, Anchors::CENTER));
+    registry.proximities.emplace(entity, Proximity{20.f});
+    auto& collider = registry.colliders.emplace(entity);
+    collider.box = AABB(0.f, 8.f, 8.f, 8.f);
+    registry.npcs.insert(entity, {"Final Chest"});
+    registry.saveables.emplace(entity);
+}
+
+void spawn_fixed_position_objects() {
+    for (const auto& [object_type, locs] : Map::get_instance()->get_fixed_spawn_locations()) {
+        for (const vec2& loc : locs) {
+            if (object_type == "obstacle_tree") {
+                create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE", 0, 2, 0.4f}}, loc, TREE_SCALE, 5,
+                                     "pixel_16_woods/round_tree", "arch_round_tree",
+                                     TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)),
+                                     "LEAF", 0.3f);
+            } else if (object_type == "obstacle_roots") {
+                create_resource_node("ROOTS", {{"LOG", 1, 2, 1.f}}, loc, 1.f + Randomizer::get_random_float(0.f, 0.5f),
+                                     3, "roots/roots" + std::to_string(Randomizer::get_random_int(1, 4)), "",
+                                     TweenKeyframes::fade_out(1.f), "", 0.f);
+            }
+        }
+    }
 }

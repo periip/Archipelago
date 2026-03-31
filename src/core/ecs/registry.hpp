@@ -3,7 +3,6 @@
 #include <vector>
 
 #include "components.hpp"
-#include "core/ecs/ecs.hpp"
 #include "core/format.hpp"
 #include "core/logger.hpp"
 #include "ecs.hpp"
@@ -59,11 +58,15 @@ public:
     ComponentContainer<NoteItem> note_items{"note_items"};
     ComponentContainer<CutsceneEntity> cutscene_entities{"cutscene_entities", false};
     ComponentContainer<ResourceNode> resource_nodes{"resource_nodes"};
+    ComponentContainer<GroundNode> ground_nodes{"ground_nodes"};
+    ComponentContainer<Decoration> decorations{"decorations"};
     ComponentContainer<Repairable> repairables{"repairables"};
     ComponentContainer<MapSortable> map_sortables{"map_sortables"};
 
     ComponentContainer<RepairableTile> repairable_tiles{"repairable_tiles"};
     ComponentContainer<NPC> npcs{"npcs"};
+
+    ComponentContainer<RepairableStruct> repairable_structures{"repairable_structures"};
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -115,11 +118,15 @@ public:
         registry_list.push_back(&note_items);
         registry_list.push_back(&cutscene_entities);
         registry_list.push_back(&resource_nodes);
+        registry_list.push_back(&ground_nodes);
+        registry_list.push_back(&decorations);
         registry_list.push_back(&repairables);
         registry_list.push_back(&map_sortables);
 
         registry_list.push_back(&repairable_tiles);
         registry_list.push_back(&npcs);
+
+        registry_list.push_back(&repairable_structures);
     }
 
     void clear_all_components();

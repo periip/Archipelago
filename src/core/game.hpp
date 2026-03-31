@@ -20,6 +20,10 @@ enum class TutorialGoalId {
     HOTBAR_1,
     HOTBAR_2,
     HOTBAR_3,
+    HOTBAR_4,
+    HOTBAR_5,
+    HOTBAR_6,
+    RESTORE_STRENGTH,
     COUNT
 };
 
@@ -55,7 +59,6 @@ public:
 
     bool save(const std::string& path);
     bool load(const std::string& path);
-    int get_completed_puzzles() const;
 
     void new_game();
 

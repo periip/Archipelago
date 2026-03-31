@@ -16,6 +16,7 @@ std::unordered_map<std::string, ItemDefinition> item_definitions;
 std::unordered_map<std::string, CreatureDefinition> creature_definitions;
 std::unordered_map<std::string, CutsceneDefinition> cutscene_definitions;
 std::unordered_map<std::string, ParticleDefinition> particle_definitions;
+std::unordered_map<std::string, std::vector<CraftingEntry>> REPAIR_REQS;
 
 // Copy constructors and assignment operators for deep copying unique_ptrs
 ItemDefinition::ItemDefinition(const ItemDefinition& other) :
@@ -137,6 +138,20 @@ void load_note_definitions(const std::string& path) {
         def.texture = val["texture"].get<std::string>();
         def.description = val["description"].get<std::string>();
         note_definitions.push_back(def);
+    }
+}
+
+void load_repair_reqs(const std::string& path) {
+    Config cfg(path);
+    json data = cfg.to_json();
+    REPAIR_REQS.clear();
+
+    for (const auto& [key, val] : data.items()) {
+        std::vector<CraftingEntry> repair_cost = {};
+        for (const auto& [mat, cost] : val.items()) {
+            repair_cost.emplace_back(mat, cost);
+        }
+        REPAIR_REQS[key] = repair_cost;
     }
 }
 

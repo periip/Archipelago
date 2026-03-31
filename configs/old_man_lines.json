@@ -1,13 +1,49 @@
 {
-    "lines": [
-        "I've been alone so long, it's nice to finally see a new face =^^=",
-        "I used to leave notes around hoping someone would find them.",
-        "The recent sand storm broke my old bridge, I wish someone could fix it.",
-        "I've always loved hearing the music over by the east side of the island",
-        "It seems that there are some suspicious pillers on the east hill of the island...",
-        "Slimes are really friendly once you get to know them!",
-        "The desert is a dead land, they said. But you never know...",
-        "Finally, someone who can solve my puzzles!",
-        "Who art thou?"
-    ]
+  "mumble_lines": [
+    "I've been alone so long, it's nice to finally see a new face =^^=",
+    "I used to leave notes around hoping someone would find them.",
+    "The recent storm broke my old bridge, I wish someone would fix it.",
+    "I've always loved hearing the music over by the east side of the island...",
+    "Seen my cat anywhere?",
+    "It seems that there are some suspicious pillers on the east hill of the island...",
+    "Slimes are really friendly once you get to know them!",
+    "Finally, someone who can solve my puzzles!",
+    "Who art thou?"
+  ],
+  "ending_lines": [
+    "Ah wonderful! You've found all the ingredients for my pie!",
+    "Well, let me just put this here... and mix this...",
+    "...",
+    "...",
+    "Yes, yes. Just like that. The leaf surrounds the dust...",
+    "...",
+    "And there we go! A brand new delicious pie!",
+    "Now I'll just leave this in that chest to stay warm...",
+    "I hope nobody takes it..."
+  ],
+  "tutorial_lines": [
+    "Oh! You're finally here! I thought you might not have made it.",
+    "That was quite the crash. You're the only survivor.",
+    "It's been so long since I've seen another person...",
+    "...",
+    "My god, you look just like I did at your age...",
+    "I hope you find this island and its many mysteries exciting...",
+    "You're going to be here for a while...",
+    "Being alone, I've had to come up with ways to stay busy.",
+    "Pardon me! I forgot to introduce myself!",
+    "I'm Daniel...",
+    "You look absoloutely starving by the way.",
+    "Have the rest of my pie, I baked it just for you.",
+    "Keeping your hunger and thirst at bay is very important.",
+    "Go to long without food or drink and you will surely perish.",
+    "You may have to run away from wildlife at times.",
+    "Be aware that this will cause you to famish quicker.",
+    "Before you go, please take the map in front of the house.",
+    "It will help you find your way around the island.",
+    "Also, if you wouldn't mind...",
+    "The ingredients for the pie are really hard to come by.",
+    "Please bring me some more if you find them around the island.",
+    "Here is my secret recipie, don't share it please...",
+    "Well I guess there isn't really anyone to share it with..."
+  ]
 }
