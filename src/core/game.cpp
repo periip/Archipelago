@@ -257,5 +257,4 @@ void Game::new_game() {
     CutsceneSystem::get_instance()->play("intro");
     // intro cutscene sets game state as playing
     // game->state = Game::State::PLAYING;
-    g_player.add_items("APPLE", 10);
 }

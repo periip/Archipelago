@@ -92,7 +92,7 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
         auto& consumable_hint = Game::get_instance()->tutorial_goals.at(TutorialGoalId::CONSUMABLE);
         if (consumable_hint.active) {
             auto& hint_tween = registry.tweens.get(consumable_hint.hint_entity).curr_state;
-            vec4 color = hint_tween.color;
+            const vec4 color = hint_tween.color;
             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(color.x, color.y, color.z, color.w));
         }
         clicked = ImGui::ImageButton(item.type.data(), static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48),
