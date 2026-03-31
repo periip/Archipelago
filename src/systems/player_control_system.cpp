@@ -221,6 +221,15 @@ void PlayerControlSystem::handle_interact() {
         return;
     }
 
+    if (!Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed) {
+        NotificationSystem::get_instance()->create_notification(
+            "You feel too weak to pick this up. Maybe you should find something to eat.", "player");
+
+        // Prevent the player from spamming the interact button and creating a notification every frame
+        can_pickup = false;
+        return;
+    }
+
     if (registry.items.has(nearest_entity)) {
         auto& [type, count] = registry.items.get(nearest_entity);
 
