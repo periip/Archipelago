@@ -161,7 +161,7 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
         case GLFW_KEY_6:
             complete_goal(TutorialGoalId::HOTBAR_6, TweenKeyframes::float_and_fade(600.f, vec2(0.f, 6.f)));
             break;
-        
+
         default:
             break;
     }
@@ -240,8 +240,8 @@ void DemoSystem::reset() {
 
     for (int i = 0; i < static_cast<int>(TutorialGoalId::COUNT); ++i) {
         Game::get_instance()->tutorial_goals[static_cast<TutorialGoalId>(i)] = {Entity()};
-    }    
-    
+    }
+
     spawn();
     tutorial();
 }
@@ -275,7 +275,7 @@ void DemoSystem::tutorial() {
 }
 
 void DemoSystem::spawn() {
-    Map *map = Map::get_instance();
+    Map* map = Map::get_instance();
     auto grass_tiles = map->get_valid_tiles("Grass");
     if (grass_tiles.empty()) {
         return;
@@ -302,8 +302,9 @@ void DemoSystem::spawn() {
 
     for (const auto& loc : tree_tiles) {
         create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE", 0, 2, 0.4f}}, loc, TREE_SCALE, 5,
-                    "pixel_16_woods/round_tree", "arch_round_tree",
-                    TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)), "LEAF", 0.3f);
+                             "pixel_16_woods/round_tree", "arch_round_tree",
+                             TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)), "LEAF",
+                             0.3f);
     }
 
    // generate cacti
@@ -542,7 +543,7 @@ void DemoSystem::step(float /*dt*/) {
             // Position will be set by update_hotbar_hints_position
             registry.transforms.emplace(scroll_goal.hint_entity, vec2(0.f), 0.f, vec2(HOTBAR_HINT_SCALE));
         }
-        
+
         // Handle Key Hints
         for (int i = 0; i < g_player.num_hotbar_slots; ++i) {
             auto& goal = Game::get_instance()->tutorial_goals[key_goals[i]];
@@ -556,7 +557,7 @@ void DemoSystem::step(float /*dt*/) {
                 registry.tweens.emplace(goal.hint_entity, false, TweenKeyframes::bounce(400.f, vec2(0.f, 1.5f)), true);
             }
         }
-        
+
         update_hotbar_hints_position();
     }
 

@@ -3,7 +3,6 @@
 #include <vector>
 
 #include "components.hpp"
-#include "core/ecs/ecs.hpp"
 #include "core/format.hpp"
 #include "core/logger.hpp"
 #include "ecs.hpp"
@@ -67,6 +66,8 @@ public:
     ComponentContainer<RepairableTile> repairable_tiles{"repairable_tiles"};
     ComponentContainer<NPC> npcs{"npcs"};
 
+    ComponentContainer<RepairableStruct> repairable_structures{"repairable_structures"};
+
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
     ECSRegistry& operator=(const ECSRegistry&) = delete;
@@ -124,6 +125,8 @@ public:
 
         registry_list.push_back(&repairable_tiles);
         registry_list.push_back(&npcs);
+
+        registry_list.push_back(&repairable_structures);
     }
 
     void clear_all_components();

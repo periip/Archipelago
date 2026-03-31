@@ -628,8 +628,16 @@ using ModelMatrix = glm::mat3;
 
 struct RepairableTile {
     Texture rg_text;
+    Texture broken_text;
 
-    RepairableTile(Texture text = {}) : rg_text(text) {}
+    RepairableTile(Texture text = {}, Texture broken_text = {}) : rg_text(text), broken_text(broken_text) {}
+};
+
+struct RepairableStruct {
+    std::vector<Entity> repair_tiles;
+    bool completed = false;
+
+    RepairableStruct(std::vector<Entity> tiles = {}) : repair_tiles(tiles) {}
 };
 
 struct NPC {
