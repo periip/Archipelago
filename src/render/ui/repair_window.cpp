@@ -104,6 +104,7 @@ void RepairWindow::draw_repair_panel(Entity entity) {
     }
 
     if (missing_prereqs) {
+        ImGui::TextColored(requirement_missing_color, "Missing tools");
         ImGui::End();
         return;
     }
