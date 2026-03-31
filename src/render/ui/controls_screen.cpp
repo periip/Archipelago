@@ -196,7 +196,7 @@ void ControlsScreen::draw() {
 
     rs->draw_text_screen_space("KEY", "SourceSansPro-Regular", l.col_key_x, l.header_y, l.ts_header, PARCHMENT_GOLD);
     rs->draw_text_screen_space("ACTION", "SourceSansPro-Regular", l.col_act_x, l.header_y, l.ts_header, PARCHMENT_GOLD);
-    rs->draw_rect_screen_space(l.px, l.divider_y, l.list_w, 2.f, WALNUT_BROWN);
+    rs->draw_rect_screen_space(l.px, l.divider_y, l.list_w, 2.f, PARCHMENT_GOLD);
 
     if (current_tab < static_cast<int>(control_tabs.size())) {
         const auto& tab = control_tabs[current_tab];
