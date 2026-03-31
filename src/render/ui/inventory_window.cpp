@@ -15,6 +15,8 @@ const ImVec4 tools_header_color = ImVec4(0.5f, 0.8f, 1.0f, 1.0f);
 
 void InventoryWindow::initialize() {
     initialize_window("Inventory", "This is the Inventory window!", GLFW_KEY_Q);
+    min_size = ImVec2(96.f, 96.f);
+    default_size = ImVec2(48.f * 8.f, 0.0f);
 }
 
 void InventoryWindow::draw_contents() {

@@ -6,9 +6,7 @@
 #include "glm/ext/matrix_float3x3.hpp"
 #include "tween/easing_functions.hpp"
 
-void TweenSystem::initialize(const Config& a_config) {
-    config = a_config;
-    const int a_priority = config.get<int>("priority");
+void TweenSystem::initialize(int a_priority) {
     GameSystem::initialize(a_priority, LoggerCategory::Render);
 }
 
