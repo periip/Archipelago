@@ -186,20 +186,21 @@ const Texture& Texture::get_texture_with_fallback(const std::string& texture_nam
     const Texture& error_texture = RenderSystem::get_instance()->query_texture("error");
 
     // Check texture with texture_name
-    const Texture& texture = RenderSystem::get_instance()->query_texture(texture_name);
+    const Texture& texture = RenderSystem::get_instance()->query_texture(texture_name, false);
     if (&texture != &error_texture) {
         return texture;
     }
 
-    // Strip icons/ if present and try out base
+    // Strip items/ if present and add "icons/" prefix for icons.png atlas
     std::string clean_name = texture_name;
     bool had_icons_prefix = false;
 
-    if (clean_name.size() >= 6 && clean_name.substr(0, 6) == "icons/") {
+    if (clean_name.size() >= 6 && clean_name.substr(0, 6) == "items/") {
+        const std::string prefix = "items/icons/";
         clean_name = clean_name.substr(6);
         had_icons_prefix = true;
 
-        const Texture& stripped_texture = RenderSystem::get_instance()->query_texture(clean_name);
+        const Texture& stripped_texture = RenderSystem::get_instance()->query_texture(prefix + clean_name);
         if (&stripped_texture != &error_texture) {
             return stripped_texture;
         }
@@ -213,7 +214,7 @@ const Texture& Texture::get_texture_with_fallback(const std::string& texture_nam
             const std::string base_name = clean_name.substr(0, last_underscore);
 
             if (!had_icons_prefix) {
-                const Texture& icon_base = RenderSystem::get_instance()->query_texture("icons/" + base_name);
+                const Texture& icon_base = RenderSystem::get_instance()->query_texture("items/" + base_name);
                 if (&icon_base != &error_texture) {
                     return icon_base;
                 }

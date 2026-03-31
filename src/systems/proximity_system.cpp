@@ -101,6 +101,12 @@ void ProximitySystem::update_nearest(const Entity& nearest_entity, const vec2& n
 
     registry.nearests.emplace(nearest_entity);
 
+    // The player should not be prompted to interact while weak, since they cannot
+    if (!Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed &&
+        (!registry.npcs.has(nearest_entity) && !registry.note_items.has(nearest_entity))) {
+        return;
+    }
+
     if (!show_interact_hint) {
         // Ensure the player actually the right tool to collect this resource before showing the outline
         const ItemType* item = g_player.active_hotbar_item();

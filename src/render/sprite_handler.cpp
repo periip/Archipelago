@@ -92,3 +92,9 @@ bool SpriteHandler::set_frame_of_sprite(Sprite& sprite, int frame, bool strict) 
     sprite.frame = frame;
     return sprite.texture.set_img_loc(sprite.channel, sprite.frame, strict);
 }
+
+bool SpriteHandler::shift_img_loc_of_sprite(Sprite& sprite, int channel_offset, int frame_offset, bool strict) {
+    sprite.channel += channel_offset;
+    sprite.frame += frame_offset;
+    return sprite.texture.set_img_loc(sprite.channel, sprite.frame, strict);
+}
