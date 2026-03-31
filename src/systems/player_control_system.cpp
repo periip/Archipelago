@@ -83,7 +83,7 @@ void PlayerControlSystem::handle_movement() {
 
     // Calculate max and step veGlobalPlayerlocity based on the unit vector
     vec2 max_velocity = GlobalPlayer::MAX_VELOCITY * new_direction;
-    if (sprint) {
+    if (sprint && g_player.can_sprint) {
         max_velocity.x *= SPRINT_MULTIPLIER;
         max_velocity.y *= SPRINT_MULTIPLIER;
     }
