@@ -123,7 +123,14 @@ void GlobalPlayer::on_death() {
 }
 
 void GlobalPlayer::respawn() {
-    transform().position = world_spawn;
+    // if the player died on the desert island, spawn them near the after fixed bridge
+    if (g_player.transform().position.x > 2960.f) {
+        transform().position = {2965.f, 3637.f};
+    } else {
+        // put them back to the main island shore
+        transform().position = world_spawn;
+    }
+    // transform().position = {373.f, 3710.f};
     health().hp = MAX_HP;
     vitals() = {MAX_HUNGER, MAX_THIRST};
     motion().velocity = vec2(0.f);
