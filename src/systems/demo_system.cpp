@@ -418,6 +418,10 @@ void DemoSystem::spawn() {
     const AABB hourglass_aabb = PhysicsSystem::generate_aabb_from_mesh(hourglass_mesh);
     registry.colliders.emplace(hourglass, hourglass_aabb);
 
+    // Spawn the awake note
+    auto awake_note = create_ground_item("NOTE", map->get_object_location("awake_note"), "note", 1, 0.5f);
+    registry.note_items.insert(awake_note, {"AWAKE"});
+
     create_old_man();
     create_final_chest();
     spawn_fixed_position_objects();
