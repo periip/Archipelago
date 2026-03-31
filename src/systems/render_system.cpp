@@ -14,6 +14,7 @@
 #include "render/ui/pause_screen.hpp"
 #include "render/utilities.hpp"
 #include "render/vertices.hpp"
+#include "stb_image.h"
 #include "systems/physics/physics_system.hpp"
 #include "systems/time_system.hpp"
 
@@ -729,4 +730,23 @@ void RenderSystem::draw_rect_screen_space(float cx, float cy, float w, float h, 
 
     glDeleteBuffers(1, &vbo);
     glDeleteBuffers(1, &ibo);
+}
+
+bool RenderSystem::load_image(const std::string& image_path, GLFWimage& image, std::vector<stbi_uc>& pixels) {
+    int width = 0;
+    int height = 0;
+    int channels = 0;
+    stbi_uc* raw_pixels = stbi_load(image_path.c_str(), &width, &height, &channels, STBI_rgb_alpha);
+    if (raw_pixels == nullptr) {
+        return false;
+    }
+
+    const auto pixel_count = static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * STBI_rgb_alpha;
+    pixels.assign(raw_pixels, raw_pixels + pixel_count);
+    stbi_image_free(raw_pixels);
+
+    image.width = width;
+    image.height = height;
+    image.pixels = pixels.data();
+    return true;
 }

@@ -3,6 +3,7 @@
 #include "core/ecs/registry.hpp"
 #include "core/logger.hpp"
 #include "core/player.hpp"
+#include "notification_system.hpp"
 #include "render/sprite_handler.hpp"
 #include "tween/keyframes.hpp"
 
@@ -28,7 +29,14 @@ void NPCSystem::step(float /*dt*/) {
             auto& sprite = registry.sprites.get(entity);
             SpriteHandler::set_frame_of_sprite(sprite, 1, true);
             registry.interactables.remove(entity);
+
+            // age up a final time revealing the player is the old man
             g_player.age_up();
+
+            // give the player the final pie as a reward for completing the game
+            // PLAYERS_PIE is the same as the old mans pie (but not consumable), completing the loop
+            g_player.add_items("PLAYERS_PIE", 1);
+            NotificationSystem::get_instance()->create_notification("Mystical Pie");
 
             registry.npcs.for_each([&](const Entity& other_entity, const auto& other) {
                 if (other.name == "Old Man") {
