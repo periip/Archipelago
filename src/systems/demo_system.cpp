@@ -220,19 +220,23 @@ void DemoSystem::on_window_resize(int, int) {
 }
 
 void DemoSystem::reset() {
-    for (const Entity e : registry.resource_nodes.entities) {
+    const auto resource_nodes = registry.resource_nodes.entities;
+    for (const Entity e : resource_nodes) {
         registry.remove_all_components_of(e);
     }
 
-    for (const Entity e : registry.ground_nodes.entities) {
+    const auto ground_nodes = registry.ground_nodes.entities;
+    for (const Entity e : ground_nodes) {
         registry.remove_all_components_of(e);
     }
 
-    for (const Entity e : registry.decorations.entities) {
+    const auto decorations = registry.decorations.entities;
+    for (const Entity e : decorations) {
         registry.remove_all_components_of(e);
     }
 
-    for (const Entity e : registry.npcs.entities) {
+    const auto npcs = registry.npcs.entities;
+    for (const Entity e : npcs) {
         registry.remove_all_components_of(e);
     }
 
@@ -299,7 +303,8 @@ void DemoSystem::spawn() {
 
     // Generate tree spawn points in zones
     const Sprite tree_sprite = SpriteHandler::create_sprite("resources/pixel_16_woods/round_tree", LayerType::OBJECTS);
-    const TriangleMesh& tree_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", tree_sprite.texture);
+    const TriangleMesh& tree_mesh =
+        PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", tree_sprite.texture);
 
     const AABB tree_aabb = PhysicsSystem::generate_aabb_from_mesh(tree_mesh);
     const std::vector<vec2> tree_tiles =
@@ -413,14 +418,11 @@ void DemoSystem::spawn() {
     const AABB hourglass_aabb = PhysicsSystem::generate_aabb_from_mesh(hourglass_mesh);
     registry.colliders.emplace(hourglass, hourglass_aabb);
 
-
-
     create_old_man();
     create_final_chest();
     spawn_fixed_position_objects();
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("music_puzzle"));
     MoonPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("moon_ambush_puzzle"));
-
 }
 
 std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const {
@@ -582,7 +584,6 @@ void DemoSystem::step(float /*dt*/) {
 
         // Handle Key Hints
         for (int i = 0; i < g_player.num_hotbar_slots; ++i) {
-
             auto& goal = Game::get_instance()->tutorial_goals[key_goals[i]];
             if (!goal.completed && !goal.active &&
                 (Game::get_instance()->axe_attack_hints_spawned ||
