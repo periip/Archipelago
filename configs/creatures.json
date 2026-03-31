@@ -313,7 +313,7 @@
     ],
     "ai_type": "chase_attack",
     "ai_params": {
-      "detection_radius": 50.0,
+      "detection_radius": 64.0,
       "attack_radius": 16.0
     },
     "texture_prefix": "lightblue_slime"
