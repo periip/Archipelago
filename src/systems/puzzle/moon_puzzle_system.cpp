@@ -92,6 +92,10 @@ void MoonPuzzleSystem::handle_controller(float dt, const Entity& entity, MoonPuz
                     auto note_entity = create_ground_item(
                         "NOTE", registry.transforms.get(entity).position + vec2(0.f, -32.f), "note", 1, NOTE_SCALE);
                     registry.note_items.insert(note_entity, {"MOON_PUZZLE"});
+                    create_ground_item("GLOWING_DUST", registry.transforms.get(entity).position + vec2(8.f, 8.f),
+                                       "glowing_dust", 1, 1.5f);
+                    create_ground_item("CLOVER_LEAF", registry.transforms.get(entity).position + vec2(10.f, 10.f),
+                                       "clover_leaf", 1, 1.5f);
                 }
             } else {
                 if (controller.spawn_timer < 0.f) {
