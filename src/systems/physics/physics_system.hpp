@@ -44,18 +44,18 @@ public:
 
     // projects all points of a and b to a line
     // and then returns whther or not any overlap
-    static bool project_to_line(const std::vector<vec2>& points_a, const std::vector<vec2>& points_b, vec2 line);
+    static bool project_to_line(const std::array<vec2, 3>& points_a, const std::array<vec2, 3>& points_b, vec2 line);
 
     // returns true if there cannot be a line drawn between two given point clouds
     // please make sure points are ordered such that every point is neighbored to the point before and after it in the
     // list (and that first and last points are neighbors)
-    static bool separate_axis_theorem_check(const std::vector<vec2>& points_a, const std::vector<vec2>& points_b);
+    static bool separate_axis_theorem_check(const std::array<vec2, 3>& points_a, const std::array<vec2, 3>& points_b);
 
     // variant for box-trig collisions
-    static bool check_collisions_trig(TriangleMesh& t, AABB& b);
+    static bool check_collisions_trig(const TriangleMesh& t, const AABB& b);
 
     // variant for trig-trig collisions
-    static bool check_collisions_trig(TriangleMesh& t_1, TriangleMesh& t_2);
+    static bool check_collisions_trig(const TriangleMesh& t_1, const TriangleMesh& t_2);
 
     /**
      * Checks if the two passed AABBs collide with each other

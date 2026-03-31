@@ -24,6 +24,7 @@ void PhysicsSystem::init_coll_meshes() {
             auto extension_length = entry.path().extension().string().length();
             mesh_name = mesh_name.substr(0, mesh_name.length() - extension_length);
             loadFromObjFile(entry.path().string(), collision_meshes[mesh_name]);
+            collision_meshes[mesh_name].box = generate_aabb_from_mesh(collision_meshes[mesh_name]);
         }
     }
 }
@@ -42,10 +43,14 @@ void PhysicsSystem::scale_local_points(TriangleMesh& tm, const vec2 scale) {
             mp = vec2(mp.x * scale.x, mp.y * scale.y);
         }
     }
+    tm.box.top_left *= scale;
+    tm.box.bottom_right *= scale;
+    tm.box.top_right *= scale;
+    tm.box.bottom_left *= scale;
 }
 
 TriangleMesh PhysicsSystem::get_new_coll_mesh(const std::string& mesh_name, const Texture& t, const vec2 /*offset*/) {
-    TriangleMesh col_mesh = (collision_meshes[mesh_name]);
+    TriangleMesh col_mesh = collision_meshes[mesh_name];
     col_mesh.mesh_name = mesh_name;
     col_mesh.texture_path = t.get_path();
     scale_local_points(col_mesh, t.get_size());
@@ -95,8 +100,9 @@ void PhysicsSystem::recalculate_spatial_hash() {
                                        ? registry.static_transforms.get(entity).model_matrix
                                        : to_optimized_model_matrix(registry.transforms.get(entity));
         const vec2& pos = model_matrix[2];
+        const auto& box = PhysicsSystem::get_world_aabb(col.box, model_matrix);
 
-        collision_spatial_hash.insert_aabb(pos, col.box, 1.f, TILE_SIZE, entity);
+        collision_spatial_hash.insert_aabb(pos, col.box, vec2(1.f), TILE_SIZE, entity);
     });
 }
 
@@ -166,7 +172,9 @@ void PhysicsSystem::step(const float dt) {
         AABB hitbox = AABB(texture_size, registry.particles.has(entity) ? false : true);
         if (has_collider) {
             const Collider& col = registry.colliders.get(entity);
-            hitbox = col.box;
+            hitbox = col.mesh_bounds.find(CollisionType::MOVEMENT) == col.mesh_bounds.end()
+                         ? col.box
+                         : col.mesh_bounds.at(CollisionType::MOVEMENT).box;
         }
 
         motion.velocity += motion.acceleration * step_seconds;
@@ -194,7 +202,7 @@ void PhysicsSystem::step(const float dt) {
 
         if (has_collider) {
             collision_spatial_hash.remove_aabb(entity);
-            collision_spatial_hash.insert_aabb(transform.position, hitbox, 1.f, TILE_SIZE, entity);
+            collision_spatial_hash.insert_aabb(transform.position, hitbox, transform.scale, TILE_SIZE, entity);
         }
 
         if (!registry.particle_generator_groups.has(entity)) {

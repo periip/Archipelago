@@ -121,7 +121,7 @@ void pathfind(const AIContext& ctx, bool debug) {
     ctx.creature.pathfind.path.clear();
 
     if (debug) {
-        logger.fatal("Creature %s with entity id %d attempting to pathfind from %s to %s", ctx.creature.type,
+        logger.debug("Creature %s with entity id %d attempting to pathfind from %s to %s", ctx.creature.type,
                      ctx.entity.id(), glm::to_string(start_pos), glm::to_string(final_pos));
     }
 

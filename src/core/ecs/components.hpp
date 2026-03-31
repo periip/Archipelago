@@ -261,6 +261,7 @@ struct TriangleMesh {
     std::string mesh_name;
     std::string texture_path;
     vec2 offset;
+    AABB box;
     std::vector<Triangle> trigs;
 
     TriangleMesh(std::vector<Triangle> t = {}, std::string m_name = "", std::string t_path = "",

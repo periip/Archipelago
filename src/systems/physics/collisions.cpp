@@ -43,7 +43,8 @@ TriangleMesh PhysicsSystem::get_world_mesh(TriangleMesh tm, const mat3& model_ma
 // inspired by https://stackoverflow.com/questions/4375876/separating-axis-theorem-is-driving-me-nuts
 // https://stackoverflow.com/questions/3269434/whats-the-most-efficient-way-to-test-if-two-ranges-overlap
 // assumes line is a normalized vector for simpler calculations
-bool PhysicsSystem::project_to_line(const std::vector<vec2>& points_a, const std::vector<vec2>& points_b, vec2 line) {
+bool PhysicsSystem::project_to_line(const std::array<vec2, 3>& points_a, const std::array<vec2, 3>& points_b,
+                                    vec2 line) {
     float smallest_a = FLT_MAX;
     float largest_a = -FLT_MAX;
     float smallest_b = FLT_MAX;
@@ -72,7 +73,8 @@ bool PhysicsSystem::project_to_line(const std::vector<vec2>& points_a, const std
     return (smallest_a <= largest_b && smallest_b <= largest_a);
 }
 
-bool PhysicsSystem::separate_axis_theorem_check(const std::vector<vec2>& points_a, const std::vector<vec2>& points_b) {
+bool PhysicsSystem::separate_axis_theorem_check(const std::array<vec2, 3>& points_a,
+                                                const std::array<vec2, 3>& points_b) {
     for (size_t i = 0; i < points_a.size(); i++) {
         const vec2 p_current = points_a.at(i);
         const vec2 p_next = points_a.at((i + 1) % points_a.size());
@@ -99,12 +101,13 @@ bool PhysicsSystem::separate_axis_theorem_check(const std::vector<vec2>& points_
     return true;
 }
 
-bool PhysicsSystem::check_collisions_trig(TriangleMesh& t, AABB& b) {
-    const std::vector<vec2> points_b = {b.top_left, b.top_right, b.bottom_left, b.bottom_right};
+bool PhysicsSystem::check_collisions_trig(const TriangleMesh& t, const AABB& b) {
+    const std::array<vec2, 3> points_b_1 = {b.top_left, b.top_right, b.bottom_left};
+    const std::array<vec2, 3> points_b_2 = {b.top_right, b.bottom_left, b.bottom_right};
 
-    for (Triangle& trig : t.trigs) {
-        const std::vector<vec2> points_a = {trig.points.at(0), trig.points.at(1), trig.points.at(2)};
-        if (separate_axis_theorem_check(points_a, points_b) == true) {
+    for (const Triangle& trig : t.trigs) {
+        if (separate_axis_theorem_check(trig.points, points_b_1) ||
+            separate_axis_theorem_check(trig.points, points_b_2)) {
             return true;
         }
     }
@@ -112,13 +115,10 @@ bool PhysicsSystem::check_collisions_trig(TriangleMesh& t, AABB& b) {
     return false;
 }
 
-bool PhysicsSystem::check_collisions_trig(TriangleMesh& t_1, TriangleMesh& t_2) {
-    for (const auto triangle_a : t_1.trigs) {
-        const std::vector<vec2> points_a = {triangle_a.points.at(0), triangle_a.points.at(1), triangle_a.points.at(2)};
-        for (const auto triangle_b : t_2.trigs) {
-            const std::vector<vec2> points_b = {triangle_b.points.at(0), triangle_b.points.at(1),
-                                                triangle_b.points.at(2)};
-            if (separate_axis_theorem_check(points_a, points_b) == true) {
+bool PhysicsSystem::check_collisions_trig(const TriangleMesh& t_1, const TriangleMesh& t_2) {
+    for (const auto& triangle_a : t_1.trigs) {
+        for (const auto& triangle_b : t_2.trigs) {
+            if (separate_axis_theorem_check(triangle_a.points, triangle_b.points)) {
                 return true;
             }
         }
@@ -145,15 +145,16 @@ bool PhysicsSystem::collides(const AABB& a, const AABB& b) {
 
 bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, CollisionType col_type,
                                      bool is_intrusive) {
-    const mat3& model_matrix = to_optimized_model_matrix(transform);
-    const vec2 self_position = model_matrix[2];
+    static std::vector<Entity> nearby_entities;
 
+    nearby_entities.clear();
+    const mat3& model_matrix = to_optimized_model_matrix(transform);
     Collider& e_col = registry.colliders.get(entity);
     const AABB aabb = get_world_aabb(e_col.box, model_matrix);
 
     bool did_collide = false;
 
-    const std::vector<Entity> nearby_entities = collision_spatial_hash.get_entities(self_position, e_col.box);
+    collision_spatial_hash.get_entities(nearby_entities, aabb);
     for (Entity other : nearby_entities) {
         if (other.id() == entity.id()) {
             continue;
@@ -181,10 +182,10 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
             // logger.debug("%f %f %f %f", other_aabb.top_left.x, other_aabb.top_left.y, other_aabb.bottom_right.x,
             //              other_aabb.bottom_right.y);
             const bool e_has_tm = (e_col.mesh_bounds.find(col_type) != e_col.mesh_bounds.end());
-            auto e_tm = (e_has_tm) ? e_col.mesh_bounds[col_type] : TriangleMesh{};
+            auto e_tm = (e_has_tm) ? e_col.mesh_bounds.at(col_type) : TriangleMesh{};
 
             const bool o_has_tm = o_col.mesh_bounds.find(col_type) != o_col.mesh_bounds.end();
-            auto o_tm = (o_has_tm) ? o_col.mesh_bounds[col_type] : TriangleMesh{};
+            auto o_tm = (o_has_tm) ? o_col.mesh_bounds.at(col_type) : TriangleMesh{};
 
             if (o_has_tm) {
                 o_tm = get_world_mesh(o_tm, model_matrix_other);
@@ -198,8 +199,8 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
             if (e_has_tm && o_has_tm) {
                 collided = check_collisions_trig(e_tm, o_tm);
             } else if (e_has_tm || o_has_tm) {
-                TriangleMesh& tm = (e_has_tm) ? e_tm : o_tm;
-                AABB b = (!e_has_tm) ? aabb : other_aabb;
+                const TriangleMesh& tm = (e_has_tm) ? e_tm : o_tm;
+                const AABB b = (!e_has_tm) ? aabb : other_aabb;
 
                 collided = check_collisions_trig(tm, b);
             } else {
