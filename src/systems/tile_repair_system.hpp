@@ -8,5 +8,6 @@ class TileRepairSystem : public GameSystem<TileRepairSystem> {
 public:
     void initialize(int a_priority) override;
     void step(float dt) override;
+    void reset_all();
     std::string get_system_name() override;
 };

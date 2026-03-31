@@ -26,6 +26,12 @@ void MainPuzzleSystem::register_puzzle_system(BaseSystem* puzzle_system) {
     puzzle_systems.push_back(puzzle_system);
 }
 
+void MainPuzzleSystem::reset() {
+    for (auto puzzle_system : puzzle_systems) {
+        puzzle_system->reset();
+    }
+}
+
 int MainPuzzleSystem::get_completed_puzzles() const {
     return static_cast<int>(registry.finished_puzzles.components.size());
 }

@@ -17,7 +17,6 @@ class BasePuzzleSystem : public BaseSystem, public Singleton<T> {
 protected:
     Logger logger;
     ~BasePuzzleSystem() override = default;
-    vec2 position;
 
 public:
     ComponentContainer<Controller>* controllers;
@@ -81,6 +80,13 @@ public:
 
     virtual void handle_controller(float dt, const Entity& entity, Controller& controller) = 0;
 
+    virtual void reset(const Entity& entity, Controller& controller) = 0;
+
+    void reset() override {
+        controllers->for_each([&](const Entity& entity, Controller& controller) { reset(entity, controller); });
+        controllers->clear();
+    }
+
     /**
      * @brief Get the system name object
      *
@@ -88,12 +94,5 @@ public:
      */
     std::string get_system_name() override {
         return typeid(*this).name();
-    }
-
-    /**
-     * @brief Sets locataion of puzzle
-     */
-    void set_position(float x, float y) {
-        position = {x, y};
     }
 };

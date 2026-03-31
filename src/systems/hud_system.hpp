@@ -7,6 +7,26 @@
 #include "../core/world_time.hpp"
 #include "game_system.hpp"
 
+// Hotbar layout constants
+namespace HotbarLayout {
+static constexpr float SLOT_SPACING = 85.f;  // px between slots
+constexpr float SLOT_MARGIN_Y = 10.f;        // px from bottom
+constexpr float SLOT_SCALE = 5.5f;           // outer frame scale
+constexpr float HIGHLIGHT_SCALE = 4.75f;     // inner highlight frame scale
+constexpr float HIGHLIGHT_Y_OFFSET = 6.f;    // shift highlight up to center it
+constexpr float HEART_Y = 0.f;               // px NOT from bottom!
+constexpr float HEART_SPACING = 25.f;        // px between hearts
+constexpr float HEART_SCALE = 3.f;           // heart scale
+constexpr float HUNGER_Y = 45.f;             // px NOT from bottom!
+constexpr float HUNGER_SPACING = 25.f;       // px between hunger
+constexpr float HUNGER_SCALE = 3.f;          // hunger scale
+constexpr float THIRST_Y = 75.f;             // px NOT from bottom!
+constexpr float THIRST_SPACING = 25.f;       // px between thrist
+constexpr float THIRST_SCALE = 3.f;          // thirst scale
+constexpr float ITEM_SCALE = 4.f;            // item sprite scale inside slot (need to change this number after Blake)
+constexpr float ITEM_Y_OFFSET = 12.f;        // px from slot bottom
+}  // namespace HotbarLayout
+
 class HUDSystem final : public GameSystem<HUDSystem> {
     // they need Sprite and Transform
     std::vector<Entity> heart_entities;
