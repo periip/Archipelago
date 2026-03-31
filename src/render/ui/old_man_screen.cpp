@@ -12,6 +12,12 @@
 #include "systems/proximity_system.hpp"
 #include "systems/render_system.hpp"
 
+namespace {
+bool has_pie_items() {
+    return g_player.has_items("WATERMELON") && g_player.has_items("CLOVER_LEAF") && g_player.has_items("GLOWING_DUST");
+}
+}  // namespace
+
 OldManScreen::OldManScreen() {
     const std::string path = config_path("old_man_lines.json");
     std::vector<std::string> mumble_lines, ending_lines, tutorial_lines;
@@ -43,7 +49,7 @@ void OldManScreen::show() {
     if (!Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed) {
         dialogue_idx = 0;
         loop = false;
-    } else if (MainPuzzleSystem::get_instance()->get_completed_puzzles() >= 2) {
+    } else if (MainPuzzleSystem::get_instance()->get_completed_puzzles() >= 2 && has_pie_items()) {
         if (dialogue_idx == 0) {
             dialogue_idx = 1;
             registry.npcs.for_each([&](const Entity& entity, const auto& npc) {

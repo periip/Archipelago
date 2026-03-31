@@ -11,8 +11,15 @@
     "Who art thou"
   ],
   "ending_lines": [
-    "Congratulations, you've completed my puzzles...",
-    "Now, get your reward.."
+    "Ah wonderful! You've found all the ingredients for my pie!",
+    "Well, let me just put this here... and mix this...",
+    "...",
+    "...",
+    "Yes, yes. Just like that. The leaf surrounds the dust...",
+    "...",
+    "And there we go! A brand new delicious pie!",
+    "Now I'll just leave this in this chest to stay warm...",
+    "I hope nobody takes it..."
   ],
   "tutorial_lines": [
     "Oh! You're finally here! I thought you might not have made it.",
@@ -27,6 +34,10 @@
     "I'm Daniel...",
     "You look absoloutely starving by the way.",
     "Have the rest of my pie, I baked it just for you.",
+    "Keeping your hunger and thirst at bay is very important.",
+    "Go to long without food or drink and you will surely perish.",
+    "You may have to run away from wildlife at times.",
+    "Be aware that this will cause you to famish quicker.",
     "Before you go, please take the map in front of the house.",
     "It will help you find your way around the island.",
     "Also, if you wouldn't mind...",

@@ -53,6 +53,11 @@
     },
     "max_stack": 1
   },
+  "PLAYERS_PIE": {
+    "clean_name": "Mystical Pie",
+    "tooltip": "Being alone for so long has done many horrible things to my mind...",
+    "max_stack": 1
+  },
   "PRICKLY_PEAR": {
     "clean_name": "Prickly Pear",
     "tooltip": "despite the name, it's more of a dragonfruit",
