@@ -406,6 +406,15 @@ bool GlobalPlayer::consume_item(const ItemType& type) {
 
     // Apply effects
     auto& v = vitals();
+
+    // do not comsume if full or not thirsty
+    if (def.consume_config.hunger > 0 && v.hunger >= MAX_HUNGER) {
+        return false;
+    }
+    if (def.consume_config.thirst > 0 && v.thirst >= MAX_THIRST) {
+        return false;
+    }
+
     if (v.hunger >= 0) {
         v.hunger = std::min(GlobalPlayer::MAX_HUNGER, v.hunger + def.consume_config.hunger);
     }

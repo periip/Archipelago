@@ -230,7 +230,7 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
         // logger.info(format("Entity %d has died.", entity.id()));
 
         if (registry.creatures.has(entity)) {
-            // Trigger death animation — loot + cleanup deferred to ai_system once animation finishes
+            // Trigger death animation  loot + cleanup deferred to ai_system once animation finishes
             AIContext ctx{entity,
                           registry.creatures.get(entity),
                           registry.transforms.get(entity),
