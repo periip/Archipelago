@@ -18,8 +18,8 @@ const float ZONE_TITLE = 0.12f;
 const float ZONE_TABS = 0.16f;
 const float ZONE_BACK = 0.16f;
 
-const float TS_TITLE_F = 1.0f;
-const float TS_BUTTON_F = 1.0f;
+const float TS_TITLE_F = 0.8f;
+const float TS_BUTTON_F = 0.8f;
 const float TS_HEADER_F = 0.80f;
 const float TS_LIST_F = 0.55f;
 
@@ -263,7 +263,9 @@ void ControlsScreen::on_button_click(const std::string& label) {
         hide();
     } else if (label == "Keyboard") {
         current_tab = 0;
+        scroll_offset = 0.f;
     } else if (label == "Mouse") {
         current_tab = 1;
+        scroll_offset = 0.f;
     }
 }

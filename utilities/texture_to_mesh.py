@@ -13,7 +13,7 @@ def generate_mesh_from_texture(
     bounding_box,
     output_file,
 ):
-    image = Image.open("textures/" + image_path)
+    image = Image.open(image_path)
     image_array = np.array(image)
     frame = image_array[
         channel_index * frame_height : (channel_index + 1) * frame_height,
