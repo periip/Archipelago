@@ -3,6 +3,7 @@
 #include <queue>
 #include <sstream>
 
+#include "core/ecs/item_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/randomizer.hpp"
 #include "map.hpp"
@@ -32,6 +33,8 @@ void Map::initialize() {
     load_repairable_tiles();
     load_tile_debug_meshes();
     load_object_locations();
+    load_fixed_spawn_locations();
+    load_repairable_structs();
     load_spawn_zones();
 
     // TODO(Leave)(Perry): implement tile y-sorting and precise collisions for certain layers and/or tiles
@@ -381,8 +384,90 @@ void Map::load_object_locations() {
     }
 }
 
+void Map::load_fixed_spawn_locations() {
+    const cute_tiled_layer_t* layer = map->layers;
+    while (layer) {
+        if (!layer->objects || strcmp(layer->name.ptr, "FIxedSpawnObjects") != 0) {
+            layer = layer->next;
+            continue;
+        }
+        const cute_tiled_object_t* obj = layer->objects;
+        while (obj) {
+            const std::string name(obj->name.ptr);
+            const auto x = obj->x;
+            const float y = static_cast<float>(get_map_height()) - obj->y;
+
+            std::vector<vec2> fixed_spawn_locs = (fixed_object_locations.find(name) != fixed_object_locations.end())
+                                                     ? fixed_object_locations[name]
+                                                     : std::vector<vec2>{};
+
+            fixed_spawn_locs.emplace_back(x, y);
+
+            fixed_object_locations[name] = fixed_spawn_locs;
+            obj = obj->next;
+        }
+        layer = layer->next;
+    }
+}
+
+void Map::load_repairable_structs() {
+    const cute_tiled_layer_t* layer = map->layers;
+    while (layer) {
+        if (!layer->objects || strcmp(layer->name.ptr, "RepairableStructs") != 0) {
+            layer = layer->next;
+            continue;
+        }
+        const cute_tiled_object_t* obj = layer->objects;
+        while (obj) {
+            const std::string name(obj->name.ptr);
+
+            const float left_bound = obj->x;
+            const float right_bound = left_bound + obj->width;
+            const float up_bound = invert_world_y(obj->y);
+            const float down_bound = up_bound - obj->height;
+
+            std::string unrepaired_name = "";
+            float offset_x = 0.f;
+            float offset_y = 0.f;
+            for (int p = 0; p < obj->property_count; p++) {
+                const cute_tiled_property_t& prop = obj->properties[p];
+                if (strcmp(prop.name.ptr, "unrepaired_name") == 0) {
+                    unrepaired_name = prop.data.string.ptr;
+                } else if (strcmp(prop.name.ptr, "offset_x") == 0) {
+                    offset_x = prop.data.floating;
+                } else if (strcmp(prop.name.ptr, "offset_y") == 0) {
+                    offset_y = prop.data.floating;
+                }
+            }
+            if (name != "") {
+                const auto entity = Entity();
+                registry.transforms.emplace(
+                    entity, vec2(left_bound + offset_x, down_bound + obj->height / 2.f + offset_y), 0.f, vec2(1.f));
+                registry.repairables.emplace(entity, REPAIR_REQS[name], unrepaired_name, 800.f, false);
+                std::vector<Entity> repair_tiles = {};
+
+                for (const auto [tile_entity, pos] : tiles_to_repair) {
+                    if ((pos.x <= right_bound && pos.x >= left_bound) && (pos.y <= up_bound && pos.y >= down_bound)) {
+                        repair_tiles.push_back(tile_entity);
+                    }
+                }
+
+                registry.repairable_structures.emplace(entity, repair_tiles);
+                repair_structs[name] = entity;
+            }
+
+            obj = obj->next;
+        }
+        layer = layer->next;
+    }
+}
+
 vec2 Map::get_object_location(const std::string& name) {
     return object_locations[name];
+}
+
+std::unordered_map<std::string, std::vector<vec2>> Map::get_fixed_spawn_locations() {
+    return fixed_object_locations;
 }
 
 void Map::load_spawn_zones() {
@@ -465,7 +550,10 @@ void Map::load_tile_debug_meshes() {
 
                     for (const auto& tile_hitbox : it->second) {
                         auto entity = Entity();
-                        registry.transforms.emplace(entity, get_world_coords(tile_coords), 0.f, vec2(1.f));
+                        const auto& t =
+                            registry.transforms.emplace(entity, get_world_coords(tile_coords), 0.f, vec2(1.f));
+                        const auto& model_matrix = to_optimized_model_matrix(t);
+                        registry.static_transforms.insert(entity, {model_matrix});
                         registry.debug_meshes.emplace(entity);
                         const Collider col = {tile_hitbox, {}, true};
                         registry.colliders.insert(entity, col);
@@ -719,8 +807,8 @@ void Map::load_repairable_tiles() {
                 registry.transforms.emplace(entity, get_world_coords(tile_coords), 0.f, vec2(1.0, -1.0));
                 registry.sprites.insert(entity, SpriteHandler::create_sprite(tile_texture, LayerType::OBJECTS));
                 registry.colliders.insert(entity, {{}, {}});
-                registry.repairable_tiles.emplace(entity, repaired_tex[repair_type]);
-                registry.repairables.emplace(entity, REPAIR_REQS[repair_type], "Broken Bridge Segment", 400.f, false);
+                registry.repairable_tiles.emplace(entity, repaired_tex[repair_type], tile_texture);
+                tiles_to_repair[entity] = get_world_coords(ivec2(tile_x, tile_y));
             }
         }
     }
@@ -759,6 +847,17 @@ bool Map::check_partial(const vec2& tile_coords) {
     }
 
     return false;
+}
+
+void Map::update_repair_status(const std::string& struct_name, const bool repair_state) {
+    {
+        if (repair_structs.find(struct_name) != repair_structs.end()) {
+            const Entity& repair_entity = repair_structs[struct_name];
+            if (registry.repairables.has(repair_entity)) {
+                registry.repairables.get(repair_entity).repaired = repair_state;
+            }
+        }
+    }
 }
 
 std::vector<vec2>& Map::get_all_tiles(const std::string& name) {
@@ -858,8 +957,12 @@ vec2 Map::get_closest_valid_position(vec2 position) {
 }
 
 void Map::reset() {
-    for (const Entity e : registry.repairables.entities) {
-        registry.remove_all_components_of(e);
-    }
-    load_repairable_tiles();
+    // registry.repairable_structures.for_each([&](const Entity& e, const RepairableStruct& rs) {
+    //     for (const Entity& tile_e : rs.repair_tiles) {
+    //         registry.remove_all_components_of(tile_e);
+    //     }
+    //     registry.remove_all_components_of(e);
+    // });
+    // load_repairable_tiles();
+    // load_repairable_structs();
 }

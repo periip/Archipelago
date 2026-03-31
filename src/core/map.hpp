@@ -51,6 +51,7 @@ class Map : public Singleton<Map> {
     Logger logger;
 
     std::unordered_map<std::string, vec2> object_locations;
+    std::unordered_map<std::string, std::vector<vec2>> fixed_object_locations;
     // Stores each tile of the map (I think this could be optimized)
     std::vector<TileInstance> tile_instances;
 
@@ -69,11 +70,7 @@ class Map : public Singleton<Map> {
     std::unordered_map<int, int> repaired_to;
 
     std::unordered_map<int, Texture> repaired_tex;
-
-    // repairtype->repair costs
-    // TODO(blake): move this to json
-    std::unordered_map<int, std::vector<CraftingEntry>> REPAIR_REQS = {{1, {{"LOG", 3}, {"SLIME_BALL", 1}}},
-                                                                       {2, {{"LOG", 4}, {"SLIME_BALL", 1}}}};
+    std::unordered_map<Entity, vec2> tiles_to_repair;
 
     // map of layer name to list of tile positions
     std::unordered_map<std::string, std::vector<vec2>> tile_storage;
@@ -127,6 +124,11 @@ class Map : public Singleton<Map> {
      */
     void load_object_locations();
 
+    /*@brief gets the locations of objects that have a known spawn position*/
+    void load_fixed_spawn_locations();
+
+    void load_repairable_structs();
+
     /**
      * @brief Loads and adds spawn zones to SpawnPointGenerator
      */
@@ -176,6 +178,9 @@ public:
     ivec2 get_tile_coords(vec2 pos);
     vec2 get_world_coords(ivec2 tile_coords);
 
+    // active tracker of repairable structures
+    std::unordered_map<std::string, Entity> repair_structs;
+
     /**
      * @brief Checks if position is within bounds of map
      *
@@ -224,9 +229,14 @@ public:
 
     vec2 get_object_location(const std::string& name);
 
+    std::unordered_map<std::string, std::vector<vec2>> get_fixed_spawn_locations();
+
     void reset();
     /*
      * Destructor is called to explicitly call free in tiled.
      */
     ~Map();
+
+    // changes the repair status of a repair struct
+    void update_repair_status(const std::string& struct_name, const bool repair_state);
 };

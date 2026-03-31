@@ -2,13 +2,13 @@
 
 #include "common.hpp"
 #include "ecs/registry.hpp"
+#include "map.hpp"
 #include "randomizer.hpp"
 #include "render/animation_state_handler.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/utilities.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "tween/keyframes.hpp"
-#include "map.hpp"
 
 void create_tween_entity(const Entity& parent, bool delete_on_death, const std::vector<Keyframe>& frames, bool loop) {
     const auto tween_entity = Entity();
@@ -91,7 +91,8 @@ Entity create_ground_item(const ItemType& item, const vec2& pos, const std::stri
     registry.ground_nodes.insert(entity, {item});
     registry.interactables.emplace(entity);
     registry.items.insert(entity, {item});
-    registry.transforms.emplace(entity, pos, Randomizer::get_random_float(0.f, 360.f), vec2(scale));
+    const auto& t = registry.transforms.emplace(entity, pos, Randomizer::get_random_float(0.f, 360.f), vec2(scale));
+    registry.static_transforms.insert(entity, {to_optimized_model_matrix(t)});
     registry.proximities.insert(entity, {TILE_SIZE});
     std::string texture = texture_name;
     if (variants > 1) {
@@ -112,7 +113,8 @@ void create_resource_node(const ItemType& type, const std::vector<DropEntry>& dr
     registry.resource_nodes.insert(entity, {type});
     registry.loot_tables.insert(entity, {drops});
     registry.healths.emplace(entity, hp);
-    registry.transforms.emplace(entity, vec2(pos), 0.f, vec2(scale));
+    const auto& t = registry.transforms.emplace(entity, vec2(pos), 0.f, vec2(scale));
+    registry.static_transforms.insert(entity, {to_optimized_model_matrix(t)});
     registry.proximities.insert(entity, {TILE_SIZE * 3.f});
 
     const Sprite& sp =
@@ -158,7 +160,8 @@ void create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
     const auto e = Entity();
     registry.interactables.emplace(e);
     registry.proximities.insert(e, {TILE_SIZE});
-    registry.transforms.emplace(e, pos, 0.f, vec2(1.f));
+    const auto& t = registry.transforms.emplace(e, pos, 0.f, vec2(1.f));
+    registry.static_transforms.insert(e, {to_optimized_model_matrix(t)});
     registry.sprites.insert(e, SpriteHandler::create_sprite("creatures/hostile/mimic/idle", LayerType::OBJECTS));
     registry.loot_tables.insert(e, {drops});
     registry.saveables.emplace(e);
@@ -236,4 +239,21 @@ void create_final_chest() {
     collider.box = AABB(0.f, 8.f, 8.f, 8.f);
     registry.npcs.insert(entity, {"Final Chest"});
     registry.saveables.emplace(entity);
+}
+
+void spawn_fixed_position_objects() {
+    for (const auto& [object_type, locs] : Map::get_instance()->get_fixed_spawn_locations()) {
+        for (const vec2& loc : locs) {
+            if (object_type == "obstacle_tree") {
+                create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE", 0, 2, 0.4f}}, loc, TREE_SCALE, 5,
+                                     "pixel_16_woods/round_tree", "arch_round_tree",
+                                     TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)),
+                                     "LEAF", 0.3f);
+            } else if (object_type == "obstacle_roots") {
+                create_resource_node("ROOTS", {{"LOG", 1, 2, 1.f}}, loc, 1.f + Randomizer::get_random_float(0.f, 0.5f),
+                                     3, "roots/roots" + std::to_string(Randomizer::get_random_int(1, 4)), "",
+                                     TweenKeyframes::fade_out(1.f), "", 0.f);
+            }
+        }
+    }
 }

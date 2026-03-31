@@ -40,6 +40,7 @@ NLOHMANN_JSON_SERIALIZE_ENUM(TutorialGoalId, {
     {TutorialGoalId::MOVE_A, "MOVE_A"},
     {TutorialGoalId::MOVE_S, "MOVE_S"},
     {TutorialGoalId::MOVE_D, "MOVE_D"},
+    {TutorialGoalId::SPRINT, "SPRINT"},
     {TutorialGoalId::OPEN_INVENTORY, "OPEN_INVENTORY"},
     {TutorialGoalId::OPEN_CRAFTING, "OPEN_CRAFTING"},
     {TutorialGoalId::OPEN_MAP, "OPEN_MAP"},
@@ -124,51 +125,9 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Motion, velocity);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(AABB, top_left, top_right, bottom_left, bottom_right, block_movement, offset);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Triangle, points);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(NPC, name);
-
-inline void to_json(nlohmann::json& j, const TriangleMesh& tm) {
-    j = {{"mesh_name", tm.mesh_name},
-         {"texture_path", tm.texture_path},
-         {"offset_x", tm.offset.x},
-         {"offset_y", tm.offset.y}};
-}
-
-inline void from_json(const nlohmann::json& j, TriangleMesh& tm) {
-    std::string mesh_name = j.value("mesh_name", "");
-    std::string texture_path = j.value("texture_path", "");
-    vec2 offset = vec2(j.value("offset_x", 0.f), j.value("offset_y", 0.f));
-
-    if (!mesh_name.empty() && !texture_path.empty()) {
-        Texture t = RenderSystem::get_instance()->query_texture(texture_path);
-        tm = PhysicsSystem::get_instance()->get_new_coll_mesh(mesh_name, t, offset);
-    } else {
-        tm = TriangleMesh();
-    }
-}
-
-inline void to_json(nlohmann::json& j, const ParticleSpawnParams& p) {
-    j = nlohmann::json::object();
-    if (p.direction) j["direction"] = *p.direction;
-    if (p.offset_forward) j["offset_forward"] = *p.offset_forward;
-    if (p.offset_forward_range) j["offset_forward_range"] = *p.offset_forward_range;
-    if (p.offset_lateral) j["offset_lateral"] = *p.offset_lateral;
-    if (p.offset_lateral_range) j["offset_lateral_range"] = *p.offset_lateral_range;
-    if (p.particles_per_second) j["particles_per_second"] = *p.particles_per_second;
-    if (p.spawn_offset) j["spawn_offset"] = *p.spawn_offset;
-}
-
-inline void from_json(const nlohmann::json& j, ParticleSpawnParams& p) {
-    if (j.contains("direction")) p.direction = j["direction"].get<vec2>();
-    if (j.contains("offset_forward")) p.offset_forward = j["offset_forward"].get<float>();
-    if (j.contains("offset_forward_range")) p.offset_forward_range = j["offset_forward_range"].get<float>();
-    if (j.contains("offset_lateral")) p.offset_lateral = j["offset_lateral"].get<float>();
-    if (j.contains("offset_lateral_range")) p.offset_lateral_range = j["offset_lateral_range"].get<float>();
-    if (j.contains("particles_per_second")) p.particles_per_second = j["particles_per_second"].get<int>();
-    if (j.contains("spawn_offset")) p.spawn_offset = j["spawn_offset"].get<vec2>();
-}
-
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(StaticTransform, model_matrix);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ParticleGenerator, type, spawn_rate, timer, lifetime, spawn_params, is_active);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ParticleGeneratorGroup, generators);
-
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Collider, box, mesh_bounds);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(AnimateItem, loop, pop_when_complete, propagate_frame, interval, texture, channel, frame);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Animate, timer, item_stack);
@@ -182,22 +141,11 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MoonPuzzleController, is_activat
                                                  spawn_interval, spawn_timer, children, indicators);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MoonPuzzleBlock, stage);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Text, layer, color, font_name, data);
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Sprite, layer, channel, frame, anchor, texture);
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Keyframe, func, time, position, rotation, scale, pre_model, post_model, color, rotation_anchor, scale_anchor);
+// NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Sprite, layer, channel, frame, anchor, texture);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Tween, destroy_on_complete, loop, timer, index, curr_state, keyframes);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(DeathTween, frames);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(DropEntry, item, min, max, chance);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LootTable, drops);
-
-inline void to_json(nlohmann::json& j, const Texture& t) {
-    j = {{"path", t.get_path()}};
-}
-
-inline void from_json(const nlohmann::json& j, Texture& t) {
-    std::string path = j.value("path", "error");
-    t = RenderSystem::get_instance()->query_texture(path);
-}
-
 // TODO(Leave)(peyton): How to save tweens w/ function pointers?
 
 // Global pointer to a map used during loading to translate old IDs to new ones
@@ -210,3 +158,22 @@ void from_json(const nlohmann::json& j, Entity& e);
 void from_json(const nlohmann::json& j, ItemDefinition& def);
 void from_json(const nlohmann::json& j, CreatureDefinition& def);
 void from_json(const nlohmann::json& j, ParticleDefinition& def);
+
+void to_json(nlohmann::json& j, const std::vector<Keyframe>& kv);
+void from_json(const nlohmann::json& j, std::vector<Keyframe>& kv);
+void to_json(nlohmann::json& j, const Keyframe& kf);
+void from_json(const nlohmann::json& j, Keyframe& kf);
+
+void to_json(nlohmann::json&, const StaticTransform& st);
+
+void to_json(nlohmann::json& j, const TriangleMesh& tm);
+void from_json(const nlohmann::json& j, TriangleMesh& tm);
+
+void to_json(nlohmann::json& j, const ParticleSpawnParams& p);
+void from_json(const nlohmann::json& j, ParticleSpawnParams& p);
+
+void to_json(nlohmann::json& j, const Texture& t);
+void from_json(const nlohmann::json& j, Texture& t);
+
+void to_json(nlohmann::json& j, const Sprite& s);
+void from_json(const nlohmann::json& j, Sprite& s);

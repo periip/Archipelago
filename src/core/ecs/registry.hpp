@@ -3,7 +3,6 @@
 #include <vector>
 
 #include "components.hpp"
-#include "core/ecs/ecs.hpp"
 #include "core/format.hpp"
 #include "core/logger.hpp"
 #include "ecs.hpp"
@@ -49,7 +48,7 @@ public:
     ComponentContainer<Hint> hints{"hints", false};
     ComponentContainer<DeathTween> death_tweens{"death_tweens"};
     ComponentContainer<Footstep> footsteps{"footsteps"};
-    ComponentContainer<ModelMatrix> model_matrices{"model_matrices"};
+    ComponentContainer<StaticTransform> static_transforms{"static_transforms"};
     ComponentContainer<Collider> colliders{"colliders"};
     ComponentContainer<Saveable> saveables{"saveables"};
     ComponentContainer<Text> texts{"texts"};
@@ -66,6 +65,8 @@ public:
 
     ComponentContainer<RepairableTile> repairable_tiles{"repairable_tiles"};
     ComponentContainer<NPC> npcs{"npcs"};
+
+    ComponentContainer<RepairableStruct> repairable_structures{"repairable_structures"};
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -107,7 +108,7 @@ public:
         registry_list.push_back(&debug_meshes);
         registry_list.push_back(&death_tweens);
         registry_list.push_back(&footsteps);
-        registry_list.push_back(&model_matrices);
+        registry_list.push_back(&static_transforms);
         registry_list.push_back(&colliders);
         registry_list.push_back(&texts);
         registry_list.push_back(&saveables);
@@ -124,6 +125,8 @@ public:
 
         registry_list.push_back(&repairable_tiles);
         registry_list.push_back(&npcs);
+
+        registry_list.push_back(&repairable_structures);
     }
 
     void clear_all_components();

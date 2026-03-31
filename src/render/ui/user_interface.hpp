@@ -36,5 +36,7 @@ public:
         return old_man_screen;
     }
 
+    bool check_imgui_wants_mouse();
+
     void reset_crafting_window();
 };

@@ -80,6 +80,7 @@ void GlobalPlayer::initialize() {
     group.generators.emplace_back("FOOTSTEP_DUST", params, false);
 
     world_spawn = Map::get_instance()->get_object_location("starting_point");
+    respawn_loc = Map::get_instance()->get_object_location("respawn_spot");
     logger.info("Starting point found at (%f, %f)", world_spawn.x, world_spawn.y);
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
     logger.info("Player initialized");
@@ -128,7 +129,7 @@ void GlobalPlayer::on_death() {
 }
 
 void GlobalPlayer::respawn() {
-    transform().position = world_spawn;
+    transform().position = respawn_loc;
     health().hp = MAX_HP;
     vitals() = {MAX_HUNGER, MAX_THIRST};
     motion().velocity = vec2(0.f);
@@ -477,6 +478,10 @@ void GlobalPlayer::age_up() {
 
 vec2 GlobalPlayer::get_world_spawn() {
     return world_spawn;
+}
+
+vec2 GlobalPlayer::get_respawn_loc() {
+    return respawn_loc;
 }
 
 void GlobalPlayer::reset() {

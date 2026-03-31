@@ -4,6 +4,11 @@
     "tooltip": "A tree, it looks like it could be chopped down for wood.",
     "is_resource_node": true
   },
+  "ROOTS": {
+    "clean_name": "Tree Roots",
+    "tooltip": "Massive roots from somewhere",
+    "is_resource_node": true
+  },
   "CACTUS": {
     "clean_name": "Cactus",
     "tooltip": "a neat thing walking into these isn't lethal",
@@ -211,6 +216,7 @@
       "cooldown_ms": 500.0,
       "allowed_items": [
         "TREE",
+        "ROOTS",
         "CACTUS"
       ],
       "allowed_creatures": [
