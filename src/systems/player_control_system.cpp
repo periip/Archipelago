@@ -222,7 +222,7 @@ void PlayerControlSystem::handle_interact() {
     }
 
     if (!Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed &&
-        !registry.npcs.has(nearest_entity)) {
+        (!registry.npcs.has(nearest_entity) && !registry.note_items.has(nearest_entity))) {
         NotificationSystem::get_instance()->create_notification(
             "You feel too weak to pick this up. Maybe you should find something to eat.", "player");
 

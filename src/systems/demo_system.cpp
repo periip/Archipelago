@@ -364,6 +364,10 @@ void DemoSystem::spawn() {
     // Spawn the map, in the house
     create_ground_item("MAP", map->get_object_location("map"), "map", 1, MAP_SCALE);
 
+    // Spawn the awake note
+    auto awake_note = create_ground_item("NOTE", map->get_object_location("awake_note"), "note", 1, 0.5f);
+    registry.note_items.insert(awake_note, {"AWAKE"});
+
     create_old_man();
     create_final_chest();
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("music_puzzle"));

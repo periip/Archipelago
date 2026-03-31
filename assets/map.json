@@ -7070,6 +7070,17 @@
                  "width":0,
                  "x":470.166666666667,
                  "y":2683.66666666667
+                }, 
+                {
+                 "height":15.3333333333335,
+                 "id":243,
+                 "name":"awake_note",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":18,
+                 "x":418.666666666667,
+                 "y":2680.66666666667
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -12760,8 +12771,8 @@
          "x":0,
          "y":0
         }],
- "nextlayerid":46,
- "nextobjectid":241,
+ "nextlayerid":47,
+ "nextobjectid":245,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.11.2",

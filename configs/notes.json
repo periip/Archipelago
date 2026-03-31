@@ -16,9 +16,14 @@
       "description": "A parchment paper note from the moon puzzle."
     },
     {
+      "name": "AWAKE",
+      "texture": "note/awake",
+      "description": "A strange note you found after waking from the crash."
+    },
+    {
       "name": "PIE_RECIPIE",
-      "texture": "note/bridge",
-      "description": "A parchment paper note about a pie recipie."
+      "texture": "note/pie_recipie",
+      "description": "A note given to you by the old man containing the recipie for his pie."
     }
   ]
 }

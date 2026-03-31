@@ -9,6 +9,7 @@
 #include "core/sound_engine.hpp"
 #include "GLFW/glfw3.h"
 #include "systems/main_puzzle_system.hpp"
+#include "systems/notification_system.hpp"
 #include "systems/proximity_system.hpp"
 #include "systems/render_system.hpp"
 
@@ -89,6 +90,8 @@ void OldManScreen::next_line() {
         if (!Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed && dialogue_idx == 0) {
             g_player.add_items("OLD_MANS_PIE", 1);
             g_player.add_note("PIE_RECIPIE");
+            NotificationSystem::create_notification("Old Man's Pie");
+            NotificationSystem::create_notification("Note");
         }
     } else {
         line_idx++;
