@@ -321,3 +321,97 @@ void from_json(const nlohmann::json& j, Keyframe& kf) {
 void to_json(nlohmann::json& j, const StaticTransform&) {
     j = true;
 }
+
+void to_json(nlohmann::json& j, const TriangleMesh& tm) {
+    j = {{"mesh_name", tm.mesh_name},
+         {"texture_path", tm.texture_path},
+         {"offset_x", tm.offset.x},
+         {"offset_y", tm.offset.y}};
+}
+
+void from_json(const nlohmann::json& j, TriangleMesh& tm) {
+    const std::string mesh_name = j.value("mesh_name", "");
+    const std::string texture_path = j.value("texture_path", "");
+    const vec2 offset = vec2(j.value("offset_x", 0.f), j.value("offset_y", 0.f));
+
+    if (!mesh_name.empty() && !texture_path.empty()) {
+        const Texture t = RenderSystem::get_instance()->query_texture(texture_path);
+        tm = PhysicsSystem::get_instance()->get_new_coll_mesh(mesh_name, t, offset);
+    } else {
+        tm = TriangleMesh();
+    }
+}
+
+void to_json(nlohmann::json& j, const ParticleSpawnParams& p) {
+    j = nlohmann::json::object();
+    if (p.direction) {
+        j["direction"] = *p.direction;
+    }
+    if (p.offset_forward) {
+        j["offset_forward"] = *p.offset_forward;
+    }
+    if (p.offset_forward_range) {
+        j["offset_forward_range"] = *p.offset_forward_range;
+    }
+    if (p.offset_lateral) {
+        j["offset_lateral"] = *p.offset_lateral;
+    }
+    if (p.offset_lateral_range) {
+        j["offset_lateral_range"] = *p.offset_lateral_range;
+    }
+    if (p.particles_per_second) {
+        j["particles_per_second"] = *p.particles_per_second;
+    }
+    if (p.spawn_offset) {
+        j["spawn_offset"] = *p.spawn_offset;
+    }
+}
+
+void from_json(const nlohmann::json& j, ParticleSpawnParams& p) {
+    if (j.contains("direction")) {
+        p.direction = j["direction"].get<vec2>();
+    }
+    if (j.contains("offset_forward")) {
+        p.offset_forward = j["offset_forward"].get<float>();
+    }
+    if (j.contains("offset_forward_range")) {
+        p.offset_forward_range = j["offset_forward_range"].get<float>();
+    }
+    if (j.contains("offset_lateral")) {
+        p.offset_lateral = j["offset_lateral"].get<float>();
+    }
+    if (j.contains("offset_lateral_range")) {
+        p.offset_lateral_range = j["offset_lateral_range"].get<float>();
+    }
+    if (j.contains("particles_per_second")) {
+        p.particles_per_second = j["particles_per_second"].get<int>();
+    }
+    if (j.contains("spawn_offset")) {
+        p.spawn_offset = j["spawn_offset"].get<vec2>();
+    }
+}
+
+void to_json(nlohmann::json& j, const Texture& t) {
+    j = {{"path", t.get_path()}};
+}
+
+void from_json(const nlohmann::json& j, Texture& t) {
+    const std::string path = j.value("path", "error");
+    t = RenderSystem::get_instance()->query_texture(path);
+}
+
+void to_json(nlohmann::json& j, const Sprite& s) {
+    j = {{"layer", s.layer},       {"channel", s.channel},   {"frame", s.frame},
+         {"anchor_x", s.anchor.x}, {"anchor_y", s.anchor.y}, {"texture", s.texture}};
+}
+
+void from_json(const nlohmann::json& j, Sprite& s) {
+    s.layer = j.value("layer", LayerType::GROUND_OBJECTS);
+    s.channel = j.value("channel", 0);
+    s.frame = j.value("frame", 0);
+    s.anchor = vec2(j.value("anchor_x", 0.f), j.value("anchor_y", 0.f));
+    s.texture = j.value("texture", Texture());
+    // logger.info("Deserialized sprite with texture path '%s', channel %d, frame %d", s.texture.get_path(), s.channel,
+    // s.frame);
+    SpriteHandler::set_channel_of_sprite(s, s.channel, s.frame);
+}
