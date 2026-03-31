@@ -55,7 +55,7 @@ const std::vector<Keyframe> colour_flash(const float time, const vec4& colour) {
 }
 
 const std::vector<Keyframe> colour_pulse(const float time, const vec4& dim_colour, const vec4& bright_colour) {
-    return {Keyframe(), Keyframe(0.f, vec2(0.f), 0.f, vec2(1.f), vec4(dim_colour)),
+    return {Keyframe(0.f, vec2(0.f), 0.f, vec2(1.f), vec4(dim_colour)),
             Keyframe(time, vec2(0.f), 0.f, vec2(1.f), vec4(bright_colour), EasingType::EASE_OUT_QUAD),
             Keyframe(time, vec2(0.f), 0.f, vec2(1.f), vec4(dim_colour), EasingType::EASE_IN_QUAD)};
 }
