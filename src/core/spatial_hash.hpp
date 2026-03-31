@@ -23,8 +23,9 @@ public:
     /**
      * @brief Insert grid of points covering an AABB into the spatial hash
      */
-    void insert_aabb(const glm::vec2& position, const AABB& aabb, float scale, float min_spacing = DEFAULT_MIN_SPACING,
-                     const Entity& entity = Entity());
+    void insert_aabb(const glm::vec2& position, const AABB& aabb, glm::vec2 scale,
+                     float min_spacing = DEFAULT_MIN_SPACING, const Entity& entity = Entity());
+
     /**
      * @brief Remove the entity from all cells it is in.
      *
@@ -39,8 +40,8 @@ public:
                               float min_spacing = DEFAULT_MIN_SPACING) const;
 
     std::vector<Entity> get_nearby_entities(const glm::vec2& pos, float min_spacing = DEFAULT_MIN_SPACING) const;
-    std::vector<Entity> get_entities(const glm::vec2& pos, AABB& box);
-    void get_entities(std::vector<Entity>& entities, const glm::vec2& pos, AABB& box);
+    std::vector<Entity> get_entities(const AABB& box);
+    void get_entities(std::vector<Entity>& entities, const AABB& box);
 
     void clear();
 

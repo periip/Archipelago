@@ -41,7 +41,7 @@ bool SpatialHash::has_neighbour(const vec2& pos, float min_spacing) const {
     return false;
 }
 
-void SpatialHash::insert_aabb(const vec2& position, const AABB& aabb, float scale, float min_spacing,
+void SpatialHash::insert_aabb(const vec2& position, const AABB& aabb, vec2 scale, float min_spacing,
                               const Entity& entity) {
     const vec2 top_left = position + aabb.top_left * scale;
     const vec2 bottom_right = position + aabb.bottom_right * scale;
@@ -118,7 +118,7 @@ std::vector<Entity> SpatialHash::get_nearby_entities(const vec2& pos, float min_
 
     for (int y = -range; y <= range; y++) {
         for (int x = -range; x <= range; x++) {
-            const uint64_t key = to_key_int(grid_x + x, grid_y + y);
+            const auto key = to_key_int(grid_x + x, grid_y + y);
             auto cell_it = cells[key];
 
             for (const auto& [entity, other_pos] : cell_it) {
@@ -131,15 +131,15 @@ std::vector<Entity> SpatialHash::get_nearby_entities(const vec2& pos, float min_
     return nearby;
 }
 
-void SpatialHash::get_entities(std::vector<Entity>& entities, const vec2& pos, AABB& box) {
-    const int range_x = static_cast<int>(std::ceil(box.top_right.x - box.bottom_left.x + 1.f) / cell_size);
-    const int range_y = static_cast<int>(std::ceil(box.top_right.y - box.bottom_left.y + 1.f) / cell_size);
-    const int grid_x = static_cast<int>(pos.x / cell_size);
-    const int grid_y = static_cast<int>(pos.y / cell_size);
+void SpatialHash::get_entities(std::vector<Entity>& entities, const AABB& box) {
+    const int min_x = std::max(static_cast<int>((box.top_left.x - 1.f) / cell_size) - 1, 0);
+    const int max_x = std::min(static_cast<int>((box.bottom_right.x + 1.f) / cell_size) + 1, width - 1);
+    const int min_y = std::max(static_cast<int>((box.bottom_right.y - 1.f) / cell_size) - 1, 0);
+    const int max_y = std::min(static_cast<int>((box.top_left.y + 1.f) / cell_size) + 1, height - 1);
 
-    for (int y = -range_y; y <= range_y; y++) {
-        for (int x = -range_x; x <= range_x; x++) {
-            const uint64_t key = to_key_int(grid_x + x, grid_y + y);
+    for (int y = min_y; y <= max_y; y++) {
+        for (int x = min_x; x <= max_x; x++) {
+            const auto key = to_key_int(x, y);
             auto cell_it = cells[key];
 
             for (const auto& [entity, other_pos] : cell_it) {
@@ -149,9 +149,9 @@ void SpatialHash::get_entities(std::vector<Entity>& entities, const vec2& pos, A
     }
 }
 
-std::vector<Entity> SpatialHash::get_entities(const vec2& pos, AABB& box) {
+std::vector<Entity> SpatialHash::get_entities(const AABB& box) {
     std::vector<Entity> nearby;
-    get_entities(nearby, pos, box);
+    get_entities(nearby, box);
     return nearby;
 }
 
