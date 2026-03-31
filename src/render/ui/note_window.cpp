@@ -1,6 +1,7 @@
 #include "note_window.hpp"
 
 #include <algorithm>
+#include <cfloat>
 #include <cmath>
 
 #include "core/player.hpp"
@@ -11,7 +12,7 @@
 void NoteWindow::initialize() {
     initialize_window("Notes", "Your collected notes", GLFW_KEY_N);
     min_size = ImVec2(96.f, 96.f);
-    default_size = ImVec2(48.f * 8.f, 0.f);
+    default_size = ImVec2(48.f * 12.f, 0.f);
 }
 
 void NoteWindow::toggle_open() {
@@ -51,20 +52,15 @@ void NoteWindow::draw_note_icon(const NoteEntry& entry, int id) {
 
 void NoteWindow::draw_contents() {
     rebuild_entries();
+    update_layout();
     if (note_entries.empty()) {
         ImGui::TextDisabled("No notes collected.");
         return;
     }
 
-    const ImGuiStyle& style = ImGui::GetStyle();
-    const float icon_width = 64.f;
-    const float available_width = ImGui::GetContentRegionAvail().x;
-    const int columns = std::max(
-        1, static_cast<int>(std::floor((available_width + style.ItemSpacing.x) / (icon_width + style.ItemSpacing.x))));
-
     for (int i = 0; i < static_cast<int>(note_entries.size()); i++) {
         draw_note_icon(note_entries[i], i);
-        if ((i + 1) % columns != 0 && i + 1 < static_cast<int>(note_entries.size())) {
+        if ((i + 1) % note_columns != 0 && i + 1 < static_cast<int>(note_entries.size())) {
             ImGui::SameLine();
         }
     }
@@ -80,6 +76,27 @@ void NoteWindow::draw() {
     }
 
     BaseWindow::draw();
+}
+
+void NoteWindow::update_layout() {
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const float available_width = ImGui::GetContentRegionAvail().x;
+    const float icon_width = 64.f;
+    const float icon_height = 64.f;
+    const float child_content_width = std::max(1.0f, available_width);
+
+    note_columns = std::max(1, static_cast<int>(std::floor((child_content_width + style.ItemSpacing.x) /
+                                                           (icon_width + style.ItemSpacing.x))));
+    const int rows = std::max(
+        1, static_cast<int>((note_entries.size() + static_cast<std::size_t>(note_columns) - 1) / note_columns));
+    const float icon_grid_height = rows * icon_height + (rows - 1) * style.ItemSpacing.y;
+    const float target_height = icon_grid_height + 120.f;
+
+    min_size = ImVec2(min_size.x, target_height);
+    max_size = ImVec2(FLT_MAX, target_height);
+    if (std::fabs(ImGui::GetWindowSize().y - target_height) > 0.5f) {
+        ImGui::SetWindowSize(ImVec2(ImGui::GetWindowSize().x, target_height));
+    }
 }
 
 // sync note_entries with g_player.collected_notes every frame

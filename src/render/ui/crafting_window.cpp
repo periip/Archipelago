@@ -1,6 +1,7 @@
 #include "crafting_window.hpp"
 
 #include <algorithm>
+#include <cfloat>
 #include <cmath>
 
 #include "core/ecs/item_definitions.hpp"
@@ -14,6 +15,7 @@ namespace {
 const ImVec4 requirements_header_color = ImVec4(0.7f, 0.7f, 0.7f, 1.0f);
 const ImVec4 requirement_ok_color = ImVec4(0.3f, 0.9f, 0.3f, 1.0f);
 const ImVec4 requirement_missing_color = ImVec4(0.9f, 0.4f, 0.4f, 1.0f);
+constexpr float body_vertical_padding = 4.0f;
 }  // namespace
 
 void CraftingWindow::initialize() {
@@ -34,21 +36,16 @@ void CraftingWindow::initialize() {
 void CraftingWindow::draw_contents() {
     // should we include this information?
     // ImGui::Text("Left Click: Craft Item");
+    update_layout();
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(ImGui::GetStyle().WindowPadding.x, body_vertical_padding));
     ImGui::Text("Right Click For More Information");
     draw_recipes();
+    ImGui::PopStyleVar();
 }
 
 void CraftingWindow::draw_recipes() {
     ImGui::TextUnformatted("Crafting Recipes");
     ImGui::Separator();
-
-    const ImGuiStyle& style = ImGui::GetStyle();
-    const float available_width = ImGui::GetContentRegionAvail().x;
-    const float icon_width = 48.0f;
-    const float slot_width = icon_width + style.FramePadding.x * 2.0f;
-    int columns =
-        static_cast<int>(std::floor((available_width + style.ItemSpacing.x) / (slot_width + style.ItemSpacing.x)));
-    columns = std::max(1, columns);
 
     int visible_index = 0;
     bool any_craftable = false;
@@ -65,7 +62,7 @@ void CraftingWindow::draw_recipes() {
 
         draw_button(recipe, g_player.can_craft(recipe.type), already_has);
         visible_index++;
-        if (visible_index % columns != 0) {
+        if (visible_index % recipe_columns != 0) {
             ImGui::SameLine();
         }
     }
@@ -224,4 +221,32 @@ void CraftingWindow::draw_tooltip(const Recipe& recipe, bool already_has) {
         draw_requirement(requirement, true);
     }
     ImGui::EndTooltip();
+}
+
+void CraftingWindow::update_layout() {
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const float available_width = ImGui::GetContentRegionAvail().x;
+    const float icon_width = 48.f;
+    const float icon_height = 48.f;
+    const float slot_width = icon_width + style.FramePadding.x * 2.0f;
+    const float child_content_width = std::max(1.0f, available_width);
+
+    recipe_columns = std::max(1, static_cast<int>(std::floor((child_content_width + style.ItemSpacing.x) /
+                                                             (slot_width + style.ItemSpacing.x))));
+
+    int visible_recipes = 0;
+    for (const Recipe& recipe : recipes) {
+        if (g_player.available_recipe.count(recipe.type)) {
+            visible_recipes++;
+        }
+    }
+    const int rows = std::max(1, (visible_recipes + recipe_columns - 1) / recipe_columns);
+    const float icon_grid_height = rows * icon_height + (rows - 1) * style.ItemSpacing.y;
+    const float target_height = icon_grid_height + 150.f + body_vertical_padding * 2.0f;
+
+    min_size = ImVec2(min_size.x, target_height);
+    max_size = ImVec2(FLT_MAX, target_height);
+    if (std::fabs(ImGui::GetWindowSize().y - target_height) > 0.5f) {
+        ImGui::SetWindowSize(ImVec2(ImGui::GetWindowSize().x, target_height));
+    }
 }
