@@ -16,6 +16,12 @@ namespace {
 bool has_pie_items() {
     return g_player.has_items("WATERMELON") && g_player.has_items("CLOVER_LEAF") && g_player.has_items("GLOWING_DUST");
 }
+
+void remove_pie_items() {
+    g_player.remove_items("WATERMELON", 1);
+    g_player.remove_items("CLOVER_LEAF", 1);
+    g_player.remove_items("GLOWING_DUST", 1);
+}
 }  // namespace
 
 OldManScreen::OldManScreen() {
@@ -50,25 +56,24 @@ void OldManScreen::show() {
         dialogue_idx = 0;
         loop = false;
     } else if (MainPuzzleSystem::get_instance()->get_completed_puzzles() >= 2 && has_pie_items()) {
-        if (dialogue_idx == 0) {
-            dialogue_idx = 1;
-            registry.npcs.for_each([&](const Entity& entity, const auto& npc) {
-                if (npc.name == "Final Chest" && !registry.interactables.has(entity)) {
-                    registry.interactables.emplace(entity);
-                }
-            });
-            loop = false;
-        }
+        dialogue_idx = 2;
+        registry.npcs.for_each([&](const Entity& entity, const auto& npc) {
+            if (npc.name == "Final Chest" && !registry.interactables.has(entity)) {
+                registry.interactables.emplace(entity);
+            }
+        });
+        remove_pie_items();
+        loop = false;
     } else {
+        dialogue_idx = 1;
         Randomizer::shuffle(lines[0]);
-        dialogue_idx = 0;
         loop = true;
     }
 }
 
 void OldManScreen::next_line() {
     const double now = glfwGetTime();
-    if (lines.empty() || (now - last_sound_time) < 1.0) {
+    if (lines.empty() || (now - last_sound_time) < 0.05) {
         return;
     }
     last_sound_time = now;
@@ -81,13 +86,10 @@ void OldManScreen::next_line() {
         hide();
 
         // if this was the tutorial dialogue, mark the goal as completed
-        auto restore_strength_goal = Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH];
-        if (!restore_strength_goal.completed && dialogue_idx == 0) {
-            restore_strength_goal.completed = true;
+        if (!Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed && dialogue_idx == 0) {
             g_player.add_items("OLD_MANS_PIE", 1);
             g_player.add_note("PIE_RECIPIE");
         }
-
     } else {
         line_idx++;
     }

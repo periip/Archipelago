@@ -421,6 +421,10 @@ bool GlobalPlayer::consume_item(const ItemType& type) {
         SoundEngine::get_instance()->play_sound("misc/drink", 0.5f);
     }
 
+    if (type == "OLD_MANS_PIE") {
+        Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed = true;
+    }
+
     logger.info("Consumed %s", def.clean_name.data());
     return remove_items(type, 1);
 }
