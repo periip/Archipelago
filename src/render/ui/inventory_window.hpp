@@ -25,6 +25,10 @@ class InventoryWindow final : public BaseWindow {
 
     std::vector<ResourceItem> resources;
     std::vector<ToolItem> tools;
+    int resource_columns = 1;
+    int tool_columns = 1;
+    float resources_child_height = 0.0f;
+    float tools_child_height = 0.0f;
 
     void draw_contents() override;
     void draw_resources();
@@ -32,7 +36,7 @@ class InventoryWindow final : public BaseWindow {
     void draw_resource_row(const ResourceItem& item, int id);
     std::vector<ResourceItem> get_resources();
     std::vector<ToolItem> get_tools();
-    void update_dynamic_min_size();
+    void update_layout();
 
 public:
     void initialize() override;

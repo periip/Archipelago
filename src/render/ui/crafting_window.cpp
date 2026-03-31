@@ -1,5 +1,8 @@
 #include "crafting_window.hpp"
 
+#include <algorithm>
+#include <cmath>
+
 #include "core/ecs/item_definitions.hpp"
 #include "core/player.hpp"
 #include "core/sound_engine.hpp"
@@ -39,6 +42,15 @@ void CraftingWindow::draw_recipes() {
     ImGui::TextUnformatted("Crafting Recipes");
     ImGui::Separator();
 
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const float available_width = ImGui::GetContentRegionAvail().x;
+    const float icon_width = 48.0f;
+    const float slot_width = icon_width + style.FramePadding.x * 2.0f;
+    int columns =
+        static_cast<int>(std::floor((available_width + style.ItemSpacing.x) / (slot_width + style.ItemSpacing.x)));
+    columns = std::max(1, columns);
+
+    int visible_index = 0;
     bool any_craftable = false;
     for (const Recipe& recipe : recipes) {
         if (!g_player.available_recipe.count(recipe.type)) {
@@ -52,6 +64,10 @@ void CraftingWindow::draw_recipes() {
         const bool already_has = stacks >= item_definitions.at(recipe.type).max_stack;
 
         draw_button(recipe, g_player.can_craft(recipe.type), already_has);
+        visible_index++;
+        if (visible_index % columns != 0) {
+            ImGui::SameLine();
+        }
     }
 
     if (!any_craftable) {
@@ -195,8 +211,6 @@ void CraftingWindow::draw_button(const Recipe& recipe, bool can_craft, bool alre
         logger.info(std::string("Crafting ") + std::string(recipe.name) + "!");
         g_player.craft_item(recipe.type);
     }
-
-    ImGui::SameLine();
 }
 
 void CraftingWindow::draw_tooltip(const Recipe& recipe, bool already_has) {

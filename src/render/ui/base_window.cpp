@@ -67,7 +67,7 @@ void BaseWindow::draw() {
     }
 
     const bool was_open = open;
-    ImGui::SetNextWindowSizeConstraints(min_size, ImVec2(FLT_MAX, FLT_MAX));
+    ImGui::SetNextWindowSizeConstraints(min_size, max_size);
     ImGui::SetNextWindowSize(default_size, ImGuiCond_FirstUseEver);
     ImGui::Begin(window_title.c_str(), &open, get_window_flags());
     ImGui::PushTextWrapPos(0.0f);

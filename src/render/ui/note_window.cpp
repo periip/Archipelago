@@ -1,5 +1,8 @@
 #include "note_window.hpp"
 
+#include <algorithm>
+#include <cmath>
+
 #include "core/player.hpp"
 #include "core/sound_engine.hpp"
 #include "imgui.h"
@@ -7,6 +10,8 @@
 
 void NoteWindow::initialize() {
     initialize_window("Notes", "Your collected notes", GLFW_KEY_N);
+    min_size = ImVec2(96.f, 96.f);
+    default_size = ImVec2(48.f * 8.f, 0.f);
 }
 
 void NoteWindow::toggle_open() {
@@ -51,22 +56,28 @@ void NoteWindow::draw_contents() {
         return;
     }
 
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const float icon_width = 64.f;
+    const float available_width = ImGui::GetContentRegionAvail().x;
+    const int columns = std::max(
+        1, static_cast<int>(std::floor((available_width + style.ItemSpacing.x) / (icon_width + style.ItemSpacing.x))));
+
     for (int i = 0; i < static_cast<int>(note_entries.size()); i++) {
         draw_note_icon(note_entries[i], i);
-        ImGui::SameLine();
+        if ((i + 1) % columns != 0 && i + 1 < static_cast<int>(note_entries.size())) {
+            ImGui::SameLine();
+        }
     }
 }
 
 ImGuiWindowFlags NoteWindow::get_window_flags() const {
-    return ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoResize;
+    return ImGuiWindowFlags_None;
 }
 
 void NoteWindow::draw() {
     if (g_player.collected_notes.empty()) {
         return;
     }
-
-    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_Always);
 
     BaseWindow::draw();
 }
