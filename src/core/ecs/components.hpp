@@ -635,3 +635,7 @@ struct NPC {
 };
 
 struct FinishedPuzzle {};
+
+struct StaticTransform {
+    mat3 model_matrix;
+};

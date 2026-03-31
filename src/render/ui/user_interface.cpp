@@ -92,6 +92,18 @@ void UserInterface::render() {
 
     if (Game::get_instance()->state == Game::State::PLAYING) {
         HUDSystem::get_instance()->draw_time_hud();
+
+        // hardcoded on assuming craftwindow is always first
+        bool any_other_open = false;
+        for (size_t i = 1; i < windows.size(); i++) {
+            if (windows.at(i)->is_open()) {
+                any_other_open = true;
+            }
+        }
+        if (!any_other_open && !g_player.dead()) {
+            auto* crafting = dynamic_cast<CraftingWindow*>(windows.at(0).get());
+            crafting->draw_locked_recipes();
+        }
     }
 
     death_screen.draw();
@@ -101,4 +113,14 @@ void UserInterface::render() {
     ImGui::Render();
     // Draws ImGui using OpenGL (must be called after game rendering is done!)
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+}
+
+bool UserInterface::check_imgui_wants_mouse() {
+    return ImGui::GetIO().WantCaptureMouse;
+}
+
+// assumes craftwindow is first
+void UserInterface::reset_crafting_window() {
+    auto* crafting = dynamic_cast<CraftingWindow*>(windows.at(0).get());
+    crafting->reset_locked_recipes();
 }

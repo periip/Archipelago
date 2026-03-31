@@ -83,7 +83,7 @@ void RenderSystem::render_sprites_instanced(const std::vector<InstanceData>& ins
     }
 
     // Bind the instanced VAO
-    glBindVertexArray(instanced_vao);
+    glBindVertexArray(instance_vao);
 
     auto program = shaders.at("sprite_instanced");
     glUseProgram(program);
@@ -408,9 +408,10 @@ void RenderSystem::render() {
                 return;
             }
 
-            auto transform = registry.transforms.get(entity);
             vec4 color(1.f);
-            auto model_matrix = to_optimized_model_matrix(transform);
+            auto model_matrix = registry.static_transforms.has(entity)
+                                    ? registry.static_transforms.get(entity).model_matrix
+                                    : to_optimized_model_matrix(registry.transforms.get(entity));
             if (registry.tweens.has(entity)) {
                 auto& tween = registry.tweens.get(entity);
                 model_matrix = tween.curr_state.post_model * model_matrix * tween.curr_state.pre_model;
@@ -479,9 +480,10 @@ void RenderSystem::render() {
         registry.debug_meshes.for_each([&](const Entity& entity, DebugMesh&) {
             if (registry.colliders.has(entity)) {
                 assert(registry.transforms.has(entity));
-                auto transform = registry.transforms.get(entity);
                 const Collider col = registry.colliders.get(entity);
-                const auto& model_matrix = to_optimized_model_matrix(transform);
+                const auto& model_matrix = registry.static_transforms.has(entity)
+                                               ? registry.static_transforms.get(entity).model_matrix
+                                               : to_optimized_model_matrix(registry.transforms.get(entity));
                 if (distance_check(model_matrix)) {
                     for (const auto& [type, mesh] : col.mesh_bounds) {
                         render_debug_mesh(mesh, model_matrix, game_view_matrix, game_projection_matrix,

@@ -148,25 +148,22 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
     const vec2 self_position = model_matrix[2];
 
     Collider& e_col = registry.colliders.get(entity);
-    AABB aabb = get_world_aabb(e_col.box, model_matrix);
+    const AABB aabb = get_world_aabb(e_col.box, model_matrix);
 
     bool did_collide = false;
-    registry.colliders.for_each([&](const Entity& other, Collider& o_col) {
+
+    const std::vector<Entity> nearby_entities = collision_spatial_hash.get_nearby_entities(self_position);
+    for (Entity other : nearby_entities) {
         if (other.id() == entity.id()) {
-            return;
+            continue;
         }
 
-        if (!registry.transforms.has(other) || o_col.is_debug) {
-            return;
-        }
-
+        Collider& o_col = registry.colliders.get(other);
         // Skip entities that aren't nearby
-
-        const mat3& model_matrix_other = to_optimized_model_matrix(registry.transforms.get(other));
-        const vec2& other_pos = model_matrix_other[2];
-        if (glm::length2(other_pos - self_position) > MINIMUM_COLLISION_DISTANCE_SQ) {
-            return;
-        }
+        const mat3& model_matrix_other = registry.static_transforms.has(other)
+                                             ? registry.static_transforms.get(other).model_matrix
+                                             : to_optimized_model_matrix(registry.transforms.get(other));
+        // const vec2& other_pos = model_matrix_other[2];
 
         // const mat3& model_matrix_other = registry.model_matrices.get(other);
         // logger.debug("%f %f %f %f", o_col.box.top_left.x, o_col.box.top_left.y, o_col.box.bottom_right.x,
@@ -225,7 +222,7 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
                 did_collide = true;
             }
         }
-    });
+    }
 
     return did_collide;
 }

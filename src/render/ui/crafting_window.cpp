@@ -23,15 +23,16 @@ void CraftingWindow::initialize() {
         }
         recipes.push_back(Recipe{item_type, definition.clean_name, &definition.recipe});
     }
+
+    min_size = ImVec2(96.f, 96.f);
+    default_size = ImVec2(48.f * 8.f, 0.0f);
 }
 
 void CraftingWindow::draw_contents() {
     // should we include this information?
     // ImGui::Text("Left Click: Craft Item");
-    // ImGui::Text("Right Click: Open Recipe Details");
+    ImGui::Text("Right Click For More Information");
     draw_recipes();
-    // stickynotes
-    draw_locked_recipes();
 }
 
 void CraftingWindow::draw_recipes() {
@@ -139,10 +140,21 @@ void CraftingWindow::draw_locked_recipes() {
     for (const auto& [recipe, draw] : locked_recipe) {
         if (draw) {
             ImGui::SetNextWindowSize(ImVec2(0.0, 0.0));
-            ImGui::Begin(&recipe.name.data()['\0'], &locked_recipe[recipe]);
+            if (is_open()) {
+                ImGui::SetNextWindowBgAlpha(0.8f);
+            } else {
+                ImGui::SetNextWindowBgAlpha(0.5f);
+            }
+            ImGui::Begin(&recipe.name.data()['\0'], &locked_recipe[recipe], ImGuiWindowFlags_NoFocusOnAppearing);
             draw_recipe(recipe, id++);
             ImGui::End();
         }
+    }
+}
+
+void CraftingWindow::reset_locked_recipes() {
+    for (auto& [key, val] : locked_recipe) {
+        locked_recipe[key] = false;
     }
 }
 

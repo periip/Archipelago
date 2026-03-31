@@ -11,13 +11,11 @@
 class BaseWindow {
 protected:
     Logger logger;
+    ImVec2 min_size = ImVec2(0.f, 0.f);
+    ImVec2 default_size = ImVec2(0.0f, 0.0f);
 
     void initialize_window(std::string_view title, std::string_view subtitle, int key);
     void draw_default_header() const;
-
-    [[nodiscard]] bool is_open() const {
-        return open;
-    }
 
     void set_open(bool should_open);
     virtual void toggle_open();
@@ -44,6 +42,10 @@ public:
 
     static bool any_window_open() {
         return open_window_count > 0;
+    }
+
+    [[nodiscard]] bool is_open() const {
+        return open;
     }
 
 private:

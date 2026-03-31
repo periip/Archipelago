@@ -7,6 +7,7 @@
 #include "core/map.hpp"
 #include "core/player.hpp"
 #include "core/utilities.hpp"
+#include "render/utilities.hpp"
 #include "systems/physics/load_mesh.hpp"
 #include "systems/render_system.hpp"
 
@@ -99,6 +100,20 @@ void PhysicsSystem::step(const float dt) {
     const float culling_dist = 2 * RenderSystem::get_instance()->get_culling_radius();
     const float min_simulation_dist_2 = culling_dist * culling_dist;
 
+    collision_spatial_hash.clear();
+    registry.colliders.for_each([&](const Entity& entity, Collider& col) {
+        if (!registry.transforms.has(entity) || col.is_debug) {
+            return;
+        }
+
+        const mat3& model_matrix = registry.static_transforms.has(entity)
+                                       ? registry.static_transforms.get(entity).model_matrix
+                                       : to_optimized_model_matrix(registry.transforms.get(entity));
+        const vec2& pos = model_matrix[2];
+
+        collision_spatial_hash.insert(pos, entity);
+    });
+
     registry.motions.for_each([&](const Entity& entity, Motion& motion) {
         if (registry.particle_generator_groups.has(entity)) {
             for (auto& generator : registry.particle_generator_groups.get(entity).generators) {
@@ -117,7 +132,7 @@ void PhysicsSystem::step(const float dt) {
             }
         }
 
-        if (glm::length2(motion.velocity) <= EPSILON) {
+        if (length2(motion.velocity) <= EPSILON) {
             return;
         }
 
@@ -128,7 +143,7 @@ void PhysicsSystem::step(const float dt) {
         auto& transform = registry.transforms.get(entity);
 
         // Do not simulate physics for entities that are too far away from the player
-        if (glm::length2(transform.position - p_transform.position) > min_simulation_dist_2) {
+        if (length2(transform.position - p_transform.position) > min_simulation_dist_2) {
             return;
         }
 

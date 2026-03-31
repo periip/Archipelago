@@ -3,6 +3,8 @@
 #include "../../core/game.hpp"
 #include "../../core/player.hpp"
 #include "imgui.h"
+#include "render/ui/user_interface.hpp"
+#include "systems/render_system.hpp"
 
 int BaseWindow::open_window_count = 0;
 
@@ -65,6 +67,8 @@ void BaseWindow::draw() {
     }
 
     const bool was_open = open;
+    ImGui::SetNextWindowSizeConstraints(min_size, ImVec2(FLT_MAX, FLT_MAX));
+    ImGui::SetNextWindowSize(default_size, ImGuiCond_FirstUseEver);
     ImGui::Begin(window_title.c_str(), &open, get_window_flags());
     draw_default_header();
     draw_contents();

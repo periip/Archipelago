@@ -90,7 +90,8 @@ Entity create_ground_item(const ItemType& item, const vec2& pos, const std::stri
     const auto entity = Entity();
     registry.interactables.emplace(entity);
     registry.items.insert(entity, {item});
-    registry.transforms.emplace(entity, pos, Randomizer::get_random_float(0.f, 360.f), vec2(scale));
+    const auto& t = registry.transforms.emplace(entity, pos, Randomizer::get_random_float(0.f, 360.f), vec2(scale));
+    registry.static_transforms.insert(entity, {to_optimized_model_matrix(t)});
     registry.proximities.insert(entity, {TILE_SIZE});
     std::string texture = texture_name;
     if (variants > 1) {
@@ -111,7 +112,8 @@ void create_resource_node(const ItemType& type, const std::vector<DropEntry>& dr
     registry.resource_nodes.insert(entity, {type});
     registry.loot_tables.insert(entity, {drops});
     registry.healths.emplace(entity, hp);
-    registry.transforms.emplace(entity, vec2(pos), 0.f, vec2(scale));
+    const auto& t = registry.transforms.emplace(entity, vec2(pos), 0.f, vec2(scale));
+    registry.static_transforms.insert(entity, {to_optimized_model_matrix(t)});
     registry.proximities.insert(entity, {TILE_SIZE * 3.f});
 
     const Sprite& sp =
@@ -154,7 +156,8 @@ void create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
     const auto e = Entity();
     registry.interactables.emplace(e);
     registry.proximities.insert(e, {TILE_SIZE});
-    registry.transforms.emplace(e, pos, 0.f, vec2(1.f));
+    const auto& t = registry.transforms.emplace(e, pos, 0.f, vec2(1.f));
+    registry.static_transforms.insert(e, {to_optimized_model_matrix(t)});
     registry.sprites.insert(e, SpriteHandler::create_sprite("creatures/hostile/mimic/idle", LayerType::OBJECTS));
     registry.loot_tables.insert(e, {drops});
     registry.saveables.emplace(e);
