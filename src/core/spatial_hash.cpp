@@ -131,10 +131,9 @@ std::vector<Entity> SpatialHash::get_nearby_entities(const vec2& pos, float min_
     return nearby;
 }
 
-std::vector<Entity> SpatialHash::get_entities(const vec2& pos, AABB& box) {
-    std::vector<Entity> nearby;
-    const int range_x = static_cast<int>(std::ceil(box.top_right.x - box.bottom_left.x + 1.f) / cell_size) + 1;
-    const int range_y = static_cast<int>(std::ceil(box.top_right.y - box.bottom_left.y + 1.f) / cell_size) + 1;
+void SpatialHash::get_entities(std::vector<Entity>& entities, const vec2& pos, AABB& box) {
+    const int range_x = static_cast<int>(std::ceil(box.top_right.x - box.bottom_left.x + 1.f) / cell_size);
+    const int range_y = static_cast<int>(std::ceil(box.top_right.y - box.bottom_left.y + 1.f) / cell_size);
     const int grid_x = static_cast<int>(pos.x / cell_size);
     const int grid_y = static_cast<int>(pos.y / cell_size);
 
@@ -144,17 +143,24 @@ std::vector<Entity> SpatialHash::get_entities(const vec2& pos, AABB& box) {
             auto cell_it = cells[key];
 
             for (const auto& [entity, other_pos] : cell_it) {
-                nearby.push_back(entity);
+                entities.push_back(entity);
             }
         }
     }
+}
+
+std::vector<Entity> SpatialHash::get_entities(const vec2& pos, AABB& box) {
+    std::vector<Entity> nearby;
+    get_entities(nearby, pos, box);
     return nearby;
 }
 
 unsigned int SpatialHash::to_key(float x, float y) const {
+    assert(x >= 0 && y >= 0 && "SpatialHash only supports non-negative coordinates");
     return to_key_int(static_cast<uint16_t>(x / cell_size), static_cast<uint16_t>(y / cell_size));
 }
 
 unsigned int SpatialHash::to_key_int(uint16_t gx, uint16_t gy) const {
+    assert(gx < width && gy < height && "Grid coordinates out of bounds");
     return (static_cast<uint32_t>(gx)) * height + static_cast<uint32_t>(gy);
 }

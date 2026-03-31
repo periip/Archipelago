@@ -40,6 +40,7 @@ public:
 
     std::vector<Entity> get_nearby_entities(const glm::vec2& pos, float min_spacing = DEFAULT_MIN_SPACING) const;
     std::vector<Entity> get_entities(const glm::vec2& pos, AABB& box);
+    void get_entities(std::vector<Entity>& entities, const glm::vec2& pos, AABB& box);
 
     void clear();
 
