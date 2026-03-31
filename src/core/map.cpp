@@ -41,6 +41,7 @@ void Map::initialize() {
 void Map::init_tile_instances() {
     const cute_tiled_layer_t* layer = map->layers;
 
+    int layer_idx = 0;
     while (layer) {
         if (!layer->data) {
             layer = layer->next;
@@ -83,10 +84,10 @@ void Map::init_tile_instances() {
 
                 tile_instances.push_back(
                     TileInstance{tex_to_use->texture.get_id(), src, ivec2(map->tilewidth, map->tileheight),
-                                 ivec2(x * map->tilewidth, y * map->tileheight), h_flip, v_flip, diag_flip});
+                                 ivec2(x * map->tilewidth, y * map->tileheight), h_flip, v_flip, diag_flip, layer_idx});
             }
         }
-
+        layer_idx++;
         layer = layer->next;
     }
 }
