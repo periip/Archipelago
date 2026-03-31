@@ -323,7 +323,8 @@
     "behavior": "HOSTILE",
     "health": 10,
     "damage": 3,
-    "speed": 24,
+    "range": 0.9,
+    "speed": 20,
     "scale": -3.0,
     "anim_interval": 200.0,
     "spawn_time": [
