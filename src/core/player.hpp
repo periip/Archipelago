@@ -131,6 +131,12 @@ public:
     bool has_items(const ItemType& type) const;
 
     /**
+     * @brief Checks if the player's inventory has a consumable item
+     * @return true if the player has a consumable item, false otherwise
+     */
+    bool has_consumable() const;
+
+    /**
      * Checks if the currently active hotbar slot is holding this item.
      * @param type The item type to
      * test.

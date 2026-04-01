@@ -424,6 +424,17 @@ bool GlobalPlayer::has_items(const ItemType& type) const {
     return items.find(type) != items.end();
 }
 
+bool GlobalPlayer::has_consumable() const {
+    const auto& items = g_player.inventory().items;
+
+    for (const auto& item : items) {
+        if (item_definitions.at(item.first).is_consumable) {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool GlobalPlayer::consume_item(const ItemType& type) {
     if (!has_items(type)) {
         return false;
@@ -454,6 +465,8 @@ bool GlobalPlayer::consume_item(const ItemType& type) {
     if (type == "OLD_MANS_PIE") {
         Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed = true;
     }
+
+    Game::get_instance()->consumed_item = true;
 
     logger.info("Consumed %s", def.clean_name.data());
     return remove_items(type, 1);
