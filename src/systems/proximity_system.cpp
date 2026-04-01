@@ -151,8 +151,9 @@ void ProximitySystem::update_nearest(const Entity& nearest_entity, const vec2& n
 
 void ProximitySystem::clear_all_nearest() {
     // Clear the nearest
-    registry.hints.for_each(
-        [](const Entity& hints_entity, const auto&) { registry.remove_all_components_of(hints_entity); });
+    while (registry.hints.entities.size() > 0) {
+        registry.remove_all_components_of(registry.hints.entities.back());
+    }
     registry.nearests.for_each([](const Entity& entity, const auto&) { registry.outlines.remove(entity); });
     registry.nearests.clear();
 }

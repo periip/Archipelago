@@ -11,7 +11,7 @@
 class BaseSystem {
 protected:
     bool enabled = true;
-    bool pauses = true;
+    bool paused = true;
     int priority = 0;
 
 public:
@@ -35,12 +35,12 @@ public:
         priority = a_priority;
     }
 
-    void set_pauses(bool _pauses) {
-        pauses = _pauses;
+    void set_paused(bool _paused) {
+        paused = _paused;
     }
 
-    bool get_pauses() {
-        return pauses;
+    bool is_paused() {
+        return paused;
     }
 
     virtual void reset() {}
