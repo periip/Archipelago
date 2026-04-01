@@ -162,15 +162,8 @@ std::unique_ptr<BehaviourTreeAI> make_chase_attack_tree(float detection_radius, 
 //          IsPlayerInRange(attack_radius)
 //          AttackPlayer
 // otherwise, StayIdle
-std::unique_ptr<BehaviourTreeAI> make_mimic_tree(float trigger_radius, float attack_radius) {
+std::unique_ptr<BehaviourTreeAI> make_mimic_tree(float /*trigger_radius*/, float attack_radius) {
     auto root = std::make_unique<Selector>();
-
-    // Branch 1: watch for player until triggered
-    auto watch_seq = std::make_unique<Sequence>();
-    watch_seq->children.push_back(std::make_unique<Inverter>(std::make_unique<IsTriggered>()));
-    watch_seq->children.push_back(std::make_unique<IsPlayerInRange>(trigger_radius));
-    watch_seq->children.push_back(std::make_unique<SetTriggered>());
-    root->children.push_back(std::move(watch_seq));
 
     // Branch 2: once triggered, attack if close
     auto attack_seq = std::make_unique<Sequence>();
