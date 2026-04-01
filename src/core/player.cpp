@@ -58,7 +58,7 @@ void GlobalPlayer::initialize() {
 
     // When the game starts, the player has reduced hp
     registry.healths.emplace(_entity, STARTING_HP, MAX_HP);
-    registry.vitals.emplace(_entity, MAX_HUNGER, 30.f * 1000.f, MAX_THIRST, 45.f * 1000.f);
+    registry.vitals.emplace(_entity, 2, 30.f * 1000.f, 2, 45.f * 1000.f);
 
     registry.footsteps.emplace(_entity, "player/grass", 333.f, 0.3f);
     registry.saveables.emplace(_entity);
@@ -384,6 +384,17 @@ bool GlobalPlayer::has_items(const ItemType& type) const {
     return items.find(type) != items.end();
 }
 
+bool GlobalPlayer::has_consumable() const {
+    const auto& items = g_player.inventory().items;
+
+    for (const auto& item : items) {
+        if (item_definitions.at(item.first).is_consumable) {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool GlobalPlayer::consume_item(const ItemType& type) {
     if (!has_items(type)) {
         return false;
@@ -411,6 +422,12 @@ bool GlobalPlayer::consume_item(const ItemType& type) {
         SoundEngine::get_instance()->play_sound("misc/drink", 0.5f);
     }
 
+    if (type == "OLD_MANS_PIE") {
+        Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed = true;
+    }
+
+    Game::get_instance()->consumed_item = true;
+
     logger.info("Consumed %s", def.clean_name.data());
     return remove_items(type, 1);
 }
@@ -427,6 +444,7 @@ bool GlobalPlayer::add_note(const std::string& note_name) {
     }
     collected_notes.push_back(note_name);
     logger.info("Added note to player: %s", note_name.c_str());
+    SoundEngine::get_instance()->play_sound("misc/note", 1.f);
     return true;
 }
 
