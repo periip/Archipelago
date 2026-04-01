@@ -7092,6 +7092,17 @@
                  "width":11.25,
                  "x":1249.5,
                  "y":2226.25
+                }, 
+                {
+                 "height":0,
+                 "id":297,
+                 "name":"flashlight_puzzle",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":0,
+                 "x":1959.90909090909,
+                 "y":3208.20454545455
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -13107,7 +13118,7 @@
          "y":0
         }],
  "nextlayerid":45,
- "nextobjectid":297,
+ "nextobjectid":298,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.11.2",
