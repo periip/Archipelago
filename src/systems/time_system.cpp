@@ -119,7 +119,7 @@ void TimeSystem::update_music() {
     if (target_track != SoundEngine::get_instance()->get_current_music_track()) {
         m_current_track = target_track;
         auto* se = SoundEngine::get_instance();
-        se->crossfade_music(target_track, 2000);
+        se->crossfade_music(target_track, 5000);  // 5 seconds of fading time
         const auto it = MUSIC_VOLUMES.find(target_track);
         if (it != MUSIC_VOLUMES.end()) {
             se->set_music_volume(it->second);
