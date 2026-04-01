@@ -51,7 +51,7 @@ int main() {
     load_cutscene_definitions(config_path("cutscenes/intro.json"));
 
     render_system->ui_initialize();
-    render_system->set_pauses(false);
+    render_system->set_paused(false);
     auto* window = render_system->get_window();
     GLFWimage icon{};
     std::vector<stbi_uc> icon_pixels;
@@ -83,17 +83,14 @@ int main() {
     HUDSystem::get_instance()->initialize(core_config.get<int>("priorities", "hud"));
 
     CutsceneSystem::get_instance()->initialize(core_config.get<int>("priorities", "cutscene"));
-    CutsceneSystem::get_instance()->set_pauses(false);
+    CutsceneSystem::get_instance()->set_paused(false);
 
     AnimationSystem::get_instance()->initialize(core_config.get<int>("priorities", "animation"));
-    AnimationSystem::get_instance()->set_pauses(false);
 
     StartScreenSystem::get_instance()->initialize(core_config.get<int>("priorities", "start_screen"));
-    StartScreenSystem::get_instance()->set_pauses(false);
+    StartScreenSystem::get_instance()->set_paused(false);
 
     ParticleSystem::get_instance()->initialize(core_config.get<int>("priorities", "particle"));
-    ParticleSystem::get_instance()->set_pauses(false);
-
     LootSystem::get_instance()->initialize(core_config.get<int>("priorities", "loot"));
     RepairSystem::get_instance()->initialize(core_config.get<int>("priorities", "repair"));
     TileRepairSystem::get_instance()->initialize(core_config.get<int>("priorities", "tile_repair"));
@@ -101,7 +98,7 @@ int main() {
     /* ================ */
     /* Cleanup system must run last */
     CleanupSystem::get_instance()->initialize(core_config.get<int>("priorities", "cleanup"));
-    CleanupSystem::get_instance()->set_pauses(false);
+    CleanupSystem::get_instance()->set_paused(false);
 
     auto sound_engine = SoundEngine::get_instance();
     sound_engine->initialize();
