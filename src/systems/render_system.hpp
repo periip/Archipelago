@@ -55,8 +55,14 @@ class RenderSystem : public GameSystem<RenderSystem> {
 
     // Vertex Array Object
     GLuint vao;
-    GLuint instanced_vao;  // VAO for instanced sprite rendering
-    GLuint text_instanced_vbo;
+    GLuint instance_vao;  // VAO for instanced sprite rendering
+    GLuint map_instance_vao;
+
+    // Sprite VBO and IBO
+    std::vector<TileVertex> tile_vbo;  // Vertex data
+    std::vector<uint16_t> tile_ibo;    // Index data
+    GLuint tile_vbo_id;                // GPU buffer ID
+    GLuint tile_ibo_id;
 
     // Text VAO and VBO for rendering text
     GLuint text_vao;
@@ -104,6 +110,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     std::deque<float> frame_times;
 
     bool debug_collision = false;
+    bool skip_gl_errors = false;  // Skip GL error checks for batch operations
     void render_transform_positions();
 
     // Debug render
@@ -297,13 +304,11 @@ class RenderSystem : public GameSystem<RenderSystem> {
 public:
     bool toggle_fps;
 
-    using GameSystem<RenderSystem>::initialize;
-
     /**
      * @brief Initialize the Render System with a config (default loads
      * configs/render.json).
      */
-    void initialize(Config a_config = Config(config_path("render.json")));
+    void initialize(int a_priority) override;
 
     /**
      * @brief Initialize ImGUI
@@ -546,6 +551,14 @@ public:
     vec2 get_default_size();
     void toggle_debug_render();
 
+    /**
+     * @brief Toggle GL error checking. Saves a lot of time during batch operations in pre_render_map.
+     * @param enabled If true, skip gl_has_errors() calls
+     */
+    void set_skip_gl_errors(bool enabled) {
+        skip_gl_errors = enabled;
+    }
+
     void render_performance_metrics();
     vec2 normalized_to_screen_position(const vec2& normalized_position) const;
 
@@ -555,6 +568,8 @@ public:
 
     void draw_rect_screen_space(float cx, float cy, float w, float h, vec4 color);
     vec2 measure_text(const std::string& text, const std::string& font_name, float scale);
+
+    bool load_image(const std::string& image_path, GLFWimage& image, std::vector<stbi_uc>& pixels);
 
     UserInterface& get_ui() {
         return ui;

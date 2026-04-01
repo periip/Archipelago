@@ -1,5 +1,7 @@
 #include "old_man_screen.hpp"
 
+#include <core/player.hpp>
+
 #include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
@@ -7,18 +9,36 @@
 #include "core/sound_engine.hpp"
 #include "GLFW/glfw3.h"
 #include "systems/main_puzzle_system.hpp"
+#include "systems/notification_system.hpp"
 #include "systems/proximity_system.hpp"
 #include "systems/render_system.hpp"
 
+namespace {
+bool has_pie_items() {
+    return g_player.has_items("WATERMELON") && g_player.has_items("CLOVER_LEAF") && g_player.has_items("GLOWING_DUST");
+}
+
+void remove_pie_items() {
+    g_player.remove_items("WATERMELON", 1);
+    g_player.remove_items("CLOVER_LEAF", 1);
+    g_player.remove_items("GLOWING_DUST", 1);
+}
+}  // namespace
+
 OldManScreen::OldManScreen() {
     const std::string path = config_path("old_man_lines.json");
+    std::vector<std::string> mumble_lines, ending_lines, tutorial_lines;
     try {
         Config cfg(path);
-        mumble_lines = cfg.get<std::vector<std::string>>("lines");
+        mumble_lines = cfg.get<std::vector<std::string>>("mumble_lines");
+        ending_lines = cfg.get<std::vector<std::string>>("ending_lines");
+        tutorial_lines = cfg.get<std::vector<std::string>>("tutorial_lines");
     } catch (...) {
         mumble_lines.emplace_back("Go away! I'm busy...");
+        ending_lines.emplace_back("Congratulations, you've completed my puzzles...");
+        tutorial_lines.emplace_back("Here, take this pie, it should restore your strength...");
     }
-    lines = {mumble_lines, ending_lines};
+    lines = {tutorial_lines, mumble_lines, ending_lines};
     on_key_pressed.listen(this, &OldManScreen::handle_key);
 }
 
@@ -33,24 +53,28 @@ void OldManScreen::show() {
     SoundEngine::get_instance()->play_sound_random("misc/old_man", 0.5f);
 
     line_idx = 0;
-    if (MainPuzzleSystem::get_instance()->get_completed_puzzles() >= 2 && dialogue_idx == 0) {
-        dialogue_idx = 1;
+    if (!Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed) {
+        dialogue_idx = 0;
+        loop = false;
+    } else if (MainPuzzleSystem::get_instance()->get_completed_puzzles() >= 2 && has_pie_items()) {
+        dialogue_idx = 2;
         registry.npcs.for_each([&](const Entity& entity, const auto& npc) {
             if (npc.name == "Final Chest" && !registry.interactables.has(entity)) {
                 registry.interactables.emplace(entity);
             }
         });
+        remove_pie_items();
         loop = false;
-    } else if (MainPuzzleSystem::get_instance()->get_completed_puzzles() == 0) {
+    } else {
+        dialogue_idx = 1;
         Randomizer::shuffle(lines[0]);
-        dialogue_idx = 0;
         loop = true;
     }
 }
 
 void OldManScreen::next_line() {
     const double now = glfwGetTime();
-    if (lines.empty() || (now - last_sound_time) < 2.0) {
+    if (lines.empty() || (now - last_sound_time) < 0.05) {
         return;
     }
     last_sound_time = now;
@@ -59,7 +83,16 @@ void OldManScreen::next_line() {
     if (loop) {
         line_idx = (line_idx + 1) % static_cast<int>(lines[dialogue_idx].size());
     } else if (line_idx + 1 == static_cast<int>(lines[dialogue_idx].size())) {
+        // if not looping and at the end of the lines, close the dialogue
         hide();
+
+        // if this was the tutorial dialogue, mark the goal as completed
+        if (!Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed && dialogue_idx == 0) {
+            g_player.add_items("OLD_MANS_PIE", 1);
+            g_player.add_note("PIE_RECIPIE");
+            NotificationSystem::create_notification("Old Man's Pie");
+            NotificationSystem::create_notification("Note");
+        }
     } else {
         line_idx++;
     }

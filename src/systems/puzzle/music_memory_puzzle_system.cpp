@@ -144,9 +144,11 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controlle
                     registry.note_items.insert(music_puzzle_note_entity, {"MUSIC PUZZLE NOTE"});
                     create_ground_item("REPAIR_HAMMER", vec2(2025, 3988), "repair_hammer", 1, 1.f);
                     create_ground_item("SEASHELL", vec2(2010, 3988), "seashell", 1, SEASHELL_SCALE);
+                    registry.note_items.insert(music_puzzle_note_entity, {"MUSIC_PUZZLE"});
                     const Entity bridge_note_entity =
                         create_ground_item("NOTE", vec2(2540, 3635), "note", 1, NOTE_SCALE);
-                    registry.note_items.insert(bridge_note_entity, {"BRIDGE NOTE"});
+                    registry.note_items.insert(bridge_note_entity, {"BRIDGE_NOTE"});
+                    create_ground_item("WATERMELON", vec2(2025, 3990), "watermelon", 1, 1.f);
                 } else {
                     // Play sound sequence for current stage
                     controller.play_sound_timer = PLAY_SOUND_COOLDOWN;

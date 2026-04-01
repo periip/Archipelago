@@ -83,7 +83,7 @@ void PlayerControlSystem::handle_movement() {
 
     // Calculate max and step veGlobalPlayerlocity based on the unit vector
     vec2 max_velocity = GlobalPlayer::MAX_VELOCITY * new_direction;
-    if (sprint) {
+    if (sprint && g_player.can_sprint) {
         max_velocity.x *= SPRINT_MULTIPLIER;
         max_velocity.y *= SPRINT_MULTIPLIER;
     }
@@ -218,6 +218,16 @@ void PlayerControlSystem::handle_interact() {
 
     const Entity& nearest_entity = registry.nearests.entities.front();
     if (registry.resource_nodes.has(nearest_entity)) {
+        return;
+    }
+
+    if (!Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed &&
+        (!registry.npcs.has(nearest_entity) && !registry.note_items.has(nearest_entity))) {
+        NotificationSystem::get_instance()->create_notification(
+            "You feel too weak to pick this up. Maybe you should find something to eat.", "player");
+
+        // Prevent the player from spamming the interact button and creating a notification every frame
+        can_pickup = false;
         return;
     }
 
@@ -383,7 +393,7 @@ void PlayerControlSystem::on_click(const int button, const int action, int) {
     }
 
     // Disable left click attack when any window is open
-    if (BaseWindow::any_window_open()) {
+    if (RenderSystem::get_instance()->get_ui().check_imgui_wants_mouse()) {
         return;
     }
 
@@ -402,7 +412,7 @@ void PlayerControlSystem::on_scroll(const double /*xoffset*/, const double yoffs
     }
 
     // only allow scrolling when no window in open
-    if (!BaseWindow::any_window_open()) {
+    if (!RenderSystem::get_instance()->get_ui().check_imgui_wants_mouse()) {
         // yoffset > 0 means scroll up -> go to previous slot
         // yoffset < 0 means scroll down -> go to next slot
         if (yoffset > 0.0) {

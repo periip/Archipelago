@@ -48,7 +48,7 @@ public:
     ComponentContainer<Hint> hints{"hints", false};
     ComponentContainer<DeathTween> death_tweens{"death_tweens"};
     ComponentContainer<Footstep> footsteps{"footsteps"};
-    ComponentContainer<ModelMatrix> model_matrices{"model_matrices"};
+    ComponentContainer<StaticTransform> static_transforms{"static_transforms"};
     ComponentContainer<Collider> colliders{"colliders"};
     ComponentContainer<Saveable> saveables{"saveables"};
     ComponentContainer<Text> texts{"texts"};
@@ -108,7 +108,7 @@ public:
         registry_list.push_back(&debug_meshes);
         registry_list.push_back(&death_tweens);
         registry_list.push_back(&footsteps);
-        registry_list.push_back(&model_matrices);
+        registry_list.push_back(&static_transforms);
         registry_list.push_back(&colliders);
         registry_list.push_back(&texts);
         registry_list.push_back(&saveables);

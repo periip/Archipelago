@@ -160,8 +160,10 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
 
         Collider& o_col = registry.colliders.get(other);
         // Skip entities that aren't nearby
-        const mat3& model_matrix_other = to_optimized_model_matrix(registry.transforms.get(other));
-        const vec2& other_pos = model_matrix_other[2];
+        const mat3& model_matrix_other = registry.static_transforms.has(other)
+                                             ? registry.static_transforms.get(other).model_matrix
+                                             : to_optimized_model_matrix(registry.transforms.get(other));
+        // const vec2& other_pos = model_matrix_other[2];
 
         // const mat3& model_matrix_other = registry.model_matrices.get(other);
         // logger.debug("%f %f %f %f", o_col.box.top_left.x, o_col.box.top_left.y, o_col.box.bottom_right.x,

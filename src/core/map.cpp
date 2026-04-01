@@ -551,7 +551,10 @@ void Map::load_tile_debug_meshes() {
 
                     for (const auto& tile_hitbox : it->second) {
                         auto entity = Entity();
-                        registry.transforms.emplace(entity, get_world_coords(tile_coords), 0.f, vec2(1.f));
+                        const auto& t =
+                            registry.transforms.emplace(entity, get_world_coords(tile_coords), 0.f, vec2(1.f));
+                        const auto& model_matrix = to_optimized_model_matrix(t);
+                        registry.static_transforms.insert(entity, {model_matrix});
                         registry.debug_meshes.emplace(entity);
                         const Collider col = {tile_hitbox, {}, true};
                         registry.colliders.insert(entity, col);

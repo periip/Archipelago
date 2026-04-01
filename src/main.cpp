@@ -6,7 +6,6 @@
 #include <crtdbg.h>
 #endif
 
-#include <algorithm>
 #include <chrono>
 
 #include "core/ecs/creature_definitions.hpp"
@@ -36,9 +35,13 @@ int main() {
     Logger logger("Main", LoggerCategory::Core);
     logger.info("Logger initialized");
 
+    Config core_config(config_path("core.json"));
+
     WorldSystem::get_instance()->initialize(0.0f, 1.0f);
-    PhysicsSystem::get_instance()->initialize(0);
-    RenderSystem::get_instance()->initialize();
+    PhysicsSystem::get_instance()->initialize(core_config.get<int>("priorities", "physics"));
+
+    auto* render_system = RenderSystem::get_instance();
+    render_system->initialize(core_config.get<int>("priorities", "render"));
 
     load_item_definitions(config_path("items.json"));
     load_creature_definitions(config_path("creatures.json"));
@@ -47,48 +50,57 @@ int main() {
     load_repair_reqs(config_path("repair_reqs.json"));
     load_cutscene_definitions(config_path("cutscenes/intro.json"));
 
-    RenderSystem::get_instance()->ui_initialize();
-    RenderSystem::get_instance()->set_pauses(false);
+    render_system->ui_initialize();
+    render_system->set_pauses(false);
+    auto* window = render_system->get_window();
+    GLFWimage icon{};
+    std::vector<stbi_uc> icon_pixels;
+    const auto icon_path = texture_path("icon.png");
+    if (render_system->load_image(icon_path, icon, icon_pixels)) {
+        glfwSetWindowIcon(window, 1, &icon);
+    } else {
+        logger.warn("Failed to load window icon from path %s", icon_path.c_str());
+    }
 
     logger.trace("Trace shouldn't be printed with default logging level");
 
-    DamageSystem::get_instance()->initialize(-1);
+    DamageSystem::get_instance()->initialize(core_config.get<int>("priorities", "damage"));
     /* ================= */
     SpawnPointGenerator::get_instance()->initialize();
     Map::get_instance()->initialize();
 
-    TweenSystem::get_instance()->initialize();
-    PlayerControlSystem::get_instance()->initialize(0);
-    FootstepSystem::get_instance()->initialize(0);
-    ProximitySystem::get_instance()->initialize(0);
+    TweenSystem::get_instance()->initialize(core_config.get<int>("priorities", "tween"));
+    PlayerControlSystem::get_instance()->initialize(core_config.get<int>("priorities", "player_control"));
+    FootstepSystem::get_instance()->initialize(core_config.get<int>("priorities", "footstep"));
+    ProximitySystem::get_instance()->initialize(core_config.get<int>("priorities", "proximity"));
 
-    TimeSystem::get_instance()->initialize(0);
-    VitalsSystem::get_instance()->initialize(0);
-    NotificationSystem::get_instance()->initialize(0);
-    MainPuzzleSystem::get_instance()->initialize(-2);
-    DemoSystem::get_instance()->initialize(0);
-    CreatureSystem::get_instance()->initialize(1);  // Decide the action before player
-    HUDSystem::get_instance()->initialize(-1);
+    TimeSystem::get_instance()->initialize(core_config.get<int>("priorities", "time"));
+    VitalsSystem::get_instance()->initialize(core_config.get<int>("priorities", "vitals"));
+    NotificationSystem::get_instance()->initialize(core_config.get<int>("priorities", "notification"));
+    MainPuzzleSystem::get_instance()->initialize(core_config.get<int>("priorities", "main_puzzle"));
+    DemoSystem::get_instance()->initialize(core_config.get<int>("priorities", "demo"));
+    CreatureSystem::get_instance()->initialize(core_config.get<int>("priorities", "creature"));
+    HUDSystem::get_instance()->initialize(core_config.get<int>("priorities", "hud"));
 
-    CutsceneSystem::get_instance()->initialize(-50);
+    CutsceneSystem::get_instance()->initialize(core_config.get<int>("priorities", "cutscene"));
     CutsceneSystem::get_instance()->set_pauses(false);
 
-    AnimationSystem::get_instance()->initialize(-10);
+    AnimationSystem::get_instance()->initialize(core_config.get<int>("priorities", "animation"));
     AnimationSystem::get_instance()->set_pauses(false);
 
-    StartScreenSystem::get_instance()->initialize(50);
+    StartScreenSystem::get_instance()->initialize(core_config.get<int>("priorities", "start_screen"));
     StartScreenSystem::get_instance()->set_pauses(false);
 
-    ParticleSystem::get_instance()->initialize(-5);
+    ParticleSystem::get_instance()->initialize(core_config.get<int>("priorities", "particle"));
     ParticleSystem::get_instance()->set_pauses(false);
 
-    LootSystem::get_instance()->initialize(-2);
-    RepairSystem::get_instance()->initialize(0);
-    TileRepairSystem::get_instance()->initialize(0);
-    NPCSystem::get_instance()->initialize(-1);
+    LootSystem::get_instance()->initialize(core_config.get<int>("priorities", "loot"));
+    RepairSystem::get_instance()->initialize(core_config.get<int>("priorities", "repair"));
+    TileRepairSystem::get_instance()->initialize(core_config.get<int>("priorities", "tile_repair"));
+    NPCSystem::get_instance()->initialize(core_config.get<int>("priorities", "npc"));
     /* ================ */
     /* Cleanup system must run last */
-    CleanupSystem::get_instance()->initialize(-9999);
+    CleanupSystem::get_instance()->initialize(core_config.get<int>("priorities", "cleanup"));
     CleanupSystem::get_instance()->set_pauses(false);
 
     auto sound_engine = SoundEngine::get_instance();
@@ -99,7 +111,6 @@ int main() {
     logger.info("All systems initialized, entering main loop");
 
     auto pt = std::chrono::steady_clock::now();  // monotonic timestamp from last frame
-    auto* window = RenderSystem::get_instance()->get_window();
 
     // Clamp fps to a minimum of 10fps to prevent teleportation explots
     constexpr float MAX_DELTA_MS = 100.f;

@@ -20,7 +20,9 @@ void ProximitySystem::step(float /*dt*/) {
 
         assert(registry.transforms.has(entity) && "Entity with proximity has no transform.");
         const Transform& transform = registry.transforms.get(entity);
-        const mat3 model_matrix = to_optimized_model_matrix(transform);
+        const mat3& model_matrix = registry.static_transforms.has(entity)
+                                       ? registry.static_transforms.get(entity).model_matrix
+                                       : to_optimized_model_matrix(registry.transforms.get(entity));
         const vec2 entity_position = model_matrix[2];
 
         const float distance_sq = distance2(g_player.transform().position, entity_position);
@@ -99,6 +101,12 @@ void ProximitySystem::update_nearest(const Entity& nearest_entity, const vec2& n
     clear_all_nearest();
 
     registry.nearests.emplace(nearest_entity);
+
+    // The player should not be prompted to interact while weak, since they cannot
+    if (!Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed &&
+        (!registry.npcs.has(nearest_entity) && !registry.note_items.has(nearest_entity))) {
+        return;
+    }
 
     if (!show_interact_hint) {
         // Ensure the player actually the right tool to collect this resource before showing the outline

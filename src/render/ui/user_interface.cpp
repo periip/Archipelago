@@ -95,7 +95,7 @@ void UserInterface::render() {
 
         // hardcoded on assuming craftwindow is always first
         bool any_other_open = false;
-        for (int i = 1; i < windows.size(); i++) {
+        for (size_t i = 1; i < windows.size(); i++) {
             if (windows.at(i)->is_open()) {
                 any_other_open = true;
             }
@@ -113,6 +113,10 @@ void UserInterface::render() {
     ImGui::Render();
     // Draws ImGui using OpenGL (must be called after game rendering is done!)
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+}
+
+bool UserInterface::check_imgui_wants_mouse() {
+    return ImGui::GetIO().WantCaptureMouse;
 }
 
 // assumes craftwindow is first

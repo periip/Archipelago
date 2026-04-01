@@ -244,3 +244,174 @@ void from_json(const nlohmann::json& j, ParticleDefinition& def) {
         def.variants.frame_range = vj.value("frame_range", 0);
     }
 }
+
+void to_json(nlohmann::json& j, const std::vector<Keyframe>& kv) {
+    assert(kv.size() > 0 && "List of keyframes must not be empty");
+
+    j = nlohmann::json::array();
+    j.push_back(kv[0]);
+    for (int i = 1; i < static_cast<int>(kv.size()); i++) {
+        auto prev = kv[i - 1];
+        auto next = kv[i];
+        j.push_back(nlohmann::json::object());
+        j.back()["func"] = next.func;
+        j.back()["time"] = next.time;
+        if (glm::distance2(prev.position, next.position) > 1e-6f) {
+            j.back()["position"] = next.position;
+        }
+        if (glm::abs(prev.rotation - next.rotation) > 1e-3f) {
+            j.back()["rotation"] = next.rotation;
+        }
+        if (glm::distance2(prev.scale, next.scale) > 1e-6f) {
+            j.back()["position"] = next.position;
+        }
+
+        if (glm::distance2(prev.color, next.color) > 1e-6f) {
+            j.back()["color"] = next.color;
+        }
+
+        if (glm::distance2(prev.rotation_anchor, next.rotation_anchor) > 1e-6f) {
+            j.back()["rotation_anchor"] = next.rotation_anchor;
+        }
+
+        if (glm::distance2(prev.scale_anchor, next.scale_anchor) > 1e-6f) {
+            j.back()["scale_anchor"] = next.rotation_anchor;
+        }
+    }
+}
+
+void from_json(const nlohmann::json& j, std::vector<Keyframe>& kv) {
+    assert(j.size() > 0 && "List of keyframes in JSON file must not be empty");
+
+    Keyframe prev;
+    j.at(0).get_to(prev);
+    kv.push_back(prev);
+    for (int i = 1; i < static_cast<int>(j.size()); i++) {
+        const Keyframe curr(j.at(i).value("time", prev.time), j.at(i).value("position", prev.position),
+                            j.at(i).value("rotation", prev.rotation), j.at(i).value("scale", prev.scale),
+                            j.at(i).value("color", prev.color), j.at(i).value("func", prev.func),
+                            j.at(i).value("rotation_anchor", prev.rotation_anchor),
+                            j.at(i).value("scale_anchor", prev.scale_anchor));
+        kv.push_back(curr);
+        prev = curr;
+    }
+}
+
+void to_json(nlohmann::json& j, const Keyframe& kf) {
+    j = json{{"func", kf.func},
+             {"time", kf.time},
+             {"position", kf.position},
+             {"rotation", kf.rotation},
+             {"scale", kf.scale},
+             {"color", kf.color},
+             {"rotation_anchor", kf.rotation_anchor},
+             {"scale_anchor", kf.scale_anchor}};
+}
+
+void from_json(const nlohmann::json& j, Keyframe& kf) {
+    assert(j.contains("time") && "Keyframe doesn't have time");
+    assert(j.contains("position") && "Keyframe doesn't have position");
+    assert(j.contains("rotation") && "Keyframe doesn't have rotation");
+    assert(j.contains("scale") && "Keyframe doesn't have scale");
+    kf = Keyframe(j.at("time"), j.at("position"), j.at("rotation"), j.at("scale"), j.value("color", vec4(1.f)),
+                  j.value("func", EasingType::LINEAR), j.value("rotation_anchor", vec2(0.f)),
+                  j.value("scale_anchor", vec2(0.f)));
+}
+
+void to_json(nlohmann::json& j, const StaticTransform&) {
+    j = true;
+}
+
+void to_json(nlohmann::json& j, const TriangleMesh& tm) {
+    j = {{"mesh_name", tm.mesh_name},
+         {"texture_path", tm.texture_path},
+         {"offset_x", tm.offset.x},
+         {"offset_y", tm.offset.y}};
+}
+
+void from_json(const nlohmann::json& j, TriangleMesh& tm) {
+    const std::string mesh_name = j.value("mesh_name", "");
+    const std::string texture_path = j.value("texture_path", "");
+    const vec2 offset = vec2(j.value("offset_x", 0.f), j.value("offset_y", 0.f));
+
+    if (!mesh_name.empty() && !texture_path.empty()) {
+        const Texture t = RenderSystem::get_instance()->query_texture(texture_path);
+        tm = PhysicsSystem::get_instance()->get_new_coll_mesh(mesh_name, t, offset);
+    } else {
+        tm = TriangleMesh();
+    }
+}
+
+void to_json(nlohmann::json& j, const ParticleSpawnParams& p) {
+    j = nlohmann::json::object();
+    if (p.direction) {
+        j["direction"] = *p.direction;
+    }
+    if (p.offset_forward) {
+        j["offset_forward"] = *p.offset_forward;
+    }
+    if (p.offset_forward_range) {
+        j["offset_forward_range"] = *p.offset_forward_range;
+    }
+    if (p.offset_lateral) {
+        j["offset_lateral"] = *p.offset_lateral;
+    }
+    if (p.offset_lateral_range) {
+        j["offset_lateral_range"] = *p.offset_lateral_range;
+    }
+    if (p.particles_per_second) {
+        j["particles_per_second"] = *p.particles_per_second;
+    }
+    if (p.spawn_offset) {
+        j["spawn_offset"] = *p.spawn_offset;
+    }
+}
+
+void from_json(const nlohmann::json& j, ParticleSpawnParams& p) {
+    if (j.contains("direction")) {
+        p.direction = j["direction"].get<vec2>();
+    }
+    if (j.contains("offset_forward")) {
+        p.offset_forward = j["offset_forward"].get<float>();
+    }
+    if (j.contains("offset_forward_range")) {
+        p.offset_forward_range = j["offset_forward_range"].get<float>();
+    }
+    if (j.contains("offset_lateral")) {
+        p.offset_lateral = j["offset_lateral"].get<float>();
+    }
+    if (j.contains("offset_lateral_range")) {
+        p.offset_lateral_range = j["offset_lateral_range"].get<float>();
+    }
+    if (j.contains("particles_per_second")) {
+        p.particles_per_second = j["particles_per_second"].get<int>();
+    }
+    if (j.contains("spawn_offset")) {
+        p.spawn_offset = j["spawn_offset"].get<vec2>();
+    }
+}
+
+void to_json(nlohmann::json& j, const Texture& t) {
+    j = {{"path", t.get_path()}};
+}
+
+void from_json(const nlohmann::json& j, Texture& t) {
+    const std::string path = j.value("path", "error");
+    t = RenderSystem::get_instance()->query_texture(path);
+}
+
+void to_json(nlohmann::json& j, const Sprite& s) {
+    j = {{"layer", s.layer},       {"channel", s.channel},   {"frame", s.frame},
+         {"anchor_x", s.anchor.x}, {"anchor_y", s.anchor.y}, {"texture", s.texture}};
+}
+
+void from_json(const nlohmann::json& j, Sprite& s) {
+    s.layer = j.value("layer", LayerType::GROUND_OBJECTS);
+    s.channel = j.value("channel", 0);
+    s.frame = j.value("frame", 0);
+    s.anchor = vec2(j.value("anchor_x", 0.f), j.value("anchor_y", 0.f));
+    s.texture = j.value("texture", Texture());
+    // logger.info("Deserialized sprite with texture path '%s', channel %d, frame %d", s.texture.get_path(), s.channel,
+    // s.frame);
+    SpriteHandler::set_channel_of_sprite(s, s.channel, s.frame);
+}
