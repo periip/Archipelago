@@ -1,5 +1,8 @@
 #include "base_window.hpp"
 
+#include <algorithm>
+#include <cmath>
+
 #include "../../core/game.hpp"
 #include "../../core/player.hpp"
 #include "imgui.h"
@@ -40,6 +43,30 @@ void BaseWindow::draw_default_header() const {
     }
     ImGui::TextUnformatted(format("Press '%c' again to close", static_cast<char>(toggle_key)).c_str());
     ImGui::Separator();
+}
+
+void BaseWindow::apply_dynamic_height(const float target_height, const float min_height, const bool lock_height) {
+    const float resolved_height = std::max(target_height, min_height);
+    min_size = ImVec2(min_size.x, resolved_height);
+    max_size = ImVec2(max_size.x, lock_height ? resolved_height : FLT_MAX);
+
+    if (std::fabs(ImGui::GetWindowSize().y - resolved_height) > 0.5f) {
+        ImGui::SetWindowSize(ImVec2(ImGui::GetWindowSize().x, resolved_height));
+    }
+}
+
+void BaseWindow::apply_wrapped_grid_height(const std::size_t item_count, const float available_width,
+                                           const float slot_width, const float row_height, const float height_padding,
+                                           int& out_columns, const float min_height, const bool lock_height) {
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const float content_width = std::max(1.0f, available_width);
+    out_columns = std::max(
+        1, static_cast<int>(std::floor((content_width + style.ItemSpacing.x) / (slot_width + style.ItemSpacing.x))));
+    const int rows =
+        std::max(1, static_cast<int>((item_count + static_cast<std::size_t>(out_columns) - 1) / out_columns));
+    const float grid_height =
+        static_cast<float>(rows) * row_height + (static_cast<float>(rows) - 1) * style.ItemSpacing.y;
+    apply_dynamic_height(grid_height + height_padding, min_height, lock_height);
 }
 
 void BaseWindow::set_open(const bool should_open) {

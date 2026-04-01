@@ -1,9 +1,5 @@
 #include "note_window.hpp"
 
-#include <algorithm>
-#include <cfloat>
-#include <cmath>
-
 #include "core/player.hpp"
 #include "core/sound_engine.hpp"
 #include "imgui.h"
@@ -79,25 +75,8 @@ void NoteWindow::draw() {
 }
 
 void NoteWindow::update_layout() {
-    const ImGuiStyle& style = ImGui::GetStyle();
-    const float available_width = ImGui::GetContentRegionAvail().x;
-    const float icon_width = 64.f;
-    const float icon_height = 64.f;
-    const float child_content_width = std::max(1.0f, available_width);
-
-    note_columns = std::max(1, static_cast<int>(std::floor((child_content_width + style.ItemSpacing.x) /
-                                                           (icon_width + style.ItemSpacing.x))));
-    const int rows = std::max(
-        1, static_cast<int>((note_entries.size() + static_cast<std::size_t>(note_columns) - 1) / note_columns));
-    const float icon_grid_height =
-        static_cast<float>(rows) * icon_height + (static_cast<float>(rows) - 1) * style.ItemSpacing.y;
-    const float target_height = icon_grid_height + 120.f;
-
-    min_size = ImVec2(min_size.x, target_height);
-    max_size = ImVec2(FLT_MAX, target_height);
-    if (std::fabs(ImGui::GetWindowSize().y - target_height) > 0.5f) {
-        ImGui::SetWindowSize(ImVec2(ImGui::GetWindowSize().x, target_height));
-    }
+    apply_wrapped_grid_height(note_entries.size(), ImGui::GetContentRegionAvail().x, 64.f, 64.f, 120.f, note_columns,
+                              0.f, true);
 }
 
 // sync note_entries with g_player.collected_notes every frame

@@ -232,10 +232,5 @@ void InventoryWindow::update_layout() {
 
     const float content_height =
         resources_child_height + tools_child_height + style.ItemSpacing.y + header_spacing_budget;
-    const float target_height = std::max(min_window_height_base, content_height);
-    min_size = ImVec2(min_window_width, target_height);
-    max_size = ImVec2(FLT_MAX, target_height);
-    if (std::fabs(ImGui::GetWindowSize().y - target_height) > 0.5f) {
-        ImGui::SetWindowSize(ImVec2(ImGui::GetWindowSize().x, target_height));
-    }
+    apply_dynamic_height(content_height, min_window_height_base, true);
 }

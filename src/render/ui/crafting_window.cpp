@@ -1,7 +1,5 @@
 #include "crafting_window.hpp"
 
-#include <algorithm>
-#include <cfloat>
 #include <cmath>
 
 #include "core/ecs/item_definitions.hpp"
@@ -224,30 +222,14 @@ void CraftingWindow::draw_tooltip(const Recipe& recipe, bool already_has) {
 }
 
 void CraftingWindow::update_layout() {
-    const ImGuiStyle& style = ImGui::GetStyle();
-    const float available_width = ImGui::GetContentRegionAvail().x;
-    const float icon_width = 48.f;
-    const float icon_height = 48.f;
-    const float slot_width = icon_width + style.FramePadding.x * 2.0f;
-    const float child_content_width = std::max(1.0f, available_width);
-
-    recipe_columns = std::max(1, static_cast<int>(std::floor((child_content_width + style.ItemSpacing.x) /
-                                                             (slot_width + style.ItemSpacing.x))));
-
     int visible_recipes = 0;
     for (const Recipe& recipe : recipes) {
         if (g_player.available_recipe.count(recipe.type)) {
             visible_recipes++;
         }
     }
-    const int rows = std::max(1, (visible_recipes + recipe_columns - 1) / recipe_columns);
-    const float icon_grid_height =
-        static_cast<float>(rows) * icon_height + (static_cast<float>(rows) - 1) * style.ItemSpacing.y;
-    const float target_height = icon_grid_height + 150.f + body_vertical_padding * 2.0f;
-
-    min_size = ImVec2(min_size.x, target_height);
-    max_size = ImVec2(FLT_MAX, target_height);
-    if (std::fabs(ImGui::GetWindowSize().y - target_height) > 0.5f) {
-        ImGui::SetWindowSize(ImVec2(ImGui::GetWindowSize().x, target_height));
-    }
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const float slot_width = 48.f + style.FramePadding.x * 2.0f;
+    apply_wrapped_grid_height(static_cast<std::size_t>(visible_recipes), ImGui::GetContentRegionAvail().x, slot_width,
+                              48.f, 150.f + body_vertical_padding * 2.0f, recipe_columns, 0.f, true);
 }
