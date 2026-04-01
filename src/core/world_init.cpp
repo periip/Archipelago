@@ -160,7 +160,7 @@ void create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
     const auto e = Entity();
     registry.interactables.emplace(e);
     registry.proximities.insert(e, {TILE_SIZE});
-    const auto& t = registry.transforms.emplace(e, pos, 0.f, vec2(1.f));
+    const auto& t = registry.transforms.emplace(e, pos, 0.f, vec2(1.25f));
     registry.static_transforms.insert(e, {to_optimized_model_matrix(t)});
     registry.sprites.insert(e, SpriteHandler::create_sprite("creatures/hostile/mimic/idle", LayerType::OBJECTS));
     registry.loot_tables.insert(e, {drops});

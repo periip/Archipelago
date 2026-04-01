@@ -321,7 +321,7 @@
     "health": 1,
     "damage": 3,
     "speed": 10,
-    "scale": 1.0,
+    "scale": 1.25,
     "anim_interval": 360.0,
     "spawn_time": [
       "DAWN",
@@ -343,7 +343,7 @@
     "ai_type": "mimic",
     "ai_params": {
       "trigger_radius": 50.0,
-      "attack_radius": 16.0
+      "attack_radius": 24.0
     },
     "texture_prefix": "mimic"
   },
