@@ -53,7 +53,7 @@ void MusicMemoryPuzzleSystem::handle_controller(float dt, const Entity& entity, 
     }
 }
 
-Entity MusicMemoryPuzzleSystem::create_puzzle() {
+Entity MusicMemoryPuzzleSystem::create_puzzle(const vec2& position) {
     // Construct the controller
     auto controller_entity = Entity();
     auto& controller = controllers->emplace(controller_entity, MEMORY_LENGTH);
@@ -71,7 +71,7 @@ Entity MusicMemoryPuzzleSystem::create_puzzle() {
     registry.transforms.emplace(altar_entity, altar_entity, controller_entity, vec2(0.f, 0.f), 0.f, vec2(2.f),
                                 transform);
     registry.sprites.insert(altar_entity,
-                            SpriteHandler::create_sprite("ground/altar", LayerType::OBJECTS, Anchors::CENTER));
+                            SpriteHandler::create_sprite("structures/altar", LayerType::OBJECTS, Anchors::CENTER));
     auto& altar_collider = registry.colliders.emplace(altar_entity);
     altar_collider.box = AABB(6.f, 8.f, 7.f, 7.f);
     registry.debug_meshes.emplace(altar_entity);
@@ -89,8 +89,8 @@ Entity MusicMemoryPuzzleSystem::create_puzzle() {
         auto& block_transform = registry.transforms.emplace(block_entity, block_positions[i], 0.f, vec2(1.f));
         block_transform.parent = controller_entity;
         registry.transforms.get(controller_entity).children.push_back(block_entity);
-        registry.sprites.insert(block_entity,
-                                SpriteHandler::create_sprite("ground/structure2", LayerType::OBJECTS, Anchors::CENTER));
+        registry.sprites.insert(
+            block_entity, SpriteHandler::create_sprite("structures/structure2", LayerType::OBJECTS, Anchors::CENTER));
         auto& collider = registry.colliders.emplace(block_entity);
         collider.box = AABB(0.f, 12.f);
         registry.proximities.insert(block_entity, {TILE_SIZE});
@@ -141,10 +141,11 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controlle
                     // spawn notes after the player finished the puzzle near the center of the puzzle
                     const Entity music_puzzle_note_entity =
                         create_ground_item("NOTE", vec2(2025, 3988), "note", 1, NOTE_SCALE);
-                    registry.note_items.insert(music_puzzle_note_entity, {"MUSIC PUZZLE NOTE"});
+                    registry.note_items.insert(music_puzzle_note_entity, {"MUSIC_PUZZLE"});
                     const Entity bridge_note_entity =
                         create_ground_item("NOTE", vec2(2540, 3635), "note", 1, NOTE_SCALE);
-                    registry.note_items.insert(bridge_note_entity, {"BRIDGE NOTE"});
+                    registry.note_items.insert(bridge_note_entity, {"BRIDGE_NOTE"});
+                    create_ground_item("WATERMELON", vec2(2025, 3990), "watermelon", 1, 1.f);
                 } else {
                     // Play sound sequence for current stage
                     controller.play_sound_timer = PLAY_SOUND_COOLDOWN;
@@ -243,4 +244,11 @@ bool MusicMemoryPuzzleSystem::is_puzzle_completed() {
         }
     }
     return completed;
+}
+
+void MusicMemoryPuzzleSystem::reset(const Entity& entity, MusicMemoryController& controller) {
+    for (const auto& block_entity : controller.children) {
+        registry.remove_all_components_of(block_entity);
+    }
+    registry.remove_all_components_of(entity);
 }

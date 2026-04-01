@@ -18,7 +18,7 @@ void ParticleSystem::step(float dt) {
                 group.generators.erase(group.generators.begin() + i);
                 generators_loaded[entity].erase(generators_loaded[entity].begin() + i);
                 if (group.generators.size() == 0) {
-                    registry.particle_generator_groups.remove(entity);  // only remove particle generators if empty
+                    registry.particle_generator_groups.remove(entity);  // only remove particle generator group if empty
                     generators_loaded.erase(entity);
                 }
             };
