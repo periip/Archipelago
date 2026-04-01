@@ -387,7 +387,7 @@ void Map::load_object_locations() {
 void Map::load_fixed_spawn_locations() {
     const cute_tiled_layer_t* layer = map->layers;
     while (layer) {
-        if (!layer->objects || strcmp(layer->name.ptr, "FIxedSpawnObjects") != 0) {
+        if (!layer->objects || strcmp(layer->name.ptr, "FixedSpawnObjects") != 0) {
             layer = layer->next;
             continue;
         }

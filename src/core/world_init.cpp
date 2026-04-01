@@ -242,6 +242,7 @@ void create_final_chest() {
 }
 
 void spawn_fixed_position_objects() {
+    auto test = Map::get_instance()->get_fixed_spawn_locations();
     for (const auto& [object_type, locs] : Map::get_instance()->get_fixed_spawn_locations()) {
         for (const vec2& loc : locs) {
             if (object_type == "obstacle_tree") {
