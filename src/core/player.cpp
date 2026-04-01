@@ -115,13 +115,6 @@ void GlobalPlayer::on_death() {
             continue;
         }
 
-        // for (int i = 0; i < item.second; i++) {
-        //     const float rand = Randomizer::get_random_float(0.f, 1.f);
-        //     // 30% chance to drop the item
-        //     if (rand <= 0.3f) {
-        //         remove_items(item.first, 1);
-        //     }
-        // }
         const std::string texture_id = to_snake_case(std::string(item_definitions[type].clean_name));
         for (int i = 0; i < item.second; i++) {
             const float rand = Randomizer::get_random_float(0.f, 1.f);
@@ -151,14 +144,14 @@ void GlobalPlayer::on_death() {
 
 void GlobalPlayer::respawn() {
     // if the player died on the desert island, spawn them near the after fixed bridge
-    if (g_player.transform().position.x > 2960.f) {
-        transform().position = {2965.f, 3637.f};
-    } else {
-        // put them back to the main island shore
-        transform().position = world_spawn;
-    }
+    // if (g_player.transform().position.x > 2960.f) {
+    //     transform().position = {2965.f, 3637.f};
+    // } else {
+    //     // put them back to the main island shore
+    //     transform().position = world_spawn;
+    // }
     // transform().position = {373.f, 3710.f};
-    // transform().position = respawn_loc;
+    transform().position = respawn_loc;
     health().hp = MAX_HP;
     vitals() = {MAX_HUNGER, MAX_THIRST};
     motion().velocity = vec2(0.f);

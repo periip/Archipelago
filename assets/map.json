@@ -7084,6 +7084,17 @@
                  "width":18,
                  "x":418.666666666667,
                  "y":2680.66666666667
+                }, 
+                {
+                 "height":11.25,
+                 "id":271,
+                 "name":"respawn_spot",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":11.25,
+                 "x":1249.5,
+                 "y":2226.25
                 }],
          "opacity":1,
          "type":"objectgroup",
