@@ -201,7 +201,7 @@ void MazeSystem::check_goal(const Entity& controller_entity, MazeController& maz
     }
 }
 
-void MazeSystem::handle_controller(float dt, const Entity& entity, MazeController& controller) {
+void MazeSystem::handle_controller(float /*dt*/, const Entity& entity, MazeController& controller) {
     if (registry.finished_puzzles.has(entity)) {
         return;
     }
@@ -237,7 +237,7 @@ Entity MazeSystem::create_puzzle(Maze maze, const std::string& maze_name) {
         return (a.y > b.y || (abs(a.y - b.y) < 0.1 && a.x < b.x));
     };
 
-    std::vector<vec2> wall_positions = {};
+    std::vector<vec2> wall_positions(gen_maze.tile_state.size());
 
     for (const auto& [pos, state] : gen_maze.tile_state) {
         wall_positions.push_back(pos);
@@ -255,7 +255,6 @@ Entity MazeSystem::create_puzzle(Maze maze, const std::string& maze_name) {
             wall_entity,
             SpriteHandler::create_sprite("structures/desert_maze_walls", LayerType::OBJECTS, Anchors::CENTER));
         SpriteHandler::set_frame_of_sprite(sp, Randomizer::get_random_int(0, 2));
-        int shift_offset = 0;
         if (state) {
             registry.colliders.insert(wall_entity, Collider{{}, {}});
         } else {

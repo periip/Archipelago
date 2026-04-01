@@ -197,7 +197,7 @@ public:
     bool in_bounds(const vec2& position);
 
     // check if player is in a certain maze
-    bool in_maze(const std::string maze_name);
+    bool in_maze(const std::string& maze_name);
 
     //// check if player is in a maze at all
     // bool in_maze();

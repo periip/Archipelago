@@ -285,7 +285,7 @@ bool Map::in_bounds(const vec2& position) {
            position.y < static_cast<float>(get_map_height());
 }
 
-bool Map::in_maze(const std::string maze_name) {
+bool Map::in_maze(const std::string& maze_name) {
     if (mazes.find(maze_name) == mazes.end()) {
         return false;
     }
@@ -879,7 +879,7 @@ void Map::load_maze_tiles() {
                     }
                 }
 
-                std::vector<MapRegion> map_regions = {{left_bound, right_bound, up_bound, down_bound}};
+                const std::vector<MapRegion> map_regions = {{left_bound, right_bound, up_bound, down_bound}};
 
                 mazes[name] = {entrance_dir, exit_dir, tile_states, map_regions};
             }
