@@ -148,7 +148,7 @@ void RenderSystem::calculate_performance_metrics(float dt) {
     one_percent_low = 1000.0f / one_percent_low;  // convert to fps
 }
 
-void RenderSystem::post_processing_light() {
+void RenderSystem::post_processing_light(float dt) {
     auto view_matrix = mat4(1.f);
     view_matrix[3] = vec4(-g_player.transform().position, 0.f, 1.f);
     auto projection_matrix = g_player.get_projection_matrix(aspect_ratio);
@@ -156,6 +156,18 @@ void RenderSystem::post_processing_light() {
 
     // Only fire the flashlight if the player is holding it
     const float flash_length = g_player.is_holding_item("FLASHLIGHT") ? 200.f : 0.f;
+
+    float target_fog_radius = g_player.in_region("DesertMaze") ? 50.0f : 0.0f;
+    float transition_speed = 25.f;  // Units per second
+
+    // Smoothly interpolate towards target
+    if (current_fog_radius < target_fog_radius) {
+        current_fog_radius = min(current_fog_radius + transition_speed * (dt / 1000.f), target_fog_radius);
+    } else if (current_fog_radius > target_fog_radius) {
+        current_fog_radius = max(current_fog_radius - transition_speed * (dt / 1000.f), target_fog_radius);
+    }
+
+    logger.error("Current fog radius: %f, Target fog radius: %f", current_fog_radius, target_fog_radius);
 
     for (const auto& layer_idx : light_layers) {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
@@ -184,10 +196,9 @@ void RenderSystem::post_processing_light() {
         bind_uniform(program, "ambientColour", TimeSystem::get_instance()->get_ambient_colour());
 
         // Fog of war settings
-        // When player is in a maze, enable fog with limited visibility radius
-        float fog_radius = g_player.in_region("DesertMaze") ? 50.0f : 0.0f;
+        // Use smoothly interpolated fog radius for gradual transition
         vec4 fog_color = vec4(0.0f, 0.0f, 0.0f, 1.0f);  // Black fog
-        bind_uniform(program, "fogRadius", fog_radius);
+        bind_uniform(program, "fogRadius", current_fog_radius);
         bind_uniform(program, "fogColor", fog_color);
 
         glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
@@ -308,8 +319,8 @@ void RenderSystem::post_processing_outline() {
     gl_has_errors();
 }
 
-void RenderSystem::post_processing() {
-    post_processing_light();
+void RenderSystem::post_processing(float dt) {
+    post_processing_light(dt);
     post_processing_outline();
 }
 
@@ -385,7 +396,7 @@ void RenderSystem::step(float dt) {
         pause_screen.update(dt);  //  drives the slide animation
 
         render();           // Render all layers to framebuffers
-        post_processing();  // Perform post-processing to any framebuffers
+        post_processing(dt);  // Perform post-processing to any framebuffers
         draw();             // Composite layers to screen
 
         pause_screen.draw();  //  after draw() so it renders on top
