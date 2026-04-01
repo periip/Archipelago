@@ -183,6 +183,13 @@ void RenderSystem::post_processing_light() {
         // Ambient colour
         bind_uniform(program, "ambientColour", TimeSystem::get_instance()->get_ambient_colour());
 
+        // Fog of war settings
+        // When player is in a maze, enable fog with limited visibility radius
+        float fog_radius = g_player.in_region("DesertMaze") ? 50.0f : 0.0f;
+        vec4 fog_color = vec4(0.0f, 0.0f, 0.0f, 1.0f);  // Black fog
+        bind_uniform(program, "fogRadius", fog_radius);
+        bind_uniform(program, "fogColor", fog_color);
+
         glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
         gl_has_errors();
 
