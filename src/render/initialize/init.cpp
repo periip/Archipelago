@@ -124,6 +124,9 @@ void RenderSystem::gl_initialize() {
 
     glGenVertexArrays(1, &instance_vao);
     glGenVertexArrays(1, &map_instance_vao);
+    glGenBuffers(1, &instance_vbo_id);
+    instance_vbo_capacity_bytes = 0;
+    instance_sprite_attributes_initialized = false;
 
     gl_has_errors();
 
