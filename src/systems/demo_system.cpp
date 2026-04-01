@@ -217,20 +217,20 @@ void DemoSystem::on_window_resize(int, int) {
 }
 
 void DemoSystem::reset() {
-    for (const Entity e : registry.resource_nodes.entities) {
-        registry.remove_all_components_of(e);
+    while (registry.resource_nodes.entities.size() > 0) {
+        registry.remove_all_components_of(registry.resource_nodes.entities.back());
     }
 
-    for (const Entity e : registry.ground_nodes.entities) {
-        registry.remove_all_components_of(e);
+    while (registry.ground_nodes.entities.size() > 0) {
+        registry.remove_all_components_of(registry.ground_nodes.entities.back());
     }
 
-    for (const Entity e : registry.decorations.entities) {
-        registry.remove_all_components_of(e);
+    while (registry.decorations.entities.size() > 0) {
+        registry.remove_all_components_of(registry.decorations.entities.back());
     }
 
-    for (const Entity e : registry.npcs.entities) {
-        registry.remove_all_components_of(e);
+    while (registry.npcs.entities.size() > 0) {
+        registry.remove_all_components_of(registry.npcs.entities.back());
     }
 
     // Remove existing tutorial items
@@ -313,7 +313,7 @@ void DemoSystem::spawn() {
     const std::vector<vec2> cactus_tiles =
         SpawnPointGenerator::get_instance()->generate_resource_points("cactus", cactus_aabb, 1.f);
     for (const auto& loc : cactus_tiles) {
-        const int type = rand() % 5 + 1;
+        const int type = Randomizer::get_random_int(1, 5);
         std::vector<DropEntry> drops = {{"CACTUS_SPINE", 1, 3, 1.f}};
         if (type % 3 == 2) {
             drops.push_back({"PRICKLY_PEAR", 3, 3, 1.f});
@@ -327,7 +327,9 @@ void DemoSystem::spawn() {
         SpawnPointGenerator::get_instance()->generate_resource_points("sandstone", cactus_aabb, 1.f);
     for (const auto& loc : sandstone_tiles) {
         const std::vector<DropEntry> drops = {{"ROCK", 2, 4, 1.f}, {"FLINT", 1, 2, 1.f}};
-        create_resource_node("SANDSTONE", drops, loc, 1.f, 8, "sandstone_rocks/rocks" + std::to_string(rand() % 2 + 1), "",
+        // TODO(peyton): do the same variation logic for resource nodes
+        create_resource_node("SANDSTONE", drops, loc, 1.f, 8,
+                             "sandstone_rocks/rocks" + std::to_string(Randomizer::get_random_int(1, 3)), "",
                              TweenKeyframes::fade_out(1.f), "");
     }
 
@@ -472,6 +474,29 @@ void DemoSystem::clear_axe_attack_hints(const bool with_tween) {
     Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].active = false;
 }
 
+void DemoSystem::enable_consumable_hint() {
+    auto& goal = Game::get_instance()->tutorial_goals.at(TutorialGoalId::CONSUMABLE);
+    const Vitals& vitals = g_player.vitals();
+    if (goal.completed || goal.active ||
+        (vitals.hunger == GlobalPlayer::MAX_HUNGER && vitals.thirst == GlobalPlayer::MAX_THIRST)) {
+        return;
+    }
+
+    goal.active = true;
+    // Pulsing yellow color
+    registry.tweens.emplace(
+        goal.hint_entity, false,
+        TweenKeyframes::colour_pulse(1000, vec4(0.239f, 0.165f, 0.0f, 1.0f), vec4(0.478f, 0.322f, 0.0f, 1.0f)), true);
+}
+
+void DemoSystem::clear_consumable_hint() {
+    auto& consumable_hint = Game::get_instance()->tutorial_goals.at(TutorialGoalId::CONSUMABLE);
+    // No tween since it's inside inventory
+    complete_goal(TutorialGoalId::CONSUMABLE, {});
+    registry.tweens.remove(consumable_hint.hint_entity);
+    Game::get_instance()->consumed_item = false;
+}
+
 void DemoSystem::update_hotbar_hints_position() const {
     const int window_width = RenderSystem::get_instance()->get_window_width();
     const float hotbar_center_x = static_cast<float>(window_width) / 2.f;
@@ -512,6 +537,15 @@ void DemoSystem::step(float /*dt*/) {
     if (all_goals_met) {
         Game::get_instance()->tutorial_complete = true;
         return;
+    }
+
+    if (g_player.has_consumable()) {
+        enable_consumable_hint();
+    }
+
+    if (!Game::get_instance()->tutorial_goals[TutorialGoalId::CONSUMABLE].completed &&
+        Game::get_instance()->consumed_item) {
+        clear_consumable_hint();
     }
 
     auto try_activate_key_hint = [&](TutorialGoalId id, bool condition) {

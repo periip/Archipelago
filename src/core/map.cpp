@@ -50,6 +50,7 @@ bool Map::position_in_bounds(const vec2& pos, const float& left_bound, const flo
 void Map::init_tile_instances() {
     const cute_tiled_layer_t* layer = map->layers;
 
+    int layer_idx = 0;
     while (layer) {
         if (!layer->data) {
             layer = layer->next;
@@ -92,10 +93,10 @@ void Map::init_tile_instances() {
 
                 tile_instances.push_back(
                     TileInstance{tex_to_use->texture.get_id(), src, ivec2(map->tilewidth, map->tileheight),
-                                 ivec2(x * map->tilewidth, y * map->tileheight), h_flip, v_flip, diag_flip});
+                                 ivec2(x * map->tilewidth, y * map->tileheight), h_flip, v_flip, diag_flip, layer_idx});
             }
         }
-
+        layer_idx++;
         layer = layer->next;
     }
 }
@@ -482,7 +483,7 @@ void Map::load_repairable_structs() {
 }
 
 vec2 Map::get_object_location(const std::string& name) {
-    return object_locations[name];
+    return object_locations.at(name);
 }
 
 Maze Map::get_maze(const std::string& name) {

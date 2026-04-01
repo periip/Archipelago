@@ -20,13 +20,6 @@
 using glm::mat4;
 using glm::ortho;
 
-namespace {
-// Tracks item types for which a "max stack" notification has already been shown.
-// Cleared when the item is successfully added, so the notification re-triggers
-// only after the player picks up more of that item successfully first.
-std::set<ItemType> notified_max_stack;
-}  // namespace
-
 void GlobalPlayer::initialize() {
     _entity = Entity();
 
@@ -354,14 +347,10 @@ bool GlobalPlayer::add_items(const ItemType& type, int amount) {
         // The player already has a stack of this item
         if (inventory_items[type] + amount <= item.max_stack) {
             inventory_items[type] += amount;
-            notified_max_stack.erase(type);  // reset so it can fire again if stack fills later
             return true;
         }
-        if (!notified_max_stack.count(type)) {
-            notified_max_stack.insert(type);
-            NotificationSystem::create_notification(std::string(item.clean_name) + " is at max stack!",
-                                                    to_snake_case(std::string(item.clean_name)));
-        }
+        NotificationSystem::create_notification(std::string(item.clean_name) + " is at max stack!",
+                                                to_snake_case(std::string(item.clean_name)));
     } else {
         if (inventory.used_stacks < inventory.max_stacks) {
             if (amount <= item.max_stack) {
@@ -397,6 +386,17 @@ bool GlobalPlayer::has_items(const ItemType& type) const {
     return items.find(type) != items.end();
 }
 
+bool GlobalPlayer::has_consumable() const {
+    const auto& items = g_player.inventory().items;
+
+    for (const auto& item : items) {
+        if (item_definitions.at(item.first).is_consumable) {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool GlobalPlayer::consume_item(const ItemType& type) {
     if (!has_items(type)) {
         return false;
@@ -427,6 +427,8 @@ bool GlobalPlayer::consume_item(const ItemType& type) {
     if (type == "OLD_MANS_PIE") {
         Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed = true;
     }
+
+    Game::get_instance()->consumed_item = true;
 
     logger.info("Consumed %s", def.clean_name.data());
     return remove_items(type, 1);

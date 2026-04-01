@@ -237,7 +237,8 @@ Entity MazeSystem::create_puzzle(Maze maze, const std::string& maze_name) {
         return (a.y > b.y || (abs(a.y - b.y) < 0.1 && a.x < b.x));
     };
 
-    std::vector<vec2> wall_positions(gen_maze.tile_state.size());
+    std::vector<vec2> wall_positions = {};
+    wall_positions.reserve(gen_maze.tile_state.size());
 
     for (const auto& [pos, state] : gen_maze.tile_state) {
         wall_positions.push_back(pos);
@@ -245,8 +246,7 @@ Entity MazeSystem::create_puzzle(Maze maze, const std::string& maze_name) {
 
     std::sort(wall_positions.begin(), wall_positions.end(), highest_left);
 
-    for (const vec2& wall_pos : wall_positions) {
-        const vec2& pos = Map::get_instance()->get_world_coords(Map::get_instance()->get_tile_coords(wall_pos));
+    for (const vec2& pos : wall_positions) {
         const bool state = gen_maze.tile_state.at(pos);
         const Entity wall_entity = Entity();
         registry.transforms.emplace(wall_entity, pos, 0.f, vec2(1.f));
