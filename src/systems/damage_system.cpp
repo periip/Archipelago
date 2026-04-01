@@ -39,6 +39,11 @@ void DamageSystem::step(float dt) {
             deadly.contact_timer_ms = 0.f;
             return;
         }
+        if (deadly.contact_entity == g_player.entity() && g_player.dead()) {
+            deadly.contact_entity = Entity();
+            deadly.contact_timer_ms = 0.f;
+            return;
+        }
         deadly.contact_timer_ms = deadly.contact_cooldown_ms;
         hurt(deadly.contact_entity, deadly.damage);
     });
