@@ -2,6 +2,8 @@
 
 #include "core/ecs/components.hpp"
 #include "core/randomizer.hpp"
+#include "core/world_init.hpp"
+#include "render/sprite_handler.hpp"
 #include "systems/creatures/creatures_system.hpp"
 
 FlashlightPuzzleSystem::FlashlightPuzzleSystem() {
@@ -33,20 +35,32 @@ void FlashlightPuzzleSystem::handle_controller(float /*dt*/, const Entity& entit
 
 Entity FlashlightPuzzleSystem::create_puzzle(const vec2& position) {
     auto controller_entity = Entity();
-    registry.flashlight_controllers.emplace(controller_entity);
+    auto& controller = controllers->emplace(controller_entity);
     registry.transforms.emplace(controller_entity, Transform(position, 0.f, vec2(1.f)));
+    registry.saveables.emplace(controller_entity);
 
-    int correct_chest = Randomizer::get_instance()->get_random_int(0, NUM_CHESTS - 1);
+    const int correct_chest = Randomizer::get_instance()->get_random_int(0, NUM_CHESTS - 1);
     const auto& def = creature_definitions["MIMIC"];
+    const float angle_offset = 2 * M_PI / static_cast<float>(NUM_CHESTS);
     for (int i = 0; i < NUM_CHESTS; ++i) {
-        float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
-        vec2 offset = vec2(cos(angle), sin(angle)) * static_cast<float>(PUZZLE_RADIUS);
-        const auto block_entity = CreatureSystem::get_instance()->spawn_creature(position + offset, "MIMIC");
+        const float angle = Randomizer::get_random_float(angle_offset * static_cast<float>(i) - angle_offset / 4.f,
+                                                         angle_offset * static_cast<float>(i) + angle_offset / 4.f);
+        const vec2 offset = vec2(cos(angle), sin(angle)) * static_cast<float>(PUZZLE_RADIUS);
+        const auto block_entity = i == correct_chest
+                                      ? create_chest(position + offset, {{"FLASHLIGHT", 1, 1, 1.f}})
+                                      : CreatureSystem::get_instance()->spawn_creature(position + offset, "MIMIC");
+        // Random flipping
+        registry.transforms.get(block_entity).scale.x =
+            def.scale * (Randomizer::get_instance()->get_random_int(0, 2) ? 1.f : -1.f);
         if (i == correct_chest) {
             registry.flashlight_blocks.emplace(block_entity);
-            registry.loot_tables.remove(block_entity);
-            registry.loot_tables.insert(block_entity, LootTable{std::vector<DropEntry>{{"FLASHLIGHT", 1, 1, 1.f}}});
+        } else {
+            assert(registry.animates.has(block_entity));
+            assert(registry.sprites.has(block_entity));
+            registry.animates.get(block_entity).timer = Randomizer::get_random_float(0.f, def.anim_interval);
+            SpriteHandler::set_frame_of_sprite(registry.sprites.get(block_entity), Randomizer::get_random_int(0, 3));
         }
+        controller.children.emplace_back(block_entity);
     }
     return controller_entity;
 }

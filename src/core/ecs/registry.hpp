@@ -104,6 +104,8 @@ public:
         registry_list.push_back(&music_memory_blocks);
         registry_list.push_back(&moon_puzzle_controllers);
         registry_list.push_back(&moon_puzzle_blocks);
+        registry_list.push_back(&flashlight_controllers);
+        registry_list.push_back(&flashlight_blocks);
         registry_list.push_back(&finished_puzzles);
 
         registry_list.push_back(&hints);

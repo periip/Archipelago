@@ -10,6 +10,7 @@
 #include "core/world_init.hpp"
 #include "GLFW/glfw3.h"
 #include "hud_system.hpp"
+#include "puzzle/flashlight_puzzle_system.hpp"
 #include "puzzle/moon_puzzle_system.hpp"
 #include "puzzle/music_memory_puzzle_system.hpp"
 #include "render/animation_state_handler.hpp"
@@ -103,7 +104,7 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
     if (Game::get_instance()->state != Game::State::PLAYING) {
         return;
     }
-    
+
     if (Game::get_instance()->state == Game::State::CUTSCENE) {
         return;
     }
@@ -168,11 +169,11 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
 }
 
 void DemoSystem::on_click(const int button, const int action, int) {
-    
-    if (Game::get_instance()->state == Game::State::START_SCREEN || Game::get_instance()->state == Game::State::CUTSCENE || Game::get_instance()->state == Game::State::PAUSED) {
+    if (Game::get_instance()->state == Game::State::START_SCREEN ||
+        Game::get_instance()->state == Game::State::CUTSCENE || Game::get_instance()->state == Game::State::PAUSED) {
         return;
     }
-    
+
     if (Game::get_instance()->tutorial_complete) {
         return;
     }
@@ -185,12 +186,14 @@ void DemoSystem::on_click(const int button, const int action, int) {
         return;
     }
 
-    if (!Game::get_instance()->axe_chopped_log || !Game::get_instance()->axe_crafted || !g_player.is_holding_item("WOODEN_AXE") || Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed) {
+    if (!Game::get_instance()->axe_chopped_log || !Game::get_instance()->axe_crafted ||
+        !g_player.is_holding_item("WOODEN_AXE") ||
+        Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed) {
         return;
     }
 
     // need to at least chop the log once to mark this as complete
-    complete_goal(TutorialGoalId::ATTACK, {}); // No specific hint entity for ATTACK, it clears axe_attack_entities
+    complete_goal(TutorialGoalId::ATTACK, {});  // No specific hint entity for ATTACK, it clears axe_attack_entities
     clear_axe_attack_hints(true);
 }
 
@@ -202,8 +205,10 @@ void DemoSystem::on_scroll(const double /*xoffset*/, const double yoffset) {
     if (yoffset == 0.0) {
         return;
     }
-    
-    if (Game::get_instance()->tutorial_complete || Game::get_instance()->tutorial_goals[TutorialGoalId::SCROLL_HOTBAR].completed || !Game::get_instance()->axe_crafted || !g_player.is_holding_item("WOODEN_AXE")) {
+
+    if (Game::get_instance()->tutorial_complete ||
+        Game::get_instance()->tutorial_goals[TutorialGoalId::SCROLL_HOTBAR].completed ||
+        !Game::get_instance()->axe_crafted || !g_player.is_holding_item("WOODEN_AXE")) {
         return;
     }
 
@@ -295,7 +300,8 @@ void DemoSystem::spawn() {
 
     // Generate tree spawn points in zones
     const Sprite tree_sprite = SpriteHandler::create_sprite("resources/pixel_16_woods/round_tree", LayerType::OBJECTS);
-    const TriangleMesh& tree_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", tree_sprite.texture);
+    const TriangleMesh& tree_mesh =
+        PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", tree_sprite.texture);
     const AABB tree_aabb = PhysicsSystem::generate_aabb_from_mesh(tree_mesh);
     const std::vector<vec2> tree_tiles =
         SpawnPointGenerator::get_instance()->generate_resource_points("tree", tree_aabb, TREE_SCALE);
@@ -307,7 +313,7 @@ void DemoSystem::spawn() {
                              0.3f);
     }
 
-   // generate cacti
+    // generate cacti
     const AABB cactus_aabb = {3, 4, 2, 2};
     const std::vector<vec2> cactus_tiles =
         SpawnPointGenerator::get_instance()->generate_resource_points("cactus", cactus_aabb, 1.f);
@@ -318,7 +324,7 @@ void DemoSystem::spawn() {
             drops.push_back({"PRICKLY_PEAR", 3, 3, 1.f});
         }
         create_resource_node("CACTUS", drops, loc, 1.f, 2, "desert_cacti/cactus" + std::to_string(type), "",
-                             TweenKeyframes::bounce(0.5f, loc - vec2(10.f,0.f)), "", 1.f, cactus_aabb);
+                             TweenKeyframes::bounce(0.5f, loc - vec2(10.f, 0.f)), "", 1.f, cactus_aabb);
     }
 
     // spawn desert rocks
@@ -346,7 +352,7 @@ void DemoSystem::spawn() {
     }
 
     // desert flora
-    const AABB non_aabb = {0.f,0.f,0.f,0.f};
+    const AABB non_aabb = {0.f, 0.f, 0.f, 0.f};
     const std::vector<vec2> flora_tiles =
         SpawnPointGenerator::get_instance()->generate_resource_points("desert_flora", non_aabb, 0.f);
     for (const auto& loc : flora_tiles) {
@@ -388,11 +394,13 @@ void DemoSystem::spawn() {
     auto awake_note = create_ground_item("NOTE", map->get_object_location("awake_note"), "note", 1, 0.5f);
     registry.note_items.insert(awake_note, {"AWAKE"});
 
+    // Why am I in here again... Can we genuinly move away from DemoSystem?
     create_old_man();
     create_final_chest();
     spawn_fixed_position_objects();
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("music_puzzle"));
     MoonPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("moon_ambush_puzzle"));
+    FlashlightPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("flashlight_puzzle"));
 }
 
 std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const {
@@ -400,18 +408,16 @@ std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const
     const vec2 player_position = g_player.transform().position;
 
     registry.healths.for_each([&](const Entity& entity, const auto&) {
-        if (!registry.transforms.has(entity))
-        { 
+        if (!registry.transforms.has(entity)) {
             return;
         }
-        if (!registry.resource_nodes.has(entity))
-        { 
-            return; 
+        if (!registry.resource_nodes.has(entity)) {
+            return;
         }
         if (registry.resource_nodes.get(entity).type != "TREE") {
             return;
         }
-        
+
         const vec2 pos = registry.transforms.get(entity).position;
         tree_distances.emplace_back(distance2(player_position, pos), entity);
     });
@@ -429,7 +435,8 @@ std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const
 }
 
 void DemoSystem::try_spawn_axe_attack_hints() {
-    if (Game::get_instance()->axe_attack_hints_spawned || Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed) {
+    if (Game::get_instance()->axe_attack_hints_spawned ||
+        Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed) {
         return;
     }
 
@@ -569,15 +576,18 @@ void DemoSystem::step(float /*dt*/) {
         if (!Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].completed) {
             try_spawn_axe_attack_hints();
         }
-        
+
         // Handle scroll hint
         auto& scroll_goal = Game::get_instance()->tutorial_goals[TutorialGoalId::SCROLL_HOTBAR];
-        if (!scroll_goal.completed && !scroll_goal.active && (Game::get_instance()->axe_attack_hints_spawned || !Game::get_instance()->hotbar_scroll_hint_dismissed)) {
+        if (!scroll_goal.completed && !scroll_goal.active &&
+            (Game::get_instance()->axe_attack_hints_spawned || !Game::get_instance()->hotbar_scroll_hint_dismissed)) {
             scroll_goal.active = true;
-            auto& sprite = registry.sprites.emplace(scroll_goal.hint_entity, SpriteHandler::create_sprite("keys_ui/mouse_animated", LayerType::UI, Anchors::BOTTOM));
+            auto& sprite = registry.sprites.emplace(
+                scroll_goal.hint_entity,
+                SpriteHandler::create_sprite("keys_ui/mouse_animated", LayerType::UI, Anchors::BOTTOM));
             SpriteHandler::set_channel_of_sprite(sprite, 3);
             auto& animate = registry.animates.emplace(scroll_goal.hint_entity);
-            AnimationStateHandler::add_animate_item(animate, sprite, true, HOTBAR_HINT_ANIMATION_MS); 
+            AnimationStateHandler::add_animate_item(animate, sprite, true, HOTBAR_HINT_ANIMATION_MS);
             // Position will be set by update_hotbar_hints_position
             registry.transforms.emplace(scroll_goal.hint_entity, vec2(0.f), 0.f, vec2(HOTBAR_HINT_SCALE));
         }
@@ -585,7 +595,9 @@ void DemoSystem::step(float /*dt*/) {
         // Handle Key Hints
         for (int i = 0; i < g_player.num_hotbar_slots; ++i) {
             auto& goal = Game::get_instance()->tutorial_goals[key_goals[i]];
-            if (!goal.completed && !goal.active && (Game::get_instance()->axe_attack_hints_spawned || !Game::get_instance()->hotbar_scroll_hint_dismissed)) {
+            if (!goal.completed && !goal.active &&
+                (Game::get_instance()->axe_attack_hints_spawned ||
+                 !Game::get_instance()->hotbar_scroll_hint_dismissed)) {
                 goal.active = true;
                 auto sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", LayerType::UI);
                 SpriteHandler::set_channel_of_sprite(sprite, 14, i);
