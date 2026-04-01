@@ -160,9 +160,9 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
         }
 
         // Apply its tween
-        if (registry.death_tweens.has(entity)) {
-            create_tween_entity(entity, true, registry.death_tweens.get(entity).frames);
-        }
+        // if (registry.death_tweens.has(entity)) {
+        //     create_tween_entity(entity, true, registry.death_tweens.get(entity).frames);
+        // }
 
         // Play its death sound
         SoundEngine::get_instance()->play_sound_random_positional("death/" + sound_id, position, 50.f, 0.8f);
@@ -239,7 +239,7 @@ void DamageSystem::drop_loot_and_cleanup(const Entity& entity, const vec2& posit
         auto visual_entity = Entity();
         registry.transforms.insert(visual_entity, registry.transforms.get(entity));
         registry.sprites.emplace(visual_entity, registry.sprites.get(entity));
-        registry.tweens.emplace(visual_entity, true, TweenKeyframes::death_fade(3000.f));
+        registry.tweens.emplace(visual_entity, true, TweenKeyframes::death_fade(500.f));
     }
 
     CleanupSystem::to_remove.insert(entity);
