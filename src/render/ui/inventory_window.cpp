@@ -18,6 +18,7 @@ constexpr float section_padding_total = section_vertical_padding * 2.0f;
 constexpr float min_window_width = 96.0f;
 constexpr float min_window_height_base = 200.0f;
 constexpr float header_spacing_budget = 120.0f;
+constexpr float max_tooltip_width = 260.0f;
 
 int calculate_columns(const float available_width, const float slot_width, const float spacing_x) {
     const float tile_width_with_spacing = slot_width + spacing_x;
@@ -102,12 +103,14 @@ void InventoryWindow::draw_tools() {
 
         if (ImGui::IsItemHovered()) {
             ImGui::BeginTooltip();
+            ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + max_tooltip_width);
             if (tool.detail.empty()) {
                 ImGui::BulletText("%.*s", static_cast<int>(tool.name.size()), tool.name.data());
             } else {
                 ImGui::BulletText("%.*s (%.*s)", static_cast<int>(tool.name.size()), tool.name.data(),
                                   static_cast<int>(tool.detail.size()), tool.detail.data());
             }
+            ImGui::PopTextWrapPos();
             ImGui::EndTooltip();
         }
         const bool should_wrap = ((i + 1) % static_cast<size_t>(tool_columns)) == 0;
@@ -148,6 +151,7 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
 
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenOverlapped)) {
         ImGui::BeginTooltip();
+        ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + max_tooltip_width);
         ImGui::Text("%.*s", static_cast<int>(item.name.size()), item.name.data());
         if (!item.tooltip.empty()) {
             ImGui::Text("%.*s", static_cast<int>(item.tooltip.size()), item.tooltip.data());
@@ -155,6 +159,7 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
         if (is_consumable) {
             ImGui::TextDisabled("Click to consume");
         }
+        ImGui::PopTextWrapPos();
         ImGui::EndTooltip();
     }
     char count_text[32];
