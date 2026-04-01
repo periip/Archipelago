@@ -139,7 +139,8 @@ void GlobalPlayer::on_death() {
                         break;
                     }
                 }
-                create_ground_item(type, scatter_pos, texture_id);
+                // make the dropped on ground item texture smaller: 0.7
+                create_ground_item(type, scatter_pos, texture_id, 1.0, 0.7f);
                 remove_items(item.first, 1);
             }
         }

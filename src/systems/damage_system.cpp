@@ -224,7 +224,8 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
                     break;
                 }
             }
-            create_ground_item(item_type, scatter_pos, item_sound_id);
+            // make the dropped on ground item texture smaller: 0.7
+            create_ground_item(item_type, scatter_pos, item_sound_id, 1.0, 0.7f);
         };
 
         // type + fixed count drop
