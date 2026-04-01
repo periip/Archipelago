@@ -526,6 +526,10 @@ struct MoonPuzzleController {
     }
 };
 
+struct FlashlightController {
+    std::vector<Entity> children;
+};
+
 struct MusicMemoryBlock {
     int id;
 
@@ -537,6 +541,8 @@ struct MoonPuzzleBlock {
 
     MoonPuzzleBlock(int stage = 0) : stage(stage) {}
 };
+
+struct FlashlightBlock {};
 
 struct DropEntry {
     ItemType item;

@@ -43,6 +43,8 @@ public:
     ComponentContainer<MusicMemoryBlock> music_memory_blocks{"music_memory_blocks"};
     ComponentContainer<MoonPuzzleController> moon_puzzle_controllers{"moon_puzzle_controllers"};
     ComponentContainer<MoonPuzzleBlock> moon_puzzle_blocks{"moon_puzzle_blocks"};
+    ComponentContainer<FlashlightController> flashlight_controllers{"flashlight_controllers"};
+    ComponentContainer<FlashlightBlock> flashlight_blocks{"flashlight_blocks"};
     ComponentContainer<FinishedPuzzle> finished_puzzles{"finished_puzzles"};
 
     ComponentContainer<Hint> hints{"hints", false};
