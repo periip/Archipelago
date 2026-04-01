@@ -92,34 +92,41 @@ void RenderSystem::render_sprites_instanced(const std::vector<InstanceData>& ins
     glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, sprite_ibo_id);
 
-    // 3. Enable position and texCoord input (tells OpenGL how to read vertex
-    // positions from the buffer)
-    bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex), 0);
-    bind_vertices(program, "inTexCoord", 2, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex),
-                  offsetof(SpriteVertex, tex_coord));
+    // 2. Bind and upload instance buffer
+    glBindBuffer(GL_ARRAY_BUFFER, instance_vbo_id);
+    const auto required_bytes = static_cast<GLsizeiptr>(instances.size() * sizeof(InstanceData));
+    if (required_bytes > static_cast<GLsizeiptr>(instance_vbo_capacity_bytes)) {
+        glBufferData(GL_ARRAY_BUFFER, required_bytes, nullptr, GL_STREAM_DRAW);
+        instance_vbo_capacity_bytes = static_cast<size_t>(required_bytes);
+    }
+    glBufferSubData(GL_ARRAY_BUFFER, 0, required_bytes, instances.data());
 
-    // 3. Create and bind instance VBO
-    GLuint instance_vbo;
-    glGenBuffers(1, &instance_vbo);
-    glBindBuffer(GL_ARRAY_BUFFER, instance_vbo);
-    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(instances.size() * sizeof(InstanceData)), instances.data(),
-                 GL_DYNAMIC_DRAW);
+    if (!instance_sprite_attributes_initialized) {
+        // Base geometry attributes
+        glBindBuffer(GL_ARRAY_BUFFER, sprite_vbo_id);
+        bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex), 0);
+        bind_vertices(program, "inTexCoord", 2, GL_FLOAT, GL_FALSE, sizeof(SpriteVertex),
+                      offsetof(SpriteVertex, tex_coord));
 
-    // 4. Setup instance attributes (different for each instance)
-    bind_instance_mat3(program, "inModelMatrix", sizeof(InstanceData), 0);
-    bind_vertices(program, "inColor", 4, GL_FLOAT, GL_FALSE, sizeof(InstanceData), offsetof(InstanceData, color), true);
-    bind_vertices(program, "inSubspacePosition", 2, GL_INT, GL_FALSE, sizeof(InstanceData),
-                  offsetof(InstanceData, subspace_position), true);
-    bind_vertices(program, "inWorldSize", 2, GL_FLOAT, GL_FALSE, sizeof(InstanceData),
-                  offsetof(InstanceData, world_size), true);
-    bind_vertices(program, "inAnchor", 2, GL_FLOAT, GL_FALSE, sizeof(InstanceData), offsetof(InstanceData, anchor),
-                  true);
-    bind_vertices(program, "inImageSize", 2, GL_INT, GL_FALSE, sizeof(InstanceData), offsetof(InstanceData, image_size),
-                  true);
-    bind_vertices(program, "inTextureSize", 2, GL_INT, GL_FALSE, sizeof(InstanceData),
-                  offsetof(InstanceData, texture_size), true);
-    bind_vertices(program, "inBottomY", 1, GL_FLOAT, GL_FALSE, sizeof(InstanceData), offsetof(InstanceData, bottom_y),
-                  true);
+        // Per-instance attributes
+        glBindBuffer(GL_ARRAY_BUFFER, instance_vbo_id);
+        bind_instance_mat3(program, "inModelMatrix", sizeof(InstanceData), 0);
+        bind_vertices(program, "inColor", 4, GL_FLOAT, GL_FALSE, sizeof(InstanceData), offsetof(InstanceData, color),
+                      true);
+        bind_vertices(program, "inSubspacePosition", 2, GL_INT, GL_FALSE, sizeof(InstanceData),
+                      offsetof(InstanceData, subspace_position), true);
+        bind_vertices(program, "inWorldSize", 2, GL_FLOAT, GL_FALSE, sizeof(InstanceData),
+                      offsetof(InstanceData, world_size), true);
+        bind_vertices(program, "inAnchor", 2, GL_FLOAT, GL_FALSE, sizeof(InstanceData), offsetof(InstanceData, anchor),
+                      true);
+        bind_vertices(program, "inImageSize", 2, GL_INT, GL_FALSE, sizeof(InstanceData),
+                      offsetof(InstanceData, image_size), true);
+        bind_vertices(program, "inTextureSize", 2, GL_INT, GL_FALSE, sizeof(InstanceData),
+                      offsetof(InstanceData, texture_size), true);
+        bind_vertices(program, "inBottomY", 1, GL_FLOAT, GL_FALSE, sizeof(InstanceData),
+                      offsetof(InstanceData, bottom_y), true);
+        instance_sprite_attributes_initialized = true;
+    }
 
     // 5. Bind shared uniforms (same for all instances in batch)
     bind_texture(program, "sampleTexture", texture_id, 0);
@@ -131,7 +138,6 @@ void RenderSystem::render_sprites_instanced(const std::vector<InstanceData>& ins
     glDrawElementsInstanced(GL_TRIANGLES, static_cast<int>(sprite_ibo.size()), GL_UNSIGNED_SHORT, nullptr,
                             static_cast<int>(instances.size()));
 
-    glDeleteBuffers(1, &instance_vbo);
     gl_has_errors();
     glBindVertexArray(vao);
 }
