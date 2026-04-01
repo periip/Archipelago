@@ -16,7 +16,7 @@ void CutsceneSystem::initialize(int a_priority) {
     key_listener_id = on_key_pressed.listen(this, &CutsceneSystem::on_key);
     resize_listener_id = ::on_resize.listen(this, &CutsceneSystem::on_resize);
 
-    set_pauses(false);  // always steps so we can check state ourselves
+    set_paused(false);  // always steps so we can check state ourselves
 
     GameSystem::initialize(a_priority);
 }
