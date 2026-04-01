@@ -36,9 +36,15 @@ void Map::initialize() {
     load_fixed_spawn_locations();
     load_repairable_structs();
     load_spawn_zones();
+    load_maze_tiles();
 
     // TODO(Leave)(Perry): implement tile y-sorting and precise collisions for certain layers and/or tiles
     RenderSystem::get_instance()->pre_render_map(get_map_width(), get_map_height(), tile_instances);
+}
+
+bool Map::tile_in_bounds(const vec2& pos, const float& left_bound, const float& right_bound, const float& up_bound,
+                         const float& down_bound) {
+    return (pos.x <= right_bound && pos.x >= left_bound) && (pos.y <= up_bound && pos.y >= down_bound);
 }
 
 void Map::init_tile_instances() {
@@ -447,7 +453,7 @@ void Map::load_repairable_structs() {
                 std::vector<Entity> repair_tiles = {};
 
                 for (const auto [tile_entity, pos] : tiles_to_repair) {
-                    if ((pos.x <= right_bound && pos.x >= left_bound) && (pos.y <= up_bound && pos.y >= down_bound)) {
+                    if (tile_in_bounds(pos, left_bound, right_bound, up_bound, down_bound)) {
                         repair_tiles.push_back(tile_entity);
                     }
                 }
@@ -464,6 +470,13 @@ void Map::load_repairable_structs() {
 
 vec2 Map::get_object_location(const std::string& name) {
     return object_locations[name];
+}
+
+Maze Map::get_maze(const std::string& name) {
+    if (mazes.find(name) != mazes.end()) {
+        return mazes[name];
+    }
+    return {};
 }
 
 std::unordered_map<std::string, std::vector<vec2>> Map::get_fixed_spawn_locations() {
@@ -811,6 +824,54 @@ void Map::load_repairable_tiles() {
                 tiles_to_repair[entity] = get_world_coords(ivec2(tile_x, tile_y));
             }
         }
+    }
+}
+
+void Map::load_maze_tiles() {
+    const cute_tiled_layer_t* layer = map->layers;
+    while (layer) {
+        if (!layer->objects || strcmp(layer->name.ptr, "Mazes") != 0) {
+            layer = layer->next;
+            continue;
+        }
+        const cute_tiled_object_t* obj = layer->objects;
+        while (obj) {
+            const std::string name(obj->name.ptr);
+
+            const float left_bound = obj->x;
+            const float right_bound = left_bound + obj->width;
+            const float up_bound = invert_world_y(obj->y);
+            const float down_bound = up_bound - obj->height;
+
+            int entrance_dir = 0;
+            int exit_dir = 0;
+            for (int p = 0; p < obj->property_count; p++) {
+                const cute_tiled_property_t& prop = obj->properties[p];
+                if (strcmp(prop.name.ptr, "entrance_orientation") == 0) {
+                    entrance_dir = prop.data.integer;
+                } else if (strcmp(prop.name.ptr, "exit_orientation") == 0) {
+                    exit_dir = prop.data.integer;
+                }
+            }
+            if (name != "") {
+                std::unordered_map<vec2, bool> tile_states = {};
+                for (int tile_x = 0; tile_x < map_columns; tile_x++) {
+                    for (int tile_y = 0; tile_y < map_rows; tile_y++) {
+                        const ivec2 tile_coords = {tile_x, tile_y};
+                        const vec2 world_pos = get_world_coords(tile_coords);
+
+                        if (tile_in_bounds(world_pos, left_bound, right_bound, up_bound, down_bound)) {
+                            tile_states[world_pos] = true;
+                        }
+                    }
+                }
+
+                mazes[name] = {entrance_dir, exit_dir, tile_states};
+            }
+
+            obj = obj->next;
+        }
+        layer = layer->next;
     }
 }
 

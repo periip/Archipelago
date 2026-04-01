@@ -72,6 +72,8 @@ class Map : public Singleton<Map> {
     std::unordered_map<int, Texture> repaired_tex;
     std::unordered_map<Entity, vec2> tiles_to_repair;
 
+    std::unordered_map<std::string, Maze> mazes;
+
     // map of layer name to list of tile positions
     std::unordered_map<std::string, std::vector<vec2>> tile_storage;
 
@@ -84,6 +86,9 @@ class Map : public Singleton<Map> {
     int cluster_id = 0;
 
     cute_tiled_map_t* map;
+
+    bool tile_in_bounds(const vec2& pos, const float& left_bound, const float& right_bound, const float& up_bound,
+                        const float& down_bound);
 
     /**
      * @brief Populates tile instances with positions and texture regions
@@ -147,6 +152,9 @@ class Map : public Singleton<Map> {
     // loads repairable tiles as objects
     void load_repaired_tiles();
     void load_repairable_tiles();
+
+    // loads maze regions
+    void load_maze_tiles();
 
     /**
      * @brief Parses layers string from Tiled based on comma
@@ -228,6 +236,8 @@ public:
     bool check_partial(const vec2& tile_coords);
 
     vec2 get_object_location(const std::string& name);
+
+    Maze get_maze(const std::string& name);
 
     std::unordered_map<std::string, std::vector<vec2>> get_fixed_spawn_locations();
 

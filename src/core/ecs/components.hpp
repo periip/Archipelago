@@ -526,6 +526,21 @@ struct MoonPuzzleController {
     }
 };
 
+struct MazeController {
+    bool is_activated;
+    bool completed;
+    std::vector<Entity> children;
+    std::vector<Entity> walls;
+
+    MazeController(bool is_a = false, bool c = false, std::vector<Entity> chil = {}, std::vector<Entity> w = {}) :
+        is_activated(is_a),
+        completed(c),
+        children(chil),
+        walls(w) {}
+};
+
+struct MazeBlock {};
+
 struct MusicMemoryBlock {
     int id;
 
@@ -648,4 +663,15 @@ struct FinishedPuzzle {};
 
 struct StaticTransform {
     mat3 model_matrix;
+};
+
+struct Maze {
+    int entrance_dir;
+    int exit_dir;
+    std::unordered_map<vec2, bool> tile_state;
+
+    Maze(int en_dir = 0, int ex_dir = 0, std::unordered_map<vec2, bool> ts = {}) :
+        entrance_dir(en_dir),
+        exit_dir(ex_dir),
+        tile_state(ts) {}
 };

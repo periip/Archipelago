@@ -140,6 +140,7 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MoonPuzzleController, is_activat
                                                  final_stage, controller_id, max_spawn, spawned_amount,
                                                  spawn_interval, spawn_timer, children, indicators);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MoonPuzzleBlock, stage);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MazeController, is_activated, completed, children, walls);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Text, layer, color, font_name, data);
 // NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Sprite, layer, channel, frame, anchor, texture);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Tween, destroy_on_complete, loop, timer, index, curr_state, keyframes);
@@ -177,3 +178,6 @@ void from_json(const nlohmann::json& j, Texture& t);
 
 void to_json(nlohmann::json& j, const Sprite& s);
 void from_json(const nlohmann::json& j, Sprite& s);
+
+//void to_json(nlohmann::json& j, const Maze& m);
+//void from_json(const nlohmann::json& j, Maze& m);

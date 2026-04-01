@@ -76,7 +76,7 @@ if (IS_OS_MAC)
 endif ()
 
 # add the executable
-add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${EXTERNAL_FILES})
+add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${EXTERNAL_FILES} "src/systems/puzzle/maze_system.cpp")
 
 # Ensure release-class builds are fully optimized across toolchains.
 if (MSVC)
