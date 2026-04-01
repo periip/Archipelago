@@ -207,8 +207,8 @@ void CreatureSystem::reset() {
     spawn_countdown = REPOPULATE_INTERVAL;
     spawn_type_cooldowns.clear();
     spawn_counts.clear();
-    for (const Entity e : registry.creatures.entities) {
-        registry.remove_all_components_of(e);
+    while (registry.creatures.entities.size() > 0) {
+        registry.remove_all_components_of(registry.creatures.entities.back());
     }
     pre_spawn_creatures();
 }

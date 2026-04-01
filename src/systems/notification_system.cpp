@@ -16,6 +16,7 @@ bool NotificationSystem::compare_notifications(Entity a, Entity b) {
 void NotificationSystem::step(float dt) {
     int active_notifications = 0;
     registry.notifications.sort(compare_notifications);  // enforce order in case of insertions
+    std::vector<Entity> clear_list;
     registry.notifications.for_each([&](const Entity& entity, Notification& notification) {
         // Update durations
         if (active_notifications == MAX_ACTIVE_NOTIFICATIONS) {
@@ -31,10 +32,14 @@ void NotificationSystem::step(float dt) {
         active_notifications++;
         if (notification.fade_duration <= 0) {
             active_notifications--;
-            registry.remove_all_components_of(entity);
-            registry.notifications.sort(compare_notifications);  // enforce order after removals
+            clear_list.push_back(entity);
         }
     });
+
+    for (const Entity& entity : clear_list) {
+        registry.remove_all_components_of(entity);
+    }
+    registry.notifications.sort(compare_notifications);  // enforce order after removals
 }
 
 void NotificationSystem::reset_cursor_y() {

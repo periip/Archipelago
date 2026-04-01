@@ -2,6 +2,7 @@
 
 #include <glm/gtx/rotate_vector.hpp>
 
+#include "cleanup_system.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/player.hpp"
 #include "core/randomizer.hpp"
@@ -62,7 +63,7 @@ void ParticleSystem::step(float dt) {
     registry.particles.for_each([&](const Entity& entity, Particle& particle) {
         particle.life -= dt;
         if (particle.life <= 0.f) {
-            registry.remove_all_components_of(entity);
+            CleanupSystem::to_remove.insert(entity);
             return;
         }
 

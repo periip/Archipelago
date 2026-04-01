@@ -216,20 +216,20 @@ void DemoSystem::on_window_resize(int, int) {
 }
 
 void DemoSystem::reset() {
-    for (const Entity e : registry.resource_nodes.entities) {
-        registry.remove_all_components_of(e);
+    while (registry.resource_nodes.entities.size() > 0) {
+        registry.remove_all_components_of(registry.resource_nodes.entities.back());
     }
 
-    for (const Entity e : registry.ground_nodes.entities) {
-        registry.remove_all_components_of(e);
+    while (registry.ground_nodes.entities.size() > 0) {
+        registry.remove_all_components_of(registry.ground_nodes.entities.back());
     }
 
-    for (const Entity e : registry.decorations.entities) {
-        registry.remove_all_components_of(e);
+    while (registry.decorations.entities.size() > 0) {
+        registry.remove_all_components_of(registry.decorations.entities.back());
     }
 
-    for (const Entity e : registry.npcs.entities) {
-        registry.remove_all_components_of(e);
+    while (registry.npcs.entities.size() > 0) {
+        registry.remove_all_components_of(registry.npcs.entities.back());
     }
 
     // Remove existing tutorial items
