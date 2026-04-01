@@ -25,7 +25,9 @@ struct TileInstance {
     ivec2 dst_pos;   // pos within world space
     bool h_flip;     // horizontal flip
     bool v_flip;     // vertical flip
-    bool diag_flip;  // anti-diagonal flip (for 180 rotation)
+    bool diag_flip;  // anti-diagonal flip (for 180° rotation)
+    int layer;
+
 };
 
 struct SortableTile {

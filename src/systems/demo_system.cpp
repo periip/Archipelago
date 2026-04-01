@@ -220,24 +220,20 @@ void DemoSystem::on_window_resize(int, int) {
 }
 
 void DemoSystem::reset() {
-    const auto resource_nodes = registry.resource_nodes.entities;
-    for (const Entity e : resource_nodes) {
-        registry.remove_all_components_of(e);
+    while (registry.resource_nodes.entities.size() > 0) {
+        registry.remove_all_components_of(registry.resource_nodes.entities.back());
     }
 
-    const auto ground_nodes = registry.ground_nodes.entities;
-    for (const Entity e : ground_nodes) {
-        registry.remove_all_components_of(e);
+    while (registry.ground_nodes.entities.size() > 0) {
+        registry.remove_all_components_of(registry.ground_nodes.entities.back());
     }
 
-    const auto decorations = registry.decorations.entities;
-    for (const Entity e : decorations) {
-        registry.remove_all_components_of(e);
+    while (registry.decorations.entities.size() > 0) {
+        registry.remove_all_components_of(registry.decorations.entities.back());
     }
 
-    const auto npcs = registry.npcs.entities;
-    for (const Entity e : npcs) {
-        registry.remove_all_components_of(e);
+    while (registry.npcs.entities.size() > 0) {
+        registry.remove_all_components_of(registry.npcs.entities.back());
     }
 
     // Remove existing tutorial items
