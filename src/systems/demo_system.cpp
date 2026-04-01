@@ -472,6 +472,29 @@ void DemoSystem::clear_axe_attack_hints(const bool with_tween) {
     Game::get_instance()->tutorial_goals[TutorialGoalId::ATTACK].active = false;
 }
 
+void DemoSystem::enable_consumable_hint() {
+    auto& goal = Game::get_instance()->tutorial_goals.at(TutorialGoalId::CONSUMABLE);
+    const Vitals& vitals = g_player.vitals();
+    if (goal.completed || goal.active ||
+        (vitals.hunger == GlobalPlayer::MAX_HUNGER && vitals.thirst == GlobalPlayer::MAX_THIRST)) {
+        return;
+    }
+
+    goal.active = true;
+    // Pulsing yellow color
+    registry.tweens.emplace(
+        goal.hint_entity, false,
+        TweenKeyframes::colour_pulse(1000, vec4(0.239f, 0.165f, 0.0f, 1.0f), vec4(0.478f, 0.322f, 0.0f, 1.0f)), true);
+}
+
+void DemoSystem::clear_consumable_hint() {
+    auto& consumable_hint = Game::get_instance()->tutorial_goals.at(TutorialGoalId::CONSUMABLE);
+    // No tween since it's inside inventory
+    complete_goal(TutorialGoalId::CONSUMABLE, {});
+    registry.tweens.remove(consumable_hint.hint_entity);
+    Game::get_instance()->consumed_item = false;
+}
+
 void DemoSystem::update_hotbar_hints_position() const {
     const int window_width = RenderSystem::get_instance()->get_window_width();
     const float hotbar_center_x = static_cast<float>(window_width) / 2.f;
@@ -512,6 +535,15 @@ void DemoSystem::step(float /*dt*/) {
     if (all_goals_met) {
         Game::get_instance()->tutorial_complete = true;
         return;
+    }
+
+    if (g_player.has_consumable()) {
+        enable_consumable_hint();
+    }
+
+    if (!Game::get_instance()->tutorial_goals[TutorialGoalId::CONSUMABLE].completed &&
+        Game::get_instance()->consumed_item) {
+        clear_consumable_hint();
     }
 
     auto try_activate_key_hint = [&](TutorialGoalId id, bool condition) {
