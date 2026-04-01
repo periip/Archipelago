@@ -321,7 +321,7 @@
     "health": 1,
     "damage": 3,
     "speed": 10,
-    "scale": 1.25,
+    "scale": -1.25,
     "anim_interval": 360.0,
     "spawn_time": [
       "DAWN",
