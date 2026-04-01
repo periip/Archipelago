@@ -12,6 +12,7 @@
 #include "creature_constants.hpp"
 #include "glm/ext/vector_int2_sized.hpp"
 #include "render/animation_state_handler.hpp"
+#include "render/utilities.hpp"
 #include "systems/creatures/creature_constants.hpp"
 #include "systems/physics/physics_system.hpp"
 
@@ -102,6 +103,13 @@ void pathfind(const AIContext& ctx, bool debug) {
     const auto& man_dist = [](const i16vec2 a, const i16vec2 b) -> unsigned int {
         return std::abs(a.x - b.x) + std::abs(a.y - b.y);
     };
+    const auto& translate_box = [](AABB box, const vec2 offset) -> AABB {
+        box.bottom_left += offset;
+        box.bottom_right += offset;
+        box.top_left += offset;
+        box.top_right += offset;
+        return box;
+    };
 
     const i16vec2 center_offset(PATHFIND_STEP_SIZE / 2, PATHFIND_STEP_SIZE / 2);
     const i16vec2 start_pos(ctx.transform.position);
@@ -125,7 +133,8 @@ void pathfind(const AIContext& ctx, bool debug) {
     const int PATHFIND_DEPTH_LIMIT =
         man_dist(start_pos, final_pos) > PATHFIND_DEPTH ? PATHFIND_DEPTH / 4 : PATHFIND_DEPTH;
 
-    const AABB& aabb = registry.colliders.get(ctx.entity).box;
+    const mat3& model_matrix = to_optimized_model_matrix(ctx.transform);
+    const AABB& world_aabb = PhysicsSystem::get_world_aabb(registry.colliders.get(ctx.entity).box, model_matrix);
 
     // Initialize usual A* stuff
     std::fill(visited.begin(), visited.end(), PathfindNode{});
@@ -175,10 +184,12 @@ void pathfind(const AIContext& ctx, bool debug) {
             new_transform.position = new_pos + center_offset;
             new_half_transform.position = curr_pos + i16vec2(offset.x / 2, offset.y / 2) + center_offset;
             if (man_dist(start_pos, new_pos) <= PATHFIND_DEPTH_LIMIT &&
-                !Map::get_instance()->is_collidable(aabb, new_transform) &&
+                !Map::get_instance()->is_collidable(
+                    translate_box(world_aabb, new_transform.position - ctx.transform.position)) &&
                 !PhysicsSystem::get_instance()->check_collisions(ctx.entity, new_transform, CollisionType::MOVEMENT,
                                                                  false) &&
-                (!(i & 1) || !Map::get_instance()->is_collidable(aabb, new_half_transform)) &&
+                (!(i & 1) || !Map::get_instance()->is_collidable(
+                                 translate_box(world_aabb, new_half_transform.position - ctx.transform.position))) &&
                 (!(i & 1) || !PhysicsSystem::get_instance()->check_collisions(ctx.entity, new_half_transform,
                                                                               CollisionType::MOVEMENT, false))) {
                 // This tile is guaranteed to be traversable

@@ -1,7 +1,7 @@
 #include "spatial_hash.hpp"
 
-#include "core/ecs/hashmap.hpp"
-#include "core/pch.hpp"
+#include <unordered_set>
+
 #include "ecs/components.hpp"
 #include "ecs/entity.hpp"
 
@@ -130,7 +130,7 @@ std::vector<Entity> SpatialHash::get_nearby_entities(const vec2& pos, float min_
 }
 
 void SpatialHash::get_entities(std::vector<Entity>& entities, const AABB& box) {
-    static ECSHashMap<bool> pushed_entities;
+    static std::unordered_set<Entity> pushed_entities;
 
     pushed_entities.clear();
 
@@ -143,8 +143,8 @@ void SpatialHash::get_entities(std::vector<Entity>& entities, const AABB& box) {
         for (int x = min_x; x <= max_x; x++) {
             const auto key = to_key_int(x, y);
             for (const auto& [entity, other_pos] : cells[key]) {
-                if (!pushed_entities.count(entity.id())) {
-                    pushed_entities[entity.id()] = true;
+                if (!pushed_entities.count(entity)) {
+                    pushed_entities.insert(entity);
                     entities.push_back(entity);
                 }
             }

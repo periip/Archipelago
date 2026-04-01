@@ -279,13 +279,19 @@ bool Map::in_bounds(const vec2& position) {
            position.y < static_cast<float>(get_map_height());
 }
 
-// might want to pass in transform later
 bool Map::is_collidable(AABB hitbox, const Transform& transform) {
     if (!hitbox.block_movement) {
         return false;
     }
     const mat3& model_matrix = to_optimized_model_matrix(transform);
-    const AABB box = PhysicsSystem::get_world_aabb(hitbox, model_matrix);
+    return is_collidable(PhysicsSystem::get_world_aabb(hitbox, model_matrix));
+}
+
+// might want to pass in transform later
+bool Map::is_collidable(AABB box) {
+    if (!box.block_movement) {
+        return false;
+    }
 
     // Get the four AABB corners to determine which tiles to check.
     assert(box.top_left.x <= box.bottom_right.x && box.bottom_right.y <= box.top_left.y);

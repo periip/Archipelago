@@ -195,6 +195,7 @@ public:
      * @param transform transform of entity
      */
     bool is_collidable(AABB hitbox, const Transform& transform);
+    bool is_collidable(AABB hitbox);
 
     /**
      * @brief Returns a random non-collidable position
