@@ -110,6 +110,12 @@ bool Game::save(const std::string& path) {
 
     player_data["collected_notes"] = g_player.collected_notes;
 
+    json visited_regions;
+    for (const auto& [region, is_in] : g_player.is_in_region) {
+        visited_regions[region] = is_in;
+    }
+    player_data["visited_regions"] = visited_regions;
+
     data["player"] = player_data;
 
     // Serialize all entities in the world
@@ -263,6 +269,12 @@ bool Game::load(const std::string& path) {
 
         for (const std::string& note_name : collected_notes) {
             g_player.add_note(note_name);
+        }
+
+        g_player.is_in_region.clear();
+        const json visited_regions = player_data["visited_regions"];
+        for (const auto& [region, is_in] : visited_regions.items()) {
+            g_player.is_in_region[region] = is_in;
         }
     }
 

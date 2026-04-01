@@ -35,6 +35,10 @@ public:
     std::vector<ItemType> equipable_slots;
     // for player's notes inventory
     std::vector<std::string> collected_notes;
+
+    // ... could implicitly work as a tracker for visited regions as well
+    std::unordered_map<std::string, bool> is_in_region;
+
     bool add_note(const std::string& note_name);
     bool has_note(const std::string& note_name) const;
 

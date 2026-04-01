@@ -392,7 +392,7 @@ void DemoSystem::spawn() {
     spawn_fixed_position_objects();
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("music_puzzle"));
     MoonPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("moon_ambush_puzzle"));
-    MazeSystem::get_instance()->create_puzzle(map->get_maze("DesertMaze"));
+    MazeSystem::get_instance()->create_puzzle(map->get_maze("DesertMaze"), std::string("DesertMaze"));
 }
 
 std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const {

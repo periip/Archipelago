@@ -87,8 +87,8 @@ class Map : public Singleton<Map> {
 
     cute_tiled_map_t* map;
 
-    bool tile_in_bounds(const vec2& pos, const float& left_bound, const float& right_bound, const float& up_bound,
-                        const float& down_bound);
+    bool position_in_bounds(const vec2& pos, const float& left_bound, const float& right_bound, const float& up_bound,
+                            const float& down_bound);
 
     /**
      * @brief Populates tile instances with positions and texture regions
@@ -195,6 +195,12 @@ public:
      * @param position position in world space
      */
     bool in_bounds(const vec2& position);
+
+    // check if player is in a certain maze
+    bool in_maze(const std::string maze_name);
+
+    //// check if player is in a maze at all
+    // bool in_maze();
 
     /**
      * @brief Checks if the hitbox's four corners collide with any tiles from position

@@ -20,6 +20,8 @@ class MazeSystem final : public BasePuzzleSystem<MazeSystem, MazeController> {
 
     bool can_remove(const Maze& maze, const vec2& pos);
 
+    void check_goal(const Entity& controller_entity, MazeController& maze_controller, const Entity& goal_entity);
+
 public:
     MazeSystem();
 
@@ -27,7 +29,7 @@ public:
 
     void handle_controller(float dt, const Entity& entity, MazeController& controller) override;
 
-    Entity create_puzzle(Maze maze);
+    Entity create_puzzle(Maze maze, const std::string& maze_name);
 
     void reset(const Entity& entity, MazeController& controller) override;
 

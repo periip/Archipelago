@@ -42,8 +42,8 @@ void Map::initialize() {
     RenderSystem::get_instance()->pre_render_map(get_map_width(), get_map_height(), tile_instances);
 }
 
-bool Map::tile_in_bounds(const vec2& pos, const float& left_bound, const float& right_bound, const float& up_bound,
-                         const float& down_bound) {
+bool Map::position_in_bounds(const vec2& pos, const float& left_bound, const float& right_bound, const float& up_bound,
+                             const float& down_bound) {
     return (pos.x <= right_bound && pos.x >= left_bound) && (pos.y <= up_bound && pos.y >= down_bound);
 }
 
@@ -285,6 +285,19 @@ bool Map::in_bounds(const vec2& position) {
            position.y < static_cast<float>(get_map_height());
 }
 
+bool Map::in_maze(const std::string maze_name) {
+    if (mazes.find(maze_name) == mazes.end()) {
+        return false;
+    }
+    for (const MapRegion& mr : mazes.at(maze_name).map_regions) {
+        if (position_in_bounds(g_player.transform().position, mr.left_bound, mr.right_bound, mr.up_bound,
+                               mr.down_bound)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // might want to pass in transform later
 bool Map::is_collidable(AABB hitbox, vec2 position) {
     if (!hitbox.block_movement) {
@@ -453,7 +466,7 @@ void Map::load_repairable_structs() {
                 std::vector<Entity> repair_tiles = {};
 
                 for (const auto [tile_entity, pos] : tiles_to_repair) {
-                    if (tile_in_bounds(pos, left_bound, right_bound, up_bound, down_bound)) {
+                    if (position_in_bounds(pos, left_bound, right_bound, up_bound, down_bound)) {
                         repair_tiles.push_back(tile_entity);
                     }
                 }
@@ -860,13 +873,15 @@ void Map::load_maze_tiles() {
                         const ivec2 tile_coords = {tile_x, tile_y};
                         const vec2 world_pos = get_world_coords(tile_coords);
 
-                        if (tile_in_bounds(world_pos, left_bound, right_bound, up_bound, down_bound)) {
+                        if (position_in_bounds(world_pos, left_bound, right_bound, up_bound, down_bound)) {
                             tile_states[world_pos] = true;
                         }
                     }
                 }
 
-                mazes[name] = {entrance_dir, exit_dir, tile_states};
+                std::vector<MapRegion> map_regions = {{left_bound, right_bound, up_bound, down_bound}};
+
+                mazes[name] = {entrance_dir, exit_dir, tile_states, map_regions};
             }
 
             obj = obj->next;

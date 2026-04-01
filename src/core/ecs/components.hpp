@@ -531,12 +531,15 @@ struct MazeController {
     bool completed;
     std::vector<Entity> children;
     std::vector<Entity> walls;
+    std::string maze_name;
 
-    MazeController(bool is_a = false, bool c = false, std::vector<Entity> chil = {}, std::vector<Entity> w = {}) :
+    MazeController(bool is_a = false, bool c = false, std::vector<Entity> chil = {}, std::vector<Entity> w = {},
+                   std::string name = "") :
         is_activated(is_a),
         completed(c),
         children(chil),
-        walls(w) {}
+        walls(w),
+        maze_name(name) {}
 };
 
 struct MazeBlock {};
@@ -665,13 +668,24 @@ struct StaticTransform {
     mat3 model_matrix;
 };
 
+struct MapRegion {
+    float left_bound;
+    float right_bound;
+    float up_bound;
+    float down_bound;
+
+    MapRegion(float l, float r, float u, float d) : left_bound(l), right_bound(r), up_bound(u), down_bound(d) {}
+};
+
 struct Maze {
     int entrance_dir;
     int exit_dir;
     std::unordered_map<vec2, bool> tile_state;
+    std::vector<MapRegion> map_regions;
 
-    Maze(int en_dir = 0, int ex_dir = 0, std::unordered_map<vec2, bool> ts = {}) :
+    Maze(int en_dir = 0, int ex_dir = 0, std::unordered_map<vec2, bool> ts = {}, std::vector<MapRegion> mr = {}) :
         entrance_dir(en_dir),
         exit_dir(ex_dir),
-        tile_state(ts) {}
+        tile_state(ts),
+        map_regions(mr) {}
 };

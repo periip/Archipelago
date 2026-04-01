@@ -34,6 +34,8 @@ void GlobalPlayer::initialize() {
     const float ASPECT_RATIO = 1024.f / 720.f;
     _vfov = _FOV / ASPECT_RATIO;
 
+    is_in_region = {};
+
     Inventory inv;
     inv.max_stacks = INVENTORY_SIZE;
     inv.used_stacks = 0;

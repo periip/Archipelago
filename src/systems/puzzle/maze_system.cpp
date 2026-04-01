@@ -1,6 +1,7 @@
 #include "maze_system.hpp"
 
 #include "core/map.hpp"
+#include "core/player.hpp"
 #include "systems/cleanup_system.hpp"
 
 MazeSystem::MazeSystem() {
@@ -89,12 +90,9 @@ Maze MazeSystem::generate_maze_states(Maze maze, MazeController& mc) {
                 for (const vec2& n_n : find_neighbors(maze, n)) {
                     if (inverse_dir == relative_dir(n, n_n) && !maze.tile_state[n_n]) {
                         maze.tile_state[n] = false;
-                        maze.tile_state[exit] = false;
 
                         const Entity goal_entity = Entity();
-                        registry.transforms.emplace(goal_entity, exit, 0.f, vec2(1.f));
-                        registry.maze_blocks.emplace(goal_entity);
-                        registry.saveables.emplace(goal_entity);
+                        registry.transforms.emplace(goal_entity, n + vec2(0.f, 8.f), 0.f, vec2(1.f));
                         mc.children = {goal_entity};
 
                         return maze;
@@ -178,71 +176,105 @@ bool MazeSystem::can_remove(const Maze& maze, const vec2& pos) {
     return (find_neighbors(maze, pos).size() == DIR_OFFSETS.size() && find_neighbors(maze, pos, true).size() < 2);
 }
 
-// does nothing for now
-void MazeSystem::handle_controller(float dt, const Entity& entity, MazeController& controller) {}
+void MazeSystem::check_goal(const Entity& controller_entity, MazeController& maze_controller,
+                            const Entity& goal_entity) {
+    if (registry.interacteds.has(goal_entity)) {
+        registry.interacteds.remove(goal_entity);
+        disable_interactions(maze_controller);
 
-Entity MazeSystem::create_puzzle(Maze maze) {
-    // auto controller_entity = Entity();
-    // auto& controller = controllers->emplace(controller_entity, 1, PUZZLE_STAGES, AMBUSH_SPAWN_AMOUNT, SPAWN_RATE);
+        // TODO(Leave)(Blake) include activation effect function here
+        logger.debug("Cleared the maze %s", maze_controller.maze_name);
 
-    // auto& controller_transform = registry.transforms.emplace(controller_entity, position, 0.f, vec2(1.f));
-    // registry.proximities.insert(controller_entity, {PUZZLE_RADIUS * 2.f});
-    // registry.saveables.emplace(controller_entity);
+        maze_controller.completed = true;
+        registry.finished_puzzles.emplace(controller_entity);
+        Sprite& goal_sp = registry.sprites.get(goal_entity);
+        SpriteHandler::set_frame_of_sprite(goal_sp, 1);
 
-    // auto block_positions = BLOCK_POSITIONS;
-    // Randomizer::get_instance()->shuffle(block_positions);
+        for (const Entity& wall_entity : maze_controller.walls) {
+            if (registry.colliders.has(wall_entity)) {
+                registry.colliders.remove(wall_entity);
+                Sprite& sp = registry.sprites.get(wall_entity);
+                SpriteHandler::set_channel_of_sprite(sp, 1);
+                sp.layer = LayerType::GROUND_OBJECTS;
+            }
+        }
+    }
+}
 
-    ////// Construct the pillars
-    // for (size_t i = 0; i < BLOCK_POSITIONS.size(); i++) {
-    //     auto block_entity = Entity();
-    //     registry.moon_puzzle_blocks.emplace(block_entity, i + 1);
-    //     registry.transforms.emplace(block_entity, block_entity, controller_entity, block_positions[i], 0.f,
-    //     vec2(1.5f),
-    //                                 controller_transform);
-    //     Sprite& block_sprite = registry.sprites.insert(
-    //         block_entity,
-    //         SpriteHandler::create_sprite("structures/moon_puzzle_block", LayerType::GROUND_OBJECTS,
-    //         Anchors::CENTER));
-    //     SpriteHandler::set_frame_of_sprite(block_sprite, static_cast<int>(i));
-    //     registry.proximities.insert(block_entity, {TILE_SIZE * 2.f});
-    //     registry.saveables.emplace(block_entity);
+void MazeSystem::handle_controller(float dt, const Entity& entity, MazeController& controller) {
+    if (registry.finished_puzzles.has(entity)) {
+        return;
+    }
 
-    //    registry.colliders.insert(block_entity, {{1.5f, 1.5f, 3.f, 3.f}, {}});
-    //    controller.children.push_back(block_entity);
-    //}
+    if (!controller.is_activated && Map::get_instance()->in_maze(controller.maze_name)) {
+        controller.is_activated = true;
+        g_player.is_in_region[controller.maze_name] = true;
+        enable_interactions(controller);
+    } else if (controller.is_activated && !Map::get_instance()->in_maze(controller.maze_name)) {
+        controller.is_activated = false;
+        g_player.is_in_region[controller.maze_name] = false;
+        disable_interactions(controller);
+    }
 
-    // const Entity indicator_entity = Entity();
-    // controller.indicators.push_back(indicator_entity);
-    // registry.transforms.emplace(indicator_entity, indicator_entity, controller_entity, vec2(0.f), 0.f, vec2(3.f),
-    //                             controller_transform);
-    // registry.sprites.insert(indicator_entity, SpriteHandler::create_sprite("structures/moon_puzzle_center",
-    //                                                                        LayerType::GROUND_OBJECTS,
-    //                                                                        Anchors::CENTER));
-    // registry.saveables.emplace(indicator_entity);
+    if (controller.is_activated) {
+        for (const Entity& goal : controller.children) {
+            check_goal(entity, controller, goal);
+        }
+    }
+}
 
+Entity MazeSystem::create_puzzle(Maze maze, const std::string& maze_name) {
     // return controller_entity;
     const auto controller_entity = Entity();
     auto& controller = controllers->emplace(controller_entity);
+    controller.maze_name = maze_name;
     registry.saveables.emplace(controller_entity);
 
     const Maze& gen_maze = generate_maze_states(std::move(maze), controller);
     std::vector<Entity> walls = {};
 
+    const auto highest_left = [&](const vec2& a, const vec2& b) {
+        return (a.y > b.y || (abs(a.y - b.y) < 0.1 && a.x < b.x));
+    };
+
+    std::vector<vec2> wall_positions = {};
+
     for (const auto& [pos, state] : gen_maze.tile_state) {
+        wall_positions.push_back(pos);
+    }
+
+    std::sort(wall_positions.begin(), wall_positions.end(), highest_left);
+
+    for (const vec2& wall_pos : wall_positions) {
+        const vec2& pos = Map::get_instance()->get_world_coords(Map::get_instance()->get_tile_coords(wall_pos));
+        const bool state = gen_maze.tile_state.at(pos);
         const Entity wall_entity = Entity();
         registry.transforms.emplace(wall_entity, pos, 0.f, vec2(1.f));
         registry.saveables.emplace(wall_entity);
+        Sprite& sp = registry.sprites.insert(
+            wall_entity,
+            SpriteHandler::create_sprite("structures/desert_maze_walls", LayerType::OBJECTS, Anchors::CENTER));
+        SpriteHandler::set_frame_of_sprite(sp, Randomizer::get_random_int(0, 2));
+        int shift_offset = 0;
         if (state) {
             registry.colliders.insert(wall_entity, Collider{{}, {}});
-            registry.sprites.insert(wall_entity,
-                                    SpriteHandler::create_sprite("error", LayerType::GROUND_OBJECTS, Anchors::CENTER));
         } else {
-            registry.sprites.insert(wall_entity, SpriteHandler::create_sprite(
-                                                     "items/seashell", LayerType::GROUND_OBJECTS, Anchors::CENTER));
+            SpriteHandler::set_channel_of_sprite(sp, 1);
+            sp.layer = LayerType::GROUND_OBJECTS;
         }
+
         walls.push_back(wall_entity);
     }
+
     controller.walls = walls;
+
+    const Entity& goal = controller.children.front();
+    registry.sprites.insert(goal,
+                            SpriteHandler::create_sprite("structures/maze_altar", LayerType::OBJECTS, Anchors::BOTTOM));
+    registry.maze_blocks.emplace(goal);
+    registry.proximities.insert(goal, {TILE_SIZE});
+    registry.colliders.insert(goal, {{HITBOX_HEIGHT, HITBOX_HEIGHT, HITBOX_WIDTH, HITBOX_WIDTH, vec2(0.f, -8.f)}, {}});
+    registry.saveables.emplace(goal);
 
     return controller_entity;
 }
