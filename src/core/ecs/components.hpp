@@ -446,7 +446,7 @@ struct Footstep {
 struct AIContext {
     Entity entity;
     Creature& creature;
-    const Transform& transform;
+    Transform& transform;
     Motion& motion;
     const vec2& player_pos;
     float dist_to_player;
