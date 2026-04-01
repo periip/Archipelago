@@ -15,6 +15,7 @@ class GlobalPlayer {
     // Horizontal span is derived from this and the current aspect ratio (Hor+).
     float _vfov;
     vec2 world_spawn = {512.f, 500.f};  // default spawn
+    vec2 respawn_loc = world_spawn;     // where player respawns on death
     Entity coordinates_text_entity;
     bool is_dead = false;
     float death_elapsed_ms = 0.f;
@@ -24,7 +25,6 @@ public:
     Entity entity();
 
     void initialize();
-    void reinitialize_particle_generators();
 
     Entity _entity;
     // a set that stores the player's has seen items (unique item)
@@ -131,6 +131,12 @@ public:
     bool has_items(const ItemType& type) const;
 
     /**
+     * @brief Checks if the player's inventory has a consumable item
+     * @return true if the player has a consumable item, false otherwise
+     */
+    bool has_consumable() const;
+
+    /**
      * Checks if the currently active hotbar slot is holding this item.
      * @param type The item type to
      * test.
@@ -160,8 +166,8 @@ public:
     std::string get_walk_path() const;
     std::string get_idle_path() const;
 
-    void set_world_spawn(float x, float y);
     vec2 get_world_spawn();
+    vec2 get_respawn_loc();
 
     static constexpr int MAX_HP = 10;
     static constexpr int MAX_HUNGER = 10;

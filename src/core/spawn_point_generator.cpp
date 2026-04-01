@@ -308,3 +308,7 @@ SpatialHash& SpawnPointGenerator::get_spatial_hash() {
 const SpatialHash& SpawnPointGenerator::get_spatial_hash() const {
     return spatial_hash;
 }
+
+void SpawnPointGenerator::reset() {
+    spatial_hash.clear();
+}

@@ -2,16 +2,19 @@
 
 #include <systems/cutscene_system.hpp>
 #include <systems/demo_system.hpp>
+#include <systems/tile_repair_system.hpp>
 
 #include "../render/ui/base_window.hpp"
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/ecs/serialization.hpp"
+#include "core/map.hpp"
 #include "core/randomizer.hpp"
 #include "event.hpp"
 #include "player.hpp"
 #include "render/utilities.hpp"
+#include "spawn_point_generator.hpp"
 #include "systems/main_puzzle_system.hpp"
 #include "systems/physics/physics_system.hpp"
 
@@ -77,6 +80,22 @@ bool Game::save(const std::string& path) {
     game_data["tutorial"] = tutorial_data;
 
     data["game"] = game_data;
+
+    // map state
+    json map_data;
+    std::vector<json> struct_states = {};
+    for (const auto& [name, entity] : Map::get_instance()->repair_structs) {
+        json struct_state;
+        if (!registry.repairables.has(entity)) {
+            continue;
+        }
+        struct_state["status"] = registry.repairables.get(entity).repaired;
+        struct_state["name"] = name;
+        struct_states.push_back(struct_state);
+    }
+
+    map_data["struct_states"] = struct_states;
+    data["map_data"] = map_data;
 
     // Serialize the player state
     json player_data;
@@ -248,6 +267,16 @@ bool Game::load(const std::string& path) {
         }
     }
 
+    if (data.contains("map_data")) {
+        TileRepairSystem::get_instance()->reset_all();
+        const json& map_data = data["map_data"];
+        for (const auto& repair_struct : map_data["struct_states"]) {
+            const std::string name = repair_struct["name"];
+            const bool repair_state = repair_struct["status"];
+            Map::get_instance()->update_repair_status(name, repair_state);
+        }
+    }
+
     // Reset the global mapping pointer
     g_load_id_map = nullptr;
 
@@ -267,10 +296,24 @@ void Game::new_game() {
     axe_crafted = false;
     axe_attack_hints_spawned = false;
     hotbar_scroll_hint_dismissed = false;
+    TileRepairSystem::get_instance()->reset_all();
 
     // Reset player
     g_player.reset();
-
+    // Reset repairable tiles in map
+    // Map::get_instance()->reset();
+    // Remove any active notifications
+    registry.notifications.clear();
+    // Reset puzzles
+    MainPuzzleSystem::get_instance()->reset();
+    // Reset spawn point generator
+    // NOTE: SpawnPointGenerator must be reset before DemoSystem & CreatureSystem since it manages spawns
+    SpawnPointGenerator::get_instance()->reset();
+    // Reset tutorial and resource spawns
+    DemoSystem::get_instance()->reset();
+    // Resets creature spawns
+    // NOTE: CreatureSystem MUST come after DemoSystem because priority is given to resource spawns
+    CreatureSystem::get_instance()->reset();
     // Reset cutscene(just in case) and its finished flags
     CutsceneSystem::get_instance()->reset();
     for (auto& [name, def] : cutscene_definitions) {

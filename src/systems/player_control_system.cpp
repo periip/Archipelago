@@ -83,7 +83,7 @@ void PlayerControlSystem::handle_movement() {
 
     // Calculate max and step veGlobalPlayerlocity based on the unit vector
     vec2 max_velocity = GlobalPlayer::MAX_VELOCITY * new_direction;
-    if (sprint) {
+    if (sprint && g_player.can_sprint) {
         max_velocity.x *= SPRINT_MULTIPLIER;
         max_velocity.y *= SPRINT_MULTIPLIER;
     }
@@ -221,6 +221,16 @@ void PlayerControlSystem::handle_interact() {
         return;
     }
 
+    if (!Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed &&
+        (!registry.npcs.has(nearest_entity) && !registry.note_items.has(nearest_entity))) {
+        NotificationSystem::get_instance()->create_notification(
+            "You feel too weak to pick this up. Maybe you should find something to eat.", "player");
+
+        // Prevent the player from spamming the interact button and creating a notification every frame
+        can_pickup = false;
+        return;
+    }
+
     if (registry.items.has(nearest_entity)) {
         auto& [type, count] = registry.items.get(nearest_entity);
 
@@ -342,13 +352,15 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
 #if ARCHI_DEBUG
         case GLFW_KEY_F1:
             if (pressed) {
-                g_player.add_items("WOODEN_AXE", 1);
+                g_player.add_items("CACTUS_SWORD", 1);
             }
             logger.debug("F1 key %s", pressed ? "pressed" : "released");
             break;
         case GLFW_KEY_F2:
             if (pressed) {
-                g_player.add_items("BONE_PICKAXE", 1);
+                for (const auto& [item_type, definition] : item_definitions) {
+                    g_player.add_items(item_type, 1);
+                }
             }
             logger.debug("F2 key %s", pressed ? "pressed" : "released");
             break;
@@ -381,7 +393,7 @@ void PlayerControlSystem::on_click(const int button, const int action, int) {
     }
 
     // Disable left click attack when any window is open
-    if (BaseWindow::any_window_open()) {
+    if (RenderSystem::get_instance()->get_ui().check_imgui_wants_mouse()) {
         return;
     }
 
@@ -400,7 +412,7 @@ void PlayerControlSystem::on_scroll(const double /*xoffset*/, const double yoffs
     }
 
     // only allow scrolling when no window in open
-    if (!BaseWindow::any_window_open()) {
+    if (!RenderSystem::get_instance()->get_ui().check_imgui_wants_mouse()) {
         // yoffset > 0 means scroll up -> go to previous slot
         // yoffset < 0 means scroll down -> go to next slot
         if (yoffset > 0.0) {

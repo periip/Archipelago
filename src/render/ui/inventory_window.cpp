@@ -2,6 +2,7 @@
 
 #include <cstdio>
 
+#include "core/ecs/registry.hpp"
 #include "core/player.hpp"
 #include "imgui.h"
 #include "render/texture.hpp"
@@ -14,6 +15,8 @@ const ImVec4 tools_header_color = ImVec4(0.5f, 0.8f, 1.0f, 1.0f);
 
 void InventoryWindow::initialize() {
     initialize_window("Inventory", "This is the Inventory window!", GLFW_KEY_Q);
+    min_size = ImVec2(96.f, 96.f);
+    default_size = ImVec2(48.f * 8.f, 0.0f);
 }
 
 void InventoryWindow::draw_contents() {
@@ -43,7 +46,7 @@ void InventoryWindow::draw_tools() {
     ImGui::BeginChild("ToolList", ImVec2(0, 100), true);
 
     for (const ToolItem& tool : tools) {
-        const Texture& texture = RenderSystem::get_instance()->query_texture(tool.item_texture);
+        const Texture& texture = Texture::get_texture_with_fallback(tool.item_texture);
         const vec4 ui_coords = texture.ui_texcoords();
         ImGui::PushID(tool.type.c_str());
         const bool clicked =
@@ -88,8 +91,17 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     const ImVec2 image_pos = ImGui::GetCursorPos();
     bool clicked = false;
     if (is_consumable) {
+        auto& consumable_hint = Game::get_instance()->tutorial_goals.at(TutorialGoalId::CONSUMABLE);
+        if (consumable_hint.active) {
+            auto& hint_tween = registry.tweens.get(consumable_hint.hint_entity).curr_state;
+            const vec4 color = hint_tween.color;
+            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(color.x, color.y, color.z, color.w));
+        }
         clicked = ImGui::ImageButton(item.type.data(), static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48),
                                      ImVec2(ui_coords.x, ui_coords.y), ImVec2(ui_coords.z, ui_coords.w));
+        if (consumable_hint.active) {
+            ImGui::PopStyleColor();
+        }
     } else {
         ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48), ImVec2(ui_coords.x, ui_coords.y),
                      ImVec2(ui_coords.z, ui_coords.w));
@@ -160,7 +172,7 @@ std::vector<InventoryWindow::ResourceItem> InventoryWindow::get_resources() {
         }
 
         out.push_back(ResourceItem{item_type, item_definition.clean_name, amount, item_definition.tooltip,
-                                   "icons/" + to_snake_case(std::string(item_definition.clean_name))});
+                                   "items/" + to_snake_case(std::string(item_definition.clean_name))});
     }
 
     return out;
@@ -178,7 +190,7 @@ std::vector<InventoryWindow::ToolItem> InventoryWindow::get_tools() {
         }
 
         out.push_back(ToolItem{item_type, item_definition.clean_name, item_definition.tooltip,
-                               "icons/" + to_snake_case(std::string(item_definition.clean_name))});
+                               "items/" + to_snake_case(std::string(item_definition.clean_name))});
     }
 
     return out;

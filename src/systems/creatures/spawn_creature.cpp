@@ -192,7 +192,6 @@ Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     AnimationStateHandler::add_animate_item(animate, sprite, true, def.anim_interval);
 
     registry.footsteps.emplace(entity, to_snake_case(to_lower_case(creature.type)), 333.f, 0.4f);
-
     registry.saveables.emplace(entity);
 
     return entity;
@@ -202,6 +201,17 @@ void CreatureSystem::decrement_count(CreatureType& type) {
     if (spawn_counts.count(type) && spawn_counts[type] > 0) {
         spawn_counts[type]--;
     }
+}
+
+void CreatureSystem::reset() {
+    pending_pre_spawns.clear();
+    spawn_countdown = REPOPULATE_INTERVAL;
+    spawn_type_cooldowns.clear();
+    spawn_counts.clear();
+    for (const Entity e : registry.creatures.entities) {
+        registry.remove_all_components_of(e);
+    }
+    pre_spawn_creatures();
 }
 
 bool CreatureSystem::spawn_test(vec2 pos) {
