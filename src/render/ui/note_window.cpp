@@ -85,6 +85,10 @@ void NoteWindow::update_layout() {
                               0.f, true);
 }
 
+void NoteWindow::reset() {
+    seen_notes.clear();
+}
+
 // sync note_entries with g_player.collected_notes every frame
 void NoteWindow::rebuild_entries() {
     note_entries.clear();

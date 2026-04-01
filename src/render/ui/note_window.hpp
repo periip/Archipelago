@@ -33,5 +33,6 @@ class NoteWindow final : public BaseWindow {
 
 public:
     void initialize() override;
+    void reset() override;
     void draw() override;
 };
