@@ -332,6 +332,22 @@
       "half_height": 2.5,
       "offset_y": -2.5
     },
+    "mesh_bounds": [
+      [
+        "MOVEMENT",
+        {
+          "mesh_name": "mimic_coll",
+          "texture_path": "creatures/hostile/mimic/idle"
+        }
+      ],
+      [
+        "ATTACK",
+        {
+          "mesh_name": "mimic",
+          "texture_path": "creatures/hostile/mimic/attack"
+        }
+      ]
+    ],
     "drops": [
       {
         "item": "BLUE_MOON_WEED_FLOWER",
