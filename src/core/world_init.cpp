@@ -156,7 +156,7 @@ void create_decoration(const std::string& texture_name, const vec2& pos, const i
     registry.decorations.emplace(entity);
 }
 
-void create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
+Entity create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
     const auto& def = creature_definitions["MIMIC"];
     const auto e = Entity();
     registry.interactables.emplace(e);
@@ -169,6 +169,8 @@ void create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
     registry.sprites.insert(e, SpriteHandler::create_sprite("creatures/hostile/mimic/idle", LayerType::OBJECTS));
     registry.loot_tables.insert(e, {drops});
     registry.saveables.emplace(e);
+
+    return e;
 }
 
 void create_attack_trigger(const Entity& owner, int damage, float range, const std::vector<ItemType>& allowed_items,
