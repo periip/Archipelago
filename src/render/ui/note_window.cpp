@@ -7,6 +7,8 @@
 
 void NoteWindow::initialize() {
     initialize_window("Notes", "Your collected notes", GLFW_KEY_N);
+    min_size = ImVec2(96.f, 96.f);
+    default_size = ImVec2(48.f * 12.f, 0.f);
 }
 
 void NoteWindow::toggle_open() {
@@ -52,6 +54,7 @@ void NoteWindow::draw_note_icon(const NoteEntry& entry, int id) {
 
 void NoteWindow::draw_contents() {
     rebuild_entries();
+    update_layout();
     if (note_entries.empty()) {
         ImGui::TextDisabled("No notes collected.");
         return;
@@ -59,12 +62,14 @@ void NoteWindow::draw_contents() {
 
     for (int i = 0; i < static_cast<int>(note_entries.size()); i++) {
         draw_note_icon(note_entries[i], i);
-        ImGui::SameLine();
+        if ((i + 1) % note_columns != 0 && i + 1 < static_cast<int>(note_entries.size())) {
+            ImGui::SameLine();
+        }
     }
 }
 
 ImGuiWindowFlags NoteWindow::get_window_flags() const {
-    return ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoResize;
+    return ImGuiWindowFlags_None;
 }
 
 void NoteWindow::draw() {
@@ -72,9 +77,12 @@ void NoteWindow::draw() {
         return;
     }
 
-    ImGui::SetNextWindowSize(ImVec2(0, 0), ImGuiCond_Always);
-
     BaseWindow::draw();
+}
+
+void NoteWindow::update_layout() {
+    apply_wrapped_grid_height(note_entries.size(), ImGui::GetContentRegionAvail().x, 64.f, 64.f, 120.f, note_columns,
+                              0.f, true);
 }
 
 // sync note_entries with g_player.collected_notes every frame

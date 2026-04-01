@@ -31,10 +31,12 @@ class CraftingWindow final : public BaseWindow {
     Logger logger;
 
     std::vector<Recipe> recipes;
+    int recipe_columns = 1;
 
     void draw_contents() override;
     void draw_recipes();
     void draw_recipe(const Recipe& recipe, int id);
+    void update_layout();
 
     void draw_button(const Recipe& recipe, bool can_craft, bool already_has = false);
 
