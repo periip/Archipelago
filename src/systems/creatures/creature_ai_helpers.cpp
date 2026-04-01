@@ -203,10 +203,10 @@ void pathfind(const AIContext& ctx, bool debug) {
         ret.emplace_back(backtrack_pos + center_offset);
 
         // Visualize the path
-        auto e = Entity();
-        registry.transforms.emplace(e, backtrack_pos, 0.f, vec2(0.1f));
-        registry.sprites.insert(e, SpriteHandler::create_sprite("error", LayerType::EFFECTS));
-        registry.lifespans.insert(e, {1000});
+        // auto e = Entity();
+        // registry.transforms.emplace(e, backtrack_pos, 0.f, vec2(0.1f));
+        // registry.sprites.insert(e, SpriteHandler::create_sprite("error", LayerType::EFFECTS));
+        // registry.lifespans.insert(e, {1000});
 
         const auto offset = dirs[static_cast<int>(visited[pos_to_idx(backtrack_pos)].last_dir)];
         backtrack_pos = backtrack_pos - i16vec2(offset.x * PATHFIND_STEP_SIZE, offset.y * PATHFIND_STEP_SIZE);
