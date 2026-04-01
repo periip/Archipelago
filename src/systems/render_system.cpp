@@ -63,7 +63,7 @@ void RenderSystem::initialize(int a_priority) {
     resize_listener_id = on_resize.listen(this, &RenderSystem::on_framebuffer_resize);
 
     // The render system shouldn't pause
-    set_pauses(false);
+    set_paused(false);
 }
 
 void RenderSystem::ui_initialize() {
@@ -484,11 +484,21 @@ GLuint RenderSystem::pre_render_map(int map_width, int map_height, std::vector<T
     bind_vertices(program, "inPosition", 2, GL_FLOAT, GL_FALSE, sizeof(TileVertex), 0);
     bind_uniform(program, "mapSize", vec2(map_width, map_height));
 
-    // 7. Group tiles by texture_id for batched instanced rendering
-    std::map<GLuint, std::vector<TileInstanceData>> tiles_by_texture;
+    // 7. Group tiles by (layer, texture_id) for batched instanced rendering
+    // Render in order from lowest to highest layer, with textures batched within each layer
+    auto cmp = [](const std::pair<GLuint, int>& a, const std::pair<GLuint, int>& b) {
+        // Lowest layer first
+        if (a.second != b.second) {
+            return a.second < b.second;
+        }
+        // Sort by texture_id for tiebreaker
+        return a.first < b.first;
+    };
+
+    std::map<std::pair<GLuint, int>, std::vector<TileInstanceData>, decltype(cmp)> grouped_tiles(cmp);
     for (const auto& tile : instances) {
         // Use bools as ints for OpenGL
-        tiles_by_texture[tile.texture_id].push_back(
+        grouped_tiles[{tile.texture_id, tile.layer}].push_back(
             {vec2(tile.dst_pos.x, tile.dst_pos.y), vec2(tile.size.x, tile.size.y), vec2(tile.src_pos.x, tile.src_pos.y),
              tile.h_flip ? 1 : 0, tile.v_flip ? 1 : 0, tile.diag_flip ? 1 : 0});
     }
@@ -497,7 +507,7 @@ GLuint RenderSystem::pre_render_map(int map_width, int map_height, std::vector<T
     GLuint instance_vbo;
     glGenBuffers(1, &instance_vbo);
 
-    for (const auto& [texture_id, tile_instances] : tiles_by_texture) {
+    for (const auto& [key, tile_instances] : grouped_tiles) {
         // Bind instance vbo and attach data
         glBindBuffer(GL_ARRAY_BUFFER, instance_vbo);
         glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(tile_instances.size() * sizeof(TileInstanceData)),
@@ -519,7 +529,7 @@ GLuint RenderSystem::pre_render_map(int map_width, int map_height, std::vector<T
                       offsetof(TileInstanceData, diagFlip), true);
 
         // Bind texture and draw
-        bind_texture(program, "mapTexture", texture_id, 0);
+        bind_texture(program, "mapTexture", key.first, 0);
         glDrawElementsInstanced(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr, static_cast<int>(tile_instances.size()));
     }
 
