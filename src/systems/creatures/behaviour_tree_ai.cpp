@@ -169,6 +169,7 @@ std::unique_ptr<BehaviourTreeAI> make_mimic_tree(float /*trigger_radius*/, float
     auto attack_seq = std::make_unique<Sequence>();
     attack_seq->children.push_back(std::make_unique<IsTriggered>());
     attack_seq->children.push_back(std::make_unique<IsPlayerInRange>(attack_radius));
+    attack_seq->children.push_back(std::make_unique<FacePlayer>());
     attack_seq->children.push_back(std::make_unique<AttackPlayer>());
     root->children.push_back(std::move(attack_seq));
 
