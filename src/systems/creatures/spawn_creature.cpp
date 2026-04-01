@@ -144,6 +144,12 @@ Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     creature.is_aggro = false;
     creature.is_triggered = false;
 
+    // I hate to add this manual line of code but since this is just a special case I'll put it here for now
+    if (type == "MIMIC") {
+        registry.interactables.emplace(entity);
+        registry.proximities.insert(entity, {TILE_SIZE});
+    }
+
     logger.info("Pre-spawning %s", creature.type.c_str());
 
     registry.transforms.emplace(entity, pos, 0.f, vec2(def.scale, abs(def.scale)));

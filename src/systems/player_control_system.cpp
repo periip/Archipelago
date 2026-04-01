@@ -262,6 +262,8 @@ void PlayerControlSystem::handle_interact() {
         }
     } else {
         logger.info("Player interacted with entity %d", nearest_entity.id());
+        assert(!registry.interacteds.has(nearest_entity) &&
+               "Player cannot double re-interact with interacted entities");
         registry.interacteds.emplace(nearest_entity);
         can_pickup = false;
     }
