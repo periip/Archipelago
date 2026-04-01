@@ -6,6 +6,7 @@
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "systems/creatures/behaviour_tree.hpp"
+#include "systems/creatures/behaviour_tree_nodes.hpp"
 #include "systems/creatures/creature_ai_helpers.hpp"
 #include "systems/creatures/creature_constants.hpp"
 
@@ -123,7 +124,7 @@ struct IsNotAggro : BTNode {
 
 struct IsTriggered : BTNode {
     BTStatus tick(AIContext& ctx) override {
-        if (ctx.creature.is_triggered) {
+        if (registry.interacteds.has(ctx.entity)) {
             // currently triggered
             return BTStatus::SUCCESS;
         }
@@ -149,8 +150,8 @@ struct SetTriggered : BTNode {
     explicit SetTriggered(bool state = true) : set_state(state) {}
 
     BTStatus tick(AIContext& ctx) override {
-        // once triggered, always triggered (unless we want to change this later)
-        ctx.creature.is_triggered = set_state;
+        assert(!set_state && "SetTriggered to true should be implemented through interacted component");
+        registry.interacteds.remove(ctx.entity);
         return BTStatus::SUCCESS;
     }
 };
@@ -213,6 +214,20 @@ struct AttackPlayer : BTNode {
         ctx.creature.timers.hit_timer = ATTACK_COOLDOWN / 2.f;
 
         AIHelpers::set_attacking(ctx);
+        return BTStatus::SUCCESS;
+    }
+};
+
+struct FacePlayer : BTNode {
+    // set attacking state (which will set velocity to 0), then apply damage in CreatureSystem based on attack cooldown
+    BTStatus tick(AIContext& ctx) override {
+        // If the player is dead cannot attack
+        if (g_player.dead()) {
+            return BTStatus::SUCCESS;
+        }
+
+        const float base_scale = creature_definitions[ctx.creature.type].scale;
+        ctx.transform.scale.x = base_scale * sign(ctx.player_pos.x - ctx.transform.position.x);
         return BTStatus::SUCCESS;
     }
 };
