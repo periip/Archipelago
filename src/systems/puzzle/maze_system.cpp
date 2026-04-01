@@ -15,7 +15,8 @@ void MazeSystem::initialize(int a_priority) {
 
 Maze MazeSystem::generate_maze_states(Maze maze, MazeController& mc) {
     const std::vector<vec2> start_bound_edge = get_tiles_without_dir(maze, DIR_OFFSETS.at(maze.entrance_dir));
-    const vec2 start_pos = start_bound_edge.at(Randomizer::get_random_int(0, start_bound_edge.size() - 1));
+    const vec2 start_pos =
+        start_bound_edge.at(Randomizer::get_random_int(0, static_cast<int>(start_bound_edge.size() - 1)));
 
     std::vector<vec2> to_look_at = {};
     std::vector<vec2> neighbors = find_neighbors(maze, start_pos);
@@ -90,7 +91,7 @@ Maze MazeSystem::generate_maze_states(Maze maze, MazeController& mc) {
                         maze.tile_state[n] = false;
                         maze.tile_state[exit] = false;
 
-                        Entity goal_entity = Entity();
+                        const Entity goal_entity = Entity();
                         registry.transforms.emplace(goal_entity, exit, 0.f, vec2(1.f));
                         registry.maze_blocks.emplace(goal_entity);
                         registry.saveables.emplace(goal_entity);
@@ -143,9 +144,7 @@ std::vector<vec2> MazeSystem::find_neighbors(const Maze& maze, const vec2& pos, 
         const vec2 new_pos = pos + offset;
         for (const auto& [t_pos, t_state] : maze.tile_state) {
             if (close_vector(new_pos, t_pos)) {
-                if (open && !t_state) {
-                    neighbors.push_back(t_pos);
-                } else if (!open) {
+                if ((open && !t_state) || !open) {
                     neighbors.push_back(t_pos);
                 }
             }
@@ -222,15 +221,15 @@ Entity MazeSystem::create_puzzle(Maze maze) {
     // registry.saveables.emplace(indicator_entity);
 
     // return controller_entity;
-    auto controller_entity = Entity();
+    const auto controller_entity = Entity();
     auto& controller = controllers->emplace(controller_entity);
     registry.saveables.emplace(controller_entity);
 
-    const Maze& gen_maze = generate_maze_states(maze, controller);
+    const Maze& gen_maze = generate_maze_states(std::move(maze), controller);
     std::vector<Entity> walls = {};
 
     for (const auto& [pos, state] : gen_maze.tile_state) {
-        Entity wall_entity = Entity();
+        const Entity wall_entity = Entity();
         registry.transforms.emplace(wall_entity, pos, 0.f, vec2(1.f));
         registry.saveables.emplace(wall_entity);
         if (state) {
