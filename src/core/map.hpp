@@ -192,9 +192,9 @@ public:
      * @brief Checks if the hitbox's four corners collide with any tiles from position
      *
      * @param hitbox AABB representing the hitbox
-     * @param position position in world space
+     * @param transform transform of entity
      */
-    bool is_collidable(AABB hitbox, vec2 position);
+    bool is_collidable(AABB hitbox, const Transform& transform);
 
     /**
      * @brief Returns a random non-collidable position

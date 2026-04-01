@@ -31,13 +31,18 @@ AABB PhysicsSystem::get_world_aabb(AABB aabb, const mat3& model_matrix) {
     return aabb;
 }
 
-TriangleMesh PhysicsSystem::get_world_mesh(TriangleMesh tm, const mat3& model_matrix) {
+TriangleMesh PhysicsSystem::get_world_mesh(const TriangleMesh& tm, const mat3& model_matrix) {
+    TriangleMesh transformed_tm = tm;
+    get_world_mesh(transformed_tm, model_matrix);
+    return transformed_tm;
+}
+
+void PhysicsSystem::get_world_mesh(TriangleMesh& tm, const mat3& model_matrix) {
     for (Triangle& t : tm.trigs) {
         for (vec2& mp : t.points) {
             mp = vec2(model_matrix * vec3(mp, 1.f));
         }
     }
-    return tm;
 }
 
 // inspired by https://stackoverflow.com/questions/4375876/separating-axis-theorem-is-driving-me-nuts
@@ -174,13 +179,8 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
                                              : to_optimized_model_matrix(registry.transforms.get(other));
         // const vec2& other_pos = model_matrix_other[2];
 
-        // const mat3& model_matrix_other = registry.model_matrices.get(other);
-        // logger.debug("%f %f %f %f", o_col.box.top_left.x, o_col.box.top_left.y, o_col.box.bottom_right.x,
-        //              o_col.box.bottom_right.y);
         const AABB other_aabb = PhysicsSystem::get_world_aabb(o_col.box, model_matrix_other);
         if (PhysicsSystem::collides(aabb, other_aabb)) {
-            // logger.debug("%f %f %f %f", other_aabb.top_left.x, other_aabb.top_left.y, other_aabb.bottom_right.x,
-            //              other_aabb.bottom_right.y);
             const bool e_has_tm = (e_col.mesh_bounds.find(col_type) != e_col.mesh_bounds.end());
             auto e_tm = (e_has_tm) ? e_col.mesh_bounds.at(col_type) : TriangleMesh{};
 
@@ -188,11 +188,11 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
             auto o_tm = (o_has_tm) ? o_col.mesh_bounds.at(col_type) : TriangleMesh{};
 
             if (o_has_tm) {
-                o_tm = get_world_mesh(o_tm, model_matrix_other);
+                get_world_mesh(o_tm, model_matrix_other);
             }
 
             if (e_has_tm) {
-                e_tm = get_world_mesh(e_tm, model_matrix);
+                get_world_mesh(e_tm, model_matrix);
             }
 
             bool collided = false;

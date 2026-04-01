@@ -182,7 +182,7 @@ void PhysicsSystem::step(const float dt) {
         const vec2 original_pos = transform.position;
 
         transform.position.x += dx;
-        if (Map::get_instance()->is_collidable(hitbox, transform.position)) {
+        if (Map::get_instance()->is_collidable(hitbox, transform)) {
             transform.position.x -= dx;
         } else if (has_collider && check_collisions(entity, transform)) {
             if (registry.colliders.get(entity).box.block_movement) {
@@ -192,7 +192,7 @@ void PhysicsSystem::step(const float dt) {
 
         const float dy = motion.velocity.y * step_seconds;
         transform.position.y += dy;
-        if (Map::get_instance()->is_collidable(hitbox, transform.position)) {
+        if (Map::get_instance()->is_collidable(hitbox, transform)) {
             transform.position.y -= dy;
         } else if (has_collider && check_collisions(entity, transform)) {
             if (registry.colliders.get(entity).box.block_movement) {

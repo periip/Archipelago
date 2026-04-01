@@ -280,19 +280,19 @@ bool Map::in_bounds(const vec2& position) {
 }
 
 // might want to pass in transform later
-bool Map::is_collidable(AABB hitbox, vec2 position) {
+bool Map::is_collidable(AABB hitbox, const Transform& transform) {
     if (!hitbox.block_movement) {
         return false;
     }
-    const Transform transform(position);
     const mat3& model_matrix = to_optimized_model_matrix(transform);
     const AABB box = PhysicsSystem::get_world_aabb(hitbox, model_matrix);
 
     // Get the four AABB corners to determine which tiles to check.
-    const float min_x = std::min({box.top_left.x, box.top_right.x, box.bottom_left.x, box.bottom_right.x});
-    const float max_x = std::max({box.top_left.x, box.top_right.x, box.bottom_left.x, box.bottom_right.x});
-    const float min_y = std::min({box.top_left.y, box.top_right.y, box.bottom_left.y, box.bottom_right.y});
-    const float max_y = std::max({box.top_left.y, box.top_right.y, box.bottom_left.y, box.bottom_right.y});
+    assert(box.top_left.x <= box.bottom_right.x && box.bottom_right.y <= box.top_left.y);
+    const float min_x = glm::floor(box.top_left.x);
+    const float max_x = glm::ceil(box.bottom_right.x);
+    const float min_y = glm::floor(box.bottom_right.y);
+    const float max_y = glm::ceil(box.top_left.y);
 
     // Check all tiles that this query AABB might overlap
     const ivec2 tile_min = get_tile_coords(vec2(min_x, max_y));  // max y in tile_min bc of inverted tile_coords
@@ -301,6 +301,7 @@ bool Map::is_collidable(AABB hitbox, vec2 position) {
     if (tile_min.x < 0 || tile_min.x >= map_columns || tile_min.y < 0 || tile_min.y >= map_rows) {
         return false;
     }
+
     for (int tx = tile_min.x; tx <= tile_max.x; tx++) {
         for (int ty = tile_min.y; ty <= tile_max.y; ty++) {
             // Only iterate until FIRST non-empty tile except when from top to bottom layer
@@ -343,12 +344,13 @@ bool Map::is_collidable(AABB hitbox, vec2 position) {
                     }
 
                     const vec2 other_pos = get_world_coords(ivec2(tx, ty));
-                    const Transform other_transform(other_pos);
-                    const mat3& other_model_matrix = to_optimized_model_matrix(other_transform);
+                    for (auto tile_hitbox : it->second) {
+                        tile_hitbox.top_left += other_pos;
+                        tile_hitbox.bottom_right += other_pos;
+                        tile_hitbox.top_right += other_pos;
+                        tile_hitbox.bottom_left += other_pos;
 
-                    for (const auto& tile_hitbox : it->second) {
-                        const AABB tile_box = PhysicsSystem::get_world_aabb(tile_hitbox, other_model_matrix);
-                        if (PhysicsSystem::collides(box, tile_box)) {
+                        if (PhysicsSystem::collides(box, tile_hitbox)) {
                             return true;
                         }
                     }

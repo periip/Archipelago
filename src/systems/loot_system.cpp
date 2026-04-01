@@ -20,7 +20,7 @@ void LootSystem::step(float /*dt*/) {
             const float distance = Randomizer::get_random_float(1.0f, 5.0f);
             const vec2 candidate = position + vec2(cos(angle) * distance, sin(angle) * distance);
             const float half_size = 0.1f / 2;
-            if (!Map::get_instance()->is_collidable(AABB(half_size, half_size), candidate)) {
+            if (!Map::get_instance()->is_collidable(AABB(half_size, half_size), Transform(candidate))) {
                 scatter_pos = candidate;
                 break;
             }

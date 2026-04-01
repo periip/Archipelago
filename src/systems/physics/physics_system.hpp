@@ -69,7 +69,8 @@ public:
      * position
      */
     static AABB get_world_aabb(AABB aabb, const mat3& model_matrix);
-    static TriangleMesh get_world_mesh(TriangleMesh tm, const mat3& model_matrix);
+    static TriangleMesh get_world_mesh(const TriangleMesh& tm, const mat3& model_matrix);
+    static void get_world_mesh(TriangleMesh& tm, const mat3& model_matrix);
 
     void init_coll_meshes();
 

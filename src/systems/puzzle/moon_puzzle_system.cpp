@@ -33,7 +33,7 @@ void MoonPuzzleSystem::spawn_nearby(vec2 loc, MoonPuzzleController& controller) 
 
     const vec2 start_position = t.position;
     for (int attempt = 0; attempt < 20; ++attempt) {
-        if (!Map::get_instance()->is_collidable(col.box, t.position) &&
+        if (!Map::get_instance()->is_collidable(col.box, t) &&
             !PhysicsSystem::get_instance()->check_collisions(verify_entity, t, CollisionType::MOVEMENT, false)) {
             const Entity& creature = CreatureSystem::get_instance()->spawn_creature(t.position, ct);
             registry.objective_targets.emplace(creature, controller.controller_id);
