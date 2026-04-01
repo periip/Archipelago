@@ -1,7 +1,10 @@
 #include "inventory_window.hpp"
 
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 
+#include "core/ecs/registry.hpp"
 #include "core/player.hpp"
 #include "imgui.h"
 #include "render/texture.hpp"
@@ -10,17 +13,43 @@
 namespace {
 const ImVec4 resources_header_color = ImVec4(1.0f, 1.0f, 0.0f, 1.0f);
 const ImVec4 tools_header_color = ImVec4(0.5f, 0.8f, 1.0f, 1.0f);
+constexpr float item_tile_size = 48.0f;
+constexpr float section_vertical_padding = 4.0f;
+constexpr float section_padding_total = section_vertical_padding * 2.0f;
+constexpr float min_window_width = 96.0f;
+constexpr float min_window_height_base = 200.0f;
+constexpr float header_spacing_budget = 120.0f;
+constexpr float max_tooltip_width = 260.0f;
+
+int calculate_columns(const float available_width, const float slot_width, const float spacing_x) {
+    const float tile_width_with_spacing = slot_width + spacing_x;
+    int columns = static_cast<int>(std::floor((available_width + spacing_x) / tile_width_with_spacing));
+    if (columns < 1) {
+        columns = 1;
+    }
+    return columns;
+}
+
+float calculate_wrapped_grid_height(const std::size_t item_count, const int columns, const float row_height,
+                                    const float /*spacing_y*/) {
+    if (item_count == 0) {
+        return row_height;
+    }
+    const int rows = static_cast<int>((item_count + static_cast<std::size_t>(columns) - 1) / columns);
+    return static_cast<float>(rows) * row_height;
+}
 }  // namespace
 
 void InventoryWindow::initialize() {
-    initialize_window("Inventory", "This is the Inventory window!", GLFW_KEY_Q);
-    min_size = ImVec2(96.f, 96.f);
+    initialize_window("Inventory", "", GLFW_KEY_Q);
+    min_size = ImVec2(min_window_width, min_window_height_base);
     default_size = ImVec2(48.f * 8.f, 0.0f);
 }
 
 void InventoryWindow::draw_contents() {
     resources = get_resources();
     tools = get_tools();
+    update_layout();
     draw_resources();
     ImGui::Spacing();
     draw_tools();
@@ -29,46 +58,64 @@ void InventoryWindow::draw_contents() {
 void InventoryWindow::draw_resources() {
     ImGui::TextColored(resources_header_color, "Resources");
 
-    ImGui::BeginChild("ResourceList", ImVec2(0, 200),
-                      true);  // if content exceeds 200px, scroller shows up
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const ImVec2 child_padding = ImVec2(style.WindowPadding.x, section_vertical_padding);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, child_padding);
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0.f, 0.f));
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(style.ItemSpacing.x, 0.f));
+    ImGui::BeginChild("ResourceList", ImVec2(0, resources_child_height), true);
 
     for (size_t i = 0; i < resources.size(); ++i) {
         draw_resource_row(resources[i], static_cast<int>(i));
+        const bool should_wrap = ((i + 1) % static_cast<size_t>(resource_columns)) == 0;
+        if (!should_wrap && i + 1 < resources.size()) {
+            ImGui::SameLine();
+        }
     }
 
     ImGui::EndChild();
+    ImGui::PopStyleVar();
+    ImGui::PopStyleVar();
+    ImGui::PopStyleVar();
 }
 
 void InventoryWindow::draw_tools() {
     ImGui::TextColored(tools_header_color, "Tools");
 
-    ImGui::BeginChild("ToolList", ImVec2(0, 100), true);
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const ImVec2 child_padding = ImVec2(style.WindowPadding.x, section_vertical_padding);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, child_padding);
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0.f, 0.f));
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(style.ItemSpacing.x, 0.f));
+    ImGui::BeginChild("ToolList", ImVec2(0, tools_child_height), true);
 
-    for (const ToolItem& tool : tools) {
-        const Texture& texture = RenderSystem::get_instance()->query_texture(tool.item_texture);
+    for (size_t i = 0; i < tools.size(); ++i) {
+        const ToolItem& tool = tools[i];
+        const Texture& texture = Texture::get_texture_with_fallback(tool.item_texture);
         const vec4 ui_coords = texture.ui_texcoords();
         ImGui::PushID(tool.type.c_str());
-        const bool clicked =
-            ImGui::ImageButton(tool.type.data(), static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48),
-                               ImVec2(ui_coords.x, ui_coords.y), ImVec2(ui_coords.z, ui_coords.w));
+
+        const bool clicked = ImGui::ImageButton("ToolButton", static_cast<ImTextureID>(texture.get_id()),
+                                                ImVec2(item_tile_size, item_tile_size),
+                                                ImVec2(ui_coords.x, ui_coords.y), ImVec2(ui_coords.z, ui_coords.w));
         if (clicked) {
             g_player.equip_item(tool.type);
         }
 
         if (ImGui::IsItemHovered()) {
             ImGui::BeginTooltip();
+            ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + max_tooltip_width);
             if (tool.detail.empty()) {
                 ImGui::BulletText("%.*s", static_cast<int>(tool.name.size()), tool.name.data());
             } else {
                 ImGui::BulletText("%.*s (%.*s)", static_cast<int>(tool.name.size()), tool.name.data(),
                                   static_cast<int>(tool.detail.size()), tool.detail.data());
             }
+            ImGui::PopTextWrapPos();
             ImGui::EndTooltip();
         }
-        // for wraping around
-        const float next_x = ImGui::GetCursorPosX() + 48.0f + ImGui::GetStyle().ItemSpacing.x;
-        const bool fits = next_x <= ImGui::GetContentRegionAvail().x + ImGui::GetCursorPosX();
-        if (fits) {
+        const bool should_wrap = ((i + 1) % static_cast<size_t>(tool_columns)) == 0;
+        if (!should_wrap && i + 1 < tools.size()) {
             ImGui::SameLine();
         }
 
@@ -76,6 +123,9 @@ void InventoryWindow::draw_tools() {
     }
 
     ImGui::EndChild();
+    ImGui::PopStyleVar();
+    ImGui::PopStyleVar();
+    ImGui::PopStyleVar();
 }
 
 void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
@@ -86,15 +136,22 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
 
     const bool is_consumable = item_definitions.at(item.type).is_consumable;
 
-    ImGui::BeginChild(id + 1, ImVec2(48, 48), false, ImGuiWindowFlags_NoScrollbar);
-    const ImVec2 image_pos = ImGui::GetCursorPos();
     bool clicked = false;
     if (is_consumable) {
+        auto& consumable_hint = Game::get_instance()->tutorial_goals.at(TutorialGoalId::CONSUMABLE);
+        if (consumable_hint.active) {
+            auto& hint_tween = registry.tweens.get(consumable_hint.hint_entity).curr_state;
+            const vec4 color = hint_tween.color;
+            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(color.x, color.y, color.z, color.w));
+        }
         clicked = ImGui::ImageButton(item.type.data(), static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48),
                                      ImVec2(ui_coords.x, ui_coords.y), ImVec2(ui_coords.z, ui_coords.w));
+        if (consumable_hint.active) {
+            ImGui::PopStyleColor();
+        }
     } else {
-        ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48), ImVec2(ui_coords.x, ui_coords.y),
-                     ImVec2(ui_coords.z, ui_coords.w));
+        ImGui::Image(static_cast<ImTextureID>(texture.get_id()), ImVec2(item_tile_size, item_tile_size),
+                     ImVec2(ui_coords.x, ui_coords.y), ImVec2(ui_coords.z, ui_coords.w));
     }
 
     if (clicked) {
@@ -103,6 +160,7 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
 
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenOverlapped)) {
         ImGui::BeginTooltip();
+        ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + max_tooltip_width);
         ImGui::Text("%.*s", static_cast<int>(item.name.size()), item.name.data());
         if (!item.tooltip.empty()) {
             ImGui::Text("%.*s", static_cast<int>(item.tooltip.size()), item.tooltip.data());
@@ -110,43 +168,21 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
         if (is_consumable) {
             ImGui::TextDisabled("Click to consume");
         }
+        ImGui::PopTextWrapPos();
         ImGui::EndTooltip();
     }
     char count_text[32];
     std::snprintf(count_text, sizeof(count_text), "x%d", item.count);
 
+    const ImVec2 item_max = ImGui::GetItemRectMax();
     const ImVec2 text_size = ImGui::CalcTextSize(count_text);
-    const ImVec2 text_pos_local =
-        ImVec2(image_pos.x + 48.f - text_size.x - 2.f, image_pos.y + 48.f - text_size.y - 1.f);
-    const ImVec2 window_pos = ImGui::GetWindowPos();
-    const ImVec2 text_pos = ImVec2(window_pos.x + text_pos_local.x, window_pos.y + text_pos_local.y);
+    const ImVec2 text_pos = ImVec2(item_max.x - text_size.x - 2.f, item_max.y - text_size.y - 1.f);
     const ImVec2 bg_min = ImVec2(text_pos.x - 2.f, text_pos.y - 1.f);
     const ImVec2 bg_max = ImVec2(text_pos.x + text_size.x + 2.f, text_pos.y + text_size.y + 1.f);
 
     ImDrawList* draw_list = ImGui::GetWindowDrawList();
     draw_list->AddRectFilled(bg_min, bg_max, IM_COL32(0, 0, 0, 64), 2.f);
     draw_list->AddText(text_pos, IM_COL32(255, 255, 255, 255), count_text);
-
-    ImGui::EndChild();
-    ImGui::Indent(48.f);
-
-    const auto current_pos = ImGui::GetCursorPos();
-    const auto row_width = ImGui::GetContentRegionMax().x;
-    const float next_x = ImGui::GetCursorPosX() + 96.f + ImGui::GetStyle().ItemSpacing.x;
-    const bool fits = next_x < row_width;
-    if (fits) {
-        ImGui::SameLine();
-    } else {
-        ImGui::Unindent(current_pos.x - 8.f);
-    }
-
-    // ImGui::SameLine();
-    // TODO(Leave)(peyton): Add drop functionality and re-enable this button
-    // ImGui::TableSetColumnIndex(1);
-    //  if (ImGui::SmallButton("Drop")) {
-    //      logger.info(std::string("Drop ") + std::string(item.name) +
-    //                  " button clicked!");
-    //  }
     ImGui::PopID();
 }
 
@@ -162,7 +198,7 @@ std::vector<InventoryWindow::ResourceItem> InventoryWindow::get_resources() {
         }
 
         out.push_back(ResourceItem{item_type, item_definition.clean_name, amount, item_definition.tooltip,
-                                   "icons/" + to_snake_case(std::string(item_definition.clean_name))});
+                                   "items/" + to_snake_case(std::string(item_definition.clean_name))});
     }
 
     return out;
@@ -180,8 +216,35 @@ std::vector<InventoryWindow::ToolItem> InventoryWindow::get_tools() {
         }
 
         out.push_back(ToolItem{item_type, item_definition.clean_name, item_definition.tooltip,
-                               "icons/" + to_snake_case(std::string(item_definition.clean_name))});
+                               "items/" + to_snake_case(std::string(item_definition.clean_name))});
     }
 
     return out;
+}
+
+void InventoryWindow::update_layout() {
+    const float available_width = ImGui::GetContentRegionAvail().x;
+    if (available_width <= 0.0f) {
+        return;
+    }
+
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const float child_content_width = std::max(1.0f, available_width - style.WindowPadding.x * 2.0f);
+    const float resource_slot_width = item_tile_size;
+    const float resource_row_height = item_tile_size;
+    const float tool_slot_width = item_tile_size;
+    const float tool_row_height = item_tile_size;
+
+    resource_columns = calculate_columns(child_content_width, resource_slot_width, style.ItemSpacing.x);
+    tool_columns = calculate_columns(child_content_width, tool_slot_width, style.ItemSpacing.x);
+    resources_child_height =
+        calculate_wrapped_grid_height(resources.size(), resource_columns, resource_row_height, style.ItemSpacing.y) +
+        section_padding_total;
+    tools_child_height =
+        calculate_wrapped_grid_height(tools.size(), tool_columns, tool_row_height, style.ItemSpacing.y) +
+        section_padding_total;
+
+    const float content_height =
+        resources_child_height + tools_child_height + style.ItemSpacing.y + header_spacing_budget;
+    apply_dynamic_height(content_height, min_window_height_base, true);
 }
