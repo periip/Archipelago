@@ -6,7 +6,6 @@
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "systems/creatures/behaviour_tree.hpp"
-#include "systems/creatures/behaviour_tree_nodes.hpp"
 #include "systems/creatures/creature_ai_helpers.hpp"
 #include "systems/creatures/creature_constants.hpp"
 
@@ -208,9 +207,9 @@ struct AttackPlayer : BTNode {
             return BTStatus::FAILURE;
         }
 
-        // TODO(Leave)(Alex): add attack window duration for each mobs
+        // TODO(Alex): add attack window duration for each mobs
         ctx.creature.timers.attack_timer = ATTACK_COOLDOWN;
-        // TODO(Leave)(Alex): add attack delay for each mobs
+        // TODO(Alex): add proper attack delay for each mobs
         ctx.creature.timers.hit_timer = ATTACK_COOLDOWN / 2.f;
 
         AIHelpers::set_attacking(ctx);
@@ -235,6 +234,10 @@ struct FacePlayer : BTNode {
 struct StayIdle : BTNode {
     // set idle state and velocity 0, then do nothing else
     BTStatus tick(AIContext& ctx) override {
+        if (ctx.creature.state == CreatureState::ATTACK) {
+            return BTStatus::FAILURE;
+        }
+
         AIHelpers::set_idle(ctx, WANDER_COOLDOWN);
         return BTStatus::SUCCESS;
     }
