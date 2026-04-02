@@ -43,6 +43,8 @@ struct ItemDefinition {
     bool is_equipable = false;
     // is this item a resource node
     bool is_resource_node = false;
+    // damage dealt to the player on contact (0 = no contact damage)
+    int contact_damage = 0;
     // can the item be consumed (i.e. to restore hunger/thirst/hp)
     bool is_consumable = false;
     // if the item is important to the gameplay

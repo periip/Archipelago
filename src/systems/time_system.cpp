@@ -5,7 +5,9 @@
 #include "cleanup_system.hpp"
 #include "core/ecs/entity.hpp"
 #include "core/ecs/registry.hpp"
+#include "core/player.hpp"
 #include "core/randomizer.hpp"
+#include "core/sound_engine.hpp"
 #include "core/world_time.hpp"
 #include "systems/game_system.hpp"
 
@@ -35,6 +37,12 @@ const std::array<float, AMBIENT_INTERVAL_COUNT> AMBIENT_CENTRES = [] {
     }
     return centres;
 }();
+const std::unordered_map<std::string, float> MUSIC_VOLUMES = {
+    {"forest_day", 0.06f},
+    {"forest_night", 0.07f},
+    {"desert_day", 0.06f},
+    {"desert_night", 0.06f},
+};
 }  // namespace
 
 void TimeSystem::initialize(int a_priority) {
@@ -56,6 +64,7 @@ void TimeSystem::step(float elapsed_ms) {
         Game::get_instance()->world.time_ms / Game::get_instance()->world.day_duration_ms;
 
     update_time_of_day();
+    update_music();
     update_tides(elapsed_ms);
 
     // Process entities with a lifespan
@@ -89,6 +98,34 @@ void TimeSystem::update_time_of_day() {
             return;
         }
     }
+}
+
+void TimeSystem::update_music() {
+    const float player_x = g_player.transform().position.x;
+    const bool on_desert_island = player_x > 2960.f;  // when the player has just reached the desert island
+
+    const auto time_of_day = Game::get_instance()->world.time_of_day;
+    const bool is_night = (time_of_day == TimeOfDay::NIGHT);
+
+    // Determine which track should be playing
+    std::string target_track;
+    if (on_desert_island) {
+        target_track = is_night ? "desert_night" : "desert_day";
+    } else {
+        target_track = is_night ? "forest_night" : "forest_day";
+    }
+
+    // Only transition if the track actually changed
+    if (target_track != SoundEngine::get_instance()->get_current_music_track()) {
+        m_current_track = target_track;
+        auto* se = SoundEngine::get_instance();
+        se->crossfade_music(target_track, 5000);  // 5 seconds of fading time
+        const auto it = MUSIC_VOLUMES.find(target_track);
+        if (it != MUSIC_VOLUMES.end()) {
+            se->set_music_volume(it->second);
+        }
+    }
+    SoundEngine::get_instance()->update_music_transition();  // tick the pending fade-in
 }
 
 void TimeSystem::update_tides(float /*elapsed_ms*/) {

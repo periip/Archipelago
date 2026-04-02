@@ -12,7 +12,8 @@
   "CACTUS": {
     "clean_name": "Cactus",
     "tooltip": "a neat thing walking into these isn't lethal",
-    "is_resource_node": true
+    "is_resource_node": true,
+    "contact_damage": 1
   },
   "SANDSTONE": {
     "clean_name": "Sandstone Rock",
@@ -238,11 +239,11 @@
     "recipe": [
       {
         "item": "TWIG",
-        "quantity": 8
+        "quantity": 2
       },
       {
         "item": "PEBBLE",
-        "quantity": 10
+        "quantity": 3
       }
     ],
     "max_stack": 1

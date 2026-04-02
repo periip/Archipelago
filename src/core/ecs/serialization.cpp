@@ -73,6 +73,7 @@ void from_json(const nlohmann::json& j, ItemDefinition& def) {
     def.is_placeable = j.value("is_placeable", false);
     def.is_equipable = j.value("is_equipable", false);
     def.is_resource_node = j.value("is_resource_node", false);
+    def.contact_damage = j.value("contact_damage", 0);
     def.is_consumable = j.value("is_consumable", false);
     def.is_important = j.value("is_important", false);
     if (j.contains("consume_config")) {

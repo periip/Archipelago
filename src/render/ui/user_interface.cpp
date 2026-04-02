@@ -119,6 +119,12 @@ bool UserInterface::check_imgui_wants_mouse() {
     return ImGui::GetIO().WantCaptureMouse;
 }
 
+void UserInterface::reset_windows() {
+    for (const auto& ptr : windows) {
+        ptr->reset();
+    }
+}
+
 // assumes craftwindow is first
 void UserInterface::reset_crafting_window() {
     auto* crafting = dynamic_cast<CraftingWindow*>(windows.at(0).get());

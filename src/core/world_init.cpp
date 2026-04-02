@@ -1,7 +1,7 @@
 #include "world_init.hpp"
 
 #include "common.hpp"
-#include "core/ecs/item_definitions.hpp"
+#include "ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
 #include "map.hpp"
 #include "randomizer.hpp"
@@ -144,6 +144,16 @@ void create_resource_node(const ItemType& type, const std::vector<DropEntry>& dr
         group.generators.emplace_back(particle_type);
     }
 
+    const auto& item_def = item_definitions.at(type);
+    if (item_def.contact_damage > 0) {
+        Deadly d;
+        d.damage = item_def.contact_damage;
+        d.damage_player = true;
+        d.contact_only = true;
+        d.contact_cooldown_ms = 1000.f;  // deals damage per second (if the player keep on staying in contact)
+        registry.deadlys.insert(entity, d);
+    }
+
     registry.saveables.emplace(entity);
 }
 
@@ -267,4 +277,17 @@ void spawn_fixed_position_objects() {
             }
         }
     }
+}
+
+vec2 find_scatter_position(vec2 origin, float min_dist, float max_dist, int max_attempts) {
+    for (int attempt = 0; attempt < max_attempts; ++attempt) {
+        const float angle = Randomizer::get_random_float(0.f, 2.f * static_cast<float>(M_PI));
+        const float distance = Randomizer::get_random_float(min_dist, max_dist);
+        const vec2 candidate = origin + vec2(cos(angle) * distance, sin(angle) * distance);
+        const float half_size = 0.1f / 2.f;
+        if (!Map::get_instance()->is_collidable(AABB(half_size, half_size), candidate)) {
+            return candidate;
+        }
+    }
+    return origin;
 }

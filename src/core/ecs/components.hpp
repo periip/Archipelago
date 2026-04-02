@@ -61,6 +61,10 @@ struct Deadly {
     std::vector<ItemType> allowed_items;
     std::vector<CreatureType> allowed_creatures;
     bool damage_player = false;
+    bool contact_only = false;
+    Entity contact_entity;
+    float contact_cooldown_ms = 0.f;
+    float contact_timer_ms = 0.f;
 };
 
 struct Lifespan {
