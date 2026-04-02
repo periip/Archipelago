@@ -222,18 +222,7 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
 
         // scatter + spawn lambda
         auto drop_item = [&](const ItemType& item_type, const std::string& item_sound_id) {
-            vec2 scatter_pos = position;
-            for (int attempt = 0; attempt < 20; ++attempt) {
-                const float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
-                const float distance = Randomizer::get_random_float(TILE_SIZE * 0.5f, TILE_SIZE * 0.5f);
-                const vec2 candidate = position + vec2(cos(angle) * distance, sin(angle) * distance);
-                const float half_size = 0.1f / 2;
-                if (!Map::get_instance()->is_collidable(AABB(half_size, half_size, half_size, half_size), candidate)) {
-                    scatter_pos = candidate;
-                    break;
-                }
-            }
-            // make the dropped on ground item texture smaller: 0.7
+            vec2 scatter_pos = find_scatter_position(position, TILE_SIZE * 0.5f, TILE_SIZE * 0.5f);
             create_ground_item(item_type, scatter_pos, item_sound_id, 1.0, 0.7f);
         };
 

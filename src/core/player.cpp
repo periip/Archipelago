@@ -113,18 +113,8 @@ void GlobalPlayer::on_death() {
             const float rand = Randomizer::get_random_float(0.f, 1.f);
             // 30% chance to drop the item
             if (rand <= 0.3f) {
-                // Scatter with collision check (same pattern as LootSystem)
-                vec2 scatter_pos = death_pos;
-                for (int attempt = 0; attempt < 20; ++attempt) {
-                    const float angle = Randomizer::get_random_float(0.f, 2.f * static_cast<float>(M_PI));
-                    const float distance = Randomizer::get_random_float(TILE_SIZE * 0.5f, TILE_SIZE * 0.5f);
-                    const vec2 candidate = death_pos + vec2(cos(angle) * distance, sin(angle) * distance);
-                    const float half_size = 0.1f / 2.f;
-                    if (!Map::get_instance()->is_collidable(AABB(half_size, half_size), candidate)) {
-                        scatter_pos = candidate;
-                        break;
-                    }
-                }
+                // Scatter with collision check
+                vec2 scatter_pos = find_scatter_position(death_pos, TILE_SIZE * 0.5f, TILE_SIZE * 0.5f);
                 // make the dropped on ground item texture smaller: 0.7
                 create_ground_item(type, scatter_pos, texture_id, 1.0, 0.7f);
                 remove_items(item.first, 1);

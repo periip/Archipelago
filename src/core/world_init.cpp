@@ -268,3 +268,16 @@ void spawn_fixed_position_objects() {
         }
     }
 }
+
+vec2 find_scatter_position(vec2 origin, float min_dist, float max_dist, int max_attempts) {
+    for (int attempt = 0; attempt < max_attempts; ++attempt) {
+        const float angle = Randomizer::get_random_float(0.f, 2.f * static_cast<float>(M_PI));
+        const float distance = Randomizer::get_random_float(min_dist, max_dist);
+        const vec2 candidate = origin + vec2(cos(angle) * distance, sin(angle) * distance);
+        const float half_size = 0.1f / 2.f;
+        if (!Map::get_instance()->is_collidable(AABB(half_size, half_size), candidate)) {
+            return candidate;
+        }
+    }
+    return origin;
+}
