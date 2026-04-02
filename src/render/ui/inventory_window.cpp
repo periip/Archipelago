@@ -137,6 +137,7 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
     const vec4 ui_coords = texture.ui_texcoords();
 
     const bool is_consumable = item_definitions.at(item.type).is_consumable;
+    const bool is_new = seen_items.find(item.type) == seen_items.end();
 
     bool clicked = false;
     if (is_consumable) {
@@ -156,11 +157,24 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
                      ImVec2(ui_coords.x, ui_coords.y), ImVec2(ui_coords.z, ui_coords.w));
     }
 
+    // shines gold
+    if (is_new) {
+        auto& consumable_hint = Game::get_instance()->tutorial_goals.at(TutorialGoalId::CONSUMABLE);
+        if (!(is_consumable && consumable_hint.active)) {
+            float pulse = 0.5f + 0.5f * std::sin(static_cast<float>(ImGui::GetTime()) * 4.0f);
+            ImVec2 rect_min = ImGui::GetItemRectMin();
+            ImVec2 rect_max = ImGui::GetItemRectMax();
+            ImU32 highlight_color = IM_COL32(255, 180, 40, static_cast<int>(80 + 120 * pulse));
+            ImGui::GetWindowDrawList()->AddRectFilled(rect_min, rect_max, highlight_color, 4.0f);
+        }
+    }
+
     if (clicked) {
         g_player.consume_item(item.type);
     }
 
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenOverlapped)) {
+        seen_items.insert(item.type);
         ImGui::BeginTooltip();
         ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + max_tooltip_width);
         ImGui::Text("%.*s", static_cast<int>(item.name.size()), item.name.data());
