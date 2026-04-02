@@ -208,7 +208,7 @@ void DamageSystem::drop_loot_and_cleanup(const Entity& entity, const vec2& posit
         auto visual_entity = Entity();
         registry.transforms.insert(visual_entity, entity_transform);
         registry.sprites.emplace(visual_entity, registry.sprites.get(entity));
-        registry.tweens.emplace(visual_entity, true, TweenKeyframes::death_fade(3000.f));
+        registry.tweens.emplace(visual_entity, true, TweenKeyframes::death_fade(200.f));
     }
 
     if (registry.loot_tables.has(entity)) {

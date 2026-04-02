@@ -150,7 +150,7 @@ void OldManScreen::draw() {
     draw_panel(cx, cy, bw, bh);
 
     // name tag
-    rs->draw_text_screen_space("Old Man", "SourceSansPro-Regular", cx, cy + bh * 0.28f, 0.42f, NAME_COLOUR);
+    rs->draw_text_screen_space("Old Man", "SourceSansPro-Regular", cx, cy + bh * 0.28f, 0.5f, NAME_COLOUR);
 
     // line
     assert(!lines.empty());
@@ -158,8 +158,8 @@ void OldManScreen::draw() {
     rs->draw_text_screen_space(line, "SourceSansPro-Regular", cx, cy - bh * 0.05f, 0.52f, DIALOGE_COLOUR);
 
     // close hint
-    rs->draw_text_screen_space("[SPACE] Next  [E] Close", "SourceSansPro-Regular", cx, cy - bh * 0.3f, 0.35f,
-                               HINT_COLOUR);
+    rs->draw_text_screen_space("[SPACE] Next  [E] Close", "SourceSansPro-Regular", cx, cy - bh * 0.3f, 0.5f,
+                               PARCHMENT_GOLD);
 }
 
 void OldManScreen::on_button_click(const std::string& /*label*/) {
