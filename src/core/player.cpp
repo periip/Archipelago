@@ -151,6 +151,13 @@ void GlobalPlayer::tick_death(const float dt) {
     death_elapsed_ms += dt;
 }
 
+bool GlobalPlayer::in_region(const std::string& region_name) const {
+    if (is_in_region.find(region_name) == is_in_region.end()) {
+        return false;
+    }
+    return is_in_region.at(region_name);
+}
+
 bool GlobalPlayer::can_respawn() const {
     return is_dead && death_elapsed_ms >= death_respawn_delay_ms;
 }
