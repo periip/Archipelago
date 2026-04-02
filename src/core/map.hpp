@@ -28,6 +28,7 @@ struct TileInstance {
 
     bool diag_flip;  // anti-diagonal flip (for 180° rotation)
     int layer;
+
 };
 
 struct SortableTile {

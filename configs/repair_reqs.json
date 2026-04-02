@@ -1,6 +1,11 @@
 {
   "Bridge": {
-    "LOG": 20,
-    "SLIME_BALL": 9
+    "Prereqs": [
+      "REPAIR_HAMMER"
+    ],
+    "Materials": {
+      "LOG": 20,
+      "SLIME_BALL": 9
+    }
   }
 }

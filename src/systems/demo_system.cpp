@@ -340,6 +340,7 @@ void DemoSystem::spawn() {
         create_resource_node("SANDSTONE", drops, loc, 1.f, 8,
                              "sandstone_rocks/rocks" + std::to_string(Randomizer::get_random_int(1, 3)), "",
                              TweenKeyframes::fade_out(1.f), "");
+
     }
 
     const std::vector<vec2> sanddune_tiles =
@@ -423,7 +424,6 @@ void DemoSystem::spawn() {
     // Spawn the awake note
     auto awake_note = create_ground_item("NOTE", map->get_object_location("awake_note"), "note", 1, 0.5f);
     registry.note_items.insert(awake_note, {"AWAKE"});
-
     // Why am I in here again... Can we genuinly move away from DemoSystem?
     create_old_man();
     create_final_chest();
