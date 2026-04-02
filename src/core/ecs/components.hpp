@@ -450,7 +450,7 @@ struct Footstep {
 struct AIContext {
     Entity entity;
     Creature& creature;
-    const Transform& transform;
+    Transform& transform;
     Motion& motion;
     const vec2& player_pos;
     float dist_to_player;
@@ -530,6 +530,10 @@ struct MoonPuzzleController {
     }
 };
 
+struct FlashlightController {
+    std::vector<Entity> children;
+};
+
 struct MusicMemoryBlock {
     int id;
 
@@ -541,6 +545,8 @@ struct MoonPuzzleBlock {
 
     MoonPuzzleBlock(int stage = 0) : stage(stage) {}
 };
+
+struct FlashlightBlock {};
 
 struct DropEntry {
     ItemType item;

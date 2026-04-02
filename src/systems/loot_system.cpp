@@ -1,5 +1,6 @@
 #include "loot_system.hpp"
 
+#include "cleanup_system.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/logger.hpp"
 #include "core/map.hpp"
@@ -16,8 +17,6 @@ void LootSystem::step(float /*dt*/) {
         const vec2 scatter_pos = find_scatter_position(position, 1.0f, 5.0f);
         create_ground_item(item_type, scatter_pos, item_sound_id);
     };
-
-    std::vector<Entity> clear_list;
 
     registry.interacteds.for_each([&](const Entity& entity, const auto&) {
         if (!registry.loot_tables.has(entity)) {
@@ -38,12 +37,8 @@ void LootSystem::step(float /*dt*/) {
             }
         }
 
-        clear_list.push_back(entity);
+        CleanupSystem::get_instance()->to_remove.insert(entity);
     });
-
-    for (const Entity& entity : clear_list) {
-        registry.remove_all_components_of(entity);
-    }
 }
 
 std::string LootSystem::get_system_name() {

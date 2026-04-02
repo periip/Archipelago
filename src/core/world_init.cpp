@@ -167,15 +167,21 @@ void create_decoration(const std::string& texture_name, const vec2& pos, const i
     registry.decorations.emplace(entity);
 }
 
-void create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
+Entity create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
+    const auto& def = creature_definitions["MIMIC"];
     const auto e = Entity();
     registry.interactables.emplace(e);
     registry.proximities.insert(e, {TILE_SIZE});
-    const auto& t = registry.transforms.emplace(e, pos, 0.f, vec2(1.f));
+    const auto& t = registry.transforms.emplace(e, pos, 0.f, vec2(def.scale, std::abs(def.scale)));
+    const auto& meshes = def.mesh_bounds;
+    registry.colliders.insert(
+        e, Collider{PhysicsSystem::generate_aabb_from_mesh(meshes.at(CollisionType::ATTACK)), meshes});
     registry.static_transforms.insert(e, {to_optimized_model_matrix(t)});
     registry.sprites.insert(e, SpriteHandler::create_sprite("creatures/hostile/mimic/idle", LayerType::OBJECTS));
     registry.loot_tables.insert(e, {drops});
     registry.saveables.emplace(e);
+
+    return e;
 }
 
 void create_attack_trigger(const Entity& owner, int damage, float range, const std::vector<ItemType>& allowed_items,
