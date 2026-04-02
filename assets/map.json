@@ -7440,7 +7440,7 @@
          "name":"CreatureSpawnZones",
          "objects":[
                 {
-                 "height":808.5,
+                 "height":1530.5,
                  "id":19,
                  "name":"bunnies",
                  "properties":[
@@ -7452,17 +7452,17 @@
                         {
                          "name":"layers",
                          "type":"string",
-                         "value":"Grass"
+                         "value":"Grass,Hills"
                         }, 
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":32
+                         "value":24
                         }, 
                         {
                          "name":"min_spacing",
                          "type":"int",
-                         "value":16
+                         "value":64
                         }, 
                         {
                          "name":"type",
@@ -7472,49 +7472,12 @@
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":415,
-                 "x":544.5,
-                 "y":2177.75
+                 "width":1879,
+                 "x":510.5,
+                 "y":2045.75
                 }, 
                 {
-                 "height":704.5,
-                 "id":20,
-                 "name":"skellies",
-                 "properties":[
-                        {
-                         "name":"category",
-                         "type":"string",
-                         "value":"creature"
-                        }, 
-                        {
-                         "name":"layers",
-                         "type":"string",
-                         "value":"DesertSand"
-                        }, 
-                        {
-                         "name":"max_count",
-                         "type":"int",
-                         "value":32
-                        }, 
-                        {
-                         "name":"min_spacing",
-                         "type":"int",
-                         "value":16
-                        }, 
-                        {
-                         "name":"type",
-                         "type":"string",
-                         "value":"skeleton"
-                        }],
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":1047,
-                 "x":3586.5,
-                 "y":2653.75
-                }, 
-                {
-                 "height":570.5,
+                 "height":1244.5,
                  "id":21,
                  "name":"slimes",
                  "properties":[
@@ -7526,17 +7489,17 @@
                         {
                          "name":"layers",
                          "type":"string",
-                         "value":"Grass"
+                         "value":"Grass,Hills"
                         }, 
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":32
+                         "value":12
                         }, 
                         {
                          "name":"min_spacing",
                          "type":"int",
-                         "value":16
+                         "value":64
                         }, 
                         {
                          "name":"type",
@@ -7546,12 +7509,12 @@
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":1063,
-                 "x":552.5,
-                 "y":2063.75
+                 "width":1085,
+                 "x":1352.5,
+                 "y":2323.75
                 }, 
                 {
-                 "height":774.5,
+                 "height":1642.5,
                  "id":22,
                  "name":"mimics",
                  "properties":[
@@ -7563,12 +7526,12 @@
                         {
                          "name":"layers",
                          "type":"string",
-                         "value":"Grass"
+                         "value":"Beach"
                         }, 
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":32
+                         "value":8
                         }, 
                         {
                          "name":"min_spacing",
@@ -7583,9 +7546,9 @@
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":605,
-                 "x":988.5,
-                 "y":2674.75
+                 "width":2023,
+                 "x":515.833333333333,
+                 "y":2029.41666666667
                 }, 
                 {
                  "height":534.5,
@@ -7600,12 +7563,12 @@
                         {
                          "name":"layers",
                          "type":"string",
-                         "value":"Grass"
+                         "value":"Hills"
                         }, 
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":32
+                         "value":24
                         }, 
                         {
                          "name":"min_spacing",
@@ -7620,12 +7583,12 @@
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":963,
-                 "x":603.5,
-                 "y":2072.75
+                 "width":1605,
+                 "x":749.5,
+                 "y":2978.75
                 }, 
                 {
-                 "height":534.5,
+                 "height":944.5,
                  "id":24,
                  "name":"geese",
                  "properties":[
@@ -7637,17 +7600,17 @@
                         {
                          "name":"layers",
                          "type":"string",
-                         "value":"Grass"
+                         "value":"Grass,Hills"
                         }, 
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":32
+                         "value":16
                         }, 
                         {
                          "name":"min_spacing",
                          "type":"int",
-                         "value":16
+                         "value":32
                         }, 
                         {
                          "name":"type",
@@ -7657,12 +7620,12 @@
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":963,
-                 "x":636.5,
-                 "y":2090.75
+                 "width":1011,
+                 "x":1518.5,
+                 "y":1974.75
                 }, 
                 {
-                 "height":2908.74242424242,
+                 "height":2776.74242424242,
                  "id":200,
                  "name":"spiders",
                  "properties":[
@@ -7684,7 +7647,7 @@
                         {
                          "name":"min_spacing",
                          "type":"int",
-                         "value":16
+                         "value":64
                         }, 
                         {
                          "name":"type",
@@ -7695,11 +7658,11 @@
                  "type":"",
                  "visible":true,
                  "width":957.181818181818,
-                 "x":7137.71212121212,
-                 "y":1847.38636363636
+                 "x":7069.71212121212,
+                 "y":1711.38636363636
                 }, 
                 {
-                 "height":2444.74,
+                 "height":2200.74,
                  "id":202,
                  "name":"spiders",
                  "properties":[
@@ -7721,7 +7684,7 @@
                         {
                          "name":"min_spacing",
                          "type":"int",
-                         "value":16
+                         "value":64
                         }, 
                         {
                          "name":"type",
@@ -7732,8 +7695,8 @@
                  "type":"",
                  "visible":true,
                  "width":813.182,
-                 "x":4637.409,
-                 "y":1633.63
+                 "x":4605.409,
+                 "y":1689.63
                 }, 
                 {
                  "height":624.74,
@@ -7753,12 +7716,12 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":32
+                         "value":24
                         }, 
                         {
                          "name":"min_spacing",
                          "type":"int",
-                         "value":16
+                         "value":64
                         }, 
                         {
                          "name":"type",
@@ -7768,9 +7731,9 @@
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":1661.182,
-                 "x":5461.409,
-                 "y":1645.63
+                 "width":1629.182,
+                 "x":5445.409,
+                 "y":1677.63
                 }, 
                 {
                  "height":620.74,
@@ -7790,12 +7753,12 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":32
+                         "value":24
                         }, 
                         {
                          "name":"min_spacing",
                          "type":"int",
-                         "value":16
+                         "value":64
                         }, 
                         {
                          "name":"type",
@@ -7805,12 +7768,12 @@
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":2881.18,
-                 "x":4885.41,
+                 "width":1641.18,
+                 "x":5421.41,
                  "y":3827.63
                 }, 
                 {
-                 "height":3016.5,
+                 "height":3213.70065234519,
                  "id":205,
                  "name":"scorpions",
                  "properties":[
@@ -7832,96 +7795,22 @@
                         {
                          "name":"min_spacing",
                          "type":"int",
-                         "value":24
+                         "value":64
                         }, 
                         {
                          "name":"type",
                          "type":"string",
                          "value":"scorpion"
                         }],
-                 "rotation":0,
+                 "rotation":307.943433547109,
                  "type":"",
                  "visible":true,
-                 "width":3295,
-                 "x":4780.5,
-                 "y":1595.75
+                 "width":1153.72415180444,
+                 "x":3362.98077884053,
+                 "y":4416.78133751784
                 }, 
                 {
-                 "height":1194.74,
-                 "id":206,
-                 "name":"snakes",
-                 "properties":[
-                        {
-                         "name":"category",
-                         "type":"string",
-                         "value":"creature"
-                        }, 
-                        {
-                         "name":"layers",
-                         "type":"string",
-                         "value":"DesertSand"
-                        }, 
-                        {
-                         "name":"max_count",
-                         "type":"int",
-                         "value":32
-                        }, 
-                        {
-                         "name":"min_spacing",
-                         "type":"int",
-                         "value":16
-                        }, 
-                        {
-                         "name":"type",
-                         "type":"string",
-                         "value":"snake"
-                        }],
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":1225.182,
-                 "x":5741.409,
-                 "y":2457.63
-                }, 
-                {
-                 "height":1294.74,
-                 "id":209,
-                 "name":"camels",
-                 "properties":[
-                        {
-                         "name":"category",
-                         "type":"string",
-                         "value":"creature"
-                        }, 
-                        {
-                         "name":"layers",
-                         "type":"string",
-                         "value":"DesertSand"
-                        }, 
-                        {
-                         "name":"max_count",
-                         "type":"int",
-                         "value":32
-                        }, 
-                        {
-                         "name":"min_spacing",
-                         "type":"int",
-                         "value":16
-                        }, 
-                        {
-                         "name":"type",
-                         "type":"string",
-                         "value":"camel"
-                        }],
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":1297.90727272727,
-                 "x":5575.28878787879,
-                 "y":2475.35727272727
-                }, 
-                {
-                 "height":2792.5,
+                 "height":2716.5,
                  "id":210,
                  "name":"skellies",
                  "properties":[
@@ -7938,12 +7827,12 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":32
+                         "value":64
                         }, 
                         {
                          "name":"min_spacing",
                          "type":"int",
-                         "value":16
+                         "value":128
                         }, 
                         {
                          "name":"type",
@@ -7953,46 +7842,9 @@
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":3271,
-                 "x":4732.5,
-                 "y":1695.75
-                }, 
-                {
-                 "height":813,
-                 "id":218,
-                 "name":"skellies",
-                 "properties":[
-                        {
-                         "name":"category",
-                         "type":"string",
-                         "value":"creature"
-                        }, 
-                        {
-                         "name":"layers",
-                         "type":"string",
-                         "value":"Grass"
-                        }, 
-                        {
-                         "name":"max_count",
-                         "type":"int",
-                         "value":32
-                        }, 
-                        {
-                         "name":"min_spacing",
-                         "type":"int",
-                         "value":16
-                        }, 
-                        {
-                         "name":"type",
-                         "type":"string",
-                         "value":"skeleton"
-                        }],
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":1047,
-                 "x":841,
-                 "y":2640
+                 "width":2847,
+                 "x":4916.5,
+                 "y":1727.75
                 }, 
                 {
                  "height":236.5,
@@ -8012,7 +7864,7 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":32
+                         "value":12
                         }, 
                         {
                          "name":"min_spacing",
@@ -8030,10 +7882,121 @@
                  "width":155,
                  "x":587,
                  "y":3063
+                }, 
+                {
+                 "height":442.5,
+                 "id":298,
+                 "name":"slimes",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"creature"
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"Grass,Hills"
+                        }, 
+                        {
+                         "name":"max_count",
+                         "type":"int",
+                         "value":8
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":36
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"slime"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":513,
+                 "x":545.5,
+                 "y":2093.75
+                }, 
+                {
+                 "height":158.5,
+                 "id":299,
+                 "name":"cows",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"creature"
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"Hills"
+                        }, 
+                        {
+                         "name":"max_count",
+                         "type":"int",
+                         "value":3
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":16
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"cow"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":310.333333333333,
+                 "x":1094.83333333333,
+                 "y":2120.75
+                }, 
+                {
+                 "height":3404.36222204804,
+                 "id":300,
+                 "name":"scorpions",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"creature"
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"DesertSand"
+                        }, 
+                        {
+                         "name":"max_count",
+                         "type":"int",
+                         "value":32
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":64
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"scorpion"
+                        }],
+                 "rotation":292.256525268565,
+                 "type":"",
+                 "visible":true,
+                 "width":1058.64793374308,
+                 "x":5477.26516071363,
+                 "y":917.780980878811
                 }],
          "opacity":1,
          "type":"objectgroup",
-         "visible":false,
+         "visible":true,
          "x":0,
          "y":0
         }, 
@@ -13118,7 +13081,7 @@
          "y":0
         }],
  "nextlayerid":45,
- "nextobjectid":298,
+ "nextobjectid":301,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.11.2",
