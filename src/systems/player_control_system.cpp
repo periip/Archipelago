@@ -246,7 +246,7 @@ void PlayerControlSystem::handle_interact() {
                 registry.remove_all_components_of(nearest_entity);
                 can_pickup = false;
             }
-        } else if (g_player.add_items(type, 1)) {
+        } else if (interact && g_player.add_items(type, 1)) {
             // Create a tween animation for picking up an item
             create_tween_entity(nearest_entity, true, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
             // Handle rest of the logic
@@ -262,9 +262,12 @@ void PlayerControlSystem::handle_interact() {
         }
     } else {
         logger.info("Player interacted with entity %d", nearest_entity.id());
+        assert(!registry.interacteds.has(nearest_entity) &&
+               "Player cannot double re-interact with interacted entities");
         registry.interacteds.emplace(nearest_entity);
         can_pickup = false;
     }
+    interact = false;
 }
 
 void PlayerControlSystem::on_key(const int key, int, const int action, int) {
@@ -358,9 +361,7 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             break;
         case GLFW_KEY_F2:
             if (pressed) {
-                for (const auto& [item_type, definition] : item_definitions) {
-                    g_player.add_items(item_type, 1);
-                }
+                g_player.add_items("WOODEN_AXE", 1);
             }
             logger.debug("F2 key %s", pressed ? "pressed" : "released");
             break;

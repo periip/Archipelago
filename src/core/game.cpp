@@ -300,6 +300,11 @@ void Game::new_game() {
 
     // Reset player
     g_player.reset();
+    // Reset notes
+    while (registry.note_items.entities.size() > 0) {
+        registry.remove_all_components_of(registry.note_items.entities.back());
+    }
+
     // Reset repairable tiles in map
     // Map::get_instance()->reset();
     // Remove any active notifications

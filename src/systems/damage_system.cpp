@@ -212,11 +212,6 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
             }
         }
 
-        // reduce count of creature
-        if (registry.creatures.has(entity)) {
-            CreatureSystem::get_instance()->decrement_count(registry.creatures.get(entity).type);
-        }
-
         // Play its death sound
         SoundEngine::get_instance()->play_sound_random_positional("death/" + sound_id, position, 50.f, 0.8f);
         // Mark it for cleanup

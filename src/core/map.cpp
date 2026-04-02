@@ -44,6 +44,7 @@ void Map::initialize() {
 void Map::init_tile_instances() {
     const cute_tiled_layer_t* layer = map->layers;
 
+    int layer_idx = 0;
     while (layer) {
         if (!layer->data) {
             layer = layer->next;
@@ -86,10 +87,10 @@ void Map::init_tile_instances() {
 
                 tile_instances.push_back(
                     TileInstance{tex_to_use->texture.get_id(), src, ivec2(map->tilewidth, map->tileheight),
-                                 ivec2(x * map->tilewidth, y * map->tileheight), h_flip, v_flip, diag_flip});
+                                 ivec2(x * map->tilewidth, y * map->tileheight), h_flip, v_flip, diag_flip, layer_idx});
             }
         }
-
+        layer_idx++;
         layer = layer->next;
     }
 }
@@ -395,7 +396,7 @@ void Map::load_object_locations() {
 void Map::load_fixed_spawn_locations() {
     const cute_tiled_layer_t* layer = map->layers;
     while (layer) {
-        if (!layer->objects || strcmp(layer->name.ptr, "FIxedSpawnObjects") != 0) {
+        if (!layer->objects || strcmp(layer->name.ptr, "FixedSpawnObjects") != 0) {
             layer = layer->next;
             continue;
         }
@@ -451,7 +452,8 @@ void Map::load_repairable_structs() {
                 const auto entity = Entity();
                 registry.transforms.emplace(
                     entity, vec2(left_bound + offset_x, down_bound + obj->height / 2.f + offset_y), 0.f, vec2(1.f));
-                registry.repairables.emplace(entity, REPAIR_REQS[name], unrepaired_name, 800.f, false);
+                registry.repairables.emplace(entity, REPAIR_REQS[name], unrepaired_name, 800.f, false,
+                                             REPAIR_PREREQS[name]);
                 std::vector<Entity> repair_tiles = {};
 
                 for (const auto [tile_entity, pos] : tiles_to_repair) {
@@ -471,7 +473,7 @@ void Map::load_repairable_structs() {
 }
 
 vec2 Map::get_object_location(const std::string& name) {
-    return object_locations[name];
+    return object_locations.at(name);
 }
 
 std::unordered_map<std::string, std::vector<vec2>> Map::get_fixed_spawn_locations() {

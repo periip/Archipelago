@@ -25,7 +25,7 @@ void WorldSystem::step(float dt) {
         }
 
         const bool is_playing = Game::get_instance()->state == Game::State::PLAYING;
-        if (!system->get_pauses() || is_playing) {
+        if (!system->is_paused() || is_playing) {
             system->step(dt);
         }
     }
