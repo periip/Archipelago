@@ -158,8 +158,8 @@ void RenderSystem::post_processing_light(float dt) {
     const float flash_length = g_player.is_holding_item("FLASHLIGHT") ? 200.f : 0.f;
 
     const float max_fog_radius = 50.0f;
-    float target_fog_radius = g_player.in_region("DesertMaze") ? max_fog_radius : 0.0f;
-    float transition_speed = 50.f;  // Units per second
+    const float target_fog_radius = g_player.in_region("DesertMaze") ? max_fog_radius : 0.0f;
+    const float transition_speed = 50.f;  // Units per second
 
     // Smoothly interpolate towards target
     if (current_fog_radius < target_fog_radius) {
