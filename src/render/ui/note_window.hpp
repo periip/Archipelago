@@ -1,6 +1,7 @@
 #pragma once
 
 #include <imgui.h>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -19,6 +20,7 @@ class NoteWindow final : public BaseWindow {
     };
 
     std::vector<NoteEntry> note_entries;
+    std::set<std::string> seen_notes;
     int note_columns = 1;
 
     void draw_note_icon(const NoteEntry& entry, int id);  // draws one note icon
@@ -32,4 +34,5 @@ class NoteWindow final : public BaseWindow {
 public:
     void initialize() override;
     void draw() override;
+    void reset() override;
 };

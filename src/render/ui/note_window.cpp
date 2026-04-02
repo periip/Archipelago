@@ -9,6 +9,7 @@ void NoteWindow::initialize() {
     initialize_window("Notes", "Your collected notes", GLFW_KEY_N);
     min_size = ImVec2(96.f, 96.f);
     default_size = ImVec2(48.f * 12.f, 0.f);
+    set_hint_text("!!! Hover your mouse over a note to read its content.");
 }
 
 void NoteWindow::toggle_open() {
@@ -39,16 +40,25 @@ void NoteWindow::draw_note_tooltip(const NoteEntry& entry) {
 // Draw one note icon in the note window and triggers the tooltip on hover
 void NoteWindow::draw_note_icon(const NoteEntry& entry, int id) {
     ImGui::PushID(id);
+    ImGui::BeginGroup();
     ImGui::Image(entry.icon_id, entry.icon_size, ImVec2(0, 1), ImVec2(1, 0));
     if (ImGui::IsItemHovered()) {
+        seen_notes.insert(entry.note_name);
         draw_note_tooltip(entry);
     }
+    if (seen_notes.find(entry.note_name) == seen_notes.end()) {
+        ImGui::TextColored(ImVec4(1.0f, 0.2f, 0.2f, 1.0f), "NEW!!!");
+    }
+    ImGui::EndGroup();
     ImGui::PopID();
 }
 
 void NoteWindow::draw_contents() {
     rebuild_entries();
     update_layout();
+
+    draw_hint_popup();
+
     if (note_entries.empty()) {
         ImGui::TextDisabled("No notes collected.");
         return;
@@ -77,6 +87,11 @@ void NoteWindow::draw() {
 void NoteWindow::update_layout() {
     apply_wrapped_grid_height(note_entries.size(), ImGui::GetContentRegionAvail().x, 64.f, 64.f, 120.f, note_columns,
                               0.f, true);
+}
+
+void NoteWindow::reset() {
+    BaseWindow::reset();  // resets the hint
+    seen_notes.clear();
 }
 
 // sync note_entries with g_player.collected_notes every frame

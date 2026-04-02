@@ -154,3 +154,29 @@ void BaseWindow::on_any_window_opened(void* sender) {
         open_window_count--;
     }
 }
+
+void BaseWindow::set_hint_text(const std::string& text) {
+    hint_text = text;
+}
+
+void BaseWindow::draw_hint_popup() {
+    if (hint_text.empty() || hint_dismissed) {
+        return;
+    }
+
+    // Show as a small inline hint at the top of the window
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.15f, 0.15f, 0.3f, 0.9f));
+    float hint_height = ImGui::GetTextLineHeightWithSpacing() * 2.0f + ImGui::GetFrameHeightWithSpacing() + 8.0f;
+    ImGui::BeginChild("##hint", ImVec2(0, hint_height), true, ImGuiWindowFlags_NoScrollbar);
+    ImGui::TextWrapped("%s", hint_text.c_str());
+    if (ImGui::SmallButton("Got it!")) {
+        hint_dismissed = true;
+    }
+    ImGui::EndChild();
+    ImGui::PopStyleColor();
+    ImGui::Spacing();
+}
+
+void BaseWindow::reset_hint() {
+    hint_dismissed = false;
+}

@@ -38,5 +38,7 @@ public:
 
     bool check_imgui_wants_mouse();
 
+    void reset_windows();
+
     void reset_crafting_window();
 };

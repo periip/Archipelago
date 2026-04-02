@@ -26,6 +26,9 @@ protected:
 
     void set_open(bool should_open);
     virtual void toggle_open();
+    void set_hint_text(const std::string& text);
+    void draw_hint_popup();
+    void reset_hint();
 
     /**
      * Override this method to determine what is drawn in the window.
@@ -47,6 +50,10 @@ public:
 
     virtual void draw();
 
+    virtual void reset() {
+        reset_hint();
+    }
+
     static bool any_window_open() {
         return open_window_count > 0;
     }
@@ -63,6 +70,9 @@ private:
     int window_opened_listener_id = -1;
     bool open = false;
     static int open_window_count;
+    std::string hint_text;
+    bool hint_shown = false;      // true once the player has dismissed it
+    bool hint_dismissed = false;  // set true when they click "Got it"
 
     void register_key_listener();
     void unregister_key_listener();

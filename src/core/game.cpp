@@ -5,6 +5,7 @@
 #include <systems/tile_repair_system.hpp>
 
 #include "../render/ui/base_window.hpp"
+#include "../render/ui/user_interface.hpp"
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/ecs/registry.hpp"
@@ -297,6 +298,8 @@ void Game::new_game() {
 
     // Reset player
     g_player.reset();
+    // Reset UI windows
+    RenderSystem::get_instance()->get_ui().reset_windows();
     // Reset notes
     while (registry.note_items.entities.size() > 0) {
         registry.remove_all_components_of(registry.note_items.entities.back());
