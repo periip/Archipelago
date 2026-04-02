@@ -159,11 +159,6 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
             return;
         }
 
-        // Apply its tween
-        // if (registry.death_tweens.has(entity)) {
-        //     create_tween_entity(entity, true, registry.death_tweens.get(entity).frames);
-        // }
-
         // Play its death sound
         SoundEngine::get_instance()->play_sound_random_positional("death/" + sound_id, position, 50.f, 0.8f);
 
@@ -207,20 +202,6 @@ void DamageSystem::drop_loot_and_cleanup(const Entity& entity, const vec2& posit
         create_ground_item(item_type, scatter_pos, item_sound_id);
     };
 
-    if (registry.loot_tables.has(entity)) {
-        const auto& loot = registry.loot_tables.get(entity);
-        for (const auto& drop : loot.drops) {
-            if (Randomizer::get_random_float(0.f, 1.f) > drop.chance) {
-                continue;
-            }
-            const int count = Randomizer::get_random_int(drop.min, drop.max);
-            const std::string item_sound_id = to_snake_case(std::string(item_definitions[drop.item].clean_name));
-            for (int i = 0; i < count; ++i) {
-                drop_item(drop.item, item_sound_id);
-            }
-        }
-    }
-
     // Mark it for cleanup
     if (registry.creatures.has(entity)) {
         const auto& creature = registry.creatures.get(entity);
@@ -240,6 +221,20 @@ void DamageSystem::drop_loot_and_cleanup(const Entity& entity, const vec2& posit
         registry.transforms.insert(visual_entity, registry.transforms.get(entity));
         registry.sprites.emplace(visual_entity, registry.sprites.get(entity));
         registry.tweens.emplace(visual_entity, true, TweenKeyframes::death_fade(500.f));
+    }
+
+    if (registry.loot_tables.has(entity)) {
+        const auto& loot = registry.loot_tables.get(entity);
+        for (const auto& drop : loot.drops) {
+            if (Randomizer::get_random_float(0.f, 1.f) > drop.chance) {
+                continue;
+            }
+            const int count = Randomizer::get_random_int(drop.min, drop.max);
+            const std::string item_sound_id = to_snake_case(std::string(item_definitions[drop.item].clean_name));
+            for (int i = 0; i < count; ++i) {
+                drop_item(drop.item, item_sound_id);
+            }
+        }
     }
 
     CleanupSystem::to_remove.insert(entity);
