@@ -13,7 +13,7 @@ void LootSystem::initialize(const int a_priority) {
 
 void LootSystem::step(float /*dt*/) {
     auto drop_item = [&](const vec2 position, const ItemType& item_type, const std::string& item_sound_id) {
-        vec2 scatter_pos = find_scatter_position(position, 1.0f, 5.0f);
+        const vec2 scatter_pos = find_scatter_position(position, 1.0f, 5.0f);
         create_ground_item(item_type, scatter_pos, item_sound_id);
     };
 

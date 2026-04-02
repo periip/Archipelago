@@ -114,7 +114,7 @@ void GlobalPlayer::on_death() {
             // 30% chance to drop the item
             if (rand <= 0.3f) {
                 // Scatter with collision check
-                vec2 scatter_pos = find_scatter_position(death_pos, TILE_SIZE * 0.5f, TILE_SIZE * 0.5f);
+                const vec2 scatter_pos = find_scatter_position(death_pos, TILE_SIZE * 0.5f, TILE_SIZE * 0.5f);
                 // make the dropped on ground item texture smaller: 0.7
                 create_ground_item(type, scatter_pos, texture_id, 1.0, 0.7f);
                 remove_items(item.first, 1);

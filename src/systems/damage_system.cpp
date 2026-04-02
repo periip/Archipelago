@@ -222,7 +222,7 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
 
         // scatter + spawn lambda
         auto drop_item = [&](const ItemType& item_type, const std::string& item_sound_id) {
-            vec2 scatter_pos = find_scatter_position(position, TILE_SIZE * 0.5f, TILE_SIZE * 0.5f);
+            const vec2 scatter_pos = find_scatter_position(position, TILE_SIZE * 0.5f, TILE_SIZE * 0.5f);
             create_ground_item(item_type, scatter_pos, item_sound_id, 1.0, 0.7f);
         };
 
