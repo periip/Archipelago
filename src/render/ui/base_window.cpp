@@ -166,7 +166,7 @@ void BaseWindow::draw_hint_popup() {
 
     // Show as a small inline hint at the top of the window
     ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.15f, 0.15f, 0.3f, 0.9f));
-    float hint_height = ImGui::GetTextLineHeightWithSpacing() * 2.0f + ImGui::GetFrameHeightWithSpacing() + 8.0f;
+    const float hint_height = ImGui::GetTextLineHeightWithSpacing() * 2.0f + ImGui::GetFrameHeightWithSpacing() + 8.0f;
     ImGui::BeginChild("##hint", ImVec2(0, hint_height), true, ImGuiWindowFlags_NoScrollbar);
     ImGui::TextWrapped("%s", hint_text.c_str());
     if (ImGui::SmallButton("Got it!")) {
