@@ -47,6 +47,8 @@ public:
 
     virtual void draw();
 
+    virtual void reset() {}
+
     static bool any_window_open() {
         return open_window_count > 0;
     }

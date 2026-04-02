@@ -2,8 +2,8 @@
   "CUTSCENES": [
     {
       "name": "intro",
-      "on_complete_music_id": "main_theme",
-      "on_complete_music_volume": 0.02,
+      "on_complete_music_id": "forest_day",
+      "on_complete_music_volume": 0.06,
       "panels": [
         {
           "image_id": "cutscenes/panel_intro_1",
