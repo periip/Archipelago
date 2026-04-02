@@ -16,6 +16,7 @@ bool NotificationSystem::compare_notifications(Entity a, Entity b) {
 void NotificationSystem::step(float dt) {
     int active_notifications = 0;
     registry.notifications.sort(compare_notifications);  // enforce order in case of insertions
+    std::vector<Entity> clear_list;
     registry.notifications.for_each([&](const Entity& entity, Notification& notification) {
         // Update durations
         if (active_notifications == MAX_ACTIVE_NOTIFICATIONS) {
@@ -31,10 +32,14 @@ void NotificationSystem::step(float dt) {
         active_notifications++;
         if (notification.fade_duration <= 0) {
             active_notifications--;
-            registry.remove_all_components_of(entity);
-            registry.notifications.sort(compare_notifications);  // enforce order after removals
+            clear_list.push_back(entity);
         }
     });
+
+    for (const Entity& entity : clear_list) {
+        registry.remove_all_components_of(entity);
+    }
+    registry.notifications.sort(compare_notifications);  // enforce order after removals
 }
 
 void NotificationSystem::reset_cursor_y() {
@@ -82,7 +87,7 @@ void NotificationSystem::draw_notifications() {
         const ImVec4 transparent_color = ImVec4(1, 1, 1, transparency);
 
         // Draw image
-        const std::string icon_name = "icons/" + to_snake_case(notification.texture_name);
+        const std::string icon_name = "items/" + to_snake_case(notification.texture_name);
         const Texture& final_texture = Texture::get_texture_with_fallback(icon_name);
         auto uv = final_texture.ui_texcoords();
         reset_cursor_y();

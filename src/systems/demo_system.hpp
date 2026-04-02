@@ -1,5 +1,7 @@
 #pragma once
 
+#include <array>
+
 #include "core/ecs/components.hpp"
 #include "core/ecs/entity.hpp"
 #include "core/game.hpp"
@@ -16,7 +18,9 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     int resize_listener_id = -1;
 
     std::vector<Entity> axe_attack_entities;
-    vec2 map_position;
+    std::array<TutorialGoalId, 6> key_goals = {TutorialGoalId::HOTBAR_1, TutorialGoalId::HOTBAR_2,
+                                               TutorialGoalId::HOTBAR_3, TutorialGoalId::HOTBAR_4,
+                                               TutorialGoalId::HOTBAR_5, TutorialGoalId::HOTBAR_6};
 
     /**
      * @brief Spawns any entities used in this demo.
@@ -27,6 +31,8 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     std::vector<Entity> find_nearest_trees(size_t max_trees) const;
     void try_spawn_axe_attack_hints();
     void clear_axe_attack_hints(bool with_tween);
+    void enable_consumable_hint();
+    void clear_consumable_hint();
     void update_hotbar_hints_position() const;
     void on_window_resize(int width, int height);
 
@@ -41,6 +47,6 @@ public:
      * @brief Create the tutorial
      */
     void tutorial();
+    void reset();
     std::string get_system_name() override;
-    void set_map_position(float x, float y);
 };

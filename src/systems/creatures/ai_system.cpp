@@ -21,7 +21,7 @@ void CreatureSystem::ai_system(const float elapsed_ms) {
         creature.timers.hit_timer = std::max(-60.f, creature.timers.hit_timer - elapsed_ms);
         creature.timers.stuck_timer = std::max(-60.f, creature.timers.stuck_timer - elapsed_ms);
 
-        const Transform& transform = registry.transforms.get(e);
+        Transform& transform = registry.transforms.get(e);
         Motion& motion = registry.motions.get(e);
 
         const auto def_it = creature_definitions.find(creature.type);

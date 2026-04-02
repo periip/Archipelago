@@ -19,10 +19,12 @@ class NoteWindow final : public BaseWindow {
     };
 
     std::vector<NoteEntry> note_entries;
+    int note_columns = 1;
 
     void draw_note_icon(const NoteEntry& entry, int id);  // draws one note icon
     void draw_note_tooltip(const NoteEntry& entry);       // draws the hover preview
     void rebuild_entries();                               // syncs note_entries with player's collected_notes
+    void update_layout();
     void draw_contents() override;
     [[nodiscard]] ImGuiWindowFlags get_window_flags() const override;
     void toggle_open() override;

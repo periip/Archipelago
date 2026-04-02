@@ -20,6 +20,11 @@ enum class TutorialGoalId {
     HOTBAR_1,
     HOTBAR_2,
     HOTBAR_3,
+    HOTBAR_4,
+    HOTBAR_5,
+    HOTBAR_6,
+    RESTORE_STRENGTH,
+    CONSUMABLE,
     COUNT
 };
 
@@ -52,10 +57,10 @@ public:
     bool axe_chopped_log = false;
     bool axe_attack_hints_spawned = false;
     bool hotbar_scroll_hint_dismissed = false;
+    bool consumed_item = false;
 
     bool save(const std::string& path);
     bool load(const std::string& path);
-    int get_completed_puzzles() const;
 
     void new_game();
 

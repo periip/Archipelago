@@ -7,26 +7,6 @@
 #include "render_system.hpp"
 #include "time_system.hpp"
 
-// Hotbar layout constants
-namespace {
-constexpr float SLOT_SPACING = 85.f;       // px between slots
-constexpr float SLOT_MARGIN_Y = 10.f;      // px from bottom
-constexpr float SLOT_SCALE = 5.5f;         // outer frame scale
-constexpr float HIGHLIGHT_SCALE = 4.75f;   // inner highlight frame scale
-constexpr float HIGHLIGHT_Y_OFFSET = 6.f;  // shift highlight up to center it
-constexpr float HEART_Y = 0.f;             // px NOT from bottom!
-constexpr float HEART_SPACING = 25.f;      // px between hearts
-constexpr float HEART_SCALE = 3.f;         // heart scale
-constexpr float HUNGER_Y = 45.f;           // px NOT from bottom!
-constexpr float HUNGER_SPACING = 25.f;     // px between hunger
-constexpr float HUNGER_SCALE = 3.f;        // hunger scale
-constexpr float THIRST_Y = 75.f;           // px NOT from bottom!
-constexpr float THIRST_SPACING = 25.f;     // px between thrist
-constexpr float THIRST_SCALE = 3.f;        // thirst scale
-constexpr float ITEM_SCALE = 4.f;          // item sprite scale inside slot (need to change this number after Blake)
-constexpr float ITEM_Y_OFFSET = 12.f;      // px from slot bottom
-}  // namespace
-
 void HUDSystem::initialize(int a_priority) {
     last_hp = GlobalPlayer::STARTING_HP;
     last_hunger = GlobalPlayer::MAX_HUNGER;
@@ -179,8 +159,8 @@ void HUDSystem::update_entities(int current, int max, const std::string& resourc
 void HUDSystem::update_hearts(int hp) {
     hp = std::clamp(hp, 0, GlobalPlayer::MAX_HP);
 
-    update_entities(hp, GlobalPlayer::MAX_HP, "heart", 0.f, HEART_Y, HEART_SPACING, HEART_SCALE, heart_entities, false,
-                    false);
+    update_entities(hp, GlobalPlayer::MAX_HP, "heart", 0.f, HotbarLayout::HEART_Y, HotbarLayout::HEART_SPACING,
+                    HotbarLayout::HEART_SCALE, heart_entities, false, false);
 
     logger.debug("Updated heart UI: %d/%d hp", hp, GlobalPlayer::MAX_HP);
 }
@@ -188,8 +168,8 @@ void HUDSystem::update_hearts(int hp) {
 void HUDSystem::update_hunger(int hunger) {
     hunger = std::clamp(hunger, 0, GlobalPlayer::MAX_HUNGER);
 
-    update_entities(hunger, GlobalPlayer::MAX_HUNGER, "hunger", 0.f, HUNGER_Y, HUNGER_SPACING, HUNGER_SCALE,
-                    hunger_entities, false, false);
+    update_entities(hunger, GlobalPlayer::MAX_HUNGER, "hunger", 0.f, HotbarLayout::HUNGER_Y,
+                    HotbarLayout::HUNGER_SPACING, HotbarLayout::HUNGER_SCALE, hunger_entities, false, false);
 
     logger.debug("Updated hunger UI: %d/%d", hunger, GlobalPlayer::MAX_HUNGER);
 }
@@ -197,8 +177,8 @@ void HUDSystem::update_hunger(int hunger) {
 void HUDSystem::update_thirst(int thirst) {
     thirst = std::clamp(thirst, 0, GlobalPlayer::MAX_THIRST);
 
-    update_entities(thirst, GlobalPlayer::MAX_THIRST, "thirst", 0.f, THIRST_Y, THIRST_SPACING, THIRST_SCALE,
-                    thirst_entities, false, false);
+    update_entities(thirst, GlobalPlayer::MAX_THIRST, "thirst", 0.f, HotbarLayout::THIRST_Y,
+                    HotbarLayout::THIRST_SPACING, HotbarLayout::THIRST_SCALE, thirst_entities, false, false);
 
     logger.debug("Updated thirst UI: %d/%d", thirst, GlobalPlayer::MAX_THIRST);
 }
@@ -216,8 +196,8 @@ void HUDSystem::update_slots() {
 
     for (int i = 0; i < g_player.num_hotbar_slots; i++) {
         const auto& entity = slot_entities[i];
-        const float x = slot_center_x + (static_cast<float>(i) - center_offset) * SLOT_SPACING;
-        const vec2 position = vec2(x, SLOT_MARGIN_Y);
+        const float x = slot_center_x + (static_cast<float>(i) - center_offset) * HotbarLayout::SLOT_SPACING;
+        const vec2 position = vec2(x, HotbarLayout::SLOT_MARGIN_Y);
 
         if (!registry.sprites.has(entity)) {
             registry.sprites.insert(entity,
@@ -227,9 +207,9 @@ void HUDSystem::update_slots() {
         if (registry.transforms.has(entity)) {
             auto& transform = registry.transforms.get(entity);
             transform.position = position;
-            transform.scale = vec2(SLOT_SCALE);
+            transform.scale = vec2(HotbarLayout::SLOT_SCALE);
         } else {
-            registry.transforms.emplace(entity, position, 0.f, vec2(SLOT_SCALE));
+            registry.transforms.emplace(entity, position, 0.f, vec2(HotbarLayout::SLOT_SCALE));
         }
     }
 
@@ -241,8 +221,8 @@ void HUDSystem::update_highlight(int active_slot) {
     const float center_offset = (static_cast<float>(g_player.num_hotbar_slots) - 1.f) / 2.f;
 
     // Position matches the active outer slot
-    const float x = slot_center_x + (static_cast<float>(active_slot) - center_offset) * SLOT_SPACING;
-    const vec2 position = vec2(x, SLOT_MARGIN_Y + HIGHLIGHT_Y_OFFSET);
+    const float x = slot_center_x + (static_cast<float>(active_slot) - center_offset) * HotbarLayout::SLOT_SPACING;
+    const vec2 position = vec2(x, HotbarLayout::SLOT_MARGIN_Y + HotbarLayout::HIGHLIGHT_Y_OFFSET);
 
     // Re-stamp item sprites on top of the highlight every time highlight changes
     update_slot_items();
@@ -252,7 +232,7 @@ void HUDSystem::update_highlight(int active_slot) {
         highlight_entity = Entity();
         registry.sprites.insert(highlight_entity,
                                 SpriteHandler::create_sprite("ui/wood_highlight", LayerType::UI, Anchors::BOTTOM));
-        registry.transforms.emplace(highlight_entity, position, 0.f, vec2(HIGHLIGHT_SCALE));
+        registry.transforms.emplace(highlight_entity, position, 0.f, vec2(HotbarLayout::HIGHLIGHT_SCALE));
         highlight_active = true;
     } else {
         auto& transform = registry.transforms.get(highlight_entity);
@@ -278,15 +258,15 @@ void HUDSystem::update_slot_items() {
     // Rebuild item sprites for each occupied slot
     const auto& slots = g_player.equipped_items;
     for (int i = 0; i < static_cast<int>(slots.size()); i++) {
-        const float x = slot_center_x + (static_cast<float>(i) - center_offset) * SLOT_SPACING;
-        const vec2 position = vec2(x, SLOT_MARGIN_Y + ITEM_Y_OFFSET);
+        const float x = slot_center_x + (static_cast<float>(i) - center_offset) * HotbarLayout::SLOT_SPACING;
+        const vec2 position = vec2(x, HotbarLayout::SLOT_MARGIN_Y + HotbarLayout::ITEM_Y_OFFSET);
 
         auto entity = Entity();
         registry.sprites.insert(
             entity,
-            SpriteHandler::create_sprite("icons/" + to_snake_case(std::string(item_definitions[slots[i]].clean_name)),
+            SpriteHandler::create_sprite("items/" + to_snake_case(std::string(item_definitions[slots[i]].clean_name)),
                                          LayerType::UI, Anchors::BOTTOM));
-        registry.transforms.emplace(entity, position, 0.f, vec2(ITEM_SCALE));
+        registry.transforms.emplace(entity, position, 0.f, vec2(HotbarLayout::ITEM_SCALE));
         slot_item_entities.push_back(entity);
     }
 

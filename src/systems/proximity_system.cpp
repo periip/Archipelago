@@ -19,7 +19,6 @@ void ProximitySystem::step(float /*dt*/) {
         const float threshold = proximity.threshold_distance;
 
         assert(registry.transforms.has(entity) && "Entity with proximity has no transform.");
-        const Transform& transform = registry.transforms.get(entity);
         const mat3& model_matrix = registry.static_transforms.has(entity)
                                        ? registry.static_transforms.get(entity).model_matrix
                                        : to_optimized_model_matrix(registry.transforms.get(entity));
@@ -33,7 +32,7 @@ void ProximitySystem::step(float /*dt*/) {
         if (nearby) {
             // Update nearest entity if this is the closest one so far
             bool can_be_nearest = false;
-            if (registry.interactables.has(entity)) {
+            if (registry.interactables.has(entity) && !registry.interacteds.has(entity)) {
                 const auto& interactable = registry.interactables.get(entity);
                 bool can_interact = true;
                 const auto& slots = g_player.equipable_slots;
@@ -102,6 +101,12 @@ void ProximitySystem::update_nearest(const Entity& nearest_entity, const vec2& n
 
     registry.nearests.emplace(nearest_entity);
 
+    // The player should not be prompted to interact while weak, since they cannot
+    if (!Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed &&
+        (!registry.npcs.has(nearest_entity) && !registry.note_items.has(nearest_entity))) {
+        return;
+    }
+
     if (!show_interact_hint) {
         // Ensure the player actually the right tool to collect this resource before showing the outline
         const ItemType* item = g_player.active_hotbar_item();
@@ -146,8 +151,9 @@ void ProximitySystem::update_nearest(const Entity& nearest_entity, const vec2& n
 
 void ProximitySystem::clear_all_nearest() {
     // Clear the nearest
-    registry.hints.for_each(
-        [](const Entity& hints_entity, const auto&) { registry.remove_all_components_of(hints_entity); });
+    while (registry.hints.entities.size() > 0) {
+        registry.remove_all_components_of(registry.hints.entities.back());
+    }
     registry.nearests.for_each([](const Entity& entity, const auto&) { registry.outlines.remove(entity); });
     registry.nearests.clear();
 }

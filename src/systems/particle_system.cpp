@@ -2,6 +2,7 @@
 
 #include <glm/gtx/rotate_vector.hpp>
 
+#include "cleanup_system.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/player.hpp"
 #include "core/randomizer.hpp"
@@ -18,7 +19,7 @@ void ParticleSystem::step(float dt) {
                 group.generators.erase(group.generators.begin() + i);
                 generators_loaded[entity].erase(generators_loaded[entity].begin() + i);
                 if (group.generators.size() == 0) {
-                    registry.particle_generator_groups.remove(entity);  // only remove particle generators if empty
+                    registry.particle_generator_groups.remove(entity);  // only remove particle generator group if empty
                     generators_loaded.erase(entity);
                 }
             };
@@ -62,7 +63,7 @@ void ParticleSystem::step(float dt) {
     registry.particles.for_each([&](const Entity& entity, Particle& particle) {
         particle.life -= dt;
         if (particle.life <= 0.f) {
-            registry.remove_all_components_of(entity);
+            CleanupSystem::to_remove.insert(entity);
             return;
         }
 

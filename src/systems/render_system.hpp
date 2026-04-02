@@ -570,6 +570,8 @@ public:
     void draw_rect_screen_space(float cx, float cy, float w, float h, vec4 color);
     vec2 measure_text(const std::string& text, const std::string& font_name, float scale);
 
+    bool load_image(const std::string& image_path, GLFWimage& image, std::vector<stbi_uc>& pixels);
+
     UserInterface& get_ui() {
         return ui;
     }

@@ -153,6 +153,12 @@ struct ResourceNode {
     ItemType type = "TREE";
 };
 
+struct GroundNode {
+    ItemType type = "TREE";
+};
+
+struct Decoration {};
+
 struct NoteItem {
     std::string note_name;
 };
@@ -440,7 +446,7 @@ struct Footstep {
 struct AIContext {
     Entity entity;
     Creature& creature;
-    const Transform& transform;
+    Transform& transform;
     Motion& motion;
     const vec2& player_pos;
     float dist_to_player;
@@ -520,6 +526,10 @@ struct MoonPuzzleController {
     }
 };
 
+struct FlashlightController {
+    std::vector<Entity> children;
+};
+
 struct MusicMemoryBlock {
     int id;
 
@@ -531,6 +541,8 @@ struct MoonPuzzleBlock {
 
     MoonPuzzleBlock(int stage = 0) : stage(stage) {}
 };
+
+struct FlashlightBlock {};
 
 struct DropEntry {
     ItemType item;
@@ -622,8 +634,16 @@ using ModelMatrix = glm::mat3;
 
 struct RepairableTile {
     Texture rg_text;
+    Texture broken_text;
 
-    RepairableTile(Texture text = {}) : rg_text(text) {}
+    RepairableTile(Texture text = {}, Texture broken_text = {}) : rg_text(text), broken_text(broken_text) {}
+};
+
+struct RepairableStruct {
+    std::vector<Entity> repair_tiles;
+    bool completed = false;
+
+    RepairableStruct(std::vector<Entity> tiles = {}) : repair_tiles(tiles) {}
 };
 
 struct NPC {
