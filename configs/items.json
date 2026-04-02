@@ -255,7 +255,7 @@
         "CHICKEN",
         "GOOSE",
         "SLIME",
-        "GOD_COW"
+        "MIMIC"
       ]
     },
     "tooltip": "A sword crafted from sharpened shells. It can't get through much...'",
@@ -419,20 +419,6 @@
     "clean_name": "Flashlight",
     "is_equipable": true,
     "tooltip": "Finally, a way to end the dark nights",
-    "recipe": [
-      {
-        "item": "ROCK",
-        "quantity": 4
-      },
-      {
-        "item": "GLASS",
-        "quantity": 12
-      },
-      {
-        "item": "LOG",
-        "quantity": 6
-      }
-    ],
     "max_stack": 1
   },
   "FLINT_ARROW": {

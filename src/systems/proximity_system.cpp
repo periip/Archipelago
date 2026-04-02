@@ -33,7 +33,7 @@ void ProximitySystem::step(float /*dt*/) {
         if (nearby) {
             // Update nearest entity if this is the closest one so far
             bool can_be_nearest = false;
-            if (registry.interactables.has(entity)) {
+            if (registry.interactables.has(entity) && !registry.interacteds.has(entity)) {
                 const auto& interactable = registry.interactables.get(entity);
                 bool can_interact = true;
                 const auto& slots = g_player.equipable_slots;
