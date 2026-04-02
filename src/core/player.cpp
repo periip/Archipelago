@@ -441,7 +441,14 @@ bool GlobalPlayer::equip_item(const ItemType& type) {
     }
 
     if (equipped_items.size() >= static_cast<size_t>(num_hotbar_slots)) {
-        equipped_items[active_hotbar_slot] = type;
+        const auto it = std::find(equipped_items.begin(), equipped_items.end(), type);
+        if (it != equipped_items.end()) {
+            auto index = std::distance(equipped_items.begin(), it);
+            std::swap(equipped_items[index], equipped_items[active_hotbar_slot]);
+        } else {
+            equipped_items[active_hotbar_slot] = type;
+        }
+
     } else {
         equipped_items.push_back(type);
     }
