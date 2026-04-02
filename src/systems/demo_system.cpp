@@ -10,6 +10,7 @@
 #include "core/world_init.hpp"
 #include "GLFW/glfw3.h"
 #include "hud_system.hpp"
+#include "puzzle/flashlight_puzzle_system.hpp"
 #include "puzzle/moon_puzzle_system.hpp"
 #include "puzzle/music_memory_puzzle_system.hpp"
 #include "render/animation_state_handler.hpp"
@@ -220,24 +221,22 @@ void DemoSystem::on_window_resize(int, int) {
 }
 
 void DemoSystem::reset() {
-    const auto resource_nodes = registry.resource_nodes.entities;
-    for (const Entity e : resource_nodes) {
-        registry.remove_all_components_of(e);
+
+    while (registry.resource_nodes.entities.size() > 0) {
+        registry.remove_all_components_of(registry.resource_nodes.entities.back());
     }
 
-    const auto ground_nodes = registry.ground_nodes.entities;
-    for (const Entity e : ground_nodes) {
-        registry.remove_all_components_of(e);
+    while (registry.ground_nodes.entities.size() > 0) {
+        registry.remove_all_components_of(registry.ground_nodes.entities.back());
     }
 
-    const auto decorations = registry.decorations.entities;
-    for (const Entity e : decorations) {
-        registry.remove_all_components_of(e);
+    while (registry.decorations.entities.size() > 0) {
+        registry.remove_all_components_of(registry.decorations.entities.back());
     }
 
-    const auto npcs = registry.npcs.entities;
-    for (const Entity e : npcs) {
-        registry.remove_all_components_of(e);
+    while (registry.npcs.entities.size() > 0) {
+        registry.remove_all_components_of(registry.npcs.entities.back());
+
     }
 
     // Remove existing tutorial items
@@ -425,11 +424,13 @@ void DemoSystem::spawn() {
     auto awake_note = create_ground_item("NOTE", map->get_object_location("awake_note"), "note", 1, 0.5f);
     registry.note_items.insert(awake_note, {"AWAKE"});
 
+    // Why am I in here again... Can we genuinly move away from DemoSystem?
     create_old_man();
     create_final_chest();
     spawn_fixed_position_objects();
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("music_puzzle"));
     MoonPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("moon_ambush_puzzle"));
+    FlashlightPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("flashlight_puzzle"));
 }
 
 std::vector<Entity> DemoSystem::find_nearest_trees(const size_t max_trees) const {

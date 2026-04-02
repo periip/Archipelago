@@ -33,7 +33,7 @@ void ProximitySystem::step(float /*dt*/) {
         if (nearby) {
             // Update nearest entity if this is the closest one so far
             bool can_be_nearest = false;
-            if (registry.interactables.has(entity)) {
+            if (registry.interactables.has(entity) && !registry.interacteds.has(entity)) {
                 const auto& interactable = registry.interactables.get(entity);
                 bool can_interact = true;
                 const auto& slots = g_player.equipable_slots;
@@ -152,8 +152,9 @@ void ProximitySystem::update_nearest(const Entity& nearest_entity, const vec2& n
 
 void ProximitySystem::clear_all_nearest() {
     // Clear the nearest
-    registry.hints.for_each(
-        [](const Entity& hints_entity, const auto&) { registry.remove_all_components_of(hints_entity); });
+    while (registry.hints.entities.size() > 0) {
+        registry.remove_all_components_of(registry.hints.entities.back());
+    }
     registry.nearests.for_each([](const Entity& entity, const auto&) { registry.outlines.remove(entity); });
     registry.nearests.clear();
 }
