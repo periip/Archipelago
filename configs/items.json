@@ -421,42 +421,6 @@
     "tooltip": "Finally, a way to end the dark nights",
     "max_stack": 1
   },
-  "FLINT_ARROW": {
-    "clean_name": "Flint Arrow",
-    "tool_definition": {
-      "damage": 1,
-      "range": 1.5,
-      "cooldown_ms": 250.0,
-      "allowed_items": [],
-      "allowed_creatures": [
-        "BUNNY",
-        "COW",
-        "CHICKEN",
-        "GOOSE",
-        "SLIME",
-        "SKELETON",
-        "MIMIC",
-        "SPIDER",
-        "SCORPION"
-      ]
-    },
-    "tooltip": "An arrow tipped with flint",
-    "recipe": [
-      {
-        "item": "FLINT",
-        "quantity": 1
-      },
-      {
-        "item": "TWIG",
-        "quantity": 2
-      },
-      {
-        "item": "FEATHER",
-        "quantity": 1
-      }
-    ],
-    "max_stack": 99
-  },
   "HEALING_POTION": {
     "clean_name": "Healing Potion",
     "tooltip": "This suspicious concoction restores large amounts of health",
