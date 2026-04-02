@@ -332,10 +332,12 @@ void DemoSystem::spawn() {
         SpawnPointGenerator::get_instance()->generate_resource_points("sandstone", cactus_aabb, 1.f);
     for (const auto& loc : sandstone_tiles) {
         const std::vector<DropEntry> drops = {{"ROCK", 2, 4, 1.f}, {"FLINT", 1, 2, 1.f}};
+
         // TODO(peyton): do the same variation logic for resource nodes
         create_resource_node("SANDSTONE", drops, loc, 1.f, 8,
                              "sandstone_rocks/rocks" + std::to_string(Randomizer::get_random_int(1, 3)), "",
                              TweenKeyframes::fade_out(1.f), "");
+
     }
 
     const std::vector<vec2> sanddune_tiles =
@@ -383,6 +385,17 @@ void DemoSystem::spawn() {
         }
     }
 
+    // boat
+    const vec2 boat_pos = vec2(350.f, 3600.f);
+    const auto boat = Entity();
+    registry.transforms.emplace(boat, boat_pos, 0.f, vec2(16.0f));
+    auto sprite = SpriteHandler::create_sprite("ground/boat", LayerType::OBJECTS);
+    registry.sprites.insert(boat, sprite);
+    registry.saveables.emplace(boat);
+    const TriangleMesh& boat_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("boat", sprite.texture);
+    const AABB boat_aabb = PhysicsSystem::generate_aabb_from_mesh(boat_mesh);
+    registry.colliders.emplace(boat, boat_aabb);
+
     for (int i = 0; i < 5; i++) {
         auto loc = valid_sand_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_sand_tiles.size()) - 1)];
         create_chest(loc, {{"SEASHELL", 1, 3, 1.f}});
@@ -390,10 +403,23 @@ void DemoSystem::spawn() {
     // Spawn the map, in the house
     create_ground_item("MAP", map->get_object_location("map"), "map", 1, MAP_SCALE);
 
+    // hourglass
+    const vec2 hourglass_pos = vec2(6398.f, 3654.f);
+    const auto hourglass = Entity();
+    registry.transforms.emplace(hourglass, hourglass_pos, 0.f, vec2(7.f));
+    auto& hourglass_sprite =
+        registry.sprites.emplace(hourglass, SpriteHandler::create_sprite("ground/hourglass", LayerType::OBJECTS));
+    auto& animate = registry.animates.emplace(hourglass);
+    AnimationStateHandler::add_animate_item(animate, hourglass_sprite, true, 500.f);
+    registry.saveables.emplace(hourglass);
+    const TriangleMesh& hourglass_mesh =
+        PhysicsSystem::get_instance()->get_new_coll_mesh("hourglass", hourglass_sprite.texture);
+    const AABB hourglass_aabb = PhysicsSystem::generate_aabb_from_mesh(hourglass_mesh);
+    registry.colliders.emplace(hourglass, hourglass_aabb);
+
     // Spawn the awake note
     auto awake_note = create_ground_item("NOTE", map->get_object_location("awake_note"), "note", 1, 0.5f);
     registry.note_items.insert(awake_note, {"AWAKE"});
-
     // Why am I in here again... Can we genuinly move away from DemoSystem?
     create_old_man();
     create_final_chest();
