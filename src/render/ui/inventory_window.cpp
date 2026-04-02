@@ -44,12 +44,14 @@ void InventoryWindow::initialize() {
     initialize_window("Inventory", "", GLFW_KEY_Q);
     min_size = ImVec2(min_window_width, min_window_height_base);
     default_size = ImVec2(48.f * 8.f, 0.0f);
+    set_hint_text("!!! Hover your mouse to see item details. Left-click to consume food items!");
 }
 
 void InventoryWindow::draw_contents() {
     resources = get_resources();
     tools = get_tools();
     update_layout();
+    draw_hint_popup();
     draw_resources();
     ImGui::Spacing();
     draw_tools();
@@ -166,7 +168,7 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
             ImGui::Text("%.*s", static_cast<int>(item.tooltip.size()), item.tooltip.data());
         }
         if (is_consumable) {
-            ImGui::TextDisabled("Click to consume");
+            ImGui::TextDisabled("Left click to consume");
         }
         ImGui::PopTextWrapPos();
         ImGui::EndTooltip();
