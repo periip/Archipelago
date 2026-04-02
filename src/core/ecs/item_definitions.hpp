@@ -79,5 +79,6 @@ extern std::vector<NoteDefinition> note_definitions;
 void load_note_definitions(const std::string& path);
 
 extern std::unordered_map<std::string, std::vector<CraftingEntry>> REPAIR_REQS;
+extern std::unordered_map<std::string, std::vector<ItemType>> REPAIR_PREREQS;
 
 void load_repair_reqs(const std::string& path);
