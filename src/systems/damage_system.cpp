@@ -202,25 +202,13 @@ void DamageSystem::drop_loot_and_cleanup(const Entity& entity, const vec2& posit
         create_ground_item(item_type, scatter_pos, item_sound_id);
     };
 
+    const auto& entity_transform = registry.transforms.get(entity);
     // Mark it for cleanup
     if (registry.creatures.has(entity)) {
-        const auto& creature = registry.creatures.get(entity);
-        const auto& def = creature_definitions[creature.type];
-        for (const auto& drop : def.drops) {
-            if (Randomizer::get_random_float(0.f, 1.f) > drop.chance) {
-                continue;
-            }
-            const int count = Randomizer::get_random_int(drop.min, drop.max);
-            const std::string item_sound_id = to_snake_case(std::string(item_definitions[drop.item].clean_name));
-            for (int i = 0; i < count; ++i) {
-                drop_item(drop.item, item_sound_id);
-            }
-        }
-        CreatureSystem::get_instance()->decrement_count(registry.creatures.get(entity).type);
         auto visual_entity = Entity();
-        registry.transforms.insert(visual_entity, registry.transforms.get(entity));
+        registry.transforms.insert(visual_entity, entity_transform);
         registry.sprites.emplace(visual_entity, registry.sprites.get(entity));
-        registry.tweens.emplace(visual_entity, true, TweenKeyframes::death_fade(500.f));
+        registry.tweens.emplace(visual_entity, true, TweenKeyframes::death_fade(3000.f));
     }
 
     if (registry.loot_tables.has(entity)) {
@@ -233,6 +221,23 @@ void DamageSystem::drop_loot_and_cleanup(const Entity& entity, const vec2& posit
             const std::string item_sound_id = to_snake_case(std::string(item_definitions[drop.item].clean_name));
             for (int i = 0; i < count; ++i) {
                 drop_item(drop.item, item_sound_id);
+            }
+        }
+    }
+
+    if (registry.creatures.has(entity)) {
+        const auto& creature = registry.creatures.get(entity);
+        const auto& def = creature_definitions.at(creature.type);
+
+        for (const auto& drop : def.drops) {
+            if (Randomizer::get_random_float(0.f, 1.f) > drop.chance) {
+                continue;
+            }
+
+            int count = Randomizer::get_random_int(drop.min, drop.max);
+            std::string item_sound = to_snake_case(std::string(item_definitions[drop.item].clean_name));
+            for (int i = 0; i < count; ++i) {
+                drop_item(drop.item, item_sound);
             }
         }
     }

@@ -15,7 +15,7 @@ void CreatureSystem::ai_system(const float elapsed_ms) {
         }
 
         if (creature.state == CreatureState::DEAD) {
-            const Transform& transform = registry.transforms.get(e);
+            Transform& transform = registry.transforms.get(e);
             Motion& motion = registry.motions.get(e);
             AIContext ctx{e, creature, transform, motion, player_pos, 0.f, elapsed_ms};
             if (AIHelpers::is_death_animation_done(ctx)) {
