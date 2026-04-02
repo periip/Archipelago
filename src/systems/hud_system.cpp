@@ -79,7 +79,7 @@ void HUDSystem::step(float /*dt*/) {
     }
 
     // --- Hotbar slot count update ---
-    if (g_player.num_hotbar_slots != last_num_hotbar_slots) {
+    if (g_player.equipped_items != previous_equipped_items) {
         // Clear old slot entities and rebuild
         for (const auto& entity : slot_entities) {
             registry.remove_all_components_of(entity);
@@ -90,9 +90,10 @@ void HUDSystem::step(float /*dt*/) {
         }
         highlight_active = false;
         update_slots();
+        update_highlight(last_active_slot);
         update_slot_items();
 
-        last_num_hotbar_slots = g_player.num_hotbar_slots;
+        previous_equipped_items = g_player.equipped_items;
     }
 
     // --- Slot item update ---
@@ -275,7 +276,7 @@ void HUDSystem::update_slot_items() {
     slot_item_entities.clear();
 
     // Rebuild item sprites for each occupied slot
-    const auto& slots = g_player.equipable_slots;
+    const auto& slots = g_player.equipped_items;
     for (int i = 0; i < static_cast<int>(slots.size()); i++) {
         const float x = slot_center_x + (static_cast<float>(i) - center_offset) * SLOT_SPACING;
         const vec2 position = vec2(x, SLOT_MARGIN_Y + ITEM_Y_OFFSET);

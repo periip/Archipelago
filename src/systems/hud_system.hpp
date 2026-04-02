@@ -23,7 +23,8 @@ class HUDSystem final : public GameSystem<HUDSystem> {
     // Track the last slots size to detect when a new tool is crafted
     int last_slots_size = 0;
     // Track the last max slots size to detect if more slots are added
-    int last_num_hotbar_slots = 3;
+    std::vector<ItemType> previous_equipped_items;
+
     // selected slot highlight entity
     Entity highlight_entity;
     bool highlight_active = false;

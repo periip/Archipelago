@@ -358,14 +358,20 @@ bool GlobalPlayer::add_items(const ItemType& type, int amount) {
                 inventory_items[type] = amount;
                 inventory.used_stacks += 1;
             }
-            // TODO(Leave)(Peyton): Eventually we will have more equipables than slots so the system will need to
-            // support that
+
             if (item.is_equipable) {
                 // add this item to the player's hotbar
                 const bool already_in_slots =
                     std::find(equipable_slots.begin(), equipable_slots.end(), type) != equipable_slots.end();
                 if (!already_in_slots && static_cast<int>(equipable_slots.size()) < MAX_HOTBAR_SLOTS) {
                     equipable_slots.push_back(type);
+                }
+
+                // Instantly equipped if player has an open hotbar slot
+                const bool already_in_equipped =
+                    std::find(equipped_items.begin(), equipped_items.end(), type) != equipped_items.end();
+                if (!already_in_equipped && static_cast<int>(equipped_items.size()) < g_player.num_hotbar_slots) {
+                    equipped_items.push_back(type);
                 }
             }
             return true;
@@ -417,8 +423,17 @@ bool GlobalPlayer::consume_item(const ItemType& type) {
     return remove_items(type, 1);
 }
 
-bool GlobalPlayer::equip_item(const ItemType& /*type*/) {
-    // TODO(Leave)(Peyton): handle equipping items
+bool GlobalPlayer::equip_item(const ItemType& type) {
+    if (!has_items(type)) {
+        return false;
+    }
+
+    if (equipped_items.size() >= static_cast<size_t>(num_hotbar_slots)) {
+        equipped_items[active_hotbar_slot] = type;
+    } else {
+        equipped_items.push_back(type);
+    }
+
     return true;
 }
 
@@ -437,16 +452,16 @@ bool GlobalPlayer::has_note(const std::string& note_name) const {
 }
 
 const ItemType* GlobalPlayer::active_hotbar_item() const {
-    if (active_hotbar_slot < 0 || active_hotbar_slot >= static_cast<int>(equipable_slots.size())) {
+    if (active_hotbar_slot < 0 || active_hotbar_slot >= static_cast<int>(equipped_items.size())) {
         return nullptr;
     }
-    return &equipable_slots[active_hotbar_slot];
+    return &equipped_items[active_hotbar_slot];
 }
 
 bool GlobalPlayer::is_holding_item(const ItemType& type) const {
     const int active_slot = PlayerControlSystem::get_instance()->get_active_slot();
-    return active_slot >= 0 && active_slot < static_cast<int>(equipable_slots.size()) &&
-           equipable_slots[active_slot] == type;
+    return active_slot >= 0 && active_slot < static_cast<int>(equipped_items.size()) &&
+           equipped_items[active_slot] == type;
 }
 
 void GlobalPlayer::set_world_spawn(float x, float y) {
@@ -476,6 +491,7 @@ void GlobalPlayer::reset() {
     has_seen.clear();
     available_recipe.clear();
     equipable_slots.clear();
+    equipped_items.clear();
     active_hotbar_slot = 0;
     last_direction = {0.f, 1.f};
     attack_cooldown_ms = 0.f;
