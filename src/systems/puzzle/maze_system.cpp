@@ -3,6 +3,7 @@
 #include "core/map.hpp"
 #include "core/player.hpp"
 #include "systems/cleanup_system.hpp"
+#include "render/utilities.hpp"
 
 MazeSystem::MazeSystem() {
     initialize(0);
@@ -92,7 +93,8 @@ Maze MazeSystem::generate_maze_states(Maze maze, MazeController& mc) {
                         maze.tile_state[n] = false;
 
                         const Entity goal_entity = Entity();
-                        registry.transforms.emplace(goal_entity, n + vec2(0.f, 8.f), 0.f, vec2(1.f));
+                        const auto& t = registry.transforms.emplace(goal_entity, n + vec2(0.f, 8.f), 0.f, vec2(1.f));
+                        registry.static_transforms.insert(goal_entity, {to_optimized_model_matrix(t)});
                         mc.children = {goal_entity};
 
                         return maze;
@@ -251,7 +253,8 @@ Entity MazeSystem::create_puzzle(Maze maze, const std::string& maze_name) {
     for (const vec2& pos : wall_positions) {
         const bool state = gen_maze.tile_state.at(pos);
         const Entity wall_entity = Entity();
-        registry.transforms.emplace(wall_entity, pos, 0.f, vec2(1.f));
+        const auto& t = registry.transforms.emplace(wall_entity, pos, 0.f, vec2(1.f));
+        registry.static_transforms.insert(wall_entity, {to_optimized_model_matrix(t)});
         registry.saveables.emplace(wall_entity);
         Sprite& sp = registry.sprites.insert(
             wall_entity,
