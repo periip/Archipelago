@@ -56,11 +56,12 @@ void OldManScreen::show() {
     if (!Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed) {
         dialogue_idx = 0;
         loop = false;
-    } else if (MainPuzzleSystem::get_instance()->get_completed_puzzles() >= 2 && has_pie_items()) {
+    } else if (has_pie_items()) {
         dialogue_idx = 2;
         registry.npcs.for_each([&](const Entity& entity, const auto& npc) {
             if (npc.name == "Final Chest" && !registry.interactables.has(entity)) {
                 registry.interactables.emplace(entity);
+                registry.outlines.emplace(entity, Outline{4.f, vec4(1.f, 1.f, 0.f, 1.f)});
             }
         });
         remove_pie_items();
