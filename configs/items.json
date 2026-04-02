@@ -421,6 +421,11 @@
     "tooltip": "Finally, a way to end the dark nights",
     "max_stack": 1
   },
+  "REPAIR_HAMMER": {
+    "clean_name": "Repair Hammer",
+    "is_equipable": true,
+    "tooltip": ""
+  },
   "HEALING_POTION": {
     "clean_name": "Healing Potion",
     "tooltip": "This suspicious concoction restores large amounts of health",

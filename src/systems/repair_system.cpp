@@ -30,9 +30,6 @@ void RepairSystem::on_key(const int key, int, const int action, int) {
 
 void RepairSystem::try_repair() {
     // cannot repair the bridge if the music puzzle is not finished
-    if (!MusicMemoryPuzzleSystem::get_instance()->is_puzzle_completed()) {
-        return;
-    }
     if (!current_target.has_value()) {
         return;
     }
@@ -45,6 +42,13 @@ void RepairSystem::try_repair() {
     Repairable& rep = registry.repairables.get(entity);
     if (rep.repaired) {
         return;
+    }
+
+    // check player meets all prereqs
+    for (const ItemType& item_prereq : rep.prereq_items) {
+        if (!g_player.has_items(item_prereq)) {
+            return;
+        }
     }
 
     // Check all requirements are met
@@ -89,9 +93,6 @@ void RepairSystem::step(float /*dt*/) {
 
 void RepairSystem::draw() {
     // Only show repair UI after the music puzzle is completed
-    if (!MusicMemoryPuzzleSystem::get_instance()->is_puzzle_completed()) {
-        return;
-    }
     repair_window.set_target(current_target);
     repair_window.draw_contents();
 }
