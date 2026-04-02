@@ -46,8 +46,9 @@ Entity FlashlightPuzzleSystem::create_puzzle(const vec2& position) {
         const float angle = Randomizer::get_random_float(angle_offset * static_cast<float>(i) - angle_offset / 4.f,
                                                          angle_offset * static_cast<float>(i) + angle_offset / 4.f);
         const vec2 offset = vec2(cos(angle), sin(angle)) * static_cast<float>(PUZZLE_RADIUS);
+        const std::vector<DropEntry> drops = {{"FLASHLIGHT", 1, 1, 1.f}};
         const auto block_entity = i == correct_chest
-                                      ? create_chest(position + offset, {{"FLASHLIGHT", 1, 1, 1.f}})
+                                      ? create_chest(position + offset, drops)
                                       : CreatureSystem::get_instance()->spawn_creature(position + offset, "MIMIC");
         // Random flipping
         registry.transforms.get(block_entity).scale.x =
