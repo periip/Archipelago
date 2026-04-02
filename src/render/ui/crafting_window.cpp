@@ -29,14 +29,14 @@ void CraftingWindow::initialize() {
 
     min_size = ImVec2(96.f, 96.f);
     default_size = ImVec2(48.f * 8.f, 0.0f);
+    set_hint_text(
+        "!!! Right-click a tool icon to pin its details. Left-click to craft it (when you have enough materials)!");
 }
 
 void CraftingWindow::draw_contents() {
-    // should we include this information?
-    // ImGui::Text("Left Click: Craft Item");
     update_layout();
+    draw_hint_popup();
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(ImGui::GetStyle().WindowPadding.x, body_vertical_padding));
-    ImGui::Text("Right Click For More Information");
     draw_recipes();
     ImGui::PopStyleVar();
 }
