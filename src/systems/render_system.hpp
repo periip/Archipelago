@@ -334,9 +334,10 @@ public:
      * @brief Return a texture based on the name (key)
      *
      * @param sprite_name
+     * @param suppress_warning If true, it suppresses warning logs when texture is not found
      * @return Texture&
      */
-    Texture& query_texture(const std::string& sprite_name);
+    Texture& query_texture(const std::string& sprite_name, bool suppress_warning = false);
 
     /**
      * @brief Return a shader based on the name (key)
