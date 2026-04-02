@@ -164,7 +164,7 @@ void InventoryWindow::draw_resource_row(const ResourceItem& item, int id) {
             float pulse = 0.5f + 0.5f * std::sin(static_cast<float>(ImGui::GetTime()) * 4.0f);
             ImVec2 rect_min = ImGui::GetItemRectMin();
             ImVec2 rect_max = ImGui::GetItemRectMax();
-            ImU32 highlight_color = IM_COL32(255, 180, 40, static_cast<int>(80 + 120 * pulse));
+            const ImU32 highlight_color = IM_COL32(255, 180, 40, static_cast<int>(80 + 120 * pulse));
             ImGui::GetWindowDrawList()->AddRectFilled(rect_min, rect_max, highlight_color, 4.0f);
         }
     }
