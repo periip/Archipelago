@@ -33,6 +33,10 @@ class SoundEngine final : public Singleton<SoundEngine> {
     bool initialized = false;
     bool owns_sdl_audio_subsystem = false;
     bool mix_init = false;
+    // for smooth music transition
+    std::string pending_track;
+    int pending_fade_ms = 0;
+    std::string current_music_track;
 
 public:
     ~SoundEngine() override;
@@ -95,7 +99,7 @@ public:
      */
     bool play_music(std::string_view track_id, int loops = -1);
 
-    void stop_music() const;
+    void stop_music();
     void stop_all_sounds() const;
     void pause_music() const;
     void resume_music() const;
@@ -104,9 +108,26 @@ public:
      * All volume methods use a normalized scale.
      * 0.f is silent, 1.f is max volume
      */
-    void set_music_volume(float volume) const;
+    void set_music_volume(float volume);
     void set_master_sound_volume(float volume) const;
     void set_sound_volume(std::string_view sound_id, float volume) const;
+
+    /**
+     * Crossfades from the currently playing music to a new track
+     * @param track_id Asset id relative to assets/music without extension
+     * @param fade_ms Total crossfade duration in milliseconds
+     */
+    void crossfade_music(std::string_view track_id, int fade_ms = 2000);
+
+    /**
+     * Must be called each frame to complete pending crossfade transitions
+     */
+    void update_music_transition();
+
+    /**
+     * @return The asset id of the currently playing (or pending) music track
+     */
+    const std::string& get_current_music_track() const;
 
 private:
     SoundEngine() = default;
@@ -128,4 +149,5 @@ private:
     Uint8 to_effect_byte(float normalized_0_to_1) const;
     Uint8 to_volume_byte(float normalized_0_to_1) const;
     int denormalize(float normalized_0_to_1, int max) const;
+    float music_volume = 0.06f;  // default volume
 };

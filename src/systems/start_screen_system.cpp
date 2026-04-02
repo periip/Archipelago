@@ -1,5 +1,7 @@
 #include "systems/start_screen_system.hpp"
 
+#include <GLFW/glfw3.h>
+
 #include "core/game.hpp"
 #include "core/sound_engine.hpp"
 #include "render/ui/user_interface.hpp"
@@ -32,7 +34,8 @@ void StartScreenSystem::initialize(int a_priority) {
     buttons = {
         {"NEW GAME", CENTER_X, BTN_TOP_Y, BTN_W, BTN_H, false, false},
         {"LOAD GAME", CENTER_X, BTN_TOP_Y - BTN_SPACING, BTN_W, BTN_H, false, !has_save},
-        {"SETTINGS", CENTER_X, BTN_TOP_Y - BTN_SPACING * 2, BTN_W, BTN_H, false, true},
+        {"SETTINGS", CENTER_X, BTN_TOP_Y - BTN_SPACING * 2, BTN_W, BTN_H, false, false},
+        {"QUIT GAME", CENTER_X, BTN_TOP_Y - BTN_SPACING * 3, BTN_W, BTN_H, false, false},
     };
     register_listeners();
     GameSystem::initialize(a_priority);
@@ -115,11 +118,11 @@ void StartScreenSystem::on_button_click(const std::string& label) {
         if (std::filesystem::exists(path)) {
             Game::get_instance()->load(path);
             Game::get_instance()->state = Game::State::PLAYING;
-            // Note for Peyton: This should be changed when the world is playing music based on different islands and
-            // time(day/night)
-            SoundEngine::get_instance()->play_music("main_theme");
-            SoundEngine::get_instance()->set_music_volume(0.02f);
         }
+    } else if (label == "QUIT GAME") {
+        // exit to desktop
+        glfwSetWindowShouldClose(RenderSystem::get_instance()->get_window(), GLFW_TRUE);
+
     } else if (label == "SETTINGS") {
         // todo(Leave)
     }

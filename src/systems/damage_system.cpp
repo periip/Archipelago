@@ -17,33 +17,78 @@ void DamageSystem::initialize(int a_priority) {
     GameSystem::initialize(a_priority);
 }
 
-void DamageSystem::step(float /*dt*/) {
+void DamageSystem::step(float dt) {
     if (Game::get_instance()->state != Game::State::PLAYING) {
         return;
     }
+
+    // timer loop for the contacting type of deadly
+    registry.deadlys.for_each([&](const Entity& /*e*/, Deadly& deadly) {
+        if (deadly.contact_entity.id() == 0) {
+            return;
+        }
+        if (deadly.contact_timer_ms > 0.f) {
+            deadly.contact_timer_ms -= dt;
+            if (deadly.contact_timer_ms < 0.f) {
+                deadly.contact_timer_ms = 0.f;
+            }
+            return;
+        }
+        if (!registry.healths.has(deadly.contact_entity)) {
+            deadly.contact_entity = Entity();
+            deadly.contact_timer_ms = 0.f;
+            return;
+        }
+        if (deadly.contact_entity == g_player.entity() && g_player.dead()) {
+            deadly.contact_entity = Entity();
+            deadly.contact_timer_ms = 0.f;
+            return;
+        }
+        deadly.contact_timer_ms = deadly.contact_cooldown_ms;
+        hurt(deadly.contact_entity, deadly.damage);
+    });
 
     const size_t num_collisions = registry.collisions.size();
     if (num_collisions == 0) {
         return;
     }
     registry.collisions.for_each([&](const Entity& entity, const Collision& collision) {
-        if (collision.type != CollisionType::ATTACK) {
+        const Entity& other = collision.other;
+
+        // contacting type of damage
+        if (collision.type == CollisionType::MOVEMENT) {
+            if (!registry.deadlys.has(other)) {
+                return;
+            }
+            auto& deadly = registry.deadlys.get(other);
+            if (!deadly.damage_player) {
+                return;
+            }
+            if (!(entity == g_player.entity()) || g_player.dead()) {
+                return;
+            }
+            deadly.contact_entity = entity;
             return;
         }
 
-        const Entity& other = collision.other;
+        if (collision.type != CollisionType::ATTACK) {
+            return;
+        }
 
         // entity inflicts damage onto other
         // Avoid non-deadly entities hit other entities
         if (!registry.deadlys.has(entity)) {
             return;
         }
+
+        const auto& deadly = registry.deadlys.get(entity);
+        if (deadly.contact_only) {
+            return;
+        }
         // Avoid deadlies hurting entities with no health
         if (!registry.healths.has(other)) {
             return;
         }
-
-        const auto& deadly = registry.deadlys.get(entity);
 
         // Check if this deadly is allowed to damage the other item
         if (registry.resource_nodes.has(other)) {
@@ -101,9 +146,20 @@ void DamageSystem::step(float /*dt*/) {
         }
         return;
     });
+    // clean up to reset the contact since the moving collision would not fire again if player just stay inside cactus
+    registry.deadlys.for_each([&](const Entity& /*e*/, Deadly& deadly) {
+        if (deadly.contact_entity.id() != 0 && !registry.collisions.has(deadly.contact_entity)) {
+            deadly.contact_entity = Entity();
+            deadly.contact_timer_ms = 0.f;
+        }
+    });
 }
 
 void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker) {
+    // guard for player (cannot die after death)
+    if (entity == g_player.entity() && g_player.dead()) {
+        return;
+    }
     auto& [hp, _] = registry.healths.get(entity);
 
     const int hp_after_damage = hp - damage;
