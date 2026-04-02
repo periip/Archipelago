@@ -6,7 +6,6 @@
 #include "core/ecs/entity.hpp"
 #include "core/game.hpp"
 #include "game_system.hpp"
-#include "render/anchors.hpp"
 
 /**
  * System responsible for generating various demos for milestones
@@ -28,7 +27,6 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     void spawn();
 
     void complete_goal(TutorialGoalId id, const std::vector<Keyframe>& frames);
-    std::vector<Entity> find_nearest_trees(size_t max_trees) const;
     void try_spawn_axe_attack_hints();
     void clear_axe_attack_hints(bool with_tween);
     void enable_consumable_hint();
@@ -43,10 +41,11 @@ public:
     void on_click(int button, int action, int);
     void on_scroll(double xoffset, double yoffset);
     void step(float dt) override;
+    void step_tutorial();
     /**
      * @brief Create the tutorial
      */
     void tutorial();
-    void reset();
+    void reset() override;
     std::string get_system_name() override;
 };
