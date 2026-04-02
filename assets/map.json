@@ -8052,47 +8052,10 @@
                  "width":155,
                  "x":587,
                  "y":3063
-                }, 
-                {
-                 "height":423.166666666667,
-                 "id":303,
-                 "name":"skellies",
-                 "properties":[
-                        {
-                         "name":"category",
-                         "type":"string",
-                         "value":"creature"
-                        }, 
-                        {
-                         "name":"layers",
-                         "type":"string",
-                         "value":"DesertSand"
-                        }, 
-                        {
-                         "name":"max_count",
-                         "type":"int",
-                         "value":8
-                        }, 
-                        {
-                         "name":"min_spacing",
-                         "type":"int",
-                         "value":16
-                        }, 
-                        {
-                         "name":"type",
-                         "type":"string",
-                         "value":"skeleton"
-                        }],
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":857.666666666667,
-                 "x":7085.59090909091,
-                 "y":739.143939393939
                 }],
          "opacity":1,
          "type":"objectgroup",
-         "visible":true,
+         "visible":false,
          "x":0,
          "y":0
         }, 
@@ -13098,12 +13061,12 @@
                 }],
          "opacity":1,
          "type":"objectgroup",
-         "visible":false,
+         "visible":true,
          "x":0,
          "y":0
         }],
  "nextlayerid":45,
- "nextobjectid":304,
+ "nextobjectid":303,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.11.2",
