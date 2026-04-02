@@ -157,8 +157,9 @@ void RenderSystem::post_processing_light(float dt) {
     // Only fire the flashlight if the player is holding it
     const float flash_length = g_player.is_holding_item("FLASHLIGHT") ? 200.f : 0.f;
 
-    float target_fog_radius = g_player.in_region("DesertMaze") ? 50.0f : 0.0f;
-    float transition_speed = 25.f;  // Units per second
+    const float max_fog_radius = 50.0f;
+    float target_fog_radius = g_player.in_region("DesertMaze") ? max_fog_radius : 0.0f;
+    float transition_speed = 50.f;  // Units per second
 
     // Smoothly interpolate towards target
     if (current_fog_radius < target_fog_radius) {
@@ -199,6 +200,7 @@ void RenderSystem::post_processing_light(float dt) {
         // Use smoothly interpolated fog radius for gradual transition
         vec4 fog_color = vec4(0.0f, 0.0f, 0.0f, 1.0f);  // Black fog
         bind_uniform(program, "fogRadius", current_fog_radius);
+        bind_uniform(program, "maxFogRadius", max_fog_radius);
         bind_uniform(program, "fogColor", fog_color);
 
         glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);

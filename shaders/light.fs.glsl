@@ -10,6 +10,7 @@ uniform vec2 playerPos;
 
 // Fog of war settings
 uniform float fogRadius; // Visibility radius (0 = infinite visibility, no fog)
+uniform float maxFogRadius; // Maximum fog radius (used to scale fog intensity during transition)
 uniform vec4 fogColor; // Color of the fog (usually dark)
 
 in vec2 vTexCoord;
@@ -24,20 +25,19 @@ void main()
     // Apply ambient lighting effect
     vec4 litColor = baseColour * ambientColour;
 
-    // Apply fog of war if fogRadius > 0
-    if (fogRadius > 0.0) {
+    // Apply fog of war if maxFogRadius > 0 (fog is active or transitioning)
+    if (maxFogRadius > 0.0) {
         vec2 worldPos = vWorldPos.xy / vWorldPos.w;
         float distToPlayer = length(worldPos - playerPos);
-        
-        // Create smooth falloff for fog visibility
-        // innerRadius: fully visible
-        // outerRadius: fully fogged
-        float innerRadius = fogRadius * 0.6;
-        float outerRadius = fogRadius;
-        
+
+        float progress = clamp(fogRadius / maxFogRadius, 0.0, 1.0);
+        float visibleRadius = maxFogRadius / max(progress, 0.0001);
+        float innerRadius = visibleRadius * 0.6;
+        float outerRadius = visibleRadius;
+
         // smoothstep creates a smooth transition between inner and outer radius
         float fogAmount = smoothstep(innerRadius, outerRadius, distToPlayer);
-        
+
         // Mix between lit color and fog color based on distance
         color = mix(litColor, fogColor, fogAmount);
     } else {
