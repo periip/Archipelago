@@ -1,6 +1,7 @@
 #include "world_init.hpp"
 
 #include "common.hpp"
+#include "core/ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
 #include "map.hpp"
 #include "randomizer.hpp"
@@ -100,6 +101,9 @@ Entity create_ground_item(const ItemType& item, const vec2& pos, const std::stri
         texture = rand > 1 ? texture_name + "_" + std::to_string(rand) : texture;
     }
     registry.sprites.insert(entity, SpriteHandler::create_sprite("items/" + texture, LayerType::GROUND_OBJECTS));
+    if (item_definitions[item].is_important) {
+        registry.outlines.emplace(entity, Outline{4.f, vec4(1.f, 1.f, 0.f, 1.f)});
+    }
 
     registry.saveables.emplace(entity);
     return entity;
@@ -232,6 +236,7 @@ void create_old_man() {
     prox.threshold_distance = 20.f;
     registry.proximities.insert(old_man, prox);
     registry.colliders.emplace(old_man, AABB(0.f, 8.f, 8.f, 8.f));
+    registry.outlines.emplace(old_man, Outline{4.f, vec4(1.f, 1.f, 0.f, 1.f)});
     registry.saveables.emplace(old_man);
 }
 
