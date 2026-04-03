@@ -91,7 +91,8 @@ void push_animation(const AIContext& ctx, CreatureState state, bool loop, bool r
     const auto& def = creature_definitions[ctx.creature.type];
     auto it = def.textures.find(state);
     if (it == def.textures.end()) {
-        logger.warn("Creature '%s' missing animation for state %d, falling back to IDLE", def.name, (int)state);
+        logger.warn("Creature '%s' missing animation for state %d, falling back to IDLE", def.name,
+                    static_cast<int>(state));
 
         it = def.textures.find(CreatureState::IDLE);
         if (it == def.textures.end()) {

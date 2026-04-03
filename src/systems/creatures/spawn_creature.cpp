@@ -50,7 +50,7 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
     }
     spawn_countdown = SPAWN_COOLDOWN;
 
-    int current_day = Game::get_instance()->world.day;
+    const int current_day = Game::get_instance()->world.day;
 
     int spawns_this_tick = 0;
     // spawn only max spawn creatures per tick
