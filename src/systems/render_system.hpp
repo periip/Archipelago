@@ -49,6 +49,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
     std::vector<int> flashlight_layers;
     std::vector<int> distance_check_layers;
 
+    // Fog of war transition
+    float current_fog_radius = 0.0f;
+
     // Geometry buffers
     std::vector<std::pair<GLuint, GLuint>> frame_buffers;  // FBO, texture
     std::vector<GLuint> render_buffers;                    // RBO, depth
@@ -267,7 +270,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @brief Apply light post-processing effect to the layers.
      *
      */
-    void post_processing_light();
+    void post_processing_light(float dt);
     /**
      * @brief Add outlines to sprites and render to outline layer.
      *
@@ -277,7 +280,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @brief Handles all the post-processing logic
      *
      */
-    void post_processing();
+    void post_processing(float dt);
     /**
      * @brief Draw all the layers in their corresponding orders
      *

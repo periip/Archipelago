@@ -11,6 +11,7 @@
 #include "render/animation_state_handler.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
+#include "systems/puzzle/music_memory_puzzle_system.hpp"
 #include "systems/time_system.hpp"
 
 namespace {
@@ -49,6 +50,8 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
     }
     spawn_countdown = SPAWN_COOLDOWN;
 
+    int current_day = Game::get_instance()->world.day;
+
     int spawns_this_tick = 0;
     // spawn only max spawn creatures per tick
     for (const auto& [name, def] : creature_definitions) {
@@ -59,6 +62,12 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
             continue;
         }
 
+        // skip hostiles for day 1 or untill music puzzle comeplete cause we need slimes then
+        const bool hostile_unlocked =
+            current_day >= 2 || MusicMemoryPuzzleSystem::get_instance()->is_puzzle_completed();
+        if (def.behavior == CreatureBehavior::HOSTILE && !hostile_unlocked) {
+            continue;
+        }
         bool is_time_of_day = false;
         for (const auto& time_of_day : def.spawn_time) {
             if (TimeSystem::get_instance()->is_time_of_day(time_of_day)) {
@@ -91,6 +100,10 @@ void CreatureSystem::pre_spawn_creatures() {
 
         const std::vector<vec2> points =
             SpawnPointGenerator::get_instance()->generate_creature_points(to_lower_case(def.name), def.aabb, def.scale);
+
+        if (def.behavior == CreatureBehavior::HOSTILE) {
+            continue;
+        }
 
         const int target = static_cast<int>(static_cast<float>(points.size()) / 10.f);
         int queued = 0;

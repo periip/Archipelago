@@ -96,3 +96,11 @@ std::string to_snake_case(const std::string& word) {
 
     return result;
 }
+
+std::string to_upper_case(const std::string& word) {
+    std::string result = word;
+
+    std::transform(result.begin(), result.end(), result.begin(), ::toupper);
+
+    return result;
+}

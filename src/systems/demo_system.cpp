@@ -11,6 +11,7 @@
 #include "GLFW/glfw3.h"
 #include "hud_system.hpp"
 #include "puzzle/flashlight_puzzle_system.hpp"
+#include "puzzle/maze_system.hpp"
 #include "puzzle/moon_puzzle_system.hpp"
 #include "puzzle/music_memory_puzzle_system.hpp"
 #include "render/animation_state_handler.hpp"
@@ -221,6 +222,7 @@ void DemoSystem::on_window_resize(int, int) {
 }
 
 void DemoSystem::reset() {
+
     while (registry.resource_nodes.entities.size() > 0) {
         registry.remove_all_components_of(registry.resource_nodes.entities.back());
     }
@@ -235,6 +237,7 @@ void DemoSystem::reset() {
 
     while (registry.npcs.entities.size() > 0) {
         registry.remove_all_components_of(registry.npcs.entities.back());
+
     }
 
     // Remove existing tutorial items
@@ -302,6 +305,7 @@ void DemoSystem::spawn() {
     const Sprite tree_sprite = SpriteHandler::create_sprite("resources/pixel_16_woods/round_tree", LayerType::OBJECTS);
     const TriangleMesh& tree_mesh =
         PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", tree_sprite.texture);
+
     const AABB tree_aabb = PhysicsSystem::generate_aabb_from_mesh(tree_mesh);
     const std::vector<vec2> tree_tiles =
         SpawnPointGenerator::get_instance()->generate_resource_points("tree", tree_aabb, TREE_SCALE);
@@ -337,7 +341,6 @@ void DemoSystem::spawn() {
         create_resource_node("SANDSTONE", drops, loc, 1.f, 8,
                              "sandstone_rocks/rocks" + std::to_string(Randomizer::get_random_int(1, 3)), "",
                              TweenKeyframes::fade_out(1.f), "");
-
     }
 
     const std::vector<vec2> sanddune_tiles =
@@ -355,6 +358,7 @@ void DemoSystem::spawn() {
 
     // desert flora
     const AABB non_aabb = {0.f, 0.f, 0.f, 0.f};
+
     const std::vector<vec2> flora_tiles =
         SpawnPointGenerator::get_instance()->generate_resource_points("desert_flora", non_aabb, 0.f);
     for (const auto& loc : flora_tiles) {
@@ -426,6 +430,7 @@ void DemoSystem::spawn() {
     spawn_fixed_position_objects();
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("music_puzzle"));
     MoonPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("moon_ambush_puzzle"));
+    MazeSystem::get_instance()->create_puzzle(map->get_maze("DesertMaze"), std::string("DesertMaze"));
     FlashlightPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("flashlight_puzzle"));
 }
 

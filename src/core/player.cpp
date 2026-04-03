@@ -2,8 +2,6 @@
 
 #include <set>
 
-#include "../core/sound_engine.hpp"
-#include "core/player.hpp"
 #include "ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
 #include "logger.hpp"
@@ -11,11 +9,13 @@
 #include "render/animation_state_handler.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
+#include "sound_engine.hpp"
 #include "systems/notification_system.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/player_control_system.hpp"
 #include "tween/keyframes.hpp"
 #include "utilities.hpp"
+#include "world_init.hpp"
 
 using glm::mat4;
 using glm::ortho;
@@ -26,6 +26,8 @@ void GlobalPlayer::initialize() {
     // this maintains +/-128 pixel wide and +/-90
     const float ASPECT_RATIO = 1024.f / 720.f;
     _vfov = _FOV / ASPECT_RATIO;
+
+    is_in_region = {};
 
     Inventory inv;
     inv.max_stacks = INVENTORY_SIZE;
@@ -95,8 +97,7 @@ void GlobalPlayer::on_death() {
         registry.animates.remove(_entity);
     }
 
-    // TODO(peyton): Make it so these create interactable ground loots
-    // Copy so we can safely delete items while iterating
+    const vec2 death_pos = transform().position;
     auto items = inventory().items;
     for (auto& item : items) {
         const ItemType& type = item.first;
@@ -109,10 +110,15 @@ void GlobalPlayer::on_death() {
             continue;
         }
 
+        const std::string texture_id = to_snake_case(std::string(item_definitions[type].clean_name));
         for (int i = 0; i < item.second; i++) {
             const float rand = Randomizer::get_random_float(0.f, 1.f);
             // 30% chance to drop the item
             if (rand <= 0.3f) {
+                // Scatter with collision check
+                const vec2 scatter_pos = find_scatter_position(death_pos, TILE_SIZE * 0.5f, TILE_SIZE * 0.5f);
+                // make the dropped on ground item texture smaller: 0.7
+                create_ground_item(type, scatter_pos, texture_id, 1.0, 0.7f);
                 remove_items(item.first, 1);
             }
         }
@@ -147,6 +153,13 @@ void GlobalPlayer::tick_death(const float dt) {
         return;
     }
     death_elapsed_ms += dt;
+}
+
+bool GlobalPlayer::in_region(const std::string& region_name) const {
+    if (is_in_region.find(region_name) == is_in_region.end()) {
+        return false;
+    }
+    return is_in_region.at(region_name);
 }
 
 bool GlobalPlayer::can_respawn() const {
@@ -409,6 +422,15 @@ bool GlobalPlayer::consume_item(const ItemType& type) {
 
     // Apply effects
     auto& v = vitals();
+
+    // do not comsume if full or not thirsty
+    if (def.consume_config.hunger > 0 && v.hunger >= MAX_HUNGER) {
+        return false;
+    }
+    if (def.consume_config.thirst > 0 && v.thirst >= MAX_THIRST) {
+        return false;
+    }
+
     if (v.hunger >= 0) {
         v.hunger = std::min(GlobalPlayer::MAX_HUNGER, v.hunger + def.consume_config.hunger);
     }
@@ -463,7 +485,6 @@ bool GlobalPlayer::add_note(const std::string& note_name) {
     }
     collected_notes.push_back(note_name);
     logger.info("Added note to player: %s", note_name.c_str());
-    SoundEngine::get_instance()->play_sound("misc/note", 1.f);
     return true;
 }
 

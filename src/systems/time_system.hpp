@@ -35,6 +35,10 @@ public:
     glm::vec4 get_ambient_colour() const;
 
 private:
+    // Music state tracking
+    std::string m_current_track;
+
+    void update_music();
     void randomize_weather();
     void update_time_of_day();
     float get_time_percentage_until(const TimeOfDay until_time_of_day) const;
