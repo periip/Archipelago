@@ -80,8 +80,11 @@ void OldManScreen::next_line() {
     if (lines.empty() || (now - last_sound_time) < 0.05) {
         return;
     }
-    last_sound_time = now;
-    SoundEngine::get_instance()->play_sound_random("misc/old_man", 0.5f);
+
+    if ((now - last_sound_time) >= 2.0f) {
+        last_sound_time = now;
+        SoundEngine::get_instance()->play_sound_random("misc/old_man", 0.5f);
+    }
 
     if (loop) {
         line_idx = (line_idx + 1) % static_cast<int>(lines[dialogue_idx].size());
