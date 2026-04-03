@@ -222,6 +222,7 @@ void DemoSystem::on_window_resize(int, int) {
 }
 
 void DemoSystem::reset() {
+
     while (registry.resource_nodes.entities.size() > 0) {
         registry.remove_all_components_of(registry.resource_nodes.entities.back());
     }
@@ -236,6 +237,7 @@ void DemoSystem::reset() {
 
     while (registry.npcs.entities.size() > 0) {
         registry.remove_all_components_of(registry.npcs.entities.back());
+
     }
 
     // Remove existing tutorial items
@@ -303,6 +305,7 @@ void DemoSystem::spawn() {
     const Sprite tree_sprite = SpriteHandler::create_sprite("resources/pixel_16_woods/round_tree", LayerType::OBJECTS);
     const TriangleMesh& tree_mesh =
         PhysicsSystem::get_instance()->get_new_coll_mesh("arch_round_tree", tree_sprite.texture);
+
     const AABB tree_aabb = PhysicsSystem::generate_aabb_from_mesh(tree_mesh);
     const std::vector<vec2> tree_tiles =
         SpawnPointGenerator::get_instance()->generate_resource_points("tree", tree_aabb, TREE_SCALE);
@@ -355,6 +358,7 @@ void DemoSystem::spawn() {
 
     // desert flora
     const AABB non_aabb = {0.f, 0.f, 0.f, 0.f};
+
     const std::vector<vec2> flora_tiles =
         SpawnPointGenerator::get_instance()->generate_resource_points("desert_flora", non_aabb, 0.f);
     for (const auto& loc : flora_tiles) {
