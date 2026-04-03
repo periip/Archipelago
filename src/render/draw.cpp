@@ -483,6 +483,7 @@ void RenderSystem::render() {
 
     if (debug_render) {
 #ifndef NDEBUG
+        // The collision mesh consideres flipping on creatures, which in reality it didn't counter that
         registry.debug_meshes.for_each([&](const Entity& entity, DebugMesh&) {
             if (registry.colliders.has(entity)) {
                 assert(registry.transforms.has(entity));
