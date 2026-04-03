@@ -6,7 +6,6 @@
 #include "core/ecs/entity.hpp"
 #include "core/game.hpp"
 #include "game_system.hpp"
-#include "render/anchors.hpp"
 
 /**
  * System responsible for generating various demos for milestones
@@ -18,18 +17,18 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     int resize_listener_id = -1;
     int eat_listener_id = -1;
 
+    // =========== Spawning ==========
+    void spawn();
+    void spawn_ground_items();
+    void spawn_resource_nodes();
+
+    // =========== Tutorial =========
     std::vector<Entity> axe_attack_entities;
     std::array<TutorialGoalId, 6> key_goals = {TutorialGoalId::HOTBAR_1, TutorialGoalId::HOTBAR_2,
                                                TutorialGoalId::HOTBAR_3, TutorialGoalId::HOTBAR_4,
                                                TutorialGoalId::HOTBAR_5, TutorialGoalId::HOTBAR_6};
 
-    /**
-     * @brief Spawns any entities used in this demo.
-     */
-    void spawn();
-
     void complete_goal(TutorialGoalId id, const std::vector<Keyframe>& frames);
-    std::vector<Entity> find_nearest_trees(size_t max_trees) const;
     void try_spawn_axe_attack_hints();
     void clear_axe_attack_hints(bool with_tween);
     void enable_consumable_hint();
@@ -49,7 +48,9 @@ public:
     /**
      * @brief Create the tutorial
      */
+    void step_tutorial();
     void tutorial();
-    void reset();
+
+    void reset() override;
     std::string get_system_name() override;
 };
