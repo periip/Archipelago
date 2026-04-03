@@ -107,6 +107,7 @@ bool Game::save(const std::string& path) {
     player_data["last_direction"] = g_player.last_direction;
     player_data["walk_path"] = g_player.walk_path;
     player_data["idle_path"] = g_player.idle_path;
+    player_data["death_path"] = g_player.death_path;
     player_data["hotbar_slots"] = g_player.num_hotbar_slots;
 
     player_data["collected_notes"] = g_player.collected_notes;
@@ -264,6 +265,7 @@ bool Game::load(const std::string& path) {
         g_player._entity = player_data["entity"];
         g_player.walk_path = player_data.value("walk_path", "character/character_orange_walking");
         g_player.idle_path = player_data.value("idle_path", "character/character_orange");
+        g_player.death_path = player_data.value("death_path", "character/character_dead");
         g_player.set_num_hotbar_slots(player_data.value("hotbar_slots", 3));
 
         const std::vector<std::string> collected_notes = player_data["collected_notes"];

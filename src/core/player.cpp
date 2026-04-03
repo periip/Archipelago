@@ -93,8 +93,13 @@ void GlobalPlayer::on_death() {
     health() = 0.f;
     motion().velocity = vec2(0.f);
 
-    if (registry.animates.has(_entity)) {
-        registry.animates.remove(_entity);
+    if (registry.sprites.has(_entity)) {
+        auto& sprite = registry.sprites.get(_entity);
+        if (registry.animates.has(_entity)) {
+            registry.animates.remove(_entity);
+        }
+        auto& animate = registry.animates.emplace(_entity);
+        AnimationStateHandler::add_animate_item(animate, sprite, get_death_path(), false, 250.f, 0, 0, false);
     }
 
     const vec2 death_pos = transform().position;
@@ -138,6 +143,9 @@ void GlobalPlayer::respawn() {
     death_elapsed_ms = 0.f;
 
     if (registry.sprites.has(_entity)) {
+        if (registry.animates.has(_entity)) {
+            registry.animates.remove(_entity);
+        }
         auto& animate = registry.animates.emplace(_entity);
         auto& sprite = registry.sprites.get(_entity);
         AnimationStateHandler::add_animate_item(animate, sprite, "character/character_orange", true, 100.f, 0, -1);
@@ -549,6 +557,10 @@ std::string GlobalPlayer::get_idle_path() const {
 
 std::string GlobalPlayer::get_walk_path() const {
     return walk_path;
+}
+
+std::string GlobalPlayer::get_death_path() const {
+    return death_path;
 }
 
 GlobalPlayer g_player;
