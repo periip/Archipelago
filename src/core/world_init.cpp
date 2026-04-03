@@ -11,6 +11,10 @@
 #include "systems/physics/physics_system.hpp"
 #include "tween/keyframes.hpp"
 
+namespace {
+constexpr Outline IMPORTANT_ITEM_OUTLINE = {2.f, vec4(0.56f, 0.35f, 0.83f, 1.f)};
+}  // namespace
+
 void create_tween_entity(const Entity& parent, bool delete_on_death, const std::vector<Keyframe>& frames, bool loop) {
     const auto tween_entity = Entity();
     const auto& parent_sprite = registry.sprites.get(parent);
@@ -102,7 +106,7 @@ Entity create_ground_item(const ItemType& item, const vec2& pos, const std::stri
     }
     registry.sprites.insert(entity, SpriteHandler::create_sprite("items/" + texture, LayerType::GROUND_OBJECTS));
     if (item_definitions[item].is_important) {
-        registry.outlines.emplace(entity, Outline{4.f, vec4(1.f, 1.f, 0.f, 1.f)});
+        registry.outlines.emplace(entity, IMPORTANT_ITEM_OUTLINE);
     }
 
     registry.saveables.emplace(entity);
@@ -246,7 +250,7 @@ void create_old_man() {
     prox.threshold_distance = 20.f;
     registry.proximities.insert(old_man, prox);
     registry.colliders.emplace(old_man, AABB(0.f, 8.f, 8.f, 8.f));
-    registry.outlines.emplace(old_man, Outline{4.f, vec4(1.f, 1.f, 0.f, 1.f)});
+    registry.outlines.emplace(old_man, IMPORTANT_ITEM_OUTLINE);
     registry.saveables.emplace(old_man);
 }
 

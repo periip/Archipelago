@@ -61,7 +61,8 @@ void OldManScreen::show() {
         registry.npcs.for_each([&](const Entity& entity, const auto& npc) {
             if (npc.name == "Final Chest" && !registry.interactables.has(entity)) {
                 registry.interactables.emplace(entity);
-                registry.outlines.emplace(entity, Outline{4.f, vec4(1.f, 1.f, 0.f, 1.f)});
+                constexpr Outline IMPORTANT_ITEM_OUTLINE = {2.f, vec4(0.56f, 0.35f, 0.83f, 1.f)};
+                registry.outlines.emplace(entity, IMPORTANT_ITEM_OUTLINE);
             }
         });
         remove_pie_items();
