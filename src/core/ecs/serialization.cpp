@@ -194,6 +194,7 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
         // Fallback: old strip-based path (single row, filename = animation name)
         def.textures[CreatureState::IDLE] = {base_path + "idle", 0, default_frames};
         def.textures[CreatureState::WALK] = {base_path + "walk", 0, default_frames};
+        def.textures[CreatureState::DEAD] = {base_path + "dead", 0, default_frames};
 
         if (def.behavior == CreatureBehavior::NEUTRAL || def.behavior == CreatureBehavior::HOSTILE) {
             def.textures[CreatureState::ATTACK] = {base_path + "attack", 0, default_frames};
