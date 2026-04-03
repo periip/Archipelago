@@ -9714,43 +9714,6 @@
                  "y":590.609984848484
                 }, 
                 {
-                 "height":375.386,
-                 "id":236,
-                 "name":"sandstone",
-                 "properties":[
-                        {
-                         "name":"category",
-                         "type":"string",
-                         "value":"resource"
-                        }, 
-                        {
-                         "name":"density",
-                         "type":"float",
-                         "value":0.3
-                        }, 
-                        {
-                         "name":"layers",
-                         "type":"string",
-                         "value":"DesertSand"
-                        }, 
-                        {
-                         "name":"min_spacing",
-                         "type":"int",
-                         "value":16
-                        }, 
-                        {
-                         "name":"type",
-                         "type":"string",
-                         "value":"sandstone"
-                        }],
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":990.03,
-                 "x":6930.62136363636,
-                 "y":732.064575757576
-                }, 
-                {
                  "height":574.295,
                  "id":237,
                  "name":"sandstone",
@@ -9786,43 +9749,6 @@
                  "width":254.88,
                  "x":8144.49939393939,
                  "y":1288.79189393939
-                }, 
-                {
-                 "height":574.295,
-                 "id":238,
-                 "name":"sandstone",
-                 "properties":[
-                        {
-                         "name":"category",
-                         "type":"string",
-                         "value":"resource"
-                        }, 
-                        {
-                         "name":"density",
-                         "type":"float",
-                         "value":0.4
-                        }, 
-                        {
-                         "name":"layers",
-                         "type":"string",
-                         "value":"DesertSand"
-                        }, 
-                        {
-                         "name":"min_spacing",
-                         "type":"int",
-                         "value":16
-                        }, 
-                        {
-                         "name":"type",
-                         "type":"string",
-                         "value":"sandstone"
-                        }],
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":254.88,
-                 "x":7835.22666666667,
-                 "y":900.8525
                 }, 
                 {
                  "height":310.173636363636,
@@ -10138,7 +10064,7 @@
          "y":0
         }],
  "nextlayerid":46,
- "nextobjectid":315,
+ "nextobjectid":319,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.11.2",
@@ -11221,6 +11147,20 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
+                        }]
+                }, 
+                {
+                 "id":405,
+                 "properties":[
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
                         }]
                 }, 
                 {
@@ -11250,6 +11190,11 @@
                  "properties":[
                         {
                          "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
                          "type":"bool",
                          "value":true
                         }]
@@ -11292,6 +11237,11 @@
                  "properties":[
                         {
                          "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
                          "type":"bool",
                          "value":true
                         }]
@@ -11387,6 +11337,20 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
+                        }]
+                }, 
+                {
+                 "id":455,
+                 "properties":[
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
                         }]
                 }, 
                 {
@@ -11452,6 +11416,15 @@
                         }]
                 }, 
                 {
+                 "id":500,
+                 "properties":[
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
+                        }]
+                }, 
+                {
                  "id":503,
                  "objectgroup":
                     {
@@ -11478,6 +11451,11 @@
                  "properties":[
                         {
                          "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
                          "type":"bool",
                          "value":true
                         }]
@@ -11522,6 +11500,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
                         }]
                 }, 
                 {
@@ -11551,6 +11534,20 @@
                  "properties":[
                         {
                          "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
+                        }]
+                }, 
+                {
+                 "id":550,
+                 "properties":[
+                        {
+                         "name":"partial_tile",
                          "type":"bool",
                          "value":true
                         }]
@@ -11593,6 +11590,11 @@
                  "properties":[
                         {
                          "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
                          "type":"bool",
                          "value":true
                         }]
@@ -12898,6 +12900,11 @@
                          "name":"collidable",
                          "type":"bool",
                          "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
+                         "type":"bool",
+                         "value":true
                         }]
                 }, 
                 {
@@ -13044,6 +13051,11 @@
                  "properties":[
                         {
                          "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }, 
+                        {
+                         "name":"partial_tile",
                          "type":"bool",
                          "value":true
                         }]
