@@ -2,6 +2,7 @@
 
 #include <glm/vec2.hpp>
 
+#include "core/ecs/components.hpp"
 #include "core/ecs/entity.hpp"
 #include "game_system.hpp"
 
@@ -13,6 +14,7 @@ using glm::vec2;
  */
 class ProximitySystem final : public GameSystem<ProximitySystem> {
     void update_nearest(const Entity& nearest_entity, const vec2& nearest_item_world_position);
+    void outline_nearest(const Entity& entity, const Outline outline);
 
 public:
     void clear_all_nearest();

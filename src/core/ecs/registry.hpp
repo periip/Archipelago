@@ -34,7 +34,7 @@ public:
     ComponentContainer<Notification> notifications{"notifications", false};
     ComponentContainer<Nearest> nearests{"nearests", false};
     ComponentContainer<Animate> animates{"animates"};
-    ComponentContainer<Outline> outlines{"outlines", false};
+    ComponentContainer<Outline> outlines{"outlines"};
     ComponentContainer<DebugMesh> debug_meshes{"debug_meshes"};
     ComponentContainer<Interacted> interacteds{"interacteds", false};
     ComponentContainer<ObjectiveTarget> objective_targets{"objective_targets"};

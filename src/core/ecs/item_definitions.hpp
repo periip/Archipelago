@@ -47,6 +47,8 @@ struct ItemDefinition {
     int contact_damage = 0;
     // can the item be consumed (i.e. to restore hunger/thirst/hp)
     bool is_consumable = false;
+    // if the item is important to the gameplay
+    bool is_important = false;
     // what does the item restore when consumed
     ConsumeConfig consume_config;
 

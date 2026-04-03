@@ -29,6 +29,7 @@ void NPCSystem::step(float /*dt*/) {
             auto& sprite = registry.sprites.get(entity);
             SpriteHandler::set_frame_of_sprite(sprite, 1, true);
             registry.interactables.remove(entity);
+            registry.outlines.remove(entity);
 
             // age up a final time revealing the player is the old man
             g_player.age_up();
@@ -42,6 +43,7 @@ void NPCSystem::step(float /*dt*/) {
                 if (other.name == "Old Man") {
                     registry.interactables.remove(other_entity);
                     registry.colliders.remove(other_entity);
+                    registry.outlines.remove(other_entity);
                     registry.tweens.emplace(other_entity, true, TweenKeyframes::fade_out(5000));
                 }
             });
