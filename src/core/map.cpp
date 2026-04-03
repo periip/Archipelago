@@ -1,3 +1,4 @@
+#include "ecs/components.hpp"
 #include "render/animation_state_handler.hpp"
 #define CUTE_TILED_IMPLEMENTATION
 #include <queue>
@@ -1039,7 +1040,7 @@ vec2 Map::get_closest_valid_position(vec2 position) {
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dy = -radius; dy <= radius; dy++) {
                 const vec2 candidate_position = position + vec2(dx, dy);
-                if (!is_collidable(AABB(half_size, half_size, half_size, half_size), candidate_position)) {
+                if (!is_collidable(AABB(half_size, half_size, half_size, half_size), Transform(candidate_position))) {
                     return candidate_position;
                 }
             }
