@@ -117,8 +117,9 @@ void TimeSystem::update_music() {
 
     // Only transition if the track actually changed
     std::vector<std::string> island_tracks = {"desert_day", "desert_night", "forest_day", "forest_night"};
-    std::string curr_track = SoundEngine::get_instance()->get_current_music_track();
-    bool is_island_track = std::find(island_tracks.begin(), island_tracks.end(), curr_track) != island_tracks.end();
+    const std::string curr_track = SoundEngine::get_instance()->get_current_music_track();
+    const bool is_island_track =
+        std::find(island_tracks.begin(), island_tracks.end(), curr_track) != island_tracks.end();
     if ((target_track != curr_track && is_island_track) || curr_track == "") {
         m_current_track = target_track;
         auto* se = SoundEngine::get_instance();
