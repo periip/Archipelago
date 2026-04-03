@@ -1,0 +1,177 @@
+{
+  "ground_items": {
+    "fossil": {
+      "item_id": "BONE",
+      "sprite": "fossils/fossil",
+      "variants": 4,
+      "item_scale": 1.5
+    },
+    "pebble": {
+      "item_id": "PEBBLE",
+      "sprite": "pebble",
+      "variants": 1,
+      "item_scale": 1.5
+    },
+    "twig": {
+      "item_id": "TWIG",
+      "sprite": "twig",
+      "variants": 2,
+      "item_scale": 0.75
+    },
+    "seashell": {
+      "item_id": "SEASHELL",
+      "sprite": "seashell",
+      "variants": 1,
+      "item_scale": 1.0
+    }
+  },
+  "resource_nodes": {
+    "tree": {
+      "node_id": "TREE",
+      "sprite": "pixel_16_woods/round_tree",
+      "variants": 1,
+      "drops": [
+        {
+          "item": "LOG",
+          "min": 2,
+          "max": 4,
+          "chance": 1.0
+        },
+        {
+          "item": "APPLE",
+          "min": 0,
+          "max": 2,
+          "chance": 0.4
+        }
+      ],
+      "health": 5,
+      "scale": 4.0,
+      "coll_mesh": "arch_round_tree",
+      "sampling_aabb_from_mesh": true,
+      "death_tween": {
+        "type": "TREE_FALL_AND_FADE",
+        "anchor": [-3.0, -10.285714]
+      },
+      "particle_type": "LEAF",
+      "particle_probability": 0.3
+    },
+    "cactus": {
+      "node_id": "CACTUS",
+      "sprite": "desert_cacti/cactus",
+      "variants": 5,
+      "drops": [
+        {
+          "item": "CACTUS_SPINE",
+          "min": 1,
+          "max": 3,
+          "chance": 1.0
+        },
+        {
+          "item": "PRICKLY_PEAR",
+          "min": 3,
+          "max": 3,
+          "chance": 0.4
+        }
+      ],
+      "health": 2,
+      "scale": 1.0,
+      "node_aabb": {
+        "top_left": [-2.0, 3.0],
+        "top_right": [2.0, 3.0],
+        "bottom_left": [-2.0, -4.0],
+        "bottom_right": [2.0, -4.0],
+        "block_movement": true,
+        "offset": [0.0, 0.0]
+      },
+      "sampling_aabb": {
+        "top_left": [-2.0, 3.0],
+        "top_right": [2.0, 3.0],
+        "bottom_left": [-2.0, -4.0],
+        "bottom_right": [2.0, -4.0],
+        "block_movement": true,
+        "offset": [0.0, 0.0]
+      },
+      "death_tween": {
+        "type": "BOUNCE",
+        "time": 0.5,
+        "target": [10.0, 0.0],
+        "target_mode": "SPAWN_MINUS_OFFSET"
+      }
+    },
+    "sandstone": {
+      "node_id": "SANDSTONE",
+      "sprite": "sandstone_rocks/rocks",
+      "variants": 3,
+      "drops": [
+        {
+          "item": "ROCK",
+          "min": 2,
+          "max": 4,
+          "chance": 1.0
+        },
+        {
+          "item": "FLINT",
+          "min": 1,
+          "max": 2,
+          "chance": 1.0
+        }
+      ],
+      "health": 8,
+      "scale": 1.0,
+      "sampling_aabb": {
+        "top_left": [-2.0, 3.0],
+        "top_right": [2.0, 3.0],
+        "bottom_left": [-2.0, -4.0],
+        "bottom_right": [2.0, -4.0],
+        "block_movement": true,
+        "offset": [0.0, 0.0]
+      },
+      "death_tween": {
+        "type": "FADE_OUT",
+        "time": 1.0
+      }
+    },
+    "sanddune": {
+      "node_id": "SAND_DUNE",
+      "sprite": "sanddune",
+      "variants": 1,
+      "drops": [
+        {
+          "item": "SAND",
+          "min": 2,
+          "max": 4,
+          "chance": 1.0
+        }
+      ],
+      "health": 1,
+      "scale": 1.0,
+      "sampling_aabb": {
+        "top_left": [-2.0, 3.0],
+        "top_right": [2.0, 3.0],
+        "bottom_left": [-2.0, -4.0],
+        "bottom_right": [2.0, -4.0],
+        "block_movement": true,
+        "offset": [0.0, 0.0]
+      },
+      "death_tween": {
+        "type": "FADE_OUT",
+        "time": 1.0
+      }
+    }
+  },
+  "map_locations": {
+    "map": {
+      "item_id": "MAP",
+      "sprite": "map",
+      "variants": 1,
+      "scale": 1.0
+    },
+    "awake_note": {
+      "item_id": "NOTE",
+      "sprite": "note",
+      "variants": 1,
+      "scale": 0.5,
+      "note_id": "AWAKE"
+    }
+  }
+}
