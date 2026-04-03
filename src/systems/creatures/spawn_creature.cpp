@@ -154,6 +154,8 @@ Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     creature.attack_range = def.range;
     creature.state = CreatureState::IDLE;
     creature.timers.wander_cooldown = Randomizer::get_random_float(0.f, WANDER_COOLDOWN);
+    // Add attack cooldown to avoid spawn camping players
+    creature.timers.attack_cooldown = 1000.f;
     creature.is_aggro = false;
     creature.is_triggered = false;
 
