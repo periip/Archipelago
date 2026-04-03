@@ -76,15 +76,14 @@ void tick_pathfind(const AIContext& ctx) {
         ctx.creature.pathfind.timer +=
             ctx.creature.pathfind.pathfind_period +
             Randomizer::get_instance()->get_random_float(0.f, ctx.creature.pathfind.pathfind_period);
-        // ctx.creature.pathfind.path =
-        //     pathfind(ctx, ctx.creature.state == CreatureState::WALK && ctx.creature.type == "GOOSE" &&
-        //                       glm::distance2(ctx.creature.target_position, g_player.transform().position) < 1.f);
-        if (glm::distance2(ctx.transform.position, g_player.transform().position) < 256.f * 256.f) {
-            pathfind(ctx);
-        }
-        // if (ctx.creature.state == CreatureState::WALK && ctx.creature.type == "GOOSE" &&
-        //     glm::distance2(ctx.creature.target_position, g_player.transform().position) < 1.f) {
-        //     logger.fatal("%d", ctx.creature.pathfind.path.size());
+        const auto pt = std::chrono::steady_clock::now();
+        pathfind(ctx);
+        const auto nt = std::chrono::steady_clock::now();
+        const float elapsed_ms =
+            static_cast<float>((std::chrono::duration_cast<std::chrono::microseconds>(nt - pt)).count()) / 1000.f;
+        // if (elapsed_ms > PATHFIND_TIME_LIMIT) {
+        //     logger.warn("Pathfinding for %s with entity %d takes more than PATHFIND_TIME_LIMIT %f (c.f. %f)",
+        //                 ctx.creature.type, ctx.entity.id(), PATHFIND_TIME_LIMIT, elapsed_ms);
         // }
     }
 }
