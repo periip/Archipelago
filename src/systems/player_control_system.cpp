@@ -69,7 +69,7 @@ void PlayerControlSystem::step(const float dt) {
 
 void PlayerControlSystem::handle_footsteps() {
     auto& footstep = registry.footsteps.get(g_player.entity());
-    auto& tile_layer = Map::get_instance()->get_tile_layer(g_player.transform().position);
+    const auto& tile_layer = Map::get_instance()->get_tile_layer(g_player.transform().position);
 
     footstep.volume = 0.3f;
     if (tile_layer == "Sandstone") {
