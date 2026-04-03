@@ -7966,12 +7966,12 @@
         {
          "draworder":"topdown",
          "id":24,
-         "name":"ResourceSpawnZones",
+         "name":"ResourceNodeSpawnZones",
          "objects":[
                 {
                  "height":822,
                  "id":16,
-                 "name":"forest",
+                 "name":"tree",
                  "properties":[
                         {
                          "name":"category",
@@ -8008,7 +8008,7 @@
                 {
                  "height":539,
                  "id":17,
-                 "name":"forest",
+                 "name":"tree",
                  "properties":[
                         {
                          "name":"category",
@@ -8045,7 +8045,7 @@
                 {
                  "height":2529.90909090909,
                  "id":41,
-                 "name":"desert_cactus",
+                 "name":"cactus",
                  "properties":[
                         {
                          "name":"category",
@@ -8082,7 +8082,7 @@
                 {
                  "height":49.6446223125267,
                  "id":52,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -8119,7 +8119,7 @@
                 {
                  "height":425.325032063543,
                  "id":53,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -8156,7 +8156,7 @@
                 {
                  "height":60.2309160429352,
                  "id":55,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -8193,7 +8193,7 @@
                 {
                  "height":241.35140599314,
                  "id":56,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -8230,7 +8230,7 @@
                 {
                  "height":1309.1396969697,
                  "id":61,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -8267,7 +8267,7 @@
                 {
                  "height":86.836666666667,
                  "id":62,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -8304,7 +8304,7 @@
                 {
                  "height":241.627617533867,
                  "id":64,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -8341,7 +8341,7 @@
                 {
                  "height":92.1360005491747,
                  "id":67,
-                 "name":"desert_cactus",
+                 "name":"cactus",
                  "properties":[
                         {
                          "name":"category",
@@ -8378,7 +8378,7 @@
                 {
                  "height":134.541701108319,
                  "id":68,
-                 "name":"desert_cactus",
+                 "name":"cactus",
                  "properties":[
                         {
                          "name":"category",
@@ -8415,7 +8415,7 @@
                 {
                  "height":112.765600961768,
                  "id":69,
-                 "name":"desert_cactus",
+                 "name":"cactus",
                  "properties":[
                         {
                          "name":"category",
@@ -8452,7 +8452,7 @@
                 {
                  "height":66.9488171130838,
                  "id":70,
-                 "name":"desert_cactus",
+                 "name":"cactus",
                  "properties":[
                         {
                          "name":"category",
@@ -8489,7 +8489,7 @@
                 {
                  "height":91.5293183228932,
                  "id":71,
-                 "name":"desert_cactus",
+                 "name":"cactus",
                  "properties":[
                         {
                          "name":"category",
@@ -8526,7 +8526,7 @@
                 {
                  "height":167.752542688871,
                  "id":72,
-                 "name":"desert_cactus",
+                 "name":"cactus",
                  "properties":[
                         {
                          "name":"category",
@@ -8563,7 +8563,7 @@
                 {
                  "height":68.7998463948006,
                  "id":73,
-                 "name":"desert_cactus",
+                 "name":"cactus",
                  "properties":[
                         {
                          "name":"category",
@@ -8600,7 +8600,7 @@
                 {
                  "height":79.6223942552615,
                  "id":74,
-                 "name":"desert_cactus",
+                 "name":"cactus",
                  "properties":[
                         {
                          "name":"category",
@@ -8637,7 +8637,7 @@
                 {
                  "height":163.441998553565,
                  "id":76,
-                 "name":"desert_cactus",
+                 "name":"cactus",
                  "properties":[
                         {
                          "name":"category",
@@ -8674,7 +8674,7 @@
                 {
                  "height":45.0055819711954,
                  "id":77,
-                 "name":"desert_cactus",
+                 "name":"cactus",
                  "properties":[
                         {
                          "name":"category",
@@ -8711,7 +8711,7 @@
                 {
                  "height":77.4861366436649,
                  "id":78,
-                 "name":"desert_cactus",
+                 "name":"cactus",
                  "properties":[
                         {
                          "name":"category",
@@ -8748,7 +8748,7 @@
                 {
                  "height":192.160266666667,
                  "id":81,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -8785,7 +8785,7 @@
                 {
                  "height":278.2309,
                  "id":82,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -8822,7 +8822,7 @@
                 {
                  "height":87.5030000000002,
                  "id":92,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -8859,7 +8859,7 @@
                 {
                  "height":60.169666666667,
                  "id":93,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -8896,7 +8896,7 @@
                 {
                  "height":87.503,
                  "id":94,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -8933,7 +8933,7 @@
                 {
                  "height":250.173666666667,
                  "id":95,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -8970,7 +8970,7 @@
                 {
                  "height":376.376666666667,
                  "id":96,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -9007,7 +9007,7 @@
                 {
                  "height":222.275,
                  "id":99,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -9044,7 +9044,7 @@
                 {
                  "height":147.911363636364,
                  "id":100,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -9081,7 +9081,7 @@
                 {
                  "height":101.728524242425,
                  "id":101,
-                 "name":"desert_cactus",
+                 "name":"cactus",
                  "properties":[
                         {
                          "name":"category",
@@ -9118,7 +9118,7 @@
                 {
                  "height":112.766,
                  "id":102,
-                 "name":"desert_cactus",
+                 "name":"cactus",
                  "properties":[
                         {
                          "name":"category",
@@ -9155,7 +9155,7 @@
                 {
                  "height":112.766,
                  "id":103,
-                 "name":"desert_cactus",
+                 "name":"cactus",
                  "properties":[
                         {
                          "name":"category",
@@ -9192,7 +9192,7 @@
                 {
                  "height":89.2436757575761,
                  "id":104,
-                 "name":"desert_cactus",
+                 "name":"cactus",
                  "properties":[
                         {
                          "name":"category",
@@ -9227,46 +9227,9 @@
                  "y":3923.19634393939
                 }, 
                 {
-                 "height":1565.30393939394,
-                 "id":106,
-                 "name":"oasis_water",
-                 "properties":[
-                        {
-                         "name":"category",
-                         "type":"string",
-                         "value":"resource"
-                        }, 
-                        {
-                         "name":"density",
-                         "type":"float",
-                         "value":1.5
-                        }, 
-                        {
-                         "name":"layers",
-                         "type":"string",
-                         "value":"Water"
-                        }, 
-                        {
-                         "name":"min_spacing",
-                         "type":"int",
-                         "value":4
-                        }, 
-                        {
-                         "name":"type",
-                         "type":"string",
-                         "value":"oasiswater"
-                        }],
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":1348.23848484849,
-                 "x":5676.3353030303,
-                 "y":2375.40863636363
-                }, 
-                {
                  "height":619,
                  "id":111,
-                 "name":"desert_sand",
+                 "name":"sanddune",
                  "properties":[
                         {
                          "name":"category",
@@ -9303,7 +9266,7 @@
                 {
                  "height":1959,
                  "id":112,
-                 "name":"desert_sand",
+                 "name":"sanddune",
                  "properties":[
                         {
                          "name":"category",
@@ -9340,7 +9303,7 @@
                 {
                  "height":807,
                  "id":113,
-                 "name":"desert_sand",
+                 "name":"sanddune",
                  "properties":[
                         {
                          "name":"category",
@@ -9377,7 +9340,7 @@
                 {
                  "height":336.255454545454,
                  "id":219,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -9414,7 +9377,7 @@
                 {
                  "height":93.351,
                  "id":220,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -9451,7 +9414,7 @@
                 {
                  "height":175.625,
                  "id":221,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -9488,7 +9451,7 @@
                 {
                  "height":173.625,
                  "id":223,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -9525,7 +9488,7 @@
                 {
                  "height":197.295,
                  "id":229,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -9562,7 +9525,7 @@
                 {
                  "height":379.295,
                  "id":230,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -9597,46 +9560,9 @@
                  "y":2882.3525
                 }, 
                 {
-                 "height":335,
-                 "id":232,
-                 "name":"desert_fossil",
-                 "properties":[
-                        {
-                         "name":"category",
-                         "type":"string",
-                         "value":"resource"
-                        }, 
-                        {
-                         "name":"density",
-                         "type":"float",
-                         "value":0.2
-                        }, 
-                        {
-                         "name":"layers",
-                         "type":"string",
-                         "value":"DesertSand"
-                        }, 
-                        {
-                         "name":"min_spacing",
-                         "type":"int",
-                         "value":32
-                        }, 
-                        {
-                         "name":"type",
-                         "type":"string",
-                         "value":"fossil"
-                        }],
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":868,
-                 "x":3748.36363636363,
-                 "y":2820.92424242424
-                }, 
-                {
                  "height":537.810333333332,
                  "id":233,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -9673,7 +9599,7 @@
                 {
                  "height":900.477,
                  "id":234,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -9710,7 +9636,7 @@
                 {
                  "height":286.295181818182,
                  "id":235,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -9747,7 +9673,7 @@
                 {
                  "height":375.386,
                  "id":236,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -9784,7 +9710,7 @@
                 {
                  "height":574.295,
                  "id":237,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -9821,7 +9747,7 @@
                 {
                  "height":574.295,
                  "id":238,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -9858,7 +9784,7 @@
                 {
                  "height":310.173636363636,
                  "id":239,
-                 "name":"sandstone_deposit",
+                 "name":"sandstone",
                  "properties":[
                         {
                          "name":"category",
@@ -9895,7 +9821,7 @@
                 {
                  "height":107.9488,
                  "id":240,
-                 "name":"desert_cactus",
+                 "name":"cactus",
                  "properties":[
                         {
                          "name":"category",
@@ -9932,7 +9858,7 @@
                 {
                  "height":387,
                  "id":302,
-                 "name":"forest",
+                 "name":"tree",
                  "properties":[
                         {
                          "name":"category",
@@ -9971,9 +9897,131 @@
          "visible":true,
          "x":0,
          "y":0
+        }, 
+        {
+         "draworder":"topdown",
+         "id":45,
+         "name":"GroundItemSpawnZones",
+         "objects":[
+                {
+                 "height":335,
+                 "id":304,
+                 "name":"fossil",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"resource"
+                        }, 
+                        {
+                         "name":"density",
+                         "type":"float",
+                         "value":0.2
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"DesertSand"
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":32
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"fossil"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":868,
+                 "x":3764,
+                 "y":2836.5
+                }, 
+                {
+                 "height":413.333333333333,
+                 "id":305,
+                 "name":"pebble",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"resource"
+                        }, 
+                        {
+                         "name":"density",
+                         "type":"float",
+                         "value":0.2
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"Grass"
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":32
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"pebble"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":688,
+                 "x":1505.33333333333,
+                 "y":2525.33333333333
+                }, 
+                {
+                 "height":533.333333333333,
+                 "id":309,
+                 "name":"twig",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"resource"
+                        }, 
+                        {
+                         "name":"density",
+                         "type":"float",
+                         "value":0.5
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"Grass"
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":32
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"twig"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":521.333333333333,
+                 "x":545.333333333333,
+                 "y":2062.66666666667
+                }],
+         "opacity":1,
+         "type":"objectgroup",
+         "visible":true,
+         "x":0,
+         "y":0
         }],
- "nextlayerid":45,
- "nextobjectid":303,
+ "nextlayerid":46,
+ "nextobjectid":310,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.11.2",

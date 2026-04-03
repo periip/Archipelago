@@ -2,7 +2,7 @@
     "atlas": true,
     "sprites": [
       {
-        "name": "rocks1",
+        "name": "rocks",
         "position": {
           "x": 0,
           "y": 0
@@ -13,7 +13,7 @@
         }
       },
       {
-        "name": "rocks2",
+        "name": "rocks_2",
         "position": {
           "x": 0,
           "y": 16
@@ -24,7 +24,7 @@
         }
       },
       {
-        "name": "rocks3",
+        "name": "rocks_3",
         "position": {
           "x": 0,
           "y": 32

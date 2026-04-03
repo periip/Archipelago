@@ -20,7 +20,6 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     void spawn();
     void spawn_ground_items();
     void spawn_resource_nodes();
-    void spawn_map_locations();
 
     // =========== Tutorial =========
     std::vector<Entity> axe_attack_entities;
