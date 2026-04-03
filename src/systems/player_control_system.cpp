@@ -382,16 +382,15 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             if (pressed) {
                 g_player.add_items("LOG", 40);
                 g_player.add_items("SLIME_BALL", 40);
-                g_player.num_hotbar_slots = 6;
-                for (const auto& [item_type, definition] : item_definitions) {
-                    g_player.add_items(item_type, 1);
-                }
             }
             logger.debug("F1 key %s", pressed ? "pressed" : "released");
             break;
         case GLFW_KEY_F2:
             if (pressed) {
-                g_player.add_items("WOODEN_AXE", 1);
+                g_player.num_hotbar_slots = 6;
+                for (const auto& [item_type, definition] : item_definitions) {
+                    g_player.add_items(item_type, 1);
+                }
             }
             logger.debug("F2 key %s", pressed ? "pressed" : "released");
             break;
