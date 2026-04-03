@@ -33,6 +33,9 @@ public:
     std::unordered_set<ItemType> available_recipe;
     // this gets append when add_items() is successful
     std::vector<ItemType> equipable_slots;
+    // Equipped items up to num_hotbar_slots
+    std::vector<ItemType> equipped_items;
+
     // for player's notes inventory
     std::vector<std::string> collected_notes;
 

@@ -1,6 +1,7 @@
 #include "world_init.hpp"
 
 #include "common.hpp"
+#include "ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
 #include "map.hpp"
 #include "randomizer.hpp"
@@ -140,6 +141,16 @@ void create_resource_node(const ItemType& type, const std::vector<DropEntry>& dr
         group.generators.emplace_back(particle_type);
     }
 
+    const auto& item_def = item_definitions.at(type);
+    if (item_def.contact_damage > 0) {
+        Deadly d;
+        d.damage = item_def.contact_damage;
+        d.damage_player = true;
+        d.contact_only = true;
+        d.contact_cooldown_ms = 1000.f;  // deals damage per second (if the player keep on staying in contact)
+        registry.deadlys.insert(entity, d);
+    }
+
     registry.saveables.emplace(entity);
 }
 
@@ -156,15 +167,21 @@ void create_decoration(const std::string& texture_name, const vec2& pos, const i
     registry.decorations.emplace(entity);
 }
 
-void create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
+Entity create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
+    const auto& def = creature_definitions["MIMIC"];
     const auto e = Entity();
     registry.interactables.emplace(e);
     registry.proximities.insert(e, {TILE_SIZE});
-    const auto& t = registry.transforms.emplace(e, pos, 0.f, vec2(1.f));
+    const auto& t = registry.transforms.emplace(e, pos, 0.f, vec2(def.scale, std::abs(def.scale)));
+    const auto& meshes = def.mesh_bounds;
+    registry.colliders.insert(
+        e, Collider{PhysicsSystem::generate_aabb_from_mesh(meshes.at(CollisionType::ATTACK)), meshes});
     registry.static_transforms.insert(e, {to_optimized_model_matrix(t)});
     registry.sprites.insert(e, SpriteHandler::create_sprite("creatures/hostile/mimic/idle", LayerType::OBJECTS));
     registry.loot_tables.insert(e, {drops});
     registry.saveables.emplace(e);
+
+    return e;
 }
 
 void create_attack_trigger(const Entity& owner, int damage, float range, const std::vector<ItemType>& allowed_items,
@@ -257,4 +274,17 @@ void spawn_fixed_position_objects() {
             }
         }
     }
+}
+
+vec2 find_scatter_position(vec2 origin, float min_dist, float max_dist, int max_attempts) {
+    for (int attempt = 0; attempt < max_attempts; ++attempt) {
+        const float angle = Randomizer::get_random_float(0.f, 2.f * static_cast<float>(M_PI));
+        const float distance = Randomizer::get_random_float(min_dist, max_dist);
+        const vec2 candidate = origin + vec2(cos(angle) * distance, sin(angle) * distance);
+        const float half_size = 0.1f / 2.f;
+        if (!Map::get_instance()->is_collidable(AABB(half_size, half_size), candidate)) {
+            return candidate;
+        }
+    }
+    return origin;
 }

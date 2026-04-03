@@ -8,7 +8,7 @@ void finish_hint(const Entity& hint, const std::vector<Keyframe>& frames, bool k
 
 Entity create_ground_item(const ItemType& item, const vec2& pos, const std::string& texture_name, int variants = 1,
                           float scale = 1);
-void create_chest(const vec2& pos, const std::vector<DropEntry>& drops);
+Entity create_chest(const vec2& pos, const std::vector<DropEntry>& drops);
 void create_resource_node(const ItemType& type, const std::vector<DropEntry>& drops, const vec2& pos, float scale,
                           const int hp, const std::string& texture, const std::string& mesh,
                           const std::vector<Keyframe>& death_frames, const ParticleType& particle_type = "",
@@ -25,6 +25,8 @@ void create_old_man();
 void create_final_chest();
 
 void spawn_fixed_position_objects();
+
+vec2 find_scatter_position(vec2 origin, float min_dist, float max_dist, int max_attempts = 20);
 
 // TODO(Leave)(Perry): This is not a sustainable system
 constexpr float SMALL_ITEM_SCALE = 0.75f;

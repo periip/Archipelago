@@ -43,6 +43,8 @@ struct ItemDefinition {
     bool is_equipable = false;
     // is this item a resource node
     bool is_resource_node = false;
+    // damage dealt to the player on contact (0 = no contact damage)
+    int contact_damage = 0;
     // can the item be consumed (i.e. to restore hunger/thirst/hp)
     bool is_consumable = false;
     // what does the item restore when consumed
@@ -79,5 +81,6 @@ extern std::vector<NoteDefinition> note_definitions;
 void load_note_definitions(const std::string& path);
 
 extern std::unordered_map<std::string, std::vector<CraftingEntry>> REPAIR_REQS;
+extern std::unordered_map<std::string, std::vector<ItemType>> REPAIR_PREREQS;
 
 void load_repair_reqs(const std::string& path);

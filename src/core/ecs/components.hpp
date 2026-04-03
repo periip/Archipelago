@@ -61,6 +61,10 @@ struct Deadly {
     std::vector<ItemType> allowed_items;
     std::vector<CreatureType> allowed_creatures;
     bool damage_player = false;
+    bool contact_only = false;
+    Entity contact_entity;
+    float contact_cooldown_ms = 0.f;
+    float contact_timer_ms = 0.f;
 };
 
 struct Lifespan {
@@ -446,7 +450,7 @@ struct Footstep {
 struct AIContext {
     Entity entity;
     Creature& creature;
-    const Transform& transform;
+    Transform& transform;
     Motion& motion;
     const vec2& player_pos;
     float dist_to_player;
@@ -554,6 +558,10 @@ struct MazeController {
 
 struct MazeBlock {};
 
+struct FlashlightController {
+    std::vector<Entity> children;
+};
+
 struct MusicMemoryBlock {
     int id;
 
@@ -565,6 +573,8 @@ struct MoonPuzzleBlock {
 
     MoonPuzzleBlock(int stage = 0) : stage(stage) {}
 };
+
+struct FlashlightBlock {};
 
 struct DropEntry {
     ItemType item;
@@ -632,16 +642,19 @@ struct Particle {
 };
 
 struct Repairable {
+    std::vector<ItemType> prereq_items;
     std::vector<CraftingEntry> requirements;
     float interaction_radius = 10.f;
     std::string label;
     bool repaired = false;
 
-    Repairable(std::vector<CraftingEntry> reqs = {}, std::string l = "", float i_r = 10.f, bool r = false) :
+    Repairable(std::vector<CraftingEntry> reqs = {}, std::string l = "", float i_r = 10.f, bool r = false,
+               std::vector<ItemType> pre_req_items = {}) :
         requirements(reqs),
         interaction_radius(i_r),
         label(l),
-        repaired(r) {}
+        repaired(r),
+        prereq_items(pre_req_items) {}
 };
 
 struct Saveable {};

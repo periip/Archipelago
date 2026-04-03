@@ -463,7 +463,8 @@ void Map::load_repairable_structs() {
                 const auto entity = Entity();
                 registry.transforms.emplace(
                     entity, vec2(left_bound + offset_x, down_bound + obj->height / 2.f + offset_y), 0.f, vec2(1.f));
-                registry.repairables.emplace(entity, REPAIR_REQS[name], unrepaired_name, 800.f, false);
+                registry.repairables.emplace(entity, REPAIR_REQS[name], unrepaired_name, 800.f, false,
+                                             REPAIR_PREREQS[name]);
                 std::vector<Entity> repair_tiles = {};
 
                 for (const auto [tile_entity, pos] : tiles_to_repair) {

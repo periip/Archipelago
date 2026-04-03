@@ -45,6 +45,8 @@ public:
     ComponentContainer<MoonPuzzleBlock> moon_puzzle_blocks{"moon_puzzle_blocks"};
     ComponentContainer<MazeController> maze_controllers{"maze_controllers"};
     ComponentContainer<MazeBlock> maze_blocks{"maze_blocks"};
+    ComponentContainer<FlashlightController> flashlight_controllers{"flashlight_controllers"};
+    ComponentContainer<FlashlightBlock> flashlight_blocks{"flashlight_blocks"};
     ComponentContainer<FinishedPuzzle> finished_puzzles{"finished_puzzles"};
 
     ComponentContainer<Hint> hints{"hints", false};
@@ -107,6 +109,8 @@ public:
         registry_list.push_back(&moon_puzzle_blocks);
         registry_list.push_back(&maze_controllers);
         registry_list.push_back(&maze_blocks);
+        registry_list.push_back(&flashlight_controllers);
+        registry_list.push_back(&flashlight_blocks);
         registry_list.push_back(&finished_puzzles);
 
         registry_list.push_back(&hints);

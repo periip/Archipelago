@@ -17,6 +17,7 @@ std::unordered_map<std::string, CreatureDefinition> creature_definitions;
 std::unordered_map<std::string, CutsceneDefinition> cutscene_definitions;
 std::unordered_map<std::string, ParticleDefinition> particle_definitions;
 std::unordered_map<std::string, std::vector<CraftingEntry>> REPAIR_REQS;
+std::unordered_map<std::string, std::vector<ItemType>> REPAIR_PREREQS;
 
 // Copy constructors and assignment operators for deep copying unique_ptrs
 ItemDefinition::ItemDefinition(const ItemDefinition& other) :
@@ -24,6 +25,7 @@ ItemDefinition::ItemDefinition(const ItemDefinition& other) :
     is_placeable(other.is_placeable),
     is_equipable(other.is_equipable),
     is_resource_node(other.is_resource_node),
+    contact_damage(other.contact_damage),
     is_consumable(other.is_consumable),
     consume_config(other.consume_config),
     tooltip(other.tooltip),
@@ -40,6 +42,7 @@ ItemDefinition& ItemDefinition::operator=(const ItemDefinition& other) {
         is_placeable = other.is_placeable;
         is_equipable = other.is_equipable;
         is_resource_node = other.is_resource_node;
+        contact_damage = other.contact_damage;
         is_consumable = other.is_consumable;
         consume_config = other.consume_config;
         tooltip = other.tooltip;
@@ -146,10 +149,15 @@ void load_repair_reqs(const std::string& path) {
 
     for (const auto& [key, val] : data.items()) {
         std::vector<CraftingEntry> repair_cost = {};
-        for (const auto& [mat, cost] : val.items()) {
+        std::vector<ItemType> prereqs = {};
+        for (const auto& [mat, cost] : val["Materials"].items()) {
             repair_cost.emplace_back(mat, cost);
         }
+        for (const auto& prereq : val["Prereqs"]) {
+            prereqs.push_back(prereq);
+        }
         REPAIR_REQS[key] = repair_cost;
+        REPAIR_PREREQS[key] = prereqs;
     }
 }
 

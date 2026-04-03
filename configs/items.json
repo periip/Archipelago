@@ -12,7 +12,8 @@
   "CACTUS": {
     "clean_name": "Cactus",
     "tooltip": "a neat thing walking into these isn't lethal",
-    "is_resource_node": true
+    "is_resource_node": true,
+    "contact_damage": 1
   },
   "SANDSTONE": {
     "clean_name": "Sandstone Rock",
@@ -232,11 +233,11 @@
     "recipe": [
       {
         "item": "TWIG",
-        "quantity": 8
+        "quantity": 2
       },
       {
         "item": "PEBBLE",
-        "quantity": 10
+        "quantity": 3
       }
     ],
     "max_stack": 1
@@ -255,7 +256,7 @@
         "CHICKEN",
         "GOOSE",
         "SLIME",
-        "GOD_COW"
+        "MIMIC"
       ]
     },
     "tooltip": "A sword crafted from sharpened shells. It can't get through much...'",
@@ -419,77 +420,12 @@
     "clean_name": "Flashlight",
     "is_equipable": true,
     "tooltip": "Finally, a way to end the dark nights",
-    "recipe": [
-      {
-        "item": "ROCK",
-        "quantity": 4
-      },
-      {
-        "item": "GLASS",
-        "quantity": 12
-      },
-      {
-        "item": "LOG",
-        "quantity": 6
-      }
-    ],
     "max_stack": 1
   },
-  "FLINT_ARROW": {
-    "clean_name": "Flint Arrow",
-    "tool_definition": {
-      "damage": 1,
-      "range": 1.5,
-      "cooldown_ms": 250.0,
-      "allowed_items": [],
-      "allowed_creatures": [
-        "BUNNY",
-        "COW",
-        "CHICKEN",
-        "GOOSE",
-        "SLIME",
-        "SKELETON",
-        "MIMIC",
-        "SPIDER",
-        "SCORPION"
-      ]
-    },
-    "tooltip": "An arrow tipped with flint",
-    "recipe": [
-      {
-        "item": "FLINT",
-        "quantity": 1
-      },
-      {
-        "item": "TWIG",
-        "quantity": 2
-      },
-      {
-        "item": "FEATHER",
-        "quantity": 1
-      }
-    ],
-    "max_stack": 99
-  },
-  "BOW": {
-    "clean_name": "Bow",
+  "REPAIR_HAMMER": {
+    "clean_name": "Repair Hammer",
     "is_equipable": true,
-    "tooltip": "Needs arrows to fire",
-    "recipe": [
-      {
-        "item": "TWIG",
-        "quantity": 16
-      },
-      {
-        "item": "LOG",
-        "quantity": 10
-      },
-      {
-        "item": "STRING",
-        "quantity": 14
-      }
-    ],
-    "max_stack": 1
+    "tooltip": ""
   },
   "HEALING_POTION": {
     "clean_name": "Healing Potion",

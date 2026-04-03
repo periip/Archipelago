@@ -1,5 +1,6 @@
 #include "loot_system.hpp"
 
+#include "cleanup_system.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/logger.hpp"
 #include "core/map.hpp"
@@ -12,23 +13,10 @@ void LootSystem::initialize(const int a_priority) {
 }
 
 void LootSystem::step(float /*dt*/) {
-    // TODO(Leave)(Alex): For now, I just copy code form DamageSystem, refactoring is needed later
     auto drop_item = [&](const vec2 position, const ItemType& item_type, const std::string& item_sound_id) {
-        vec2 scatter_pos = position;
-        for (int attempt = 0; attempt < 20; ++attempt) {
-            const float angle = Randomizer::get_random_float(0.f, 2 * M_PI);
-            const float distance = Randomizer::get_random_float(1.0f, 5.0f);
-            const vec2 candidate = position + vec2(cos(angle) * distance, sin(angle) * distance);
-            const float half_size = 0.1f / 2;
-            if (!Map::get_instance()->is_collidable(AABB(half_size, half_size), candidate)) {
-                scatter_pos = candidate;
-                break;
-            }
-        }
+        const vec2 scatter_pos = find_scatter_position(position, 1.0f, 5.0f);
         create_ground_item(item_type, scatter_pos, item_sound_id);
     };
-
-    std::vector<Entity> clear_list;
 
     registry.interacteds.for_each([&](const Entity& entity, const auto&) {
         if (!registry.loot_tables.has(entity)) {
@@ -49,12 +37,8 @@ void LootSystem::step(float /*dt*/) {
             }
         }
 
-        clear_list.push_back(entity);
+        CleanupSystem::get_instance()->to_remove.insert(entity);
     });
-
-    for (const Entity& entity : clear_list) {
-        registry.remove_all_components_of(entity);
-    }
 }
 
 std::string LootSystem::get_system_name() {
