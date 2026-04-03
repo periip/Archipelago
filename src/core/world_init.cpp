@@ -106,7 +106,7 @@ Entity create_ground_item(const ItemType& item, const vec2& pos, const std::stri
 }
 
 void create_resource_node(const ItemType& type, const std::vector<DropEntry>& drops, const vec2& pos, float scale,
-                          const int hp, const std::string& texture, const std::string& mesh,
+                          const int hp, const std::string& texture, const int variants, const std::string& mesh,
                           const std::vector<Keyframe>& death_frames, const ParticleType& particle_type,
                           const float probability, AABB aabb) {
     const auto entity = Entity();
@@ -117,8 +117,13 @@ void create_resource_node(const ItemType& type, const std::vector<DropEntry>& dr
     registry.static_transforms.insert(entity, {to_optimized_model_matrix(t)});
     registry.proximities.insert(entity, {TILE_SIZE * 3.f});
 
-    const Sprite& sp =
-        registry.sprites.insert(entity, SpriteHandler::create_sprite("resources/" + texture, LayerType::OBJECTS));
+    std::string selected_texture = texture;
+    if (variants > 1) {
+        const int rand = Randomizer::get_random_int(1, variants);
+        selected_texture = rand > 1 ? texture + "_" + std::to_string(rand) : texture;
+    }
+    const Sprite& sp = registry.sprites.insert(
+        entity, SpriteHandler::create_sprite("resources/" + selected_texture, LayerType::OBJECTS));
     std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
     if (mesh != "") {
         const TriangleMesh& entity_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh(mesh, sp.texture);
@@ -252,13 +257,12 @@ void spawn_fixed_position_objects() {
         for (const vec2& loc : locs) {
             if (object_type == "obstacle_tree") {
                 create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE", 0, 2, 0.4f}}, loc, TREE_SCALE, 5,
-                                     "pixel_16_woods/round_tree", "arch_round_tree",
+                                     "pixel_16_woods/round_tree", 1, "arch_round_tree",
                                      TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)),
                                      "LEAF", 0.3f);
             } else if (object_type == "obstacle_roots") {
                 create_resource_node("ROOTS", {{"LOG", 1, 2, 1.f}}, loc, 1.f + Randomizer::get_random_float(0.f, 0.5f),
-                                     3, "roots/roots" + std::to_string(Randomizer::get_random_int(1, 4)), "",
-                                     TweenKeyframes::fade_out(1.f), "", 0.f);
+                                     3, "roots/roots", 4, "", TweenKeyframes::fade_out(1.f), "", 0.f);
             }
         }
     }
