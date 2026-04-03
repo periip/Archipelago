@@ -266,6 +266,11 @@ void PlayerControlSystem::handle_interact() {
                "Player cannot double re-interact with interacted entities");
         registry.interacteds.emplace(nearest_entity);
         can_pickup = false;
+
+        if (registry.chests.has(nearest_entity)) {
+            SoundEngine::get_instance()->play_sound_positional(
+                "interact/open_chest", registry.transforms.get(nearest_entity).position, 50.f, 0.2f);
+        }
     }
     interact = false;
 }

@@ -717,3 +717,5 @@ struct Maze {
         enemy_count(e_c),
         enemy_type(enemy) {}
 };
+
+struct Chest {};
