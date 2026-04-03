@@ -2,10 +2,6 @@
 
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
-#include "core/spawn_point_generator.hpp"
-#include "puzzle/flashlight_puzzle_system.hpp"
-#include "puzzle/moon_puzzle_system.hpp"
-#include "puzzle/music_memory_puzzle_system.hpp"
 
 void DemoSystem::initialize(const int a_priority) {
     for (int i = 0; i < static_cast<int>(TutorialGoalId::COUNT); ++i) {
