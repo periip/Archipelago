@@ -141,13 +141,14 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MoonPuzzleController, is_activat
                                                  final_stage, controller_id, max_spawn, spawned_amount,
                                                  spawn_interval, spawn_timer, children, indicators);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MoonPuzzleBlock, stage);
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MazeController, is_activated, completed, children, walls, maze_name);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(MazeController, is_activated, completed, children, walls, maze_name, enemy_count, enemy_type, controller_id);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Text, layer, color, font_name, data);
 // NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Sprite, layer, channel, frame, anchor, texture);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Tween, destroy_on_complete, loop, timer, index, curr_state, keyframes);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(DeathTween, frames);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(DropEntry, item, min, max, chance);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LootTable, drops);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(ObjectiveTarget, controller_id);
 // TODO(Leave)(peyton): How to save tweens w/ function pointers?
 
 // Global pointer to a map used during loading to translate old IDs to new ones

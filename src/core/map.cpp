@@ -859,12 +859,18 @@ void Map::load_maze_tiles() {
 
             int entrance_dir = 0;
             int exit_dir = 0;
+            int e_c = 8;
+            std::string enemy = "SKELETON";
             for (int p = 0; p < obj->property_count; p++) {
                 const cute_tiled_property_t& prop = obj->properties[p];
                 if (strcmp(prop.name.ptr, "entrance_orientation") == 0) {
                     entrance_dir = prop.data.integer;
                 } else if (strcmp(prop.name.ptr, "exit_orientation") == 0) {
                     exit_dir = prop.data.integer;
+                } else if (strcmp(prop.name.ptr, "enemy_amount") == 0) {
+                    e_c = prop.data.integer;
+                } else if (strcmp(prop.name.ptr, "enemy_type") == 0) {
+                    enemy = to_upper_case(prop.data.string.ptr);
                 }
             }
             if (name != "") {
@@ -882,7 +888,7 @@ void Map::load_maze_tiles() {
 
                 const std::vector<MapRegion> map_regions = {{left_bound, right_bound, up_bound, down_bound}};
 
-                mazes[name] = {entrance_dir, exit_dir, tile_states, map_regions};
+                mazes[name] = {entrance_dir, exit_dir, tile_states, map_regions, e_c, enemy};
             }
 
             obj = obj->next;

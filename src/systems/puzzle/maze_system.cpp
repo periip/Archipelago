@@ -2,8 +2,53 @@
 
 #include "core/map.hpp"
 #include "core/player.hpp"
-#include "systems/cleanup_system.hpp"
 #include "render/utilities.hpp"
+#include "systems/cleanup_system.hpp"
+#include "systems/creatures/creatures_system.hpp"
+
+void MazeSystem::despawn_enemies(const MazeController& controller) {
+    registry.objective_targets.for_each([&](const Entity& entity, const ObjectiveTarget& objective) {
+        if (controller.controller_id == objective.controller_id) {
+            CleanupSystem::get_instance()->to_remove.emplace(entity);
+        }
+    });
+}
+
+void MazeSystem::spawn_in_open(const MazeController& controller) {
+    std::vector<Entity> open_walls = {};
+    open_walls.reserve(controller.walls.size());
+    for (const Entity& wall_e : controller.walls) {
+        if (!registry.colliders.has(wall_e)) {
+            open_walls.push_back(wall_e);
+        }
+    }
+
+    std::vector<Entity> selected_walls = {};
+    selected_walls.reserve(controller.enemy_count + 1);
+
+    if (open_walls.size() < 1) {
+        return;
+    }
+
+    for (int i = 0; i <= controller.enemy_count; i++) {
+        const Entity& wall_e = open_walls.at(Randomizer::get_random_int(0, open_walls.size() - 1));
+        const vec2& pos = registry.static_transforms.get(wall_e).model_matrix[2];
+        if (distance2(pos, g_player.transform().position) >
+                CreatureSystem::get_instance()->MIN_DISTANCE_FROM_PLAYER_SQ &&
+            find(selected_walls.begin(), selected_walls.end(), wall_e) == selected_walls.end()) {
+            selected_walls.push_back(wall_e);
+        }
+    }
+
+    for (const Entity& wall_e : selected_walls) {
+        const vec2& pos = registry.static_transforms.get(wall_e).model_matrix[2];
+        const Entity& creature_e = CreatureSystem::get_instance()->spawn_creature(pos, controller.enemy_type);
+        registry.objective_targets.emplace(creature_e, controller.controller_id);
+        logger.info("Spawned a %s", controller.enemy_type);
+    }
+
+    logger.info("size of objectives: %d", registry.objective_targets.size());
+}
 
 MazeSystem::MazeSystem() {
     initialize(0);
@@ -202,6 +247,8 @@ void MazeSystem::check_goal(const Entity& controller_entity, MazeController& maz
                 sp.layer = LayerType::GROUND_OBJECTS;
             }
         }
+
+        despawn_enemies(maze_controller);
     }
 }
 
@@ -213,9 +260,11 @@ void MazeSystem::handle_controller(float /*dt*/, const Entity& entity, MazeContr
     if (!controller.is_activated && Map::get_instance()->in_maze(controller.maze_name)) {
         controller.is_activated = true;
         g_player.is_in_region[controller.maze_name] = true;
+        spawn_in_open(controller);
         enable_interactions(controller);
     } else if (controller.is_activated && !Map::get_instance()->in_maze(controller.maze_name)) {
         controller.is_activated = false;
+        despawn_enemies(controller);
         g_player.is_in_region[controller.maze_name] = false;
         disable_interactions(controller);
     }
@@ -232,6 +281,8 @@ Entity MazeSystem::create_puzzle(Maze maze, const std::string& maze_name) {
     const auto controller_entity = Entity();
     auto& controller = controllers->emplace(controller_entity);
     controller.maze_name = maze_name;
+    controller.enemy_count = maze.enemy_count;
+    controller.enemy_type = maze.enemy_type;
     registry.saveables.emplace(controller_entity);
 
     const Maze& gen_maze = generate_maze_states(std::move(maze), controller);
@@ -284,6 +335,7 @@ Entity MazeSystem::create_puzzle(Maze maze, const std::string& maze_name) {
 }
 
 void MazeSystem::reset(const Entity& entity, MazeController& controller) {
+    despawn_enemies(controller);
     for (const auto& goal : controller.children) {
         CleanupSystem::get_instance()->to_remove.emplace(goal);
     }

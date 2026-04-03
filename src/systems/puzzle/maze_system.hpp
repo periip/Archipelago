@@ -22,6 +22,10 @@ class MazeSystem final : public BasePuzzleSystem<MazeSystem, MazeController> {
 
     void check_goal(const Entity& controller_entity, MazeController& maze_controller, const Entity& goal_entity);
 
+    void spawn_in_open(const MazeController& controller);
+
+    void despawn_enemies(const MazeController& controller);
+
 public:
     MazeSystem();
 

@@ -7050,28 +7050,6 @@
                  "y":2199.45833333333
                 }, 
                 {
-                 "height":0,
-                 "id":217,
-                 "name":"old_man",
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":0,
-                 "x":1216.23863636364,
-                 "y":2231.94318181818
-                }, 
-                {
-                 "height":0,
-                 "id":218,
-                 "name":"starting_point",
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":0,
-                 "x":470.166666666667,
-                 "y":2683.66666666667
-                }, 
-                {
                  "height":15.3333333333335,
                  "id":243,
                  "name":"awake_note",
@@ -7083,15 +7061,37 @@
                  "y":2680.66666666667
                 }, 
                 {
+                 "height":0,
+                 "id":305,
+                 "name":"old_man",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":0,
+                 "x":6989.323,
+                 "y":866.52
+                }, 
+                {
+                 "height":0,
+                 "id":306,
+                 "name":"starting_point",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":0,
+                 "x":6963.25,
+                 "y":922.25
+                }, 
+                {
                  "height":11.25,
-                 "id":271,
+                 "id":307,
                  "name":"respawn_spot",
                  "rotation":0,
                  "type":"",
                  "visible":true,
                  "width":11.25,
-                 "x":1249.5,
-                 "y":2226.25
+                 "x":7002.375,
+                 "y":898.375
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -7395,6 +7395,16 @@
                  "id":276,
                  "name":"DesertMaze",
                  "properties":[
+                        {
+                         "name":"enemy_amount",
+                         "type":"int",
+                         "value":8
+                        }, 
+                        {
+                         "name":"enemy_type",
+                         "type":"string",
+                         "value":"skeleton"
+                        }, 
                         {
                          "name":"entrance_orientation",
                          "type":"int",
@@ -13061,12 +13071,12 @@
                 }],
          "opacity":1,
          "type":"objectgroup",
-         "visible":true,
+         "visible":false,
          "x":0,
          "y":0
         }],
  "nextlayerid":45,
- "nextobjectid":305,
+ "nextobjectid":308,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.11.2",
