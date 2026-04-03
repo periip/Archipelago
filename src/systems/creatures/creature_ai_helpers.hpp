@@ -23,6 +23,8 @@ void set_walking(const AIContext& ctx);
 void set_chasing(const AIContext& ctx);
 void set_attacking(const AIContext& ctx);
 void set_fleeing(const AIContext& ctx);
+void set_dying(const AIContext& ctx);
+bool is_death_animation_done(const AIContext& ctx);
 vec2 safe_normalize(vec2 v);
 
 }  // namespace AIHelpers

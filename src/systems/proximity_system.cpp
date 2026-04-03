@@ -2,6 +2,7 @@
 
 #include "../core/player.hpp"
 #include "core/common.hpp"
+#include "core/ecs/item_definitions.hpp"
 #include "core/ecs/registry.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/utilities.hpp"
@@ -72,6 +73,13 @@ void ProximitySystem::step(float /*dt*/) {
     update_nearest(nearest_entity, nearest_item_world_position);
 }
 
+void ProximitySystem::outline_nearest(const Entity& entity, const Outline outline) {
+    // Since items now have differentiation between important or not, we need a check to avoid duplicated outlines
+    if (!registry.outlines.has(entity)) {
+        registry.outlines.insert(entity, outline);
+    }
+}
+
 void ProximitySystem::update_nearest(const Entity& nearest_entity, const vec2& nearest_item_world_position) {
     if (!nearest_entity) {
         clear_all_nearest();
@@ -127,10 +135,10 @@ void ProximitySystem::update_nearest(const Entity& nearest_entity, const vec2& n
             return;
         }
 
-        registry.outlines.insert(nearest_entity, {2.f, vec4(1.f)});
+        outline_nearest(nearest_entity, {2.f, vec4(1.f)});
         return;
     }
-    registry.outlines.insert(nearest_entity, {2.f, vec4(1.f)});
+    outline_nearest(nearest_entity, {2.f, vec4(1.f)});
 
     // Create an E button
     auto e = Entity();
@@ -155,7 +163,19 @@ void ProximitySystem::clear_all_nearest() {
     while (registry.hints.entities.size() > 0) {
         registry.remove_all_components_of(registry.hints.entities.back());
     }
-    registry.nearests.for_each([](const Entity& entity, const auto&) { registry.outlines.remove(entity); });
+    registry.nearests.for_each([](const Entity& entity, const auto&) {
+        if (registry.items.has(entity)) {
+            const auto& item = registry.items.get(entity);
+            // Do not remove important item outlines
+            if (item_definitions[item.type].is_important) {
+                return;
+            }
+        } else if (registry.npcs.has(entity)) {
+            // NPCs are important, do not remove (constantly highlight final chest and old man)
+            return;
+        }
+        registry.outlines.remove(entity);
+    });
     registry.nearests.clear();
 }
 

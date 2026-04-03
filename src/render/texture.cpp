@@ -186,7 +186,7 @@ const Texture& Texture::get_texture_with_fallback(const std::string& texture_nam
     const Texture& error_texture = RenderSystem::get_instance()->query_texture("error");
 
     // Check texture with texture_name
-    const Texture& texture = RenderSystem::get_instance()->query_texture(texture_name, false);
+    const Texture& texture = RenderSystem::get_instance()->query_texture(texture_name, true);
     if (&texture != &error_texture) {
         return texture;
     }
@@ -200,7 +200,7 @@ const Texture& Texture::get_texture_with_fallback(const std::string& texture_nam
         clean_name = clean_name.substr(6);
         had_icons_prefix = true;
 
-        const Texture& stripped_texture = RenderSystem::get_instance()->query_texture(prefix + clean_name);
+        const Texture& stripped_texture = RenderSystem::get_instance()->query_texture(prefix + clean_name, true);
         if (&stripped_texture != &error_texture) {
             return stripped_texture;
         }
@@ -214,13 +214,13 @@ const Texture& Texture::get_texture_with_fallback(const std::string& texture_nam
             const std::string base_name = clean_name.substr(0, last_underscore);
 
             if (!had_icons_prefix) {
-                const Texture& icon_base = RenderSystem::get_instance()->query_texture("items/" + base_name);
+                const Texture& icon_base = RenderSystem::get_instance()->query_texture("items/" + base_name, true);
                 if (&icon_base != &error_texture) {
                     return icon_base;
                 }
             }
 
-            const Texture& unprefixed_base = RenderSystem::get_instance()->query_texture(base_name);
+            const Texture& unprefixed_base = RenderSystem::get_instance()->query_texture(base_name, true);
             if (&unprefixed_base != &error_texture) {
                 return unprefixed_base;
             }

@@ -7106,7 +7106,7 @@
                 }],
          "opacity":1,
          "type":"objectgroup",
-         "visible":false,
+         "visible":true,
          "x":0,
          "y":0
         }, 
@@ -7431,6 +7431,49 @@
          "opacity":1,
          "type":"objectgroup",
          "visible":false,
+         "x":0,
+         "y":0
+        }, 
+        {
+         "draworder":"topdown",
+         "id":50,
+         "name":"Mazes",
+         "objects":[
+                {
+                 "height":426.363636363636,
+                 "id":276,
+                 "name":"DesertMaze",
+                 "properties":[
+                        {
+                         "name":"enemy_amount",
+                         "type":"int",
+                         "value":10
+                        }, 
+                        {
+                         "name":"enemy_type",
+                         "type":"string",
+                         "value":"skeleton"
+                        }, 
+                        {
+                         "name":"entrance_orientation",
+                         "type":"int",
+                         "value":3
+                        }, 
+                        {
+                         "name":"exit_orientation",
+                         "type":"int",
+                         "value":1
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":858.666666666667,
+                 "x":7085.33333333333,
+                 "y":736.30303030303
+                }],
+         "opacity":1,
+         "type":"objectgroup",
+         "visible":true,
          "x":0,
          "y":0
         }, 
@@ -12927,43 +12970,6 @@
                  "y":590.609984848484
                 }, 
                 {
-                 "height":375.386,
-                 "id":236,
-                 "name":"sandstone_deposit",
-                 "properties":[
-                        {
-                         "name":"category",
-                         "type":"string",
-                         "value":"resource"
-                        }, 
-                        {
-                         "name":"density",
-                         "type":"float",
-                         "value":0.5
-                        }, 
-                        {
-                         "name":"layers",
-                         "type":"string",
-                         "value":"DesertSand"
-                        }, 
-                        {
-                         "name":"min_spacing",
-                         "type":"int",
-                         "value":16
-                        }, 
-                        {
-                         "name":"type",
-                         "type":"string",
-                         "value":"sandstone"
-                        }],
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":990.03,
-                 "x":6930.62136363636,
-                 "y":732.064575757576
-                }, 
-                {
                  "height":574.295,
                  "id":237,
                  "name":"sandstone_deposit",
@@ -12999,43 +13005,6 @@
                  "width":254.88,
                  "x":8050.56,
                  "y":1194.8525
-                }, 
-                {
-                 "height":574.295,
-                 "id":238,
-                 "name":"sandstone_deposit",
-                 "properties":[
-                        {
-                         "name":"category",
-                         "type":"string",
-                         "value":"resource"
-                        }, 
-                        {
-                         "name":"density",
-                         "type":"float",
-                         "value":0.5
-                        }, 
-                        {
-                         "name":"layers",
-                         "type":"string",
-                         "value":"DesertSand"
-                        }, 
-                        {
-                         "name":"min_spacing",
-                         "type":"int",
-                         "value":16
-                        }, 
-                        {
-                         "name":"type",
-                         "type":"string",
-                         "value":"sandstone"
-                        }],
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":254.88,
-                 "x":7835.22666666667,
-                 "y":900.8525
                 }, 
                 {
                  "height":273.81,
@@ -13113,12 +13082,12 @@
                 }],
          "opacity":1,
          "type":"objectgroup",
-         "visible":false,
+         "visible":true,
          "x":0,
          "y":0
         }],
  "nextlayerid":45,
- "nextobjectid":298,
+ "nextobjectid":300,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.11.2",

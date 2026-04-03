@@ -299,10 +299,13 @@ void push_animation(const AIContext& ctx, CreatureState state, bool loop, bool r
     const auto& def = creature_definitions[ctx.creature.type];
     auto it = def.textures.find(state);
     if (it == def.textures.end()) {
-        assert(it != def.textures.end() && "Creature must have idle fallback texture");
-        logger.warn("Creature '%s' has no texture for state %d, using IDLE texture as fallback check creatures.json",
-                    def.name, static_cast<int>(state));
+        logger.warn("Creature '%s' missing animation for state %d, falling back to IDLE", def.name, (int)state);
+
         it = def.textures.find(CreatureState::IDLE);
+        if (it == def.textures.end()) {
+            logger.error("Creature '%s' has no IDLE animation!", def.name);
+            return;
+        }
     }
     assert(registry.animates.has(ctx.entity) && "Creature must have Animate component to play animation");
     const SpriteSheetInfo& info = it->second;
@@ -379,6 +382,24 @@ void set_fleeing(const AIContext& ctx) {
 
     push_animation(ctx, ctx.creature.state = CreatureState::WALK, true, true);
     reset_pathfind(ctx);
+}
+
+// Set the creature to Dying state, play death animation once (no loop)
+void set_dying(const AIContext& ctx) {
+    if (ctx.creature.state == CreatureState::DEAD) {
+        return;
+    }
+    ctx.motion.velocity = {0.f, 0.f};
+    push_animation(ctx, ctx.creature.state = CreatureState::DEAD, false, true);
+}
+
+bool is_death_animation_done(const AIContext& ctx) {
+    if (!registry.animates.has(ctx.entity)) {
+        return true;
+    }
+    const auto& animate = registry.animates.get(ctx.entity);
+    // Death anim was pushed on top; once it completes and gets popped, stack returns to size 1
+    return animate.item_stack.size() <= 1;
 }
 
 // If the vector is very small, return a default direction to avoid instability in movement logic

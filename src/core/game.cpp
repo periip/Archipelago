@@ -5,6 +5,7 @@
 #include <systems/tile_repair_system.hpp>
 
 #include "../render/ui/base_window.hpp"
+#include "../render/ui/user_interface.hpp"
 #include "core/common.hpp"
 #include "core/config.hpp"
 #include "core/ecs/registry.hpp"
@@ -110,6 +111,12 @@ bool Game::save(const std::string& path) {
     player_data["hotbar_slots"] = g_player.num_hotbar_slots;
 
     player_data["collected_notes"] = g_player.collected_notes;
+
+    json visited_regions;
+    for (const auto& [region, is_in] : g_player.is_in_region) {
+        visited_regions[region] = is_in;
+    }
+    player_data["visited_regions"] = visited_regions;
 
     data["player"] = player_data;
 
@@ -265,6 +272,12 @@ bool Game::load(const std::string& path) {
         for (const std::string& note_name : collected_notes) {
             g_player.add_note(note_name);
         }
+
+        g_player.is_in_region.clear();
+        const json visited_regions = player_data["visited_regions"];
+        for (const auto& [region, is_in] : visited_regions.items()) {
+            g_player.is_in_region[region] = is_in;
+        }
     }
 
     if (data.contains("map_data")) {
@@ -300,6 +313,8 @@ void Game::new_game() {
 
     // Reset player
     g_player.reset();
+    // Reset UI windows
+    RenderSystem::get_instance()->get_ui().reset_windows();
     // Reset notes
     while (registry.note_items.entities.size() > 0) {
         registry.remove_all_components_of(registry.note_items.entities.back());

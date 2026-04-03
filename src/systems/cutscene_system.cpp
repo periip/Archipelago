@@ -143,6 +143,9 @@ void CutsceneSystem::step(float dt) {
         return;
     }
 
+    // Always keep image fitted to current window size
+    update_image_transform();
+
     if (cutscene_definitions.find(current_cutscene_name) == cutscene_definitions.end()) {
         return;
     }
