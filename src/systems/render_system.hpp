@@ -7,9 +7,9 @@
 #include "core/ecs/components.hpp"
 #include "core/glad.hpp"
 #include "core/map.hpp"
-#include "core/utilities.hpp"
 #include "freetype/freetype.h"
 #include "freetype/fttypes.h"
+#include "GLFW/glfw3.h"
 #include "render/font.hpp"
 #include "render/ui/pause_screen.hpp"
 #include "render/ui/user_interface.hpp"
@@ -41,6 +41,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     int max_layers;
     bool resize_pending;
     vec2 default_size;
+    GLFWcursor* cursor;
 
     // Depth test layers storing which layers perform depth test
     std::vector<int> depth_test_layers;

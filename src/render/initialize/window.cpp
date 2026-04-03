@@ -1,5 +1,6 @@
 #include "core/common.hpp"
 #include "core/event.hpp"
+#include "core/utilities.hpp"
 #include "systems/render_system.hpp"
 
 // Template code from A1
@@ -88,7 +89,7 @@ void RenderSystem::create_window() {
     auto key_redirect = [](GLFWwindow* /*wnd*/, int key, int scancode, int action, int mods) {
         on_key_pressed.dispatch(key, scancode, action, mods);
     };
-    auto cursor_pos_redirect = [](GLFWwindow* /*wnd*/, double x, double y) { on_mouse_move.dispatch(x, y); };
+    auto cursor_pos_redirect = [](GLFWwindow* /*wnd*/, double x, double y) { ::on_mouse_move.dispatch(x, y); };
     auto mouse_button_pressed_redirect = [](GLFWwindow* /*wnd*/, int button, int action, int mods) {
         on_mouse_button.dispatch(button, action, mods);
     };
@@ -104,6 +105,15 @@ void RenderSystem::create_window() {
     glfwSetMouseButtonCallback(window, mouse_button_pressed_redirect);
     glfwSetScrollCallback(window, scroll_redirect);
     glfwSetFramebufferSizeCallback(window, framebuffer_resize_redirect);
+
+    Image image(texture_path("ui/cursor_none.png"));
+    GLFWimage glfw_image{image.get_width(), image.get_height(), image.get_raw_data()};
+    GLFWcursor* cursor = glfwCreateCursor(&glfw_image, 0, 0);
+    if (cursor == nullptr) {
+        logger.error("Failed to create a cursor for the game.");
+    }
+    glfwSetCursor(window, cursor);
+
     glfwSwapInterval(0);  // Disable vsync
     logger.info("Created OpenGL window (%s, %dx%d)", monitor == nullptr ? "windowed" : "fullscreen", window_width,
                 window_height);
