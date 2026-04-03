@@ -13,6 +13,7 @@
 #include "core/ecs/ecs.hpp"
 #include "core/ecs/item_definitions.hpp"
 #include "core/ecs/particle_definitions.hpp"
+#include "core/ecs/spawn_defintions.hpp"
 #include "core/logger.hpp"
 #include "core/map.hpp"
 #include "core/sound_engine.hpp"
@@ -48,6 +49,7 @@ int main() {
     load_particle_definitions(config_path("particles.json"));
     load_note_definitions(config_path("notes.json"));
     load_repair_reqs(config_path("repair_reqs.json"));
+    load_spawn_definitions(config_path("spawn_definitions.json"));
     load_cutscene_definitions(config_path("cutscenes/intro.json"));
 
     render_system->ui_initialize();

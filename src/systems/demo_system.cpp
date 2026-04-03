@@ -2,17 +2,10 @@
 
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
-#include "core/player.hpp"
 #include "core/spawn_point_generator.hpp"
-#include "core/world_init.hpp"
-#include "GLFW/glfw3.h"
 #include "puzzle/flashlight_puzzle_system.hpp"
 #include "puzzle/moon_puzzle_system.hpp"
 #include "puzzle/music_memory_puzzle_system.hpp"
-#include "render/animation_state_handler.hpp"
-#include "render/layers.hpp"
-#include "render/sprite_handler.hpp"
-#include "tween/keyframes.hpp"
 
 void DemoSystem::initialize(const int a_priority) {
     for (int i = 0; i < static_cast<int>(TutorialGoalId::COUNT); ++i) {

@@ -16,15 +16,17 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     int scroll_listener_id = -1;
     int resize_listener_id = -1;
 
+    // =========== Spawning ==========
+    void spawn();
+    void spawn_ground_items();
+    void spawn_resource_nodes();
+    void spawn_map_locations();
+
+    // =========== Tutorial =========
     std::vector<Entity> axe_attack_entities;
     std::array<TutorialGoalId, 6> key_goals = {TutorialGoalId::HOTBAR_1, TutorialGoalId::HOTBAR_2,
                                                TutorialGoalId::HOTBAR_3, TutorialGoalId::HOTBAR_4,
                                                TutorialGoalId::HOTBAR_5, TutorialGoalId::HOTBAR_6};
-
-    /**
-     * @brief Spawns any entities used in this demo.
-     */
-    void spawn();
 
     void complete_goal(TutorialGoalId id, const std::vector<Keyframe>& frames);
     void try_spawn_axe_attack_hints();
@@ -40,12 +42,11 @@ public:
     void on_key(int key, int, int action, int);
     void on_click(int button, int action, int);
     void on_scroll(double xoffset, double yoffset);
+
     void step(float dt) override;
     void step_tutorial();
-    /**
-     * @brief Create the tutorial
-     */
     void tutorial();
+
     void reset() override;
     std::string get_system_name() override;
 };

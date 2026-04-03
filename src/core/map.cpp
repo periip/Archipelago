@@ -419,28 +419,33 @@ std::unordered_map<std::string, std::vector<vec2>> Map::get_fixed_spawn_location
 }
 
 void Map::load_spawn_zones() {
-    for (const TiledObjectView& object : get_layer_objects("ResourceSpawnZones")) {
-        ResourceZone resource_zone{};
-        resource_zone.x = object.position.x;
-        resource_zone.y = object.position.y - object.size.y;  // makes object origin bottom left
-        resource_zone.width = object.size.x;
-        resource_zone.height = object.size.y;
+    auto load_resource_zone_layer = [&](const std::string_view layer_name) {
+        for (const TiledObjectView& object : get_layer_objects(layer_name)) {
+            ResourceZone resource_zone{};
+            resource_zone.x = object.position.x;
+            resource_zone.y = object.position.y - object.size.y;  // makes object origin bottom left
+            resource_zone.width = object.size.x;
+            resource_zone.height = object.size.y;
 
-        if (const auto layers = get_object_property_string(object.raw, "layers")) {
-            resource_zone.layers = parse_layers_from_string(*layers);
-        }
-        if (const auto min_spacing = get_object_property_int(object.raw, "min_spacing")) {
-            resource_zone.min_spacing = *min_spacing;
-        }
-        if (const auto type = get_object_property_string(object.raw, "type")) {
-            resource_zone.type = *type;
-        }
-        if (const auto density = get_object_property_float(object.raw, "density")) {
-            resource_zone.density = *density;
-        }
+            if (const auto layers = get_object_property_string(object.raw, "layers")) {
+                resource_zone.layers = parse_layers_from_string(*layers);
+            }
+            if (const auto min_spacing = get_object_property_int(object.raw, "min_spacing")) {
+                resource_zone.min_spacing = *min_spacing;
+            }
+            if (const auto type = get_object_property_string(object.raw, "type")) {
+                resource_zone.type = *type;
+            }
+            if (const auto density = get_object_property_float(object.raw, "density")) {
+                resource_zone.density = *density;
+            }
 
-        SpawnPointGenerator::get_instance()->add_resource_zone(resource_zone);
-    }
+            SpawnPointGenerator::get_instance()->add_resource_zone(resource_zone);
+        }
+    };
+
+    load_resource_zone_layer("ResourceNodeSpawnZones");
+    load_resource_zone_layer("GroundItemSpawnZones");
 
     for (const TiledObjectView& object : get_layer_objects("CreatureSpawnZones")) {
         CreatureZone creature_zone{};

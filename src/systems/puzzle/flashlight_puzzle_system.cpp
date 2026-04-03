@@ -41,7 +41,7 @@ Entity FlashlightPuzzleSystem::create_puzzle(const vec2& position) {
 
     const int correct_chest = Randomizer::get_instance()->get_random_int(0, NUM_CHESTS - 1);
     const auto& def = creature_definitions["MIMIC"];
-    const float angle_offset = 2 * M_PI / static_cast<float>(NUM_CHESTS);
+    const float angle_offset = 2.f * static_cast<float>(M_PI) / static_cast<float>(NUM_CHESTS);
     for (int i = 0; i < NUM_CHESTS; ++i) {
         const float angle = Randomizer::get_random_float(angle_offset * static_cast<float>(i) - angle_offset / 4.f,
                                                          angle_offset * static_cast<float>(i) + angle_offset / 4.f);
