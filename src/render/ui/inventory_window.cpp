@@ -123,11 +123,9 @@ void InventoryWindow::draw_tools() {
         if (ImGui::IsItemHovered()) {
             ImGui::BeginTooltip();
             ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + max_tooltip_width);
-            if (tool.detail.empty()) {
-                ImGui::BulletText("%.*s", static_cast<int>(tool.name.size()), tool.name.data());
-            } else {
-                ImGui::BulletText("%.*s (%.*s)", static_cast<int>(tool.name.size()), tool.name.data(),
-                                  static_cast<int>(tool.detail.size()), tool.detail.data());
+            ImGui::BulletText("%.*s", static_cast<int>(tool.name.size()), tool.name.data());
+            if (!tool.detail.empty()) {
+                ImGui::Text("%.*s ", static_cast<int>(tool.detail.size()), tool.detail.data());
             }
             ImGui::PopTextWrapPos();
             ImGui::EndTooltip();
