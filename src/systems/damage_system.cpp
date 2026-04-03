@@ -48,6 +48,14 @@ void DamageSystem::step(float dt) {
         hurt(deadly.contact_entity, deadly.damage);
     });
 
+    // clean up to reset the contact since the moving collision would not fire again if player just stay inside cactus
+    registry.deadlys.for_each([&](const Entity& /*e*/, Deadly& deadly) {
+        if (deadly.contact_entity.id() != 0 && !registry.collisions.has(deadly.contact_entity)) {
+            deadly.contact_entity = Entity();
+            deadly.contact_timer_ms = 0.f;
+        }
+    });
+
     const size_t num_collisions = registry.collisions.size();
     if (num_collisions == 0) {
         return;
@@ -145,13 +153,6 @@ void DamageSystem::step(float dt) {
                 "hurt/reject", registry.transforms.get(other).position, 50.f, 0.4f);
         }
         return;
-    });
-    // clean up to reset the contact since the moving collision would not fire again if player just stay inside cactus
-    registry.deadlys.for_each([&](const Entity& /*e*/, Deadly& deadly) {
-        if (deadly.contact_entity.id() != 0 && !registry.collisions.has(deadly.contact_entity)) {
-            deadly.contact_entity = Entity();
-            deadly.contact_timer_ms = 0.f;
-        }
     });
 }
 

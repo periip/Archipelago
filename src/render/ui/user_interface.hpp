@@ -41,6 +41,4 @@ public:
     void reset_windows();
 
     void reset_crafting_window();
-
-    void reset_windows();
 };
