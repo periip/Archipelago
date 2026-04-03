@@ -31,7 +31,7 @@ void MazeSystem::spawn_in_open(const MazeController& controller) {
     }
 
     for (int i = 0; i <= controller.enemy_count; i++) {
-        const Entity& wall_e = open_walls.at(Randomizer::get_random_int(0, open_walls.size() - 1));
+        const Entity& wall_e = open_walls.at(Randomizer::get_random_int(0, static_cast<int>(open_walls.size()) - 1));
         const vec2& pos = registry.static_transforms.get(wall_e).model_matrix[2];
         if (distance2(pos, g_player.transform().position) >
                 CreatureSystem::get_instance()->MIN_DISTANCE_FROM_PLAYER_SQ &&

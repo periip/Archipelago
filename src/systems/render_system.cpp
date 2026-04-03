@@ -198,7 +198,7 @@ void RenderSystem::post_processing_light(float dt) {
 
         // Fog of war settings
         // Use smoothly interpolated fog radius for gradual transition
-        vec4 fog_color = vec4(0.0f, 0.0f, 0.0f, 1.0f);  // Black fog
+        const vec4 fog_color = vec4(0.0f, 0.0f, 0.0f, 1.0f);  // Black fog
         bind_uniform(program, "fogRadius", current_fog_radius);
         bind_uniform(program, "maxFogRadius", max_fog_radius);
         bind_uniform(program, "fogColor", fog_color);
