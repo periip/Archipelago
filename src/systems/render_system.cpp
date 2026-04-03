@@ -172,7 +172,7 @@ void RenderSystem::post_processing_light(float dt) {
         current_fog_radius = max(current_fog_radius - transition_speed * (dt / 1000.f), target_fog_radius);
     }
 
-    logger.error("Current fog radius: %f, Target fog radius: %f", current_fog_radius, target_fog_radius);
+    // logger.error("Current fog radius: %f, Target fog radius: %f", current_fog_radius, target_fog_radius);
 
     for (const auto& layer_idx : light_layers) {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
@@ -401,9 +401,9 @@ void RenderSystem::step(float dt) {
 
         pause_screen.update(dt);  //  drives the slide animation
 
-        render();           // Render all layers to framebuffers
+        render();             // Render all layers to framebuffers
         post_processing(dt);  // Perform post-processing to any framebuffers
-        draw();             // Composite layers to screen
+        draw();               // Composite layers to screen
 
         pause_screen.draw();  //  after draw() so it renders on top
 
