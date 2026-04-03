@@ -33,10 +33,10 @@
     "type": "circle",
     "generator_type": "burst",
     "generator_lifetime": 0.1,
-    "lifetime": 420.0,
+    "lifetime": 400.0,
     "particles_per_second": 10,
     "start_time": 0.0,
-    "speed": 400.0,
+    "speed": 100.0,
     "speed_range": 0.0,
     "direction_range": 20.0,
     "direction": { "x": 0.0, "y": 1.0 },
@@ -53,6 +53,7 @@
     "flicker_on_time": 0.0,
     "flicker_off_time": 0.0,
     "opacity": 1.0,
+    "scale": 0.7,
     "end_tween": {
       "type": "shrink",
       "duration": 400.0

@@ -7106,7 +7106,7 @@
                 }],
          "opacity":1,
          "type":"objectgroup",
-         "visible":false,
+         "visible":true,
          "x":0,
          "y":0
         }, 
@@ -7431,6 +7431,49 @@
          "opacity":1,
          "type":"objectgroup",
          "visible":false,
+         "x":0,
+         "y":0
+        }, 
+        {
+         "draworder":"topdown",
+         "id":50,
+         "name":"Mazes",
+         "objects":[
+                {
+                 "height":426.363636363636,
+                 "id":276,
+                 "name":"DesertMaze",
+                 "properties":[
+                        {
+                         "name":"enemy_amount",
+                         "type":"int",
+                         "value":10
+                        }, 
+                        {
+                         "name":"enemy_type",
+                         "type":"string",
+                         "value":"skeleton"
+                        }, 
+                        {
+                         "name":"entrance_orientation",
+                         "type":"int",
+                         "value":3
+                        }, 
+                        {
+                         "name":"exit_orientation",
+                         "type":"int",
+                         "value":1
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":858.666666666667,
+                 "x":7085.33333333333,
+                 "y":736.30303030303
+                }],
+         "opacity":1,
+         "type":"objectgroup",
+         "visible":true,
          "x":0,
          "y":0
         }, 

@@ -219,13 +219,15 @@ bool SoundEngine::play_music(const std::string_view track_id, int loops) {
         logger.warn("Mix_PlayMusic failed: %s", Mix_GetError());
         return false;
     }
+    current_music_track = std::string(track_id);
     return true;
 }
 
-void SoundEngine::stop_music() const {
+void SoundEngine::stop_music() {
     if (initialized) {
         Mix_HaltMusic();
     }
+    current_music_track.clear();
 }
 
 void SoundEngine::stop_all_sounds() const {
@@ -246,8 +248,9 @@ void SoundEngine::resume_music() const {
     }
 }
 
-void SoundEngine::set_music_volume(const float volume) const {
+void SoundEngine::set_music_volume(const float volume) {
     if (initialized) {
+        music_volume = volume;
         Mix_VolumeMusic(to_volume_byte(volume));
     }
 }
@@ -474,6 +477,48 @@ bool SoundEngine::apply_channel_pan(const int channel, const float pan) {
         return false;
     }
     return true;
+}
+
+void SoundEngine::crossfade_music(const std::string_view track_id, int fade_ms) {
+    const std::string target(track_id);
+
+    // Don't restart the same track, and don't override a pending transition to the same track
+    if (target == current_music_track || target == pending_track) {
+        return;
+    }
+
+    pending_track = target;
+    pending_fade_ms = fade_ms / 2;
+
+    if (Mix_PlayingMusic()) {
+        Mix_FadeOutMusic(pending_fade_ms);
+    }
+    // If nothing is playing, update_music_transition will pick it up next frame
+}
+
+void SoundEngine::update_music_transition() {
+    if (pending_track.empty()) {
+        return;
+    }
+
+    // Wait for the fade-out to finish
+    if (Mix_PlayingMusic()) {
+        return;
+    }
+
+    const auto it = music_tracks.find(pending_track);
+    if (it != music_tracks.end() && it->second != nullptr) {
+        Mix_FadeInMusic(it->second, -1, pending_fade_ms);
+        Mix_VolumeMusic(to_volume_byte(music_volume));
+        current_music_track = pending_track;
+    } else {
+        logger.warn("Pending music track '%s' not found", pending_track.c_str());
+    }
+    pending_track.clear();
+}
+
+const std::string& SoundEngine::get_current_music_track() const {
+    return current_music_track;
 }
 
 SoundEngine::~SoundEngine() {

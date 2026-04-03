@@ -61,6 +61,10 @@ struct Deadly {
     std::vector<ItemType> allowed_items;
     std::vector<CreatureType> allowed_creatures;
     bool damage_player = false;
+    bool contact_only = false;
+    Entity contact_entity;
+    float contact_cooldown_ms = 0.f;
+    float contact_timer_ms = 0.f;
 };
 
 struct Lifespan {
@@ -506,8 +510,8 @@ struct MoonPuzzleController {
     std::vector<Entity> children;
     std::vector<Entity> indicators;
 
-    MoonPuzzleController(int stage = 0, int fs = 6, int max_spawn = 20, int a_controller_id = 0,
-                         float spawn_interval = 125.f) :
+    MoonPuzzleController(int stage = 0, int fs = 6, int max_spawn = 20, float spawn_interval = 125.f,
+                         int a_controller_id = 0) :
         is_activated(false),
         alt_state(false),
         stage(stage),
@@ -525,6 +529,34 @@ struct MoonPuzzleController {
         }
     }
 };
+
+struct MazeController {
+    bool is_activated;
+    bool completed;
+    std::vector<Entity> children;
+    std::vector<Entity> walls;
+    std::string maze_name;
+    int enemy_count;
+    std::string enemy_type;
+    int controller_id;
+
+    MazeController(bool is_a = false, bool c = false, std::vector<Entity> chil = {}, std::vector<Entity> w = {},
+                   std::string name = "", int e_c = 8, std::string enemy = "SKELETON", int a_controller_id = 0) :
+        is_activated(is_a),
+        completed(c),
+        children(chil),
+        walls(w),
+        maze_name(name),
+        enemy_count(e_c),
+        enemy_type(enemy),
+        controller_id(a_controller_id) {
+        if (controller_id == 0) {
+            controller_id = Randomizer::get_instance()->get_random_int(-INT_MAX, INT_MAX);
+        }
+    }
+};
+
+struct MazeBlock {};
 
 struct FlashlightController {
     std::vector<Entity> children;
@@ -610,16 +642,19 @@ struct Particle {
 };
 
 struct Repairable {
+    std::vector<ItemType> prereq_items;
     std::vector<CraftingEntry> requirements;
     float interaction_radius = 10.f;
     std::string label;
     bool repaired = false;
 
-    Repairable(std::vector<CraftingEntry> reqs = {}, std::string l = "", float i_r = 10.f, bool r = false) :
+    Repairable(std::vector<CraftingEntry> reqs = {}, std::string l = "", float i_r = 10.f, bool r = false,
+               std::vector<ItemType> pre_req_items = {}) :
         requirements(reqs),
         interaction_radius(i_r),
         label(l),
-        repaired(r) {}
+        repaired(r),
+        prereq_items(pre_req_items) {}
 };
 
 struct Saveable {};
@@ -654,4 +689,31 @@ struct FinishedPuzzle {};
 
 struct StaticTransform {
     mat3 model_matrix;
+};
+
+struct MapRegion {
+    float left_bound;
+    float right_bound;
+    float up_bound;
+    float down_bound;
+
+    MapRegion(float l, float r, float u, float d) : left_bound(l), right_bound(r), up_bound(u), down_bound(d) {}
+};
+
+struct Maze {
+    int entrance_dir;
+    int exit_dir;
+    std::unordered_map<vec2, bool> tile_state;
+    std::vector<MapRegion> map_regions;
+    int enemy_count;
+    std::string enemy_type;
+
+    Maze(int en_dir = 0, int ex_dir = 0, std::unordered_map<vec2, bool> ts = {}, std::vector<MapRegion> mr = {},
+         int e_c = 8, std::string enemy = "SKELETON") :
+        entrance_dir(en_dir),
+        exit_dir(ex_dir),
+        tile_state(ts),
+        map_regions(mr),
+        enemy_count(e_c),
+        enemy_type(enemy) {}
 };

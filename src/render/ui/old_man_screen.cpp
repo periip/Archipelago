@@ -56,11 +56,13 @@ void OldManScreen::show() {
     if (!Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed) {
         dialogue_idx = 0;
         loop = false;
-    } else if (MainPuzzleSystem::get_instance()->get_completed_puzzles() >= 2 && has_pie_items()) {
+    } else if (has_pie_items()) {
         dialogue_idx = 2;
         registry.npcs.for_each([&](const Entity& entity, const auto& npc) {
             if (npc.name == "Final Chest" && !registry.interactables.has(entity)) {
                 registry.interactables.emplace(entity);
+                constexpr Outline IMPORTANT_ITEM_OUTLINE = {2.f, vec4(0.56f, 0.35f, 0.83f, 1.f)};
+                registry.outlines.emplace(entity, IMPORTANT_ITEM_OUTLINE);
             }
         });
         remove_pie_items();
@@ -150,7 +152,7 @@ void OldManScreen::draw() {
     draw_panel(cx, cy, bw, bh);
 
     // name tag
-    rs->draw_text_screen_space("Old Man", "SourceSansPro-Regular", cx, cy + bh * 0.28f, 0.42f, NAME_COLOUR);
+    rs->draw_text_screen_space("Old Man", "SourceSansPro-Regular", cx, cy + bh * 0.28f, 0.5f, NAME_COLOUR);
 
     // line
     assert(!lines.empty());
@@ -158,8 +160,8 @@ void OldManScreen::draw() {
     rs->draw_text_screen_space(line, "SourceSansPro-Regular", cx, cy - bh * 0.05f, 0.52f, DIALOGE_COLOUR);
 
     // close hint
-    rs->draw_text_screen_space("[SPACE] Next  [E] Close", "SourceSansPro-Regular", cx, cy - bh * 0.3f, 0.35f,
-                               HINT_COLOUR);
+    rs->draw_text_screen_space("[SPACE] Next  [E] Close", "SourceSansPro-Regular", cx, cy - bh * 0.3f, 0.5f,
+                               PARCHMENT_GOLD);
 }
 
 void OldManScreen::on_button_click(const std::string& /*label*/) {

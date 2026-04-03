@@ -1,6 +1,7 @@
 #include "world_init.hpp"
 
 #include "common.hpp"
+#include "ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
 #include "map.hpp"
 #include "randomizer.hpp"
@@ -9,6 +10,10 @@
 #include "render/utilities.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "tween/keyframes.hpp"
+
+namespace {
+constexpr Outline IMPORTANT_ITEM_OUTLINE = {2.f, vec4(0.56f, 0.35f, 0.83f, 1.f)};
+}  // namespace
 
 void create_tween_entity(const Entity& parent, bool delete_on_death, const std::vector<Keyframe>& frames, bool loop) {
     const auto tween_entity = Entity();
@@ -100,6 +105,9 @@ Entity create_ground_item(const ItemType& item, const vec2& pos, const std::stri
         texture = rand > 1 ? texture_name + "_" + std::to_string(rand) : texture;
     }
     registry.sprites.insert(entity, SpriteHandler::create_sprite("items/" + texture, LayerType::GROUND_OBJECTS));
+    if (item_definitions[item].is_important) {
+        registry.outlines.emplace(entity, IMPORTANT_ITEM_OUTLINE);
+    }
 
     registry.saveables.emplace(entity);
     return entity;
@@ -143,6 +151,16 @@ void create_resource_node(const ItemType& type, const std::vector<DropEntry>& dr
     if (particle_type != "" && Randomizer::get_random_float(0.f, 1.f) <= probability) {
         ParticleGeneratorGroup& group = registry.particle_generator_groups.get_or_emplace(entity);
         group.generators.emplace_back(particle_type);
+    }
+
+    const auto& item_def = item_definitions.at(type);
+    if (item_def.contact_damage > 0) {
+        Deadly d;
+        d.damage = item_def.contact_damage;
+        d.damage_player = true;
+        d.contact_only = true;
+        d.contact_cooldown_ms = 1000.f;  // deals damage per second (if the player keep on staying in contact)
+        registry.deadlys.insert(entity, d);
     }
 
     registry.saveables.emplace(entity);
@@ -237,6 +255,7 @@ void create_old_man() {
     prox.threshold_distance = 20.f;
     registry.proximities.insert(old_man, prox);
     registry.colliders.emplace(old_man, AABB(0.f, 8.f, 8.f, 8.f));
+    registry.outlines.emplace(old_man, IMPORTANT_ITEM_OUTLINE);
     registry.saveables.emplace(old_man);
 }
 
@@ -253,6 +272,7 @@ void create_final_chest() {
 }
 
 void spawn_fixed_position_objects() {
+    auto test = Map::get_instance()->get_fixed_spawn_locations();
     for (const auto& [object_type, locs] : Map::get_instance()->get_fixed_spawn_locations()) {
         for (const vec2& loc : locs) {
             if (object_type == "obstacle_tree") {
@@ -266,4 +286,17 @@ void spawn_fixed_position_objects() {
             }
         }
     }
+}
+
+vec2 find_scatter_position(vec2 origin, float min_dist, float max_dist, int max_attempts) {
+    for (int attempt = 0; attempt < max_attempts; ++attempt) {
+        const float angle = Randomizer::get_random_float(0.f, 2.f * static_cast<float>(M_PI));
+        const float distance = Randomizer::get_random_float(min_dist, max_dist);
+        const vec2 candidate = origin + vec2(cos(angle) * distance, sin(angle) * distance);
+        const float half_size = 0.1f / 2.f;
+        if (!Map::get_instance()->is_collidable(AABB(half_size, half_size), candidate)) {
+            return candidate;
+        }
+    }
+    return origin;
 }

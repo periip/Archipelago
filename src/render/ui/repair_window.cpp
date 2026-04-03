@@ -48,6 +48,22 @@ void RepairWindow::draw_contents() {
     draw_repair_panel(entity);
 }
 
+void RepairWindow::draw_prereq(const ItemType& item_type, const bool player_has) {
+    const std::string item_name = std::string(item_definitions[item_type].clean_name);
+    const Texture& item_texture = Texture::get_texture_with_fallback("items/" + to_snake_case(item_name));
+    const vec4 ui_coords = item_texture.ui_texcoords();
+
+    const ImVec4 color = player_has ? requirement_ok_color : requirement_missing_color;
+    const std::string displayed_total = player_has ? "1/1" : "0/1";
+
+    ImGui::Bullet();
+    ImGui::SameLine();
+    ImGui::Image(static_cast<ImTextureID>(item_texture.get_id()), ImVec2(24, 24), ImVec2(ui_coords.x, ui_coords.y),
+                 ImVec2(ui_coords.z, ui_coords.w));
+    ImGui::SameLine();
+    ImGui::TextColored(color, "%.*s %s", static_cast<int>(item_name.size()), item_name.data(), displayed_total.data());
+}
+
 void RepairWindow::draw_repair_panel(Entity entity) {
     const Repairable& rep = registry.repairables.get(entity);
 
@@ -72,9 +88,31 @@ void RepairWindow::draw_repair_panel(Entity entity) {
     ImGui::Text("%s", rep.label.c_str());
     ImGui::Separator();
     ImGui::Spacing();
-    ImGui::TextColored(requirements_header_color, "Requires:");
+    ImGui::TextColored(requirements_header_color, "Prerequisities:");
 
     bool can_repair = true;
+    bool missing_prereqs = false;
+
+    for (const ItemType& prereq_item : rep.prereq_items) {
+        const bool player_has = g_player.has_items(prereq_item);
+        draw_prereq(prereq_item, player_has);
+
+        if (!player_has) {
+            missing_prereqs = true;
+            can_repair = false;
+        }
+    }
+
+    if (missing_prereqs) {
+        ImGui::TextColored(requirement_missing_color, "Missing tools");
+        ImGui::End();
+        return;
+    }
+
+    ImGui::Separator();
+    ImGui::Spacing();
+    ImGui::TextColored(requirements_header_color, "Required Materials:");
+
     for (const CraftingEntry& req : rep.requirements) {
         CraftingWindow::draw_requirement(req);
 

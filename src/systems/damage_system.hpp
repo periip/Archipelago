@@ -11,4 +11,5 @@ public:
     void step(float dt) override;
     std::string get_system_name() override;
     void hurt(const Entity& entity, int damage, const Entity* attacker = nullptr);
+    void drop_loot_and_cleanup(const Entity& entity, const glm::vec2& position);
 };

@@ -12,7 +12,8 @@
   "CACTUS": {
     "clean_name": "Cactus",
     "tooltip": "a neat thing walking into these isn't lethal",
-    "is_resource_node": true
+    "is_resource_node": true,
+    "contact_damage": 1
   },
   "SANDSTONE": {
     "clean_name": "Sandstone Rock",
@@ -38,18 +39,22 @@
   },
   "CLOVER_LEAF": {
     "clean_name": "Clover Leaf",
+    "is_important": true,
     "tooltip": "An immensely rare four leaf clover."
   },
   "WATERMELON": {
     "clean_name": "Watermelon",
+    "is_important": true,
     "tooltip": "A juicy watermelon, it's very refreshing on a hot day. Although I don't think I should eat this."
   },
   "GLOWING_DUST": {
     "clean_name": "Glowing Dust",
+    "is_important": true,
     "tooltip": "This dust glows with an otherworldly light, it's warm to the touch and gives off a faint humming sound"
   },
   "OLD_MANS_PIE": {
     "clean_name": "Old Man's Pie",
+    "is_important": true,
     "tooltip": "I've never seen a pie quite like this before, it's warm and smells like home. I wonder what's in it?",
     "is_consumable": true,
     "consume_config": {
@@ -60,6 +65,7 @@
   },
   "PLAYERS_PIE": {
     "clean_name": "Mystical Pie",
+    "is_important": true,
     "tooltip": "Being alone for so long has done many horrible things to my mind...",
     "max_stack": 1
   },
@@ -204,6 +210,7 @@
   },
   "MAP": {
     "clean_name": "Map",
+    "is_important": true,
     "tooltip": "A tattered map of the archipelago",
     "max_stack": 1
   },
@@ -232,11 +239,11 @@
     "recipe": [
       {
         "item": "TWIG",
-        "quantity": 8
+        "quantity": 2
       },
       {
         "item": "PEBBLE",
-        "quantity": 10
+        "quantity": 3
       }
     ],
     "max_stack": 1
@@ -421,61 +428,10 @@
     "tooltip": "Finally, a way to end the dark nights",
     "max_stack": 1
   },
-  "FLINT_ARROW": {
-    "clean_name": "Flint Arrow",
-    "tool_definition": {
-      "damage": 1,
-      "range": 1.5,
-      "cooldown_ms": 250.0,
-      "allowed_items": [],
-      "allowed_creatures": [
-        "BUNNY",
-        "COW",
-        "CHICKEN",
-        "GOOSE",
-        "SLIME",
-        "SKELETON",
-        "MIMIC",
-        "SPIDER",
-        "SCORPION"
-      ]
-    },
-    "tooltip": "An arrow tipped with flint",
-    "recipe": [
-      {
-        "item": "FLINT",
-        "quantity": 1
-      },
-      {
-        "item": "TWIG",
-        "quantity": 2
-      },
-      {
-        "item": "FEATHER",
-        "quantity": 1
-      }
-    ],
-    "max_stack": 99
-  },
-  "BOW": {
-    "clean_name": "Bow",
+  "REPAIR_HAMMER": {
+    "clean_name": "Repair Hammer",
     "is_equipable": true,
-    "tooltip": "Needs arrows to fire",
-    "recipe": [
-      {
-        "item": "TWIG",
-        "quantity": 16
-      },
-      {
-        "item": "LOG",
-        "quantity": 10
-      },
-      {
-        "item": "STRING",
-        "quantity": 14
-      }
-    ],
-    "max_stack": 1
+    "tooltip": ""
   },
   "HEALING_POTION": {
     "clean_name": "Healing Potion",
@@ -504,6 +460,7 @@
     "clean_name": "Note",
     "is_placeable": false,
     "is_equipable": false,
+    "is_important": true,
     "tooltip": "A mysterious note.",
     "max_stack": 1
   }
