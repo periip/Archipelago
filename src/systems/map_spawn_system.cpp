@@ -103,7 +103,6 @@ std::vector<Keyframe> build_death_tween_frames(const SpawnDeathTweenDefinition& 
     }
     return {};
 }
-}  // namespace
 
 void create_chests() {
     // do not spawn chests on the tutorial
@@ -121,6 +120,7 @@ void create_chests() {
         create_chest(loc, {{"SEASHELL", 1, 3, 1.f}});
     }
 }
+}  // namespace
 
 void DemoSystem::spawn() {
     Map* map = Map::get_instance();
