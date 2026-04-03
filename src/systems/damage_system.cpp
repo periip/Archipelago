@@ -224,13 +224,13 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
 
         if (registry.creatures.has(entity)) {
             // Trigger death animation  loot + cleanup deferred to ai_system once animation finishes
-            AIContext ctx{entity,
-                          registry.creatures.get(entity),
-                          registry.transforms.get(entity),
-                          registry.motions.get(entity),
-                          {},
-                          0.f,
-                          0.f};
+            const AIContext ctx{entity,
+                                registry.creatures.get(entity),
+                                registry.transforms.get(entity),
+                                registry.motions.get(entity),
+                                {},
+                                0.f,
+                                0.f};
             AIHelpers::set_dying(ctx);
         } else {
             // Non-creature entities (resource nodes etc.) drop and clean up immediately as before
@@ -294,8 +294,8 @@ void DamageSystem::drop_loot_and_cleanup(const Entity& entity, const vec2& posit
                 continue;
             }
 
-            int count = Randomizer::get_random_int(drop.min, drop.max);
-            std::string item_sound = to_snake_case(std::string(item_definitions[drop.item].clean_name));
+            const int count = Randomizer::get_random_int(drop.min, drop.max);
+            const std::string item_sound = to_snake_case(std::string(item_definitions[drop.item].clean_name));
             for (int i = 0; i < count; ++i) {
                 drop_item(drop.item, item_sound);
             }

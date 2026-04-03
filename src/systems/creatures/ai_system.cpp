@@ -17,7 +17,7 @@ void CreatureSystem::ai_system(const float elapsed_ms) {
         if (creature.state == CreatureState::DEAD) {
             Transform& transform = registry.transforms.get(e);
             Motion& motion = registry.motions.get(e);
-            AIContext ctx{e, creature, transform, motion, player_pos, 0.f, elapsed_ms};
+            const AIContext ctx{e, creature, transform, motion, player_pos, 0.f, elapsed_ms};
             if (AIHelpers::is_death_animation_done(ctx)) {
                 DamageSystem::get_instance()->drop_loot_and_cleanup(e, transform.position);
             }

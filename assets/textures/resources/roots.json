@@ -2,7 +2,7 @@
   "atlas": true,
   "sprites": [
     {
-      "name": "roots1",
+      "name": "roots",
       "position": {
         "x": 0,
         "y": 0
@@ -13,7 +13,7 @@
       }
     },
     {
-      "name": "roots2",
+      "name": "roots_2",
       "position": {
         "x": 16,
         "y": 0
@@ -24,7 +24,7 @@
       }
     },
     {
-      "name": "roots3",
+      "name": "roots_3",
       "position": {
         "x": 32,
         "y": 0
@@ -35,7 +35,7 @@
       }
     },
     {
-      "name": "roots4",
+      "name": "roots_4",
       "position": {
         "x": 0,
         "y": 16

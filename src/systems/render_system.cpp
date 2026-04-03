@@ -168,8 +168,6 @@ void RenderSystem::post_processing_light(float dt) {
         current_fog_radius = max(current_fog_radius - transition_speed * (dt / 1000.f), target_fog_radius);
     }
 
-    logger.error("Current fog radius: %f, Target fog radius: %f", current_fog_radius, target_fog_radius);
-
     for (const auto& layer_idx : light_layers) {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
         glBindRenderbuffer(GL_RENDERBUFFER, render_buffers.back());
