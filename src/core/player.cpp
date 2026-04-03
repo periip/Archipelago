@@ -27,6 +27,8 @@ void GlobalPlayer::initialize() {
     const float ASPECT_RATIO = 1024.f / 720.f;
     _vfov = _FOV / ASPECT_RATIO;
 
+    is_in_region = {};
+
     Inventory inv;
     inv.max_stacks = INVENTORY_SIZE;
     inv.used_stacks = 0;
@@ -151,6 +153,13 @@ void GlobalPlayer::tick_death(const float dt) {
         return;
     }
     death_elapsed_ms += dt;
+}
+
+bool GlobalPlayer::in_region(const std::string& region_name) const {
+    if (is_in_region.find(region_name) == is_in_region.end()) {
+        return false;
+    }
+    return is_in_region.at(region_name);
 }
 
 bool GlobalPlayer::can_respawn() const {

@@ -160,6 +160,10 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
     if (entity == g_player.entity() && g_player.dead()) {
         return;
     }
+    // null guard (?) as demanded by clang
+    if (attacker == nullptr) {
+        return;
+    }
     auto& [hp, _] = registry.healths.get(entity);
 
     const int hp_after_damage = hp - damage;

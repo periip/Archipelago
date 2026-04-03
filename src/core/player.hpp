@@ -38,6 +38,13 @@ public:
 
     // for player's notes inventory
     std::vector<std::string> collected_notes;
+
+    // Determines which reigions of the map the player is currently in
+    // TODO(Blake): The code for this only handles the maze region it should handle any
+    std::unordered_map<std::string, bool> is_in_region;
+
+    bool in_region(const std::string& region_name) const;
+
     bool add_note(const std::string& note_name);
     bool has_note(const std::string& note_name) const;
 

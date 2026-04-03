@@ -43,6 +43,8 @@ public:
     ComponentContainer<MusicMemoryBlock> music_memory_blocks{"music_memory_blocks"};
     ComponentContainer<MoonPuzzleController> moon_puzzle_controllers{"moon_puzzle_controllers"};
     ComponentContainer<MoonPuzzleBlock> moon_puzzle_blocks{"moon_puzzle_blocks"};
+    ComponentContainer<MazeController> maze_controllers{"maze_controllers"};
+    ComponentContainer<MazeBlock> maze_blocks{"maze_blocks"};
     ComponentContainer<FlashlightController> flashlight_controllers{"flashlight_controllers"};
     ComponentContainer<FlashlightBlock> flashlight_blocks{"flashlight_blocks"};
     ComponentContainer<FinishedPuzzle> finished_puzzles{"finished_puzzles"};
@@ -69,6 +71,7 @@ public:
     ComponentContainer<NPC> npcs{"npcs"};
 
     ComponentContainer<RepairableStruct> repairable_structures{"repairable_structures"};
+    ComponentContainer<Maze> mazes{"mazes"};
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -104,6 +107,8 @@ public:
         registry_list.push_back(&music_memory_blocks);
         registry_list.push_back(&moon_puzzle_controllers);
         registry_list.push_back(&moon_puzzle_blocks);
+        registry_list.push_back(&maze_controllers);
+        registry_list.push_back(&maze_blocks);
         registry_list.push_back(&flashlight_controllers);
         registry_list.push_back(&flashlight_blocks);
         registry_list.push_back(&finished_puzzles);
