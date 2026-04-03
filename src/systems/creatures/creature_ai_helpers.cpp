@@ -80,19 +80,16 @@ void tick_pathfind(const AIContext& ctx) {
     ctx.creature.pathfind.timer -= ctx.elapsed_ms;
     if (ctx.creature.pathfind.timer <= 0 &&
         CreatureSystem::get_instance()->get_pathfind_timer() < PATHFIND_TIME_LIMIT) {
-        // if (ctx.creature.pathfind.timer <= 0.f) {
         ctx.creature.pathfind.timer =
             ctx.creature.pathfind.pathfind_period +
             Randomizer::get_instance()->get_random_float(0.f, ctx.creature.pathfind.pathfind_period);
+
         const auto pt = std::chrono::steady_clock::now();
         pathfind(ctx);
         const auto nt = std::chrono::steady_clock::now();
+
         const float elapsed_ms =
             static_cast<float>((std::chrono::duration_cast<std::chrono::microseconds>(nt - pt)).count()) / 1000.f;
-        // if (elapsed_ms > PATHFIND_TIME_LIMIT) {
-        //     logger.warn("Pathfinding for %s with entity %d takes more than PATHFIND_TIME_LIMIT %f (c.f. %f)",
-        //                 ctx.creature.type, ctx.entity.id(), PATHFIND_TIME_LIMIT, elapsed_ms);
-        // }
         CreatureSystem::get_instance()->add_pathfind_timer(elapsed_ms);
     }
 }
@@ -242,10 +239,10 @@ void pathfind(const AIContext& ctx, bool debug) {
         ret.emplace_back(backtrack_pos);
 
         // Visualize the path
-        auto e = Entity();
-        registry.transforms.emplace(e, backtrack_pos, 0.f, vec2(0.1f));
-        registry.sprites.insert(e, SpriteHandler::create_sprite("error", LayerType::EFFECTS));
-        registry.lifespans.insert(e, {1000});
+        // auto e = Entity();
+        // registry.transforms.emplace(e, backtrack_pos, 0.f, vec2(0.1f));
+        // registry.sprites.insert(e, SpriteHandler::create_sprite("error", LayerType::EFFECTS));
+        // registry.lifespans.insert(e, {1000});
 
         const auto offset = dirs[static_cast<int>(visited[pos_to_idx(backtrack_pos)].last_dir)];
         backtrack_pos = backtrack_pos - i16vec2(offset.x * PATHFIND_STEP_SIZE, offset.y * PATHFIND_STEP_SIZE);
@@ -308,15 +305,7 @@ void check_stuckness(const AIContext& ctx, float) {
             ctx.creature.timers.stuck_timer -= ctx.elapsed_ms;
         } else {
             ctx.creature.timers.stuck_timer = STUCK_TIME_LIMIT;
-            // const float angle = Randomizer::get_random_float(0.f, 2.f * M_PI);
-            // const vec2 candidate =
-            //     ctx.transform.position + vec2(cos(angle), sin(angle)) * static_cast<float>(TILE_SIZE);
-            // ctx.creature.pathfind.path.clear();
-            // ctx.creature.pathfind.path.emplace_back(Map::get_instance()->get_closest_valid_position(candidate));
             set_idle(ctx, 0.f);
-            // logger.warn("Creature '%s' with entity id %d is stuck, picking a new target position %s (%s, %s)",
-            //             ctx.creature.type, ctx.entity.id(), glm::to_string(ctx.creature.pathfind.path.back()),
-            //             glm::to_string(ctx.creature.last_position), glm::to_string(ctx.transform.position));
         }
     } else {
         // Reset timer
