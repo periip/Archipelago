@@ -7398,7 +7398,7 @@
                         {
                          "name":"enemy_amount",
                          "type":"int",
-                         "value":8
+                         "value":10
                         }, 
                         {
                          "name":"enemy_type",
