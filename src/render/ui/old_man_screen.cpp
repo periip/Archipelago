@@ -40,6 +40,7 @@ OldManScreen::OldManScreen() {
     }
     lines = {tutorial_lines, mumble_lines, ending_lines};
     on_key_pressed.listen(this, &OldManScreen::handle_key);
+    on_mouse_button.listen(this, &OldManScreen::handle_mouse);
 }
 
 void OldManScreen::show() {
@@ -121,6 +122,14 @@ void OldManScreen::handle_key(int key, int, int action, int) {
                     show();
                 }
             }
+        }
+    }
+}
+
+void OldManScreen::handle_mouse(int button, int action, int) {
+    if (action == GLFW_RELEASE && button == GLFW_MOUSE_BUTTON_LEFT) {
+        if (active) {
+            next_line();
         }
     }
 }
