@@ -39,11 +39,13 @@ struct CreatureTimer {
 struct CreaturePathfind {
     float pathfind_period;
     float timer;
+    i16vec2 chosen_pos;
     std::vector<i16vec2> path;
 
     CreaturePathfind(float a_pathfind_period = 333.333) :
         pathfind_period(a_pathfind_period),
         timer(a_pathfind_period),
+        chosen_pos(),
         path() {}
 };
 
