@@ -422,62 +422,6 @@
     "tooltip": "Finally, a way to end the dark nights",
     "max_stack": 1
   },
-  "FLINT_ARROW": {
-    "clean_name": "Flint Arrow",
-    "tool_definition": {
-      "damage": 1,
-      "range": 1.5,
-      "cooldown_ms": 250.0,
-      "allowed_items": [],
-      "allowed_creatures": [
-        "BUNNY",
-        "COW",
-        "CHICKEN",
-        "GOOSE",
-        "SLIME",
-        "SKELETON",
-        "MIMIC",
-        "SPIDER",
-        "SCORPION"
-      ]
-    },
-    "tooltip": "An arrow tipped with flint",
-    "recipe": [
-      {
-        "item": "FLINT",
-        "quantity": 1
-      },
-      {
-        "item": "TWIG",
-        "quantity": 2
-      },
-      {
-        "item": "FEATHER",
-        "quantity": 1
-      }
-    ],
-    "max_stack": 99
-  },
-  "BOW": {
-    "clean_name": "Bow",
-    "is_equipable": true,
-    "tooltip": "Needs arrows to fire",
-    "recipe": [
-      {
-        "item": "TWIG",
-        "quantity": 16
-      },
-      {
-        "item": "LOG",
-        "quantity": 10
-      },
-      {
-        "item": "STRING",
-        "quantity": 14
-      }
-    ],
-    "max_stack": 1
-  },
   "REPAIR_HAMMER": {
     "clean_name": "Repair Hammer",
     "is_equipable": true,

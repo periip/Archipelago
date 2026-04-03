@@ -421,10 +421,10 @@ bool RenderSystem::is_death_prompt_visible() const {
     return g_player.dead() && get_death_vignette_progress() >= 1.f;
 }
 
-Texture& RenderSystem::query_texture(const std::string& sprite_name, bool log_errors) {
+Texture& RenderSystem::query_texture(const std::string& sprite_name, bool suppress_warning) {
     if (textures.find(to_lower_case(sprite_name)) == textures.end()) {
-        if (log_errors) {
-            logger.error("Texture name '%s' cannot be found", sprite_name);
+        if (!suppress_warning) {
+            logger.warn("Texture name '%s' cannot be found", sprite_name);
         }
         return textures.at("error");
     }
