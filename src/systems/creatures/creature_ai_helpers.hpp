@@ -6,8 +6,8 @@
 
 namespace AIHelpers {
 
-const uint16_t PATHFIND_STEP_SIZE = 8;
-const uint16_t PATHFIND_DEPTH = 256;
+const uint16_t PATHFIND_STEP_SIZE = 12;
+const uint16_t PATHFIND_DEPTH = 384;
 
 void apply_movement(const AIContext& ctx, float wander_cooldown_ms);
 void reset_pathfind(const AIContext& ctx);
