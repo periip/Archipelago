@@ -1,5 +1,7 @@
 #include <initializer_list>
 #include <string_view>
+#include <unordered_map>
+#include <unordered_set>
 
 #include "core/ecs/registry.hpp"
 #include "core/ecs/spawn_defintions.hpp"
@@ -168,6 +170,9 @@ void DemoSystem::spawn() {
 void DemoSystem::spawn_ground_items() {
     Map* map = Map::get_instance();
     auto zones = gather_zone_objects(map, {"GroundItemSpawnZones"});
+    std::vector<std::pair<std::string, const GroundItemSpawnDefinition*>> spawn_requests;
+    std::unordered_set<std::string> seen_spawn_types;
+    std::unordered_map<std::string, std::string> first_spawn_id_for_type;
 
     for (const ZoneObject& zone : zones) {
         if (!is_enabled_for_automation(map, zone)) {
@@ -189,8 +194,22 @@ void DemoSystem::spawn_ground_items() {
             continue;
         }
 
+        const std::string& spawn_type_key = *spawn_type;
+        auto [first_spawn_id_it, inserted_first] = first_spawn_id_for_type.emplace(spawn_type_key, spawn_id);
+        if (!inserted_first && first_spawn_id_it->second != spawn_id) {
+            logger.warn("Ground spawn type '%s' is shared by spawn_ids '%s' and '%s'; using the first definition only.",
+                        spawn_type_key.c_str(), first_spawn_id_it->second.c_str(), spawn_id.c_str());
+        }
+        if (!seen_spawn_types.insert(spawn_type_key).second) {
+            continue;
+        }
+
+        spawn_requests.emplace_back(spawn_type_key, definition);
+    }
+
+    for (const auto& [spawn_type, definition] : spawn_requests) {
         const std::vector<vec2> spawn_points = SpawnPointGenerator::get_instance()->generate_resource_points(
-            *spawn_type, definition->sampling_aabb, definition->sampling_scale);
+            spawn_type, definition->sampling_aabb, definition->sampling_scale);
 
         for (const vec2& point : spawn_points) {
             create_ground_item(definition->item_id, point, definition->sprite, definition->variants,
@@ -202,6 +221,9 @@ void DemoSystem::spawn_ground_items() {
 void DemoSystem::spawn_resource_nodes() {
     Map* map = Map::get_instance();
     auto zones = gather_zone_objects(map, {"ResourceNodeSpawnZones"});
+    std::vector<std::pair<std::string, const ResourceNodeSpawnDefinition*>> spawn_requests;
+    std::unordered_set<std::string> seen_spawn_types;
+    std::unordered_map<std::string, std::string> first_spawn_id_for_type;
 
     for (const ZoneObject& zone : zones) {
         if (!is_enabled_for_automation(map, zone)) {
@@ -223,6 +245,21 @@ void DemoSystem::spawn_resource_nodes() {
             continue;
         }
 
+        const std::string& spawn_type_key = *spawn_type;
+        auto [first_spawn_id_it, inserted_first] = first_spawn_id_for_type.emplace(spawn_type_key, spawn_id);
+        if (!inserted_first && first_spawn_id_it->second != spawn_id) {
+            logger.warn(
+                "Resource spawn type '%s' is shared by spawn_ids '%s' and '%s'; using the first definition only.",
+                spawn_type_key.c_str(), first_spawn_id_it->second.c_str(), spawn_id.c_str());
+        }
+        if (!seen_spawn_types.insert(spawn_type_key).second) {
+            continue;
+        }
+
+        spawn_requests.emplace_back(spawn_type_key, definition);
+    }
+
+    for (const auto& [spawn_type, definition] : spawn_requests) {
         AABB sampling_aabb = definition->sampling_aabb;
         if (definition->sampling_aabb_from_mesh && !definition->coll_mesh.empty()) {
             const Sprite preview = SpriteHandler::create_sprite("resources/" + definition->sprite, LayerType::OBJECTS);
@@ -230,8 +267,8 @@ void DemoSystem::spawn_resource_nodes() {
                 PhysicsSystem::get_instance()->get_new_coll_mesh(definition->coll_mesh, preview.texture);
             sampling_aabb = PhysicsSystem::generate_aabb_from_mesh(preview_mesh);
         }
-        const std::vector<vec2> spawn_points = SpawnPointGenerator::get_instance()->generate_resource_points(
-            *spawn_type, sampling_aabb, definition->scale);
+        const std::vector<vec2> spawn_points =
+            SpawnPointGenerator::get_instance()->generate_resource_points(spawn_type, sampling_aabb, definition->scale);
 
         for (const vec2& point : spawn_points) {
             const std::vector<Keyframe> death_frames = build_death_tween_frames(definition->death_tween, point);

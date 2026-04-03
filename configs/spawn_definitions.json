@@ -4,61 +4,25 @@
       "item_id": "BONE",
       "sprite": "fossils/fossil",
       "variants": 4,
-      "item_scale": 1.5,
-      "sampling_aabb": {
-        "top_left": [ -2.0, 3.0 ],
-        "top_right": [ 2.0, 3.0 ],
-        "bottom_left": [ -2.0, -4.0 ],
-        "bottom_right": [ 2.0, -4.0 ],
-        "block_movement": true,
-        "offset": [ 0.0, 0.0 ]
-      },
-      "sampling_scale": 1.0
+      "item_scale": 1.5
     },
     "pebble": {
       "item_id": "PEBBLE",
       "sprite": "pebble",
       "variants": 1,
-      "item_scale": 1.5,
-      "sampling_aabb": {
-        "top_left": [ -2.0, 3.0 ],
-        "top_right": [ 2.0, 3.0 ],
-        "bottom_left": [ -2.0, -4.0 ],
-        "bottom_right": [ 2.0, -4.0 ],
-        "block_movement": true,
-        "offset": [ 0.0, 0.0 ]
-      },
-      "sampling_scale": 1.0
+      "item_scale": 1.5
     },
     "twig": {
       "item_id": "TWIG",
       "sprite": "twig",
       "variants": 2,
-      "item_scale": 0.75,
-      "sampling_aabb": {
-        "top_left": [ -2.0, 3.0 ],
-        "top_right": [ 2.0, 3.0 ],
-        "bottom_left": [ -2.0, -4.0 ],
-        "bottom_right": [ 2.0, -4.0 ],
-        "block_movement": true,
-        "offset": [ 0.0, 0.0 ]
-      },
-      "sampling_scale": 1.0
+      "item_scale": 0.75
     },
     "seashell": {
       "item_id": "SEASHELL",
       "sprite": "seashell",
       "variants": 1,
-      "item_scale": 1.0,
-      "sampling_aabb": {
-        "top_left": [ -2.0, 3.0 ],
-        "top_right": [ 2.0, 3.0 ],
-        "bottom_left": [ -2.0, -4.0 ],
-        "bottom_right": [ 2.0, -4.0 ],
-        "block_movement": true,
-        "offset": [ 0.0, 0.0 ]
-      },
-      "sampling_scale": 1.0
+      "item_scale": 1.0
     }
   },
   "resource_nodes": {

@@ -17,8 +17,6 @@ void DemoSystem::initialize(const int a_priority) {
     scroll_listener_id = ::on_scroll.listen(this, &DemoSystem::on_scroll);
     resize_listener_id = on_resize.listen(this, &DemoSystem::on_window_resize);
 
-    reset();
-
     GameSystem::initialize(a_priority);
 }
 

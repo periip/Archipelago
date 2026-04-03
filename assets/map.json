@@ -9953,7 +9953,7 @@
                         {
                          "name":"density",
                          "type":"float",
-                         "value":0.2
+                         "value":0.3
                         }, 
                         {
                          "name":"layers",
@@ -9963,7 +9963,7 @@
                         {
                          "name":"min_spacing",
                          "type":"int",
-                         "value":32
+                         "value":16
                         }, 
                         {
                          "name":"type",
@@ -9990,7 +9990,7 @@
                         {
                          "name":"density",
                          "type":"float",
-                         "value":0.5
+                         "value":0.3
                         }, 
                         {
                          "name":"layers",
@@ -10013,6 +10013,80 @@
                  "width":521.333333333333,
                  "x":545.333333333333,
                  "y":2062.66666666667
+                }, 
+                {
+                 "height":818.666333333334,
+                 "id":312,
+                 "name":"twig",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"resource"
+                        }, 
+                        {
+                         "name":"density",
+                         "type":"float",
+                         "value":0.3
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"Grass"
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":32
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"twig"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":495.151181818182,
+                 "x":1011.69713636364,
+                 "y":2656.00016666667
+                }, 
+                {
+                 "height":2571.36363636364,
+                 "id":314,
+                 "name":"fossil",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"resource"
+                        }, 
+                        {
+                         "name":"density",
+                         "type":"float",
+                         "value":0.1
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"DesertSand"
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":32
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"fossil"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":3137.69696969697,
+                 "x":4808.42424242424,
+                 "y":1732.5
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -10021,7 +10095,7 @@
          "y":0
         }],
  "nextlayerid":46,
- "nextobjectid":310,
+ "nextobjectid":315,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.11.2",
