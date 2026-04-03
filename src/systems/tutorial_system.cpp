@@ -132,7 +132,7 @@ void DemoSystem::tutorial() {
         const vec2 scale = def.extras ? vec2(2.5f) : vec2(1.5f);
         registry.transforms.emplace(goal.hint_entity, pos, 0.f, scale);
         const char* texture_name = def.extras ? "keys_ui/keyboard_extra" : "keys_ui/keyboard_letters_symbols";
-        auto sprite = SpriteHandler::create_sprite(texture_name, LayerType::GROUND_OBJECTS);
+        auto sprite = SpriteHandler::create_sprite(texture_name, LayerType::OBJECTS_HUD);
         SpriteHandler::set_channel_of_sprite(sprite, def.channel, def.frame);
         registry.sprites.emplace(goal.hint_entity, sprite);
         goal.active = true;
