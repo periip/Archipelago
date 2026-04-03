@@ -108,6 +108,7 @@ void pathfind(const AIContext& ctx, bool debug) {
     assert(ctx.transform.parent.id() == 0 &&
            "Creature is attached to a parent but pathfinding assumes that transform does not attach to a parent");
     assert(registry.colliders.has(ctx.entity) && "Creature wants to pathfind but it has no colliders");
+
     const auto& man_dist = [](const i16vec2 a, const i16vec2 b) -> unsigned int {
         return std::abs(a.x - b.x) + std::abs(a.y - b.y);
     };
@@ -121,6 +122,13 @@ void pathfind(const AIContext& ctx, bool debug) {
         box.top_right += offset;
         return box;
     };
+
+    // If the distance is less than half a tile, do not update the path
+    if (!ctx.creature.pathfind.path.empty() &&
+        glm::distance2(ctx.creature.target_position, vec2(ctx.creature.pathfind.path.front())) <
+            static_cast<float>(TILE_SIZE) * TILE_SIZE / 4) {
+        return;
+    }
 
     const i16vec2 start_pos(ctx.transform.position);
     const i16vec2 final_pos(ctx.creature.target_position);
