@@ -74,7 +74,7 @@ void PlayerControlSystem::handle_footsteps() {
     footstep.volume = 0.3f;
     if (tile_layer == "Sandstone") {
         footstep.sound_group_id = "player/gravel";
-    } else if (g_player.transform().position.x > 2960 || tile_layer == "Beach") {
+    } else if (tile_layer == "DesertSand" || tile_layer == "Beach") {
         footstep.sound_group_id = "player/sand";
         footstep.volume = 0.2f;
     } else if (tile_layer == "Bridge" || tile_layer == "Stairs" || tile_layer == "Road") {
