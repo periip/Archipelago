@@ -16,6 +16,7 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     int mouse_button_listener_id = -1;
     int scroll_listener_id = -1;
     int resize_listener_id = -1;
+    int eat_listener_id = -1;
 
     std::vector<Entity> axe_attack_entities;
     std::array<TutorialGoalId, 6> key_goals = {TutorialGoalId::HOTBAR_1, TutorialGoalId::HOTBAR_2,
@@ -42,7 +43,9 @@ public:
     void on_key(int key, int, int action, int);
     void on_click(int button, int action, int);
     void on_scroll(double xoffset, double yoffset);
+    void on_eat(const ItemType& item);
     void step(float dt) override;
+    void setup_world_hint(TutorialGoalId id, vec2 pos);
     /**
      * @brief Create the tutorial
      */
