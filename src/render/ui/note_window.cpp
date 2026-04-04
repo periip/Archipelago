@@ -142,7 +142,7 @@ void NoteWindow::draw() {
 
 void NoteWindow::update_layout() {
     apply_wrapped_grid_height(note_entries.size(), ImGui::GetContentRegionAvail().x, 64.f, 64.f, 120.f, note_columns,
-                              0.f, true);
+                              0.f, false);
 }
 
 void NoteWindow::show_note(const std::string& note_name) {
