@@ -685,8 +685,12 @@ using ModelMatrix = glm::mat3;
 struct RepairableTile {
     Texture rg_text;
     Texture broken_text;
+    bool is_collidable;
 
-    RepairableTile(Texture text = {}, Texture broken_text = {}) : rg_text(text), broken_text(broken_text) {}
+    RepairableTile(Texture text = {}, Texture broken_text = {}, bool collidable = true) :
+        rg_text(text),
+        broken_text(broken_text),
+        is_collidable(collidable) {}
 };
 
 struct RepairableStruct {

@@ -13,9 +13,6 @@ void TileRepairSystem::step(float /*dt*/) {
             const Repairable& rep = registry.repairables.get(e);
             if (rep.repaired) {
                 for (const Entity tile_e : rs.repair_tiles) {
-                    if (!registry.colliders.has(tile_e)) {
-                        continue;
-                    }
                     RepairableTile& rt = registry.repairable_tiles.get(tile_e);
                     registry.colliders.remove(tile_e);
                     registry.sprites.remove(tile_e);
@@ -38,11 +35,10 @@ void TileRepairSystem::reset_all() {
             Repairable& rep = registry.repairables.get(e);
             rep.repaired = false;
             for (const Entity tile_e : rs.repair_tiles) {
-                if (registry.colliders.has(tile_e)) {
-                    continue;
-                }
                 RepairableTile& rt = registry.repairable_tiles.get(tile_e);
-                registry.colliders.insert(tile_e, {});
+                if (rt.is_collidable) {
+                    registry.colliders.insert(tile_e, {{}, {}});
+                }
                 registry.sprites.remove(tile_e);
                 registry.sprites.insert(tile_e,
                                         SpriteHandler::create_sprite(rt.broken_text, LayerType::GROUND_OBJECTS));

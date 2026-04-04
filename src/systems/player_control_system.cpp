@@ -361,6 +361,8 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             break;
         case GLFW_KEY_F2:
             if (pressed) {
+                g_player.add_items("LOG", 20);
+                g_player.add_items("SLIME_BALL", 20);
                 for (const auto& [item_type, definition] : item_definitions) {
                     g_player.add_items(item_type, 1);
                 }

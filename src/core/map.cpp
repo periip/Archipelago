@@ -218,10 +218,11 @@ void Map::init_tile_hitboxes() {
                 // Parse through collision objects
                 const cute_tiled_layer_t* layer = tile->objectgroup;
                 // ILL ONLY ENABLE IF RLLY NEEDED, itll RLLY be a pain in the ass and remove all the properties from
-                // tiles that shouldn't be collidable if (!layer) {
-                //     // If no collision objects found, whole tile is collidable
-                //     tile_hitboxes[gid].emplace_back(vec2(map->tilewidth, map->tileheight));
-                // }
+                // tiles that shouldn't be collidable
+                if (!layer) {
+                    // If no collision objects found, whole tile is collidable
+                    tile_hitboxes[gid] = {};
+                }
                 while (layer) {
                     const cute_tiled_object_t* obj = layer->objects;
                     while (obj) {
@@ -778,9 +779,12 @@ void Map::load_repairable_tiles() {
 
                 // TODO(Urgent): weird ass hack to get it to read the right tile, I gotta figure this out
                 registry.transforms.emplace(entity, get_world_coords(tile_coords), 0.f, vec2(1.0, -1.0));
-                registry.sprites.insert(entity, SpriteHandler::create_sprite(tile_texture, LayerType::OBJECTS));
-                registry.colliders.insert(entity, {{}, {}});
-                registry.repairable_tiles.emplace(entity, repaired_tex[repair_type], tile_texture);
+                registry.sprites.insert(entity, SpriteHandler::create_sprite(tile_texture, LayerType::GROUND_OBJECTS));
+                bool is_collidable = tile_hitboxes.find(gid) != tile_hitboxes.end();
+                if (is_collidable) {
+                    registry.colliders.insert(entity, {{}, {}});
+                }
+                registry.repairable_tiles.emplace(entity, repaired_tex[repair_type], tile_texture, is_collidable);
                 tiles_to_repair[entity] = get_world_coords(ivec2(tile_x, tile_y));
             }
         }
