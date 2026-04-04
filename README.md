@@ -25,7 +25,7 @@ Archipelago is a Survival/Exploration game which takes place in an archipelago o
 The player sets out to find out what’s contained within a chest on the island they shipwrecked on. The keys are
 scattered across the islands: the snow island, the jungle island, and the desert island.
 
-### Controls
+## How to Play
 
 | Key   | Control                    |  
 |-------|----------------------------|    
@@ -53,6 +53,15 @@ scattered across the islands: the snow island, the jungle island, and the desert
 | Left click   | Attack, Craft, Menu Buttons     |
 | Right click  | Show Recipe                     |
 | Mouse Scroll | Select left / right hotbar slot |
+
+## Gameplay
+
+Opon being shipwreaked, the player must learn to survive in this new world. They must gather resources and learn to adapt to any challanges they may face
+
+Puzzles are key to progressing the game, its unkown who placed them there as a test
+
+Old man may seem a bit crazy, but he has this strange chest next to him, find out what he wants and he may reveal whats inside
+
 
 
 ## Developer Tooling (clang-format + clang-tidy)
@@ -162,6 +171,14 @@ Notes:
 
 - `pre-push` requires `compile_commands.json` in the root folder
 - Header-only changes do not directly invoke clang-tidy because it runs on translation units.
+
+## Milestone 4
+
+### Milestone Engagement Criteria
+
+### Milestone Required Elements
+
+### Milestone Creative Features
 
 ## Milestone 3
 
