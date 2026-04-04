@@ -5,7 +5,7 @@
     "is_resource_node": true
   },
   "ROOTS": {
-    "clean_name": "Tree Roots",
+    "clean_name": "Roots",
     "tooltip": "Massive roots from somewhere",
     "is_resource_node": true
   },
@@ -14,6 +14,11 @@
     "tooltip": "a neat thing walking into these isn't lethal",
     "is_resource_node": true,
     "contact_damage": 1
+  },
+  "PALM_TREE": {
+    "clean_name": "Palm Tree",
+    "tooltip": "kills 150 people per year",
+    "is_resource_node": true
   },
   "SANDSTONE": {
     "clean_name": "Sandstone Rock",
@@ -129,6 +134,15 @@
     "consume_config": {
       "hunger": 1,
       "thirst": 3
+    }
+  },
+  "COCONUT": {
+    "clean_name": "Coconut",
+    "tooltip": "the coco nut nut is a big big nut if you eat too much you get veeery fat now the coconut nut is a big, big nut but this delicious nut is not a nut it's the coco fruit (it's the coco fruit)",
+    "is_consumable": true,
+    "consume_config": {
+      "hunger": 2,
+      "thirst": 2
     }
   },
   "RABBIT_FOOT": {
@@ -258,7 +272,8 @@
       "allowed_items": [
         "TREE",
         "ROOTS",
-        "CACTUS"
+        "CACTUS",
+        "PALM_TREE"
       ],
       "allowed_creatures": [
         "BUNNY",
@@ -273,11 +288,11 @@
     "recipe": [
       {
         "item": "TWIG",
-        "quantity": 2
+        "quantity": 10
       },
       {
         "item": "PEBBLE",
-        "quantity": 3
+        "quantity": 6
       }
     ],
     "max_stack": 1
@@ -286,17 +301,12 @@
     "clean_name": "Shell Sword",
     "is_equipable": true,
     "tool_definition": {
-      "damage": 2,
+      "damage": 1,
       "range": 1.4,
       "cooldown_ms": 250.0,
       "allowed_items": [],
       "allowed_creatures": [
-        "BUNNY",
-        "COW",
-        "CHICKEN",
-        "GOOSE",
-        "SLIME",
-        "MIMIC"
+        "COUNT"
       ]
     },
     "tooltip": "A sword crafted from sharpened shells. It can't get through much...'",
@@ -322,22 +332,13 @@
     "tool_definition": {
       "damage": 2,
       "range": 1.5,
-      "cooldown_ms": 250.0,
+      "cooldown_ms": 200.0,
       "allowed_items": [],
       "allowed_creatures": [
-        "BUNNY",
-        "COW",
-        "CHICKEN",
-        "GOOSE",
-        "SLIME",
-        "SKELETON",
-        "MIMIC",
-        "SPIDER",
-        "SCORPION",
-        "GOD_COW"
+        "COUNT"
       ]
     },
-    "tooltip": "A sword harderned with flint and the thorns of a cactus, can break through tougher materials",
+    "tooltip": "A sword harderned with flint and the thorns of a cactus, kills with ease",
     "recipe": [
       {
         "item": "FLINT",
@@ -368,7 +369,7 @@
       ],
       "allowed_creatures": []
     },
-    "tooltip": "A sword harderned with flint and the thorns of a cactus, can break through tougher materials",
+    "tooltip": "A pickaxe made of bone and tipped with flint, can break through tougher materials",
     "recipe": [
       {
         "item": "BONE",
@@ -464,8 +465,8 @@
   },
   "REPAIR_HAMMER": {
     "clean_name": "Repair Hammer",
-    "is_equipable": true,
-    "tooltip": ""
+    "is_important": true,
+    "tooltip": "Perfect for patching 22x3 sized holes in bridges"
   },
   "HEALING_POTION": {
     "clean_name": "Healing Potion",

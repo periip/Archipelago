@@ -200,7 +200,7 @@ Entity create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
     registry.sprites.insert(e, SpriteHandler::create_sprite("creatures/hostile/mimic/idle", LayerType::OBJECTS));
     registry.loot_tables.insert(e, {drops});
     registry.saveables.emplace(e);
-
+    registry.chests.emplace(e);
     return e;
 }
 
