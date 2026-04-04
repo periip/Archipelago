@@ -36,7 +36,7 @@ public:
     ComponentContainer<Animate> animates{"animates"};
     ComponentContainer<Outline> outlines{"outlines"};
     ComponentContainer<DebugMesh> debug_meshes{"debug_meshes"};
-    ComponentContainer<Interacted> interacteds{"interacteds", false};
+    ComponentContainer<Interacted> interacteds{"interacteds"};
     ComponentContainer<ObjectiveTarget> objective_targets{"objective_targets"};
 
     ComponentContainer<MusicMemoryController> music_memory_controllers{"music_memory_controllers"};

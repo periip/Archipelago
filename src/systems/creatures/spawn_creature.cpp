@@ -50,7 +50,7 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
     }
     spawn_countdown = SPAWN_COOLDOWN;
 
-    int current_day = Game::get_instance()->world.day;
+    const int current_day = Game::get_instance()->world.day;
 
     int spawns_this_tick = 0;
     // spawn only max spawn creatures per tick
@@ -154,6 +154,8 @@ Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     creature.attack_range = def.range;
     creature.state = CreatureState::IDLE;
     creature.timers.wander_cooldown = Randomizer::get_random_float(0.f, WANDER_COOLDOWN);
+    // Add attack cooldown to avoid spawn camping players
+    creature.timers.attack_cooldown = 1000.f;
     creature.is_aggro = false;
     creature.is_triggered = false;
 

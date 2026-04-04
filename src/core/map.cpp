@@ -5,17 +5,12 @@
 
 #include "core/ecs/item_definitions.hpp"
 #include "core/ecs/registry.hpp"
-#include "core/randomizer.hpp"
 #include "map.hpp"
 #include "player.hpp"
-#include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/utilities.hpp"
 #include "spawn_point_generator.hpp"
-#include "systems/demo_system.hpp"
 #include "systems/physics/physics_system.hpp"
-#include "systems/puzzle/moon_puzzle_system.hpp"
-#include "systems/puzzle/music_memory_puzzle_system.hpp"
 #include "systems/render_system.hpp"
 
 void Map::initialize() {
@@ -385,101 +380,48 @@ bool Map::is_collidable(AABB hitbox, vec2 position) {
 }
 
 void Map::load_object_locations() {
-    const cute_tiled_layer_t* layer = map->layers;
-    while (layer) {
-        if (!layer->objects || strcmp(layer->name.ptr, "ObjectLocations") != 0) {
-            layer = layer->next;
-            continue;
-        }
-        const cute_tiled_object_t* obj = layer->objects;
-        while (obj) {
-            const std::string name(obj->name.ptr);
-            const auto x = obj->x;
-            const float y = static_cast<float>(get_map_height()) - obj->y;
-            object_locations[name] = vec2(x, y);
-
-            obj = obj->next;
-        }
-        layer = layer->next;
+    for (const TiledObjectView& object : get_layer_objects("ObjectLocations")) {
+        object_locations[object.name] = object.position;
     }
 }
 
 void Map::load_fixed_spawn_locations() {
-    const cute_tiled_layer_t* layer = map->layers;
-    while (layer) {
-        if (!layer->objects || strcmp(layer->name.ptr, "FixedSpawnObjects") != 0) {
-            layer = layer->next;
-            continue;
-        }
-        const cute_tiled_object_t* obj = layer->objects;
-        while (obj) {
-            const std::string name(obj->name.ptr);
-            const auto x = obj->x;
-            const float y = static_cast<float>(get_map_height()) - obj->y;
-
-            std::vector<vec2> fixed_spawn_locs = (fixed_object_locations.find(name) != fixed_object_locations.end())
-                                                     ? fixed_object_locations[name]
-                                                     : std::vector<vec2>{};
-
-            fixed_spawn_locs.emplace_back(x, y);
-
-            fixed_object_locations[name] = fixed_spawn_locs;
-            obj = obj->next;
-        }
-        layer = layer->next;
+    for (const TiledObjectView& object : get_layer_objects("FixedSpawnObjects")) {
+        fixed_object_locations[object.name].push_back(object.position);
     }
 }
 
 void Map::load_repairable_structs() {
-    const cute_tiled_layer_t* layer = map->layers;
-    while (layer) {
-        if (!layer->objects || strcmp(layer->name.ptr, "RepairableStructs") != 0) {
-            layer = layer->next;
-            continue;
-        }
-        const cute_tiled_object_t* obj = layer->objects;
-        while (obj) {
-            const std::string name(obj->name.ptr);
+    for (const TiledObjectView& object : get_layer_objects("RepairableStructs")) {
+        const std::string& name = object.name;
+        const cute_tiled_object_t* raw = object.raw;
 
-            const float left_bound = obj->x;
-            const float right_bound = left_bound + obj->width;
-            const float up_bound = invert_world_y(obj->y);
-            const float down_bound = up_bound - obj->height;
+        const float left_bound = object.position.x;
+        const float right_bound = left_bound + object.size.x;
+        const float up_bound = object.position.y;
+        const float down_bound = up_bound - object.size.y;
 
-            std::string unrepaired_name = "";
-            float offset_x = 0.f;
-            float offset_y = 0.f;
-            for (int p = 0; p < obj->property_count; p++) {
-                const cute_tiled_property_t& prop = obj->properties[p];
-                if (strcmp(prop.name.ptr, "unrepaired_name") == 0) {
-                    unrepaired_name = prop.data.string.ptr;
-                } else if (strcmp(prop.name.ptr, "offset_x") == 0) {
-                    offset_x = prop.data.floating;
-                } else if (strcmp(prop.name.ptr, "offset_y") == 0) {
-                    offset_y = prop.data.floating;
+        const std::string unrepaired_name = get_object_property_string(raw, "unrepaired_name").value_or("");
+        const float offset_x = get_object_property_float(raw, "offset_x").value_or(0.f);
+        const float offset_y = get_object_property_float(raw, "offset_y").value_or(0.f);
+
+        if (!name.empty()) {
+            const auto entity = Entity();
+            registry.transforms.emplace(
+                entity, vec2(left_bound + offset_x, down_bound + object.size.y / 2.f + offset_y), 0.f, vec2(1.f));
+            registry.repairables.emplace(entity, REPAIR_REQS[name], unrepaired_name, 800.f, false,
+                                         REPAIR_PREREQS[name]);
+            std::vector<Entity> repair_tiles = {};
+
+            for (const auto [tile_entity, pos] : tiles_to_repair) {
+                if (position_in_bounds(pos, left_bound, right_bound, up_bound, down_bound)) {
+                    repair_tiles.push_back(tile_entity);
                 }
             }
-            if (name != "") {
-                const auto entity = Entity();
-                registry.transforms.emplace(
-                    entity, vec2(left_bound + offset_x, down_bound + obj->height / 2.f + offset_y), 0.f, vec2(1.f));
-                registry.repairables.emplace(entity, REPAIR_REQS[name], unrepaired_name, 800.f, false,
-                                             REPAIR_PREREQS[name]);
-                std::vector<Entity> repair_tiles = {};
 
-                for (const auto [tile_entity, pos] : tiles_to_repair) {
-                    if (position_in_bounds(pos, left_bound, right_bound, up_bound, down_bound)) {
-                        repair_tiles.push_back(tile_entity);
-                    }
-                }
-
-                registry.repairable_structures.emplace(entity, repair_tiles);
-                repair_structs[name] = entity;
-            }
-
-            obj = obj->next;
+            registry.repairable_structures.emplace(entity, repair_tiles);
+            repair_structs[name] = entity;
         }
-        layer = layer->next;
     }
 }
 
@@ -499,61 +441,55 @@ std::unordered_map<std::string, std::vector<vec2>> Map::get_fixed_spawn_location
 }
 
 void Map::load_spawn_zones() {
-    const cute_tiled_layer_t* layer = map->layers;
-    while (layer) {
-        if (!layer->objects || strstr(layer->name.ptr, "SpawnZones") == nullptr) {
-            layer = layer->next;
-            continue;
-        }
-        const cute_tiled_object_t* obj = layer->objects;
-        while (obj) {
-            if (strcmp(layer->name.ptr, "ResourceSpawnZones") == 0) {
-                ResourceZone resource_zone;
-                resource_zone.x = obj->x;
-                resource_zone.y = invert_world_y(obj->y) - obj->height;  // makes object origin bottom left
-                resource_zone.width = obj->width;
-                resource_zone.height = obj->height;
+    auto load_resource_zone_layer = [&](const std::string_view layer_name) {
+        for (const TiledObjectView& object : get_layer_objects(layer_name)) {
+            ResourceZone resource_zone{};
+            resource_zone.x = object.position.x;
+            resource_zone.y = object.position.y - object.size.y;  // makes object origin bottom left
+            resource_zone.width = object.size.x;
+            resource_zone.height = object.size.y;
 
-                for (int p = 0; p < obj->property_count; p++) {
-                    const cute_tiled_property_t& prop = obj->properties[p];
-                    if (strcmp(prop.name.ptr, "layers") == 0) {
-                        resource_zone.layers = parse_layers_from_string(prop.data.string.ptr);
-                    } else if (strcmp(prop.name.ptr, "min_spacing") == 0) {
-                        resource_zone.min_spacing = prop.data.integer;
-                    } else if (strcmp(prop.name.ptr, "type") == 0) {
-                        resource_zone.type = prop.data.string.ptr;
-                    } else if (strcmp(prop.name.ptr, "density") == 0) {
-                        resource_zone.density = prop.data.floating;
-                    }
-                }
-
-                SpawnPointGenerator::get_instance()->add_resource_zone(resource_zone);
-            } else if (strcmp(layer->name.ptr, "CreatureSpawnZones") == 0) {
-                CreatureZone creature_zone;
-                creature_zone.x = obj->x;
-                creature_zone.y = invert_world_y(obj->y) - obj->height;  // makes object origin bottom left
-                creature_zone.width = obj->width;
-                creature_zone.height = obj->height;
-
-                for (int p = 0; p < obj->property_count; p++) {
-                    const cute_tiled_property_t& prop = obj->properties[p];
-                    if (strcmp(prop.name.ptr, "layers") == 0) {
-                        creature_zone.layers = parse_layers_from_string(prop.data.string.ptr);
-                    } else if (strcmp(prop.name.ptr, "min_spacing") == 0) {
-                        creature_zone.min_spacing = prop.data.integer;
-                    } else if (strcmp(prop.name.ptr, "type") == 0) {
-                        creature_zone.type = prop.data.string.ptr;
-                    } else if (strcmp(prop.name.ptr, "max_count") == 0) {
-                        creature_zone.max_count = prop.data.integer;
-                    }
-                }
-
-                SpawnPointGenerator::get_instance()->add_creature_zone(creature_zone);
+            if (const auto layers = get_object_property_string(object.raw, "layers")) {
+                resource_zone.layers = parse_layers_from_string(*layers);
+            }
+            if (const auto min_spacing = get_object_property_int(object.raw, "min_spacing")) {
+                resource_zone.min_spacing = *min_spacing;
+            }
+            if (const auto type = get_object_property_string(object.raw, "type")) {
+                resource_zone.type = *type;
+            }
+            if (const auto density = get_object_property_float(object.raw, "density")) {
+                resource_zone.density = *density;
             }
 
-            obj = obj->next;
+            SpawnPointGenerator::get_instance()->add_resource_zone(resource_zone);
         }
-        layer = layer->next;
+    };
+
+    load_resource_zone_layer("ResourceNodeSpawnZones");
+    load_resource_zone_layer("GroundItemSpawnZones");
+
+    for (const TiledObjectView& object : get_layer_objects("CreatureSpawnZones")) {
+        CreatureZone creature_zone{};
+        creature_zone.x = object.position.x;
+        creature_zone.y = object.position.y - object.size.y;  // makes object origin bottom left
+        creature_zone.width = object.size.x;
+        creature_zone.height = object.size.y;
+
+        if (const auto layers = get_object_property_string(object.raw, "layers")) {
+            creature_zone.layers = parse_layers_from_string(*layers);
+        }
+        if (const auto min_spacing = get_object_property_int(object.raw, "min_spacing")) {
+            creature_zone.min_spacing = *min_spacing;
+        }
+        if (const auto type = get_object_property_string(object.raw, "type")) {
+            creature_zone.type = *type;
+        }
+        if (const auto max_count = get_object_property_int(object.raw, "max_count")) {
+            creature_zone.max_count = *max_count;
+        }
+
+        SpawnPointGenerator::get_instance()->add_creature_zone(creature_zone);
     }
 }
 

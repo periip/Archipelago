@@ -5,21 +5,29 @@
 void create_tween_entity(const Entity& parent, bool delete_on_death, const std::vector<Keyframe>& frames,
                          bool loop = false);
 void finish_hint(const Entity& hint, const std::vector<Keyframe>& frames, bool keep_parent = false);
+Entity create_chest(const vec2& pos, const std::vector<DropEntry>& drops);
 
+/**
+ * Precondition: The texture varients must be named as follows
+ * texture_name
+ * texture_name_2
+ * texture_name_3
+ * ...
+ */
 Entity create_ground_item(const ItemType& item, const vec2& pos, const std::string& texture_name, int variants = 1,
                           float scale = 1);
-Entity create_chest(const vec2& pos, const std::vector<DropEntry>& drops);
 void create_resource_node(const ItemType& type, const std::vector<DropEntry>& drops, const vec2& pos, float scale,
-                          const int hp, const std::string& texture, const std::string& mesh,
+                          const int hp, const std::string& texture, int variants, const std::string& mesh,
                           const std::vector<Keyframe>& death_frames, const ParticleType& particle_type = "",
                           const float probability = 1.f, AABB aabb = {});
+
 void create_attack_trigger(const Entity& owner, int damage, float range, const std::vector<ItemType>& allowed_items,
                            const std::vector<CreatureType>& allowed_creatures, bool damage_player, float angle);
 
 void create_key_hint(const Entity& entity, const Entity& parent, const vec2& pos, int channel, int frame,
-                     float scale = 0.8f, LayerType layer = LayerType::EFFECTS);
+                     float scale = 0.8f, LayerType layer = LayerType::OBJECTS_HUD);
 void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& pos, int channel, bool animate = true,
-                       float scale = 0.35f, LayerType layer = LayerType::EFFECTS);
+                       float scale = 0.35f, LayerType layer = LayerType::OBJECTS_HUD);
 void create_decoration(const std::string& texture_name, const vec2& pos, const int variants, float scale);
 void create_old_man();
 void create_final_chest();

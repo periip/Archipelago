@@ -76,12 +76,14 @@ std::vector<vec2> SpawnPointGenerator::generate_shuffled_points(CreatureZone& zo
         if (local_hash.has_neighbour(candidate, spacing)) {
             continue;
         }
-        if (spatial_hash.check_aabb_collision(candidate, aabb, scale, spacing)) {
+        if (aabb.block_movement && spatial_hash.check_aabb_collision(candidate, aabb, scale, spacing)) {
             continue;
         }
 
         local_hash.insert(candidate);
-        spatial_hash.insert_aabb(candidate, aabb, scale, spacing);
+        if (aabb.block_movement) {
+            spatial_hash.insert_aabb(candidate, aabb, scale, spacing);
+        }
         result.push_back(candidate);
     }
 
@@ -115,8 +117,10 @@ std::vector<vec2> SpawnPointGenerator::generate_points(std::vector<ZoneT>& zones
                 // Keep Poisson for resources
                 const std::vector<vec2> candidates = generate_poisson_disk(zone, aabb, scale, zone.density, -1);
                 for (const auto& candidate : candidates) {
-                    if (!spatial_hash.check_aabb_collision(candidate, aabb, scale, 32.f)) {
-                        spatial_hash.insert_aabb(candidate, aabb, scale, 32.f);
+                    if (!aabb.block_movement || !spatial_hash.check_aabb_collision(candidate, aabb, scale, 32.f)) {
+                        if (aabb.block_movement) {
+                            spatial_hash.insert_aabb(candidate, aabb, scale, 32.f);
+                        }
                         valid_points.push_back(candidate);
                     }
                 }
