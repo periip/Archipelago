@@ -83,6 +83,40 @@
       "thirst": 3
     }
   },
+  "STRAWBERRY": {
+    "clean_name": "Strawberry",
+    "tooltip": "A sweet strawberry that goes great in ice cream.",
+    "is_consumable": true,
+    "consume_config": {
+      "hunger": 2,
+      "thirst": 1
+    }
+  },
+  "BLUEBERRY": {
+    "clean_name": "Blueberry",
+    "tooltip": "Blueberry muffin pie sounds nice.",
+    "is_consumable": true,
+    "consume_config": {
+      "hunger": 1,
+      "thirst": 2
+    }
+  },
+  "CABBAGE": {
+    "clean_name": "Cabbage",
+    "tooltip": "Would do great in a stir-fry.",
+    "is_consumable": true,
+    "consume_config": {
+      "hunger": 4
+    }
+  },
+  "CARROT": {
+    "clean_name": "Carrot",
+    "tooltip": "Need that vitamin A.",
+    "is_consumable": true,
+    "consume_config": {
+      "hunger": 2
+    }
+  },
   "OASIS_WATER": {
     "clean_name": "Oasis Water",
     "is_placeable": false,
