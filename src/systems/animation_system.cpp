@@ -41,6 +41,8 @@ void AnimationSystem::step(float dt) {
                     if (registry.creatures.has(entity) && registry.creatures.get(entity).state == CreatureState::DEAD) {
                         AnimationStateHandler::pop_animate_item(animate, sprite);
                         registry.sprites.remove(entity);
+                        registry.animates.remove(entity);
+                        return;
                     } else {
                         AnimationStateHandler::pop_animate_item(animate, sprite);
                     }

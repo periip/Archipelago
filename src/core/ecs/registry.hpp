@@ -72,7 +72,6 @@ public:
 
     ComponentContainer<RepairableStruct> repairable_structures{"repairable_structures"};
     ComponentContainer<Maze> mazes{"mazes"};
-    ComponentContainer<ThirstSource> thirst_sources{"thirst_sources"};
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -137,8 +136,6 @@ public:
         registry_list.push_back(&npcs);
 
         registry_list.push_back(&repairable_structures);
-
-        registry_list.push_back(&thirst_sources);
     }
 
     void clear_all_components();
