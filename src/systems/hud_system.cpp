@@ -74,7 +74,6 @@ void HUDSystem::step(float /*dt*/) {
         update_slot_items();
 
         last_num_hotbar_slots = g_player.num_hotbar_slots;
-        int last_num_hotbar_slots = 3;
     }
 
     // --- Slot item update ---
