@@ -193,7 +193,7 @@ void InventoryWindow::render_item_icon(const bool is_consumable, const Texture& 
             ImGui::Text("%.*s", static_cast<int>(item.detail.size()), item.detail.data());
         }
         if (is_consumable) {
-            ImGui::TextDisabled("Left click to consume");
+            ImGui::TextColored(ImVec4(1.0f, 0.2f, 0.2f, 1.0f), "Left click to consume");  // make it red
         }
         ImGui::PopTextWrapPos();
         ImGui::EndTooltip();
