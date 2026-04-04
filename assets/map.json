@@ -7095,14 +7095,14 @@
                 }, 
                 {
                  "height":0,
-                 "id":333,
+                 "id":332,
                  "name":"starting_point",
                  "rotation":0,
                  "type":"",
                  "visible":true,
                  "width":0,
-                 "x":6325,
-                 "y":3278.66666666667
+                 "x":344.909090909091,
+                 "y":2696.09090909091
                 }],
          "opacity":1,
          "type":"objectgroup",
