@@ -17,6 +17,7 @@
 #include "render/utilities.hpp"
 #include "spawn_point_generator.hpp"
 #include "systems/main_puzzle_system.hpp"
+#include "systems/physics/physics_system.hpp"
 
 Game::Game() {
     logger = Logger("Game", LoggerCategory::Core);
@@ -296,6 +297,8 @@ bool Game::load(const std::string& path) {
 
     logger.info("Game loaded from %s", path);
 
+    PhysicsSystem::get_instance()->recalculate_spatial_hash();
+
     return true;
 }
 
@@ -339,4 +342,8 @@ void Game::new_game() {
         def.finished = false;
     }
     CutsceneSystem::get_instance()->play("intro");
+    // intro cutscene sets game state as playing
+    // game->state = Game::State::PLAYING;
+
+    PhysicsSystem::get_instance()->recalculate_spatial_hash();
 }
