@@ -12,6 +12,7 @@
 #include "core/ecs/serialization.hpp"
 #include "core/map.hpp"
 #include "core/randomizer.hpp"
+#include "core/utilities.hpp"
 #include "event.hpp"
 #include "player.hpp"
 #include "render/utilities.hpp"

@@ -9,6 +9,7 @@
 #include "core/map.hpp"
 #include "core/randomizer.hpp"
 #include "core/sound_engine.hpp"
+#include "core/utilities.hpp"
 #include "core/world_init.hpp"
 #include "render/sprite_handler.hpp"
 #include "tween/keyframes.hpp"

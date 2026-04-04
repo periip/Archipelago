@@ -6,6 +6,7 @@
 #include "core/randomizer.hpp"
 #include "core/sound_engine.hpp"
 #include "core/spawn_point_generator.hpp"
+#include "core/utilities.hpp"
 #include "creatures_system.hpp"
 #include "glm/ext/vector_float2.hpp"
 #include "render/animation_state_handler.hpp"
