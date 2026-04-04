@@ -83,8 +83,8 @@
     "tooltip": "A sweet strawberry that goes great in ice cream.",
     "is_consumable": true,
     "consume_config": {
-      "hunger": 1,
-      "thirst": 3
+      "hunger": 2,
+      "thirst": 1
     }
   },
   "BLUEBERRY": {
@@ -93,7 +93,7 @@
     "is_consumable": true,
     "consume_config": {
       "hunger": 1,
-      "thirst": 3
+      "thirst": 2
     }
   },
   "CABBAGE": {

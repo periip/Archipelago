@@ -36,15 +36,7 @@
           "max": 3,
           "chance": 1.0
         }
-      ],
-      "sampling_aabb": {
-        "top_left": [-8.0, 8.0],
-        "top_right": [8.0, 8.0],
-        "bottom_left": [-8.0, -8.0],
-        "bottom_right": [8.0, -8.0],
-        "block_movement": false,
-        "offset": [0.0, 0.0]
-      }
+      ]
     },
     "blueberry_plant": {
       "item_id": "BLUEBERRY_PLANT",
@@ -58,15 +50,7 @@
           "max": 3,
           "chance": 1.0
         }
-      ],
-      "sampling_aabb": {
-        "top_left": [-8.0, 8.0],
-        "top_right": [8.0, 8.0],
-        "bottom_left": [-8.0, -8.0],
-        "bottom_right": [8.0, -8.0],
-        "block_movement": false,
-        "offset": [0.0, 0.0]
-      }
+      ]
     },
     "cabbage_plant": {
       "item_id": "CABBAGE_PLANT",
@@ -80,15 +64,7 @@
           "max": 1,
           "chance": 1.0
         }
-      ],
-      "sampling_aabb": {
-        "top_left": [-8.0, 8.0],
-        "top_right": [8.0, 8.0],
-        "bottom_left": [-8.0, -8.0],
-        "bottom_right": [8.0, -8.0],
-        "block_movement": false,
-        "offset": [0.0, 0.0]
-      }
+      ]
     },
     "carrot_plant": {
       "item_id": "CARROT_PLANT",
@@ -102,15 +78,7 @@
           "max": 2,
           "chance": 1.0
         }
-      ],
-      "sampling_aabb": {
-        "top_left": [-8.0, 8.0],
-        "top_right": [8.0, 8.0],
-        "bottom_left": [-8.0, -8.0],
-        "bottom_right": [8.0, -8.0],
-        "block_movement": false,
-        "offset": [0.0, 0.0]
-      }
+      ]
     }
   },
   "resource_nodes": {
