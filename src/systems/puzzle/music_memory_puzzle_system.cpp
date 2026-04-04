@@ -150,7 +150,7 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controlle
                     create_ground_item("WATERMELON", vec2(2025, 3990), "watermelon", 1, 1.f);
                 } else {
                     // Play sound sequence for current stage
-                    controller.play_sound_timer = PLAY_SOUND_COOLDOWN;
+                    controller.play_sound_timer = PLAY_SOUND_COOLDOWN + PLAY_SOUND_INITIAL_DELAY;
                     controller.play_sound_idx = 0;
                 }
             }
@@ -159,7 +159,7 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controlle
             logger.info("Expected %d, %d found", controller.correct_sequence[controller.solve_state], puzzle_block.id);
             disable_interactions(controller);
             controller.solve_state = 0;
-            controller.play_sound_timer = PLAY_SOUND_COOLDOWN;
+            controller.play_sound_timer = PLAY_SOUND_COOLDOWN + PLAY_SOUND_INITIAL_DELAY;
             controller.play_sound_idx = 0;
             auto effect_entity = Entity();
             const auto& controller_transform = registry.transforms.get(controller_entity);
