@@ -191,8 +191,15 @@ void NoteWindow::draw() {
 }
 
 void NoteWindow::update_layout() {
-    apply_wrapped_grid_height(note_entries.size(), ImGui::GetContentRegionAvail().x, 64.f, 64.f, 120.f, note_columns,
-                              0.f, false);
+    const float available_width = ImGui::GetContentRegionAvail().x;
+    const ImGuiStyle& style = ImGui::GetStyle();
+    float height_padding = 120.f;
+    const float hint_height = get_hint_popup_height(available_width);
+    if (hint_height > 0.f) {
+        height_padding += hint_height + style.ItemSpacing.y;  // draw_hint_popup ends with ImGui::Spacing()
+    }
+    apply_wrapped_grid_height(note_entries.size(), available_width, 64.f, 64.f, height_padding, note_columns, 0.f,
+                              false);
 }
 
 void NoteWindow::show_note(const std::string& note_name) {

@@ -359,5 +359,10 @@ void InventoryWindow::update_layout() {
 
     const float content_height = resources_child_height + tools_child_height + key_items_child_height +
                                  style.ItemSpacing.y * 8.f + header_spacing_budget;
-    apply_dynamic_height(content_height, min_window_height_base, true);
+    float target_height = content_height;
+    const float hint_height = get_hint_popup_height(available_width);
+    if (hint_height > 0.f) {
+        target_height += hint_height + style.ItemSpacing.y;  // draw_hint_popup ends with ImGui::Spacing()
+    }
+    apply_dynamic_height(target_height, min_window_height_base, true);
 }

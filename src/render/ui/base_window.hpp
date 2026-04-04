@@ -27,6 +27,7 @@ protected:
     void set_open(bool should_open);
     virtual void toggle_open();
     void set_hint_text(const std::string& text);
+    [[nodiscard]] float get_hint_popup_height(float child_width) const;
     void draw_hint_popup();
     void reset_hint();
 

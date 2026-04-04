@@ -162,17 +162,22 @@ void BaseWindow::set_hint_text(const std::string& text) {
     hint_text = text;
 }
 
-void BaseWindow::draw_hint_popup() {
+float BaseWindow::get_hint_popup_height(const float child_width) const {
     if (hint_text.empty() || hint_dismissed) {
-        return;
+        return 0.f;
     }
 
     const ImGuiStyle& style = ImGui::GetStyle();
-    const float child_width = ImGui::GetContentRegionAvail().x;
     const float wrapped_text_width = std::max(1.0f, child_width - style.WindowPadding.x * 2.0f);
     const float text_height = ImGui::CalcTextSize(hint_text.c_str(), nullptr, false, wrapped_text_width).y;
-    const float hint_height =
-        style.WindowPadding.y * 2.0f + text_height + style.ItemSpacing.y + ImGui::GetFrameHeight();
+    return style.WindowPadding.y * 2.0f + text_height + style.ItemSpacing.y + ImGui::GetFrameHeight();
+}
+
+void BaseWindow::draw_hint_popup() {
+    const float hint_height = get_hint_popup_height(ImGui::GetContentRegionAvail().x);
+    if (hint_height <= 0.f) {
+        return;
+    }
 
     ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.15f, 0.15f, 0.3f, 0.9f));
     ImGui::BeginChild("##hint", ImVec2(0, hint_height), true,

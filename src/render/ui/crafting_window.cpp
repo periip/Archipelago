@@ -230,6 +230,11 @@ void CraftingWindow::update_layout() {
     }
     const ImGuiStyle& style = ImGui::GetStyle();
     const float slot_width = 48.f + style.FramePadding.x * 2.0f;
+    float height_padding = 150.f + body_vertical_padding * 2.0f;
+    const float hint_height = get_hint_popup_height(ImGui::GetContentRegionAvail().x);
+    if (hint_height > 0.f) {
+        height_padding += hint_height + style.ItemSpacing.y;  // draw_hint_popup ends with ImGui::Spacing()
+    }
     apply_wrapped_grid_height(static_cast<std::size_t>(visible_recipes), ImGui::GetContentRegionAvail().x, slot_width,
-                              48.f, 150.f + body_vertical_padding * 2.0f, recipe_columns, 0.f, true);
+                              48.f, height_padding, recipe_columns, 0.f, true);
 }
