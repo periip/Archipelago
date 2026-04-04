@@ -60,7 +60,7 @@ Opon being shipwreaked, the player must learn to survive in this new world. They
 
 Puzzles are key to progressing the game, its unkown who placed them there as a test
 
-Old man may seem a bit crazy, but he has this strange chest next to him, find out what he wants and he may reveal whats inside
+The old man may seem a bit crazy, but he has this strange chest next to him, find out what he wants and he may reveal whats inside
 
 
 
@@ -176,9 +176,25 @@ Notes:
 
 ### Milestone Engagement Criteria
 
+
+
 ### Milestone Required Elements
 
+#### Memory Management
+
+#### Realtime Performance
+
 ### Milestone Creative Features
+
+#### [15] Advanced pathfinding
+
+#### [24] Basic integrated assets
+
+A majority of our tilesets come from a particular asset pack [Here](https://emanuelledev.itch.io/farm-rpg). Assets that come from other sources were chosen or kept based on how similar their art style was to this pack. AI art also followed this same philosophy. Some assets like the title screen and some spritesheets were also physically drawn by members of the team.
+
+#### [28] Procedural Level or Map Generation
+
+### Milestone Screenshots
 
 ## Milestone 3
 
