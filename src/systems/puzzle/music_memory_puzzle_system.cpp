@@ -135,7 +135,7 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controlle
                     logger.info("Player solved the music memory puzzle");
                     registry.finished_puzzles.emplace(controller_entity);
 
-                    SoundEngine::get_instance()->play_sound("bubbles_bursting", 1.f);
+                    SoundEngine::get_instance()->play_sound("world/bubbles_bursting", 1.f);
                     // increase the item slot to the max
                     g_player.set_num_hotbar_slots(GlobalPlayer::MAX_HOTBAR_SLOTS);
                     // spawn notes after the player finished the puzzle near the center of the puzzle

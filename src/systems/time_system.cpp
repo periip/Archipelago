@@ -116,7 +116,11 @@ void TimeSystem::update_music() {
     }
 
     // Only transition if the track actually changed
-    if (target_track != SoundEngine::get_instance()->get_current_music_track()) {
+    std::vector<std::string> island_tracks = {"desert_day", "desert_night", "forest_day", "forest_night"};
+    const std::string curr_track = SoundEngine::get_instance()->get_current_music_track();
+    const bool is_island_track =
+        std::find(island_tracks.begin(), island_tracks.end(), curr_track) != island_tracks.end();
+    if ((target_track != curr_track && is_island_track) || curr_track == "") {
         m_current_track = target_track;
         auto* se = SoundEngine::get_instance();
         se->crossfade_music(target_track, 5000);  // 5 seconds of fading time

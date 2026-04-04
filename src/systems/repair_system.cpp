@@ -65,7 +65,7 @@ void RepairSystem::try_repair() {
         g_player.remove_items(req.first, req.second);
     }
     rep.repaired = true;
-    SoundEngine::get_instance()->play_sound("ui/click");
+    SoundEngine::get_instance()->play_sound("world/build_bridge", 0.75f);
     logger.info(std::string("Repaired: ") + rep.label);
 }
 

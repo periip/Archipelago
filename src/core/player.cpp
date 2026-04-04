@@ -85,6 +85,7 @@ void GlobalPlayer::on_death() {
     if (is_dead) {
         return;
     }
+    SoundEngine::get_instance()->stop_music();  // stop ambush music if playing
     is_dead = true;
     logger.info("Player has died.");
     death_elapsed_ms = 0.f;

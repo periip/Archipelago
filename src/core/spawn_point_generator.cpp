@@ -238,7 +238,7 @@ vec2 SpawnPointGenerator::random_annulus_point(const vec2& origin, float radius)
 }
 
 bool SpawnPointGenerator::is_valid_layer(vec2 pos, const std::vector<std::string>& layers) {
-    const std::string map_layer = Map::get_instance()->get_tile_layer(Map::get_instance()->get_tile_coords(pos));
+    const std::string map_layer = Map::get_instance()->get_tile_layer(pos);
     // TODO(Urgent)(Perry): I think this is wrong, have to test later. Doesn't seem to be making problems rn
     for (const std::string& layer : layers) {
         if (layer == map_layer) {
