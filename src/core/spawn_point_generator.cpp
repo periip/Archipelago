@@ -82,7 +82,7 @@ std::vector<vec2> SpawnPointGenerator::generate_shuffled_points(CreatureZone& zo
 
         local_hash.insert(candidate);
         if (aabb.block_movement) {
-            spatial_hash.insert_aabb(candidate, aabb, scale, spacing);
+            spatial_hash.insert_aabb(candidate, aabb, vec2(scale), spacing);
         }
         result.push_back(candidate);
     }
@@ -123,7 +123,7 @@ std::vector<vec2> SpawnPointGenerator::generate_points(std::vector<ZoneT>& zones
                 for (const auto& candidate : candidates) {
                     if (!aabb.block_movement || !spatial_hash.check_aabb_collision(candidate, aabb, scale, 32.f)) {
                         if (aabb.block_movement) {
-                            spatial_hash.insert_aabb(candidate, aabb, scale, 32.f);
+                            spatial_hash.insert_aabb(candidate, aabb, vec2(scale), 32.f);
                         }
                         valid_points.push_back(candidate);
                     }

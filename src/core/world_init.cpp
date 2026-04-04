@@ -302,7 +302,7 @@ vec2 find_scatter_position(vec2 origin, float min_dist, float max_dist, int max_
         const float distance = Randomizer::get_random_float(min_dist, max_dist);
         const vec2 candidate = origin + vec2(cos(angle) * distance, sin(angle) * distance);
         const float half_size = 0.1f / 2.f;
-        if (!Map::get_instance()->is_collidable(AABB(half_size, half_size), candidate)) {
+        if (!Map::get_instance()->is_collidable(AABB(half_size, half_size), Transform(candidate))) {
             return candidate;
         }
     }

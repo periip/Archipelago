@@ -145,6 +145,7 @@ BTStatus ChasePlayer::tick(AIContext& ctx) {
     ctx.creature.speed = static_cast<float>(creature_definitions[ctx.creature.type].speed) * 2.f;
     ctx.creature.target_position = Map::get_instance()->get_closest_valid_position(ctx.player_pos);
     AIHelpers::set_chasing(ctx);
+    AIHelpers::tick_pathfind(ctx);
     AIHelpers::apply_movement(ctx, 0.f);
     return BTStatus::SUCCESS;
 }
@@ -203,6 +204,7 @@ BTStatus WanderAround::tick(AIContext& ctx) {
 
     ctx.creature.speed = static_cast<float>(creature_definitions[ctx.creature.type].speed);
     AIHelpers::tick_wander(ctx, WANDER_COOLDOWN, 80.f);
+    AIHelpers::tick_pathfind(ctx);
     AIHelpers::apply_movement(ctx, WANDER_COOLDOWN);
     return BTStatus::SUCCESS;
 }

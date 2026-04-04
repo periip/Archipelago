@@ -23,6 +23,12 @@ public:
 
     bool spawn_test(vec2 pos);
 
+    float get_pathfind_timer();
+
+    void add_pathfind_timer(float dt);
+
+    void reset_pathfind_timer();
+
     // manage spawn rates and distances to player
     const float MIN_DISTANCE_FROM_PLAYER = 141.f;  // Distance of ~12 tiles
     const float MIN_DISTANCE_FROM_PLAYER_SQ = MIN_DISTANCE_FROM_PLAYER * MIN_DISTANCE_FROM_PLAYER;
@@ -42,6 +48,7 @@ public:
 
 private:
     float spawn_countdown = REPOPULATE_INTERVAL;
+    float pathfind_timer;
 
     CreatureSystem() = default;
 
