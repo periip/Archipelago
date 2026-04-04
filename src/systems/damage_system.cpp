@@ -11,6 +11,7 @@
 #include "core/sound_engine.hpp"
 #include "core/world_init.hpp"
 #include "render/sprite_handler.hpp"
+#include "systems/notification_system.hpp"
 #include "tween/keyframes.hpp"
 
 void DamageSystem::initialize(int a_priority) {
@@ -143,6 +144,10 @@ void DamageSystem::step(float dt) {
         if (registry.transforms.has(other)) {
             SoundEngine::get_instance()->play_sound_random_positional(
                 "hurt/reject", registry.transforms.get(other).position, 50.f, 0.4f);
+        }
+        if (g_player.active_hotbar_item()) {
+            NotificationSystem::get_instance()->create_notification("This tool seems to have no effect here...",
+                                                                    *g_player.active_hotbar_item());
         }
         return;
     });
