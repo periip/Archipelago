@@ -13,13 +13,11 @@ struct ThirstSourceDef {
     int         restore_amount;
     float       refill_cooldown_ms;  // 0 = infinite use, no cooldown
     float       proximity_radius;
-    vec4        collision_box;       // x, y, w, h  from tileset objectgroup
+    vec4        collision_box;       
 };
 
 constexpr ThirstSourceDef DEFINITIONS[] = {
-    // WELL   tile objectgroup: x:5, y:0, w:11, h:15
     { "structures/well",      10,  0.f,           TILE_SIZE * 2.f, { 5.f, 0.f, 11.f, 15.f } },
-    // WATER_BOX  merged foot AABB from tile ids 6/7: x:3, y:10, w:13, h:6
     { "structures/water_box",  5,  30.f * 1000.f, TILE_SIZE * 1.5f, { 3.f, 10.f, 13.f, 6.f } },
 };
 
