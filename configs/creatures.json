@@ -269,7 +269,7 @@
     ],
     "ai_type": "chase_attack",
     "ai_params": {
-      "detection_radius": 50.0,
+      "detection_radius": 64.0,
       "attack_radius": 16.0
     },
     "texture_prefix": "lightblue_slime"
@@ -279,7 +279,8 @@
     "behavior": "HOSTILE",
     "health": 10,
     "damage": 3,
-    "speed": 24,
+    "range": 0.9,
+    "speed": 20,
     "scale": -3.0,
     "anim_interval": 200.0,
     "spawn_time": [

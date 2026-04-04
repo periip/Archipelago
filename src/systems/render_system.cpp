@@ -30,6 +30,10 @@ RenderSystem::~RenderSystem() {
         on_resize.remove(resize_listener_id);
         resize_listener_id = -1;
     }
+    if (instance_vbo_id != 0) {
+        glDeleteBuffers(1, &instance_vbo_id);
+        instance_vbo_id = 0;
+    }
     glfwDestroyWindow(window);
 }
 
@@ -395,9 +399,9 @@ void RenderSystem::step(float dt) {
 
         pause_screen.update(dt);  //  drives the slide animation
 
-        render();           // Render all layers to framebuffers
+        render();             // Render all layers to framebuffers
         post_processing(dt);  // Perform post-processing to any framebuffers
-        draw();             // Composite layers to screen
+        draw();               // Composite layers to screen
 
         pause_screen.draw();  //  after draw() so it renders on top
 
