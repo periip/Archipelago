@@ -25,6 +25,11 @@ void NoteWindow::toggle_open() {
     // Play the map opening sound (same for notes)
     SoundEngine::get_instance()->play_sound("ui/map", 0.4);
     BaseWindow::toggle_open();
+
+    // Clear pending note when closing
+    if (!is_open()) {
+        pending_note.clear();
+    }
 }
 
 // Show the note image and description on hover (similar as crafting window's recipe)
@@ -53,8 +58,33 @@ void NoteWindow::draw_note_icon(const NoteEntry& entry, int id) {
     ImGui::PopID();
 }
 
+void NoteWindow::draw_note_preview(const NoteEntry& entry) {
+    ImGui::Image(entry.preview_id, entry.preview_size, ImVec2(0, 1), ImVec2(1, 0));
+    if (!entry.description.empty()) {
+        ImGui::TextUnformatted(entry.description.c_str());
+    }
+    ImGui::Spacing();
+    if (ImGui::Button("Dismiss")) {
+        pending_note.clear();
+        set_open(false);
+    }
+}
+
 void NoteWindow::draw_contents() {
     rebuild_entries();
+
+    // Auto-show a newly picked up note
+    if (!pending_note.empty()) {
+        for (const auto& entry : note_entries) {
+            if (entry.note_name == pending_note) {
+                draw_note_preview(entry);
+                return;  // skip the grid while previewing
+            }
+        }
+        // Note wasn't found in entries, clear it
+        pending_note.clear();
+    }
+
     update_layout();
 
     draw_hint_popup();
@@ -78,7 +108,12 @@ ImGuiWindowFlags NoteWindow::get_window_flags() const {
 
 void NoteWindow::draw() {
     if (g_player.collected_notes.empty()) {
+        pending_note.clear();
         return;
+    }
+
+    if (!is_open()) {
+        pending_note.clear();
     }
 
     BaseWindow::draw();
@@ -89,9 +124,15 @@ void NoteWindow::update_layout() {
                               0.f, true);
 }
 
+void NoteWindow::show_note(const std::string& note_name) {
+    pending_note = note_name;
+    set_open(true);
+}
+
 void NoteWindow::reset() {
     BaseWindow::reset();  // resets the hint
     seen_notes.clear();
+    pending_note.clear();
 }
 
 // sync note_entries with g_player.collected_notes every frame

@@ -12,6 +12,7 @@
 #include "render/animation_state_handler.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/ui/base_window.hpp"
+#include "render/ui/note_window.hpp"
 #include "render_system.hpp"
 #include "tween/keyframes.hpp"
 
@@ -238,7 +239,10 @@ void PlayerControlSystem::handle_interact() {
         if (type == "NOTE") {
             if (registry.note_items.has(nearest_entity)) {
                 const auto& note_item = registry.note_items.get(nearest_entity);
-                g_player.add_note(note_item.note_name);
+                // g_player.add_note(note_item.note_name);
+                if (g_player.add_note(note_item.note_name)) {
+                    RenderSystem::get_instance()->get_ui().get_note_window().show_note(note_item.note_name);
+                }
                 create_tween_entity(nearest_entity, true, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
                 SoundEngine::get_instance()->play_sound_random_positional(
                     "pickup", registry.transforms.get(nearest_entity).position, 50.f, 0.2f);

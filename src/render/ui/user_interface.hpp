@@ -6,6 +6,8 @@
 #include "death_screen.hpp"
 #include "render/ui/old_man_screen.hpp"
 
+class NoteWindow;
+
 class UserInterface final : Singleton<UserInterface> {
     // Windows
     std::vector<std::unique_ptr<BaseWindow>> windows;
@@ -35,6 +37,8 @@ public:
     OldManScreen& get_old_man_screen() {
         return old_man_screen;
     }
+
+    NoteWindow& get_note_window();
 
     bool check_imgui_wants_mouse();
 

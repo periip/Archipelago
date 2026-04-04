@@ -21,10 +21,12 @@ class NoteWindow final : public BaseWindow {
 
     std::vector<NoteEntry> note_entries;
     std::set<std::string> seen_notes;
+    std::string pending_note;  // set externally on first pickup
     int note_columns = 1;
 
     void draw_note_icon(const NoteEntry& entry, int id);  // draws one note icon
     void draw_note_tooltip(const NoteEntry& entry);       // draws the hover preview
+    void draw_note_preview(const NoteEntry& entry);
     void rebuild_entries();                               // syncs note_entries with player's collected_notes
     void update_layout();
     void draw_contents() override;
@@ -32,6 +34,8 @@ class NoteWindow final : public BaseWindow {
     void toggle_open() override;
 
 public:
+    void show_note(const std::string& note_name);
+
     void initialize() override;
     void reset() override;
     void draw() override;
