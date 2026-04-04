@@ -108,7 +108,7 @@ void RenderSystem::create_window() {
 
     Image image(texture_path("ui/cursor_none.png"));
     GLFWimage glfw_image{image.get_width(), image.get_height(), image.get_raw_data()};
-    GLFWcursor* cursor = glfwCreateCursor(&glfw_image, 0, 0);
+    cursor = glfwCreateCursor(&glfw_image, 0, 0);
     if (cursor == nullptr) {
         logger.error("Failed to create a cursor for the game.");
     }

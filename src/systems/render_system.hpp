@@ -41,7 +41,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     int max_layers;
     bool resize_pending;
     vec2 default_size;
-    GLFWcursor* cursor;
+    GLFWcursor* cursor = nullptr;
 
     // Depth test layers storing which layers perform depth test
     std::vector<int> depth_test_layers;
