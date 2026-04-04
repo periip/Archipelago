@@ -66,16 +66,13 @@ void MoonPuzzleSystem::update_sprites(bool alternate, MoonPuzzleController& cont
 
         for (const Entity& indicator_entity : controller.indicators) {
             Sprite& moon_sp = registry.sprites.get(indicator_entity);
-            if (alternate) {
-                SpriteHandler::shift_img_loc_of_sprite(moon_sp, 0, 1);
-            } else {
-                SpriteHandler::shift_img_loc_of_sprite(moon_sp, 0, -1);
-            }
+            const int frame_offset = alternate ? 1 : -1;
+            SpriteHandler::shift_img_loc_of_sprite(moon_sp, 0, frame_offset);
         }
 
         for (const Entity& block_entity : controller.children) {
             Sprite& block_sp = registry.sprites.get(block_entity);
-            const int channel_offset = (alternate) ? -1 : 1;
+            const int channel_offset = alternate ? 1 : -1;
             SpriteHandler::shift_img_loc_of_sprite(block_sp, channel_offset, 0);
         }
     }
