@@ -167,9 +167,16 @@ void BaseWindow::draw_hint_popup() {
         return;
     }
 
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const float child_width = ImGui::GetContentRegionAvail().x;
+    const float wrapped_text_width = std::max(1.0f, child_width - style.WindowPadding.x * 2.0f);
+    const float text_height = ImGui::CalcTextSize(hint_text.c_str(), nullptr, false, wrapped_text_width).y;
+    const float hint_height =
+        style.WindowPadding.y * 2.0f + text_height + style.ItemSpacing.y + ImGui::GetFrameHeight();
+
     ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.15f, 0.15f, 0.3f, 0.9f));
-    const float hint_height = ImGui::GetTextLineHeightWithSpacing() * 2.0f + ImGui::GetFrameHeightWithSpacing() + 8.0f;
-    ImGui::BeginChild("##hint", ImVec2(0, hint_height), true, ImGuiWindowFlags_NoScrollbar);
+    ImGui::BeginChild("##hint", ImVec2(0, hint_height), true,
+                      ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
     ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.2f, 0.2f, 1.0f));  // make it red
     ImGui::TextWrapped("%s", hint_text.c_str());
     ImGui::PopStyleColor();
