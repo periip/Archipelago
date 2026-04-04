@@ -31,7 +31,12 @@ void AnimationSystem::step(float dt) {
             if (!verdict) {
                 // Animation is not a loop and it has been completed
                 if (animate_item.pop_when_complete) {
-                    AnimationStateHandler::pop_animate_item(animate, sprite);
+                    // If creature is dead, don't pop back to idle
+                    if (registry.creatures.has(entity) && registry.creatures.get(entity).state == CreatureState::DEAD) {
+                        registry.sprites.remove(entity);
+                    } else {
+                        AnimationStateHandler::pop_animate_item(animate, sprite);
+                    }
                 }
                 // Else just stay at the last frame, do nothing
             }

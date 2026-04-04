@@ -221,6 +221,9 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
 
         if (registry.death_tweens.has(entity)) {
             create_tween_entity(entity, true, registry.death_tweens.get(entity).frames);
+            if (registry.sprites.has(entity)) {
+                registry.sprites.remove(entity);
+            }
         }
 
         // Play its death sound
