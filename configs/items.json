@@ -117,12 +117,6 @@
       "hunger": 2
     }
   },
-  "OASIS_WATER": {
-    "clean_name": "Oasis Water",
-    "is_placeable": false,
-    "is_equipable": false,
-    "tooltip": "may or may not have come from a tap"
-  },
   "SEASHELL": {
     "clean_name": "Seashell",
     "tooltip": "She sells seashells by the seashore."
@@ -411,47 +405,6 @@
       },
       {
         "item": "LOG",
-        "quantity": 4
-      }
-    ],
-    "max_stack": 1
-  },
-  "SLEEPING_BAG": {
-    "clean_name": "Sleeping bag",
-    "is_placeable": true,
-    "is_equipable": true,
-    "tooltip": "A sleeping bag that let you pass time more quickly.",
-    "recipe": [
-      {
-        "item": "FEATHER",
-        "quantity": 10
-      },
-      {
-        "item": "PELT",
-        "quantity": 4
-      },
-      {
-        "item": "LEATHER",
-        "quantity": 8
-      }
-    ],
-    "max_stack": 1
-  },
-  "BINOCULARS": {
-    "clean_name": "Binoculars",
-    "is_equipable": true,
-    "tooltip": "With these bionoculars I will see things so so far away",
-    "recipe": [
-      {
-        "item": "STRING",
-        "quantity": 6
-      },
-      {
-        "item": "GLASS",
-        "quantity": 8
-      },
-      {
-        "item": "LEATHER",
         "quantity": 4
       }
     ],
