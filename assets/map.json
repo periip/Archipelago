@@ -7103,6 +7103,72 @@
                  "width":0,
                  "x":1959.90909090909,
                  "y":3208.20454545455
+                }, 
+                {
+                 "height":37.875,
+                 "id":323,
+                 "name":"well",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":28.125,
+                 "x":1168,
+                 "y":2218.5
+                }, 
+                {
+                 "height":75.272727272727,
+                 "id":324,
+                 "name":"waterbox1",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":32.7272727272727,
+                 "x":1936,
+                 "y":2802.36363636364
+                }, 
+                {
+                 "height":76.727272727273,
+                 "id":325,
+                 "name":"waterbox2",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":30.5454545454545,
+                 "x":2032.36363636364,
+                 "y":2785.45454545455
+                }, 
+                {
+                 "height":75.25,
+                 "id":326,
+                 "name":"waterbox3",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":28.25,
+                 "x":2098.75,
+                 "y":2722.75
+                }, 
+                {
+                 "height":75.5,
+                 "id":327,
+                 "name":"waterbox4",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":31,
+                 "x":2112.25,
+                 "y":2642
+                }, 
+                {
+                 "height":73.25,
+                 "id":328,
+                 "name":"waterbox5",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":28.75,
+                 "x":2113.75,
+                 "y":2563.25
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -10175,7 +10241,7 @@
          "y":0
         }],
  "nextlayerid":46,
- "nextobjectid":322,
+ "nextobjectid":330,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.11.2",
