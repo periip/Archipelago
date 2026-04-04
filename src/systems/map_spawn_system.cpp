@@ -217,7 +217,7 @@ void DemoSystem::spawn_ground_items() {
 
         for (const vec2& point : spawn_points) {
             create_ground_item(definition->item_id, point, definition->sprite, definition->variants,
-                               definition->item_scale);
+                               definition->item_scale, definition->drops);
         }
     }
 }

@@ -83,6 +83,7 @@ void load_spawn_definitions(const std::string& path) {
             def.sprite = val.at("sprite").get<std::string>();
             def.variants = val.value("variants", 1);
             def.item_scale = val.value("item_scale", 1.f);
+            def.drops = val.value("drops", std::vector<DropEntry>{});
             if (val.contains("sampling_aabb")) {
                 def.sampling_aabb = parse_aabb_compat(val["sampling_aabb"], def.sampling_aabb);
             }

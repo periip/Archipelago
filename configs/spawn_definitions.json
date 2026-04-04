@@ -23,6 +23,94 @@
       "sprite": "seashell",
       "variants": 1,
       "item_scale": 1.0
+    },
+    "strawberry_plant": {
+      "item_id": "STRAWBERRY_PLANT",
+      "sprite": "strawberry_plant",
+      "variants": 1,
+      "item_scale": 1.0,
+      "drops": [
+        {
+          "item": "STRAWBERRY",
+          "min": 1,
+          "max": 3,
+          "chance": 1.0
+        }
+      ],
+      "sampling_aabb": {
+        "top_left": [-8.0, 8.0],
+        "top_right": [8.0, 8.0],
+        "bottom_left": [-8.0, -8.0],
+        "bottom_right": [8.0, -8.0],
+        "block_movement": false,
+        "offset": [0.0, 0.0]
+      }
+    },
+    "blueberry_plant": {
+      "item_id": "BLUEBERRY_PLANT",
+      "sprite": "blueberry_plant",
+      "variants": 1,
+      "item_scale": 1.0,
+      "drops": [
+        {
+          "item": "BLUEBERRY",
+          "min": 1,
+          "max": 3,
+          "chance": 1.0
+        }
+      ],
+      "sampling_aabb": {
+        "top_left": [-8.0, 8.0],
+        "top_right": [8.0, 8.0],
+        "bottom_left": [-8.0, -8.0],
+        "bottom_right": [8.0, -8.0],
+        "block_movement": false,
+        "offset": [0.0, 0.0]
+      }
+    },
+    "cabbage_plant": {
+      "item_id": "CABBAGE_PLANT",
+      "sprite": "cabbage_plant",
+      "variants": 1,
+      "item_scale": 1.0,
+      "drops": [
+        {
+          "item": "CABBAGE",
+          "min": 1,
+          "max": 1,
+          "chance": 1.0
+        }
+      ],
+      "sampling_aabb": {
+        "top_left": [-8.0, 8.0],
+        "top_right": [8.0, 8.0],
+        "bottom_left": [-8.0, -8.0],
+        "bottom_right": [8.0, -8.0],
+        "block_movement": false,
+        "offset": [0.0, 0.0]
+      }
+    },
+    "carrot_plant": {
+      "item_id": "CARROT_PLANT",
+      "sprite": "carrot_plant",
+      "variants": 1,
+      "item_scale": 1.0,
+      "drops": [
+        {
+          "item": "CARROT",
+          "min": 1,
+          "max": 2,
+          "chance": 1.0
+        }
+      ],
+      "sampling_aabb": {
+        "top_left": [-8.0, 8.0],
+        "top_right": [8.0, 8.0],
+        "bottom_left": [-8.0, -8.0],
+        "bottom_right": [8.0, -8.0],
+        "block_movement": false,
+        "offset": [0.0, 0.0]
+      }
     }
   },
   "resource_nodes": {
