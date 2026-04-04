@@ -261,8 +261,8 @@ void create_old_man() {
 
 void spawn_bucket_near_well() {
     const auto entity = Entity();
-    vec2 well_pos = Map::get_instance()->get_object_location("old_man");
-    vec2 bucket_pos = vec2(well_pos.x - 30.f, well_pos.y - 30.0f);
+    const vec2 well_pos = Map::get_instance()->get_object_location("old_man");
+    const vec2 bucket_pos = vec2(well_pos.x - 30.f, well_pos.y - 30.0f);
 
     registry.transforms.emplace(entity, bucket_pos, 0.f, vec2(1.f));
     registry.static_transforms.insert(entity, {to_optimized_model_matrix(registry.transforms.get(entity))});
