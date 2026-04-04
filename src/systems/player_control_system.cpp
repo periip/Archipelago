@@ -186,7 +186,7 @@ void PlayerControlSystem::handle_attack() {
         const auto& velocity = g_player.motion().velocity;
 
         // If the player is not moving allow the mouse to override the direction
-        if (velocity.x < 0.1f && velocity.y < 0.1f) {
+        if (abs(velocity.x) < 0.1f && abs(velocity.y) < 0.1f) {
             // Sync player facing direction based on the mouse position relative to the center of the screen
             // Calculate the unit vector between center of the screen and mouse position
             const int window_width = RenderSystem::get_instance()->get_window_width();
