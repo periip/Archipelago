@@ -261,8 +261,9 @@ void create_old_man() {
 
 void spawn_bucket_near_well() {
     const auto entity = Entity();
-
-    registry.transforms.emplace(entity, Map::get_instance()->get_object_location("water_bucket"), 0.f, vec2(1.f));
+    vec2 bucket_map_position = Map::get_instance()->get_object_location("water_bucket");
+    bucket_map_position.x -= 10.f;
+    registry.transforms.emplace(entity, bucket_map_position, 0.f, vec2(1.f));
     registry.static_transforms.insert(entity, {to_optimized_model_matrix(registry.transforms.get(entity))});
     registry.sprites.insert(entity, SpriteHandler::create_sprite("items/water_bucket", LayerType::OBJECTS));
     registry.interactables.emplace(entity);
