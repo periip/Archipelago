@@ -4,6 +4,7 @@
 
 #include "core/ecs/components.hpp"
 #include "systems/creatures/behaviour_tree.hpp"
+#include "systems/creatures/behaviour_tree_nodes.hpp"
 
 // Status nodes
 struct IsLowHealth : BTNode {
@@ -92,5 +93,17 @@ struct StayIdle : BTNode {
 };
 
 struct WanderAround : BTNode {
+    BTStatus tick(AIContext& ctx) override;
+};
+
+struct DecayAggro : BTNode {
+    BTStatus tick(AIContext& ctx) override;
+};
+
+struct DecayTrigger : BTNode {
+    BTStatus tick(AIContext& ctx) override;
+};
+
+struct IsPlayerAttacked : BTNode {
     BTStatus tick(AIContext& ctx) override;
 };

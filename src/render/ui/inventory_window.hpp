@@ -1,5 +1,6 @@
 #pragma once
 
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -8,36 +9,59 @@
 #include "core/ecs/components.hpp"
 
 class InventoryWindow final : public BaseWindow {
-    struct ResourceItem {
-        ItemType type;
-        std::string_view name;
-        int count = 0;
-        std::string_view tooltip;
-        std::string item_texture;
-    };
-
-    struct ToolItem {
+    struct UnstackableItem {
         ItemType type;
         std::string_view name;
         std::string_view detail;
         std::string item_texture;
+
+        UnstackableItem(const std::string& it = "TWIG", const std::string& n = "error", const std::string& d = "error",
+                        const std::string& t = "error") :
+            type(it),
+            name(n),
+            detail(d),
+            item_texture(t) {}
     };
 
-    std::vector<ResourceItem> resources;
-    std::vector<ToolItem> tools;
+    struct StackableItem : public UnstackableItem {
+        int count;
+
+        StackableItem(const std::string& it = "TWIG", const std::string& n = "error", int amt = 0,
+                      const std::string& d = "error", const std::string& t = "error") :
+            UnstackableItem(it, n, d, t),
+            count(amt) {}
+    };
+
+    std::set<ItemType> seen_items;
+    std::vector<StackableItem> resources;
+    std::vector<UnstackableItem> tools;
+    std::vector<UnstackableItem> key_items;
+  
     int resource_columns = 1;
     int tool_columns = 1;
+    int key_item_columns = 1;
     float resources_child_height = 0.0f;
     float tools_child_height = 0.0f;
+    float key_items_child_height = 0.0f;
 
     void draw_contents() override;
     void draw_resources();
     void draw_tools();
-    void draw_resource_row(const ResourceItem& item, int id);
-    std::vector<ResourceItem> get_resources();
-    std::vector<ToolItem> get_tools();
+    void render_item_icon(const bool is_consumable, const Texture& texture, const vec4& ui_coords,
+                          const UnstackableItem& item);
+    void draw_key_items();
+    void draw_resource_row(const StackableItem& item, int id);
+
+    std::vector<StackableItem> get_resources();
+    std::vector<UnstackableItem> get_tools();
+    std::vector<UnstackableItem> get_key_items();
     void update_layout();
 
 public:
     void initialize() override;
+
+    void reset() override {
+        BaseWindow::reset();
+        seen_items.clear();
+    }
 };

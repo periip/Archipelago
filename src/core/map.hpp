@@ -253,7 +253,7 @@ public:
     /**
      * @brief Returns layer name at tile location
      */
-    std::string get_tile_layer(vec2 tile_coords);
+    std::string get_tile_layer(vec2 pos);
 
     bool check_partial(const vec2& tile_coords);
 

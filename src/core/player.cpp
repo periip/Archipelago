@@ -60,7 +60,7 @@ void GlobalPlayer::initialize() {
 
     // When the game starts, the player has reduced hp
     registry.healths.emplace(_entity, STARTING_HP, MAX_HP);
-    registry.vitals.emplace(_entity, 2, 30.f * 1000.f, 2, 45.f * 1000.f);
+    registry.vitals.emplace(_entity, STARTING_HUNGER, 30.f * 1000.f, STARTING_THIRST, 45.f * 1000.f);
 
     registry.footsteps.emplace(_entity, "player/grass", 333.f, 0.3f);
     registry.saveables.emplace(_entity);
@@ -85,6 +85,7 @@ void GlobalPlayer::on_death() {
     if (is_dead) {
         return;
     }
+    SoundEngine::get_instance()->stop_music();  // stop ambush music if playing
     is_dead = true;
     logger.info("Player has died.");
     death_elapsed_ms = 0.f;
@@ -93,20 +94,20 @@ void GlobalPlayer::on_death() {
     health() = 0.f;
     motion().velocity = vec2(0.f);
 
-    if (registry.animates.has(_entity)) {
-        registry.animates.remove(_entity);
+    if (registry.sprites.has(_entity)) {
+        auto& sprite = registry.sprites.get(_entity);
+        if (registry.animates.has(_entity)) {
+            registry.animates.remove(_entity);
+        }
+        auto& animate = registry.animates.emplace(_entity);
+        AnimationStateHandler::add_animate_item(animate, sprite, get_death_path(), false, 250.f, 0, 0, false);
     }
 
     const vec2 death_pos = transform().position;
     auto items = inventory().items;
     for (auto& item : items) {
         const ItemType& type = item.first;
-        if (item_definitions[type].is_equipable) {
-            continue;
-        }
-
-        // Cannot drop the map
-        if (type == "MAP") {
+        if (item_definitions[type].is_equipable || item_definitions[type].is_important) {
             continue;
         }
 
@@ -124,13 +125,24 @@ void GlobalPlayer::on_death() {
         }
     }
 
+    // Reset all player attacked components
+    registry.player_attackeds.clear();
+
     NotificationSystem::get_instance()->create_notification("You have died");
 }
 
 void GlobalPlayer::respawn() {
     transform().position = respawn_loc;
-    health().hp = MAX_HP;
-    vitals() = {MAX_HUNGER, MAX_THIRST};
+
+    if (!Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed) {
+        // If the player hasn't completed the restore strength tutorial goal, respawning only restores them to starting
+        // hp and vitals, this is to encourage completeing the goal instead of just wandering off
+        health() = {STARTING_HP, MAX_HP};
+        vitals() = {STARTING_HUNGER, STARTING_THIRST};
+    } else {
+        health() = {MAX_HP, MAX_HP};
+        vitals() = {MAX_HUNGER, MAX_THIRST};
+    }
     motion().velocity = vec2(0.f);
     attack_cooldown_ms = 0.f;
 
@@ -138,6 +150,9 @@ void GlobalPlayer::respawn() {
     death_elapsed_ms = 0.f;
 
     if (registry.sprites.has(_entity)) {
+        if (registry.animates.has(_entity)) {
+            registry.animates.remove(_entity);
+        }
         auto& animate = registry.animates.emplace(_entity);
         auto& sprite = registry.sprites.get(_entity);
         AnimationStateHandler::add_animate_item(animate, sprite, "character/character_orange", true, 100.f, 0, -1);
@@ -454,6 +469,7 @@ bool GlobalPlayer::consume_item(const ItemType& type) {
     Game::get_instance()->consumed_item = true;
 
     logger.info("Consumed %s", def.clean_name.data());
+    on_consume_item.dispatch(type);
     return remove_items(type, 1);
 }
 
@@ -462,16 +478,15 @@ bool GlobalPlayer::equip_item(const ItemType& type) {
         return false;
     }
 
+    const auto it = std::find(equipped_items.begin(), equipped_items.end(), type);
     if (equipped_items.size() >= static_cast<size_t>(num_hotbar_slots)) {
-        const auto it = std::find(equipped_items.begin(), equipped_items.end(), type);
         if (it != equipped_items.end()) {
             auto index = std::distance(equipped_items.begin(), it);
             std::swap(equipped_items[index], equipped_items[active_hotbar_slot]);
         } else {
             equipped_items[active_hotbar_slot] = type;
         }
-
-    } else {
+    } else if (it == equipped_items.end()) {
         equipped_items.push_back(type);
     }
 
@@ -549,6 +564,10 @@ std::string GlobalPlayer::get_idle_path() const {
 
 std::string GlobalPlayer::get_walk_path() const {
     return walk_path;
+}
+
+std::string GlobalPlayer::get_death_path() const {
+    return death_path;
 }
 
 GlobalPlayer g_player;

@@ -23,6 +23,62 @@
       "sprite": "seashell",
       "variants": 1,
       "item_scale": 1.0
+    },
+    "strawberry_plant": {
+      "item_id": "STRAWBERRY_PLANT",
+      "sprite": "strawberry_plant",
+      "variants": 1,
+      "item_scale": 1.0,
+      "drops": [
+        {
+          "item": "STRAWBERRY",
+          "min": 1,
+          "max": 3,
+          "chance": 1.0
+        }
+      ]
+    },
+    "blueberry_plant": {
+      "item_id": "BLUEBERRY_PLANT",
+      "sprite": "blueberry_plant",
+      "variants": 1,
+      "item_scale": 1.0,
+      "drops": [
+        {
+          "item": "BLUEBERRY",
+          "min": 1,
+          "max": 3,
+          "chance": 1.0
+        }
+      ]
+    },
+    "cabbage_plant": {
+      "item_id": "CABBAGE_PLANT",
+      "sprite": "cabbage_plant",
+      "variants": 1,
+      "item_scale": 1.0,
+      "drops": [
+        {
+          "item": "CABBAGE",
+          "min": 1,
+          "max": 1,
+          "chance": 1.0
+        }
+      ]
+    },
+    "carrot_plant": {
+      "item_id": "CARROT_PLANT",
+      "sprite": "carrot_plant",
+      "variants": 1,
+      "item_scale": 1.0,
+      "drops": [
+        {
+          "item": "CARROT",
+          "min": 1,
+          "max": 2,
+          "chance": 1.0
+        }
+      ]
     }
   },
   "resource_nodes": {
@@ -50,7 +106,36 @@
       "sampling_aabb_from_mesh": true,
       "death_tween": {
         "type": "TREE_FALL_AND_FADE",
-        "anchor": [-3.0, -10.285714]
+        "anchor": [ -3.0, -10.285714 ]
+      },
+      "particle_type": "LEAF",
+      "particle_probability": 0.3
+    },
+    "palm_tree": {
+      "node_id": "PALM_TREE",
+      "sprite": "palmtrees/tree",
+      "variants": 3,
+      "drops": [
+        {
+          "item": "LOG",
+          "min": 4,
+          "max": 5,
+          "chance": 1.0
+        },
+        {
+          "item": "COCONUT",
+          "min": 1,
+          "max": 2,
+          "chance": 1.0
+        }
+      ],
+      "health": 10,
+      "scale": 4.0,
+      "coll_mesh": "palm_tree",
+      "sampling_aabb_from_mesh": true,
+      "death_tween": {
+        "type": "TREE_FALL_AND_FADE",
+        "anchor": [ -3.0, -10.285714 ]
       },
       "particle_type": "LEAF",
       "particle_probability": 0.3
@@ -76,25 +161,25 @@
       "health": 2,
       "scale": 1.0,
       "node_aabb": {
-        "top_left": [-2.0, 3.0],
-        "top_right": [2.0, 3.0],
-        "bottom_left": [-2.0, -4.0],
-        "bottom_right": [2.0, -4.0],
+        "top_left": [ -2.0, 3.0 ],
+        "top_right": [ 2.0, 3.0 ],
+        "bottom_left": [ -2.0, -4.0 ],
+        "bottom_right": [ 2.0, -4.0 ],
         "block_movement": true,
-        "offset": [0.0, 0.0]
+        "offset": [ 0.0, 0.0 ]
       },
       "sampling_aabb": {
-        "top_left": [-2.0, 3.0],
-        "top_right": [2.0, 3.0],
-        "bottom_left": [-2.0, -4.0],
-        "bottom_right": [2.0, -4.0],
+        "top_left": [ -2.0, 3.0 ],
+        "top_right": [ 2.0, 3.0 ],
+        "bottom_left": [ -2.0, -4.0 ],
+        "bottom_right": [ 2.0, -4.0 ],
         "block_movement": true,
-        "offset": [0.0, 0.0]
+        "offset": [ 0.0, 0.0 ]
       },
       "death_tween": {
         "type": "BOUNCE",
         "time": 0.5,
-        "target": [10.0, 0.0],
+        "target": [ 10.0, 0.0 ],
         "target_mode": "SPAWN_MINUS_OFFSET"
       }
     },
@@ -119,12 +204,12 @@
       "health": 8,
       "scale": 1.0,
       "sampling_aabb": {
-        "top_left": [-2.0, 3.0],
-        "top_right": [2.0, 3.0],
-        "bottom_left": [-2.0, -4.0],
-        "bottom_right": [2.0, -4.0],
+        "top_left": [ -2.0, 3.0 ],
+        "top_right": [ 2.0, 3.0 ],
+        "bottom_left": [ -2.0, -4.0 ],
+        "bottom_right": [ 2.0, -4.0 ],
         "block_movement": true,
-        "offset": [0.0, 0.0]
+        "offset": [ 0.0, 0.0 ]
       },
       "death_tween": {
         "type": "FADE_OUT",
@@ -146,12 +231,12 @@
       "health": 1,
       "scale": 1.0,
       "sampling_aabb": {
-        "top_left": [-2.0, 3.0],
-        "top_right": [2.0, 3.0],
-        "bottom_left": [-2.0, -4.0],
-        "bottom_right": [2.0, -4.0],
+        "top_left": [ -2.0, 3.0 ],
+        "top_right": [ 2.0, 3.0 ],
+        "bottom_left": [ -2.0, -4.0 ],
+        "bottom_right": [ 2.0, -4.0 ],
         "block_movement": true,
-        "offset": [0.0, 0.0]
+        "offset": [ 0.0, 0.0 ]
       },
       "death_tween": {
         "type": "FADE_OUT",

@@ -12,6 +12,7 @@ void DemoSystem::initialize(const int a_priority) {
     mouse_button_listener_id = on_mouse_button.listen(this, &DemoSystem::on_click);
     scroll_listener_id = ::on_scroll.listen(this, &DemoSystem::on_scroll);
     resize_listener_id = on_resize.listen(this, &DemoSystem::on_window_resize);
+    eat_listener_id = on_consume_item.listen(this, &DemoSystem::on_eat);
 
     GameSystem::initialize(a_priority);
 }
@@ -32,6 +33,10 @@ DemoSystem::~DemoSystem() {
     if (resize_listener_id != -1) {
         on_resize.remove(resize_listener_id);
         resize_listener_id = -1;
+    }
+    if (eat_listener_id != -1) {
+        on_consume_item.remove(eat_listener_id);
+        eat_listener_id = -1;
     }
 }
 

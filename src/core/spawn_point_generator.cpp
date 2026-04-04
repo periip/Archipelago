@@ -104,6 +104,10 @@ std::vector<vec2> SpawnPointGenerator::generate_points(std::vector<ZoneT>& zones
 
         if (!zone.is_tiles_cached) {
             zone.cached_tiles = get_valid_tiles(zone, aabb, scale);
+            if (zone.cached_tiles.empty()) {
+                logger.error("No valid tiles found for zone type: %s", zone.type.c_str());
+                return {};
+            }
             zone.is_tiles_cached = true;
         }
 
@@ -161,6 +165,7 @@ std::vector<vec2> SpawnPointGenerator::generate_resource_points(const std::strin
 std::vector<vec2> SpawnPointGenerator::generate_poisson_disk(const SpawnZone& zone, const AABB& aabb, float scale,
                                                              float density, int max_count) {
     // Density inversely proportional to spacing
+    // const float min_spacing = max(16.f, static_cast<float>(zone.min_spacing));
     const float spacing = static_cast<float>(zone.min_spacing) / density;
     std::vector<vec2> accepted;
     std::vector<vec2> active;
@@ -168,6 +173,9 @@ std::vector<vec2> SpawnPointGenerator::generate_poisson_disk(const SpawnZone& zo
 
     const std::vector<ivec2>& valid_tiles = zone.cached_tiles;
 
+    if (valid_tiles.size() == 0) {
+        return {};
+    }
     // Find random valid first point
     const ivec2 random_tile_coord =
         valid_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_tiles.size()) - 1)];
@@ -238,7 +246,7 @@ vec2 SpawnPointGenerator::random_annulus_point(const vec2& origin, float radius)
 }
 
 bool SpawnPointGenerator::is_valid_layer(vec2 pos, const std::vector<std::string>& layers) {
-    const std::string map_layer = Map::get_instance()->get_tile_layer(Map::get_instance()->get_tile_coords(pos));
+    const std::string map_layer = Map::get_instance()->get_tile_layer(pos);
     // TODO(Urgent)(Perry): I think this is wrong, have to test later. Doesn't seem to be making problems rn
     for (const std::string& layer : layers) {
         if (layer == map_layer) {

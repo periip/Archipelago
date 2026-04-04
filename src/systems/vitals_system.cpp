@@ -10,7 +10,7 @@
 namespace {
 constexpr float HEALTH_REGEN_INTERVAL_MS = 20.f * 1000.f;
 constexpr int HEALTH_REGEN_AMOUNT = 1;
-constexpr float MIN_REGEN_PERCENT = 0.8f;  // Minimum percentage of combined vitals to regen health
+constexpr float MIN_REGEN_PERCENT = 0.8f;   // Minimum percentage of combined vitals to regen health
 constexpr float MIN_SPRINT_PERCENT = 0.4f;  // Minimum percentage of combined vitals to allow sprinting
 constexpr float SPRINT_VITAL_DECAY = 2.f;   // Multiplier for vital decay rate when sprinting
 }  // namespace

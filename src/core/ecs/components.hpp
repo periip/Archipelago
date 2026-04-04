@@ -32,6 +32,8 @@ struct CreatureTimer {
     float attack_cooldown = 0.f;           // time until next attack can be made
     float hit_timer = 0.f;                 // time until the creature applies damage
     float attack_timer = 0.f;              // time until attack state wears off
+    float deaggro_timer = 0.f;             // time until the creature deaggros
+    float detrigger_timer = 0.f;           // time until the creature detriggers
     float stuck_timer = STUCK_TIME_LIMIT;  // time the creature has been stuck in the same position (not moving enough)
                                            // before we consider it stuck
 };
@@ -685,8 +687,14 @@ using ModelMatrix = glm::mat3;
 struct RepairableTile {
     Texture rg_text;
     Texture broken_text;
+    bool is_collidable;
+    AABB box;
 
-    RepairableTile(Texture text = {}, Texture broken_text = {}) : rg_text(text), broken_text(broken_text) {}
+    RepairableTile(Texture text = {}, Texture broken_text = {}, bool collidable = true, AABB aabb = {}) :
+        rg_text(text),
+        broken_text(broken_text),
+        is_collidable(collidable),
+        box(aabb) {}
 };
 
 struct RepairableStruct {
@@ -731,4 +739,18 @@ struct Maze {
         map_regions(mr),
         enemy_count(e_c),
         enemy_type(enemy) {}
+};
+
+struct PlayerAttacked {};
+
+struct Chest {};
+
+struct Reusable {};
+
+struct WaterSource {};
+
+struct IFrame {
+    float duration;
+
+    IFrame(float d = 0.f) : duration(d) {}
 };

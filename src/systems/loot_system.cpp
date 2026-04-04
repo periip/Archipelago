@@ -4,8 +4,12 @@
 #include "core/ecs/registry.hpp"
 #include "core/logger.hpp"
 #include "core/map.hpp"
+#include "core/player.hpp"
 #include "core/randomizer.hpp"
+#include "core/sound_engine.hpp"
+#include "core/utilities.hpp"
 #include "core/world_init.hpp"
+#include "systems/notification_system.hpp"
 
 void LootSystem::initialize(const int a_priority) {
     GameSystem::initialize(a_priority);
@@ -19,6 +23,21 @@ void LootSystem::step(float /*dt*/) {
     };
 
     registry.interacteds.for_each([&](const Entity& entity, const auto&) {
+        if (registry.water_sources.has(entity)) {
+            auto& vitals = registry.vitals.get(g_player.entity());
+
+            if (g_player.has_items("GLASS_BOTTLE")) {
+                g_player.remove_items("GLASS_BOTTLE", 1);
+                g_player.add_items("BOTTLED_WATER", 1);
+                SoundEngine::get_instance()->play_sound("misc/drink", 0.5f);
+                NotificationSystem::create_notification("Water Bottle", "bottled_water");
+            } else {
+                NotificationSystem::create_notification("Use a glass bottle to obtain bottled water", "player");
+            }
+            registry.interacteds.remove(entity);
+            return;
+        }
+
         if (!registry.loot_tables.has(entity)) {
             return;
         }

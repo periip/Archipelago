@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "components.hpp"
+#include "core/ecs/ecs.hpp"
 #include "core/format.hpp"
 #include "core/logger.hpp"
 #include "ecs.hpp"
@@ -17,6 +18,7 @@ public:
     // created list of all components this game has
     ComponentContainer<Creature> creatures{"creatures"};
     ComponentContainer<Deadly> deadlys{"deadlys"};
+    ComponentContainer<PlayerAttacked> player_attackeds{"player_attackeds"};
     ComponentContainer<Health> healths{"healths"};
     ComponentContainer<Vitals> vitals{"vitals"};
     ComponentContainer<Lifespan> lifespans{"lifespans"};
@@ -72,6 +74,11 @@ public:
 
     ComponentContainer<RepairableStruct> repairable_structures{"repairable_structures"};
     ComponentContainer<Maze> mazes{"mazes"};
+    ComponentContainer<Chest> chests{"chests"};
+    ComponentContainer<Reusable> reusables{"reusables"};
+    ComponentContainer<WaterSource> water_sources{"water_sources"};
+
+    ComponentContainer<IFrame> iframes{"iframes"};
 
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
@@ -82,6 +89,7 @@ public:
         logger = Logger("ECS", LoggerCategory::Core);
         registry_list.push_back(&creatures);
         registry_list.push_back(&deadlys);
+        registry_list.push_back(&player_attackeds);
         registry_list.push_back(&healths);
         registry_list.push_back(&vitals);
         registry_list.push_back(&lifespans);
@@ -136,6 +144,11 @@ public:
         registry_list.push_back(&npcs);
 
         registry_list.push_back(&repairable_structures);
+        registry_list.push_back(&chests);
+        registry_list.push_back(&reusables);
+        registry_list.push_back(&water_sources);
+
+        registry_list.push_back(&iframes);
     }
 
     void clear_all_components();

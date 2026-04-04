@@ -9,8 +9,10 @@
 #include "core/map.hpp"
 #include "core/randomizer.hpp"
 #include "core/sound_engine.hpp"
+#include "core/utilities.hpp"
 #include "core/world_init.hpp"
 #include "render/sprite_handler.hpp"
+#include "systems/notification_system.hpp"
 #include "tween/keyframes.hpp"
 
 void DamageSystem::initialize(int a_priority) {
@@ -46,6 +48,14 @@ void DamageSystem::step(float dt) {
         }
         deadly.contact_timer_ms = deadly.contact_cooldown_ms;
         hurt(deadly.contact_entity, deadly.damage);
+    });
+
+    // clean up to reset the contact since the moving collision would not fire again if player just stay inside cactus
+    registry.deadlys.for_each([&](const Entity& /*e*/, Deadly& deadly) {
+        if (deadly.contact_entity.id() != 0 && !registry.collisions.has(deadly.contact_entity)) {
+            deadly.contact_entity = Entity();
+            deadly.contact_timer_ms = 0.f;
+        }
     });
 
     const size_t num_collisions = registry.collisions.size();
@@ -130,6 +140,18 @@ void DamageSystem::step(float dt) {
             return;
         }
 
+        // ignore things that have iframe
+        if (registry.iframes.has(other)) {
+            return;
+        } else {
+            const float iframe_duration =
+                (other == g_player.entity()) ? DEFAULT_IFRAME_LENGTH_PLAYER : DEFAULT_IFRAME_LENGTH;
+            registry.iframes.emplace(other, iframe_duration);
+        }
+
+        if (deadly.owner == g_player.entity() && !registry.player_attackeds.has(other)) {
+            registry.player_attackeds.emplace(other);
+        }
         hurt(other, deadly.damage, &entity);
         return;
 
@@ -144,14 +166,11 @@ void DamageSystem::step(float dt) {
             SoundEngine::get_instance()->play_sound_random_positional(
                 "hurt/reject", registry.transforms.get(other).position, 50.f, 0.4f);
         }
-        return;
-    });
-    // clean up to reset the contact since the moving collision would not fire again if player just stay inside cactus
-    registry.deadlys.for_each([&](const Entity& /*e*/, Deadly& deadly) {
-        if (deadly.contact_entity.id() != 0 && !registry.collisions.has(deadly.contact_entity)) {
-            deadly.contact_entity = Entity();
-            deadly.contact_timer_ms = 0.f;
+        if (g_player.active_hotbar_item()) {
+            NotificationSystem::get_instance()->create_notification("This tool seems to have no effect here...",
+                                                                    *g_player.active_hotbar_item());
         }
+        return;
     });
 }
 
@@ -164,7 +183,12 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
     if (attacker == nullptr) {
         return;
     }
+
     auto& [hp, _] = registry.healths.get(entity);
+
+    if (hp <= 0) {
+        return;
+    }
 
     const int hp_after_damage = hp - damage;
     if (attacker != nullptr) {
@@ -219,6 +243,10 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
             return;
         }
 
+        if (registry.death_tweens.has(entity)) {
+            create_tween_entity(entity, true, registry.death_tweens.get(entity).frames);
+        }
+
         // Play its death sound
         SoundEngine::get_instance()->play_sound_random_positional("death/" + sound_id, position, 50.f, 0.8f);
 
@@ -264,14 +292,6 @@ void DamageSystem::drop_loot_and_cleanup(const Entity& entity, const vec2& posit
     };
 
     const auto& entity_transform = registry.transforms.get(entity);
-    // Mark it for cleanup
-    if (registry.creatures.has(entity)) {
-        auto visual_entity = Entity();
-        registry.transforms.insert(visual_entity, entity_transform);
-        registry.sprites.emplace(visual_entity, registry.sprites.get(entity));
-        registry.tweens.emplace(visual_entity, true, TweenKeyframes::death_fade(200.f));
-    }
-
     if (registry.loot_tables.has(entity)) {
         const auto& loot = registry.loot_tables.get(entity);
         for (const auto& drop : loot.drops) {

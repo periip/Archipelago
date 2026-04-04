@@ -52,7 +52,7 @@ void finish_hint(const Entity& hint, const std::vector<Keyframe>& frames, bool k
 }
 
 void create_key_hint(const Entity& entity, const Entity& parent, const vec2& pos, int channel, int frame, float scale,
-                     LayerType layer) {
+                     LayerType layer, bool extras) {
     if (registry.transforms.has(entity)) {
         return;
     }
@@ -63,7 +63,8 @@ void create_key_hint(const Entity& entity, const Entity& parent, const vec2& pos
         registry.transforms.emplace(entity, pos, 0.f, vec2(scale));
     }
 
-    Sprite sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", layer);
+    const char* texture_name = extras ? "keys_ui/keyboard_extra" : "keys_ui/keyboard_letters_symbols";
+    Sprite sprite = SpriteHandler::create_sprite(texture_name, layer);
     SpriteHandler::set_channel_of_sprite(sprite, channel, frame);
     registry.sprites.insert(entity, sprite);
     registry.tweens.emplace(entity, false, TweenKeyframes::slow_pulse(900.f, 1.12f, 0.8f), true);
@@ -91,12 +92,17 @@ void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& p
 }
 
 Entity create_ground_item(const ItemType& item, const vec2& pos, const std::string& texture_name, const int variants,
-                          float scale) {
+                          float scale, const std::vector<DropEntry>& drops) {
     const auto entity = Entity();
     registry.ground_nodes.insert(entity, {item});
     registry.interactables.emplace(entity);
-    registry.items.insert(entity, {item});
-    const auto& t = registry.transforms.emplace(entity, pos, Randomizer::get_random_float(0.f, 360.f), vec2(scale));
+    const bool has_drops = !drops.empty();
+    if (!has_drops) {
+        registry.items.insert(entity, {item});
+    }
+
+    const auto& t = registry.transforms.emplace(entity, pos, has_drops ? 0.f : Randomizer::get_random_float(0.f, 360.f),
+                                                vec2(scale));
     registry.static_transforms.insert(entity, {to_optimized_model_matrix(t)});
     registry.proximities.insert(entity, {TILE_SIZE});
     std::string texture = texture_name;
@@ -109,6 +115,9 @@ Entity create_ground_item(const ItemType& item, const vec2& pos, const std::stri
         registry.outlines.emplace(entity, IMPORTANT_ITEM_OUTLINE);
     }
 
+    if (has_drops) {
+        registry.loot_tables.insert(entity, {drops});
+    }
     registry.saveables.emplace(entity);
     return entity;
 }
@@ -192,7 +201,7 @@ Entity create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
     registry.sprites.insert(e, SpriteHandler::create_sprite("creatures/hostile/mimic/idle", LayerType::OBJECTS));
     registry.loot_tables.insert(e, {drops});
     registry.saveables.emplace(e);
-
+    registry.chests.emplace(e);
     return e;
 }
 
@@ -257,6 +266,22 @@ void create_old_man() {
     registry.colliders.emplace(old_man, AABB(0.f, 8.f, 8.f, 8.f));
     registry.outlines.emplace(old_man, IMPORTANT_ITEM_OUTLINE);
     registry.saveables.emplace(old_man);
+}
+
+void spawn_bucket_near_well() {
+    const auto entity = Entity();
+    vec2 bucket_map_position = Map::get_instance()->get_object_location("water_bucket");
+    bucket_map_position.x -= 10.f;
+    registry.transforms.emplace(entity, bucket_map_position, 0.f, vec2(1.f));
+    registry.static_transforms.insert(entity, {to_optimized_model_matrix(registry.transforms.get(entity))});
+    registry.sprites.insert(entity, SpriteHandler::create_sprite("items/water_bucket", LayerType::OBJECTS));
+    registry.interactables.emplace(entity);
+    registry.proximities.insert(entity, {TILE_SIZE});
+    registry.reusables.emplace(entity);
+    registry.water_sources.emplace(entity);
+    registry.colliders.emplace(entity, AABB(vec2(16.f, 20.f)));
+    registry.outlines.emplace(entity, IMPORTANT_ITEM_OUTLINE);
+    registry.saveables.emplace(entity);
 }
 
 void create_final_chest() {

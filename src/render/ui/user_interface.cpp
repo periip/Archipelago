@@ -33,6 +33,7 @@ void UserInterface::initialize(GLFWwindow* window) {
     ImGui::CreateContext();        // Creates the main ImGui context (required before
                                    // any ImGui calls!)
     ImGuiIO& io = ImGui::GetIO();  // Not using it yet, but good to have it
+    io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
 
     // Scale everything by a number (makes the font bigger)
     io.FontGlobalScale = 1.5f;  // 1.0 = normal, 2.0 = double size, etc
@@ -129,4 +130,9 @@ void UserInterface::reset_windows() {
 void UserInterface::reset_crafting_window() {
     auto* crafting = dynamic_cast<CraftingWindow*>(windows.at(0).get());
     crafting->reset_locked_recipes();
+}
+
+NoteWindow& UserInterface::get_note_window() {
+    // NoteWindow is the 4th window (see initialize)
+    return *dynamic_cast<NoteWindow*>(windows.at(3).get());
 }

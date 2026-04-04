@@ -29,14 +29,14 @@ void CraftingWindow::initialize() {
 
     min_size = ImVec2(96.f, 96.f);
     default_size = ImVec2(48.f * 8.f, 0.0f);
+    set_hint_text(
+        "Right-click a tool icon to pin its details. Left-click to craft it (when you have enough materials)!");
 }
 
 void CraftingWindow::draw_contents() {
-    // should we include this information?
-    // ImGui::Text("Left Click: Craft Item");
     update_layout();
+    draw_hint_popup();
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(ImGui::GetStyle().WindowPadding.x, body_vertical_padding));
-    ImGui::Text("Right Click For More Information");
     draw_recipes();
     ImGui::PopStyleVar();
 }
@@ -230,6 +230,11 @@ void CraftingWindow::update_layout() {
     }
     const ImGuiStyle& style = ImGui::GetStyle();
     const float slot_width = 48.f + style.FramePadding.x * 2.0f;
+    float height_padding = 150.f + body_vertical_padding * 2.0f;
+    const float hint_height = get_hint_popup_height(ImGui::GetContentRegionAvail().x);
+    if (hint_height > 0.f) {
+        height_padding += hint_height + style.ItemSpacing.y;  // draw_hint_popup ends with ImGui::Spacing()
+    }
     apply_wrapped_grid_height(static_cast<std::size_t>(visible_recipes), ImGui::GetContentRegionAvail().x, slot_width,
-                              48.f, 150.f + body_vertical_padding * 2.0f, recipe_columns, 0.f, true);
+                              48.f, height_padding, recipe_columns, 0.f, true);
 }

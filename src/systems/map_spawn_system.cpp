@@ -12,6 +12,7 @@
 #include "demo_system.hpp"
 #include "physics/physics_system.hpp"
 #include "puzzle/flashlight_puzzle_system.hpp"
+#include "puzzle/maze_system.hpp"
 #include "puzzle/moon_puzzle_system.hpp"
 #include "puzzle/music_memory_puzzle_system.hpp"
 #include "render/sprite_handler.hpp"
@@ -141,11 +142,13 @@ void DemoSystem::spawn() {
 
     create_chests();
     create_old_man();
+    spawn_bucket_near_well();
     create_final_chest();
     spawn_fixed_position_objects();
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("music_puzzle"));
     MoonPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("moon_ambush_puzzle"));
     FlashlightPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("flashlight_puzzle"));
+    MazeSystem::get_instance()->create_puzzle(Map::get_instance()->get_maze("DesertMaze"), std::string("DesertMaze"));
 }
 
 /**
@@ -217,7 +220,7 @@ void DemoSystem::spawn_ground_items() {
 
         for (const vec2& point : spawn_points) {
             create_ground_item(definition->item_id, point, definition->sprite, definition->variants,
-                               definition->item_scale);
+                               definition->item_scale, definition->drops);
         }
     }
 }

@@ -135,7 +135,7 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controlle
                     logger.info("Player solved the music memory puzzle");
                     registry.finished_puzzles.emplace(controller_entity);
 
-                    SoundEngine::get_instance()->play_sound("bubbles_bursting", 1.f);
+                    SoundEngine::get_instance()->play_sound("world/bubbles_bursting", 1.f);
                     // increase the item slot to the max
                     g_player.set_num_hotbar_slots(GlobalPlayer::MAX_HOTBAR_SLOTS);
                     // spawn notes after the player finished the puzzle near the center of the puzzle
@@ -150,7 +150,7 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controlle
                     create_ground_item("WATERMELON", vec2(2025, 3990), "watermelon", 1, 1.f);
                 } else {
                     // Play sound sequence for current stage
-                    controller.play_sound_timer = PLAY_SOUND_COOLDOWN;
+                    controller.play_sound_timer = PLAY_SOUND_COOLDOWN + PLAY_SOUND_INITIAL_DELAY;
                     controller.play_sound_idx = 0;
                 }
             }
@@ -159,7 +159,7 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controlle
             logger.info("Expected %d, %d found", controller.correct_sequence[controller.solve_state], puzzle_block.id);
             disable_interactions(controller);
             controller.solve_state = 0;
-            controller.play_sound_timer = PLAY_SOUND_COOLDOWN;
+            controller.play_sound_timer = PLAY_SOUND_COOLDOWN + PLAY_SOUND_INITIAL_DELAY;
             controller.play_sound_idx = 0;
             auto effect_entity = Entity();
             const auto& controller_transform = registry.transforms.get(controller_entity);
