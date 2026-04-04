@@ -19,6 +19,7 @@
 #include "spawn_point_generator.hpp"
 #include "systems/main_puzzle_system.hpp"
 #include "systems/physics/physics_system.hpp"
+#include "systems/tween_system.hpp"
 
 Game::Game() {
     logger = Logger("Game", LoggerCategory::Core);
@@ -339,6 +340,9 @@ void Game::new_game() {
     // Resets creature spawns
     // NOTE: CreatureSystem MUST come after DemoSystem because priority is given to resource spawns
     CreatureSystem::get_instance()->reset();
+
+    TweenSystem::get_instance()->reset();
+
     // Reset cutscene(just in case) and its finished flags
     CutsceneSystem::get_instance()->reset();
     for (auto& [name, def] : cutscene_definitions) {

@@ -25,4 +25,5 @@ public:
     void initialize(int a_priority) override;
     void step(float dt) override;
     std::string get_system_name() override;
+    void reset() override;
 };

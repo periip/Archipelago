@@ -4,6 +4,7 @@
 #include "core/ecs/registry.hpp"
 #include "core/pch.hpp"
 #include "glm/ext/matrix_float3x3.hpp"
+#include "systems/cleanup_system.hpp"
 #include "tween/easing_functions.hpp"
 
 void TweenSystem::initialize(int a_priority) {
@@ -109,4 +110,9 @@ void TweenSystem::update_state(Tween& tween) {
 
 std::string TweenSystem::get_system_name() {
     return "TweenSystem";
+}
+
+void TweenSystem::reset() {
+    registry.tweens.for_each(
+        [&](const Entity& e, const auto& /*t*/) { CleanupSystem::get_instance()->to_remove.emplace(e); });
 }
