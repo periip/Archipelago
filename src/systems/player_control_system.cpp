@@ -390,6 +390,8 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             if (pressed) {
                 g_player.add_items("LOG", 40);
                 g_player.add_items("SLIME_BALL", 40);
+                g_player.add_items("GLASS_BOTTLE", 40);
+                g_player.add_items("BEEF", 40);
             }
             logger.debug("F1 key %s", pressed ? "pressed" : "released");
             break;

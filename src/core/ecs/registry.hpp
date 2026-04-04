@@ -77,7 +77,6 @@ public:
     ComponentContainer<Chest> chests{"chests"};
     ComponentContainer<Reusable> reusables{"reusables"};
     ComponentContainer<WaterSource> water_sources{"water_sources"};
-    
 
     ComponentContainer<IFrame> iframes{"iframes"};
 

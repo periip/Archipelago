@@ -26,17 +26,14 @@ void LootSystem::step(float /*dt*/) {
         if (registry.water_sources.has(entity)) {
             auto& vitals = registry.vitals.get(g_player.entity());
 
-            if (g_player.has_items("EMPTY_BOTTLE")) {
-                g_player.remove_items("EMPTY_BOTTLE", 1);
-                g_player.add_items("WATER_BOTTLE", 1);
+            if (g_player.has_items("GLASS_BOTTLE")) {
+                g_player.remove_items("GLASS_BOTTLE", 1);
+                g_player.add_items("BOTTLED_WATER", 1);
                 SoundEngine::get_instance()->play_sound("misc/drink", 0.5f);
-                NotificationSystem::create_notification("Water Bottle");
+                NotificationSystem::create_notification("Water Bottle", "bottled_water");
             } else {
-                // drink directly
-                vitals.thirst = std::min(GlobalPlayer::MAX_THIRST, vitals.thirst + 5);
-                SoundEngine::get_instance()->play_sound("misc/drink", 0.5f);
+                NotificationSystem::create_notification("Use a GLASS BOTTLE to get BOTTLED WATER", "player");
             }
-
             registry.interacteds.remove(entity);
             return;
         }
