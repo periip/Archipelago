@@ -780,11 +780,24 @@ void Map::load_repairable_tiles() {
                 // TODO(Urgent): weird ass hack to get it to read the right tile, I gotta figure this out
                 registry.transforms.emplace(entity, get_world_coords(tile_coords), 0.f, vec2(1.0, -1.0));
                 registry.sprites.insert(entity, SpriteHandler::create_sprite(tile_texture, LayerType::GROUND_OBJECTS));
-                bool is_collidable = tile_hitboxes.find(gid) != tile_hitboxes.end();
+                const bool is_collidable = tile_hitboxes.find(gid) != tile_hitboxes.end();
+                AABB box;
                 if (is_collidable) {
-                    registry.colliders.insert(entity, {{}, {}});
+                    // Takes first AABB b/c of Collider implementation
+                    const bool is_partial_tile =
+                        find(partial_tiles.begin(), partial_tiles.end(), gid) != partial_tiles.end();
+                    if (!tile_hitboxes[gid].empty() && !is_partial_tile) {
+                        box = tile_hitboxes[gid].front();
+                        box.top_left.y *= -1.f;  // Flip Y offset to match -1.0 scale
+                        box.bottom_right.y *= -1.f;
+                        box.top_right.y *= -1.f;
+                        box.bottom_left.y *= -1.f;
+                    }
+
+                    registry.colliders.insert(entity, box);
+                    registry.debug_meshes.emplace(entity);
                 }
-                registry.repairable_tiles.emplace(entity, repaired_tex[repair_type], tile_texture, is_collidable);
+                registry.repairable_tiles.emplace(entity, repaired_tex[repair_type], tile_texture, is_collidable, box);
                 tiles_to_repair[entity] = get_world_coords(ivec2(tile_x, tile_y));
             }
         }

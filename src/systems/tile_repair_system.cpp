@@ -37,7 +37,7 @@ void TileRepairSystem::reset_all() {
             for (const Entity tile_e : rs.repair_tiles) {
                 RepairableTile& rt = registry.repairable_tiles.get(tile_e);
                 if (rt.is_collidable) {
-                    registry.colliders.insert(tile_e, {{}, {}});
+                    registry.colliders.insert(tile_e, rt.box);
                 }
                 registry.sprites.remove(tile_e);
                 registry.sprites.insert(tile_e,
