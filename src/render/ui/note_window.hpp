@@ -28,6 +28,7 @@ class NoteWindow final : public BaseWindow {
     void draw_note_icon(const NoteEntry& entry, int id, bool& any_hovered);  // draws one note icon
     void draw_note_tooltip(const NoteEntry& entry);       // draws the hover preview
     void draw_note_preview(const NoteEntry& entry);
+    void resize_window_to_note_preview(const NoteEntry& entry) const;
     void rebuild_entries();                               // syncs note_entries with player's collected_notes
     void update_layout();
     void draw_contents() override;

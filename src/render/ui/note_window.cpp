@@ -1,15 +1,32 @@
 #include "note_window.hpp"
 
+#include <algorithm>
+#include <cmath>
+
 #include "core/player.hpp"
 #include "core/sound_engine.hpp"
 #include "imgui.h"
 #include "systems/render_system.hpp"
 
+namespace {
+constexpr float new_item_highlight_pulse_speed = 4.0f;
+constexpr int new_item_highlight_base_alpha = 80;
+constexpr int new_item_highlight_pulse_alpha = 120;
+constexpr float new_item_highlight_rounding = 4.0f;
+
+void draw_new_item_highlight(const ImVec2& rect_min, const ImVec2& rect_max) {
+    const float pulse = 0.5f + 0.5f * std::sin(static_cast<float>(ImGui::GetTime()) * new_item_highlight_pulse_speed);
+    const ImU32 highlight_color = IM_COL32(
+        255, 180, 40, static_cast<int>(new_item_highlight_base_alpha + new_item_highlight_pulse_alpha * pulse));
+    ImGui::GetWindowDrawList()->AddRectFilled(rect_min, rect_max, highlight_color, new_item_highlight_rounding);
+}
+}  // namespace
+
 void NoteWindow::initialize() {
     initialize_window("Notes", "Your collected notes", GLFW_KEY_TAB);
     min_size = ImVec2(96.f, 96.f);
     default_size = ImVec2(48.f * 12.f, 0.f);
-    set_hint_text("!!! Hover your mouse over a note to read its content.");
+    set_hint_text("Hover your mouse over a note to read its content.");
 }
 
 void NoteWindow::toggle_open() {
@@ -42,18 +59,50 @@ void NoteWindow::draw_note_tooltip(const NoteEntry& entry) {
     ImGui::EndTooltip();
 }
 
+void NoteWindow::resize_window_to_note_preview(const NoteEntry& entry) const {
+    const ImGuiStyle& style = ImGui::GetStyle();
+    float required_content_width = entry.preview_size.x;
+    float required_content_height = entry.preview_size.y;
+
+    if (!entry.description.empty()) {
+        const ImVec2 text_size = ImGui::CalcTextSize(entry.description.c_str());
+        required_content_width = std::max(required_content_width, text_size.x);
+        required_content_height += text_size.y;
+    }
+
+    const float dismiss_button_width =
+        ImGui::CalcTextSize("Dismiss").x + style.FramePadding.x * 2.0f + style.ItemInnerSpacing.x * 2.0f;
+    required_content_width = std::max(required_content_width, dismiss_button_width);
+    required_content_height += style.ItemSpacing.y;  // ImGui::Spacing()
+    required_content_height += ImGui::GetFrameHeight();
+
+    const ImVec2 available_content = ImGui::GetContentRegionAvail();
+    const ImVec2 current_window_size = ImGui::GetWindowSize();
+    const ImVec2 target_window_size = ImVec2(current_window_size.x + (required_content_width - available_content.x),
+                                             current_window_size.y + (required_content_height - available_content.y));
+
+    if (std::fabs(current_window_size.x - target_window_size.x) > 0.5f ||
+        std::fabs(current_window_size.y - target_window_size.y) > 0.5f) {
+        ImGui::SetWindowSize(target_window_size);
+    }
+}
+
 // Draw one note icon in the note window and triggers the tooltip on hover
 void NoteWindow::draw_note_icon(const NoteEntry& entry, int id, bool& any_hovered) {
+    const bool is_new = seen_notes.find(entry.note_name) == seen_notes.end();
+
     ImGui::PushID(id);
     ImGui::BeginGroup();
+    if (is_new) {
+        const ImVec2 rect_min = ImGui::GetCursorScreenPos();
+        const ImVec2 rect_max = ImVec2(rect_min.x + entry.icon_size.x, rect_min.y + entry.icon_size.y);
+        draw_new_item_highlight(rect_min, rect_max);
+    }
     ImGui::Image(entry.icon_id, entry.icon_size, ImVec2(0, 1), ImVec2(1, 0));
     if (ImGui::IsItemHovered()) {
         seen_notes.insert(entry.note_name);
         draw_note_tooltip(entry);
         any_hovered = true;
-    }
-    if (seen_notes.find(entry.note_name) == seen_notes.end()) {
-        ImGui::TextColored(ImVec4(1.0f, 0.2f, 0.2f, 1.0f), "NEW!!!");
     }
     ImGui::EndGroup();
     ImGui::PopID();
@@ -84,6 +133,7 @@ void NoteWindow::draw_contents() {
     if (!pending_note.empty()) {
         for (const auto& entry : note_entries) {
             if (entry.note_name == pending_note) {
+                resize_window_to_note_preview(entry);
                 draw_note_preview(entry);
                 return;  // skip the grid while previewing
             }
