@@ -41,7 +41,7 @@ void BaseWindow::draw_default_header() const {
     if (!window_subtitle.empty()) {
         ImGui::TextUnformatted(window_subtitle.c_str());
     }
-    ImGui::TextUnformatted(format("Press '%c' again to close", static_cast<char>(toggle_key)).c_str());
+    ImGui::TextUnformatted(format("Press '%s' again or ESC to close", get_key_name().c_str()).c_str());
     ImGui::Separator();
 }
 
@@ -88,8 +88,10 @@ void BaseWindow::toggle_open() {
 }
 
 void BaseWindow::draw() {
-    if (!open || Game::get_instance()->state == Game::State::PAUSED || g_player.dead() ||
-        Game::get_instance()->state == Game::State::CUTSCENE) {
+    if (!open || g_player.dead() || Game::get_instance()->state == Game::State::CUTSCENE) {
+        return;
+    }
+    if (Game::get_instance()->state == Game::State::PAUSED && !should_draw_when_paused()) {
         return;
     }
 
@@ -152,5 +154,63 @@ void BaseWindow::on_any_window_opened(void* sender) {
         open = false;
         logger.info("%s window auto-closed", window_title.c_str());
         open_window_count--;
+    }
+}
+
+void BaseWindow::set_hint_text(const std::string& text) {
+    hint_text = text;
+}
+
+float BaseWindow::get_hint_popup_height(const float child_width) const {
+    if (hint_text.empty() || hint_dismissed) {
+        return 0.f;
+    }
+
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const float wrapped_text_width = std::max(1.0f, child_width - style.WindowPadding.x * 2.0f);
+    const float text_height = ImGui::CalcTextSize(hint_text.c_str(), nullptr, false, wrapped_text_width).y;
+    return style.WindowPadding.y * 2.0f + text_height + style.ItemSpacing.y + ImGui::GetFrameHeight();
+}
+
+void BaseWindow::draw_hint_popup() {
+    const float hint_height = get_hint_popup_height(ImGui::GetContentRegionAvail().x);
+    if (hint_height <= 0.f) {
+        return;
+    }
+
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.15f, 0.15f, 0.3f, 0.9f));
+    ImGui::BeginChild("##hint", ImVec2(0, hint_height), true,
+                      ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
+    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.2f, 0.2f, 1.0f));  // make it red
+    ImGui::TextWrapped("%s", hint_text.c_str());
+    ImGui::PopStyleColor();
+    if (ImGui::SmallButton("Got it!")) {
+        hint_dismissed = true;
+    }
+    ImGui::EndChild();
+    ImGui::PopStyleColor();
+    ImGui::Spacing();
+}
+
+void BaseWindow::reset_hint() {
+    hint_dismissed = false;
+}
+
+// helper for dealing with special key printing case
+std::string BaseWindow::get_key_name() const {
+    // glfwGetKeyName does not print Tab sadly...
+    const char* name = glfwGetKeyName(toggle_key, 0);
+    if (name) {
+        return name;
+    }
+    switch (toggle_key) {
+        case GLFW_KEY_TAB:
+            return "Tab";
+        case GLFW_KEY_ESCAPE:
+            return "Esc";
+        case GLFW_KEY_LEFT_SHIFT:
+            return "Shift";
+        default:
+            return "?";
     }
 }

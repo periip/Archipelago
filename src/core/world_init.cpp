@@ -52,7 +52,7 @@ void finish_hint(const Entity& hint, const std::vector<Keyframe>& frames, bool k
 }
 
 void create_key_hint(const Entity& entity, const Entity& parent, const vec2& pos, int channel, int frame, float scale,
-                     LayerType layer) {
+                     LayerType layer, bool extras) {
     if (registry.transforms.has(entity)) {
         return;
     }
@@ -63,7 +63,8 @@ void create_key_hint(const Entity& entity, const Entity& parent, const vec2& pos
         registry.transforms.emplace(entity, pos, 0.f, vec2(scale));
     }
 
-    Sprite sprite = SpriteHandler::create_sprite("keys_ui/keyboard_letters_symbols", layer);
+    const char* texture_name = extras ? "keys_ui/keyboard_extra" : "keys_ui/keyboard_letters_symbols";
+    Sprite sprite = SpriteHandler::create_sprite(texture_name, layer);
     SpriteHandler::set_channel_of_sprite(sprite, channel, frame);
     registry.sprites.insert(entity, sprite);
     registry.tweens.emplace(entity, false, TweenKeyframes::slow_pulse(900.f, 1.12f, 0.8f), true);
