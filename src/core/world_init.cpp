@@ -267,7 +267,8 @@ void spawn_bucket_near_well() {
     registry.sprites.insert(entity, SpriteHandler::create_sprite("items/water_bucket", LayerType::OBJECTS));
     registry.interactables.emplace(entity);
     registry.proximities.insert(entity, {TILE_SIZE});
-    registry.ground_nodes.insert(entity, {"WATER_BUCKET"});
+    registry.reusables.emplace(entity);
+    registry.water_sources.emplace(entity);
     registry.colliders.emplace(entity, AABB(vec2(16.f, 20.f)));
     registry.saveables.emplace(entity);
 }

@@ -22,16 +22,12 @@ void LootSystem::step(float /*dt*/) {
     };
 
     registry.interacteds.for_each([&](const Entity& entity, const auto&) {
-        if (registry.ground_nodes.has(entity)) {
-            const auto& node = registry.ground_nodes.get(entity);
-            if (node.type == "WATER_BUCKET") {
-                auto& vitals = registry.vitals.get(g_player.entity());
-                vitals.thirst = std::min(GlobalPlayer::MAX_THIRST, vitals.thirst + 5);
-
-                SoundEngine::get_instance()->play_sound("misc/drink", 0.5f);
-                registry.interacteds.remove(entity);
-                return;
-            }
+        if (registry.water_sources.has(entity)) {
+            auto& vitals = registry.vitals.get(g_player.entity());
+            vitals.thirst = std::min(GlobalPlayer::MAX_THIRST, vitals.thirst + 5);
+            SoundEngine::get_instance()->play_sound("misc/drink", 0.5f);
+            registry.interacteds.remove(entity);
+            return;
         }
 
         if (!registry.loot_tables.has(entity)) {

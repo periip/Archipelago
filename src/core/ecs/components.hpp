@@ -738,3 +738,6 @@ struct Maze {
 struct PlayerAttacked {};
 
 struct Chest {};
+
+struct Reusable {};
+struct WaterSource {};

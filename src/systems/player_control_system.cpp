@@ -282,12 +282,16 @@ void PlayerControlSystem::handle_interact() {
         }
     } else {
         logger.info("Player interacted with entity %d", nearest_entity.id());
-        // assert(!registry.interacteds.has(nearest_entity) &&
-        //        "Player cannot double re-interact with interacted entities");
-        registry.interacteds.emplace(nearest_entity);
+        const bool is_reusable = registry.reusables.has(nearest_entity);
 
-        // can_pickup = false;
-        if (!registry.ground_nodes.has(nearest_entity)) {
+        assert((!registry.interacteds.has(nearest_entity) || is_reusable) &&
+               "Player cannot double re-interact with interacted entities");
+
+        if (!registry.interacteds.has(nearest_entity)) {
+            registry.interacteds.emplace(nearest_entity);
+        }
+
+        if (!registry.ground_nodes.has(nearest_entity) && !is_reusable) {
             can_pickup = false;
 
             can_pickup = false;
