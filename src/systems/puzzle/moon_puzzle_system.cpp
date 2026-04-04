@@ -38,6 +38,7 @@ void MoonPuzzleSystem::spawn_nearby(vec2 loc, MoonPuzzleController& controller) 
             !PhysicsSystem::get_instance()->check_collisions(verify_entity, t)) {
             const Entity& creature = CreatureSystem::get_instance()->spawn_creature(t.position, ct);
             registry.objective_targets.emplace(creature, controller.controller_id);
+            registry.lifespans.insert(creature, Lifespan{ENEMY_LIFESPAN});
             CleanupSystem::get_instance()->to_remove.emplace(verify_entity);
             return;
         }

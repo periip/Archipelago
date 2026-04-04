@@ -12,7 +12,7 @@ struct AABB;
 
 class SpatialHash {
 public:
-    static constexpr float DEFAULT_MIN_SPACING = 32.f;  // 2 tiles
+    static constexpr float DEFAULT_MIN_SPACING = 64.f;  // 2 tiles
 
     explicit SpatialHash(float cell_size);
 

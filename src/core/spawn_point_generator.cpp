@@ -168,6 +168,9 @@ std::vector<vec2> SpawnPointGenerator::generate_poisson_disk(const SpawnZone& zo
 
     const std::vector<ivec2>& valid_tiles = zone.cached_tiles;
 
+    if (valid_tiles.size() == 0) {
+        return {};
+    }
     // Find random valid first point
     const ivec2 random_tile_coord =
         valid_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_tiles.size()) - 1)];
