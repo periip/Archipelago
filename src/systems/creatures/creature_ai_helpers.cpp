@@ -305,6 +305,7 @@ void check_stuckness(const AIContext& ctx, float) {
         } else {
             ctx.creature.timers.stuck_timer = STUCK_TIME_LIMIT;
             set_idle(ctx, 0.f);
+            ctx.creature.pathfind.path.clear();
         }
     } else {
         // Reset timer
