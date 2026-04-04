@@ -225,7 +225,6 @@ void create_attack_trigger(const Entity& owner, int damage, float range, const s
     registry.sprites.insert(attack, trigger_sprite);
 
     auto mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("attack/square", trigger_sprite.texture);
-    PhysicsSystem::scale_local_points(mesh, vec2(range, 1.f));
 
     const auto aabb = PhysicsSystem::get_instance()->generate_aabb_from_mesh(mesh);
     auto& collider = registry.colliders.emplace(attack);
