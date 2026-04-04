@@ -15,13 +15,6 @@ void AnimationSystem::step(float dt) {
             if (registry.creatures.has(entity) && registry.creatures.get(entity).state == CreatureState::DEAD) {
                 return;
             }
-            logger.error("Animate component requires Sprite but entity %d does not have one, skipping", entity.id());
-        }
-
-        if (!registry.sprites.has(entity)) {
-            if (registry.creatures.has(entity) && registry.creatures.get(entity).state == CreatureState::DEAD) {
-                return;
-            }
             logger.warn("Animate component on entity %d has no Sprite, skipping animation update", entity.id());
             return;
         }
