@@ -7095,14 +7095,14 @@
                 }, 
                 {
                  "height":0,
-                 "id":320,
+                 "id":332,
                  "name":"starting_point",
                  "rotation":0,
                  "type":"",
                  "visible":true,
                  "width":0,
-                 "x":5706.5,
-                 "y":3546.5
+                 "x":344.909090909091,
+                 "y":2696.09090909091
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -10307,7 +10307,7 @@
                 }],
          "opacity":1,
          "type":"objectgroup",
-         "visible":true,
+         "visible":false,
          "x":0,
          "y":0
         }, 
@@ -10508,7 +10508,7 @@
          "y":0
         }],
  "nextlayerid":46,
- "nextobjectid":332,
+ "nextobjectid":333,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.11.2",
