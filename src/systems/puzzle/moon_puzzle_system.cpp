@@ -107,6 +107,7 @@ void MoonPuzzleSystem::handle_controller(float dt, const Entity& entity, MoonPuz
             } else {
                 if (!ambush_music_initialized) {
                     SoundEngine::get_instance()->crossfade_music("moon_ambush", 1000);
+                    SoundEngine::get_instance()->set_music_volume(0.25f);
                     ambush_music_initialized = true;
                 }
 
@@ -224,6 +225,7 @@ void MoonPuzzleSystem::reset(const Entity& entity, MoonPuzzleController& control
         registry.remove_all_components_of(indicator_entity);
     }
     registry.remove_all_components_of(entity);
+    ambush_music_initialized = false;
 }
 
 std::string MoonPuzzleSystem::get_system_name() {
