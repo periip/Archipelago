@@ -153,7 +153,8 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
     static std::vector<Entity> nearby_entities;
 
     nearby_entities.clear();
-    const mat3& model_matrix = to_collision_model_matrix(transform);
+    const mat3& model_matrix =
+        registry.creatures.has(entity) ? to_collision_model_matrix(transform) : to_optimized_model_matrix(transform);
     Collider& e_col = registry.colliders.get(entity);
     const AABB aabb = get_world_aabb(e_col.box, model_matrix);
 
