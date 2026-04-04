@@ -30,6 +30,7 @@ void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& p
                        float scale = 0.35f, LayerType layer = LayerType::OBJECTS_HUD);
 void create_decoration(const std::string& texture_name, const vec2& pos, const int variants, float scale);
 void create_old_man();
+void spawn_bucket_near_well();
 void create_final_chest();
 
 void spawn_fixed_position_objects();
