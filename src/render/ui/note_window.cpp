@@ -43,13 +43,14 @@ void NoteWindow::draw_note_tooltip(const NoteEntry& entry) {
 }
 
 // Draw one note icon in the note window and triggers the tooltip on hover
-void NoteWindow::draw_note_icon(const NoteEntry& entry, int id) {
+void NoteWindow::draw_note_icon(const NoteEntry& entry, int id, bool& any_hovered) {
     ImGui::PushID(id);
     ImGui::BeginGroup();
     ImGui::Image(entry.icon_id, entry.icon_size, ImVec2(0, 1), ImVec2(1, 0));
     if (ImGui::IsItemHovered()) {
         seen_notes.insert(entry.note_name);
         draw_note_tooltip(entry);
+        any_hovered = true;
     }
     if (seen_notes.find(entry.note_name) == seen_notes.end()) {
         ImGui::TextColored(ImVec4(1.0f, 0.2f, 0.2f, 1.0f), "NEW!!!");
@@ -73,7 +74,7 @@ void NoteWindow::draw_note_preview(const NoteEntry& entry) {
 }
 
 bool NoteWindow::should_draw_when_paused() const {
-    return !pending_note.empty();
+    return !pending_note.empty() || is_hovering_note;
 }
 
 void NoteWindow::draw_contents() {
@@ -99,20 +100,19 @@ void NoteWindow::draw_contents() {
         return;
     }
 
-    // bool any_hovered = false; // keeping track
+    bool any_hovered = false;  // keeping track
     for (int i = 0; i < static_cast<int>(note_entries.size()); i++) {
-        draw_note_icon(note_entries[i], i);
+        draw_note_icon(note_entries[i], i, any_hovered);
         if ((i + 1) % note_columns != 0 && i + 1 < static_cast<int>(note_entries.size())) {
             ImGui::SameLine();
         }
     }
-
-    // if (any_hovered && !is_hovering_note) {
-    //     Game::get_instance()->state = Game::State::PAUSED;
-    // } else if (!any_hovered && is_hovering_note) {
-    //     Game::get_instance()->state = Game::State::PLAYING;
-    // }
-    // is_hovering_note = any_hovered;
+    if (any_hovered && !is_hovering_note) {
+        Game::get_instance()->state = Game::State::PAUSED;
+    } else if (!any_hovered && is_hovering_note) {
+        Game::get_instance()->state = Game::State::PLAYING;
+    }
+    is_hovering_note = any_hovered;
 }
 
 ImGuiWindowFlags NoteWindow::get_window_flags() const {
@@ -129,6 +129,10 @@ void NoteWindow::draw() {
         if (!pending_note.empty()) {
             pending_note.clear();
             // unpause
+            Game::get_instance()->state = Game::State::PLAYING;
+        }
+        if (is_hovering_note) {
+            is_hovering_note = false;
             Game::get_instance()->state = Game::State::PLAYING;
         }
     }
@@ -152,6 +156,7 @@ void NoteWindow::reset() {
     BaseWindow::reset();  // resets the hint
     seen_notes.clear();
     pending_note.clear();
+    is_hovering_note = false;
 }
 
 // sync note_entries with g_player.collected_notes every frame
