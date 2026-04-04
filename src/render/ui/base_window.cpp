@@ -41,7 +41,8 @@ void BaseWindow::draw_default_header() const {
     if (!window_subtitle.empty()) {
         ImGui::TextUnformatted(window_subtitle.c_str());
     }
-    ImGui::TextUnformatted(format("Press '%c' again to close", static_cast<char>(toggle_key)).c_str());
+    // ImGui::TextUnformatted(format("Press '%s' again or ESC to close", static_cast<char>(toggle_key)).c_str());
+    ImGui::TextUnformatted(format("Press '%s' again to close", get_key_name().c_str()).c_str());
     ImGui::Separator();
 }
 
@@ -179,4 +180,23 @@ void BaseWindow::draw_hint_popup() {
 
 void BaseWindow::reset_hint() {
     hint_dismissed = false;
+}
+
+// helper for dealing with special key printing case
+std::string BaseWindow::get_key_name() const {
+    // glfwGetKeyName does not print Tab sadly...
+    const char* name = glfwGetKeyName(toggle_key, 0);
+    if (name) {
+        return std::string(name);
+    }
+    switch (toggle_key) {
+        case GLFW_KEY_TAB:
+            return "Tab";
+        case GLFW_KEY_ESCAPE:
+            return "Esc";
+        case GLFW_KEY_LEFT_SHIFT:
+            return "Shift";
+        default:
+            return "?";
+    }
 }

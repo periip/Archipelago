@@ -6,7 +6,7 @@
 #include "systems/render_system.hpp"
 
 void NoteWindow::initialize() {
-    initialize_window("Notes", "Your collected notes", GLFW_KEY_N);
+    initialize_window("Notes", "Your collected notes", GLFW_KEY_TAB);
     min_size = ImVec2(96.f, 96.f);
     default_size = ImVec2(48.f * 12.f, 0.f);
     set_hint_text("!!! Hover your mouse over a note to read its content.");

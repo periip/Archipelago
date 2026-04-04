@@ -78,4 +78,5 @@ private:
     void unregister_key_listener();
     void on_key(int key, int scancode, int action, int mods);
     void on_any_window_opened(void* sender);
+    std::string get_key_name() const;
 };
