@@ -7106,7 +7106,7 @@
                 }],
          "opacity":1,
          "type":"objectgroup",
-         "visible":true,
+         "visible":false,
          "x":0,
          "y":0
         }, 
@@ -7520,7 +7520,7 @@
                  "y":2045.75
                 }, 
                 {
-                 "height":1244.5,
+                 "height":1591.16666666667,
                  "id":21,
                  "name":"slimes",
                  "properties":[
@@ -7552,9 +7552,9 @@
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":1085,
-                 "x":1352.5,
-                 "y":2323.75
+                 "width":997,
+                 "x":1440.5,
+                 "y":1977.08333333333
                 }, 
                 {
                  "height":1642.5,
@@ -7890,7 +7890,7 @@
                  "y":3063
                 }, 
                 {
-                 "height":442.5,
+                 "height":1467.83333333333,
                  "id":298,
                  "name":"slimes",
                  "properties":[
@@ -7902,17 +7902,17 @@
                         {
                          "name":"layers",
                          "type":"string",
-                         "value":"Grass"
+                         "value":"Grass,HIlls"
                         }, 
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":8
+                         "value":12
                         }, 
                         {
                          "name":"min_spacing",
                          "type":"int",
-                         "value":36
+                         "value":64
                         }, 
                         {
                          "name":"type",
@@ -7922,9 +7922,9 @@
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":513,
-                 "x":545.5,
-                 "y":2093.75
+                 "width":547.666666666667,
+                 "x":522.833333333333,
+                 "y":2048.41666666667
                 }, 
                 {
                  "height":158.5,
@@ -8036,6 +8036,43 @@
                  "width":454.333,
                  "x":520.8335,
                  "y":2746.75
+                }, 
+                {
+                 "height":849.83,
+                 "id":333,
+                 "name":"slimes",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"creature"
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"Grass,HIlls"
+                        }, 
+                        {
+                         "name":"max_count",
+                         "type":"int",
+                         "value":8
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":32
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"slime"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":335.667,
+                 "x":1090.1665,
+                 "y":2654.085
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -10366,7 +10403,7 @@
                         {
                          "name":"density",
                          "type":"float",
-                         "value":0.3
+                         "value":0.2
                         }, 
                         {
                          "name":"layers",
@@ -10386,7 +10423,7 @@
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":688,
+                 "width":716,
                  "x":1505.33333333333,
                  "y":2525.33333333333
                 }, 
@@ -10403,7 +10440,7 @@
                         {
                          "name":"density",
                          "type":"float",
-                         "value":0.3
+                         "value":0.15
                         }, 
                         {
                          "name":"layers",
@@ -10440,7 +10477,7 @@
                         {
                          "name":"density",
                          "type":"float",
-                         "value":0.3
+                         "value":0.15
                         }, 
                         {
                          "name":"layers",
@@ -10651,7 +10688,7 @@
                 }],
          "opacity":1,
          "type":"objectgroup",
-         "visible":true,
+         "visible":false,
          "x":0,
          "y":0
         }],

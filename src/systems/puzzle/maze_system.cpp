@@ -1,5 +1,7 @@
 #include "maze_system.hpp"
 
+#include <core/world_init.hpp>
+
 #include "core/map.hpp"
 #include "core/player.hpp"
 #include "render/utilities.hpp"
@@ -230,6 +232,10 @@ void MazeSystem::check_goal(const Entity& controller_entity, MazeController& maz
         disable_interactions(maze_controller);
 
         logger.debug("Cleared the maze %s", maze_controller.maze_name);
+
+        // Add the drops for the maze
+        create_ground_item("GLOWING_DUST", registry.transforms.get(goal_entity).position + vec2(8.f, 8.f),
+                           "glowing_dust", 1, 1.5f);
 
         maze_controller.completed = true;
         registry.finished_puzzles.emplace(controller_entity);
