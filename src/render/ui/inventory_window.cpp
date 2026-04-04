@@ -9,6 +9,7 @@
 #include "core/utilities.hpp"
 #include "imgui.h"
 #include "render/texture.hpp"
+#include "render/ui/note_window.hpp"
 #include "systems/render_system.hpp"
 
 namespace {
@@ -59,6 +60,16 @@ void InventoryWindow::draw_contents() {
     draw_tools();
     ImGui::Spacing();
     draw_key_items();
+
+    if (!g_player.collected_notes.empty()) {
+        ImGui::Spacing();
+        ImGui::Separator();
+        ImGui::Spacing();
+        if (ImGui::Button("NOTES (or press Tab)")) {
+            set_open(false);
+            RenderSystem::get_instance()->get_ui().get_note_window().toggle_open();
+        }
+    }
 }
 
 void InventoryWindow::draw_resources() {
