@@ -212,6 +212,7 @@
     ],
     "ai_type": "neutral",
     "ai_params": {
+      "detection_radius": 80.0,
       "attack_radius": 16.0
     },
     "texture_prefix": "goose"
