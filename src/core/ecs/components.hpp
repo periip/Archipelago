@@ -717,3 +717,10 @@ struct Maze {
         enemy_count(e_c),
         enemy_type(enemy) {}
 };
+
+struct ThirstSource {
+    int restore_amount;
+    float refill_cooldown_ms; // 0 = infinite
+    float cooldown_timer_ms = 0.f;
+    bool is_depleted = false;
+};
