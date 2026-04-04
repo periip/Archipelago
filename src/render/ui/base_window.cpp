@@ -41,8 +41,7 @@ void BaseWindow::draw_default_header() const {
     if (!window_subtitle.empty()) {
         ImGui::TextUnformatted(window_subtitle.c_str());
     }
-    // ImGui::TextUnformatted(format("Press '%s' again or ESC to close", static_cast<char>(toggle_key)).c_str());
-    ImGui::TextUnformatted(format("Press '%s' again to close", get_key_name().c_str()).c_str());
+    ImGui::TextUnformatted(format("Press '%s' again or ESC to close", get_key_name().c_str()).c_str());
     ImGui::Separator();
 }
 
