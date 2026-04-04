@@ -409,6 +409,18 @@ void set_dying(const AIContext& ctx) {
         return;
     }
     ctx.motion.velocity = {0.f, 0.f};
+
+    // Immediately swap sprite to dead texture frame 0 before push to eliminate flicker
+    const auto& def = creature_definitions[ctx.creature.type];
+    const auto it = def.textures.find(CreatureState::DEAD);
+    if (it != def.textures.end() && registry.sprites.has(ctx.entity) && registry.animates.has(ctx.entity)) {
+        auto& sprite = registry.sprites.get(ctx.entity);
+        auto& animate = registry.animates.get(ctx.entity);
+        const Texture& dead_tex = RenderSystem::get_instance()->query_texture(it->second.path);
+        SpriteHandler::set_texture_of_sprite(sprite, dead_tex, it->second.row, 0);
+        animate.timer = def.anim_interval;
+    }
+
     push_animation(ctx, ctx.creature.state = CreatureState::DEAD, false, true);
 }
 

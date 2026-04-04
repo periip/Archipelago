@@ -170,9 +170,6 @@ void ProximitySystem::clear_all_nearest() {
             if (item_definitions[item.type].is_important) {
                 return;
             }
-        } else if (registry.npcs.has(entity)) {
-            // NPCs are important, do not remove (constantly highlight final chest and old man)
-            return;
         }
         registry.outlines.remove(entity);
     });

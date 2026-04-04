@@ -5,6 +5,7 @@
 #include "core/logger.hpp"
 #include "core/map.hpp"
 #include "core/randomizer.hpp"
+#include "core/utilities.hpp"
 #include "core/world_init.hpp"
 
 void LootSystem::initialize(const int a_priority) {

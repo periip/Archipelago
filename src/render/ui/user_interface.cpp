@@ -33,6 +33,7 @@ void UserInterface::initialize(GLFWwindow* window) {
     ImGui::CreateContext();        // Creates the main ImGui context (required before
                                    // any ImGui calls!)
     ImGuiIO& io = ImGui::GetIO();  // Not using it yet, but good to have it
+    io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
 
     // Scale everything by a number (makes the font bigger)
     io.FontGlobalScale = 1.5f;  // 1.0 = normal, 2.0 = double size, etc

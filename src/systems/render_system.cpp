@@ -1,5 +1,7 @@
 // #include "systems/render_system.hpp"
 
+#include "systems/render_system.hpp"
+
 #include <map>
 
 #include "core/ecs/components.hpp"
@@ -9,9 +11,12 @@
 #include "core/logger.hpp"
 #include "core/player.hpp"
 #include "core/utilities.hpp"
+#include "GLFW/glfw3.h"
 #include "json/common.hpp"
+#include "render/anchors.hpp"
 #include "render/layers.hpp"
 #include "render/ui/note_window.hpp"
+#include "render/sprite_handler.hpp"
 #include "render/ui/pause_screen.hpp"
 #include "render/utilities.hpp"
 #include "render/vertices.hpp"
@@ -31,6 +36,7 @@ RenderSystem::~RenderSystem() {
         on_resize.remove(resize_listener_id);
         resize_listener_id = -1;
     }
+    glfwDestroyCursor(cursor);
     if (instance_vbo_id != 0) {
         glDeleteBuffers(1, &instance_vbo_id);
         instance_vbo_id = 0;
