@@ -124,6 +124,9 @@ void GlobalPlayer::on_death() {
         }
     }
 
+    // Reset all player attacked components
+    registry.player_attackeds.clear();
+
     NotificationSystem::get_instance()->create_notification("You have died");
 }
 
