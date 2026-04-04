@@ -471,7 +471,8 @@ void Map::load_spawn_zones() {
                         }
                     }
                     if (!found) {
-                        logger.warn("Resource zone layer '%s' not found in map", layer_name.c_str());
+                        logger.warn("Resource zone '%s': layer '%s' not found in map", object.name.c_str(),
+                                    layer_name.c_str());
                     }
                 }
             }
@@ -511,7 +512,8 @@ void Map::load_spawn_zones() {
                     }
                 }
                 if (!found) {
-                    logger.warn("Creature zone layer '%s' not found in map", layer_name.c_str());
+                    logger.warn("Creature zone '%s': layer '%s' not found in map", object.name.c_str(),
+                                layer_name.c_str());
                 }
             }
         }
