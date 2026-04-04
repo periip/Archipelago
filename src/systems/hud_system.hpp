@@ -40,8 +40,8 @@ class HUDSystem final : public GameSystem<HUDSystem> {
     std::vector<Entity> slot_entities;
     // Item sprite entities inside each slot
     std::vector<Entity> slot_item_entities;
-    // Track the last slots size to detect when a new tool is crafted
-    int last_slots_size = 0;
+    // Track the last max slots size to detect if more slots are added
+    int last_num_hotbar_slots = 3;
     // Track the last max slots size to detect if more slots are added
     std::vector<ItemType> previous_equipped_items;
 
