@@ -1,7 +1,5 @@
 #pragma once
 
-#include <memory>
-
 #include "behaviour_tree_nodes.hpp"
 #include "systems/creatures/behaviour_tree_nodes.hpp"
 #include "systems/creatures/creature_ai.hpp"
@@ -37,7 +35,7 @@ std::unique_ptr<BehaviourTreeAI> make_passive_tree(float flee_radius);
 std::unique_ptr<BehaviourTreeAI> make_passive_2_tree(float flee_radius);
 
 // NEUTRAL: flee at low hp, attack when close, chase when spotted, wander otherwise
-std::unique_ptr<BehaviourTreeAI> make_neutral_tree(float attack_radius);
+std::unique_ptr<BehaviourTreeAI> make_neutral_tree(float detection_radius, float attack_radius);
 
 // HOSTILE: flee at low hp, attack when close, chase when spotted, wander otherwise
 std::unique_ptr<BehaviourTreeAI> make_chase_attack_tree(float detection_radius, float attack_radius);

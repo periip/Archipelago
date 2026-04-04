@@ -61,6 +61,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
     GLuint vao;
     GLuint instance_vao;  // VAO for instanced sprite rendering
     GLuint map_instance_vao;
+    GLuint instance_vbo_id = 0;
+    size_t instance_vbo_capacity_bytes = 0;
+    bool instance_sprite_attributes_initialized = false;
 
     // Sprite VBO and IBO
     std::vector<TileVertex> tile_vbo;  // Vertex data

@@ -36,6 +36,10 @@ RenderSystem::~RenderSystem() {
         resize_listener_id = -1;
     }
     glfwDestroyCursor(cursor);
+    if (instance_vbo_id != 0) {
+        glDeleteBuffers(1, &instance_vbo_id);
+        instance_vbo_id = 0;
+    }
     glfwDestroyWindow(window);
 }
 

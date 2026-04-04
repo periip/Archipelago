@@ -24,9 +24,9 @@ struct TileInstance {
     GLuint texture_id;
     ivec2 src_pos;  // pos within atlas
     ivec2 size;
-    ivec2 dst_pos;   // pos within world space
-    bool h_flip;     // horizontal flip
-    bool v_flip;     // vertical flip
+    ivec2 dst_pos;  // pos within world space
+    bool h_flip;    // horizontal flip
+    bool v_flip;    // vertical flip
 
     bool diag_flip;  // anti-diagonal flip (for 180° rotation)
     int layer;
@@ -221,9 +221,10 @@ public:
      * @brief Checks if the hitbox's four corners collide with any tiles from position
      *
      * @param hitbox AABB representing the hitbox
-     * @param position position in world space
+     * @param transform transform of entity
      */
-    bool is_collidable(AABB hitbox, vec2 position);
+    bool is_collidable(AABB hitbox, const Transform& transform);
+    bool is_collidable(AABB hitbox);
 
     /**
      * @brief Returns a random non-collidable position
@@ -252,7 +253,7 @@ public:
     /**
      * @brief Returns layer name at tile location
      */
-    std::string get_tile_layer(vec2 tile_coords);
+    std::string get_tile_layer(vec2 pos);
 
     bool check_partial(const vec2& tile_coords);
 

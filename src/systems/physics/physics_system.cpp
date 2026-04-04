@@ -6,6 +6,7 @@
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
 #include "core/player.hpp"
+#include "core/spatial_hash.hpp"
 #include "core/utilities.hpp"
 #include "render/utilities.hpp"
 #include "systems/physics/load_mesh.hpp"
@@ -23,6 +24,7 @@ void PhysicsSystem::init_coll_meshes() {
             auto extension_length = entry.path().extension().string().length();
             mesh_name = mesh_name.substr(0, mesh_name.length() - extension_length);
             loadFromObjFile(entry.path().string(), collision_meshes[mesh_name]);
+            collision_meshes[mesh_name].box = generate_aabb_from_mesh(collision_meshes[mesh_name]);
         }
     }
 }
@@ -41,10 +43,14 @@ void PhysicsSystem::scale_local_points(TriangleMesh& tm, const vec2 scale) {
             mp = vec2(mp.x * scale.x, mp.y * scale.y);
         }
     }
+    tm.box.top_left *= scale;
+    tm.box.bottom_right *= scale;
+    tm.box.top_right *= scale;
+    tm.box.bottom_left *= scale;
 }
 
 TriangleMesh PhysicsSystem::get_new_coll_mesh(const std::string& mesh_name, const Texture& t, const vec2 /*offset*/) {
-    TriangleMesh col_mesh = (collision_meshes[mesh_name]);
+    TriangleMesh col_mesh = collision_meshes[mesh_name];
     col_mesh.mesh_name = mesh_name;
     col_mesh.texture_path = t.get_path();
     scale_local_points(col_mesh, t.get_size());
@@ -83,6 +89,23 @@ AABB PhysicsSystem::generate_aabb_from_mesh(const TriangleMesh& tm) {
             vec2(lx_scaled, sy_scaled)};
 }
 
+void PhysicsSystem::recalculate_spatial_hash() {
+    collision_spatial_hash.clear();
+    registry.colliders.for_each([&](const Entity& entity, Collider& col) {
+        if (!registry.transforms.has(entity) || col.is_debug) {
+            return;
+        }
+
+        const mat3& model_matrix = registry.static_transforms.has(entity)
+                                       ? registry.static_transforms.get(entity).model_matrix
+                                       : to_optimized_model_matrix(registry.transforms.get(entity));
+        const vec2& pos = model_matrix[2];
+        const auto& box = PhysicsSystem::get_world_aabb(col.box, model_matrix);
+
+        collision_spatial_hash.insert_aabb(pos, col.box, vec2(1.f), TILE_SIZE, entity);
+    });
+}
+
 void PhysicsSystem::initialize(const int a_priority) {
     init_coll_meshes();
     logger.info("Created %u meshes", collision_meshes.size());
@@ -99,20 +122,6 @@ void PhysicsSystem::step(const float dt) {
     // We double the culling distance so players don't notice entities being right where they left them
     const float culling_dist = 2 * RenderSystem::get_instance()->get_culling_radius();
     const float min_simulation_dist_2 = culling_dist * culling_dist;
-
-    collision_spatial_hash.clear();
-    registry.colliders.for_each([&](const Entity& entity, Collider& col) {
-        if (!registry.transforms.has(entity) || col.is_debug) {
-            return;
-        }
-
-        const mat3& model_matrix = registry.static_transforms.has(entity)
-                                       ? registry.static_transforms.get(entity).model_matrix
-                                       : to_optimized_model_matrix(registry.transforms.get(entity));
-        const vec2& pos = model_matrix[2];
-
-        collision_spatial_hash.insert(pos, entity);
-    });
 
     registry.motions.for_each([&](const Entity& entity, Motion& motion) {
         if (registry.particle_generator_groups.has(entity)) {
@@ -162,14 +171,10 @@ void PhysicsSystem::step(const float dt) {
         const vec2 texture_size = registry.sprites.get(entity).texture.get_size() * abs(transform.scale);
         AABB hitbox = AABB(texture_size, registry.particles.has(entity) ? false : true);
         if (has_collider) {
-            Collider& col = registry.colliders.get(entity);
-            hitbox = col.box;
-
-            if (col.mesh_bounds.find(CollisionType::MOVEMENT) != col.mesh_bounds.end()) {
-                hitbox = generate_aabb_from_mesh(col.mesh_bounds[CollisionType::MOVEMENT]);
-            }
-
-            hitbox = hitbox * abs(transform.scale);
+            const Collider& col = registry.colliders.get(entity);
+            hitbox = col.mesh_bounds.find(CollisionType::MOVEMENT) == col.mesh_bounds.end()
+                         ? col.box
+                         : col.mesh_bounds.at(CollisionType::MOVEMENT).box;
         }
 
         motion.velocity += motion.acceleration * step_seconds;
@@ -177,11 +182,9 @@ void PhysicsSystem::step(const float dt) {
         const vec2 original_pos = transform.position;
 
         transform.position.x += dx;
-
-        if (Map::get_instance()->is_collidable(hitbox, transform.position)) {
+        if (Map::get_instance()->is_collidable(hitbox, transform)) {
             transform.position.x -= dx;
-        }
-        if (has_collider && check_collisions(entity, transform)) {
+        } else if (has_collider && check_collisions(entity, transform)) {
             if (registry.colliders.get(entity).box.block_movement) {
                 transform.position.x -= dx;
             }
@@ -189,13 +192,17 @@ void PhysicsSystem::step(const float dt) {
 
         const float dy = motion.velocity.y * step_seconds;
         transform.position.y += dy;
-        if (Map::get_instance()->is_collidable(hitbox, transform.position)) {
+        if (Map::get_instance()->is_collidable(hitbox, transform)) {
             transform.position.y -= dy;
-        }
-        if (has_collider && check_collisions(entity, transform)) {
+        } else if (has_collider && check_collisions(entity, transform)) {
             if (registry.colliders.get(entity).box.block_movement) {
                 transform.position.y -= dy;
             }
+        }
+
+        if (has_collider) {
+            collision_spatial_hash.remove_aabb(entity);
+            collision_spatial_hash.insert_aabb(transform.position, hitbox, transform.scale, TILE_SIZE, entity);
         }
 
         if (!registry.particle_generator_groups.has(entity)) {

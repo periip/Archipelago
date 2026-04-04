@@ -12,6 +12,7 @@
 #include "demo_system.hpp"
 #include "physics/physics_system.hpp"
 #include "puzzle/flashlight_puzzle_system.hpp"
+#include "puzzle/maze_system.hpp"
 #include "puzzle/moon_puzzle_system.hpp"
 #include "puzzle/music_memory_puzzle_system.hpp"
 #include "render/sprite_handler.hpp"
@@ -103,18 +104,8 @@ std::vector<Keyframe> build_death_tween_frames(const SpawnDeathTweenDefinition& 
     }
     return {};
 }
-}  // namespace
 
-void DemoSystem::spawn() {
-    Map* map = Map::get_instance();
-    auto grass_tiles = map->get_valid_tiles("Grass");
-    if (grass_tiles.empty()) {
-        return;
-    }
-
-    spawn_ground_items();
-    spawn_resource_nodes();
-
+void create_chests() {
     // do not spawn chests on the tutorial
     const vec2 world_spawn = g_player.get_world_spawn();
     auto& sand_tiles = Map::get_instance()->get_all_tiles("Beach");
@@ -129,6 +120,19 @@ void DemoSystem::spawn() {
         auto loc = valid_sand_tiles[Randomizer::get_random_int(0, static_cast<int>(valid_sand_tiles.size()) - 1)];
         create_chest(loc, {{"SEASHELL", 1, 3, 1.f}});
     }
+}
+}  // namespace
+
+void DemoSystem::spawn() {
+    Map* map = Map::get_instance();
+    auto grass_tiles = map->get_valid_tiles("Grass");
+    if (grass_tiles.empty()) {
+        return;
+    }
+
+    spawn_ground_items();
+    spawn_resource_nodes();
+
     // Spawn the map, in the house
     create_ground_item("MAP", map->get_object_location("map"), "map", 1, MAP_SCALE);
 
@@ -136,12 +140,14 @@ void DemoSystem::spawn() {
     auto awake_note = create_ground_item("NOTE", map->get_object_location("awake_note"), "note", 1, 0.5f);
     registry.note_items.insert(awake_note, {"AWAKE"});
 
+    create_chests();
     create_old_man();
     create_final_chest();
     spawn_fixed_position_objects();
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("music_puzzle"));
     MoonPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("moon_ambush_puzzle"));
     FlashlightPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("flashlight_puzzle"));
+    MazeSystem::get_instance()->create_puzzle(Map::get_instance()->get_maze("DesertMaze"), std::string("DesertMaze"));
 }
 
 /**

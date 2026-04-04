@@ -18,6 +18,7 @@
 #include "render/utilities.hpp"
 #include "spawn_point_generator.hpp"
 #include "systems/main_puzzle_system.hpp"
+#include "systems/physics/physics_system.hpp"
 
 Game::Game() {
     logger = Logger("Game", LoggerCategory::Core);
@@ -104,10 +105,12 @@ bool Game::save(const std::string& path) {
     player_data["has_seen"] = g_player.has_seen;
     player_data["available_recipe"] = g_player.available_recipe;
     player_data["equipable_slots"] = g_player.equipable_slots;
+    player_data["equipped_items"] = g_player.equipped_items;
     player_data["attack_cooldown_ms"] = g_player.attack_cooldown_ms;
     player_data["last_direction"] = g_player.last_direction;
     player_data["walk_path"] = g_player.walk_path;
     player_data["idle_path"] = g_player.idle_path;
+    player_data["death_path"] = g_player.death_path;
     player_data["hotbar_slots"] = g_player.num_hotbar_slots;
 
     player_data["collected_notes"] = g_player.collected_notes;
@@ -260,11 +263,13 @@ bool Game::load(const std::string& path) {
         g_player.has_seen = player_data.value("has_seen", std::unordered_set<ItemType>());
         g_player.available_recipe = player_data.value("available_recipe", std::unordered_set<ItemType>());
         g_player.equipable_slots = player_data.value("equipable_slots", std::vector<ItemType>());
+        g_player.equipped_items = player_data.value("equipped_items", std::vector<ItemType>());
         g_player.attack_cooldown_ms = player_data.value("attack_cooldown_ms", 0.f);
         g_player.last_direction = player_data.value("last_direction", glm::vec2{0.f, 1.f});
         g_player._entity = player_data["entity"];
         g_player.walk_path = player_data.value("walk_path", "character/character_orange_walking");
         g_player.idle_path = player_data.value("idle_path", "character/character_orange");
+        g_player.death_path = player_data.value("death_path", "character/character_dead");
         g_player.set_num_hotbar_slots(player_data.value("hotbar_slots", 3));
 
         const std::vector<std::string> collected_notes = player_data["collected_notes"];
@@ -294,6 +299,8 @@ bool Game::load(const std::string& path) {
     g_load_id_map = nullptr;
 
     logger.info("Game loaded from %s", path);
+
+    PhysicsSystem::get_instance()->recalculate_spatial_hash();
 
     return true;
 }
@@ -338,4 +345,8 @@ void Game::new_game() {
         def.finished = false;
     }
     CutsceneSystem::get_instance()->play("intro");
+    // intro cutscene sets game state as playing
+    // game->state = Game::State::PLAYING;
+
+    PhysicsSystem::get_instance()->recalculate_spatial_hash();
 }
