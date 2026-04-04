@@ -57,6 +57,7 @@ public:
 
     std::string idle_path = "character/character_orange";
     std::string walk_path = "character/character_orange_walking";
+    std::string death_path = "character/character_dead";
 
     /**
      * Getters for player components, these are not cached as they can change
@@ -175,6 +176,7 @@ public:
     void age_up();
     std::string get_walk_path() const;
     std::string get_idle_path() const;
+    std::string get_death_path() const;
 
     vec2 get_world_spawn();
     vec2 get_respawn_loc();

@@ -31,6 +31,13 @@
           "mesh_name": "bunny",
           "texture_path": "creatures/passive/bunny/idle"
         }
+      ],
+      [
+        "DEAD",
+        {
+          "mesh_name": "bunny",
+          "texture_path": "creatures/passive/bunny/dead"
+        }
       ]
     ],
     "drops": [
@@ -84,6 +91,13 @@
         {
           "mesh_name": "cow",
           "texture_path": "creatures/passive/cow/idle"
+        }
+      ],
+      [
+        "DEAD",
+        {
+          "mesh_name": "cow",
+          "texture_path": "creatures/passive/cow/dead"
         }
       ]
     ],
@@ -139,6 +153,13 @@
           "mesh_name": "chicken",
           "texture_path": "creatures/passive/chicken/idle"
         }
+      ],
+      [
+        "DEAD",
+        {
+          "mesh_name": "chicken",
+          "texture_path": "creatures/passive/chicken/dead"
+        }
       ]
     ],
     "drops": [
@@ -193,6 +214,13 @@
         {
           "mesh_name": "goose",
           "texture_path": "creatures/neutral/goose/idle"
+        }
+      ],
+      [
+        "DEAD",
+        {
+          "mesh_name": "goose",
+          "texture_path": "creatures/neutral/goose/dead"
         }
       ]
     ],
@@ -307,6 +335,13 @@
           "mesh_name": "skeleton",
           "texture_path": "creatures/hostile/skeleton/attack"
         }
+      ],
+      [
+        "DEAD",
+        {
+          "mesh_name": "skeleton",
+          "texture_path": "creatures/hostile/skeleton/dead"
+        }
       ]
     ],
     "drops": [
@@ -354,6 +389,13 @@
         {
           "mesh_name": "mimic",
           "texture_path": "creatures/hostile/mimic/attack"
+        }
+      ],
+      [
+        "DEAD",
+        {
+          "mesh_name": "mimic",
+          "texture_path": "creatures/hostile/mimic/dead"
         }
       ]
     ],

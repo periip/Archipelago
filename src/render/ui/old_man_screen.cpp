@@ -40,6 +40,7 @@ OldManScreen::OldManScreen() {
     }
     lines = {tutorial_lines, mumble_lines, ending_lines};
     on_key_pressed.listen(this, &OldManScreen::handle_key);
+    on_mouse_button.listen(this, &OldManScreen::handle_mouse);
 }
 
 void OldManScreen::show() {
@@ -83,8 +84,11 @@ void OldManScreen::next_line() {
     if (lines.empty() || (now - last_sound_time) < 0.05) {
         return;
     }
-    last_sound_time = now;
-    SoundEngine::get_instance()->play_sound_random("misc/old_man", 0.5f);
+
+    if ((now - last_sound_time) >= 2.0f) {
+        last_sound_time = now;
+        SoundEngine::get_instance()->play_sound_random("misc/old_man", 0.5f);
+    }
 
     if (loop) {
         line_idx = (line_idx + 1) % static_cast<int>(lines[dialogue_idx].size());
@@ -132,6 +136,14 @@ void OldManScreen::handle_key(int key, int, int action, int) {
                     show();
                 }
             }
+        }
+    }
+}
+
+void OldManScreen::handle_mouse(int button, int action, int) {
+    if (action == GLFW_RELEASE && button == GLFW_MOUSE_BUTTON_LEFT) {
+        if (active) {
+            next_line();
         }
     }
 }
