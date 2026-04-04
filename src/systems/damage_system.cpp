@@ -130,6 +130,9 @@ void DamageSystem::step(float dt) {
             return;
         }
 
+        if (deadly.owner == g_player.entity() && !registry.player_attackeds.has(entity)) {
+            registry.player_attackeds.emplace(other);
+        }
         hurt(other, deadly.damage, &entity);
         return;
 
@@ -164,6 +167,7 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
     if (attacker == nullptr) {
         return;
     }
+
     auto& [hp, _] = registry.healths.get(entity);
 
     const int hp_after_damage = hp - damage;

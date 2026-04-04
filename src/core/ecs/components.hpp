@@ -32,6 +32,8 @@ struct CreatureTimer {
     float attack_cooldown = 0.f;           // time until next attack can be made
     float hit_timer = 0.f;                 // time until the creature applies damage
     float attack_timer = 0.f;              // time until attack state wears off
+    float deaggro_timer = 0.f;             // time until the creature deaggros
+    float detrigger_timer = 0.f;           // time until the creature detriggers
     float stuck_timer = STUCK_TIME_LIMIT;  // time the creature has been stuck in the same position (not moving enough)
                                            // before we consider it stuck
 };
@@ -733,4 +735,5 @@ struct Maze {
         enemy_type(enemy) {}
 };
 
+struct PlayerAttacked {};
 struct Chest {};

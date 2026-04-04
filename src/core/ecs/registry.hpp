@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "components.hpp"
+#include "core/ecs/ecs.hpp"
 #include "core/format.hpp"
 #include "core/logger.hpp"
 #include "ecs.hpp"
@@ -17,6 +18,7 @@ public:
     // created list of all components this game has
     ComponentContainer<Creature> creatures{"creatures"};
     ComponentContainer<Deadly> deadlys{"deadlys"};
+    ComponentContainer<PlayerAttacked> player_attackeds{"player_attackeds"};
     ComponentContainer<Health> healths{"healths"};
     ComponentContainer<Vitals> vitals{"vitals"};
     ComponentContainer<Lifespan> lifespans{"lifespans"};
@@ -83,6 +85,7 @@ public:
         logger = Logger("ECS", LoggerCategory::Core);
         registry_list.push_back(&creatures);
         registry_list.push_back(&deadlys);
+        registry_list.push_back(&player_attackeds);
         registry_list.push_back(&healths);
         registry_list.push_back(&vitals);
         registry_list.push_back(&lifespans);

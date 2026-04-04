@@ -158,7 +158,8 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
         } else if (ai_type == "passive_2") {
             def.ai_update = make_passive_2_tree(params.value("flee_radius", 0.f));
         } else if (ai_type == "neutral") {
-            def.ai_update = make_neutral_tree(params.value("attack_radius", 0.f));
+            def.ai_update =
+                make_neutral_tree(params.value("detection_radius", 0.f), params.value("attack_radius", 0.f));
         } else if (ai_type == "chase_attack") {
             def.ai_update =
                 make_chase_attack_tree(params.value("detection_radius", 0.f), params.value("attack_radius", 0.f));
