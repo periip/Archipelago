@@ -36,6 +36,33 @@
           "fade_duration_ms": 0
         }
       ]
+    },
+    {
+      "name": "end",
+      "on_complete_music_id": "forest_day",
+      "on_complete_music_volume": 0.06,
+      "panels": [
+        {
+          "image_id": "cutscenes/panel_core_member",
+          "subtitle": "",
+          "music_id": "cutscenes/intro_storm",
+          "music_volume": 0.4,
+          "music_loop": false,
+          "duration_ms": 5000,
+          "fade_transition": true,
+          "fade_duration_ms": 1000
+        },
+        {
+          "image_id": "cutscenes/panel_special_thanks",
+          "subtitle": "",
+          "music_id": "cutscenes/intro_storm",
+          "music_volume": 0.4,
+          "music_loop": false,
+          "duration_ms": 5000,
+          "fade_transition": true,
+          "fade_duration_ms": 1000
+        }
+      ]
     }
   ]
 }
