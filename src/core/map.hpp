@@ -1,4 +1,6 @@
 #pragma once
+#include <optional>
+#include <string_view>
 #include <unordered_set>
 
 #include "core/common.hpp"
@@ -45,6 +47,17 @@ struct IVec2Hash {
     size_t operator()(const ivec2& v) const {
         return std::hash<int>()(v.x) ^ (std::hash<int>()(v.y) << 1);
     }
+};
+
+struct TiledObjectView {
+    int id = 0;
+    std::string name;
+    std::string type;
+    vec2 position = vec2(0.f);
+    vec2 size = vec2(0.f);
+    float rotation = 0.f;
+    bool visible = false;
+    const cute_tiled_object_t* raw = nullptr;
 };
 
 // Note: World has (0,0) at bottom-left, Tiled has (0,0) at top-left
@@ -249,6 +262,19 @@ public:
     Maze get_maze(const std::string& name);
 
     std::unordered_map<std::string, std::vector<vec2>> get_fixed_spawn_locations();
+
+    const cute_tiled_layer_t* get_object_layer(std::string_view layer_name) const;
+    std::vector<TiledObjectView> get_layer_objects(std::string_view layer_name) const;
+
+    const cute_tiled_property_t* get_object_property(const cute_tiled_object_t* object,
+                                                     std::string_view property_name) const;
+    std::optional<int> get_object_property_int(const cute_tiled_object_t* object, std::string_view property_name) const;
+    std::optional<float> get_object_property_float(const cute_tiled_object_t* object,
+                                                   std::string_view property_name) const;
+    std::optional<std::string> get_object_property_string(const cute_tiled_object_t* object,
+                                                          std::string_view property_name) const;
+    std::optional<bool> get_object_property_bool(const cute_tiled_object_t* object,
+                                                 std::string_view property_name) const;
 
     void reset();
     /*
