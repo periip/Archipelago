@@ -7114,6 +7114,17 @@
                  "width":0,
                  "x":1183.33333333333,
                  "y":2259
+                }, 
+                {
+                 "height":0,
+                 "id":319,
+                 "name":"bridge_note",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":0,
+                 "x":2529,
+                 "y":2767
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -10112,7 +10123,7 @@
          "y":0
         }],
  "nextlayerid":46,
- "nextobjectid":319,
+ "nextobjectid":320,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.11.2",
@@ -33208,7 +33219,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":3,
                      "name":"",
                      "objects":[
                             {
@@ -33525,7 +33535,6 @@
                  "objectgroup":
                     {
                      "draworder":"index",
-                     "id":3,
                      "name":"",
                      "objects":[
                             {
