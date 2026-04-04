@@ -219,10 +219,11 @@ void Map::init_tile_hitboxes() {
                 // Parse through collision objects
                 const cute_tiled_layer_t* layer = tile->objectgroup;
                 // ILL ONLY ENABLE IF RLLY NEEDED, itll RLLY be a pain in the ass and remove all the properties from
-                // tiles that shouldn't be collidable if (!layer) {
-                //     // If no collision objects found, whole tile is collidable
-                //     tile_hitboxes[gid].emplace_back(vec2(map->tilewidth, map->tileheight));
-                // }
+                // tiles that shouldn't be collidable
+                if (!layer) {
+                    // If no collision objects found, whole tile is collidable
+                    tile_hitboxes[gid] = {};
+                }
                 while (layer) {
                     const cute_tiled_object_t* obj = layer->objects;
                     while (obj) {
@@ -807,9 +808,26 @@ void Map::load_repairable_tiles() {
 
                 // TODO(Urgent): weird ass hack to get it to read the right tile, I gotta figure this out
                 registry.transforms.emplace(entity, get_world_coords(tile_coords), 0.f, vec2(1.0, -1.0));
-                registry.sprites.insert(entity, SpriteHandler::create_sprite(tile_texture, LayerType::OBJECTS));
-                registry.colliders.insert(entity, {{}, {}});
-                registry.repairable_tiles.emplace(entity, repaired_tex[repair_type], tile_texture);
+                registry.sprites.insert(entity, SpriteHandler::create_sprite(tile_texture, LayerType::GROUND_OBJECTS));
+                const bool is_collidable = tile_hitboxes.find(gid) != tile_hitboxes.end();
+                AABB box;
+                if (is_collidable) {
+                    // Takes first AABB b/c of Collider implementation and only if it it's not a partial tile (then we
+                    // need a default AABB)
+                    const bool is_partial_tile =
+                        find(partial_tiles.begin(), partial_tiles.end(), gid) != partial_tiles.end();
+                    if (!tile_hitboxes[gid].empty() && !is_partial_tile) {
+                        box = tile_hitboxes[gid].front();
+                        box.top_left.y *= -1.f;  // Flip Y offset to match -1.0 scale
+                        box.bottom_right.y *= -1.f;
+                        box.top_right.y *= -1.f;
+                        box.bottom_left.y *= -1.f;
+                    }
+
+                    registry.colliders.insert(entity, box);
+                    registry.debug_meshes.emplace(entity);
+                }
+                registry.repairable_tiles.emplace(entity, repaired_tex[repair_type], tile_texture, is_collidable, box);
                 tiles_to_repair[entity] = get_world_coords(ivec2(tile_x, tile_y));
             }
         }

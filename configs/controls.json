@@ -33,7 +33,7 @@
             "action": "Open/Close map menu"
         },
         {
-            "key": "N",
+            "key": "TAB",
             "action": "Open/Close notes menu"
         },
         {

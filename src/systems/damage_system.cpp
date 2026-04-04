@@ -50,6 +50,14 @@ void DamageSystem::step(float dt) {
         hurt(deadly.contact_entity, deadly.damage);
     });
 
+    // clean up to reset the contact since the moving collision would not fire again if player just stay inside cactus
+    registry.deadlys.for_each([&](const Entity& /*e*/, Deadly& deadly) {
+        if (deadly.contact_entity.id() != 0 && !registry.collisions.has(deadly.contact_entity)) {
+            deadly.contact_entity = Entity();
+            deadly.contact_timer_ms = 0.f;
+        }
+    });
+
     const size_t num_collisions = registry.collisions.size();
     if (num_collisions == 0) {
         return;
@@ -132,7 +140,16 @@ void DamageSystem::step(float dt) {
             return;
         }
 
-        if (deadly.owner == g_player.entity() && !registry.player_attackeds.has(entity)) {
+        // ignore things that have iframe
+        if (registry.iframes.has(other)) {
+            return;
+        } else {
+            const float iframe_duration =
+                (other == g_player.entity()) ? DEFAULT_IFRAME_LENGTH_PLAYER : DEFAULT_IFRAME_LENGTH;
+            registry.iframes.emplace(other, iframe_duration);
+        }
+
+        if (deadly.owner == g_player.entity() && !registry.player_attackeds.has(other)) {
             registry.player_attackeds.emplace(other);
         }
         hurt(other, deadly.damage, &entity);
@@ -155,13 +172,6 @@ void DamageSystem::step(float dt) {
         }
         return;
     });
-    // clean up to reset the contact since the moving collision would not fire again if player just stay inside cactus
-    registry.deadlys.for_each([&](const Entity& /*e*/, Deadly& deadly) {
-        if (deadly.contact_entity.id() != 0 && !registry.collisions.has(deadly.contact_entity)) {
-            deadly.contact_entity = Entity();
-            deadly.contact_timer_ms = 0.f;
-        }
-    });
 }
 
 void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker) {
@@ -175,6 +185,10 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
     }
 
     auto& [hp, _] = registry.healths.get(entity);
+
+    if (hp <= 0) {
+        return;
+    }
 
     const int hp_after_damage = hp - damage;
     if (attacker != nullptr) {

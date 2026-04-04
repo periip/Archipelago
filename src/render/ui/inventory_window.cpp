@@ -9,6 +9,7 @@
 #include "core/utilities.hpp"
 #include "imgui.h"
 #include "render/texture.hpp"
+#include "render/ui/note_window.hpp"
 #include "systems/render_system.hpp"
 
 namespace {
@@ -21,6 +22,10 @@ constexpr float min_window_width = 96.0f;
 constexpr float min_window_height_base = 200.0f;
 constexpr float header_spacing_budget = 120.0f;
 constexpr float max_tooltip_width = 260.0f;
+constexpr float new_item_highlight_pulse_speed = 4.0f;
+constexpr int new_item_highlight_base_alpha = 80;
+constexpr int new_item_highlight_pulse_alpha = 120;
+constexpr float new_item_highlight_rounding = 4.0f;
 
 int calculate_columns(const float available_width, const float slot_width, const float spacing_x) {
     const float tile_width_with_spacing = slot_width + spacing_x;
@@ -39,12 +44,20 @@ float calculate_wrapped_grid_height(const std::size_t item_count, const int colu
     const int rows = static_cast<int>((item_count + static_cast<std::size_t>(columns) - 1) / columns);
     return static_cast<float>(rows) * row_height;
 }
+
+void draw_new_item_highlight(const ImVec2& rect_min, const ImVec2& rect_max) {
+    const float pulse = 0.5f + 0.5f * std::sin(static_cast<float>(ImGui::GetTime()) * new_item_highlight_pulse_speed);
+    const ImU32 highlight_color = IM_COL32(
+        255, 180, 40, static_cast<int>(new_item_highlight_base_alpha + new_item_highlight_pulse_alpha * pulse));
+    ImGui::GetWindowDrawList()->AddRectFilled(rect_min, rect_max, highlight_color, new_item_highlight_rounding);
+}
 }  // namespace
 
 void InventoryWindow::initialize() {
     initialize_window("Inventory", "", GLFW_KEY_Q);
     min_size = ImVec2(min_window_width, min_window_height_base);
     default_size = ImVec2(48.f * 8.f, 0.0f);
+    set_hint_text("Hover your mouse to see item details. Left-click to consume food items!");
 }
 
 void InventoryWindow::draw_contents() {
@@ -52,11 +65,22 @@ void InventoryWindow::draw_contents() {
     tools = get_tools();
     key_items = get_key_items();
     update_layout();
+    draw_hint_popup();
     draw_resources();
     ImGui::Spacing();
     draw_tools();
     ImGui::Spacing();
     draw_key_items();
+
+    if (!g_player.collected_notes.empty()) {
+        ImGui::Spacing();
+        ImGui::Separator();
+        ImGui::Spacing();
+        if (ImGui::Button("NOTES (or press Tab)")) {
+            set_open(false);
+            RenderSystem::get_instance()->get_ui().get_note_window().toggle_open();
+        }
+    }
 }
 
 void InventoryWindow::draw_resources() {
@@ -101,6 +125,13 @@ void InventoryWindow::draw_tools() {
         const Texture& texture = Texture::get_texture_with_fallback(tool.item_texture);
         const vec4 ui_coords = texture.ui_texcoords();
         ImGui::PushID(tool.type.c_str());
+        const bool is_new = seen_items.find(tool.type) == seen_items.end();
+
+        if (is_new) {
+            const ImVec2 rect_min = ImGui::GetCursorScreenPos();
+            const ImVec2 rect_max = ImVec2(rect_min.x + item_tile_size, rect_min.y + item_tile_size);
+            draw_new_item_highlight(rect_min, rect_max);
+        }
 
         const bool clicked = ImGui::ImageButton("ToolButton", static_cast<ImTextureID>(texture.get_id()),
                                                 ImVec2(item_tile_size, item_tile_size),
@@ -122,6 +153,7 @@ void InventoryWindow::draw_tools() {
         }
 
         if (ImGui::IsItemHovered()) {
+            seen_items.insert(tool.type);
             ImGui::BeginTooltip();
             ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + max_tooltip_width);
             ImGui::BulletText("%.*s", static_cast<int>(tool.name.size()), tool.name.data());
@@ -147,17 +179,27 @@ void InventoryWindow::draw_tools() {
 
 void InventoryWindow::render_item_icon(const bool is_consumable, const Texture& texture, const vec4& ui_coords,
                                        const UnstackableItem& item) {
+    const bool is_new = seen_items.find(item.type) == seen_items.end();
+    const bool consumable_hint_active =
+        is_consumable && Game::get_instance()->tutorial_goals.at(TutorialGoalId::CONSUMABLE).active;
     bool clicked = false;
+
+    if (is_new && !consumable_hint_active) {
+        const ImVec2 rect_min = ImGui::GetCursorScreenPos();
+        const ImVec2 rect_max = ImVec2(rect_min.x + item_tile_size, rect_min.y + item_tile_size);
+        draw_new_item_highlight(rect_min, rect_max);
+    }
+
     if (is_consumable) {
         auto& consumable_hint = Game::get_instance()->tutorial_goals.at(TutorialGoalId::CONSUMABLE);
-        if (consumable_hint.active) {
+        if (consumable_hint_active) {
             auto& hint_tween = registry.tweens.get(consumable_hint.hint_entity).curr_state;
             const vec4 color = hint_tween.color;
             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(color.x, color.y, color.z, color.w));
         }
         clicked = ImGui::ImageButton(item.type.data(), static_cast<ImTextureID>(texture.get_id()), ImVec2(48, 48),
                                      ImVec2(ui_coords.x, ui_coords.y), ImVec2(ui_coords.z, ui_coords.w));
-        if (consumable_hint.active) {
+        if (consumable_hint_active) {
             ImGui::PopStyleColor();
         }
     } else {
@@ -170,6 +212,7 @@ void InventoryWindow::render_item_icon(const bool is_consumable, const Texture& 
     }
 
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenOverlapped)) {
+        seen_items.insert(item.type);
         ImGui::BeginTooltip();
         ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + max_tooltip_width);
         ImGui::Text("%.*s", static_cast<int>(item.name.size()), item.name.data());
@@ -177,7 +220,7 @@ void InventoryWindow::render_item_icon(const bool is_consumable, const Texture& 
             ImGui::Text("%.*s", static_cast<int>(item.detail.size()), item.detail.data());
         }
         if (is_consumable) {
-            ImGui::TextDisabled("Click to consume");
+            ImGui::TextColored(ImVec4(1.0f, 0.2f, 0.2f, 1.0f), "Left click to consume");  // make it red
         }
         ImGui::PopTextWrapPos();
         ImGui::EndTooltip();
@@ -327,5 +370,10 @@ void InventoryWindow::update_layout() {
 
     const float content_height = resources_child_height + tools_child_height + key_items_child_height +
                                  style.ItemSpacing.y * 8.f + header_spacing_budget;
-    apply_dynamic_height(content_height, min_window_height_base, true);
+    float target_height = content_height;
+    const float hint_height = get_hint_popup_height(available_width);
+    if (hint_height > 0.f) {
+        target_height += hint_height + style.ItemSpacing.y;  // draw_hint_popup ends with ImGui::Spacing()
+    }
+    apply_dynamic_height(target_height, min_window_height_base, true);
 }

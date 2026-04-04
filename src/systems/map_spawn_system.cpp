@@ -142,6 +142,7 @@ void DemoSystem::spawn() {
 
     create_chests();
     create_old_man();
+    spawn_bucket_near_well();
     create_final_chest();
     spawn_fixed_position_objects();
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("music_puzzle"));

@@ -12,6 +12,7 @@
 #include "render/animation_state_handler.hpp"
 #include "render/sprite_handler.hpp"
 #include "render/ui/base_window.hpp"
+#include "render/ui/note_window.hpp"
 #include "render_system.hpp"
 #include "tween/keyframes.hpp"
 
@@ -242,7 +243,8 @@ void PlayerControlSystem::handle_interact() {
     }
 
     if (!Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed &&
-        (!registry.npcs.has(nearest_entity) && !registry.note_items.has(nearest_entity))) {
+        (!registry.npcs.has(nearest_entity) && !registry.note_items.has(nearest_entity) &&
+         !registry.water_sources.has(nearest_entity))) {
         NotificationSystem::get_instance()->create_notification(
             "You feel too weak to pick this up. Maybe you should find something to eat.", "player");
 
@@ -258,7 +260,10 @@ void PlayerControlSystem::handle_interact() {
         if (type == "NOTE") {
             if (registry.note_items.has(nearest_entity)) {
                 const auto& note_item = registry.note_items.get(nearest_entity);
-                g_player.add_note(note_item.note_name);
+                // g_player.add_note(note_item.note_name);
+                if (g_player.add_note(note_item.note_name)) {
+                    RenderSystem::get_instance()->get_ui().get_note_window().show_note(note_item.note_name);
+                }
                 create_tween_entity(nearest_entity, true, TweenKeyframes::float_and_fade(2000.f, vec2(0.f, 10.f)));
                 SoundEngine::get_instance()->play_sound_random_positional(
                     "pickup", registry.transforms.get(nearest_entity).position, 50.f, 0.2f);
@@ -282,10 +287,18 @@ void PlayerControlSystem::handle_interact() {
         }
     } else {
         logger.info("Player interacted with entity %d", nearest_entity.id());
-        assert(!registry.interacteds.has(nearest_entity) &&
+        const bool is_reusable = registry.reusables.has(nearest_entity);
+
+        assert((!registry.interacteds.has(nearest_entity) || is_reusable) &&
                "Player cannot double re-interact with interacted entities");
-        registry.interacteds.emplace(nearest_entity);
-        can_pickup = false;
+
+        if (!registry.interacteds.has(nearest_entity)) {
+            registry.interacteds.emplace(nearest_entity);
+        }
+
+        if (!registry.ground_nodes.has(nearest_entity) && !is_reusable) {
+            can_pickup = false;
+        }
 
         if (registry.chests.has(nearest_entity)) {
             SoundEngine::get_instance()->play_sound_positional(
@@ -382,6 +395,9 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
             if (pressed) {
                 g_player.add_items("LOG", 40);
                 g_player.add_items("SLIME_BALL", 40);
+                g_player.add_items("GLASS_BOTTLE", 40);
+                g_player.add_items("GLASS", 40);
+                g_player.add_items("BEEF", 40);
             }
             logger.debug("F1 key %s", pressed ? "pressed" : "released");
             break;

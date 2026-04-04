@@ -1,6 +1,10 @@
 #include "core/randomizer.hpp"
 
+#ifndef NDEBUG
 std::default_random_engine Randomizer::rng(0);  // set seed to 0 for now
+#else
+std::default_random_engine Randomizer::rng(std::random_device{}());
+#endif
 
 std::default_random_engine& Randomizer::get_internal_rng() {
     return rng;
