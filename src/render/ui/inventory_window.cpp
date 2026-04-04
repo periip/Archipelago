@@ -123,7 +123,18 @@ void InventoryWindow::draw_tools() {
             draw_list->AddRect(button_min, button_max, outline_color, 0.0f, 0, 3.0f);
         }
 
+        // shines gold for new tools
+        const bool is_new = seen_items.find(tool.type) == seen_items.end();
+        if (is_new) {
+            const float pulse = 0.5f + 0.5f * std::sin(static_cast<float>(ImGui::GetTime()) * 4.0f);
+            const ImVec2 rect_min = ImGui::GetItemRectMin();
+            const ImVec2 rect_max = ImGui::GetItemRectMax();
+            const ImU32 highlight_color = IM_COL32(255, 180, 40, static_cast<int>(80 + 120 * pulse));
+            ImGui::GetWindowDrawList()->AddRectFilled(rect_min, rect_max, highlight_color, 4.0f);
+        }
+
         if (ImGui::IsItemHovered()) {
+            seen_items.insert(tool.type);
             ImGui::BeginTooltip();
             ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + max_tooltip_width);
             ImGui::BulletText("%.*s", static_cast<int>(tool.name.size()), tool.name.data());
