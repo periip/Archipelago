@@ -25,7 +25,7 @@ void create_attack_trigger(const Entity& owner, int damage, float range, const s
                            const std::vector<CreatureType>& allowed_creatures, bool damage_player, float angle);
 
 void create_key_hint(const Entity& entity, const Entity& parent, const vec2& pos, int channel, int frame,
-                     float scale = 0.8f, LayerType layer = LayerType::OBJECTS_HUD);
+                     float scale = 0.8f, LayerType layer = LayerType::OBJECTS_HUD, bool extras = false);
 void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& pos, int channel, bool animate = true,
                        float scale = 0.35f, LayerType layer = LayerType::OBJECTS_HUD);
 void create_decoration(const std::string& texture_name, const vec2& pos, const int variants, float scale);
