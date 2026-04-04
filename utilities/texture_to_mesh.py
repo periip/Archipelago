@@ -1,7 +1,7 @@
 import argparse
 import PIL.Image as Image
 import numpy as np
-from scipy.spatial import Delaunay
+from scipy.spatial import Delaunay, ConvexHull
 
 
 def generate_mesh_from_texture(
@@ -11,9 +11,10 @@ def generate_mesh_from_texture(
     channel_index,
     frame_index,
     bounding_box,
+    is_convex,
     output_file,
 ):
-    image = Image.open("textures/" + image_path)
+    image = Image.open("../assets/textures/" + image_path)
     image_array = np.array(image)
     frame = image_array[
         channel_index * frame_height : (channel_index + 1) * frame_height,
@@ -100,6 +101,8 @@ def generate_mesh_from_texture(
                         interest_points.append((x, y))
 
         interest_points = np.array(interest_points)
+        if is_convex:
+            interest_points = interest_points[ConvexHull(interest_points).vertices]
         # interest_points = np.argwhere(outline)
         tri = Delaunay(interest_points)
         # Check if each tri lies inside the frame pixels
@@ -195,6 +198,13 @@ def main():
     )
 
     parser.add_argument(
+        "--convex",
+        type=bool,
+        default=False,
+        help="Whether the collider must be convex",
+    )
+
+    parser.add_argument(
         "--output", default="output.obj", help="Output mesh file (obj format)"
     )
 
@@ -219,6 +229,7 @@ def main():
                 else args.bounding_box
             )
         ),
+        args.convex,
         args.output,
     )
 
