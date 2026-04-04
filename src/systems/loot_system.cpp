@@ -9,6 +9,7 @@
 #include "core/sound_engine.hpp"
 #include "core/utilities.hpp"
 #include "core/world_init.hpp"
+#include "systems/notification_system.hpp"
 
 void LootSystem::initialize(const int a_priority) {
     GameSystem::initialize(a_priority);
@@ -24,8 +25,18 @@ void LootSystem::step(float /*dt*/) {
     registry.interacteds.for_each([&](const Entity& entity, const auto&) {
         if (registry.water_sources.has(entity)) {
             auto& vitals = registry.vitals.get(g_player.entity());
-            vitals.thirst = std::min(GlobalPlayer::MAX_THIRST, vitals.thirst + 5);
-            SoundEngine::get_instance()->play_sound("misc/drink", 0.5f);
+
+            if (g_player.has_items("EMPTY_BOTTLE")) {
+                g_player.remove_items("EMPTY_BOTTLE", 1);
+                g_player.add_items("WATER_BOTTLE", 1);
+                SoundEngine::get_instance()->play_sound("misc/drink", 0.5f);
+                NotificationSystem::create_notification("Water Bottle");
+            } else {
+                // drink directly
+                vitals.thirst = std::min(GlobalPlayer::MAX_THIRST, vitals.thirst + 5);
+                SoundEngine::get_instance()->play_sound("misc/drink", 0.5f);
+            }
+
             registry.interacteds.remove(entity);
             return;
         }

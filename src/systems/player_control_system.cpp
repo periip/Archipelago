@@ -293,16 +293,14 @@ void PlayerControlSystem::handle_interact() {
 
         if (!registry.ground_nodes.has(nearest_entity) && !is_reusable) {
             can_pickup = false;
-
-            can_pickup = false;
-
-            if (registry.chests.has(nearest_entity)) {
-                SoundEngine::get_instance()->play_sound_positional(
-                    "interact/open_chest", registry.transforms.get(nearest_entity).position, 50.f, 0.5f);
-            }
         }
-        interact = false;
+
+        if (registry.chests.has(nearest_entity)) {
+            SoundEngine::get_instance()->play_sound_positional(
+                "interact/open_chest", registry.transforms.get(nearest_entity).position, 50.f, 0.5f);
+        }
     }
+    interact = false;
 }
 
 void PlayerControlSystem::on_key(const int key, int, const int action, int) {
