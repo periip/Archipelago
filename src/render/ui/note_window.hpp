@@ -33,13 +33,13 @@ class NoteWindow final : public BaseWindow {
     void update_layout();
     void draw_contents() override;
     [[nodiscard]] ImGuiWindowFlags get_window_flags() const override;
-    void toggle_open() override;
 
 public:
     void show_note(const std::string& note_name);
     [[nodiscard]] bool should_draw_when_paused() const override;
 
     void initialize() override;
+    void toggle_open() override;
     void reset() override;
     void draw() override;
 };

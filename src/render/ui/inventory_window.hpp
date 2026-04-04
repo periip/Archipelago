@@ -32,8 +32,6 @@ class InventoryWindow final : public BaseWindow {
             count(amt) {}
     };
 
-    // std::vector<ResourceItem> resources;
-    // std::vector<ToolItem> tools;
     std::set<ItemType> seen_items;
     std::vector<StackableItem> resources;
     std::vector<UnstackableItem> tools;
