@@ -210,7 +210,6 @@ void ControlsScreen::draw() {
         const int last = std::min(count - 1, static_cast<int>(std::ceil((scroll_offset + visible_h) / l.line_h)));
 
         for (int idx = first; idx <= last; ++idx) {
-            const float row_y = l.list_top - (static_cast<float>(idx) * l.line_h) + scroll_offset - scroll_offset;
             const float cy = l.list_top - static_cast<float>(idx) * l.line_h + scroll_offset - l.line_h * 0.0f;
 
             // skip if centre is outside the clip zone

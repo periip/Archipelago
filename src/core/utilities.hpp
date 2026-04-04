@@ -33,3 +33,5 @@ std::string mesh_path(const std::string& name);
 std::string to_lower_case(const std::string& word);
 
 std::string to_snake_case(const std::string& word);
+
+std::string to_upper_case(const std::string& word);

@@ -17,6 +17,7 @@
 #include "render/utilities.hpp"
 #include "spawn_point_generator.hpp"
 #include "systems/main_puzzle_system.hpp"
+#include "systems/physics/physics_system.hpp"
 
 Game::Game() {
     logger = Logger("Game", LoggerCategory::Core);
@@ -110,6 +111,12 @@ bool Game::save(const std::string& path) {
     player_data["hotbar_slots"] = g_player.num_hotbar_slots;
 
     player_data["collected_notes"] = g_player.collected_notes;
+
+    json visited_regions;
+    for (const auto& [region, is_in] : g_player.is_in_region) {
+        visited_regions[region] = is_in;
+    }
+    player_data["visited_regions"] = visited_regions;
 
     data["player"] = player_data;
 
@@ -265,6 +272,12 @@ bool Game::load(const std::string& path) {
         for (const std::string& note_name : collected_notes) {
             g_player.add_note(note_name);
         }
+
+        g_player.is_in_region.clear();
+        const json visited_regions = player_data["visited_regions"];
+        for (const auto& [region, is_in] : visited_regions.items()) {
+            g_player.is_in_region[region] = is_in;
+        }
     }
 
     if (data.contains("map_data")) {
@@ -281,6 +294,8 @@ bool Game::load(const std::string& path) {
     g_load_id_map = nullptr;
 
     logger.info("Game loaded from %s", path);
+
+    PhysicsSystem::get_instance()->recalculate_spatial_hash();
 
     return true;
 }
@@ -325,4 +340,8 @@ void Game::new_game() {
         def.finished = false;
     }
     CutsceneSystem::get_instance()->play("intro");
+    // intro cutscene sets game state as playing
+    // game->state = Game::State::PLAYING;
+
+    PhysicsSystem::get_instance()->recalculate_spatial_hash();
 }

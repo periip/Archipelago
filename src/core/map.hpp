@@ -1,4 +1,6 @@
 #pragma once
+#include <optional>
+#include <string_view>
 #include <unordered_set>
 
 #include "core/common.hpp"
@@ -22,12 +24,12 @@ struct TileInstance {
     GLuint texture_id;
     ivec2 src_pos;  // pos within atlas
     ivec2 size;
-    ivec2 dst_pos;   // pos within world space
-    bool h_flip;     // horizontal flip
-    bool v_flip;     // vertical flip
+    ivec2 dst_pos;  // pos within world space
+    bool h_flip;    // horizontal flip
+    bool v_flip;    // vertical flip
+
     bool diag_flip;  // anti-diagonal flip (for 180° rotation)
     int layer;
-
 };
 
 struct SortableTile {
@@ -45,6 +47,17 @@ struct IVec2Hash {
     size_t operator()(const ivec2& v) const {
         return std::hash<int>()(v.x) ^ (std::hash<int>()(v.y) << 1);
     }
+};
+
+struct TiledObjectView {
+    int id = 0;
+    std::string name;
+    std::string type;
+    vec2 position = vec2(0.f);
+    vec2 size = vec2(0.f);
+    float rotation = 0.f;
+    bool visible = false;
+    const cute_tiled_object_t* raw = nullptr;
 };
 
 // Note: World has (0,0) at bottom-left, Tiled has (0,0) at top-left
@@ -74,6 +87,8 @@ class Map : public Singleton<Map> {
     std::unordered_map<int, Texture> repaired_tex;
     std::unordered_map<Entity, vec2> tiles_to_repair;
 
+    std::unordered_map<std::string, Maze> mazes;
+
     // map of layer name to list of tile positions
     std::unordered_map<std::string, std::vector<vec2>> tile_storage;
 
@@ -86,6 +101,9 @@ class Map : public Singleton<Map> {
     int cluster_id = 0;
 
     cute_tiled_map_t* map;
+
+    bool position_in_bounds(const vec2& pos, const float& left_bound, const float& right_bound, const float& up_bound,
+                            const float& down_bound);
 
     /**
      * @brief Populates tile instances with positions and texture regions
@@ -150,6 +168,9 @@ class Map : public Singleton<Map> {
     void load_repaired_tiles();
     void load_repairable_tiles();
 
+    // loads maze regions
+    void load_maze_tiles();
+
     /**
      * @brief Parses layers string from Tiled based on comma
      *
@@ -190,13 +211,20 @@ public:
      */
     bool in_bounds(const vec2& position);
 
+    // check if player is in a certain maze
+    bool in_maze(const std::string& maze_name);
+
+    //// check if player is in a maze at all
+    // bool in_maze();
+
     /**
      * @brief Checks if the hitbox's four corners collide with any tiles from position
      *
      * @param hitbox AABB representing the hitbox
-     * @param position position in world space
+     * @param transform transform of entity
      */
-    bool is_collidable(AABB hitbox, vec2 position);
+    bool is_collidable(AABB hitbox, const Transform& transform);
+    bool is_collidable(AABB hitbox);
 
     /**
      * @brief Returns a random non-collidable position
@@ -231,7 +259,22 @@ public:
 
     vec2 get_object_location(const std::string& name);
 
+    Maze get_maze(const std::string& name);
+
     std::unordered_map<std::string, std::vector<vec2>> get_fixed_spawn_locations();
+
+    const cute_tiled_layer_t* get_object_layer(std::string_view layer_name) const;
+    std::vector<TiledObjectView> get_layer_objects(std::string_view layer_name) const;
+
+    const cute_tiled_property_t* get_object_property(const cute_tiled_object_t* object,
+                                                     std::string_view property_name) const;
+    std::optional<int> get_object_property_int(const cute_tiled_object_t* object, std::string_view property_name) const;
+    std::optional<float> get_object_property_float(const cute_tiled_object_t* object,
+                                                   std::string_view property_name) const;
+    std::optional<std::string> get_object_property_string(const cute_tiled_object_t* object,
+                                                          std::string_view property_name) const;
+    std::optional<bool> get_object_property_bool(const cute_tiled_object_t* object,
+                                                 std::string_view property_name) const;
 
     void reset();
     /*

@@ -2,6 +2,7 @@
 #include "core/ecs/registry.hpp"
 #include "core/player.hpp"
 #include "creatures_system.hpp"
+#include "systems/damage_system.hpp"
 
 void CreatureSystem::ai_system(const float elapsed_ms) {
     const vec2& player_pos = g_player.transform().position;
@@ -10,6 +11,16 @@ void CreatureSystem::ai_system(const float elapsed_ms) {
     registry.creatures.for_each([&](const Entity& e, Creature& creature) {
         if (!registry.transforms.has(e) || !registry.motions.has(e)) {
             logger.info("Creature entity %d missing motion or transforms", e.id());
+            return;
+        }
+
+        if (creature.state == CreatureState::DEAD) {
+            Transform& transform = registry.transforms.get(e);
+            Motion& motion = registry.motions.get(e);
+            const AIContext ctx{e, creature, transform, motion, player_pos, 0.f, elapsed_ms};
+            if (AIHelpers::is_death_animation_done(ctx)) {
+                DamageSystem::get_instance()->drop_loot_and_cleanup(e, transform.position);
+            }
             return;
         }
 

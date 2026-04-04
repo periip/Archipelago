@@ -49,6 +49,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
     std::vector<int> flashlight_layers;
     std::vector<int> distance_check_layers;
 
+    // Fog of war transition
+    float current_fog_radius = 0.0f;
+
     // Geometry buffers
     std::vector<std::pair<GLuint, GLuint>> frame_buffers;  // FBO, texture
     std::vector<GLuint> render_buffers;                    // RBO, depth
@@ -57,6 +60,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
     GLuint vao;
     GLuint instance_vao;  // VAO for instanced sprite rendering
     GLuint map_instance_vao;
+    GLuint instance_vbo_id = 0;
+    size_t instance_vbo_capacity_bytes = 0;
+    bool instance_sprite_attributes_initialized = false;
 
     // Sprite VBO and IBO
     std::vector<TileVertex> tile_vbo;  // Vertex data
@@ -267,7 +273,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @brief Apply light post-processing effect to the layers.
      *
      */
-    void post_processing_light();
+    void post_processing_light(float dt);
     /**
      * @brief Add outlines to sprites and render to outline layer.
      *
@@ -277,7 +283,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
      * @brief Handles all the post-processing logic
      *
      */
-    void post_processing();
+    void post_processing(float dt);
     /**
      * @brief Draw all the layers in their corresponding orders
      *
@@ -334,9 +340,10 @@ public:
      * @brief Return a texture based on the name (key)
      *
      * @param sprite_name
+     * @param suppress_warning If true, it suppresses warning logs when texture is not found
      * @return Texture&
      */
-    Texture& query_texture(const std::string& sprite_name, bool log_errors = true);
+    Texture& query_texture(const std::string& sprite_name, bool suppress_warning = false);
 
     /**
      * @brief Return a shader based on the name (key)

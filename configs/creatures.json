@@ -168,7 +168,7 @@
     "damage": 1,
     "speed": 15,
     "scale": 3.0,
-    "anim_interval": 100.0,
+    "anim_interval": 150.0,
     "spawn_time": [
       "DAWN",
       "DAY",
@@ -250,6 +250,13 @@
           "mesh_name": "lightblue_slime",
           "texture_path": "creatures/hostile/lightblue_slime/idle"
         }
+      ],
+      [
+        "DEAD",
+        {
+          "mesh_name": "lightblue_slime",
+          "texture_path": "creatures/hostile/lightblue_slime/dead"
+        }
       ]
     ],
     "drops": [
@@ -262,7 +269,7 @@
     ],
     "ai_type": "chase_attack",
     "ai_params": {
-      "detection_radius": 50.0,
+      "detection_radius": 64.0,
       "attack_radius": 16.0
     },
     "texture_prefix": "lightblue_slime"
@@ -272,7 +279,8 @@
     "behavior": "HOSTILE",
     "health": 10,
     "damage": 3,
-    "speed": 24,
+    "range": 0.9,
+    "speed": 20,
     "scale": -3.0,
     "anim_interval": 200.0,
     "spawn_time": [

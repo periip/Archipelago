@@ -91,6 +91,9 @@ void InventoryWindow::draw_tools() {
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(style.ItemSpacing.x, 0.f));
     ImGui::BeginChild("ToolList", ImVec2(0, tools_child_height), true);
 
+    // Get currently equipped tool
+    const std::vector<ItemType>& equipped_items = g_player.equipped_items;
+
     for (size_t i = 0; i < tools.size(); ++i) {
         const ToolItem& tool = tools[i];
         const Texture& texture = Texture::get_texture_with_fallback(tool.item_texture);
@@ -102,6 +105,18 @@ void InventoryWindow::draw_tools() {
                                                 ImVec2(ui_coords.x, ui_coords.y), ImVec2(ui_coords.z, ui_coords.w));
         if (clicked) {
             g_player.equip_item(tool.type);
+        }
+
+        // Draw minecraft-like grid outline if equipped
+        if (std::find(equipped_items.begin(), equipped_items.end(), tool.type) != equipped_items.end()) {
+            ImDrawList* draw_list = ImGui::GetWindowDrawList();
+            ImVec2 button_min = ImGui::GetItemRectMin();
+            ImVec2 button_max = ImGui::GetItemRectMax();
+            // Inset the rect by 2 pixels to center
+            button_min = ImVec2(button_min.x + 2.0f, button_min.y + 2.0f);
+            button_max = ImVec2(button_max.x - 2.0f, button_max.y - 2.0f);
+            const ImU32 outline_color = IM_COL32(255, 255, 255, 255);
+            draw_list->AddRect(button_min, button_max, outline_color, 0.0f, 0, 3.0f);
         }
 
         if (ImGui::IsItemHovered()) {

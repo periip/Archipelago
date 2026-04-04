@@ -1,7 +1,7 @@
 {
-    "transposed": true,
+    "animated": true,
     "imageSize": {
-        "x": 32,
+        "x": 64,
         "y": 32
     }
 }

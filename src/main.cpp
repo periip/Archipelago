@@ -13,6 +13,7 @@
 #include "core/ecs/ecs.hpp"
 #include "core/ecs/item_definitions.hpp"
 #include "core/ecs/particle_definitions.hpp"
+#include "core/ecs/spawn_defintions.hpp"
 #include "core/logger.hpp"
 #include "core/map.hpp"
 #include "core/sound_engine.hpp"
@@ -48,6 +49,7 @@ int main() {
     load_particle_definitions(config_path("particles.json"));
     load_note_definitions(config_path("notes.json"));
     load_repair_reqs(config_path("repair_reqs.json"));
+    load_spawn_definitions(config_path("spawn_definitions.json"));
     load_cutscene_definitions(config_path("cutscenes/intro.json"));
 
     render_system->ui_initialize();
@@ -120,6 +122,7 @@ int main() {
 #endif
 
     // Loop continues until the window is closed
+    int consecutive_lag_frame = 0;
     while (!glfwWindowShouldClose(window)) {
         // Poll for and process events (keyboard/mouse input, window resizing,
         // etc.)
@@ -140,6 +143,19 @@ int main() {
         }
 
         elapsed_ms = std::clamp(elapsed_ms, 0.f, MAX_DELTA_MS);
+#ifndef NDEBUG
+        const float frame_time_30_fps = 1000.f / 30.f;
+        if (elapsed_ms > frame_time_30_fps && consecutive_lag_frame < 5) {
+            logger.warn("Last frame computed with less than 30 fps (last frame time was %f, expected less than %f)",
+                        elapsed_ms, frame_time_30_fps);
+            consecutive_lag_frame++;
+            if (consecutive_lag_frame == 5) {
+                logger.error("The game continues to lag, give up on logging lag frames for now");
+            }
+        } else if (elapsed_ms < frame_time_30_fps) {
+            consecutive_lag_frame = 0;
+        }
+#endif
 
         WorldSystem::get_instance()->step(elapsed_ms);
     }

@@ -71,8 +71,8 @@ void PauseScreen::draw() {
     }
 
     auto* rs = RenderSystem::get_instance();
-    const float W = static_cast<float>(rs->get_window_width());
-    const float H = static_cast<float>(rs->get_window_height());
+    const auto W = static_cast<float>(rs->get_window_width());
+    const auto H = static_cast<float>(rs->get_window_height());
 
     rs->draw_rect_screen_space(W * 0.5f, H * 0.5f, W, H, DIMED_BACKGROUND);
 

@@ -11,6 +11,10 @@
 #include "systems/physics/physics_system.hpp"
 #include "tween/keyframes.hpp"
 
+namespace {
+constexpr Outline IMPORTANT_ITEM_OUTLINE = {2.f, vec4(0.56f, 0.35f, 0.83f, 1.f)};
+}  // namespace
+
 void create_tween_entity(const Entity& parent, bool delete_on_death, const std::vector<Keyframe>& frames, bool loop) {
     const auto tween_entity = Entity();
     const auto& parent_sprite = registry.sprites.get(parent);
@@ -101,13 +105,16 @@ Entity create_ground_item(const ItemType& item, const vec2& pos, const std::stri
         texture = rand > 1 ? texture_name + "_" + std::to_string(rand) : texture;
     }
     registry.sprites.insert(entity, SpriteHandler::create_sprite("items/" + texture, LayerType::GROUND_OBJECTS));
+    if (item_definitions[item].is_important) {
+        registry.outlines.emplace(entity, IMPORTANT_ITEM_OUTLINE);
+    }
 
     registry.saveables.emplace(entity);
     return entity;
 }
 
 void create_resource_node(const ItemType& type, const std::vector<DropEntry>& drops, const vec2& pos, float scale,
-                          const int hp, const std::string& texture, const std::string& mesh,
+                          const int hp, const std::string& texture, const int variants, const std::string& mesh,
                           const std::vector<Keyframe>& death_frames, const ParticleType& particle_type,
                           const float probability, AABB aabb) {
     const auto entity = Entity();
@@ -118,8 +125,13 @@ void create_resource_node(const ItemType& type, const std::vector<DropEntry>& dr
     registry.static_transforms.insert(entity, {to_optimized_model_matrix(t)});
     registry.proximities.insert(entity, {TILE_SIZE * 3.f});
 
-    const Sprite& sp =
-        registry.sprites.insert(entity, SpriteHandler::create_sprite("resources/" + texture, LayerType::OBJECTS));
+    std::string selected_texture = texture;
+    if (variants > 1) {
+        const int rand = Randomizer::get_random_int(1, variants);
+        selected_texture = rand > 1 ? texture + "_" + std::to_string(rand) : texture;
+    }
+    const Sprite& sp = registry.sprites.insert(
+        entity, SpriteHandler::create_sprite("resources/" + selected_texture, LayerType::OBJECTS));
     std::unordered_map<CollisionType, TriangleMesh> mesh_bounds = {};
     if (mesh != "") {
         const TriangleMesh& entity_mesh = PhysicsSystem::get_instance()->get_new_coll_mesh(mesh, sp.texture);
@@ -243,6 +255,7 @@ void create_old_man() {
     prox.threshold_distance = 20.f;
     registry.proximities.insert(old_man, prox);
     registry.colliders.emplace(old_man, AABB(0.f, 8.f, 8.f, 8.f));
+    registry.outlines.emplace(old_man, IMPORTANT_ITEM_OUTLINE);
     registry.saveables.emplace(old_man);
 }
 
@@ -259,17 +272,17 @@ void create_final_chest() {
 }
 
 void spawn_fixed_position_objects() {
+    auto test = Map::get_instance()->get_fixed_spawn_locations();
     for (const auto& [object_type, locs] : Map::get_instance()->get_fixed_spawn_locations()) {
         for (const vec2& loc : locs) {
             if (object_type == "obstacle_tree") {
                 create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE", 0, 2, 0.4f}}, loc, TREE_SCALE, 5,
-                                     "pixel_16_woods/round_tree", "arch_round_tree",
+                                     "pixel_16_woods/round_tree", 1, "arch_round_tree",
                                      TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)),
                                      "LEAF", 0.3f);
             } else if (object_type == "obstacle_roots") {
                 create_resource_node("ROOTS", {{"LOG", 1, 2, 1.f}}, loc, 1.f + Randomizer::get_random_float(0.f, 0.5f),
-                                     3, "roots/roots" + std::to_string(Randomizer::get_random_int(1, 4)), "",
-                                     TweenKeyframes::fade_out(1.f), "", 0.f);
+                                     3, "roots/roots", 4, "", TweenKeyframes::fade_out(1.f), "", 0.f);
             }
         }
     }
@@ -281,7 +294,7 @@ vec2 find_scatter_position(vec2 origin, float min_dist, float max_dist, int max_
         const float distance = Randomizer::get_random_float(min_dist, max_dist);
         const vec2 candidate = origin + vec2(cos(angle) * distance, sin(angle) * distance);
         const float half_size = 0.1f / 2.f;
-        if (!Map::get_instance()->is_collidable(AABB(half_size, half_size), candidate)) {
+        if (!Map::get_instance()->is_collidable(AABB(half_size, half_size), Transform(candidate))) {
             return candidate;
         }
     }

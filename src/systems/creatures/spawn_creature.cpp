@@ -11,6 +11,7 @@
 #include "render/animation_state_handler.hpp"
 #include "render/sprite_handler.hpp"
 #include "systems/physics/physics_system.hpp"
+#include "systems/puzzle/music_memory_puzzle_system.hpp"
 #include "systems/time_system.hpp"
 
 namespace {
@@ -49,6 +50,8 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
     }
     spawn_countdown = SPAWN_COOLDOWN;
 
+    const int current_day = Game::get_instance()->world.day;
+
     int spawns_this_tick = 0;
     // spawn only max spawn creatures per tick
     for (const auto& [name, def] : creature_definitions) {
@@ -59,6 +62,12 @@ void CreatureSystem::spawn_system(const float elapsed_ms) {
             continue;
         }
 
+        // skip hostiles for day 1 or untill music puzzle comeplete cause we need slimes then
+        const bool hostile_unlocked =
+            current_day >= 2 || MusicMemoryPuzzleSystem::get_instance()->is_puzzle_completed();
+        if (def.behavior == CreatureBehavior::HOSTILE && !hostile_unlocked) {
+            continue;
+        }
         bool is_time_of_day = false;
         for (const auto& time_of_day : def.spawn_time) {
             if (TimeSystem::get_instance()->is_time_of_day(time_of_day)) {
@@ -91,6 +100,10 @@ void CreatureSystem::pre_spawn_creatures() {
 
         const std::vector<vec2> points =
             SpawnPointGenerator::get_instance()->generate_creature_points(to_lower_case(def.name), def.aabb, def.scale);
+
+        if (def.behavior == CreatureBehavior::HOSTILE) {
+            continue;
+        }
 
         const int target = static_cast<int>(static_cast<float>(points.size()) / 10.f);
         int queued = 0;
@@ -141,8 +154,11 @@ Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     creature.attack_range = def.range;
     creature.state = CreatureState::IDLE;
     creature.timers.wander_cooldown = Randomizer::get_random_float(0.f, WANDER_COOLDOWN);
+    // Add attack cooldown to avoid spawn camping players
+    creature.timers.attack_cooldown = 1000.f;
     creature.is_aggro = false;
     creature.is_triggered = false;
+    creature.pathfind = CreaturePathfind(500.f);
 
     // I hate to add this manual line of code but since this is just a special case I'll put it here for now
     if (type == "MIMIC") {

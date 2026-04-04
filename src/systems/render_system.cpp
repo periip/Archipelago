@@ -30,6 +30,10 @@ RenderSystem::~RenderSystem() {
         on_resize.remove(resize_listener_id);
         resize_listener_id = -1;
     }
+    if (instance_vbo_id != 0) {
+        glDeleteBuffers(1, &instance_vbo_id);
+        instance_vbo_id = 0;
+    }
     glfwDestroyWindow(window);
 }
 
@@ -148,7 +152,7 @@ void RenderSystem::calculate_performance_metrics(float dt) {
     one_percent_low = 1000.0f / one_percent_low;  // convert to fps
 }
 
-void RenderSystem::post_processing_light() {
+void RenderSystem::post_processing_light(float dt) {
     auto view_matrix = mat4(1.f);
     view_matrix[3] = vec4(-g_player.transform().position, 0.f, 1.f);
     auto projection_matrix = g_player.get_projection_matrix(aspect_ratio);
@@ -156,6 +160,17 @@ void RenderSystem::post_processing_light() {
 
     // Only fire the flashlight if the player is holding it
     const float flash_length = g_player.is_holding_item("FLASHLIGHT") ? 200.f : 0.f;
+
+    const float max_fog_radius = 50.0f;
+    const float target_fog_radius = g_player.in_region("DesertMaze") ? max_fog_radius : 0.0f;
+    const float transition_speed = 50.f;  // Units per second
+
+    // Smoothly interpolate towards target
+    if (current_fog_radius < target_fog_radius) {
+        current_fog_radius = min(current_fog_radius + transition_speed * (dt / 1000.f), target_fog_radius);
+    } else if (current_fog_radius > target_fog_radius) {
+        current_fog_radius = max(current_fog_radius - transition_speed * (dt / 1000.f), target_fog_radius);
+    }
 
     for (const auto& layer_idx : light_layers) {
         glBindFramebuffer(GL_FRAMEBUFFER, frame_buffers.back().first);
@@ -182,6 +197,13 @@ void RenderSystem::post_processing_light() {
         bind_uniform(program, "playerPos", g_player.transform().position);
         // Ambient colour
         bind_uniform(program, "ambientColour", TimeSystem::get_instance()->get_ambient_colour());
+
+        // Fog of war settings
+        // Use smoothly interpolated fog radius for gradual transition
+        const vec4 fog_color = vec4(0.0f, 0.0f, 0.0f, 1.0f);  // Black fog
+        bind_uniform(program, "fogRadius", current_fog_radius);
+        bind_uniform(program, "maxFogRadius", max_fog_radius);
+        bind_uniform(program, "fogColor", fog_color);
 
         glDrawElements(GL_TRIANGLES, static_cast<int>(screen_ibo.size()), GL_UNSIGNED_SHORT, nullptr);
         gl_has_errors();
@@ -301,8 +323,8 @@ void RenderSystem::post_processing_outline() {
     gl_has_errors();
 }
 
-void RenderSystem::post_processing() {
-    post_processing_light();
+void RenderSystem::post_processing(float dt) {
+    post_processing_light(dt);
     post_processing_outline();
 }
 
@@ -377,9 +399,9 @@ void RenderSystem::step(float dt) {
 
         pause_screen.update(dt);  //  drives the slide animation
 
-        render();           // Render all layers to framebuffers
-        post_processing();  // Perform post-processing to any framebuffers
-        draw();             // Composite layers to screen
+        render();             // Render all layers to framebuffers
+        post_processing(dt);  // Perform post-processing to any framebuffers
+        draw();               // Composite layers to screen
 
         pause_screen.draw();  //  after draw() so it renders on top
 
@@ -421,10 +443,10 @@ bool RenderSystem::is_death_prompt_visible() const {
     return g_player.dead() && get_death_vignette_progress() >= 1.f;
 }
 
-Texture& RenderSystem::query_texture(const std::string& sprite_name, bool log_errors) {
+Texture& RenderSystem::query_texture(const std::string& sprite_name, bool suppress_warning) {
     if (textures.find(to_lower_case(sprite_name)) == textures.end()) {
-        if (log_errors) {
-            logger.error("Texture name '%s' cannot be found", sprite_name);
+        if (!suppress_warning) {
+            logger.warn("Texture name '%s' cannot be found", sprite_name);
         }
         return textures.at("error");
     }
