@@ -191,10 +191,9 @@ void MoonPuzzleSystem::check_button(float /*dt*/, const Entity& controller_entit
         // TODO(Leave)(Blake) include activation effect function here
         logger.debug("Activated button %d", button.stage);
 
-        // I'm not gonna bother with queueing sounds right now...
-        // const mat3& model_matrix = to_optimized_model_matrix(registry.transforms.get(button_entity));
-        // const vec2& pos = model_matrix[2];
-        // SoundEngine::get_instance()->play_sound_positional("world/moon_puzzle/button", pos, 100.f, 1.f);
+        const mat3& model_matrix = to_optimized_model_matrix(registry.transforms.get(button_entity));
+        const vec2& pos = model_matrix[2];
+        SoundEngine::get_instance()->play_sound_positional("world/moon_puzzle/button", pos, 100.f, 0.75f);
 
         if (button.stage == controller.stage + 1) {
             controller.stage = button.stage;
@@ -209,7 +208,7 @@ void MoonPuzzleSystem::check_button(float /*dt*/, const Entity& controller_entit
 
         } else {
             logger.debug("Player chose wrong answer. Spawning an enemy");
-            SoundEngine::get_instance()->play_sound("world/moon_puzzle/wrong", 0.6f);
+            SoundEngine::get_instance()->play_sound("world/moon_puzzle/wrong", 0.3f);
             spawn_nearby(
                 registry.transforms.get(button_entity).position + registry.transforms.get(controller_entity).position,
                 controller);
