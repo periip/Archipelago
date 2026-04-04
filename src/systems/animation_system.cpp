@@ -12,10 +12,16 @@ void AnimationSystem::initialize(int a_priority) {
 void AnimationSystem::step(float dt) {
     registry.animates.for_each([&](const Entity& entity, Animate& animate) {
         if (!registry.sprites.has(entity)) {
+            if (registry.creatures.has(entity) && registry.creatures.get(entity).state == CreatureState::DEAD) {
+                return;
+            }
             logger.error("Animate component requires Sprite but entity %d does not have one, skipping", entity.id());
         }
 
         if (!registry.sprites.has(entity)) {
+            if (registry.creatures.has(entity) && registry.creatures.get(entity).state == CreatureState::DEAD) {
+                return;
+            }
             logger.warn("Animate component on entity %d has no Sprite, skipping animation update", entity.id());
             return;
         }
@@ -33,6 +39,7 @@ void AnimationSystem::step(float dt) {
                 if (animate_item.pop_when_complete) {
                     // If creature is dead, don't pop back to idle
                     if (registry.creatures.has(entity) && registry.creatures.get(entity).state == CreatureState::DEAD) {
+                        AnimationStateHandler::pop_animate_item(animate, sprite);
                         registry.sprites.remove(entity);
                     } else {
                         AnimationStateHandler::pop_animate_item(animate, sprite);
