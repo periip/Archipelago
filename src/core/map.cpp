@@ -461,6 +461,19 @@ void Map::load_spawn_zones() {
 
             if (const auto layers = get_object_property_string(object.raw, "layers")) {
                 resource_zone.layers = parse_layers_from_string(*layers);
+                // Check that all specified layers exist
+                for (const auto& layer_name : resource_zone.layers) {
+                    bool found = false;
+                    for (const auto& [existing_layer, _] : layer_data) {
+                        if (existing_layer == layer_name) {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found) {
+                        logger.warn("Resource zone layer '%s' not found in map", layer_name.c_str());
+                    }
+                }
             }
             if (const auto min_spacing = get_object_property_int(object.raw, "min_spacing")) {
                 resource_zone.min_spacing = *min_spacing;
@@ -488,6 +501,19 @@ void Map::load_spawn_zones() {
 
         if (const auto layers = get_object_property_string(object.raw, "layers")) {
             creature_zone.layers = parse_layers_from_string(*layers);
+            // Validate that all specified layers exist in the map
+            for (const auto& layer_name : creature_zone.layers) {
+                bool found = false;
+                for (const auto& [existing_layer, _] : layer_data) {
+                    if (existing_layer == layer_name) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    logger.warn("Creature zone layer '%s' not found in map", layer_name.c_str());
+                }
+            }
         }
         if (const auto min_spacing = get_object_property_int(object.raw, "min_spacing")) {
             creature_zone.min_spacing = *min_spacing;

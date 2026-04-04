@@ -7594,7 +7594,7 @@
                  "y":2029.41666666667
                 }, 
                 {
-                 "height":534.5,
+                 "height":425,
                  "id":23,
                  "name":"cows",
                  "properties":[
@@ -7606,12 +7606,12 @@
                         {
                          "name":"layers",
                          "type":"string",
-                         "value":"Hills"
+                         "value":"Hills,Plants,TilledDirt"
                         }, 
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":24
+                         "value":10
                         }, 
                         {
                          "name":"min_spacing",
@@ -7626,9 +7626,9 @@
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":1605,
+                 "width":437.5,
                  "x":749.5,
-                 "y":2978.75
+                 "y":2992
                 }, 
                 {
                  "height":944.5,
@@ -7643,7 +7643,7 @@
                         {
                          "name":"layers",
                          "type":"string",
-                         "value":"Grass,Hills"
+                         "value":"Grass,Hills,Plants"
                         }, 
                         {
                          "name":"max_count",
@@ -7865,7 +7865,7 @@
                         {
                          "name":"layers",
                          "type":"string",
-                         "value":"Hills"
+                         "value":"Hills,Plants"
                         }, 
                         {
                          "name":"max_count",
@@ -7902,7 +7902,7 @@
                         {
                          "name":"layers",
                          "type":"string",
-                         "value":"Grass"
+                         "value":"Grass,Plants"
                         }, 
                         {
                          "name":"max_count",
@@ -7939,7 +7939,7 @@
                         {
                          "name":"layers",
                          "type":"string",
-                         "value":"Grass"
+                         "value":"Grass,Plants"
                         }, 
                         {
                          "name":"max_count",
@@ -8013,7 +8013,7 @@
                         {
                          "name":"layers",
                          "type":"string",
-                         "value":"Grass"
+                         "value":"Grass,Plants"
                         }, 
                         {
                          "name":"max_count",
@@ -8036,6 +8036,43 @@
                  "width":454.333,
                  "x":520.8335,
                  "y":2746.75
+                }, 
+                {
+                 "height":321,
+                 "id":333,
+                 "name":"cows",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"creature"
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"Hills,Plants"
+                        }, 
+                        {
+                         "name":"max_count",
+                         "type":"int",
+                         "value":16
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":16
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"cow"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":702,
+                 "x":1565,
+                 "y":3073
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -8103,7 +8140,7 @@
                         {
                          "name":"layers",
                          "type":"string",
-                         "value":"Grass"
+                         "value":"Grass,Plants"
                         }, 
                         {
                          "name":"min_spacing",
@@ -10408,7 +10445,7 @@
                         {
                          "name":"layers",
                          "type":"string",
-                         "value":"Grass"
+                         "value":"Grass,Plants"
                         }, 
                         {
                          "name":"min_spacing",
@@ -10648,6 +10685,43 @@
                  "width":31,
                  "x":1121,
                  "y":3056
+                }, 
+                {
+                 "height":1801,
+                 "id":334,
+                 "name":"seashell",
+                 "properties":[
+                        {
+                         "name":"category",
+                         "type":"string",
+                         "value":"resource"
+                        }, 
+                        {
+                         "name":"density",
+                         "type":"float",
+                         "value":0.5
+                        }, 
+                        {
+                         "name":"layers",
+                         "type":"string",
+                         "value":"Beach"
+                        }, 
+                        {
+                         "name":"min_spacing",
+                         "type":"int",
+                         "value":64
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"seashell"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":2289,
+                 "x":321,
+                 "y":1897
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -10656,7 +10730,7 @@
          "y":0
         }],
  "nextlayerid":46,
- "nextobjectid":333,
+ "nextobjectid":335,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.11.2",
@@ -34405,6 +34479,181 @@
          "spacing":0,
          "tilecount":8,
          "tileheight":16,
+         "tiles":[
+                {
+                 "id":3,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":9,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":16,
+                             "x":0,
+                             "y":7
+                            }, 
+                            {
+                             "height":7,
+                             "id":2,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":3,
+                             "x":0,
+                             "y":0
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }]
+                }, 
+                {
+                 "id":7,
+                 "objectgroup":
+                    {
+                     "draworder":"index",
+                     "id":2,
+                     "name":"",
+                     "objects":[
+                            {
+                             "height":15,
+                             "id":1,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":8,
+                             "x":0,
+                             "y":0
+                            }, 
+                            {
+                             "height":13,
+                             "id":2,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":2,
+                             "x":8,
+                             "y":0
+                            }, 
+                            {
+                             "height":7,
+                             "id":3,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":5,
+                             "x":10,
+                             "y":0
+                            }, 
+                            {
+                             "height":4,
+                             "id":5,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":1,
+                             "x":15,
+                             "y":0
+                            }, 
+                            {
+                             "height":1,
+                             "id":7,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":5,
+                             "x":10,
+                             "y":7
+                            }, 
+                            {
+                             "height":3,
+                             "id":8,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":2,
+                             "x":10,
+                             "y":8
+                            }, 
+                            {
+                             "height":2,
+                             "id":9,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":1,
+                             "x":12,
+                             "y":8
+                            }, 
+                            {
+                             "height":1,
+                             "id":10,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":1,
+                             "x":13,
+                             "y":8
+                            }, 
+                            {
+                             "height":1,
+                             "id":11,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":1,
+                             "x":10,
+                             "y":11
+                            }, 
+                            {
+                             "height":1,
+                             "id":12,
+                             "name":"",
+                             "rotation":0,
+                             "type":"",
+                             "visible":true,
+                             "width":1,
+                             "x":8,
+                             "y":13
+                            }],
+                     "opacity":1,
+                     "type":"objectgroup",
+                     "visible":true,
+                     "x":0,
+                     "y":0
+                    },
+                 "properties":[
+                        {
+                         "name":"collidable",
+                         "type":"bool",
+                         "value":true
+                        }]
+                }],
          "tilewidth":16
         }, 
         {
