@@ -280,6 +280,7 @@ void spawn_bucket_near_well() {
     registry.reusables.emplace(entity);
     registry.water_sources.emplace(entity);
     registry.colliders.emplace(entity, AABB(vec2(16.f, 20.f)));
+    registry.outlines.emplace(entity, IMPORTANT_ITEM_OUTLINE);
     registry.saveables.emplace(entity);
 }
 

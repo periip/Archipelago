@@ -236,7 +236,13 @@
   },
   "GLASS_BOTTLE": {
     "clean_name": "Glass Bottle",
-    "tooltip": "A glass bottle just asking to be filled"
+    "tooltip": "A glass bottle just asking to be filled",
+    "recipe": [
+      {
+        "item": "GLASS",
+        "quantity": 4
+      }
+    ]
   },
   "BOTTLED_WATER": {
     "clean_name": "Bottled Water",
