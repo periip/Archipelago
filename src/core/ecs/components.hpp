@@ -736,3 +736,4 @@ struct Maze {
 };
 
 struct PlayerAttacked {};
+struct Chest {};

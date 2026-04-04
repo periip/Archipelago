@@ -855,8 +855,9 @@ std::vector<std::string> Map::parse_layers_from_string(const std::string& layers
     return layers;
 }
 
-std::string Map::get_tile_layer(vec2 tile_coords) {
-    const int idx = static_cast<int>(tile_coords.y) * map_columns + static_cast<int>(tile_coords.x);
+std::string Map::get_tile_layer(vec2 pos) {
+    const ivec2 tile_coords = get_tile_coords(pos);
+    const int idx = tile_coords.y * map_columns + tile_coords.x;
     for (int i = static_cast<int>(layer_data.size()) - 1; i >= 0; i--) {
         const int gid = strip_flip_flags(layer_data[i].second[idx]);
         if (gid != 0) {
