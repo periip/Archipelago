@@ -29,11 +29,6 @@ public:
 
     void reset_pathfind_timer();
 
-    /**
-     * @brief Pre-spawn creatures that are tied to a specific area
-     */
-    void pre_spawn_creatures();
-
     // manage spawn rates and distances to player
     const float MIN_DISTANCE_FROM_PLAYER = 141.f;  // Distance of ~12 tiles
     const float MIN_DISTANCE_FROM_PLAYER_SQ = MIN_DISTANCE_FROM_PLAYER * MIN_DISTANCE_FROM_PLAYER;
@@ -64,4 +59,9 @@ private:
     void animation_system();
     void attack_player_system(float elapsed_ms);
     void spawn_system(float elapsed_ms);
+
+    /**
+     * @brief Pre-spawn creatures that are tied to a specific area
+     */
+    void pre_spawn_creatures();
 };
