@@ -109,7 +109,7 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(WorldTime, day_duration_ms, time
 
 // Components
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(CreaturePathfind, pathfind_period, timer, chosen_pos, path);
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(CreatureTimer, wander_cooldown, attack_cooldown, hit_timer, attack_timer, stuck_timer);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(CreatureTimer, wander_cooldown, attack_cooldown, hit_timer, attack_timer, deaggro_timer, detrigger_timer, stuck_timer);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Creature, type, target_position, speed, detection_radius, attack_range, attack_damage, state, is_aggro, is_triggered, last_position, timers, pathfind);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Deadly, damage, allowed_items, allowed_creatures, damage_player, contact_only, contact_cooldown_ms);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Lifespan, ms);

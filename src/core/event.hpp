@@ -4,6 +4,8 @@
 #include <functional>
 #include <vector>
 
+#include "core/ecs/components.hpp"
+
 /**
  * @brief A basic event dispatcher. Events are registered using `register`
  * and are then invoked when the event dispatchers `dispatch` is invoked.
@@ -71,3 +73,4 @@ inline Event<int, int, int> on_mouse_button;
 inline Event<int, int, int, int> on_key_pressed;
 inline Event<int, int> on_resize;
 inline Event<void*> on_any_window_opened;
+inline Event<const ItemType&> on_consume_item;

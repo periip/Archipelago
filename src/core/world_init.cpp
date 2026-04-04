@@ -91,12 +91,17 @@ void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& p
 }
 
 Entity create_ground_item(const ItemType& item, const vec2& pos, const std::string& texture_name, const int variants,
-                          float scale) {
+                          float scale, const std::vector<DropEntry>& drops) {
     const auto entity = Entity();
     registry.ground_nodes.insert(entity, {item});
     registry.interactables.emplace(entity);
-    registry.items.insert(entity, {item});
-    const auto& t = registry.transforms.emplace(entity, pos, Randomizer::get_random_float(0.f, 360.f), vec2(scale));
+    const bool has_drops = !drops.empty();
+    if (!has_drops) {
+        registry.items.insert(entity, {item});
+    }
+
+    const auto& t = registry.transforms.emplace(entity, pos, has_drops ? 0.f : Randomizer::get_random_float(0.f, 360.f),
+                                                vec2(scale));
     registry.static_transforms.insert(entity, {to_optimized_model_matrix(t)});
     registry.proximities.insert(entity, {TILE_SIZE});
     std::string texture = texture_name;
@@ -109,6 +114,9 @@ Entity create_ground_item(const ItemType& item, const vec2& pos, const std::stri
         registry.outlines.emplace(entity, IMPORTANT_ITEM_OUTLINE);
     }
 
+    if (has_drops) {
+        registry.loot_tables.insert(entity, {drops});
+    }
     registry.saveables.emplace(entity);
     return entity;
 }
@@ -192,7 +200,7 @@ Entity create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
     registry.sprites.insert(e, SpriteHandler::create_sprite("creatures/hostile/mimic/idle", LayerType::OBJECTS));
     registry.loot_tables.insert(e, {drops});
     registry.saveables.emplace(e);
-
+    registry.chests.emplace(e);
     return e;
 }
 

@@ -3,6 +3,7 @@
 #include "core/config.hpp"
 #include "core/player.hpp"
 #include "core/randomizer.hpp"
+#include "core/utilities.hpp"
 #include "systems/render_system.hpp"
 
 namespace {

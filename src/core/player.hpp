@@ -57,6 +57,7 @@ public:
 
     std::string idle_path = "character/character_orange";
     std::string walk_path = "character/character_orange_walking";
+    std::string death_path = "character/character_dead";
 
     /**
      * Getters for player components, these are not cached as they can change
@@ -175,6 +176,7 @@ public:
     void age_up();
     std::string get_walk_path() const;
     std::string get_idle_path() const;
+    std::string get_death_path() const;
 
     vec2 get_world_spawn();
     vec2 get_respawn_loc();
@@ -182,7 +184,9 @@ public:
     static constexpr int MAX_HP = 10;
     static constexpr int MAX_HUNGER = 10;
     static constexpr int MAX_THIRST = 10;
-    static constexpr int STARTING_HP = 5;
+    static constexpr int STARTING_HP = 7;
+    static constexpr int STARTING_HUNGER = 2;
+    static constexpr int STARTING_THIRST = 2;
     static constexpr int STARTING_HOTBAR_SLOTS = 3;
     static constexpr int MAX_HOTBAR_SLOTS = 6;
     int num_hotbar_slots = 3;

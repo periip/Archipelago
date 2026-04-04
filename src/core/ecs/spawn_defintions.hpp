@@ -37,6 +37,7 @@ struct GroundItemSpawnDefinition {
     float item_scale = 1.f;
     AABB sampling_aabb = AABB(1.f, 1.f, 1.f, 1.f);
     float sampling_scale = 1.f;
+    std::vector<DropEntry> drops;
 };
 
 struct ResourceNodeSpawnDefinition {

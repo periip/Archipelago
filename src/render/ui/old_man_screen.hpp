@@ -19,6 +19,7 @@ public:
 
 protected:
     void on_button_click(const std::string& label) override;
+    void handle_mouse(int button, int action, int mods);
 
 private:
     void next_line();

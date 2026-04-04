@@ -1,7 +1,9 @@
 #include "behaviour_tree_nodes.hpp"
 
+#include "core/ecs/components.hpp"
 #include "core/ecs/registry.hpp"
 #include "core/map.hpp"
+#include "systems/creatures/behaviour_tree_nodes.hpp"
 #include "systems/creatures/creature_ai_helpers.hpp"
 #include "systems/creatures/creature_constants.hpp"
 
@@ -109,14 +111,24 @@ SetAggro::SetAggro(bool state) : set_state(state) {}
 
 BTStatus SetAggro::tick(AIContext& ctx) {
     ctx.creature.is_aggro = set_state;
+    if (registry.player_attackeds.has(ctx.entity)) {
+        registry.player_attackeds.remove(ctx.entity);
+    }
+    // It doesn't matter whether the state is true or not - the cooldown has to be reset anyways
+    ctx.creature.timers.deaggro_timer = DEAGGRO_COOLDOWN;
     return BTStatus::SUCCESS;
 }
 
 SetTriggered::SetTriggered(bool state) : set_state(state) {}
 
 BTStatus SetTriggered::tick(AIContext& ctx) {
-    assert(!set_state && "SetTriggered to true should be implemented through interacted component");
-    registry.interacteds.remove(ctx.entity);
+    if (set_state) {
+        assert(registry.interacteds.has(ctx.entity) &&
+               "SetTriggered to true should be implemented through interacted component");
+        ctx.creature.timers.detrigger_timer = DEAGGRO_COOLDOWN;
+    } else {
+        registry.interacteds.remove(ctx.entity);
+    }
     return BTStatus::SUCCESS;
 }
 
@@ -164,7 +176,8 @@ BTStatus AttackPlayer::tick(AIContext& ctx) {
 
     if (ctx.creature.timers.attack_cooldown > 0.f) {
         // still in cooldown, cannot attack yet
-        return BTStatus::FAILURE;
+        // to avoid walking, we need to return success here
+        return BTStatus::SUCCESS;
     }
 
     // TODO(Alex): add attack window duration for each mobs
@@ -207,4 +220,23 @@ BTStatus WanderAround::tick(AIContext& ctx) {
     AIHelpers::tick_pathfind(ctx);
     AIHelpers::apply_movement(ctx, WANDER_COOLDOWN);
     return BTStatus::SUCCESS;
+}
+
+BTStatus DecayAggro::tick(AIContext& ctx) {
+    if (ctx.creature.timers.deaggro_timer <= 0.f) {
+        ctx.creature.is_aggro = false;
+    }
+    return BTStatus::SUCCESS;
+}
+
+BTStatus DecayTrigger::tick(AIContext& ctx) {
+    if (ctx.creature.timers.detrigger_timer <= 0.f) {
+        assert(registry.interacteds.has(ctx.entity) && "Entity is not triggered");
+        registry.interacteds.remove(ctx.entity);
+    }
+    return BTStatus::SUCCESS;
+}
+
+BTStatus IsPlayerAttacked::tick(AIContext& ctx) {
+    return registry.player_attackeds.has(ctx.entity) ? BTStatus::SUCCESS : BTStatus::FAILURE;
 }
