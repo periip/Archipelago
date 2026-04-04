@@ -50,6 +50,10 @@ public:
 
     virtual void draw();
 
+    virtual bool should_draw_when_paused() const {
+        return false;
+    }
+
     virtual void reset() {
         reset_hint();
     }

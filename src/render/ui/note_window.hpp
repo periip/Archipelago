@@ -23,6 +23,7 @@ class NoteWindow final : public BaseWindow {
     std::set<std::string> seen_notes;
     std::string pending_note;  // set externally on first pickup
     int note_columns = 1;
+    bool is_hovering_note = false;
 
     void draw_note_icon(const NoteEntry& entry, int id);  // draws one note icon
     void draw_note_tooltip(const NoteEntry& entry);       // draws the hover preview
@@ -35,6 +36,7 @@ class NoteWindow final : public BaseWindow {
 
 public:
     void show_note(const std::string& note_name);
+    [[nodiscard]] bool should_draw_when_paused() const override;
 
     void initialize() override;
     void reset() override;

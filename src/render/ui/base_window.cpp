@@ -89,8 +89,10 @@ void BaseWindow::toggle_open() {
 }
 
 void BaseWindow::draw() {
-    if (!open || Game::get_instance()->state == Game::State::PAUSED || g_player.dead() ||
-        Game::get_instance()->state == Game::State::CUTSCENE) {
+    if (!open || g_player.dead() || Game::get_instance()->state == Game::State::CUTSCENE) {
+        return;
+    }
+    if (Game::get_instance()->state == Game::State::PAUSED && !should_draw_when_paused()) {
         return;
     }
 

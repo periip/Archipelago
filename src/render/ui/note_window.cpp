@@ -64,10 +64,16 @@ void NoteWindow::draw_note_preview(const NoteEntry& entry) {
         ImGui::TextUnformatted(entry.description.c_str());
     }
     ImGui::Spacing();
-    if (ImGui::Button("Dismiss")) {
+    if (ImGui::Button("Dismiss") || ImGui::IsKeyPressed(ImGuiKey_Tab)) {
         pending_note.clear();
         set_open(false);
+        // unpauses
+        Game::get_instance()->state = Game::State::PLAYING;
     }
+}
+
+bool NoteWindow::should_draw_when_paused() const {
+    return !pending_note.empty();
 }
 
 void NoteWindow::draw_contents() {
@@ -86,7 +92,6 @@ void NoteWindow::draw_contents() {
     }
 
     update_layout();
-
     draw_hint_popup();
 
     if (note_entries.empty()) {
@@ -94,12 +99,20 @@ void NoteWindow::draw_contents() {
         return;
     }
 
+    // bool any_hovered = false; // keeping track
     for (int i = 0; i < static_cast<int>(note_entries.size()); i++) {
         draw_note_icon(note_entries[i], i);
         if ((i + 1) % note_columns != 0 && i + 1 < static_cast<int>(note_entries.size())) {
             ImGui::SameLine();
         }
     }
+
+    // if (any_hovered && !is_hovering_note) {
+    //     Game::get_instance()->state = Game::State::PAUSED;
+    // } else if (!any_hovered && is_hovering_note) {
+    //     Game::get_instance()->state = Game::State::PLAYING;
+    // }
+    // is_hovering_note = any_hovered;
 }
 
 ImGuiWindowFlags NoteWindow::get_window_flags() const {
@@ -113,7 +126,11 @@ void NoteWindow::draw() {
     }
 
     if (!is_open()) {
-        pending_note.clear();
+        if (!pending_note.empty()) {
+            pending_note.clear();
+            // unpause
+            Game::get_instance()->state = Game::State::PLAYING;
+        }
     }
 
     BaseWindow::draw();
@@ -127,6 +144,8 @@ void NoteWindow::update_layout() {
 void NoteWindow::show_note(const std::string& note_name) {
     pending_note = note_name;
     set_open(true);
+    // game should be paused when the note is opened
+    Game::get_instance()->state = Game::State::PAUSED;
 }
 
 void NoteWindow::reset() {
