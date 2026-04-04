@@ -2,6 +2,7 @@
 #include "core/ecs/registry.hpp"
 #include "core/player.hpp"
 #include "core/sound_engine.hpp"
+#include "core/utilities.hpp"
 #include "core/world_init.hpp"
 #include "creature_constants.hpp"
 #include "systems/creatures/creatures_system.hpp"

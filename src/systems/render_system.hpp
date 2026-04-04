@@ -7,9 +7,9 @@
 #include "core/ecs/components.hpp"
 #include "core/glad.hpp"
 #include "core/map.hpp"
-#include "core/utilities.hpp"
 #include "freetype/freetype.h"
 #include "freetype/fttypes.h"
+#include "GLFW/glfw3.h"
 #include "render/font.hpp"
 #include "render/ui/pause_screen.hpp"
 #include "render/ui/user_interface.hpp"
@@ -41,6 +41,7 @@ class RenderSystem : public GameSystem<RenderSystem> {
     int max_layers;
     bool resize_pending;
     vec2 default_size;
+    GLFWcursor* cursor = nullptr;
 
     // Depth test layers storing which layers perform depth test
     std::vector<int> depth_test_layers;
@@ -60,6 +61,9 @@ class RenderSystem : public GameSystem<RenderSystem> {
     GLuint vao;
     GLuint instance_vao;  // VAO for instanced sprite rendering
     GLuint map_instance_vao;
+    GLuint instance_vbo_id = 0;
+    size_t instance_vbo_capacity_bytes = 0;
+    bool instance_sprite_attributes_initialized = false;
 
     // Sprite VBO and IBO
     std::vector<TileVertex> tile_vbo;  // Vertex data

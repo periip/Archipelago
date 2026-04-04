@@ -117,32 +117,31 @@ void DemoSystem::on_window_resize(int, int) {
     update_hotbar_hints_position();
 }
 
+void DemoSystem::setup_world_hint(TutorialGoalId id, vec2 pos) {
+    auto& goal = Game::get_instance()->tutorial_goals[id];
+    // Check for completion here so this function can be called when loading a save.
+    if (goal.completed) {
+        return;
+    }
+    const auto& def = KEY_HINTS.at(id);
+    // WASD hints are in world space (GROUND_OBJECTS)
+    const vec2 scale = def.extras ? vec2(2.5f) : vec2(1.5f);
+    registry.transforms.emplace(goal.hint_entity, pos, 0.f, scale);
+    const char* texture_name = def.extras ? "keys_ui/keyboard_extra" : "keys_ui/keyboard_letters_symbols";
+    auto sprite = SpriteHandler::create_sprite(texture_name, LayerType::OBJECTS_HUD);
+    SpriteHandler::set_channel_of_sprite(sprite, def.channel, def.frame);
+    registry.sprites.emplace(goal.hint_entity, sprite);
+    goal.active = true;
+}
+
 void DemoSystem::tutorial() {
     const float offset = 7.f + TILE_SIZE;
     const vec2 s_pos{g_player.get_world_spawn().x + offset * 2, g_player.get_world_spawn().y + offset / 2};
-
-    auto setup_world_hint = [&](TutorialGoalId id, vec2 pos) {
-        auto& goal = Game::get_instance()->tutorial_goals[id];
-        // Check for completion here so this function can be called when loading a save.
-        if (goal.completed) {
-            return;
-        }
-        const auto& def = KEY_HINTS.at(id);
-        // WASD hints are in world space (GROUND_OBJECTS)
-        const vec2 scale = def.extras ? vec2(2.5f) : vec2(1.5f);
-        registry.transforms.emplace(goal.hint_entity, pos, 0.f, scale);
-        const char* texture_name = def.extras ? "keys_ui/keyboard_extra" : "keys_ui/keyboard_letters_symbols";
-        auto sprite = SpriteHandler::create_sprite(texture_name, LayerType::OBJECTS_HUD);
-        SpriteHandler::set_channel_of_sprite(sprite, def.channel, def.frame);
-        registry.sprites.emplace(goal.hint_entity, sprite);
-        goal.active = true;
-    };
 
     setup_world_hint(TutorialGoalId::MOVE_W, vec2(s_pos.x, s_pos.y + offset));
     setup_world_hint(TutorialGoalId::MOVE_A, vec2(s_pos.x - offset, s_pos.y));
     setup_world_hint(TutorialGoalId::MOVE_S, s_pos);
     setup_world_hint(TutorialGoalId::MOVE_D, vec2(s_pos.x + offset, s_pos.y));
-    setup_world_hint(TutorialGoalId::SPRINT, vec2(s_pos.x + 2 * offset, s_pos.y - offset));
 }
 
 void DemoSystem::step_tutorial() {
@@ -249,7 +248,7 @@ void DemoSystem::step_tutorial() {
 
 void DemoSystem::complete_goal(TutorialGoalId id, const std::vector<Keyframe>& frames) {
     auto& goal = Game::get_instance()->tutorial_goals[id];
-    if (goal.completed) {
+    if (goal.completed || !goal.active) {
         return;
     }
 
@@ -327,6 +326,13 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
 
         default:
             break;
+    }
+}
+
+void DemoSystem::on_eat(const ItemType& item) {
+    if (item == "OLD_MANS_PIE") {
+        const vec2& pos = g_player.transform().position;
+        setup_world_hint(TutorialGoalId::SPRINT, vec2(pos.x, pos.y - TILE_SIZE * 2));
     }
 }
 

@@ -3,6 +3,7 @@
 #include "core/ecs/registry.hpp"
 #include "core/logger.hpp"
 #include "core/player.hpp"
+#include "core/sound_engine.hpp"
 #include "notification_system.hpp"
 #include "render/sprite_handler.hpp"
 #include "tween/keyframes.hpp"
@@ -30,7 +31,8 @@ void NPCSystem::step(float /*dt*/) {
             SpriteHandler::set_frame_of_sprite(sprite, 1, true);
             registry.interactables.remove(entity);
             registry.outlines.remove(entity);
-
+            SoundEngine::get_instance()->play_sound_positional("interact/open_chest",
+                                                               registry.transforms.get(entity).position, 50.f, 0.5f);
             // age up a final time revealing the player is the old man
             g_player.age_up();
 

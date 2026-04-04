@@ -18,3 +18,24 @@ const int WINDOW_WIDTH = 2880;
 const int WINDOW_HEIGHT = 2240;
 const int HITBOX_WIDTH = 8;
 const int HITBOX_HEIGHT = 8;
+
+namespace glm {
+inline bool operator<(const i16vec2& lhs, const i16vec2& rhs) noexcept {
+    if (lhs.x == rhs.x) {
+        return lhs.y < rhs.y;
+    }
+    return lhs.x < rhs.x;
+}
+
+inline bool operator>=(const i16vec2& lhs, const i16vec2& rhs) noexcept {
+    return !(lhs < rhs);
+}
+
+inline bool operator>(const i16vec2& lhs, const i16vec2& rhs) noexcept {
+    return rhs < lhs;
+}
+
+inline bool operator<=(const i16vec2& lhs, const i16vec2& rhs) noexcept {
+    return !(lhs > rhs);
+}
+};  // namespace glm

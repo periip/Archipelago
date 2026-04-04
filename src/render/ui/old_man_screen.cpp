@@ -7,8 +7,8 @@
 #include "core/event.hpp"
 #include "core/randomizer.hpp"
 #include "core/sound_engine.hpp"
+#include "core/utilities.hpp"
 #include "GLFW/glfw3.h"
-#include "systems/main_puzzle_system.hpp"
 #include "systems/notification_system.hpp"
 #include "systems/proximity_system.hpp"
 #include "systems/render_system.hpp"
@@ -40,6 +40,7 @@ OldManScreen::OldManScreen() {
     }
     lines = {tutorial_lines, mumble_lines, ending_lines};
     on_key_pressed.listen(this, &OldManScreen::handle_key);
+    on_mouse_button.listen(this, &OldManScreen::handle_mouse);
 }
 
 void OldManScreen::show() {
@@ -59,9 +60,13 @@ void OldManScreen::show() {
     } else if (has_pie_items()) {
         dialogue_idx = 2;
         registry.npcs.for_each([&](const Entity& entity, const auto& npc) {
+            constexpr Outline IMPORTANT_ITEM_OUTLINE = {2.f, vec4(0.56f, 0.35f, 0.83f, 1.f)};
             if (npc.name == "Final Chest" && !registry.interactables.has(entity)) {
                 registry.interactables.emplace(entity);
-                constexpr Outline IMPORTANT_ITEM_OUTLINE = {2.f, vec4(0.56f, 0.35f, 0.83f, 1.f)};
+                registry.outlines.emplace(entity, IMPORTANT_ITEM_OUTLINE);
+            }
+            // Re-add the old mans outline at the end of the game
+            if (npc.name == "Old Man" && !registry.outlines.has(entity)) {
                 registry.outlines.emplace(entity, IMPORTANT_ITEM_OUTLINE);
             }
         });
@@ -79,8 +84,11 @@ void OldManScreen::next_line() {
     if (lines.empty() || (now - last_sound_time) < 0.05) {
         return;
     }
-    last_sound_time = now;
-    SoundEngine::get_instance()->play_sound_random("misc/old_man", 0.5f);
+
+    if ((now - last_sound_time) >= 2.0f) {
+        last_sound_time = now;
+        SoundEngine::get_instance()->play_sound_random("misc/old_man", 0.5f);
+    }
 
     if (loop) {
         line_idx = (line_idx + 1) % static_cast<int>(lines[dialogue_idx].size());
@@ -88,13 +96,20 @@ void OldManScreen::next_line() {
         // if not looping and at the end of the lines, close the dialogue
         hide();
 
-        // if this was the tutorial dialogue, mark the goal as completed
+        // if this was the tutorial dialogue, give the player the tutorial items
         if (!Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed && dialogue_idx == 0) {
             g_player.add_items("OLD_MANS_PIE", 1);
             g_player.add_note("PIE_RECIPIE");
             NotificationSystem::create_notification("Old Man's Pie");
             NotificationSystem::create_notification("Note");
         }
+
+        // Remove the old mans outline until the player gets the pie again
+        registry.npcs.for_each([&](const Entity& entity, const auto& npc) {
+            if (npc.name == "Old Man") {
+                registry.outlines.remove(entity);
+            }
+        });
     } else {
         line_idx++;
     }
@@ -121,6 +136,14 @@ void OldManScreen::handle_key(int key, int, int action, int) {
                     show();
                 }
             }
+        }
+    }
+}
+
+void OldManScreen::handle_mouse(int button, int action, int) {
+    if (action == GLFW_RELEASE && button == GLFW_MOUSE_BUTTON_LEFT) {
+        if (active) {
+            next_line();
         }
     }
 }

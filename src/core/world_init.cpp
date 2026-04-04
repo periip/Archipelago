@@ -192,7 +192,7 @@ Entity create_chest(const vec2& pos, const std::vector<DropEntry>& drops) {
     registry.sprites.insert(e, SpriteHandler::create_sprite("creatures/hostile/mimic/idle", LayerType::OBJECTS));
     registry.loot_tables.insert(e, {drops});
     registry.saveables.emplace(e);
-
+    registry.chests.emplace(e);
     return e;
 }
 
@@ -309,7 +309,7 @@ vec2 find_scatter_position(vec2 origin, float min_dist, float max_dist, int max_
         const float distance = Randomizer::get_random_float(min_dist, max_dist);
         const vec2 candidate = origin + vec2(cos(angle) * distance, sin(angle) * distance);
         const float half_size = 0.1f / 2.f;
-        if (!Map::get_instance()->is_collidable(AABB(half_size, half_size), candidate)) {
+        if (!Map::get_instance()->is_collidable(AABB(half_size, half_size), Transform(candidate))) {
             return candidate;
         }
     }

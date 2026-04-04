@@ -6,6 +6,7 @@
 #include "core/randomizer.hpp"
 #include "core/sound_engine.hpp"
 #include "core/spawn_point_generator.hpp"
+#include "core/utilities.hpp"
 #include "creatures_system.hpp"
 #include "glm/ext/vector_float2.hpp"
 #include "render/animation_state_handler.hpp"
@@ -158,6 +159,7 @@ Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     creature.timers.attack_cooldown = 1000.f;
     creature.is_aggro = false;
     creature.is_triggered = false;
+    creature.pathfind = CreaturePathfind(500.f);
 
     // I hate to add this manual line of code but since this is just a special case I'll put it here for now
     if (type == "MIMIC") {
