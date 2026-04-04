@@ -132,8 +132,17 @@ void DamageSystem::step(float dt) {
             return;
         }
 
+        // ignore things that have iframe
+        if (registry.iframes.has(entity)) {
+            return;
+        } else {
+            const float iframe_duration =
+                (entity == g_player.entity()) ? DEFAULT_IFRAME_LENGTH_PLAYER : DEFAULT_IFRAME_LENGTH;
+            registry.iframes.emplace(entity, iframe_duration);
+        }
+
         if (deadly.owner == g_player.entity() && !registry.player_attackeds.has(entity)) {
-            registry.player_attackeds.emplace(other);
+            registry.player_attackeds.emplace(entity);
         }
         hurt(other, deadly.damage, &entity);
         return;
@@ -175,6 +184,10 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
     }
 
     auto& [hp, _] = registry.healths.get(entity);
+
+    if (hp <= 0) {
+        return;
+    }
 
     const int hp_after_damage = hp - damage;
     if (attacker != nullptr) {

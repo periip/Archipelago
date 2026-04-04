@@ -738,3 +738,9 @@ struct Maze {
 struct PlayerAttacked {};
 
 struct Chest {};
+
+struct IFrame {
+    float duration;
+
+    IFrame(float d = 0.f) : duration(d) {}
+};
