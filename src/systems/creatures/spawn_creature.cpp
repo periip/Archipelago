@@ -11,6 +11,7 @@
 #include "glm/ext/vector_float2.hpp"
 #include "render/animation_state_handler.hpp"
 #include "render/sprite_handler.hpp"
+#include "systems/cleanup_system.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/puzzle/music_memory_puzzle_system.hpp"
 #include "systems/time_system.hpp"
@@ -106,7 +107,7 @@ void CreatureSystem::pre_spawn_creatures() {
             continue;
         }
 
-        const int target = static_cast<int>(static_cast<float>(points.size()) / 10.f);
+        const int target = static_cast<int>(static_cast<float>(points.size()) / 3.f);
         int queued = 0;
         for (int i = 0; i < static_cast<int>(points.size()) && queued < target; i++) {
             if (glm::distance2(points[i], player_spawn) < MIN_DISTANCE_FROM_PLAYER_SQ) {
@@ -216,4 +217,11 @@ bool CreatureSystem::spawn_test(vec2 pos) {
 
     spawn_creature(pos, type);
     return true;
+}
+
+void CreatureSystem::reset() {
+    registry.creatures.for_each(
+        [&](const Entity& e, const Creature& /*c*/) { CleanupSystem::get_instance()->to_remove.emplace(e); });
+
+    pre_spawn_creatures();
 }

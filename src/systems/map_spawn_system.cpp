@@ -130,6 +130,8 @@ void DemoSystem::spawn() {
         return;
     }
 
+    spawn_fixed_position_objects();
+
     spawn_ground_items();
     spawn_resource_nodes();
 
@@ -143,7 +145,6 @@ void DemoSystem::spawn() {
     create_chests();
     create_old_man();
     create_final_chest();
-    spawn_fixed_position_objects();
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("music_puzzle"));
     MoonPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("moon_ambush_puzzle"));
     FlashlightPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("flashlight_puzzle"));

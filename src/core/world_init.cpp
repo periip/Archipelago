@@ -1,6 +1,7 @@
 #include "world_init.hpp"
 
 #include "common.hpp"
+#include "core/spawn_point_generator.hpp"
 #include "ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
 #include "map.hpp"
@@ -122,10 +123,10 @@ Entity create_ground_item(const ItemType& item, const vec2& pos, const std::stri
     return entity;
 }
 
-void create_resource_node(const ItemType& type, const std::vector<DropEntry>& drops, const vec2& pos, float scale,
-                          const int hp, const std::string& texture, const int variants, const std::string& mesh,
-                          const std::vector<Keyframe>& death_frames, const ParticleType& particle_type,
-                          const float probability, AABB aabb) {
+Entity create_resource_node(const ItemType& type, const std::vector<DropEntry>& drops, const vec2& pos, float scale,
+                            const int hp, const std::string& texture, const int variants, const std::string& mesh,
+                            const std::vector<Keyframe>& death_frames, const ParticleType& particle_type,
+                            const float probability, AABB aabb) {
     const auto entity = Entity();
     registry.resource_nodes.insert(entity, {type});
     registry.loot_tables.insert(entity, {drops});
@@ -173,6 +174,8 @@ void create_resource_node(const ItemType& type, const std::vector<DropEntry>& dr
     }
 
     registry.saveables.emplace(entity);
+
+    return entity;
 }
 
 void create_decoration(const std::string& texture_name, const vec2& pos, const int variants, float scale) {
@@ -284,14 +287,26 @@ void spawn_fixed_position_objects() {
     auto test = Map::get_instance()->get_fixed_spawn_locations();
     for (const auto& [object_type, locs] : Map::get_instance()->get_fixed_spawn_locations()) {
         for (const vec2& loc : locs) {
+            bool spawned = false;
+            Entity spawned_entity = Entity();
             if (object_type == "obstacle_tree") {
-                create_resource_node("TREE", {{"LOG", 2, 4, 1.f}, {"APPLE", 0, 2, 0.4f}}, loc, TREE_SCALE, 5,
-                                     "pixel_16_woods/round_tree", 1, "arch_round_tree",
-                                     TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)),
-                                     "LEAF", 0.3f);
+                spawned = true;
+                spawned_entity = create_resource_node(
+                    "TREE", {{"LOG", 2, 4, 1.f}, {"APPLE", 0, 2, 0.4f}}, loc, TREE_SCALE, 5,
+                    "pixel_16_woods/round_tree", 1, "arch_round_tree",
+                    TweenKeyframes::tree_fall_and_fade(vec2(-3.f, -TILE_SIZE * 0.5f * 36.f / 28.f)), "LEAF", 0.3f);
             } else if (object_type == "obstacle_roots") {
-                create_resource_node("ROOTS", {{"LOG", 1, 2, 1.f}}, loc, 1.f + Randomizer::get_random_float(0.f, 0.5f),
-                                     3, "roots/roots", 4, "", TweenKeyframes::fade_out(1.f), "", 0.f);
+                spawned = true;
+                spawned_entity = create_resource_node("ROOTS", {{"LOG", 1, 2, 1.f}}, loc,
+                                                      1.f + Randomizer::get_random_float(0.f, 0.5f), 3, "roots/roots",
+                                                      4, "", TweenKeyframes::fade_out(1.f), "", 0.f);
+            }
+
+            if (spawned) {
+                const Collider& col = registry.colliders.get(spawned_entity);
+                const Transform& t = registry.transforms.get(spawned_entity);
+                SpawnPointGenerator::get_instance()->get_spatial_hash().insert_aabb(loc, col.box, t.scale, 16.f,
+                                                                                    spawned_entity);
             }
         }
     }

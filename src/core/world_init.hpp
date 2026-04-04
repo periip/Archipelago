@@ -16,10 +16,10 @@ Entity create_chest(const vec2& pos, const std::vector<DropEntry>& drops);
  */
 Entity create_ground_item(const ItemType& item, const vec2& pos, const std::string& texture_name, int variants = 1,
                           float scale = 1, const std::vector<DropEntry>& drops = {});
-void create_resource_node(const ItemType& type, const std::vector<DropEntry>& drops, const vec2& pos, float scale,
-                          const int hp, const std::string& texture, int variants, const std::string& mesh,
-                          const std::vector<Keyframe>& death_frames, const ParticleType& particle_type = "",
-                          const float probability = 1.f, AABB aabb = {});
+Entity create_resource_node(const ItemType& type, const std::vector<DropEntry>& drops, const vec2& pos, float scale,
+                            const int hp, const std::string& texture, int variants, const std::string& mesh,
+                            const std::vector<Keyframe>& death_frames, const ParticleType& particle_type = "",
+                            const float probability = 1.f, AABB aabb = {});
 
 void create_attack_trigger(const Entity& owner, int damage, float range, const std::vector<ItemType>& allowed_items,
                            const std::vector<CreatureType>& allowed_creatures, bool damage_player, float angle);
