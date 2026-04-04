@@ -32,7 +32,7 @@ void LootSystem::step(float /*dt*/) {
                 SoundEngine::get_instance()->play_sound("misc/drink", 0.5f);
                 NotificationSystem::create_notification("Water Bottle", "bottled_water");
             } else {
-                NotificationSystem::create_notification("Use a GLASS BOTTLE to get BOTTLED WATER", "player");
+                NotificationSystem::create_notification("Use a glass bottle to obtain bottled water", "player");
             }
             registry.interacteds.remove(entity);
             return;
