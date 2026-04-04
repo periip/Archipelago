@@ -501,7 +501,7 @@ void Map::load_spawn_zones() {
 
         if (const auto layers = get_object_property_string(object.raw, "layers")) {
             creature_zone.layers = parse_layers_from_string(*layers);
-            // Validate that all specified layers exist in the map
+            // Check that all specified layers exist
             for (const auto& layer_name : creature_zone.layers) {
                 bool found = false;
                 for (const auto& [existing_layer, _] : layer_data) {
