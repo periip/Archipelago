@@ -4,7 +4,9 @@
 #include "core/ecs/registry.hpp"
 #include "core/logger.hpp"
 #include "core/map.hpp"
+#include "core/player.hpp"
 #include "core/randomizer.hpp"
+#include "core/sound_engine.hpp"
 #include "core/world_init.hpp"
 
 void LootSystem::initialize(const int a_priority) {
@@ -19,6 +21,18 @@ void LootSystem::step(float /*dt*/) {
     };
 
     registry.interacteds.for_each([&](const Entity& entity, const auto&) {
+        if (registry.ground_nodes.has(entity)) {
+            const auto& node = registry.ground_nodes.get(entity);
+            if (node.type == "WATER_BUCKET") {
+                auto& vitals = registry.vitals.get(g_player.entity());
+                vitals.thirst = std::min(GlobalPlayer::MAX_THIRST, vitals.thirst + 5);
+
+                SoundEngine::get_instance()->play_sound("misc/drink", 0.5f);
+                registry.interacteds.remove(entity);
+                return;
+            }
+        }
+
         if (!registry.loot_tables.has(entity)) {
             return;
         }

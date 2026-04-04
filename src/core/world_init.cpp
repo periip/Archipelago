@@ -259,6 +259,21 @@ void create_old_man() {
     registry.saveables.emplace(old_man);
 }
 
+void spawn_bucket_near_well() {
+    const auto entity = Entity();
+    vec2 well_pos = Map::get_instance()->get_object_location("old_man");
+    vec2 bucket_pos = vec2(well_pos.x - 30.f, well_pos.y - 30.0f);
+
+    registry.transforms.emplace(entity, bucket_pos, 0.f, vec2(1.f));
+    registry.static_transforms.insert(entity, {to_optimized_model_matrix(registry.transforms.get(entity))});
+    registry.sprites.insert(entity, SpriteHandler::create_sprite("items/water_bucket", LayerType::GROUND_OBJECTS));
+    registry.interactables.emplace(entity);
+    registry.proximities.insert(entity, {TILE_SIZE});
+    registry.ground_nodes.insert(entity, {"WATER_BUCKET"});
+    registry.colliders.emplace(entity, AABB(vec2(16.f, 20.f)));
+    registry.saveables.emplace(entity);
+}
+
 void create_final_chest() {
     auto entity = Entity();
     registry.transforms.emplace(entity, Map::get_instance()->get_object_location("final_chest"), 0.f, vec2(1.f));
