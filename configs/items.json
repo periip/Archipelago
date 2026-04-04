@@ -239,11 +239,11 @@
     "recipe": [
       {
         "item": "TWIG",
-        "quantity": 2
+        "quantity": 10
       },
       {
         "item": "PEBBLE",
-        "quantity": 3
+        "quantity": 6
       }
     ],
     "max_stack": 1
@@ -252,17 +252,12 @@
     "clean_name": "Shell Sword",
     "is_equipable": true,
     "tool_definition": {
-      "damage": 2,
+      "damage": 1,
       "range": 1.4,
       "cooldown_ms": 250.0,
       "allowed_items": [],
       "allowed_creatures": [
-        "BUNNY",
-        "COW",
-        "CHICKEN",
-        "GOOSE",
-        "SLIME",
-        "MIMIC"
+        "COUNT"
       ]
     },
     "tooltip": "A sword crafted from sharpened shells. It can't get through much...'",
@@ -288,22 +283,13 @@
     "tool_definition": {
       "damage": 2,
       "range": 1.5,
-      "cooldown_ms": 250.0,
+      "cooldown_ms": 200.0,
       "allowed_items": [],
       "allowed_creatures": [
-        "BUNNY",
-        "COW",
-        "CHICKEN",
-        "GOOSE",
-        "SLIME",
-        "SKELETON",
-        "MIMIC",
-        "SPIDER",
-        "SCORPION",
-        "GOD_COW"
+        "COUNT"
       ]
     },
-    "tooltip": "A sword harderned with flint and the thorns of a cactus, can break through tougher materials",
+    "tooltip": "A sword harderned with flint and the thorns of a cactus, kills with ease",
     "recipe": [
       {
         "item": "FLINT",
@@ -334,7 +320,7 @@
       ],
       "allowed_creatures": []
     },
-    "tooltip": "A sword harderned with flint and the thorns of a cactus, can break through tougher materials",
+    "tooltip": "A pickaxe made of bone and tipped with flint, can break through tougher materials",
     "recipe": [
       {
         "item": "BONE",

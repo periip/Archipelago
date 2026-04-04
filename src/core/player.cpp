@@ -60,7 +60,7 @@ void GlobalPlayer::initialize() {
 
     // When the game starts, the player has reduced hp
     registry.healths.emplace(_entity, STARTING_HP, MAX_HP);
-    registry.vitals.emplace(_entity, 2, 30.f * 1000.f, 2, 45.f * 1000.f);
+    registry.vitals.emplace(_entity, STARTING_HUNGER, 30.f * 1000.f, STARTING_THIRST, 45.f * 1000.f);
 
     registry.footsteps.emplace(_entity, "player/grass", 333.f, 0.3f);
     registry.saveables.emplace(_entity);
@@ -133,8 +133,16 @@ void GlobalPlayer::on_death() {
 
 void GlobalPlayer::respawn() {
     transform().position = respawn_loc;
-    health().hp = MAX_HP;
-    vitals() = {MAX_HUNGER, MAX_THIRST};
+
+    if (!Game::get_instance()->tutorial_goals[TutorialGoalId::RESTORE_STRENGTH].completed) {
+        // If the player hasn't completed the restore strength tutorial goal, respawning only restores them to starting
+        // hp and vitals, this is to encourage completeing the goal instead of just wandering off
+        health() = {STARTING_HP, MAX_HP};
+        vitals() = {STARTING_HUNGER, STARTING_THIRST};
+    } else {
+        health() = {MAX_HP, MAX_HP};
+        vitals() = {MAX_HUNGER, MAX_THIRST};
+    }
     motion().velocity = vec2(0.f);
     attack_cooldown_ms = 0.f;
 
