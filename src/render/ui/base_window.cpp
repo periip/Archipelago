@@ -187,7 +187,7 @@ std::string BaseWindow::get_key_name() const {
     // glfwGetKeyName does not print Tab sadly...
     const char* name = glfwGetKeyName(toggle_key, 0);
     if (name) {
-        return std::string(name);
+        return name;
     }
     switch (toggle_key) {
         case GLFW_KEY_TAB:
