@@ -1,5 +1,6 @@
 #include "behaviour_tree_ai.hpp"
 
+#include "behaviour_tree_nodes.hpp"
 #include "creature_constants.hpp"
 
 // PASSIVE: flee when player is close, otherwise wander
@@ -206,7 +207,7 @@ std::unique_ptr<BehaviourTreeAI> make_mimic_tree(float /*trigger_radius*/, float
     auto trigger_decay_seq = std::make_unique<Sequence>();
     trigger_decay_seq->children.push_back(std::make_unique<IsTriggered>());
     trigger_decay_seq->children.push_back(std::make_unique<IsPlayerOutOfRange>(GLOBAL_CHASE_RANGE));
-    trigger_decay_seq->children.push_back(std::make_unique<DecayAggro>());
+    trigger_decay_seq->children.push_back(std::make_unique<DecayTrigger>());
     root->children.push_back(std::move(trigger_decay_seq));
 
     // Fallback: idle
