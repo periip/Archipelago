@@ -416,8 +416,8 @@
   },
   "REPAIR_HAMMER": {
     "clean_name": "Repair Hammer",
-    "is_equipable": true,
-    "tooltip": ""
+    "is_important": true,
+    "tooltip": "Perfect for patching 22x3 sized holes in bridges"
   },
   "HEALING_POTION": {
     "clean_name": "Healing Potion",

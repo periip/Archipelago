@@ -102,12 +102,7 @@ void GlobalPlayer::on_death() {
     auto items = inventory().items;
     for (auto& item : items) {
         const ItemType& type = item.first;
-        if (item_definitions[type].is_equipable) {
-            continue;
-        }
-
-        // Cannot drop the map
-        if (type == "MAP") {
+        if (item_definitions[type].is_equipable || item_definitions[type].is_important) {
             continue;
         }
 
@@ -466,6 +461,7 @@ bool GlobalPlayer::consume_item(const ItemType& type) {
     Game::get_instance()->consumed_item = true;
 
     logger.info("Consumed %s", def.clean_name.data());
+    on_consume_item.dispatch(type);
     return remove_items(type, 1);
 }
 
