@@ -76,6 +76,8 @@ public:
     ComponentContainer<Maze> mazes{"mazes"};
     ComponentContainer<Chest> chests{"chests"};
 
+    ComponentContainer<IFrame> iframes{"iframes"};
+
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
     ECSRegistry& operator=(const ECSRegistry&) = delete;
@@ -141,6 +143,8 @@ public:
 
         registry_list.push_back(&repairable_structures);
         registry_list.push_back(&chests);
+
+        registry_list.push_back(&iframes);
     }
 
     void clear_all_components();
