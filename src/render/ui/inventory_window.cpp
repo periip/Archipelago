@@ -6,6 +6,7 @@
 
 #include "core/ecs/registry.hpp"
 #include "core/player.hpp"
+#include "core/utilities.hpp"
 #include "imgui.h"
 #include "render/texture.hpp"
 #include "systems/render_system.hpp"

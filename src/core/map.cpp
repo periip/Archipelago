@@ -6,6 +6,7 @@
 
 #include "core/ecs/item_definitions.hpp"
 #include "core/ecs/registry.hpp"
+#include "core/utilities.hpp"
 #include "map.hpp"
 #include "player.hpp"
 #include "render/sprite_handler.hpp"

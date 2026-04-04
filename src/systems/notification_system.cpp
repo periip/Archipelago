@@ -2,6 +2,7 @@
 
 #include "../../ext/imgui/imgui.h"
 #include "core/ecs/registry.hpp"
+#include "core/utilities.hpp"
 #include "render/texture.hpp"
 #include "render_system.hpp"
 
