@@ -63,7 +63,27 @@ void PlayerControlSystem::step(const float dt) {
 
     handle_movement();
     handle_interact();
+    handle_footsteps();
     g_player.attack_cooldown_ms -= dt;
+}
+
+void PlayerControlSystem::handle_footsteps() {
+    auto& footstep = registry.footsteps.get(g_player.entity());
+    const auto& tile_layer = Map::get_instance()->get_tile_layer(g_player.transform().position);
+
+    footstep.volume = 0.3f;
+    if (tile_layer == "Sandstone") {
+        footstep.sound_group_id = "player/gravel";
+    } else if (tile_layer == "DesertSand" || tile_layer == "Beach") {
+        footstep.sound_group_id = "player/sand";
+        footstep.volume = 0.2f;
+    } else if (tile_layer == "Bridge" || tile_layer == "Stairs" || tile_layer == "Road") {
+        footstep.sound_group_id = "player/wood";
+    } else if (tile_layer == "Dirt") {
+        footstep.sound_group_id = "player/dirt";
+    } else {
+        footstep.sound_group_id = "player/grass";
+    }
 }
 
 void PlayerControlSystem::handle_movement() {
@@ -265,12 +285,20 @@ void PlayerControlSystem::handle_interact() {
         // assert(!registry.interacteds.has(nearest_entity) &&
         //        "Player cannot double re-interact with interacted entities");
         registry.interacteds.emplace(nearest_entity);
+
         // can_pickup = false;
         if (!registry.ground_nodes.has(nearest_entity)) {
             can_pickup = false;
+
+            can_pickup = false;
+
+            if (registry.chests.has(nearest_entity)) {
+                SoundEngine::get_instance()->play_sound_positional(
+                    "interact/open_chest", registry.transforms.get(nearest_entity).position, 50.f, 0.5f);
+            }
         }
+        interact = false;
     }
-    interact = false;
 }
 
 void PlayerControlSystem::on_key(const int key, int, const int action, int) {
@@ -358,12 +386,14 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
 #if ARCHI_DEBUG
         case GLFW_KEY_F1:
             if (pressed) {
-                g_player.add_items("CACTUS_SWORD", 1);
+                g_player.add_items("LOG", 40);
+                g_player.add_items("SLIME_BALL", 40);
             }
             logger.debug("F1 key %s", pressed ? "pressed" : "released");
             break;
         case GLFW_KEY_F2:
             if (pressed) {
+                g_player.num_hotbar_slots = 6;
                 for (const auto& [item_type, definition] : item_definitions) {
                     g_player.add_items(item_type, 1);
                 }

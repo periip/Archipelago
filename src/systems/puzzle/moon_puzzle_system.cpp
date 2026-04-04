@@ -1,9 +1,11 @@
 #include "moon_puzzle_system.hpp"
 
 #include "core/map.hpp"
+#include "core/sound_engine.hpp"
 #include "core/world_init.hpp"
 #include "render/anchors.hpp"
 #include "render/sprite_handler.hpp"
+#include "render/utilities.hpp"
 #include "systems/cleanup_system.hpp"
 #include "systems/creatures/creatures_system.hpp"
 #include "systems/physics/physics_system.hpp"
@@ -23,19 +25,18 @@ void MoonPuzzleSystem::spawn_nearby(vec2 loc, MoonPuzzleController& controller) 
     const CreatureDefinition& def = creature_definitions[ct];
 
     const Entity verify_entity = Entity();
-    Transform& t = registry.transforms.emplace(verify_entity, loc, 0.f, vec2(1.f));
+    Transform& t = registry.transforms.emplace(verify_entity, loc, 0.f, vec2(def.scale));
     const auto& col =
         def.mesh_bounds.size()
             ? registry.colliders.insert(
                   verify_entity,
                   Collider{PhysicsSystem::generate_aabb_from_mesh(def.mesh_bounds.at(CollisionType::ATTACK)), {}})
             : registry.colliders.insert(verify_entity, Collider{def.aabb, {}});
-    logger.debug("Collider mesh size: %d", col.mesh_bounds.size());
 
     const vec2 start_position = t.position;
     for (int attempt = 0; attempt < 20; ++attempt) {
-        if (!Map::get_instance()->is_collidable(col.box, t.position) &&
-            !PhysicsSystem::get_instance()->check_collisions(verify_entity, t)) {
+        if (!Map::get_instance()->is_collidable(col.box, t) &&
+            !PhysicsSystem::get_instance()->check_collisions(verify_entity, t, CollisionType::MOVEMENT, false)) {
             const Entity& creature = CreatureSystem::get_instance()->spawn_creature(t.position, ct);
             registry.objective_targets.emplace(creature, controller.controller_id);
             CleanupSystem::get_instance()->to_remove.emplace(verify_entity);
@@ -65,16 +66,13 @@ void MoonPuzzleSystem::update_sprites(bool alternate, MoonPuzzleController& cont
 
         for (const Entity& indicator_entity : controller.indicators) {
             Sprite& moon_sp = registry.sprites.get(indicator_entity);
-            if (alternate) {
-                SpriteHandler::shift_img_loc_of_sprite(moon_sp, 0, 1);
-            } else {
-                SpriteHandler::shift_img_loc_of_sprite(moon_sp, 0, -1);
-            }
+            const int frame_offset = alternate ? 1 : -1;
+            SpriteHandler::shift_img_loc_of_sprite(moon_sp, 0, frame_offset);
         }
 
         for (const Entity& block_entity : controller.children) {
             Sprite& block_sp = registry.sprites.get(block_entity);
-            const int channel_offset = (alternate) ? -1 : 1;
+            const int channel_offset = alternate ? 1 : -1;
             SpriteHandler::shift_img_loc_of_sprite(block_sp, channel_offset, 0);
         }
     }
@@ -99,8 +97,16 @@ void MoonPuzzleSystem::handle_controller(float dt, const Entity& entity, MoonPuz
                                        "glowing_dust", 1, 1.5f);
                     create_ground_item("CLOVER_LEAF", registry.transforms.get(entity).position + vec2(10.f, 10.f),
                                        "clover_leaf", 1, 1.5f);
+                    SoundEngine::get_instance()->stop_music();
+                    SoundEngine::get_instance()->play_sound("world/moon_puzzle_complete", 1.f);
                 }
             } else {
+                if (!ambush_music_initialized) {
+                    SoundEngine::get_instance()->crossfade_music("moon_ambush", 1000);
+                    SoundEngine::get_instance()->set_music_volume(0.25f);
+                    ambush_music_initialized = true;
+                }
+
                 if (controller.spawn_timer < 0.f) {
                     controller.spawn_timer = controller.spawn_interval;
                     const int spawn_point = Randomizer::get_instance()->get_random_int(0, 4);
@@ -182,16 +188,24 @@ void MoonPuzzleSystem::check_button(float /*dt*/, const Entity& controller_entit
         // TODO(Leave)(Blake) include activation effect function here
         logger.debug("Activated button %d", button.stage);
 
+        const mat3& model_matrix = to_optimized_model_matrix(registry.transforms.get(button_entity));
+        const vec2& pos = model_matrix[2];
+        SoundEngine::get_instance()->play_sound_positional("world/moon_puzzle/button", pos, 100.f, 0.75f);
+
         if (button.stage == controller.stage + 1) {
             controller.stage = button.stage;
             logger.debug("Moving to stage %d of %d of puzzle", controller.stage, controller.final_stage);
             for (const Entity& indicator_entity : controller.indicators) {
+                const mat3& model_matrix = to_optimized_model_matrix(registry.transforms.get(indicator_entity));
+                const vec2& pos = model_matrix[2];
+                SoundEngine::get_instance()->play_sound_positional("world/moon_puzzle/progress", pos, 100.f, 1.f);
                 Sprite& moon_sp = registry.sprites.get(indicator_entity);
                 SpriteHandler::shift_img_loc_of_sprite(moon_sp, 1, 0);
             }
 
         } else {
             logger.debug("Player chose wrong answer. Spawning an enemy");
+            SoundEngine::get_instance()->play_sound("world/moon_puzzle/wrong", 0.3f);
             spawn_nearby(
                 registry.transforms.get(button_entity).position + registry.transforms.get(controller_entity).position,
                 controller);
@@ -207,6 +221,7 @@ void MoonPuzzleSystem::reset(const Entity& entity, MoonPuzzleController& control
         registry.remove_all_components_of(indicator_entity);
     }
     registry.remove_all_components_of(entity);
+    ambush_music_initialized = false;
 }
 
 std::string MoonPuzzleSystem::get_system_name() {

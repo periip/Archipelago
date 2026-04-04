@@ -15,6 +15,7 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     int mouse_button_listener_id = -1;
     int scroll_listener_id = -1;
     int resize_listener_id = -1;
+    int eat_listener_id = -1;
 
     // =========== Spawning ==========
     void spawn();
@@ -41,8 +42,12 @@ public:
     void on_key(int key, int, int action, int);
     void on_click(int button, int action, int);
     void on_scroll(double xoffset, double yoffset);
-
+    void on_eat(const ItemType& item);
     void step(float dt) override;
+    void setup_world_hint(TutorialGoalId id, vec2 pos);
+    /**
+     * @brief Create the tutorial
+     */
     void step_tutorial();
     void tutorial();
 

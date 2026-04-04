@@ -7,6 +7,7 @@
 #include "core/player.hpp"
 #include "core/randomizer.hpp"
 #include "core/sound_engine.hpp"
+#include "core/utilities.hpp"
 #include "core/world_init.hpp"
 
 void LootSystem::initialize(const int a_priority) {

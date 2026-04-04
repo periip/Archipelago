@@ -9,8 +9,10 @@
 #include "core/map.hpp"
 #include "core/randomizer.hpp"
 #include "core/sound_engine.hpp"
+#include "core/utilities.hpp"
 #include "core/world_init.hpp"
 #include "render/sprite_handler.hpp"
+#include "systems/notification_system.hpp"
 #include "tween/keyframes.hpp"
 
 void DamageSystem::initialize(int a_priority) {
@@ -130,6 +132,9 @@ void DamageSystem::step(float dt) {
             return;
         }
 
+        if (deadly.owner == g_player.entity() && !registry.player_attackeds.has(entity)) {
+            registry.player_attackeds.emplace(other);
+        }
         hurt(other, deadly.damage, &entity);
         return;
 
@@ -143,6 +148,10 @@ void DamageSystem::step(float dt) {
         if (registry.transforms.has(other)) {
             SoundEngine::get_instance()->play_sound_random_positional(
                 "hurt/reject", registry.transforms.get(other).position, 50.f, 0.4f);
+        }
+        if (g_player.active_hotbar_item()) {
+            NotificationSystem::get_instance()->create_notification("This tool seems to have no effect here...",
+                                                                    *g_player.active_hotbar_item());
         }
         return;
     });
@@ -164,6 +173,7 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
     if (attacker == nullptr) {
         return;
     }
+
     auto& [hp, _] = registry.healths.get(entity);
 
     const int hp_after_damage = hp - damage;
@@ -219,6 +229,10 @@ void DamageSystem::hurt(const Entity& entity, int damage, const Entity* attacker
             return;
         }
 
+        if (registry.death_tweens.has(entity)) {
+            create_tween_entity(entity, true, registry.death_tweens.get(entity).frames);
+        }
+
         // Play its death sound
         SoundEngine::get_instance()->play_sound_random_positional("death/" + sound_id, position, 50.f, 0.8f);
 
@@ -254,7 +268,8 @@ void DamageSystem::drop_loot_and_cleanup(const Entity& entity, const vec2& posit
             const float distance = Randomizer::get_random_float(1.0f, 2.5f);
             const vec2 candidate = position + vec2(cos(angle) * distance, sin(angle) * distance);
             const float half_size = 0.1f / 2;
-            if (!Map::get_instance()->is_collidable(AABB(half_size, half_size, half_size, half_size), candidate)) {
+            if (!Map::get_instance()->is_collidable(AABB(half_size, half_size, half_size, half_size),
+                                                    Transform(candidate))) {
                 scatter_pos = candidate;
                 break;
             }
@@ -263,14 +278,6 @@ void DamageSystem::drop_loot_and_cleanup(const Entity& entity, const vec2& posit
     };
 
     const auto& entity_transform = registry.transforms.get(entity);
-    // Mark it for cleanup
-    if (registry.creatures.has(entity)) {
-        auto visual_entity = Entity();
-        registry.transforms.insert(visual_entity, entity_transform);
-        registry.sprites.emplace(visual_entity, registry.sprites.get(entity));
-        registry.tweens.emplace(visual_entity, true, TweenKeyframes::death_fade(200.f));
-    }
-
     if (registry.loot_tables.has(entity)) {
         const auto& loot = registry.loot_tables.get(entity);
         for (const auto& drop : loot.drops) {
