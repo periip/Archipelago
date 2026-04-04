@@ -7,7 +7,9 @@
 namespace AIHelpers {
 
 const uint16_t PATHFIND_STEP_SIZE = 12;
-const uint16_t PATHFIND_DEPTH = 384;
+const uint16_t PATHFIND_DEPTH = 576;
+const uint16_t MAX_MANHATTAN_DISTANCE = 384;
+const uint16_t MAX_PHYSICS_CHECK_DISTANCE = PATHFIND_STEP_SIZE * 6;
 
 void apply_movement(const AIContext& ctx, float wander_cooldown_ms);
 void reset_pathfind(const AIContext& ctx);

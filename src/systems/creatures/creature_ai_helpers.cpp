@@ -95,9 +95,9 @@ void tick_pathfind(const AIContext& ctx) {
 }
 
 void pathfind(const AIContext& ctx, bool debug) {
-    assert(PATHFIND_DEPTH % PATHFIND_STEP_SIZE == 0 &&
+    assert(MAX_MANHATTAN_DISTANCE % PATHFIND_STEP_SIZE == 0 &&
            "Pathfind depth must be divisible by step size to ensure correctness");
-    const static int half_n = PATHFIND_DEPTH / PATHFIND_STEP_SIZE;
+    const static int half_n = MAX_MANHATTAN_DISTANCE / PATHFIND_STEP_SIZE;
     const static int n = half_n * 2 + 1;
     static std::vector visited(static_cast<size_t>(n) * n, PathfindNode{});
     static min_heap<std::pair<uint16_t, i16vec2>> pq;
@@ -146,8 +146,6 @@ void pathfind(const AIContext& ctx, bool debug) {
                      ctx.entity.id(), glm::to_string(start_pos), glm::to_string(final_pos));
     }
 
-    const int PATHFIND_DEPTH_LIMIT = PATHFIND_DEPTH;
-
     const mat3& model_matrix = to_optimized_model_matrix(ctx.transform);
     const auto& collider = registry.colliders.get(ctx.entity);
     const AABB& world_aabb = PhysicsSystem::get_world_aabb(registry.colliders.get(ctx.entity).box, model_matrix);
@@ -174,8 +172,9 @@ void pathfind(const AIContext& ctx, bool debug) {
         const auto magic = pos_to_idx(curr_pos);
         const auto g = visited[magic].dist;
         const auto h = heuristic(curr_pos, final_pos);
+        const auto curr_man_dist = man_dist(curr_pos, final_pos);
 
-        if (man_dist(curr_pos, final_pos) < PATHFIND_STEP_SIZE &&
+        if (curr_man_dist < PATHFIND_STEP_SIZE &&
             !Map::get_instance()->is_collidable(
                 translate_box(world_aabb, vec2(curr_pos - start_pos) + vec2(final_pos - curr_pos) * 0.25f)) &&
             !Map::get_instance()->is_collidable(
@@ -186,7 +185,6 @@ void pathfind(const AIContext& ctx, bool debug) {
 
         // We select the closests position based on closer manhanttan distance
         // If manhanttan distance is the same, pick the one with lower effort (lower)
-        const auto curr_man_dist = man_dist(curr_pos, final_pos);
         const auto closest_man_dist = man_dist(closests_position, final_pos);
         if (curr_man_dist > PATHFIND_STEP_SIZE &&
             (closest_man_dist > h || (closest_man_dist == h && visited[pos_to_idx(closests_position)].dist > g))) {
@@ -194,7 +192,7 @@ void pathfind(const AIContext& ctx, bool debug) {
         }
 
         // Early pruning
-        if (f - h > g || g >= PATHFIND_DEPTH_LIMIT) {
+        if (f - h > g) {
             continue;
         }
 
@@ -204,7 +202,8 @@ void pathfind(const AIContext& ctx, bool debug) {
             const auto new_pos = curr_pos + offset;
             const auto new_magic = pos_to_idx(new_pos);
             const auto new_g = g + (PATHFIND_STEP_SIZE << (i & 1));
-            if (new_g <= PATHFIND_DEPTH_LIMIT &&
+            const auto new_manhattan_distance = man_dist(start_pos, new_pos);
+            if (new_manhattan_distance <= MAX_MANHATTAN_DISTANCE && new_g <= PATHFIND_DEPTH &&
                 !Map::get_instance()->is_collidable(
                     translate_box(world_aabb, vec2(curr_pos - start_pos) + vec2(offset) * 0.333f)) &&
                 !Map::get_instance()->is_collidable(
@@ -212,7 +211,7 @@ void pathfind(const AIContext& ctx, bool debug) {
                 !Map::get_instance()->is_collidable(translate_box(world_aabb, vec2(curr_pos - start_pos + offset)))) {
                 new_transform.position = curr_pos + offset;
                 new_half_transform.position = vec2(curr_pos) + vec2(offset) * 0.5f;
-                const bool physics_check = man_dist(start_pos, new_pos) >= PATHFIND_DEPTH_LIMIT / 3 ||
+                const bool physics_check = new_manhattan_distance > MAX_PHYSICS_CHECK_DISTANCE ||
                                            !PhysicsSystem::get_instance()->check_collisions(
                                                ctx.entity, new_transform, CollisionType::MOVEMENT, false) &&
                                                !PhysicsSystem::get_instance()->check_collisions(
