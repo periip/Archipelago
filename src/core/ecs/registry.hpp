@@ -79,6 +79,8 @@ public:
     ComponentContainer<WaterSource> water_sources{"water_sources"};
     
 
+    ComponentContainer<IFrame> iframes{"iframes"};
+
     // Prevent copying of ECSRegistry to prevent dangling pointers
     ECSRegistry(const ECSRegistry&) = delete;
     ECSRegistry& operator=(const ECSRegistry&) = delete;
@@ -146,6 +148,8 @@ public:
         registry_list.push_back(&chests);
         registry_list.push_back(&reusables);
         registry_list.push_back(&water_sources);
+
+        registry_list.push_back(&iframes);
     }
 
     void clear_all_components();

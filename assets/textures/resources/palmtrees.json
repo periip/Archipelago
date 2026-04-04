@@ -2,7 +2,7 @@
     "atlas": true,
     "sprites": [
       {
-        "name": "tree1",
+        "name": "tree",
         "position": {
           "x": 0,
           "y": 0
@@ -13,7 +13,7 @@
         }
       },
       {
-        "name": "tree2",
+        "name": "tree_2",
         "position": {
           "x": 48,
           "y": 0
@@ -24,20 +24,20 @@
         }
       },
       {
-        "name": "tree3",
+        "name": "tree_3",
         "position": {
-          "x": 0,
-          "y": 0
-        },
-        "imageSize": {
           "x": 96,
+          "y": 0
+        },
+        "imageSize": {
+          "x": 48,
           "y": 112
         }
       },
       {
-        "name": "tree4",
+        "name": "tree_4",
         "position": {
-          "x": 114,
+          "x": 144,
           "y": 0
         },
         "imageSize": {

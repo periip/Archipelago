@@ -15,6 +15,11 @@
     "is_resource_node": true,
     "contact_damage": 1
   },
+  "PALM_TREE": {
+    "clean_name": "Palm Tree",
+    "tooltip": "kills 150 people per year",
+    "is_resource_node": true
+  },
   "SANDSTONE": {
     "clean_name": "Sandstone Rock",
     "tooltip": "if you think about it, sandstone is sand ice",
@@ -78,11 +83,39 @@
       "thirst": 3
     }
   },
-  "OASIS_WATER": {
-    "clean_name": "Oasis Water",
-    "is_placeable": false,
-    "is_equipable": false,
-    "tooltip": "may or may not have come from a tap"
+  "STRAWBERRY": {
+    "clean_name": "Strawberry",
+    "tooltip": "A sweet strawberry that goes great in ice cream.",
+    "is_consumable": true,
+    "consume_config": {
+      "hunger": 2,
+      "thirst": 1
+    }
+  },
+  "BLUEBERRY": {
+    "clean_name": "Blueberry",
+    "tooltip": "Blueberry muffin pie sounds nice.",
+    "is_consumable": true,
+    "consume_config": {
+      "hunger": 1,
+      "thirst": 2
+    }
+  },
+  "CABBAGE": {
+    "clean_name": "Cabbage",
+    "tooltip": "Would do great in a stir-fry.",
+    "is_consumable": true,
+    "consume_config": {
+      "hunger": 4
+    }
+  },
+  "CARROT": {
+    "clean_name": "Carrot",
+    "tooltip": "Need that vitamin A.",
+    "is_consumable": true,
+    "consume_config": {
+      "hunger": 2
+    }
   },
   "SEASHELL": {
     "clean_name": "Seashell",
@@ -95,6 +128,15 @@
     "consume_config": {
       "hunger": 1,
       "thirst": 3
+    }
+  },
+  "COCONUT": {
+    "clean_name": "Coconut",
+    "tooltip": "the coco nut nut is a big big nut if you eat too much you get veeery fat now the coconut nut is a big, big nut but this delicious nut is not a nut it's the coco fruit (it's the coco fruit)",
+    "is_consumable": true,
+    "consume_config": {
+      "hunger": 2,
+      "thirst": 2
     }
   },
   "RABBIT_FOOT": {
@@ -224,7 +266,8 @@
       "allowed_items": [
         "TREE",
         "ROOTS",
-        "CACTUS"
+        "CACTUS",
+        "PALM_TREE"
       ],
       "allowed_creatures": [
         "BUNNY",
@@ -362,47 +405,6 @@
       },
       {
         "item": "LOG",
-        "quantity": 4
-      }
-    ],
-    "max_stack": 1
-  },
-  "SLEEPING_BAG": {
-    "clean_name": "Sleeping bag",
-    "is_placeable": true,
-    "is_equipable": true,
-    "tooltip": "A sleeping bag that let you pass time more quickly.",
-    "recipe": [
-      {
-        "item": "FEATHER",
-        "quantity": 10
-      },
-      {
-        "item": "PELT",
-        "quantity": 4
-      },
-      {
-        "item": "LEATHER",
-        "quantity": 8
-      }
-    ],
-    "max_stack": 1
-  },
-  "BINOCULARS": {
-    "clean_name": "Binoculars",
-    "is_equipable": true,
-    "tooltip": "With these bionoculars I will see things so so far away",
-    "recipe": [
-      {
-        "item": "STRING",
-        "quantity": 6
-      },
-      {
-        "item": "GLASS",
-        "quantity": 8
-      },
-      {
-        "item": "LEATHER",
         "quantity": 4
       }
     ],

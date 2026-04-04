@@ -741,3 +741,8 @@ struct Chest {};
 
 struct Reusable {};
 struct WaterSource {};
+struct IFrame {
+    float duration;
+
+    IFrame(float d = 0.f) : duration(d) {}
+};
