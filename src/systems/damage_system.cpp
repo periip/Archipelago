@@ -133,12 +133,12 @@ void DamageSystem::step(float dt) {
         }
 
         // ignore things that have iframe
-        if (registry.iframes.has(entity)) {
+        if (registry.iframes.has(other)) {
             return;
         } else {
             const float iframe_duration =
-                (entity == g_player.entity()) ? DEFAULT_IFRAME_LENGTH_PLAYER : DEFAULT_IFRAME_LENGTH;
-            registry.iframes.emplace(entity, iframe_duration);
+                (other == g_player.entity()) ? DEFAULT_IFRAME_LENGTH_PLAYER : DEFAULT_IFRAME_LENGTH;
+            registry.iframes.emplace(other, iframe_duration);
         }
 
         if (deadly.owner == g_player.entity() && !registry.player_attackeds.has(other)) {
