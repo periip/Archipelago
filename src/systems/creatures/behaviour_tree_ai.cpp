@@ -1,5 +1,7 @@
 #include "behaviour_tree_ai.hpp"
 
+#include "creature_constants.hpp"
+
 // PASSIVE: flee when player is close, otherwise wander
 // flee if player nearby
 //      IsPlayerInRange(flee_radius)
@@ -51,7 +53,7 @@ std::unique_ptr<BehaviourTreeAI> make_passive_2_tree(float flee_radius) {
 //    SetAggro
 //    chasePlayer
 // WanderAround if nothing else
-std::unique_ptr<BehaviourTreeAI> make_neutral_tree(float detection_radius, float attack_radius) {
+std::unique_ptr<BehaviourTreeAI> make_neutral_tree(float /*detection_radius*/, float attack_radius) {
     auto root = std::make_unique<Selector>();
 
     // Branch 1: flee if low hp
@@ -86,7 +88,7 @@ std::unique_ptr<BehaviourTreeAI> make_neutral_tree(float detection_radius, float
     // stop aggro if player is too far away for a long time
     auto aggro_decay_seq = std::make_unique<Sequence>();
     aggro_decay_seq->children.push_back(std::make_unique<IsAggro>());
-    aggro_decay_seq->children.push_back(std::make_unique<IsPlayerOutOfRange>(256.f));
+    aggro_decay_seq->children.push_back(std::make_unique<IsPlayerOutOfRange>(GLOBAL_CHASE_RANGE));
     aggro_decay_seq->children.push_back(std::make_unique<DecayAggro>());
     aggro_decay_seq->children.push_back(std::make_unique<WanderAround>());  // Wander due to out of range
     root->children.push_back(std::move(aggro_decay_seq));
@@ -153,7 +155,7 @@ std::unique_ptr<BehaviourTreeAI> make_chase_attack_tree(float detection_radius, 
     // stop aggro if player is too far away for a long time
     auto aggro_decay_seq = std::make_unique<Sequence>();
     aggro_decay_seq->children.push_back(std::make_unique<IsAggro>());
-    aggro_decay_seq->children.push_back(std::make_unique<IsPlayerOutOfRange>(256.f));
+    aggro_decay_seq->children.push_back(std::make_unique<IsPlayerOutOfRange>(GLOBAL_CHASE_RANGE));
     aggro_decay_seq->children.push_back(std::make_unique<DecayAggro>());
     aggro_decay_seq->children.push_back(std::make_unique<WanderAround>());  // Wander due to out of range
     root->children.push_back(std::move(aggro_decay_seq));
@@ -182,7 +184,7 @@ std::unique_ptr<BehaviourTreeAI> make_chase_attack_tree(float detection_radius, 
 //          IsPlayerInRange(attack_radius)
 //          AttackPlayer
 // otherwise, StayIdle
-std::unique_ptr<BehaviourTreeAI> make_mimic_tree(float trigger_radius, float attack_radius) {
+std::unique_ptr<BehaviourTreeAI> make_mimic_tree(float /*trigger_radius*/, float attack_radius) {
     auto root = std::make_unique<Selector>();
 
     // Branch 2: once triggered, attack if close
@@ -203,7 +205,7 @@ std::unique_ptr<BehaviourTreeAI> make_mimic_tree(float trigger_radius, float att
     // stop triggered if player is too far away for a long time
     auto trigger_decay_seq = std::make_unique<Sequence>();
     trigger_decay_seq->children.push_back(std::make_unique<IsTriggered>());
-    trigger_decay_seq->children.push_back(std::make_unique<IsPlayerOutOfRange>(256.f));
+    trigger_decay_seq->children.push_back(std::make_unique<IsPlayerOutOfRange>(GLOBAL_CHASE_RANGE));
     trigger_decay_seq->children.push_back(std::make_unique<DecayAggro>());
     root->children.push_back(std::move(trigger_decay_seq));
 
