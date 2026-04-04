@@ -1,6 +1,7 @@
 #include "pause_screen.hpp"
 
 #include "core/game.hpp"
+#include "core/utilities.hpp"
 #include "systems/render_system.hpp"
 
 namespace {

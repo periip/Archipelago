@@ -48,13 +48,32 @@ void to_optimized_model_matrix(mat3& model, const Transform& transform, int debu
     model = model * mat3({transform.scale.x, 0.f, 0.f}, {0.f, transform.scale.y, 0.f}, {0.f, 0.f, 1.f});
 
     if (debug) {
-        logger.debug("Model matrix at level %d: %s", debug, std::string(to_transform(model)));
+        logger.debug("Model matrix at level %d: %s", debug, glm::to_string(model));
     }
 }
 
 glm::mat3 to_optimized_model_matrix(const Transform& transform, int debug) {
     mat3 model(1.f);
     to_optimized_model_matrix(model, transform, debug);
+    return model;
+}
+
+void to_collision_model_matrix(mat3& model, const Transform& transform, int debug) {
+    if (transform.parent) {
+        to_collision_model_matrix(model, registry.transforms.get(transform.parent), sign(debug) * (debug + 1));
+    }
+
+    model = model * mat3({1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {transform.position, 1.f});
+    model = model * mat3({abs(transform.scale.x), 0.f, 0.f}, {0.f, abs(transform.scale.y), 0.f}, {0.f, 0.f, 1.f});
+
+    if (debug) {
+        logger.debug("Model matrix at level %d: %s", debug, glm::to_string(model));
+    }
+}
+
+glm::mat3 to_collision_model_matrix(const Transform& transform, int debug) {
+    mat3 model(1.f);
+    to_collision_model_matrix(model, transform, debug);
     return model;
 }
 

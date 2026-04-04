@@ -9,6 +9,7 @@ class MoonPuzzleSystem final : public BasePuzzleSystem<MoonPuzzleSystem, MoonPuz
     const int AMBUSH_SPAWN_AMOUNT = 10;
     const float SPAWN_RATE = 350;
     const float ENEMY_LIFESPAN = 27300.f;  // the moon's orbital period is ~27.3 days
+    bool ambush_music_initialized = false;
 
     const std::vector<vec2> BLOCK_POSITIONS = {vec2(cos(radians(-30.f)), sin(radians(-30.f))) * PUZZLE_RADIUS,
                                                vec2(cos(radians(42.f)), sin(radians(42.f))) * PUZZLE_RADIUS,

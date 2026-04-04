@@ -30,6 +30,8 @@ void CreatureSystem::ai_system(const float elapsed_ms) {
         creature.timers.attack_cooldown = std::max(-60.f, creature.timers.attack_cooldown - elapsed_ms);
         creature.timers.attack_timer = std::max(-60.f, creature.timers.attack_timer - elapsed_ms);
         creature.timers.hit_timer = std::max(-60.f, creature.timers.hit_timer - elapsed_ms);
+        creature.timers.deaggro_timer = std::max(-60.f, creature.timers.deaggro_timer - elapsed_ms);
+        creature.timers.detrigger_timer = std::max(-60.f, creature.timers.detrigger_timer - elapsed_ms);
         creature.timers.stuck_timer = std::max(-60.f, creature.timers.stuck_timer - elapsed_ms);
 
         Transform& transform = registry.transforms.get(e);

@@ -4,6 +4,7 @@
 
 #include "core/game.hpp"
 #include "core/sound_engine.hpp"
+#include "core/utilities.hpp"
 #include "render/ui/user_interface.hpp"
 #include "systems/render_system.hpp"
 #include "systems/world_system.hpp"

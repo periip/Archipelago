@@ -2,6 +2,7 @@
 
 #include "core/ecs/registry.hpp"
 #include "core/event.hpp"
+#include "core/utilities.hpp"
 #include "player_control_system.hpp"
 #include "render/sprite_handler.hpp"
 #include "render_system.hpp"
@@ -59,7 +60,7 @@ void HUDSystem::step(float /*dt*/) {
     }
 
     // --- Hotbar slot count update ---
-    if (g_player.equipped_items != previous_equipped_items) {
+    if (g_player.num_hotbar_slots != last_num_hotbar_slots) {
         // Clear old slot entities and rebuild
         for (const auto& entity : slot_entities) {
             registry.remove_all_components_of(entity);
@@ -73,15 +74,13 @@ void HUDSystem::step(float /*dt*/) {
         update_highlight(last_active_slot);
         update_slot_items();
 
-        previous_equipped_items = g_player.equipped_items;
+        last_num_hotbar_slots = g_player.num_hotbar_slots;
     }
 
     // --- Slot item update ---
-    const int current_slots_size = static_cast<int>(g_player.equipable_slots.size());
-    // logger.debug("equipable_slots size: %d, last: %d", current_slots_size, last_slots_size);
-    if (current_slots_size != last_slots_size) {
+    if (g_player.equipped_items != previous_equipped_items) {
         update_slot_items();
-        last_slots_size = current_slots_size;
+        previous_equipped_items = g_player.equipped_items;
     }
 }
 
