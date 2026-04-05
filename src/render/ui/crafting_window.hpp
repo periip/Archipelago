@@ -48,6 +48,11 @@ public:
     void draw_locked_recipes();
     void reset_locked_recipes();
 
+    void reset() override {
+        BaseWindow::reset();  // resets the hint
+        reset_locked_recipes();
+    }
+
     void initialize() override;
 
     static void draw_requirement(const CraftingEntry& requirement, bool cut_text = false);
