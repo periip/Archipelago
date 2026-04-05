@@ -131,3 +131,8 @@ void UserInterface::reset_crafting_window() {
     auto* crafting = dynamic_cast<CraftingWindow*>(windows.at(0).get());
     crafting->reset_locked_recipes();
 }
+
+NoteWindow& UserInterface::get_note_window() {
+    // NoteWindow is the 4th window (see initialize)
+    return *dynamic_cast<NoteWindow*>(windows.at(3).get());
+}

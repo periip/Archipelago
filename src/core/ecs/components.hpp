@@ -687,8 +687,14 @@ using ModelMatrix = glm::mat3;
 struct RepairableTile {
     Texture rg_text;
     Texture broken_text;
+    bool is_collidable;
+    AABB box;
 
-    RepairableTile(Texture text = {}, Texture broken_text = {}) : rg_text(text), broken_text(broken_text) {}
+    RepairableTile(Texture text = {}, Texture broken_text = {}, bool collidable = true, AABB aabb = {}) :
+        rg_text(text),
+        broken_text(broken_text),
+        is_collidable(collidable),
+        box(aabb) {}
 };
 
 struct RepairableStruct {
@@ -738,6 +744,10 @@ struct Maze {
 struct PlayerAttacked {};
 
 struct Chest {};
+
+struct Reusable {};
+
+struct WaterSource {};
 
 struct IFrame {
     float duration;

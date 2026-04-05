@@ -1,5 +1,6 @@
 #pragma once
 
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -31,9 +32,11 @@ class InventoryWindow final : public BaseWindow {
             count(amt) {}
     };
 
+    std::set<ItemType> seen_items;
     std::vector<StackableItem> resources;
     std::vector<UnstackableItem> tools;
     std::vector<UnstackableItem> key_items;
+
     int resource_columns = 1;
     int tool_columns = 1;
     int key_item_columns = 1;
@@ -56,4 +59,9 @@ class InventoryWindow final : public BaseWindow {
 
 public:
     void initialize() override;
+
+    void reset() override {
+        BaseWindow::reset();
+        seen_items.clear();
+    }
 };
