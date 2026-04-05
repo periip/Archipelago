@@ -54,21 +54,41 @@
         },
         {
           "image_id": "cutscenes/panel_end_2",
-          "subtitle": "You smell the pie, memories start to flood...\n The memories of crashing the boat long ago, \n the memory of conquering the archipelago, the memory of...",
+          "subtitle": "You smell the pie, memories start to flood...",
           "music_id": "cutscenes/tick_tock",
           "music_volume": 0.4,
           "music_loop": false,
-          "duration_ms": 6000,
+          "duration_ms": 3000,
           "fade_transition": true,
           "fade_duration_ms": 1000
         },
         {
           "image_id": "cutscenes/panel_end_3",
-          "subtitle": "You realized that you were the old man all the time...!!",
+          "subtitle": "The memories of crashing the boat long ago, \n the memory of conquering the archipelago, the memory of...",
           "music_id": "cutscenes/tick_tock",
           "music_volume": 0.4,
           "music_loop": false,
-          "duration_ms": 5000,
+          "duration_ms": 3000,
+          "fade_transition": true,
+          "fade_duration_ms": 1000
+        },
+        {
+          "image_id": "cutscenes/panel_end_4",
+          "subtitle": "baking the pie... setting up the puzzles...\n It all comes back at once\n So many years alone does horrible things to the mind...",
+          "music_id": "cutscenes/tick_tock",
+          "music_volume": 0.4,
+          "music_loop": false,
+          "duration_ms": 3000,
+          "fade_transition": true,
+          "fade_duration_ms": 1000
+        },
+        {
+          "image_id": "cutscenes/panel_end_5",
+          "subtitle": "Maybe the next traveler will set you free...",
+          "music_id": "cutscenes/tick_tock",
+          "music_volume": 0.4,
+          "music_loop": false,
+          "duration_ms": 2000,
           "fade_transition": true,
           "fade_duration_ms": 1000
         },
