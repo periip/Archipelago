@@ -220,7 +220,8 @@ TODO: Alex
 
 ##### Sound (SFX & Music) Assets
 
-Down load from youtube. also sourced SFX from https://pixabay.com/
+Sound assets & music downloaded from:
+Youtube, https://gamesounds.xyz/?search=stone, freesound.org, https://pixabay.com/
 
 ##### Mesh Assets
 
