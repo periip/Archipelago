@@ -213,8 +213,10 @@ TODO: Peyton
 
 ### Milestone Creative Features
 
-TODO: Alex
+
 #### [15] Advanced pathfinding
+
+Creatures find pathfinding with A* with consideration of dynamic colliders and word boundaries. If they ever get stuck they simply try to find another path.
 
 #### [24] Basic integrated assets
 
