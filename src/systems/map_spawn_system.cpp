@@ -137,8 +137,7 @@ void DemoSystem::spawn() {
     create_ground_item("MAP", map->get_object_location("map"), "map", 1, MAP_SCALE);
 
     // Spawn the awake note
-    auto awake_note = create_ground_item("NOTE", map->get_object_location("awake_note"), "note", 1, 0.5f);
-    registry.note_items.insert(awake_note, {"AWAKE"});
+    create_note(map->get_object_location("awake_note"), "AWAKE");
 
     create_chests();
     create_old_man();
@@ -147,7 +146,9 @@ void DemoSystem::spawn() {
     spawn_fixed_position_objects();
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("music_puzzle"));
     MoonPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("moon_ambush_puzzle"));
-    FlashlightPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("flashlight_puzzle"));
+    const vec2 flashlight_puzzle_location = map->get_object_location("flashlight_puzzle");
+    FlashlightPuzzleSystem::get_instance()->create_puzzle(flashlight_puzzle_location);
+    create_note(flashlight_puzzle_location, "FLASHLIGHT");
     MazeSystem::get_instance()->create_puzzle(Map::get_instance()->get_maze("DesertMaze"), std::string("DesertMaze"));
 }
 

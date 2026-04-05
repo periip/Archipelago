@@ -77,7 +77,7 @@ void PlayerControlSystem::handle_footsteps() {
         footstep.sound_group_id = "player/gravel";
     } else if (tile_layer == "DesertSand" || tile_layer == "Beach") {
         footstep.sound_group_id = "player/sand";
-        footstep.volume = 0.2f;
+        footstep.volume = 0.1f;
     } else if (tile_layer == "Bridge" || tile_layer == "Stairs" || tile_layer == "Road") {
         footstep.sound_group_id = "player/wood";
     } else if (tile_layer == "Dirt") {
@@ -187,7 +187,7 @@ void PlayerControlSystem::handle_attack() {
         const auto& velocity = g_player.motion().velocity;
 
         // If the player is not moving allow the mouse to override the direction
-        if (velocity.x < 0.1f && velocity.y < 0.1f) {
+        if (abs(velocity.x) < 0.1f && abs(velocity.y) < 0.1f) {
             // Sync player facing direction based on the mouse position relative to the center of the screen
             // Calculate the unit vector between center of the screen and mouse position
             const int window_width = RenderSystem::get_instance()->get_window_width();
@@ -217,7 +217,7 @@ void PlayerControlSystem::handle_attack() {
         auto& sprite =
             registry.sprites.emplace(slash_entity, SpriteHandler::create_sprite("effects/slash", LayerType::EFFECTS));
         registry.transforms.emplace(slash_entity, slash_entity, g_player.entity(),
-                                    g_player.last_direction * (tool->range + TILE_SIZE / 4.f),
+                                    g_player.last_direction * (tool->range * TILE_SIZE - TILE_SIZE / 2.f),
                                     degrees(attack_angle_deg) - 90.f, vec2(1.f), g_player.transform());
         auto& animate = registry.animates.emplace(slash_entity);
         AnimationStateHandler::add_animate_item(animate, sprite, false, 25.f);
