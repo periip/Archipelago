@@ -74,7 +74,7 @@ void GlobalPlayer::initialize() {
     params.spawn_offset = vec2(0.f, min_y * registry.transforms.get(_entity).scale.y);
     group.generators.emplace_back("FOOTSTEP_DUST", params, false);
 
-    world_spawn = vec2(7914, 5299);
+    world_spawn = Map::get_instance()->get_object_location("starting_point");
     respawn_loc = Map::get_instance()->get_object_location("respawn_spot");
     logger.info("Starting point found at (%f, %f)", world_spawn.x, world_spawn.y);
     logger = Logger("GlobalPlayer", LoggerCategory::Core);
