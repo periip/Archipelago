@@ -42,7 +42,7 @@ vec2 SpawnPointGenerator::get_random_valid_point(const std::string& type, float 
 
     logger.info("Available cached points for type '%s': %d", type.c_str(), static_cast<int>(available.size()));
     if (available.empty()) {
-        logger.error("No cached points remaining for type: %s", type.c_str());
+        logger.info("No cached points remaining for type: %s", type.c_str());
         return {-1.f, -1.f};
     }
 
