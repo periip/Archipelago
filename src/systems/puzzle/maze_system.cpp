@@ -247,7 +247,7 @@ void MazeSystem::check_goal(const Entity& controller_entity, MazeController& maz
                 registry.colliders.remove(wall_entity);
                 Sprite& sp = registry.sprites.get(wall_entity);
                 SpriteHandler::set_channel_of_sprite(sp, 1);
-                sp.layer = LayerType::GROUND_OBJECTS;
+                sp.layer = LayerType::BACKGROUND;
             }
         }
 
@@ -323,7 +323,7 @@ Entity MazeSystem::create_puzzle(Maze maze, const std::string& maze_name) {
             registry.colliders.insert(wall_entity, Collider{{}, {}});
         } else {
             SpriteHandler::set_channel_of_sprite(sp, 1);
-            sp.layer = LayerType::GROUND_OBJECTS;
+            sp.layer = LayerType::BACKGROUND;
         }
 
         walls.push_back(wall_entity);
