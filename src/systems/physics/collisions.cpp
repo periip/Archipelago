@@ -235,6 +235,7 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
                 did_collide = true;
             } else if (collided && !is_intrusive) {
                 did_collide = true;
+                break;
             }
         }
     }

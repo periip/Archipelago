@@ -148,7 +148,11 @@ void pathfind(const AIContext& ctx, bool debug) {
 
     const mat3& model_matrix = to_optimized_model_matrix(ctx.transform);
     const auto& collider = registry.colliders.get(ctx.entity);
-    const AABB& world_aabb = PhysicsSystem::get_world_aabb(registry.colliders.get(ctx.entity).box, model_matrix);
+    const AABB& world_aabb =
+        PhysicsSystem::get_world_aabb(collider.mesh_bounds.find(CollisionType::MOVEMENT) != collider.mesh_bounds.end()
+                                          ? collider.mesh_bounds.at(CollisionType::MOVEMENT).box
+                                          : collider.box,
+                                      model_matrix);
 
     // Initialize usual A* stuff
     std::fill(visited.begin(), visited.end(), PathfindNode{});
@@ -201,7 +205,8 @@ void pathfind(const AIContext& ctx, bool debug) {
             const i16vec2 offset(dirs[i].x * PATHFIND_STEP_SIZE, dirs[i].y * PATHFIND_STEP_SIZE);
             const auto new_pos = curr_pos + offset;
             const auto new_magic = pos_to_idx(new_pos);
-            const auto new_g = g + (PATHFIND_STEP_SIZE << (i & 1));
+            // Always add one step of pathfind step size even if it's diagonal movement
+            const auto new_g = g + PATHFIND_STEP_SIZE;
             const auto new_manhattan_distance = man_dist(start_pos, new_pos);
             if (new_manhattan_distance <= MAX_MANHATTAN_DISTANCE && new_g <= PATHFIND_DEPTH &&
                 !Map::get_instance()->is_collidable(
