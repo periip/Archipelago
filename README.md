@@ -228,9 +228,16 @@ All meshes used were either produced by hand by our team members in Blender or g
 
 ##### Texture/Image Assets
 
-A majority of our tilesets come from a particular asset pack [Here](https://emanuelledev.itch.io/farm-rpg). Assets that come from other sources were chosen or kept based on how similar their art style was to this pack. AI art also followed this same philosophy. Some assets like the title screen and some spritesheets were also physically drawn by members of the team.
+A majority of our tilesets come from a particular asset pack [Here](https://emanuelledev.itch.io/farm-rpg). These are the the tiles predominantly used for every other part of the map.
+The tileset used for the majority of the Desert Island is [Here](https://glionox.itch.io/desert-tileset)
 
-Cutscenes and Map are generated with Claude, ChatGPT, Gemini
+As for our sprites, most are sourced from various Itch.io creators: zedpxl (Forest sprites i.e. trees, bushes, other flora), axulart (player character), buddy-games (hearts HUD icon), sainguinpixels (Hotbar icons), gracitation (notes paper), duckhive (slime, cow, goose), grayger26 (chicken), micaellebritto (skeleton), inspired-goblin (mimic, chest), glionox & polar-34 (various icons for different items), chrisppop (bottle and water bottle)
+
+We also have other assets created by Team Members: peyton (twig#1, water and food UI elements), alex (main screen BG, attack slash animation, twig#2), blake (puzzle sprites for moon puzzle and maze, tree roots, axe, hammer, shell sword, coconut, sand dune), gurma (death animations for player and creatures)
+
+Assets that come from other sources were chosen or kept based on how similar their art style was to this pack. AI art also followed this same philosophy. 
+
+Cutscenes, Map and some other Icons are generated with Claude, ChatGPT, Gemini, PixieHaus
 
 #### [28] Procedural Level or Map Generation
 Inclusion of maze in this milestone
