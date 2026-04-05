@@ -153,7 +153,9 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
     static std::vector<Entity> nearby_entities;
 
     nearby_entities.clear();
-    const mat3& model_matrix = to_collision_model_matrix(transform);
+    const mat3& model_matrix = registry.creatures.has(entity) && col_type == CollisionType::MOVEMENT
+                                   ? to_collision_model_matrix(transform)
+                                   : to_optimized_model_matrix(transform);
     Collider& e_col = registry.colliders.get(entity);
     const AABB aabb = get_world_aabb(e_col.box, model_matrix);
 
@@ -174,11 +176,11 @@ bool PhysicsSystem::check_collisions(Entity entity, const Transform& transform, 
 
         Collider& o_col = registry.colliders.get(other);
         // Skip entities that aren't nearby
-        const mat3& model_matrix_other =
-            registry.static_transforms.has(other)
-                ? registry.static_transforms.get(other).model_matrix
-                : (registry.creatures.has(other) ? to_collision_model_matrix(registry.transforms.get(other))
-                                                 : to_optimized_model_matrix(registry.transforms.get(other)));
+        const mat3& model_matrix_other = registry.static_transforms.has(other)
+                                             ? registry.static_transforms.get(other).model_matrix
+                                             : (registry.creatures.has(other) && col_type == CollisionType::MOVEMENT
+                                                    ? to_collision_model_matrix(registry.transforms.get(other))
+                                                    : to_optimized_model_matrix(registry.transforms.get(other)));
         // const vec2& other_pos = model_matrix_other[2];
 
         const AABB other_aabb = PhysicsSystem::get_world_aabb(o_col.box, model_matrix_other);

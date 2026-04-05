@@ -4,6 +4,7 @@
 #include "ecs/item_definitions.hpp"
 #include "ecs/registry.hpp"
 #include "map.hpp"
+#include "player.hpp"
 #include "randomizer.hpp"
 #include "render/animation_state_handler.hpp"
 #include "render/sprite_handler.hpp"
@@ -226,7 +227,6 @@ void create_attack_trigger(const Entity& owner, int damage, float range, const s
     registry.sprites.insert(attack, trigger_sprite);
 
     auto mesh = PhysicsSystem::get_instance()->get_new_coll_mesh("attack/square", trigger_sprite.texture);
-    PhysicsSystem::scale_local_points(mesh, vec2(range, 1.f));
 
     const auto aabb = PhysicsSystem::get_instance()->generate_aabb_from_mesh(mesh);
     auto& collider = registry.colliders.emplace(attack);
@@ -324,4 +324,26 @@ vec2 find_scatter_position(vec2 origin, float min_dist, float max_dist, int max_
         }
     }
     return origin;
+}
+
+void create_note(const vec2& position, const std::string& note_name) {
+    auto note_entity = create_ground_item("NOTE", position, "note", 1, NOTE_SCALE);
+    registry.note_items.insert(note_entity, {note_name});
+}
+
+void create_puzzle_note_in_sequence(const vec2& position) {
+    const int moon_puzzle_complete = registry.finished_puzzles.has(registry.moon_puzzle_controllers.entities[0]);
+    const int music_puzzle_complete = registry.finished_puzzles.has(registry.music_memory_controllers.entities[0]);
+    const int maze_puzzle_complete = registry.finished_puzzles.has(registry.maze_controllers.entities[0]);
+
+    const auto num_complete = moon_puzzle_complete + music_puzzle_complete + maze_puzzle_complete;
+    assert(num_complete > 0);
+
+    const std::string note_name = "PUZZLE_" + std::to_string(num_complete);
+    create_note(position, note_name);
+
+    // Increase the item slot to the max after 2 puzzles
+    if (num_complete == 2) {
+        g_player.set_num_hotbar_slots(GlobalPlayer::MAX_HOTBAR_SLOTS);
+    }
 }
