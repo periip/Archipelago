@@ -50,7 +50,7 @@ int main() {
     load_note_definitions(config_path("notes.json"));
     load_repair_reqs(config_path("repair_reqs.json"));
     load_spawn_definitions(config_path("spawn_definitions.json"));
-    load_cutscene_definitions(config_path("cutscenes/intro.json"));
+    load_cutscene_definitions(config_path("cutscenes/cutscene.json"));
 
     render_system->ui_initialize();
     render_system->set_paused(false);
