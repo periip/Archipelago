@@ -196,11 +196,13 @@ Notes:
 
 ### Milestone Engagement Criteria
 
+Our two biggest important engagement criteria is Exploration and Resource Gathering/Crafting. 
+
 We added more guidance to the player in the form of more notes, visual environment props and object placement so they get lost less often and have more concrete goals. The tutorial has also been tweaked to help guide the player better. This is due to the feedback we've gotten that people feel lost and thus discouraged from interacting with the game itself near the beginning.
 
 We added another puzzle and maze as new activities to the game, as well as polish existing ones. This helps add more to the Exploration aspect of our game.
 
-Vitials system is more in depth, while also increasing the number of items that the player can use to survive. This encourages the player to go out into the world to find items in order to sustain their stats, and adds a depth of challenge for foraging items.
+Vitials system is more in depth, while also increasing the number of items that the player can use to survive. This encourages the player to go out into the world to find items in order to sustain their stats, and adds a depth of challenge for foraging items. We also added ways to craft these items, like the bottled water, to also encourage interacting with the crafting side of our game for better items.
 
 We added many more sounds, animations, and music to make the game feel more mysterious and set the mood of our world. This helps with the immersion of our game.
 
