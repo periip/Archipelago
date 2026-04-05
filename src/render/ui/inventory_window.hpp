@@ -36,7 +36,7 @@ class InventoryWindow final : public BaseWindow {
     std::vector<StackableItem> resources;
     std::vector<UnstackableItem> tools;
     std::vector<UnstackableItem> key_items;
-  
+
     int resource_columns = 1;
     int tool_columns = 1;
     int key_item_columns = 1;
