@@ -74,6 +74,14 @@ void TimeSystem::step(float elapsed_ms) {
             CleanupSystem::to_remove.insert(entity);
         }
     });
+
+    // Tick down iframes
+    registry.iframes.for_each([elapsed_ms](const Entity& entity, auto& iframe) {
+        iframe.duration -= elapsed_ms;
+        if (iframe.duration <= 0.f) {
+            registry.iframes.remove(entity);
+        }
+    });
 }
 
 void TimeSystem::new_day() {

@@ -16,6 +16,7 @@
 #include "render/anchors.hpp"
 #include "render/layers.hpp"
 #include "render/sprite_handler.hpp"
+#include "render/ui/note_window.hpp"
 #include "render/ui/pause_screen.hpp"
 #include "render/utilities.hpp"
 #include "render/vertices.hpp"
@@ -396,7 +397,7 @@ void RenderSystem::step(float dt) {
 
     if (Game::get_instance()->state != Game::State::START_SCREEN) {
         if (Game::get_instance()->state == Game::State::PAUSED && !pause_screen.is_active()) {
-            if (!ui.get_old_man_screen().is_active()) {
+            if (!ui.get_old_man_screen().is_active() && !ui.get_note_window().should_draw_when_paused()) {
                 pause_screen.show();
             }
         } else if (Game::get_instance()->state == Game::State::PLAYING && pause_screen.is_active()) {

@@ -30,7 +30,7 @@ const std::map<TutorialGoalId, KeyHintDef> KEY_HINTS = {
     {TutorialGoalId::SPRINT, {1, 0, {0.f, 0.f}, true}},
     // Attached to player, offset relative
     {TutorialGoalId::OPEN_INVENTORY, {4, 0, {8.0f, 4.0f}}}, {TutorialGoalId::OPEN_CRAFTING, {2, 2, {-8.0f, 4.0f}}},
-    {TutorialGoalId::OPEN_MAP, {3, 4, {0.0f, 14.0f}}},      {TutorialGoalId::OPEN_NOTE, {3, 5, {0.0f, -14.0f}}}};
+    {TutorialGoalId::OPEN_MAP, {3, 4, {0.0f, 14.0f}}},      {TutorialGoalId::OPEN_NOTE, {0, 0, {0.f, -14.f}, true}}};
 // clang-format on
 
 std::vector<Entity> find_nearest_trees(const size_t max_trees) {
@@ -175,7 +175,8 @@ void DemoSystem::step_tutorial() {
         auto& goal = Game::get_instance()->tutorial_goals[id];
         if (!goal.active && !goal.completed && condition) {
             const auto& def = KEY_HINTS.at(id);
-            create_key_hint(goal.hint_entity, g_player.entity(), def.pos, def.channel, def.frame);
+            create_key_hint(goal.hint_entity, g_player.entity(), def.pos, def.channel, def.frame, 0.8f,
+                            LayerType::OBJECTS_HUD, def.extras);
             goal.active = true;
         }
     };
@@ -300,7 +301,7 @@ void DemoSystem::on_key(const int key, int, const int action, int) {
                 complete_goal(TutorialGoalId::OPEN_MAP, TweenKeyframes::fade_out(500.f));
             }
             break;
-        case GLFW_KEY_N:
+        case GLFW_KEY_TAB:
             if (!g_player.collected_notes.empty()) {
                 complete_goal(TutorialGoalId::OPEN_NOTE, TweenKeyframes::fade_out(500.f));
             }

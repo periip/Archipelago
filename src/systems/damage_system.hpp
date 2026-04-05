@@ -6,6 +6,9 @@
  * System responsible for determining when to deal damage on collisions
  */
 class DamageSystem final : public GameSystem<DamageSystem> {
+    const float DEFAULT_IFRAME_LENGTH = 62.5f;
+    const float DEFAULT_IFRAME_LENGTH_PLAYER = 250.f;
+
 public:
     void initialize(int a_priority) override;
     void step(float dt) override;
