@@ -141,6 +141,10 @@ void from_json(const nlohmann::json& j, CreatureDefinition& def) {
     }
 
     def.mesh_bounds = j.value<std::unordered_map<CollisionType, TriangleMesh>>("mesh_bounds", {});
+    if (def.mesh_bounds.find(CollisionType::MOVEMENT) != def.mesh_bounds.end() &&
+        def.mesh_bounds[CollisionType::ATTACK].trigs.size() > 0) {
+        def.aabb = def.mesh_bounds[CollisionType::ATTACK].box;
+    }
 
     if (j.contains("drops")) {
         def.drops.clear();

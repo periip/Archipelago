@@ -123,6 +123,9 @@ void CreatureSystem::pre_spawn_creatures() {
 
 bool CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
     const CreatureDefinition& def = creature_definitions[type];
+    const AABB& aabb = def.mesh_bounds.find(CollisionType::MOVEMENT) != def.mesh_bounds.end()
+                           ? def.mesh_bounds.at(CollisionType::MOVEMENT).box
+                           : def.aabb;
     const vec2 player_pos = g_player.transform().position;
 
     const int MAX_ZONE_ATTEMPTS = 5;
@@ -135,6 +138,14 @@ bool CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
         }
 
         if (glm::distance2(player_pos, spawn_point) > MAX_DISTANCE_FROM_PLAYER_SQ) {
+            continue;
+        }
+
+        const Entity test_entity = Entity();
+        const auto& t = registry.transforms.emplace(test_entity, spawn_point, 0.f, vec2(def.scale, abs(def.scale)));
+        registry.colliders.insert(test_entity, {aabb, {}});
+
+        if (PhysicsSystem::get_instance()->check_collisions(test_entity, t)) {
             continue;
         }
 
