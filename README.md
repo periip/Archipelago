@@ -63,6 +63,30 @@ Puzzles are key to progressing the game, its unkown who placed them there as a t
 The old man may seem a bit crazy, but he has this strange chest next to him, find out what he wants and he may reveal whats inside
 
 
+Here we have the start area where the player first finds themselves in
+![](assets/screenshots/M4Gameplay1.png)
+
+
+Uncovering the old man and the secrets of the chest are the main focus of our story
+![](assets/screenshots/M4Gameplay2.png)
+
+
+Different areas of the map hold different secrets. This particular one holds a puzzle which when solved offers a useful item
+![](assets/screenshots/M4Gameplay3.png)
+
+
+Completing puzzles and activities on both islands is how the player can obtain the items needed to progress the story
+![](assets/screenshots/M4Gameplay4.png)
+
+
+Repairing the bridge needed to access the next island, it's been some time since it's been used and is in disrepair.
+![](assets/screenshots/M4Gameplay5.png)
+
+
+Once getting to the dessert island, the oasis holds another secret puzzle
+![](assets/screenshots/M4Gameplay6.png)
+
+
 
 ## Developer Tooling (clang-format + clang-tidy)
 
