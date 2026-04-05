@@ -117,8 +117,6 @@ void CreatureSystem::pre_spawn_creatures() {
             queued++;
         }
     }
-
-    spawn_creature(player_spawn + vec2(64.f, 0.f), "MIMIC");
 }
 
 bool CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
