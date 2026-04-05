@@ -67,8 +67,6 @@ void DemoSystem::reset() {
         Game::get_instance()->tutorial_goals[static_cast<TutorialGoalId>(i)] = {Entity()};
     }
 
-    // defined in resource_system.cpp
-    spawn();
     // defined in tutorial_system.cpp
     tutorial();
 }

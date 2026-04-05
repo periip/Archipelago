@@ -123,7 +123,7 @@ void create_chests() {
 }
 }  // namespace
 
-void DemoSystem::spawn() {
+void DemoSystem::spawn_resources() {
     Map* map = Map::get_instance();
     auto grass_tiles = map->get_valid_tiles("Grass");
     if (grass_tiles.empty()) {
@@ -134,6 +134,10 @@ void DemoSystem::spawn() {
 
     spawn_ground_items();
     spawn_resource_nodes();
+}
+
+void DemoSystem::spawn_world_objects() {
+    Map* map = Map::get_instance();
 
     // Spawn the map, in the house
     create_ground_item("MAP", map->get_object_location("map"), "map", 1, MAP_SCALE);

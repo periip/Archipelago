@@ -222,6 +222,4 @@ bool CreatureSystem::spawn_test(vec2 pos) {
 void CreatureSystem::reset() {
     registry.creatures.for_each(
         [&](const Entity& e, const Creature& /*c*/) { CleanupSystem::get_instance()->to_remove.emplace(e); });
-
-    pre_spawn_creatures();
 }
