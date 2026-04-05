@@ -301,7 +301,7 @@ bool Map::is_collidable(AABB hitbox, const Transform& transform) {
     if (!hitbox.block_movement) {
         return false;
     }
-    const mat3& model_matrix = to_optimized_model_matrix(transform);
+    const mat3& model_matrix = to_collision_model_matrix(transform);
     return is_collidable(PhysicsSystem::get_world_aabb(hitbox, model_matrix));
 }
 
