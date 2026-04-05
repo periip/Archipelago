@@ -13,6 +13,10 @@
 #include "systems/notification_system.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/player_control_system.hpp"
+#include "systems/puzzle/flashlight_puzzle_system.hpp"
+#include "systems/puzzle/maze_system.hpp"
+#include "systems/puzzle/moon_puzzle_system.hpp"
+#include "systems/puzzle/music_memory_puzzle_system.hpp"
 #include "tween/keyframes.hpp"
 #include "utilities.hpp"
 #include "world_init.hpp"
@@ -86,6 +90,15 @@ void GlobalPlayer::on_death() {
         return;
     }
     SoundEngine::get_instance()->stop_music();  // stop ambush music if playing
+    MainPuzzleSystem::get_instance()->reset();
+    Map* map = Map::get_instance();
+    MusicMemoryPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("music_puzzle"));
+    MoonPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("moon_ambush_puzzle"));
+    FlashlightPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("flashlight_puzzle"));
+    MazeSystem::get_instance()->create_puzzle(Map::get_instance()->get_maze("DesertMaze"), std::string("DesertMaze"));
+    while (registry.objective_targets.entities.size() > 0) {
+        registry.remove_all_components_of(registry.objective_targets.entities.back());
+    }
     is_dead = true;
     logger.info("Player has died.");
     death_elapsed_ms = 0.f;
