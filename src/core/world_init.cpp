@@ -333,9 +333,9 @@ void create_note(const vec2& position, const std::string& note_name) {
 }
 
 void create_puzzle_note_in_sequence(const vec2& position) {
-    int moon_puzzle_complete = registry.finished_puzzles.has(registry.moon_puzzle_controllers.entities[0]);
-    int music_puzzle_complete = registry.finished_puzzles.has(registry.music_memory_controllers.entities[0]);
-    int maze_puzzle_complete = registry.finished_puzzles.has(registry.maze_controllers.entities[0]);
+    const int moon_puzzle_complete = registry.finished_puzzles.has(registry.moon_puzzle_controllers.entities[0]);
+    const int music_puzzle_complete = registry.finished_puzzles.has(registry.music_memory_controllers.entities[0]);
+    const int maze_puzzle_complete = registry.finished_puzzles.has(registry.maze_controllers.entities[0]);
 
     const auto num_complete = moon_puzzle_complete + music_puzzle_complete + maze_puzzle_complete;
     assert(num_complete > 0);
