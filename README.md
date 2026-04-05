@@ -199,8 +199,11 @@ TODO: Blake
 Inclusion of maze in this milestone
 
 The bounds of the maze are defined wthin Tiled, ergo an explicit size that would easily work well with classical maze generation algorithmns do not work here (as in theory, the bounds could easily be non-rectangular). 
+
 So the maze is generated using a modified variant of Primm's Algorithmn, where each time a tile (context variant of the abstract node here) is visited, its neighbors are in fact the tiles that have a one tile gap between them and the current tile. This is to ensure a maze that does not take too many small turns (which would create overly thin walls). Each step also makes sure that the tiles 'can be destroyed'; i.e., the wall is not on a boundary, and that creating tha path would not destroy too much of the existing walls between open cells.
+
 Of course, this is not perfect, so Cell Automaton style cleanup work is done afterwards to refine the maze; A first pass checks all the nodes that have exactly one open tile adjacent to them; these tend to be dead ends, and closing them off helps keep the walls thicker. However, this is also a bit overly aggressive, so the next pass then goes over (remaining) tiles that fit this description and instead 'expands' outwards as done in the first algorithmn, but notably not in a recursive manner, which maximized the degree that paths tunnel into the walls of the maze without starting to make the walls too thin.
+
 Of course, need to ensure that the maze has a valid entrance (and terminal point). So the starting tile is selected along a boundary as is used as the first current node; note that it is also the only tile allowed to be open along the edges of the maze. An end tile is picked after the rest of the maze is generated, along a predetermined boundary edge, but this time making sure that the selected end tile is within 2 tiles of an open tile of the maze; this is to ensure that the 'goal' of the maze is generated on a tile that is right along the boundary, but not outside it (effectively, an exit that would lead to a valid path is picked, it's just not opened given the way the maze works in this game). 
 
 ### Milestone Screenshots
