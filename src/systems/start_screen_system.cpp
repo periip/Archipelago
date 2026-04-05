@@ -35,8 +35,8 @@ void StartScreenSystem::initialize(int a_priority) {
     buttons = {
         {"NEW GAME", CENTER_X, BTN_TOP_Y, BTN_W, BTN_H, false, false},
         {"LOAD GAME", CENTER_X, BTN_TOP_Y - BTN_SPACING, BTN_W, BTN_H, false, !has_save},
-        {"SETTINGS", CENTER_X, BTN_TOP_Y - BTN_SPACING * 2, BTN_W, BTN_H, false, false},
-        {"QUIT GAME", CENTER_X, BTN_TOP_Y - BTN_SPACING * 3, BTN_W, BTN_H, false, false},
+        //{"SETTINGS", CENTER_X, BTN_TOP_Y - BTN_SPACING * 2, BTN_W, BTN_H, false, false},
+        {"QUIT GAME", CENTER_X, BTN_TOP_Y - BTN_SPACING * 2, BTN_W, BTN_H, false, false},
     };
     register_listeners();
     GameSystem::initialize(a_priority);
@@ -123,8 +123,5 @@ void StartScreenSystem::on_button_click(const std::string& label) {
     } else if (label == "QUIT GAME") {
         // exit to desktop
         glfwSetWindowShouldClose(RenderSystem::get_instance()->get_window(), GLFW_TRUE);
-
-    } else if (label == "SETTINGS") {
-        // todo(Leave)
     }
 }
