@@ -37,6 +37,11 @@ void spawn_fixed_position_objects();
 
 vec2 find_scatter_position(vec2 origin, float min_dist, float max_dist, int max_attempts = 20);
 
+void create_note(const vec2& position, const std::string& note_type);
+
+// Creates a note in the sequence of puzzle completion
+void create_puzzle_note_in_sequence(const vec2& position);
+
 // TODO(Leave)(Perry): This is not a sustainable system
 constexpr float SMALL_ITEM_SCALE = 0.75f;
 constexpr float TWIG_SCALE = SMALL_ITEM_SCALE;
