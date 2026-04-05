@@ -49,13 +49,8 @@ const std::unordered_map<std::string, int> MUSIC_CROSSFADE = {{"forest_day", 500
                                                               {"desert_night", 5000},
                                                               {"maze_ambience", 2000}};
 
-const std::vector<std::string> ISLAND_TRACKS = [] {
-    std::vector<std::string> tracks;
-    for (const auto& [key, _] : MUSIC_VOLUMES) {
-        tracks.push_back(key);
-    }
-    return tracks;
-}();
+const std::vector<std::string> ISLAND_TRACKS = {"forest_day", "forest_night", "desert_day", "desert_night",
+                                                "maze_ambience"};
 }  // namespace
 
 void TimeSystem::initialize(int a_priority) {

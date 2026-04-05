@@ -7061,17 +7061,6 @@
                  "y":2231.94318181818
                 }, 
                 {
-                 "height":0,
-                 "id":218,
-                 "name":"starting_point",
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":0,
-                 "x":346.666666666667,
-                 "y":2697.66666666667
-                }, 
-                {
                  "height":15.3333333333335,
                  "id":243,
                  "name":"awake_note",
@@ -7114,6 +7103,17 @@
                  "width":0,
                  "x":1183.33333333333,
                  "y":2259
+                }, 
+                {
+                 "height":0,
+                 "id":337,
+                 "name":"starting_point",
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":0,
+                 "x":6905.667,
+                 "y":1105.67
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -10773,12 +10773,12 @@
                 }],
          "opacity":1,
          "type":"objectgroup",
-         "visible":true,
+         "visible":false,
          "x":0,
          "y":0
         }],
  "nextlayerid":46,
- "nextobjectid":337,
+ "nextobjectid":338,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.11.2",
