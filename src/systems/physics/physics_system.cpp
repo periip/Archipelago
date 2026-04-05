@@ -99,10 +99,10 @@ void PhysicsSystem::recalculate_spatial_hash() {
         const mat3& model_matrix = registry.static_transforms.has(entity)
                                        ? registry.static_transforms.get(entity).model_matrix
                                        : to_optimized_model_matrix(registry.transforms.get(entity));
-        const vec2& pos = model_matrix[2];
+        const vec2 pos = vec2(model_matrix[2]);
         const auto& box = PhysicsSystem::get_world_aabb(col.box, model_matrix);
 
-        collision_spatial_hash.insert_aabb(pos, col.box, vec2(1.f), TILE_SIZE, entity);
+        collision_spatial_hash.insert_aabb(pos, box, entity);
     });
 }
 

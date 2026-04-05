@@ -64,6 +64,10 @@ void to_collision_model_matrix(mat3& model, const Transform& transform, int debu
     }
 
     model = model * mat3({1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {transform.position, 1.f});
+    if (abs(transform.rotation) > 1e-4f) {
+        const float rad = glm::radians(transform.rotation);
+        model = model * mat3({cos(rad), sin(rad), 0.f}, {-sin(rad), cos(rad), 0.f}, {0.f, 0.f, 1.f});
+    }
     model = model * mat3({abs(transform.scale.x), 0.f, 0.f}, {0.f, abs(transform.scale.y), 0.f}, {0.f, 0.f, 1.f});
 
     if (debug) {
