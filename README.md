@@ -37,7 +37,7 @@ scattered across the islands: the snow island, the jungle island, and the desert
 | Q     | Open/Close Inventory menu  | 
 | C     | Open/Close Crafting menu   |
 | M     | Open/Close Map menu        |
-| N     | Open/Close Note menu       |
+| TAB   | Open/Close Note menu       |
 | F     | FPS counter                |
 | 1     | hotbar item 1              |
 | 2     | hotbar item 2              |
@@ -180,18 +180,21 @@ Notes:
 
 ### Milestone Required Elements
 
+TODO: Peyton
 #### Memory Management
 
 #### Realtime Performance
 
 ### Milestone Creative Features
 
+TODO: Alex
 #### [15] Advanced pathfinding
 
 #### [24] Basic integrated assets
 
 A majority of our tilesets come from a particular asset pack [Here](https://emanuelledev.itch.io/farm-rpg). Assets that come from other sources were chosen or kept based on how similar their art style was to this pack. AI art also followed this same philosophy. Some assets like the title screen and some spritesheets were also physically drawn by members of the team.
 
+TODO: Blake
 #### [28] Procedural Level or Map Generation
 
 ### Milestone Screenshots
