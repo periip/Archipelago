@@ -27,7 +27,8 @@ void UserInterface::initialize(GLFWwindow* window) {
     for (const auto& ptr : windows) {
         ptr->initialize();
     }
-    crafting_window = dynamic_cast<CraftingWindow*>(windows.front().get());
+    crafting_window = static_cast<CraftingWindow*>(windows.front().get());
+    note_window = static_cast<NoteWindow*>(windows.back().get());
 
     // Create ImGui context
     IMGUI_CHECKVERSION();
@@ -126,11 +127,11 @@ void UserInterface::reset_windows() {
 
 // assumes craftwindow is first
 void UserInterface::reset_crafting_window() {
-    auto* crafting = dynamic_cast<CraftingWindow*>(windows.at(0).get());
-    crafting->reset_locked_recipes();
+    if (crafting_window != nullptr) {
+        crafting_window->reset_locked_recipes();
+    }
 }
 
 NoteWindow& UserInterface::get_note_window() {
-    // NoteWindow is the 4th window (see initialize)
-    return *dynamic_cast<NoteWindow*>(windows.at(3).get());
+    return *note_window;
 }

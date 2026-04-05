@@ -93,9 +93,10 @@ void NotificationSystem::draw_notifications() {
     const float image_width = 50;
 
     int index = min(static_cast<int>(registry.notifications.size()), MAX_ACTIVE_NOTIFICATIONS);
-    registry.notifications.for_each([&](const Entity& entity, Notification& notification) {
+    for (int i = 0; i < index; i++) {
+        Notification& notification = registry.notifications.components[i];
         if (index == 0) {
-            return;
+            break;
         }
 
         // Set up window
@@ -109,7 +110,7 @@ void NotificationSystem::draw_notifications() {
                                 ImGuiCond_Always);
         ImGui::SetNextWindowSize(ImVec2(notification_width, notification_height), ImGuiCond_Always);
         ImGui::SetNextWindowBgAlpha(transparency);
-        ImGui::PushID(static_cast<int>(entity.id()));
+        ImGui::PushID(i);
         ImGui::Begin("Notification", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs);
         const ImVec4 transparent_color = ImVec4(1, 1, 1, transparency);
 
@@ -134,7 +135,7 @@ void NotificationSystem::draw_notifications() {
         ImGui::End();
         ImGui::PopID();
         index--;
-    });
+    }
 }
 
 std::string NotificationSystem::get_system_name() {

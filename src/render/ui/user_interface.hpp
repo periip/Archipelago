@@ -13,6 +13,7 @@ class UserInterface final : Singleton<UserInterface> {
     // Windows
     std::vector<std::unique_ptr<BaseWindow>> windows;
     CraftingWindow* crafting_window = nullptr;
+    NoteWindow* note_window = nullptr;
     DeathScreen death_screen;
     OldManScreen old_man_screen;
 
