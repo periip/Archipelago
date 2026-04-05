@@ -167,10 +167,8 @@
       "sampling_aabb_from_mesh": true,
       "death_tween": {
         "type": "TREE_FALL_AND_FADE",
-        "anchor": [ -3.0, -10.285714 ]
-      },
-      "particle_type": "LEAF",
-      "particle_probability": 0.3
+        "anchor": [ -0.5, -16.285714 ]
+      }
     },
     "cactus": {
       "node_id": "CACTUS",
