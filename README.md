@@ -206,10 +206,13 @@ We added many more sounds, animations, and music to make the game feel more myst
 
 ### Milestone Required Elements
 
-TODO: Peyton
 #### Memory Management
 
+There are no memeory leaks. With safe software coding pratices and running though our code with memeory leak checkers, we have comfirmed we have none. See related section in M3
+
 #### Realtime Performance
+
+Our code is optimized. Good fps. See related section in M3
 
 ### Milestone Creative Features
 
@@ -219,6 +222,8 @@ TODO: Peyton
 Creatures find pathfinding with A* with consideration of dynamic colliders and word boundaries. If they ever get stuck they simply try to find another path.
 
 #### [24] Basic integrated assets
+
+See Mesh Assets and Texture/Image Assets sections below
 
 ##### Sound (SFX & Music) Assets
 
