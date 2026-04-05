@@ -227,7 +227,7 @@ Youtube, https://gamesounds.xyz/?search=stone, freesound.org, https://pixabay.co
 
 ##### Mesh Assets
 
-All meshes used were either produced by hand by our team members in Blender or generated via (Alex talk more about your python script here)
+All meshes used were either produced by hand by our team members in Blender or generated via a python script that reads the pixels of images inputed to create points that is then triangulated
 
 ##### Texture/Image Assets
 
@@ -236,7 +236,7 @@ The tileset used for the majority of the Desert Island is [Here](https://glionox
 
 As for our sprites, most are sourced from various Itch.io creators: zedpxl (Forest sprites i.e. trees, bushes, other flora), axulart (player character), buddy-games (hearts HUD icon), sainguinpixels (Hotbar icons), gracitation (notes paper), duckhive (slime, cow, goose), grayger26 (chicken), micaellebritto (skeleton), inspired-goblin (mimic, chest), glionox & polar-34 (various icons for different items), chrisppop (bottle and water bottle)
 
-We also have other assets created by Team Members: peyton (twig#1, water and food UI elements), alex (main screen BG, attack slash animation, twig#2), blake (puzzle sprites for moon puzzle and maze, tree roots, axe, hammer, shell sword, coconut, sand dune), gurma (death animations for player and creatures)
+We also have other assets created by Team Members: peyton (twig#1, water and food UI elements), alex (main screen BG, attack slash animation, twig#2), blake (puzzle sprites for moon puzzle and maze, tree roots, axe, hammer, shell sword, coconut, sand dune), gurma (death animations for player and creatures), perry (damaged bridge)
 
 Assets that come from other sources were chosen or kept based on how similar their art style was to this pack. AI art also followed this same philosophy. 
 
