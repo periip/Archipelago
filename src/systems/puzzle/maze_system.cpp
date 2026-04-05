@@ -234,6 +234,7 @@ void MazeSystem::check_goal(const Entity& controller_entity, MazeController& maz
         logger.debug("Cleared the maze %s", maze_controller.maze_name);
 
         // Add the drops for the maze
+        create_puzzle_note_in_sequence(registry.transforms.get(goal_entity).position + vec2(-8.f, TILE_SIZE));
         create_ground_item("GLOWING_DUST", registry.transforms.get(goal_entity).position + vec2(8.f, 8.f),
                            "glowing_dust", 1, 1.5f);
 

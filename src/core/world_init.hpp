@@ -30,11 +30,17 @@ void create_mouse_hint(const Entity& entity, const Entity& parent, const vec2& p
                        float scale = 0.35f, LayerType layer = LayerType::OBJECTS_HUD);
 void create_decoration(const std::string& texture_name, const vec2& pos, const int variants, float scale);
 void create_old_man();
+void spawn_bucket_near_well();
 void create_final_chest();
 
 void spawn_fixed_position_objects();
 
 vec2 find_scatter_position(vec2 origin, float min_dist, float max_dist, int max_attempts = 20);
+
+void create_note(const vec2& position, const std::string& note_type);
+
+// Creates a note in the sequence of puzzle completion
+void create_puzzle_note_in_sequence(const vec2& position);
 
 // TODO(Leave)(Perry): This is not a sustainable system
 constexpr float SMALL_ITEM_SCALE = 0.75f;

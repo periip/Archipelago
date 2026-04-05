@@ -63,6 +63,19 @@ void SpatialHash::insert_aabb(const vec2& position, const AABB& aabb, vec2 scale
     }
 }
 
+void SpatialHash::insert_aabb(const vec2& /*position*/, const AABB box, const Entity entity) {
+    const int min_x = std::max(static_cast<int>(box.top_left.x / cell_size), 0);
+    const int max_x = std::min(static_cast<int>(box.bottom_right.x / cell_size) + 1, width - 1);
+    const int min_y = std::max(static_cast<int>(box.bottom_right.y / cell_size), 0);
+    const int max_y = std::min(static_cast<int>(box.top_left.y / cell_size) + 1, height - 1);
+    assert(min_x <= max_x && min_y <= max_y);
+    for (int y = min_y; y <= max_y; y++) {
+        for (int x = min_x; x <= max_x; x++) {
+            insert(vec2(static_cast<float>(x) * cell_size, static_cast<float>(y) * cell_size), entity);
+        }
+    }
+}
+
 void SpatialHash::remove_aabb(const Entity& entity) {
     // Obtain the list of cells the entity is in
     for (const auto& cell_key : entity_to_cell[entity.id()]) {
@@ -134,10 +147,11 @@ void SpatialHash::get_entities(std::vector<Entity>& entities, const AABB& box) {
 
     pushed_entities.clear();
 
-    const int min_x = std::max(static_cast<int>((box.top_left.x - 1.f) / cell_size) - 1, 0);
-    const int max_x = std::min(static_cast<int>((box.bottom_right.x + 1.f) / cell_size) + 1, width - 1);
-    const int min_y = std::max(static_cast<int>((box.bottom_right.y - 1.f) / cell_size) - 1, 0);
-    const int max_y = std::min(static_cast<int>((box.top_left.y + 1.f) / cell_size) + 1, height - 1);
+    const int min_x = std::max(static_cast<int>(box.top_left.x / cell_size) - 1, 0);
+    const int max_x = std::min(static_cast<int>(box.bottom_right.x / cell_size) + 1, width - 1);
+    const int min_y = std::max(static_cast<int>(box.bottom_right.y / cell_size) - 1, 0);
+    const int max_y = std::min(static_cast<int>(box.top_left.y / cell_size) + 1, height - 1);
+    assert(min_x <= max_x && min_y <= max_y);
 
     for (int y = min_y; y <= max_y; y++) {
         for (int x = min_x; x <= max_x; x++) {

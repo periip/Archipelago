@@ -136,18 +136,17 @@ void MusicMemoryPuzzleSystem::handle_puzzle_block(float, const Entity& controlle
                     registry.finished_puzzles.emplace(controller_entity);
 
                     SoundEngine::get_instance()->play_sound("world/bubbles_bursting", 1.f);
-                    // increase the item slot to the max
-                    g_player.set_num_hotbar_slots(GlobalPlayer::MAX_HOTBAR_SLOTS);
-                    // spawn notes after the player finished the puzzle near the center of the puzzle
-                    const Entity music_puzzle_note_entity =
-                        create_ground_item("NOTE", vec2(2025, 3988), "note", 1, NOTE_SCALE);
-                    create_ground_item("REPAIR_HAMMER", vec2(2025, 3988), "repair_hammer", 1, 1.f);
-                    create_ground_item("SEASHELL", vec2(2010, 3988), "seashell", 1, SEASHELL_SCALE);
-                    registry.note_items.insert(music_puzzle_note_entity, {"MUSIC_PUZZLE"});
-                    const Entity bridge_note_entity =
-                        create_ground_item("NOTE", vec2(2540, 3635), "note", 1, NOTE_SCALE);
-                    registry.note_items.insert(bridge_note_entity, {"BRIDGE"});
-                    create_ground_item("WATERMELON", vec2(2025, 3990), "watermelon", 1, 1.f);
+
+                    // Spawn the players reward items
+                    const vec2& controller_pos = registry.transforms.get(controller_entity).position;
+                    create_puzzle_note_in_sequence(controller_pos + vec2(0.f, -2 * TILE_SIZE));
+                    create_ground_item("REPAIR_HAMMER", controller_pos + vec2(TILE_SIZE, -2 * TILE_SIZE),
+                                       "repair_hammer", 1, 1.f);
+                    create_ground_item("WATERMELON", controller_pos + vec2(-TILE_SIZE, -2 * TILE_SIZE), "watermelon", 1,
+                                       1.f);
+
+                    // Spawn the bridge note
+                    create_note(Map::get_instance()->get_object_location("bridge_note"), "BRIDGE");
                 } else {
                     // Play sound sequence for current stage
                     controller.play_sound_timer = PLAY_SOUND_COOLDOWN + PLAY_SOUND_INITIAL_DELAY;
