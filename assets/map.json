@@ -7653,7 +7653,7 @@
                  "y":2992
                 }, 
                 {
-                 "height":944.5,
+                 "height":1604.5,
                  "id":24,
                  "name":"geese",
                  "properties":[
@@ -7670,12 +7670,12 @@
                         {
                          "name":"max_count",
                          "type":"int",
-                         "value":16
+                         "value":12
                         }, 
                         {
                          "name":"min_spacing",
                          "type":"int",
-                         "value":32
+                         "value":64
                         }, 
                         {
                          "name":"type",
@@ -7685,8 +7685,8 @@
                  "rotation":0,
                  "type":"",
                  "visible":true,
-                 "width":1011,
-                 "x":1518.5,
+                 "width":1171,
+                 "x":1358.5,
                  "y":1974.75
                 }, 
                 {
@@ -10758,7 +10758,7 @@
                         {
                          "name":"density",
                          "type":"float",
-                         "value":0.5
+                         "value":0.2
                         }, 
                         {
                          "name":"layers",
