@@ -208,11 +208,11 @@ We added many more sounds, animations, and music to make the game feel more myst
 
 #### Memory Management
 
-There are no memeory leaks. With safe software coding pratices and running though our code with memeory leak checkers, we have comfirmed we have none. See related section in M3
+There are no memory leaks. With safe software coding pratices and running though our code with memory leak checkers, we have comfirmed we have none. See related section in M3
 
 #### Realtime Performance
 
-Our code is optimized. Good fps. See related section in M3
+Our code is optimized. We have high FPS and it is optimized for a release build. There are no visible stutters in game. See related section in M3
 
 ### Milestone Creative Features
 
@@ -228,7 +228,7 @@ See Mesh Assets and Texture/Image Assets sections below
 ##### Sound (SFX & Music) Assets
 
 Sound assets & music downloaded from:
-Youtube, https://gamesounds.xyz/?search=stone, freesound.org, https://pixabay.com/
+Youtube, https://gamesounds.xyz/, freesound.org, https://pixabay.com/
 
 ##### Mesh Assets
 
