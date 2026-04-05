@@ -71,10 +71,6 @@ Uncovering the old man and the secrets of the chest are the main focus of our st
 ![](assets/screenshots/M4Gameplay2.png)
 
 
-Different areas of the map hold different secrets. This particular one holds a puzzle which when solved offers a useful item
-![](assets/screenshots/M4Gameplay3.png)
-
-
 Completing puzzles and activities on both islands is how the player can obtain the items needed to progress the story
 ![](assets/screenshots/M4Gameplay4.png)
 
