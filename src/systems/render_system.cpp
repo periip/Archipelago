@@ -695,17 +695,25 @@ vec2 RenderSystem::measure_text(const std::string& text, const std::string& font
         return {0.f, 0.f};
     }
 
-    float width = 0.f;
-    float max_height = 0.f;
+    const float line_height = static_cast<float>(fonts.at(font_name)['H'].size.y) * 1.4f * scale;
+    float current_width = 0.f;
+    float max_width = 0.f;
     float max_bearing = 0.f;
+    int line_count = 1;
 
     for (const auto c : text) {
+        if (c == '\n') {
+            max_width = std::max(max_width, current_width);
+            current_width = 0.f;
+            line_count++;
+            continue;
+        }
         const auto& ch = fonts.at(font_name)[c];
-        width += static_cast<float>(ch.advance >> 6) * scale;
-        max_height = std::max(max_height, static_cast<float>(ch.size.y) * scale);
+        current_width += static_cast<float>(ch.advance >> 6) * scale;
         max_bearing = std::max(max_bearing, static_cast<float>(ch.bearing.y) * scale);
     }
-    return {width, max_bearing};
+    max_width = std::max(max_width, current_width);
+    return {max_width, max_bearing + line_height * static_cast<float>(line_count - 1)};
 }
 
 void RenderSystem::draw_text_screen_space(const std::string& text, const std::string& font_name, float x, float y,

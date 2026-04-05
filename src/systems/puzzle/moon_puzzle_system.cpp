@@ -19,7 +19,7 @@ void MoonPuzzleSystem::initialize(int a_priority) {
     logger = Logger("MoonPuzzleSystem", LoggerCategory::Puzzle);
 }
 
-void MoonPuzzleSystem::spawn_nearby(vec2 loc, MoonPuzzleController& controller) {
+void MoonPuzzleSystem::spawn_nearby(vec2 loc, MoonPuzzleController& controller, bool limited) {
     const CreatureType ct =
         SPAWN_POOL[Randomizer::get_instance()->get_random_int(0, static_cast<int>(SPAWN_POOL.size()) - 1)];
     const CreatureDefinition& def = creature_definitions[ct];
@@ -39,7 +39,9 @@ void MoonPuzzleSystem::spawn_nearby(vec2 loc, MoonPuzzleController& controller) 
             !PhysicsSystem::get_instance()->check_collisions(verify_entity, t, CollisionType::MOVEMENT, false)) {
             const Entity& creature = CreatureSystem::get_instance()->spawn_creature(t.position, ct);
             registry.objective_targets.emplace(creature, controller.controller_id);
-            registry.lifespans.insert(creature, Lifespan{ENEMY_LIFESPAN});
+            if (limited) {
+                registry.lifespans.insert(creature, Lifespan{ENEMY_LIFESPAN});
+            }
             CleanupSystem::get_instance()->to_remove.emplace(verify_entity);
             return;
         }
@@ -95,7 +97,7 @@ void MoonPuzzleSystem::handle_controller(float dt, const Entity& entity, MoonPuz
                     create_ground_item("CLOVER_LEAF", registry.transforms.get(entity).position + vec2(10.f, 10.f),
                                        "clover_leaf", 1, 1.5f);
                     SoundEngine::get_instance()->stop_music();
-                    SoundEngine::get_instance()->play_sound("world/moon_puzzle_complete", 1.f);
+                    SoundEngine::get_instance()->play_sound("world/moon_puzzle/complete", 0.2f);
                 }
             } else {
                 if (!ambush_music_initialized) {
@@ -205,7 +207,7 @@ void MoonPuzzleSystem::check_button(float /*dt*/, const Entity& controller_entit
             SoundEngine::get_instance()->play_sound("world/moon_puzzle/wrong", 0.3f);
             spawn_nearby(
                 registry.transforms.get(button_entity).position + registry.transforms.get(controller_entity).position,
-                controller);
+                controller, true);
         }
     }
 }

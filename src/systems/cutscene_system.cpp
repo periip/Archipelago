@@ -229,10 +229,10 @@ void CutsceneSystem::spawn_panel_entities(const CutscenePanelDefinition& panel) 
         Text text;
         text.layer = LayerType::UI;
         text.color = vec4(1.f, 1.f, 1.f, 1.f);  // white
-        text.font_name = "Antonio-Bold";        // TODO(Leave)(Jeanette): maybe we need another storyful font?
+        text.font_name = "Antonio-Bold";
         text.data = panel.subtitle;
         registry.texts.insert(subtitle_entity, text);
-        registry.transforms.emplace(subtitle_entity, vec2(0.1f, 0.08f), 0.f, vec2(0.5f));
+        registry.transforms.emplace(subtitle_entity, vec2(0.1f, 0.1f), 0.f, vec2(0.5f));
         registry.tweens.insert(subtitle_entity,
                                Tween(false, {Keyframe(0.f, vec2(0.f), 0.f, vec2(1.f), vec4(1.f, 1.f, 1.f, 0.f)),
                                              Keyframe(99999.f, vec2(0.f), 0.f, vec2(1.f), vec4(1.f, 1.f, 1.f, 0.f))}));

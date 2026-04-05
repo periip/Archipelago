@@ -1,0 +1,118 @@
+{
+  "CUTSCENES": [
+    {
+      "name": "intro",
+      "on_complete_music_id": "forest_day",
+      "on_complete_music_volume": 0.06,
+      "panels": [
+        {
+          "image_id": "cutscenes/panel_intro_1",
+          "subtitle": "You were enjoying your vacation on a cruise, while suddenly it ran into a huge reef!",
+          "music_id": "cutscenes/intro_storm",
+          "music_volume": 0.4,
+          "music_loop": false,
+          "duration_ms": 5000,
+          "fade_transition": true,
+          "fade_duration_ms": 1000
+        },
+        {
+          "image_id": "cutscenes/panel_intro_2",
+          "subtitle": "You tried your best to survive on the small wooden life boat, but the weather was too awful...",
+          "music_id": "cutscenes/intro_storm",
+          "music_volume": 0.4,
+          "music_loop": false,
+          "duration_ms": 5000,
+          "fade_transition": true,
+          "fade_duration_ms": 1000
+        },
+        {
+          "image_id": "cutscenes/panel_intro_3",
+          "subtitle": "*CRASH!!!*",
+          "music_id": "cutscenes/intro_crash",
+          "music_volume": 0.5,
+          "music_loop": false,
+          "duration_ms": 4000,
+          "fade_transition": false,
+          "fade_duration_ms": 0
+        }
+      ]
+    },
+    {
+      "name": "end",
+      "on_complete_music_id": "forest_day",
+      "on_complete_music_volume": 0.06,
+      "panels": [
+        {
+          "image_id": "cutscenes/panel_end_1",
+          "subtitle": "You open the chest slowly...",
+          "music_id": "cutscenes/open_chest",
+          "music_volume": 0.4,
+          "music_loop": false,
+          "duration_ms": 3000,
+          "fade_transition": true,
+          "fade_duration_ms": 1000
+        },
+        {
+          "image_id": "cutscenes/panel_end_2",
+          "subtitle": "You smell the pie, memories start to flood...",
+          "music_id": "cutscenes/tick_tock",
+          "music_volume": 0.4,
+          "music_loop": false,
+          "duration_ms": 3000,
+          "fade_transition": true,
+          "fade_duration_ms": 1000
+        },
+        {
+          "image_id": "cutscenes/panel_end_3",
+          "subtitle": "The memories of crashing the boat long ago, \n the memory of conquering the archipelago, the memory of...",
+          "music_id": "cutscenes/tick_tock",
+          "music_volume": 0.4,
+          "music_loop": false,
+          "duration_ms": 3000,
+          "fade_transition": true,
+          "fade_duration_ms": 1000
+        },
+        {
+          "image_id": "cutscenes/panel_end_4",
+          "subtitle": "baking the pie... setting up the puzzles...\n It all comes back at once\n So many years alone does horrible things to the mind...",
+          "music_id": "cutscenes/tick_tock",
+          "music_volume": 0.4,
+          "music_loop": false,
+          "duration_ms": 3000,
+          "fade_transition": true,
+          "fade_duration_ms": 1000
+        },
+        {
+          "image_id": "cutscenes/panel_end_5",
+          "subtitle": "Maybe the next traveler will set you free...",
+          "music_id": "cutscenes/tick_tock",
+          "music_volume": 0.4,
+          "music_loop": false,
+          "duration_ms": 2000,
+          "fade_transition": true,
+          "fade_duration_ms": 1000
+        },
+        {
+          "image_id": "cutscenes/panel_core_member",
+          "subtitle": "",
+          "music_id": "cutscenes/fin",
+          "music_volume": 0.1,
+          "music_loop": false,
+          "duration_ms": 7000,
+          "fade_transition": true,
+          "fade_duration_ms": 1000
+        },
+        {
+          "image_id": "cutscenes/panel_special_thanks",
+          "subtitle": "",
+          "music_id": "cutscenes/fin",
+          "music_volume": 0.1,
+          "music_loop": false,
+          "duration_ms": 6000,
+          "fade_transition": true,
+          "fade_duration_ms": 1000
+        }
+      ]
+    }
+  ]
+}
