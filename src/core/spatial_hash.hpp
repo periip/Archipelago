@@ -25,6 +25,7 @@ public:
      */
     void insert_aabb(const glm::vec2& position, const AABB& aabb, glm::vec2 scale,
                      float min_spacing = DEFAULT_MIN_SPACING, const Entity& entity = Entity());
+    void insert_aabb(const glm::vec2& position, const AABB aabb, const Entity entity);
 
     /**
      * @brief Remove the entity from all cells it is in.
