@@ -89,6 +89,17 @@ AABB PhysicsSystem::generate_aabb_from_mesh(const TriangleMesh& tm) {
             vec2(lx_scaled, sy_scaled)};
 }
 
+void PhysicsSystem::upsert_entity_in_spatial_hash(const Entity& entity, const vec2 position, const AABB& aabb) {
+    collision_spatial_hash.remove_aabb(entity);
+    collision_spatial_hash.insert_aabb(position, aabb, entity);
+}
+
+void PhysicsSystem::upsert_entity_in_spatial_hash(const Entity& entity, const vec2 position, const vec2 scale,
+                                                  const AABB& aabb) {
+    collision_spatial_hash.remove_aabb(entity);
+    collision_spatial_hash.insert_aabb(position, aabb, scale, TILE_SIZE, entity);
+}
+
 void PhysicsSystem::recalculate_spatial_hash() {
     collision_spatial_hash.clear();
     registry.colliders.for_each([&](const Entity& entity, Collider& col) {
@@ -201,8 +212,7 @@ void PhysicsSystem::step(const float dt) {
         }
 
         if (has_collider) {
-            collision_spatial_hash.remove_aabb(entity);
-            collision_spatial_hash.insert_aabb(transform.position, hitbox, transform.scale, TILE_SIZE, entity);
+            upsert_entity_in_spatial_hash(entity, transform.position, transform.scale, hitbox);
         }
 
         if (!registry.particle_generator_groups.has(entity)) {

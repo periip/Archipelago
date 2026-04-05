@@ -72,18 +72,24 @@ void PlayerControlSystem::handle_footsteps() {
     auto& footstep = registry.footsteps.get(g_player.entity());
     const auto& tile_layer = Map::get_instance()->get_tile_layer(g_player.transform().position);
 
-    footstep.volume = 0.3f;
-    if (tile_layer == "Sandstone") {
+    if (g_player.in_region("DesertMaze")) {
+        footstep.sound_group_id = "player/stone";
+        footstep.volume = 0.15f;
+    } else if (tile_layer == "Sandstone") {
         footstep.sound_group_id = "player/gravel";
+        footstep.volume = 0.15f;
     } else if (tile_layer == "DesertSand" || tile_layer == "Beach") {
         footstep.sound_group_id = "player/sand";
         footstep.volume = 0.1f;
     } else if (tile_layer == "Bridge" || tile_layer == "Stairs" || tile_layer == "Road") {
         footstep.sound_group_id = "player/wood";
+        footstep.volume = 0.15f;
     } else if (tile_layer == "Dirt") {
         footstep.sound_group_id = "player/dirt";
+        footstep.volume = 0.2f;
     } else {
         footstep.sound_group_id = "player/grass";
+        footstep.volume = 0.3f;
     }
 }
 
@@ -407,6 +413,7 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
                 for (const auto& [item_type, definition] : item_definitions) {
                     g_player.add_items(item_type, 1);
                 }
+                // g_player.add_items(GLOWING_DUST, 1);
             }
             logger.debug("F2 key %s", pressed ? "pressed" : "released");
             break;

@@ -335,10 +335,13 @@ void Game::new_game() {
     // NOTE: SpawnPointGenerator must be reset before DemoSystem & CreatureSystem since it manages spawns
     SpawnPointGenerator::get_instance()->reset();
     // Reset tutorial and resource spawns
+    CreatureSystem::get_instance()->reset();
     DemoSystem::get_instance()->reset();
+    DemoSystem::get_instance()->spawn_resources();
     // Resets creature spawns
     // NOTE: CreatureSystem MUST come after DemoSystem because priority is given to resource spawns
-    CreatureSystem::get_instance()->reset();
+    DemoSystem::get_instance()->spawn_world_objects();
+    CreatureSystem::get_instance()->pre_spawn_creatures();
     // Reset cutscene(just in case) and its finished flags
     CutsceneSystem::get_instance()->reset();
     for (auto& [name, def] : cutscene_definitions) {

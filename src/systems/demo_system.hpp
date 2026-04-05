@@ -18,7 +18,6 @@ class DemoSystem final : public GameSystem<DemoSystem> {
     int eat_listener_id = -1;
 
     // =========== Spawning ==========
-    void spawn();
     void spawn_ground_items();
     void spawn_resource_nodes();
 
@@ -50,6 +49,9 @@ public:
      */
     void step_tutorial();
     void tutorial();
+
+    void spawn_resources();
+    void spawn_world_objects();
 
     void reset() override;
     std::string get_system_name() override;

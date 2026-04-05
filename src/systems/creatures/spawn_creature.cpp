@@ -11,6 +11,7 @@
 #include "glm/ext/vector_float2.hpp"
 #include "render/animation_state_handler.hpp"
 #include "render/sprite_handler.hpp"
+#include "systems/cleanup_system.hpp"
 #include "systems/physics/physics_system.hpp"
 #include "systems/puzzle/music_memory_puzzle_system.hpp"
 #include "systems/time_system.hpp"
@@ -106,7 +107,7 @@ void CreatureSystem::pre_spawn_creatures() {
             continue;
         }
 
-        const int target = static_cast<int>(static_cast<float>(points.size()) / 10.f);
+        const int target = static_cast<int>(static_cast<float>(points.size()) / 3.f);
         int queued = 0;
         for (int i = 0; i < static_cast<int>(points.size()) && queued < target; i++) {
             if (glm::distance2(points[i], player_spawn) < MIN_DISTANCE_FROM_PLAYER_SQ) {
@@ -116,6 +117,8 @@ void CreatureSystem::pre_spawn_creatures() {
             queued++;
         }
     }
+
+    spawn_creature(player_spawn + vec2(64.f, 0.f), "MIMIC");
 }
 
 bool CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
@@ -169,7 +172,7 @@ Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
 
     logger.info("Pre-spawning %s", creature.type.c_str());
 
-    registry.transforms.emplace(entity, pos, 0.f, vec2(def.scale, abs(def.scale)));
+    const auto& transform = registry.transforms.emplace(entity, pos, 0.f, vec2(def.scale, abs(def.scale)));
     auto& motion = registry.motions.emplace(entity);
     motion.velocity = {0.f, 0.f};
 
@@ -181,6 +184,8 @@ Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     } else {
         registry.colliders.insert(entity, Collider{def.aabb, {}});
     }
+
+    PhysicsSystem::get_instance()->upsert_entity_in_spatial_hash(entity, transform.position, transform.scale, def.aabb);
 
     registry.debug_meshes.emplace(entity);
 
@@ -216,4 +221,9 @@ bool CreatureSystem::spawn_test(vec2 pos) {
 
     spawn_creature(pos, type);
     return true;
+}
+
+void CreatureSystem::reset() {
+    registry.creatures.for_each(
+        [&](const Entity& e, const Creature& /*c*/) { CleanupSystem::get_instance()->to_remove.emplace(e); });
 }

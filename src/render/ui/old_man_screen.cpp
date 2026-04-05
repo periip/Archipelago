@@ -59,18 +59,6 @@ void OldManScreen::show() {
         loop = false;
     } else if (has_pie_items()) {
         dialogue_idx = 2;
-        registry.npcs.for_each([&](const Entity& entity, const auto& npc) {
-            constexpr Outline IMPORTANT_ITEM_OUTLINE = {2.f, vec4(0.56f, 0.35f, 0.83f, 1.f)};
-            if (npc.name == "Final Chest" && !registry.interactables.has(entity)) {
-                registry.interactables.emplace(entity);
-                registry.outlines.emplace(entity, IMPORTANT_ITEM_OUTLINE);
-            }
-            // Re-add the old mans outline at the end of the game
-            if (npc.name == "Old Man" && !registry.outlines.has(entity)) {
-                registry.outlines.emplace(entity, IMPORTANT_ITEM_OUTLINE);
-            }
-        });
-        remove_pie_items();
         loop = false;
     } else {
         dialogue_idx = 1;
@@ -102,6 +90,21 @@ void OldManScreen::next_line() {
             g_player.add_note("PIE_RECIPIE");
             NotificationSystem::create_notification("Old Man's Pie");
             NotificationSystem::create_notification("Note");
+        }
+
+        if (has_pie_items()) {
+            registry.npcs.for_each([&](const Entity& entity, const auto& npc) {
+                constexpr Outline IMPORTANT_ITEM_OUTLINE = {2.f, vec4(0.56f, 0.35f, 0.83f, 1.f)};
+                if (npc.name == "Final Chest" && !registry.interactables.has(entity)) {
+                    registry.interactables.emplace(entity);
+                    registry.outlines.emplace(entity, IMPORTANT_ITEM_OUTLINE);
+                }
+                // Re-add the old mans outline at the end of the game
+                if (npc.name == "Old Man" && !registry.outlines.has(entity)) {
+                    registry.outlines.emplace(entity, IMPORTANT_ITEM_OUTLINE);
+                }
+            });
+            remove_pie_items();
         }
 
         // Remove the old mans outline until the player gets the pie again

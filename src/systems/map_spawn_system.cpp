@@ -123,15 +123,21 @@ void create_chests() {
 }
 }  // namespace
 
-void DemoSystem::spawn() {
+void DemoSystem::spawn_resources() {
     Map* map = Map::get_instance();
     auto grass_tiles = map->get_valid_tiles("Grass");
     if (grass_tiles.empty()) {
         return;
     }
 
+    spawn_fixed_position_objects();
+
     spawn_ground_items();
     spawn_resource_nodes();
+}
+
+void DemoSystem::spawn_world_objects() {
+    Map* map = Map::get_instance();
 
     // Spawn the map, in the house
     create_ground_item("MAP", map->get_object_location("map"), "map", 1, MAP_SCALE);
@@ -143,7 +149,6 @@ void DemoSystem::spawn() {
     create_old_man();
     spawn_bucket_near_well();
     create_final_chest();
-    spawn_fixed_position_objects();
     MusicMemoryPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("music_puzzle"));
     MoonPuzzleSystem::get_instance()->create_puzzle(map->get_object_location("moon_ambush_puzzle"));
     const vec2 flashlight_puzzle_location = map->get_object_location("flashlight_puzzle");

@@ -439,10 +439,16 @@ bool GlobalPlayer::consume_item(const ItemType& type) {
     auto& v = vitals();
 
     // do not comsume if full or not thirsty
-    if (def.consume_config.hunger > 0 && v.hunger >= MAX_HUNGER) {
+    const bool hunger_full = def.consume_config.hunger > 0 && v.hunger >= MAX_HUNGER;
+    const bool thirst_full = def.consume_config.thirst > 0 && v.thirst >= MAX_THIRST;
+
+    const bool gives_hunger = def.consume_config.hunger > 0;
+    const bool gives_thirst = def.consume_config.thirst > 0;
+
+    if (hunger_full && (!gives_thirst || thirst_full)) {
         return false;
     }
-    if (def.consume_config.thirst > 0 && v.thirst >= MAX_THIRST) {
+    if (thirst_full && (!gives_hunger || hunger_full)) {
         return false;
     }
 
