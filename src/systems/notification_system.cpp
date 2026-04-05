@@ -94,7 +94,7 @@ void NotificationSystem::draw_notifications() {
 
     int index = min(static_cast<int>(registry.notifications.size()), MAX_ACTIVE_NOTIFICATIONS);
     for (int i = 0; i < index; i++) {
-        Notification& notification = registry.notifications.components[i];
+        const Notification& notification = registry.notifications.components[i];
         if (index == 0) {
             break;
         }
