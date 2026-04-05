@@ -280,11 +280,6 @@ void HUDSystem::draw_time_hud() const {
     const int hours = static_cast<int>(total_minutes / 60.f) % 24;
     const int minutes = static_cast<int>(total_minutes) % 60;
 
-    // Format strings
-    char time_str[16];
-    snprintf(time_str, sizeof(time_str), "%02d:%02d", hours, minutes);
-    const std::string day_str = "Day " + std::to_string(world.day);
-
     // Position time window at top right of the screen
     constexpr float window_width_hud = 160.f;
     constexpr float window_height_hud = 80.f;
@@ -296,8 +291,8 @@ void HUDSystem::draw_time_hud() const {
     ImGui::Begin("TimeHUD", nullptr,
                  ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoMove);
 
-    ImGui::Text("%s", day_str.c_str());
-    ImGui::Text("%s", time_str);
+    ImGui::Text("Day %d", world.day);
+    ImGui::Text("%02d:%02d", hours, minutes);
     ImGui::Text("%.0f, %.0f", g_player.transform().position.x, g_player.transform().position.y);
 
     ImGui::End();
