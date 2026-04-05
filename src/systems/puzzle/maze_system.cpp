@@ -4,6 +4,7 @@
 
 #include "core/map.hpp"
 #include "core/player.hpp"
+#include "core/sound_engine.hpp"
 #include "render/utilities.hpp"
 #include "systems/cleanup_system.hpp"
 #include "systems/creatures/creatures_system.hpp"
@@ -241,7 +242,7 @@ void MazeSystem::check_goal(const Entity& controller_entity, MazeController& maz
         registry.finished_puzzles.emplace(controller_entity);
         Sprite& goal_sp = registry.sprites.get(goal_entity);
         SpriteHandler::set_frame_of_sprite(goal_sp, 1);
-
+        SoundEngine::get_instance()->play_sound("world/maze_complete", 0.75f);
         // i am going to assume that the player completes the puzzle *within* the maze
         g_player.is_in_region[maze_controller.maze_name] = false;
 

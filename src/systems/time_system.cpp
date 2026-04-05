@@ -37,12 +37,25 @@ const std::array<float, AMBIENT_INTERVAL_COUNT> AMBIENT_CENTRES = [] {
     }
     return centres;
 }();
-const std::unordered_map<std::string, float> MUSIC_VOLUMES = {
-    {"forest_day", 0.06f},
-    {"forest_night", 0.07f},
-    {"desert_day", 0.06f},
-    {"desert_night", 0.06f},
-};
+const std::unordered_map<std::string, float> MUSIC_VOLUMES = {{"forest_day", 0.06f},
+                                                              {"forest_night", 0.07f},
+                                                              {"desert_day", 0.06f},
+                                                              {"desert_night", 0.06f},
+                                                              {"maze_ambience", 0.5f}};
+
+const std::unordered_map<std::string, int> MUSIC_CROSSFADE = {{"forest_day", 5000},
+                                                              {"forest_night", 5000},
+                                                              {"desert_day", 5000},
+                                                              {"desert_night", 5000},
+                                                              {"maze_ambience", 2000}};
+
+const std::vector<std::string> ISLAND_TRACKS = [] {
+    std::vector<std::string> tracks;
+    for (const auto& [key, _] : MUSIC_VOLUMES) {
+        tracks.push_back(key);
+    }
+    return tracks;
+}();
 }  // namespace
 
 void TimeSystem::initialize(int a_priority) {
@@ -117,24 +130,30 @@ void TimeSystem::update_music() {
 
     // Determine which track should be playing
     std::string target_track;
-    if (on_desert_island) {
+    if (g_player.in_region("DesertMaze")) {
+        target_track = "maze_ambience";
+    } else if (on_desert_island) {
         target_track = is_night ? "desert_night" : "desert_day";
     } else {
         target_track = is_night ? "forest_night" : "forest_day";
     }
 
     // Only transition if the track actually changed
-    std::vector<std::string> island_tracks = {"desert_day", "desert_night", "forest_day", "forest_night"};
     const std::string curr_track = SoundEngine::get_instance()->get_current_music_track();
     const bool is_island_track =
-        std::find(island_tracks.begin(), island_tracks.end(), curr_track) != island_tracks.end();
+        std::find(ISLAND_TRACKS.begin(), ISLAND_TRACKS.end(), curr_track) != ISLAND_TRACKS.end();
     if ((target_track != curr_track && is_island_track) || curr_track == "") {
         m_current_track = target_track;
         auto* se = SoundEngine::get_instance();
-        se->crossfade_music(target_track, 5000);  // 5 seconds of fading time
-        const auto it = MUSIC_VOLUMES.find(target_track);
-        if (it != MUSIC_VOLUMES.end()) {
-            se->set_music_volume(it->second);
+
+        int crossfade = 5000;
+        if (MUSIC_CROSSFADE.find(target_track) != MUSIC_CROSSFADE.end()) {
+            crossfade = MUSIC_CROSSFADE.at(target_track);
+        }
+
+        se->crossfade_music(target_track, crossfade);  // 5 seconds of fading time
+        if (MUSIC_VOLUMES.find(target_track) != MUSIC_VOLUMES.end()) {
+            se->set_music_volume(MUSIC_VOLUMES.at(target_track));
         }
     }
     SoundEngine::get_instance()->update_music_transition();  // tick the pending fade-in

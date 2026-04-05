@@ -97,7 +97,7 @@ void MoonPuzzleSystem::handle_controller(float dt, const Entity& entity, MoonPuz
                     create_ground_item("CLOVER_LEAF", registry.transforms.get(entity).position + vec2(10.f, 10.f),
                                        "clover_leaf", 1, 1.5f);
                     SoundEngine::get_instance()->stop_music();
-                    SoundEngine::get_instance()->play_sound("world/moon_puzzle_complete", 1.f);
+                    SoundEngine::get_instance()->play_sound("world/moon_puzzle/complete", 0.2f);
                 }
             } else {
                 if (!ambush_music_initialized) {
