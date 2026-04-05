@@ -201,6 +201,13 @@ TODO: Blake
 
 ![alt text](assets/screenshots/M4FlashlighPuzzle.png)
 
+Above we see one of the new puzzle additions. The mimic puzzle rewards the player with a useful early game reward while also provinding some challange to obtain it
+
+
+![alt text](assets/screenshots/M4Maze.png)
+
+The maze is a challange as you are sent through a labyrinth with obscured vision. Not to mention its infested with skeletons! Reach the end to obtain an amazing reward and to progress the story.
+
 
 ## Milestone 3
 
