@@ -199,6 +199,9 @@ TODO: Blake
 
 ### Milestone Screenshots
 
+![alt text](assets/screenshots/M4FlashlighPuzzle.png)
+
+
 ## Milestone 3
 
 ### Milestone Engagement Criteria
