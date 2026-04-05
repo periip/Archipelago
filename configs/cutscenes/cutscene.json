@@ -43,22 +43,52 @@
       "on_complete_music_volume": 0.06,
       "panels": [
         {
-          "image_id": "cutscenes/panel_core_member",
-          "subtitle": "",
-          "music_id": "cutscenes/intro_storm",
+          "image_id": "cutscenes/panel_end_1",
+          "subtitle": "You open the chest slowly...",
+          "music_id": "cutscenes/open_chest",
           "music_volume": 0.4,
           "music_loop": false,
-          "duration_ms": 5000,
+          "duration_ms": 3000,
+          "fade_transition": true,
+          "fade_duration_ms": 1000
+        },
+        {
+          "image_id": "cutscenes/panel_end_2",
+          "subtitle": "You smell the pie, memories start to flood...\n The memories of crashing the boat long ago, \n the memory of conquering the archipelago, the memory of...",
+          "music_id": "cutscenes/tick_tock",
+          "music_volume": 0.4,
+          "music_loop": false,
+          "duration_ms": 6000,
+          "fade_transition": true,
+          "fade_duration_ms": 1000
+        },
+        {
+          "image_id": "cutscenes/panel_end_3",
+          "subtitle": "You realized that you were the old man all the time...!!",
+          "music_id": "cutscenes/tick_tock",
+          "music_volume": 0.4,
+          "music_loop": false,
+          "duration_ms": 6000,
+          "fade_transition": true,
+          "fade_duration_ms": 1000
+        },
+        {
+          "image_id": "cutscenes/panel_core_member",
+          "subtitle": "",
+          "music_id": "cutscenes/fin",
+          "music_volume": 0.1,
+          "music_loop": false,
+          "duration_ms": 7000,
           "fade_transition": true,
           "fade_duration_ms": 1000
         },
         {
           "image_id": "cutscenes/panel_special_thanks",
           "subtitle": "",
-          "music_id": "cutscenes/intro_storm",
-          "music_volume": 0.4,
+          "music_id": "cutscenes/fin",
+          "music_volume": 0.1,
           "music_loop": false,
-          "duration_ms": 5000,
+          "duration_ms": 7000,
           "fade_transition": true,
           "fade_duration_ms": 1000
         }

@@ -276,8 +276,15 @@ void RenderSystem::render_text(const Text& text, const mat3& model_matrix, const
 
     // 2D cumulative offset in local space
     vec2 cum_offset(0, 0);
+    const float line_height = static_cast<float>(fonts.at(text.font_name)['H'].size.y) * 1.4f;
 
     for (const auto c : text.data) {
+        // check for new line
+        if (c == '\n') {
+            cum_offset.x = 0.f;
+            cum_offset.y -= line_height;  // negative because y-down in glyph space
+            continue;
+        }
         const auto ch = fonts.at(text.font_name)[c];
         const auto curr_offset = vec2(static_cast<float>(ch.bearing.x), -static_cast<float>(ch.size.y - ch.bearing.y));
 

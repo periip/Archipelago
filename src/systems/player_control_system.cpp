@@ -395,6 +395,7 @@ void PlayerControlSystem::on_key(const int key, int, const int action, int) {
                 for (const auto& [item_type, definition] : item_definitions) {
                     g_player.add_items(item_type, 1);
                 }
+                // g_player.add_items(GLOWING_DUST, 1);
             }
             logger.debug("F2 key %s", pressed ? "pressed" : "released");
             break;
