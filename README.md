@@ -200,7 +200,13 @@ Notes:
 
 ### Milestone Engagement Criteria
 
+We added more guidance to the player in the form of more notes, visual environment props and object placement so they get lost less often and have more concrete goals. The tutorial has also been tweaked to help guide the player better.
 
+We added another puzzle and maze as new activities to the game, as well as polish existing ones.
+
+Vitials system is more in depth, while also increasing the number of items that the player can use to survive.
+
+We added many more sounds, animations, and music to make the game feel more mysterious and set the mood
 
 ### Milestone Required Elements
 
