@@ -46,6 +46,12 @@ public:
     std::vector<PendingSpawn> pending_pre_spawns;
     static constexpr int PRE_SPAWNS_PER_FRAME = 3;
 
+    void reset() override;
+    /**
+     * @brief Pre-spawn creatures that are tied to a specific area
+     */
+    void pre_spawn_creatures();
+
 private:
     float spawn_countdown = REPOPULATE_INTERVAL;
     float pathfind_timer;
@@ -57,9 +63,4 @@ private:
     void animation_system();
     void attack_player_system(float elapsed_ms);
     void spawn_system(float elapsed_ms);
-
-    /**
-     * @brief Pre-spawn creatures that are tied to a specific area
-     */
-    void pre_spawn_creatures();
 };
