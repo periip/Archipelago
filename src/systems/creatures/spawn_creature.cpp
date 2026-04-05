@@ -117,12 +117,13 @@ void CreatureSystem::pre_spawn_creatures() {
             queued++;
         }
     }
-
-    spawn_creature(player_spawn + vec2(64.f, 0.f), "MIMIC");
 }
 
 bool CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
     const CreatureDefinition& def = creature_definitions[type];
+    const AABB& aabb = def.mesh_bounds.find(CollisionType::MOVEMENT) != def.mesh_bounds.end()
+                           ? def.mesh_bounds.at(CollisionType::MOVEMENT).box
+                           : def.aabb;
     const vec2 player_pos = g_player.transform().position;
 
     const int MAX_ZONE_ATTEMPTS = 5;
@@ -138,6 +139,16 @@ bool CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
             continue;
         }
 
+        const Entity test_entity = Entity();
+        const auto& t = registry.transforms.emplace(test_entity, spawn_point, 0.f, vec2(def.scale, abs(def.scale)));
+        registry.colliders.insert(test_entity, {aabb, {}});
+
+        if (PhysicsSystem::get_instance()->check_collisions(test_entity, t)) {
+            CleanupSystem::get_instance()->to_remove.insert(test_entity);
+            continue;
+        }
+
+        CleanupSystem::get_instance()->to_remove.insert(test_entity);
         spawn_creature(spawn_point, type);
         return true;
     }
