@@ -116,6 +116,8 @@ void CreatureSystem::pre_spawn_creatures() {
             queued++;
         }
     }
+
+    spawn_creature(player_spawn + vec2(64.f, 0.f), "MIMIC");
 }
 
 bool CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
@@ -169,7 +171,7 @@ Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
 
     logger.info("Pre-spawning %s", creature.type.c_str());
 
-    registry.transforms.emplace(entity, pos, 0.f, vec2(def.scale, abs(def.scale)));
+    const auto& transform = registry.transforms.emplace(entity, pos, 0.f, vec2(def.scale, abs(def.scale)));
     auto& motion = registry.motions.emplace(entity);
     motion.velocity = {0.f, 0.f};
 
@@ -181,6 +183,8 @@ Entity CreatureSystem::spawn_creature(vec2 pos, const CreatureType& type) {
     } else {
         registry.colliders.insert(entity, Collider{def.aabb, {}});
     }
+
+    PhysicsSystem::get_instance()->upsert_entity_in_spatial_hash(entity, transform.position, transform.scale, def.aabb);
 
     registry.debug_meshes.emplace(entity);
 

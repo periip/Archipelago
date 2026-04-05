@@ -82,4 +82,6 @@ public:
     static void scale_local_points(TriangleMesh& tm, const vec2 scale);
 
     void recalculate_spatial_hash();
+    void upsert_entity_in_spatial_hash(const Entity& entity, const vec2 position, const AABB& world_aabb);
+    void upsert_entity_in_spatial_hash(const Entity& entity, const vec2 position, const vec2 scale, const AABB& aabb);
 };
