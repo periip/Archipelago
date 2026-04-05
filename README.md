@@ -216,7 +216,19 @@ TODO: Alex
 
 #### [24] Basic integrated assets
 
+##### Sound (SFX & Music) Assets
+
+Down load from youtube. also sourced SFX from https://pixabay.com/
+
+##### Mesh Assets
+
+All meshes used were either produced by hand by our team members in Blender or generated via (Alex talk more about your python script here)
+
+##### Texture/Image Assets
+
 A majority of our tilesets come from a particular asset pack [Here](https://emanuelledev.itch.io/farm-rpg). Assets that come from other sources were chosen or kept based on how similar their art style was to this pack. AI art also followed this same philosophy. Some assets like the title screen and some spritesheets were also physically drawn by members of the team.
+
+Cutscenes and Map are generated with Claude, ChatGPT, Gemini
 
 #### [28] Procedural Level or Map Generation
 Inclusion of maze in this milestone
