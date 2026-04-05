@@ -1,10 +1,36 @@
 #include "notification_system.hpp"
 
+#include <unordered_map>
+
 #include "../../ext/imgui/imgui.h"
 #include "core/ecs/registry.hpp"
 #include "core/utilities.hpp"
 #include "render/texture.hpp"
 #include "render_system.hpp"
+
+namespace {
+const ImVec2& get_cached_text_size(const std::string& text) {
+    static std::unordered_map<std::string, ImVec2> cache;
+    auto it = cache.find(text);
+    if (it != cache.end()) {
+        return it->second;
+    }
+
+    const auto [inserted_it, _] = cache.emplace(text, ImGui::CalcTextSize(text.c_str()));
+    return inserted_it->second;
+}
+
+const std::string& get_cached_icon_name(const std::string& texture_name) {
+    static std::unordered_map<std::string, std::string> cache;
+    auto it = cache.find(texture_name);
+    if (it != cache.end()) {
+        return it->second;
+    }
+
+    const auto [inserted_it, _] = cache.emplace(texture_name, "items/" + to_snake_case(texture_name));
+    return inserted_it->second;
+}
+}  // namespace
 
 void NotificationSystem::initialize(int a_priority) {
     GameSystem::initialize(a_priority, LoggerCategory::Render);
@@ -67,7 +93,7 @@ void NotificationSystem::draw_notifications() {
     const float image_width = 50;
 
     int index = min(static_cast<int>(registry.notifications.size()), MAX_ACTIVE_NOTIFICATIONS);
-    for (auto& notification : registry.notifications.components) {
+    registry.notifications.for_each([&](const Entity& entity, Notification& notification) {
         if (index == 0) {
             return;
         }
@@ -77,18 +103,18 @@ void NotificationSystem::draw_notifications() {
             (notification.display_duration < 0 ? notification.fade_duration / NOTIFICATION_FADE_DURATION : 1) *
             initial_transparency;
         // notification_width is dynamic
-        const ImVec2 text_size = ImGui::CalcTextSize(notification.text.c_str());
+        const ImVec2& text_size = get_cached_text_size(notification.text);
         const float notification_width = image_width + text_size.x + notification_width_margin;
         ImGui::SetNextWindowPos(ImVec2(0, static_cast<float>(height) - notification_height * static_cast<float>(index)),
                                 ImGuiCond_Always);
         ImGui::SetNextWindowSize(ImVec2(notification_width, notification_height), ImGuiCond_Always);
         ImGui::SetNextWindowBgAlpha(transparency);
-        ImGui::Begin(("Notification" + std::to_string(index)).c_str(), nullptr,
-                     ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs);
+        ImGui::PushID(static_cast<int>(entity.id()));
+        ImGui::Begin("Notification", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs);
         const ImVec4 transparent_color = ImVec4(1, 1, 1, transparency);
 
         // Draw image
-        const std::string icon_name = "items/" + to_snake_case(notification.texture_name);
+        const std::string& icon_name = get_cached_icon_name(notification.texture_name);
         const Texture& final_texture = Texture::get_texture_with_fallback(icon_name);
         auto uv = final_texture.ui_texcoords();
         reset_cursor_y();
@@ -106,8 +132,9 @@ void NotificationSystem::draw_notifications() {
         ImGui::PopStyleColor();
 
         ImGui::End();
+        ImGui::PopID();
         index--;
-    }
+    });
 }
 
 std::string NotificationSystem::get_system_name() {

@@ -27,6 +27,7 @@ void UserInterface::initialize(GLFWwindow* window) {
     for (const auto& ptr : windows) {
         ptr->initialize();
     }
+    crafting_window = dynamic_cast<CraftingWindow*>(windows.front().get());
 
     // Create ImGui context
     IMGUI_CHECKVERSION();
@@ -83,9 +84,14 @@ void UserInterface::render() {
         renderer->render_performance_metrics();
     }
 
+    bool any_other_open = false;
+
     // Draw windows
     for (const auto& ptr : windows) {
         ptr->draw();
+        if (ptr.get() != crafting_window && ptr->is_open()) {
+            any_other_open = true;
+        }
     }
 
     NotificationSystem::get_instance()->draw_notifications();
@@ -94,16 +100,8 @@ void UserInterface::render() {
     if (Game::get_instance()->state == Game::State::PLAYING) {
         HUDSystem::get_instance()->draw_time_hud();
 
-        // hardcoded on assuming craftwindow is always first
-        bool any_other_open = false;
-        for (size_t i = 1; i < windows.size(); i++) {
-            if (windows.at(i)->is_open()) {
-                any_other_open = true;
-            }
-        }
-        if (!any_other_open && !g_player.dead()) {
-            auto* crafting = dynamic_cast<CraftingWindow*>(windows.at(0).get());
-            crafting->draw_locked_recipes();
+        if (!any_other_open && !g_player.dead() && crafting_window != nullptr) {
+            crafting_window->draw_locked_recipes();
         }
     }
 
