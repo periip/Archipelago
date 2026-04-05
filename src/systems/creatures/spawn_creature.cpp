@@ -144,9 +144,11 @@ bool CreatureSystem::spawn_creature_of_type(const CreatureType& type) {
         registry.colliders.insert(test_entity, {aabb, {}});
 
         if (PhysicsSystem::get_instance()->check_collisions(test_entity, t)) {
+            CleanupSystem::get_instance()->to_remove.insert(test_entity);
             continue;
         }
 
+        CleanupSystem::get_instance()->to_remove.insert(test_entity);
         spawn_creature(spawn_point, type);
         return true;
     }
