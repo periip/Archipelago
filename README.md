@@ -25,7 +25,7 @@ Archipelago is a Survival/Exploration game which takes place in an archipelago o
 The player sets out to find out what’s contained within a chest on the island they shipwrecked on. The keys are
 scattered across the islands: the snow island, the jungle island, and the desert island.
 
-### Controls
+## How to Play
 
 | Key   | Control                    |  
 |-------|----------------------------|    
@@ -37,7 +37,7 @@ scattered across the islands: the snow island, the jungle island, and the desert
 | Q     | Open/Close Inventory menu  | 
 | C     | Open/Close Crafting menu   |
 | M     | Open/Close Map menu        |
-| N     | Open/Close Note menu       |
+| TAB   | Open/Close Note menu       |
 | F     | FPS counter                |
 | 1     | hotbar item 1              |
 | 2     | hotbar item 2              |
@@ -53,6 +53,35 @@ scattered across the islands: the snow island, the jungle island, and the desert
 | Left click   | Attack, Craft, Menu Buttons     |
 | Right click  | Show Recipe                     |
 | Mouse Scroll | Select left / right hotbar slot |
+
+## Gameplay
+
+Opon being shipwreaked, the player must learn to survive in this new world. They must gather resources and learn to adapt to any challanges they may face
+
+Puzzles are key to progressing the game, its unkown who placed them there as a test
+
+The old man may seem a bit crazy, but he has this strange chest next to him, find out what he wants and he may reveal whats inside
+
+
+Here we have the start area where the player first finds themselves in
+![](assets/screenshots/M4Gameplay1.png)
+
+
+Uncovering the old man and the secrets of the chest are the main focus of our story
+![](assets/screenshots/M4Gameplay2.png)
+
+
+Completing puzzles and activities on both islands is how the player can obtain the items needed to progress the story
+![](assets/screenshots/M4Gameplay4.png)
+
+
+Repairing the bridge needed to access the next island, it's been some time since it's been used and is in disrepair.
+![](assets/screenshots/M4Gameplay5.png)
+
+
+Once getting to the dessert island, the oasis holds another secret puzzle
+![](assets/screenshots/M4Gameplay6.png)
+
 
 
 ## Developer Tooling (clang-format + clang-tidy)
@@ -162,6 +191,86 @@ Notes:
 
 - `pre-push` requires `compile_commands.json` in the root folder
 - Header-only changes do not directly invoke clang-tidy because it runs on translation units.
+
+## Milestone 4
+
+### Milestone Engagement Criteria
+
+Our two biggest important engagement criteria is Exploration and Resource Gathering/Crafting. 
+
+We added more guidance to the player in the form of more notes, visual environment props and object placement so they get lost less often and have more concrete goals. The tutorial has also been tweaked to help guide the player better. This is due to the feedback we've gotten that people feel lost and thus discouraged from interacting with the game itself near the beginning.
+
+We added another puzzle and maze as new activities to the game, as well as polish existing ones. This helps add more to the Exploration aspect of our game.
+
+Vitials system is more in depth, while also increasing the number of items that the player can use to survive. This encourages the player to go out into the world to find items in order to sustain their stats, and adds a depth of challenge for foraging items. We also added ways to craft these items, like the bottled water, to also encourage interacting with the crafting side of our game for better items.
+
+We added many more sounds, animations, and music to make the game feel more mysterious and set the mood of our world. This helps with the immersion of our game.
+
+### Milestone Required Elements
+
+#### Memory Management
+
+There are no memory leaks. With safe software coding pratices and running though our code with memory leak checkers, we have comfirmed we have none. See related section in M3
+
+#### Realtime Performance
+
+Our code is optimized. We have high FPS and it is optimized for a release build. There are no visible stutters in game. See related section in M3
+
+### Milestone Creative Features
+
+
+#### [15] Advanced pathfinding
+
+Creatures find pathfinding with A* with consideration of dynamic colliders and word boundaries. If they ever get stuck they simply try to find another path.
+
+#### [24] Basic integrated assets
+
+See Mesh Assets and Texture/Image Assets sections below
+
+##### Sound (SFX & Music) Assets
+
+Sound assets & music downloaded from:
+Youtube, https://gamesounds.xyz/, freesound.org, https://pixabay.com/
+
+##### Mesh Assets
+
+All meshes used were either produced by hand by our team members in Blender or generated via a python script that reads the pixels of images inputed to create points that is then triangulated
+
+##### Texture/Image Assets
+
+A majority of our tilesets come from a particular asset pack [Here](https://emanuelledev.itch.io/farm-rpg). These are the the tiles predominantly used for every other part of the map.
+The tileset used for the majority of the Desert Island is [Here](https://glionox.itch.io/desert-tileset)
+
+As for our sprites, most are sourced from various Itch.io creators: zedpxl (Forest sprites i.e. trees, bushes, other flora), axulart (player character), buddy-games (hearts HUD icon), sainguinpixels (Hotbar icons), gracitation (notes paper), duckhive (slime, cow, goose), grayger26 (chicken), micaellebritto (skeleton), inspired-goblin (mimic, chest), glionox & polar-34 (various icons for different items), chrisppop (bottle and water bottle)
+
+We also have other assets created by Team Members: peyton (twig#1, water and food UI elements), alex (main screen BG, attack slash animation, twig#2), blake (puzzle sprites for moon puzzle and maze, tree roots, axe, hammer, shell sword, coconut, sand dune), gurma (death animations for player and creatures), perry (damaged bridge)
+
+Assets that come from other sources were chosen or kept based on how similar their art style was to this pack. AI art also followed this same philosophy. 
+
+Cutscenes, Map and some other Icons are generated with Claude, ChatGPT, Gemini, PixieHaus
+
+#### [28] Procedural Level or Map Generation
+Inclusion of maze in this milestone
+
+The bounds of the maze are defined wthin Tiled, ergo an explicit size that would easily work well with classical maze generation algorithmns do not work here (as in theory, the bounds could easily be non-rectangular). 
+
+So the maze is generated using a modified variant of Primm's Algorithmn from an initial set of tiles that are all set to 'closed', where each time a tile (context variant of the abstract node here) is visited, its neighbors are in fact the tiles that have a one tile gap between them and the current tile. This is to ensure a maze that does not take too many small turns (which would create overly thin walls). Each step also makes sure that the tiles 'can be destroyed'; i.e., the wall is not on a boundary, and that creating tha path would not destroy too much of the existing walls between open cells. For selected neighbors that do satisfy these requirements, these are registered into a list of upcoming tiles to look at, which is shuffled at the start of each iteration step before picking the first tile. After going through the tiles, a final check is made to ensure that the tile can safely be opened up without breaking too many walls, before it is set to open.
+
+Of course, this is not perfect, so Cell Automaton style cleanup work is done afterwards to refine the maze; A first pass checks all the nodes that have exactly one open tile adjacent to them; these tend to be dead ends, and closing them off helps keep the walls thicker. However, this is also a bit overly aggressive, so the next pass then goes over (remaining) tiles that fit this description and instead 'expands' outwards as done in the first algorithmn, but notably not in a recursive manner, which maximized the degree that paths tunnel into the walls of the maze without starting to make the walls too thin. The biggest goal here is to avoid paths.
+
+Of course, need to ensure that the maze has a valid entrance (and terminal point). So the starting tile is selected along a boundary as is used as the first current node; note that it is also the only tile allowed to be open along the edges of the maze. An end tile is picked after the rest of the maze is generated, along a predetermined boundary edge, but this time making sure that the selected end tile is within 2 tiles of an open tile of the maze; this is to ensure that the 'goal' of the maze is generated on a tile that is right along the boundary, but not outside it (effectively, an exit that would lead to a valid path is picked, it's just not opened given the way the maze works in this game). 
+
+### Milestone Screenshots
+
+![alt text](assets/screenshots/M4FlashlighPuzzle.png)
+
+Above we see one of the new puzzle additions. The mimic puzzle rewards the player with a useful early game reward while also provinding some challange to obtain it
+
+
+![alt text](assets/screenshots/M4Maze.png)
+
+The maze is a challange as you are sent through a labyrinth with obscured vision. Not to mention its infested with skeletons! Reach the end to obtain an amazing reward and to progress the story.
+
 
 ## Milestone 3
 

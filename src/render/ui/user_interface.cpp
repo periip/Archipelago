@@ -27,6 +27,8 @@ void UserInterface::initialize(GLFWwindow* window) {
     for (const auto& ptr : windows) {
         ptr->initialize();
     }
+    crafting_window = static_cast<CraftingWindow*>(windows.front().get());
+    note_window = static_cast<NoteWindow*>(windows.back().get());
 
     // Create ImGui context
     IMGUI_CHECKVERSION();
@@ -83,9 +85,14 @@ void UserInterface::render() {
         renderer->render_performance_metrics();
     }
 
+    bool any_other_open = false;
+
     // Draw windows
     for (const auto& ptr : windows) {
         ptr->draw();
+        if (ptr.get() != crafting_window && ptr->is_open()) {
+            any_other_open = true;
+        }
     }
 
     NotificationSystem::get_instance()->draw_notifications();
@@ -94,16 +101,8 @@ void UserInterface::render() {
     if (Game::get_instance()->state == Game::State::PLAYING) {
         HUDSystem::get_instance()->draw_time_hud();
 
-        // hardcoded on assuming craftwindow is always first
-        bool any_other_open = false;
-        for (size_t i = 1; i < windows.size(); i++) {
-            if (windows.at(i)->is_open()) {
-                any_other_open = true;
-            }
-        }
-        if (!any_other_open && !g_player.dead()) {
-            auto* crafting = dynamic_cast<CraftingWindow*>(windows.at(0).get());
-            crafting->draw_locked_recipes();
+        if (!any_other_open && !g_player.dead() && crafting_window != nullptr) {
+            crafting_window->draw_locked_recipes();
         }
     }
 
@@ -128,11 +127,11 @@ void UserInterface::reset_windows() {
 
 // assumes craftwindow is first
 void UserInterface::reset_crafting_window() {
-    auto* crafting = dynamic_cast<CraftingWindow*>(windows.at(0).get());
-    crafting->reset_locked_recipes();
+    if (crafting_window != nullptr) {
+        crafting_window->reset_locked_recipes();
+    }
 }
 
 NoteWindow& UserInterface::get_note_window() {
-    // NoteWindow is the 4th window (see initialize)
-    return *dynamic_cast<NoteWindow*>(windows.at(3).get());
+    return *note_window;
 }

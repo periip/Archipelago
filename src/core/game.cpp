@@ -19,6 +19,10 @@
 #include "spawn_point_generator.hpp"
 #include "systems/main_puzzle_system.hpp"
 #include "systems/physics/physics_system.hpp"
+#include "systems/puzzle/flashlight_puzzle_system.hpp"
+#include "systems/puzzle/maze_system.hpp"
+#include "systems/puzzle/moon_puzzle_system.hpp"
+#include "systems/puzzle/music_memory_puzzle_system.hpp"
 
 Game::Game() {
     logger = Logger("Game", LoggerCategory::Core);
@@ -149,6 +153,10 @@ bool Game::save(const std::string& path) {
 }
 
 bool Game::load(const std::string& path) {
+    MoonPuzzleSystem::get_instance();
+    MusicMemoryPuzzleSystem::get_instance();
+    MazeSystem::get_instance();
+    FlashlightPuzzleSystem::get_instance();
     Config cfg(path);
     json data = cfg.to_json();
 
